@@ -525,6 +525,16 @@ def recompute_release_receipt(base: MetadataStore, store: MetadataStore,
         raise ValueError("release receipt differs from recomputed transition")
 
 
+def verify_live_public_head(commit: str) -> None:
+    """Production apply may target only the actual publicly available main."""
+    result = subprocess.check_output(
+        ["git", "ls-remote", "--exit-code", "https://github.com/quantum-atlas-ai/qatlib.git",
+         "refs/heads/main"], text=True
+    ).splitlines()
+    if result != [f"{commit}\trefs/heads/main"]:
+        raise ValueError("final compiled snapshot is not the actual Public main")
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -541,6 +551,8 @@ def main(argv=None) -> int:
             p.add_argument("--final-registry", type=Path)
             p.add_argument("--final-code", type=Path)
     args = parser.parse_args(argv)
+    if args.command == "apply" and not (args.final_registry and args.final_code):
+        parser.error("production apply requires --final-registry and --final-code for actual Public main")
     if args.out.exists():
         raise ValueError("transition output already exists")
     store = MetadataStore.open(args.root)
@@ -560,6 +572,8 @@ def main(argv=None) -> int:
     reviews = read_json(args.reviews)
     output, receipt = check_transition(store, old, candidate, changes, impact, plan, reviews, final,
                                        source_artifacts=read_json(args.sources))
+    if args.command == "apply":
+        verify_live_public_head(final.commit)
     from .proposal import _apply_transition_proposal
     preflight=_apply_transition_proposal(args.root, output, receipt, final,
                                          expected_base=plan["base_digest"], dry_run=args.command=="check",
