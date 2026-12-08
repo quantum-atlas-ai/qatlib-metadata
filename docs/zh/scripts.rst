@@ -76,8 +76,9 @@ Collector 核定，摘要不代替数学核验。
      --plan plan.json --reviews reviews.json --sources sources.json \
      --out checked.json
 
-复审通过后以同一组参数运行 transition apply，使用新回执输出路径。实际
-Public 落地时同时提供 --final-registry 和 --final-code，候选完整树、编译
+正式 transition apply 必须使用新回执路径，并提供实际 Public main 的
+--final-registry 与 --final-code；写入前回读官方 Public Git 远端确认 SHA。
+Public 实际落地前只允许 transition check。候选完整树、编译
 registry、工具链及模块依赖身份必须严格一致。写入器校验独立暂存树并生成
 定理与阅读索引，将回执摘要绑定至新 manifest，并保留前一树本地备份。
 

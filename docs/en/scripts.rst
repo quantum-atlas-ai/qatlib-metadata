@@ -86,8 +86,10 @@ validity; a digest is not a proof of mathematical fidelity.
      --plan plan.json --reviews reviews.json --sources sources.json \
      --out checked.json
 
-Use the same arguments with transition apply and a new receipt path. For
-final Public relocation, supply both --final-registry and --final-code.
+Production transition apply requires a new receipt path plus both
+--final-registry and --final-code for the actual Public main, verified
+against the canonical public Git remote immediately before writing.
+Before the Public commit exists, use transition check only.
 The candidate tree, compiled registry, toolchain and module dependency
 identity must match exactly. The writer validates the staged tree, produces
 the theorem and reader indexes, and binds the receipt digest to the manifest.

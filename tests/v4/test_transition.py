@@ -15,7 +15,7 @@ from qatlib_metadata.proposal import apply_proposal, make_proposal, _apply_trans
 from qatlib_metadata.store import MetadataStore
 from qatlib_metadata.transition import (
     Snapshot, build_plan, check_transition, recompute_release_receipt,
-    _module_fingerprints, _without_comments, IMPORT,
+    _module_fingerprints, _without_comments, IMPORT, main, verify_live_public_head,
 )
 
 
@@ -200,6 +200,29 @@ class TransitionTests(unittest.TestCase):
         self.assertNotEqual(x[b], y[b])
         self.assertEqual(IMPORT.findall(_without_comments("public import /- nested /- x -/ -/ all Qatlib.Foundations.A\n-- import Qatlib.C\n")), [a])
 
+
+
+class ProductionApplyGateTests(unittest.TestCase):
+    def test_apply_requires_actual_final_inputs_before_reading_store(self):
+        args = ["apply", "--base-tag", "v4.0.0"]
+        for key in ("root", "old-registry", "old-code", "candidate-registry",
+                    "candidate-code", "changes", "shared-impact", "out", "plan", "reviews", "sources"):
+            args.extend(["--" + key, "unused"])
+        with mock.patch("qatlib_metadata.transition.MetadataStore.open") as opened:
+            with self.assertRaises(SystemExit) as failure:
+                main(args)
+            self.assertEqual(failure.exception.code, 2)
+            opened.assert_not_called()
+
+    def test_production_requires_canonical_live_public_main(self):
+        sha = "a" * 40
+        with mock.patch("qatlib_metadata.transition.subprocess.check_output") as query:
+            query.return_value = sha + "\trefs/heads/main\n"
+            verify_live_public_head(sha)
+            self.assertIn("https://github.com/quantum-atlas-ai/qatlib.git", query.call_args.args[0])
+            query.return_value = "b" * 40 + "\trefs/heads/main\n"
+            with self.assertRaisesRegex(ValueError, "actual Public main"):
+                verify_live_public_head(sha)
 
 if __name__ == "__main__":
     unittest.main()
