@@ -90,8 +90,10 @@ CANDIDATE_TREE_PATHS = (
     "NOTICE",
     "README.md",
     "README.en.md",
+    ".gitignore",
     "pyproject.toml",
     ".github/workflows/metadata-pages.yml",
+    ".github/workflows/metadata-validation.yml",
     "docs/conf.py",
     "docs/index.rst",
     "docs/requirements.txt",
@@ -698,7 +700,7 @@ def audit_candidate_tree(root: Path) -> dict[str, Any]:
         parts = set(PurePosixPath(relative).parts)
         lowered = relative.lower()
         if (
-            (parts.intersection(FORBIDDEN_CANDIDATE_PARTS) and relative != ".github/workflows/metadata-pages.yml")
+            (parts.intersection(FORBIDDEN_CANDIDATE_PARTS) and relative not in {".github/workflows/metadata-pages.yml", ".github/workflows/metadata-validation.yml"})
             or any(marker in lowered for marker in FORBIDDEN_CANDIDATE_MARKERS)
             or not _matches(relative, CANDIDATE_TREE_PATHS)
         ):
