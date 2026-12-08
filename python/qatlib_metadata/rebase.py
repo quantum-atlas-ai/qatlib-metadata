@@ -8,10 +8,11 @@ def same_declaration(fqn, old, new):
     a,b=old.get(fqn),new.get(fqn)
     if not a or not b:return False
     digest=a.get("statement_sha256")
-    return bool(digest and digest==b.get("statement_sha256"))
+    return bool(digest and digest==b.get("statement_sha256")
+                and a.get("type")==b.get("type") and a.get("module")==b.get("module"))
 
 def source_identity(source):
-    return (source.get("kind"),source.get("sha256"),source.get("commit"),
+    return (source.get("kind"),source.get("sha256"),source.get("commit"),source.get("url"),source.get("version"),
             source.get("edition"),tuple(sorted(x["sha256"] for x in source.get("supplements",[]))))
 
 def rebase_paper(seed, accepted, old, new, source, *, claim_complete=True):

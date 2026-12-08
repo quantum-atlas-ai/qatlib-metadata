@@ -56,7 +56,8 @@ class MetadataStore:
         import hashlib
         h = hashlib.sha256()
         files = [self.metadata_root / p for p in ("manifest.json","domains.json","papers.json","units.json","theorems.json")]
-        if (self.metadata_root / "theorem_notes.json").is_file():files += [self.metadata_root / "theorem_notes.json"]
+        for name in ("theorem_notes.json", "references.bib"):
+            if (self.metadata_root / name).is_file():files.append(self.metadata_root / name)
         files += sorted((self.metadata_root / "theorems").glob("*.json"))
         files += sorted((self.metadata_root / "papers").glob("*.json"))
         files += sorted((self.metadata_root / "units").glob("*/*.json"))

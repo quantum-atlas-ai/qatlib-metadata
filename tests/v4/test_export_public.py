@@ -205,14 +205,45 @@ class PublicExportTest(unittest.TestCase):
 
     def export(self, name="out", metadata_commit=None):
         output = self.directory / name
-        return output, export_public(
-            metadata_commit or self.fixture.metadata_commit,
+        revision = metadata_commit or self.fixture.metadata_commit
+        # Existing projection cases exercise the historical exact-pair replay.
+        with mock.patch.object(export, "HISTORICAL_PAIRS", {(revision, self.fixture.public_commit)}):
+            return output, export_public(
+            revision,
             self.fixture.public_commit,
             output,
             metadata_repo=self.fixture.metadata,
             public_repo=self.fixture.public,
             declarations=self.fixture.declarations,
         )
+
+    def verify_historical(self, path):
+        with mock.patch.object(export, "HISTORICAL_PAIRS", {(self.fixture.metadata_commit,self.fixture.public_commit)}):
+            return verify_export_receipt(path)
+
+    def test_receipt_write_failure_leaves_no_public_tree(self):
+        from qatlib_metadata import common
+        with shared_contract(), mock.patch.object(common, "atomic_write", side_effect=OSError("injected receipt failure")):
+            with self.assertRaisesRegex(OSError,"injected"):
+                self.export("receipt-failure")
+        self.assertFalse((self.directory/"receipt-failure").exists())
+
+    def test_nonhistorical_pair_requires_manifest_transition_digest(self):
+        with shared_contract():
+            root, receipt = self.export("pair-missing")
+        path = root.with_name("pair-missing.receipt.json")
+        with self.assertRaisesRegex(ExportError,"transition digest"):
+            verify_export_receipt(path)
+        receipt["transition_sha256"] = "a"*64
+        write_json(path, receipt)
+        with self.assertRaisesRegex(ExportError,"transition digest"):
+            verify_export_receipt(path)
+
+    def test_new_release_requires_transition_receipt(self):
+        with self.assertRaisesRegex(ExportError, "checked release transition"):
+            export_public(self.fixture.metadata_commit, self.fixture.public_commit,
+                          self.directory / "not-released", metadata_repo=self.fixture.metadata,
+                          public_repo=self.fixture.public, declarations=self.fixture.declarations)
 
     def test_schema_keywords_are_not_mistaken_for_declaration_names(self):
         schema_path = self.fixture.metadata_tree / "schemas/v4/papers-index.schema.json"
@@ -252,7 +283,7 @@ class PublicExportTest(unittest.TestCase):
                 for repo in (self.fixture.metadata, self.fixture.public)
             },
         )
-        self.assertEqual(verify_export_receipt(first.with_name("first.receipt.json")), receipt)
+        self.assertEqual(self.verify_historical(first.with_name("first.receipt.json")), receipt)
 
     def test_reader_archive_is_reproducible_and_bound_to_pairing(self):
         with shared_contract():
@@ -260,12 +291,13 @@ class PublicExportTest(unittest.TestCase):
         receipt = output.with_name("reader-tree.receipt.json")
         a = output.with_name("first.tar.gz")
         b = output.with_name("second.tar.gz")
-        result = export.package_reader_archive(receipt,a)
-        self.assertEqual(export.package_reader_archive(receipt,b),result)
-        self.assertEqual(a.read_bytes(),b.read_bytes())
-        self.assertEqual(result["files"],len(pair["files"]))
-        with self.assertRaises(FileExistsError):
-            export.package_reader_archive(receipt,a)
+        with mock.patch.object(export,"HISTORICAL_PAIRS",{(pair["metadata_commit"],pair["public_commit"])}):
+            result = export.package_reader_archive(receipt,a)
+            self.assertEqual(export.package_reader_archive(receipt,b),result)
+            self.assertEqual(a.read_bytes(),b.read_bytes())
+            self.assertEqual(result["files"],len(pair["files"]))
+            with self.assertRaises(FileExistsError):
+                export.package_reader_archive(receipt,a)
 
     def test_receipt_rejects_every_file_digest_error(self):
         with shared_contract():
@@ -273,7 +305,7 @@ class PublicExportTest(unittest.TestCase):
         receipt_path = output.with_name("out.receipt.json")
         for relative in sorted(receipt["files"]):
             with self.subTest(relative=relative):
-                verify_export_receipt(receipt_path)
+                self.verify_historical(receipt_path)
                 target = output / relative
                 original = target.read_bytes()
                 target.write_bytes(original + b"tamper")

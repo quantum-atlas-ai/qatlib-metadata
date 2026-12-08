@@ -7,7 +7,7 @@ import re
 import shutil
 import tempfile
 from typing import Any
-from .common import Finding, validate_id, metadata_dir, atomic_write
+from .common import Finding, validate_id, metadata_dir, atomic_write, registry_map
 from .store import MetadataStore
 from .schema import validate_paper, validate_record, validate_tree
 from .indexes import write_indexes
@@ -63,8 +63,9 @@ def validate_proposal(proposal, registry=None):
     if not isinstance(proposal["base_digest"],str) or not DIGEST_RE.fullmatch(proposal["base_digest"]):
         findings.append(Finding("proposal.digest","invalid base digest"))
     changes=proposal["changes"]
-    if not isinstance(changes,dict) or set(changes)-{"papers","units","manifest","domains"}:
+    if not isinstance(changes,dict) or set(changes)-{"papers","units","manifest","domains","theorem_notes","references"}:
         return findings+[Finding("proposal.fields","unsupported change set")]
+    declarations=registry_map(registry)[0] if registry is not None else None
     for kind in ("papers","units"):
         rows=changes.get(kind,{})
         if not isinstance(rows,dict):
@@ -74,12 +75,60 @@ def validate_proposal(proposal, registry=None):
             except ValueError as exc:findings.append(Finding("proposal.id",str(exc),kind));continue
             if not isinstance(record,dict) or record.get("id")!=ident:
                 findings.append(Finding("proposal.identity","record does not match stable ID",ident));continue
-            findings.extend(validate_paper(record,registry) if kind=="papers" else validate_record("unit",record,path=ident))
+            findings.extend(validate_paper(record,_decls=declarations) if kind=="papers" else validate_record("unit",record,path=ident))
     for kind in ("manifest","domains"):
         if kind in changes:findings.extend(validate_record(kind,changes[kind],path=kind))
+    if "theorem_notes" in changes:
+        findings.extend(validate_record("theorem-notes", changes["theorem_notes"], path="theorem_notes"))
+    if "references" in changes and not isinstance(changes["references"], str):
+        findings.append(Finding("proposal.references", "expected complete bibliography text"))
     return findings
 
 def apply_proposal(write_root, proposal, registry):
+    """Apply non-semantic editorial updates only.
+
+    Library or semantic Paper changes require the evidence-bound transition
+    workflow. Proposals may still be drafted without a transition receipt.
+    """
+    return _apply_proposal(write_root, proposal, registry)
+
+
+def _apply_transition_proposal(write_root, changes, receipt, snapshot, *, expected_base, dry_run=False, receipt_path=None):
+    """Internal writer entered only after transition.check_transition."""
+    store = MetadataStore.open(write_root)
+    proposal = make_proposal(store, changes, expected_base)
+    return _apply_proposal(write_root, proposal, snapshot.registry,
+                           transition=(receipt, snapshot), dry_run=dry_run, receipt_path=receipt_path)
+
+
+def _require_transition(store, changes, registry):
+    from .transition import _semantic_paper
+    from .common import registry_map
+    if changes and store.manifest().get("transition_sha256"):
+        raise ValueError("editing a released transition requires a new checked transition")
+    if "manifest" in changes and changes["manifest"] != store.manifest():
+        raise ValueError("manifest change requires a checked transition")
+    for pid, paper in changes.get("papers", {}).items():
+        if pid not in store.papers_index():
+            raise ValueError("new Paper requires a checked transition")
+        prior = store.paper(pid)
+        if (_semantic_paper(prior) != _semantic_paper(paper)
+                or prior.get("coverage_claims") != paper.get("coverage_claims")
+                or prior.get("coverage_review") != paper.get("coverage_review")):
+            raise ValueError("semantic Paper update requires a checked transition")
+    if changes.get("units") or set(changes) & {"domains", "theorem_notes", "references"}:
+        raise ValueError("Unit/domain changes require a checked transition")
+    decls, _ = registry_map(registry)
+    prior = store.theorems_index()
+    if (set(prior) != set(decls) or any(
+        any(row.get(k) != decls[fqn].get(k) for k in
+            ("module", "file", "statement", "statement_sha256"))
+        for fqn, row in prior.items()
+    )):
+        raise ValueError("compiled registry change requires a checked transition")
+
+
+def _apply_proposal(write_root, proposal, registry, *, transition=None, dry_run=False, receipt_path=None):
     """Apply only to the caller's explicitly provided writable v4 checkout.
 
     Validate the complete staged tree before replacing it. Preserve the prior
@@ -95,10 +144,12 @@ def apply_proposal(write_root, proposal, registry):
         findings=validate_proposal(proposal,registry)
         if findings:raise ValueError("; ".join(map(str,findings)))
         if registry is None:raise ValueError("actual declaration registry is required for writes")
+        changes=proposal["changes"]
+        if transition is None:
+            _require_transition(store, changes, registry)
         staging=Path(tempfile.mkdtemp(prefix=".metadata-proposal-",dir=root.parent))
         target=staging/"metadata"
         shutil.copytree(real,target)
-        changes=proposal["changes"]
         for ident,record in changes.get("papers",{}).items():atomic_write(target/"papers"/(ident+".json"),record)
         for ident,record in changes.get("units",{}).items():
             old=store.units_index().get(ident)
@@ -109,13 +160,39 @@ def apply_proposal(write_root, proposal, registry):
             atomic_write(target/"units"/record["level"]/(ident+".json"),record)
         for key in ("manifest","domains"):
             if key in changes:atomic_write(target/(key+".json"),changes[key])
-        write_indexes(staging,registry)
+        if "theorem_notes" in changes:atomic_write(target/"theorem_notes.json",changes["theorem_notes"])
+        if "references" in changes:atomic_write(target/"references.bib",changes["references"].encode("utf-8"),raw=True)
+        derived=write_indexes(staging,registry)
+        if transition is not None:
+            from .web_reader import generate
+            if any(row.get("note_source")=="formal_statement" for row in derived["theorems.json"].values()):
+                raise ValueError("all actual public theorems need natural-language Notes")
+            generate(staging)
         findings=validate_tree(staging,None,registry)
         if findings:raise ValueError("candidate validation failed: "+"; ".join(map(str,findings[:20])))
+        if transition is not None:
+            from .transition import verify_release_records
+            verify_release_records(MetadataStore.open(staging), *transition)
+        if dry_run:
+            return {"digest":MetadataStore.open(staging).digest(),"candidate":str(staging)}
+        digest=MetadataStore.open(staging).digest()
         backup=staging/"previous-metadata"
-        real.rename(backup)
-        try:target.rename(real)
+        # Prepare a receipt before modifying authoritative data. A failed
+        # receipt write cannot leave an unreceipted production metadata tree.
+        if transition is not None:
+            if receipt_path is None:
+                raise ValueError("transition production write requires receipt_path")
+            receipt_path=Path(receipt_path).resolve()
+            if receipt_path.is_relative_to(real.resolve()) or receipt_path.exists():
+                raise ValueError("receipt must be a new path outside the metadata tree")
+            atomic_write(receipt_path, transition[0])
+        try:
+            real.rename(backup)
+            try:target.rename(real)
+            except BaseException:
+                backup.rename(real)
+                raise
         except BaseException:
-            backup.rename(real)
+            if transition is not None:receipt_path.unlink(missing_ok=True)
             raise
-        return {"digest":MetadataStore.open(root).digest(),"backup":str(backup)}
+        return {"digest":digest,"backup":str(backup)}
