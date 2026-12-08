@@ -23,19 +23,20 @@ class FinalizeTests(unittest.TestCase):
     def tearDown(self):self.tmp.cleanup()
     def run_finalize(self):
         seed=self.root/"seed.json";seed.write_text(json.dumps(self.seed))
-        return finalize(self.queue,seed,self.root/"results",self.root/"out",expected=self.expected,source_index=self.source,registry=self.registry,manifest=self.manifest,domains=self.domains)
+        return finalize(self.queue,seed,self.root/"results",self.root/"out",expected=self.expected,source_index=self.source,registry=self.registry,manifest=self.manifest,domains=self.domains,historical_migration=True)
     def test_full_tree_indexes_and_zero_pending(self):
         receipt=self.run_finalize()
         root=Path(receipt["out"])
         self.assertEqual(receipt["report"]["theorems"],6)
         for name in ("manifest","papers","units","theorems","domains"):
             self.assertTrue((root/"metadata"/(name+".json")).is_file())
-        self.assertTrue(receipt["report"]["ready_for_staging"])
+        self.assertFalse(receipt["report"]["ready_for_staging"])
+        self.assertTrue(receipt["report"]["historical_migration_only"])
     def assemble_reviewed(self, source_receipt, **kwargs):
         paper=self.seed["papers"]["QuantumSearch05"]["record"]
         return assemble_verified_records(self.root/"assembled",papers={"QuantumSearch05":paper},
             units=self.seed["units"],expected=self.expected,source_index=self.source,
-            source_receipt=source_receipt,registry=self.registry,manifest=self.manifest,domains=self.domains,**kwargs)
+            source_receipt=source_receipt,registry=self.registry,manifest=self.manifest,domains=self.domains,historical_migration=True,**kwargs)
     def test_assemble_requires_actual_source_digest_receipt(self):
         with self.assertRaisesRegex(FinalizeError,"receipt is stale"):
             self.assemble_reviewed({"verified_ids":["QuantumSearch05"],"errors":{}})
@@ -45,7 +46,8 @@ class FinalizeTests(unittest.TestCase):
         receipt={"verified_ids":["QuantumSearch05"],"errors":{},
                  "verified_sources":{"QuantumSearch05":{"source_sha256":row["source"]["sha256"],"text_sha256":"b"*64,"supplement_sha256":[]}}}
         result=self.assemble_reviewed(receipt)
-        self.assertTrue(result["ready_for_staging"])
+        self.assertFalse(result["ready_for_staging"])
+        self.assertTrue(result["historical_migration_only"])
         self.assertEqual(result["papers"],1)
     def test_complete_natural_language_note_gate(self):
         row=self.source["records"]["QuantumSearch05"]
@@ -60,6 +62,9 @@ class FinalizeTests(unittest.TestCase):
         result=self.assemble_reviewed(receipt,require_complete_notes=True,curated_notes={fqn:{"statement_sha256":decl["statement_sha256"],"note":"An independently curated natural-language description."}})
         self.assertEqual(result["theorem_note_counts"]["curated_note"],1)
         self.assertNotIn("formal_statement",result["theorem_note_counts"])
+    def test_no_automatic_review_stamp(self):
+        self.seed["papers"]["QuantumSearch05"]["record"].pop("coverage_review")
+        with self.assertRaisesRegex(FinalizeError,"cannot auto-assign"):self.run_finalize()
     def test_missing_source_rejected(self):
         self.source["records"].clear()
         with self.assertRaisesRegex(FinalizeError,"missing original source"):self.run_finalize()

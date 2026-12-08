@@ -19,7 +19,7 @@ def registry_file(path):
 
 def main(argv=None):
     argv=list(sys.argv[1:] if argv is None else argv)
-    delegated={"declarations":"declarations","tasks":"tasks","collect":"collect","dispatch":"dispatch","finalize":"finalize","sources":"sources"}
+    delegated={"declarations":"declarations","tasks":"tasks","collect":"collect","dispatch":"dispatch","finalize":"finalize","sources":"sources","transition":"transition"}
     if argv and argv[0] in delegated:
         return importlib.import_module("."+delegated[argv[0]],__package__).main(argv[1:])
 

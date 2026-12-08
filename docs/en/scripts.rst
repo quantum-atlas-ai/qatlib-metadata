@@ -41,3 +41,61 @@ or private provenance.
    python -m unittest discover -s tests/v4 -p 'test_*.py'
    python -m pip install -r docs/requirements.txt
    sphinx-build -W -b html docs _site
+
+Incremental release transitions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+A formal new version must pass the transition gate. The previous released
+Metadata tag, old verified compiled registry and checkout, candidate verified
+registry and checkout, proposed curated changes, and shared-module impact
+decisions are fixed inputs. For every changed shared module, the impact JSON
+contains an entry keyed by module name with a papers array of affected stable
+Paper IDs (possibly empty if justified) and a nonempty reason.
+
+Use the following commands in an authorized Metadata worktree. The changes
+JSON maps Paper and Unit IDs to complete proposed records; optional manifest,
+domains, theorem_notes and references replace those curated inputs. Include
+new and changed bindings before review. Ordinary propose prepares drafts;
+ordinary apply permits only non-semantic editorial changes, not a library
+pin change.
+
+.. code-block:: bash
+
+   qatlib-metadata transition plan --root . --base-tag v4.0.0 \
+     --old-registry old.jsonl --old-code OLD_CODE \
+     --candidate-registry candidate.jsonl --candidate-code STAGE_CODE \
+     --changes changes.json --shared-impact impact.json --out plan.json
+
+The plan identifies affected and deterministically reusable papers. An independent
+reviewer evaluates all four dimensions for each affected Paper against the
+fixed source, with a rationale even when a grade remains unchanged. The review
+JSON is keyed by Paper ID, with plan_sha256, source_sha256 and dimensions.
+Each dimension contains reason, source_location and assessment_sha256 (the
+canonical JSON digest of the complete proposed assessment). A private
+source-artifact map is keyed by affected Paper ID, with source (actual local
+file) and supplements (array of actual local files). The paths are never
+included in the receipt. The collector checks the actual review's semantic
+validity; a digest is not a proof of mathematical fidelity.
+
+.. code-block:: bash
+
+   qatlib-metadata transition check --root . --base-tag v4.0.0 \
+     --old-registry old.jsonl --old-code OLD_CODE \
+     --candidate-registry candidate.jsonl --candidate-code STAGE_CODE \
+     --changes changes.json --shared-impact impact.json \
+     --plan plan.json --reviews reviews.json --sources sources.json \
+     --out checked.json
+
+Use the same arguments with transition apply and a new receipt path. For
+final Public relocation, supply both --final-registry and --final-code.
+The candidate tree, compiled registry, toolchain and module dependency
+identity must match exactly. The writer validates the staged tree, produces
+the theorem and reader indexes, and binds the receipt digest to the manifest.
+The previous tree is retained as a local backup.
+
+Formal export requires every --transition-* option listed by
+scripts/export_public.py --help. The exporter recomputes the discovery and
+receipt using the previous release, source artifacts and verified old,
+candidate and final registries. The first published v4 pair alone may be
+replayed without a transition. Legacy queue finalization is explicitly
+migration-only and cannot confer publication authorization.

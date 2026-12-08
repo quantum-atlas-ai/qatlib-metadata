@@ -38,3 +38,50 @@ scripts/v4 还包括库存、原文、初始数据、收集及最终装配等维
    python -m unittest discover -s tests/v4 -p 'test_*.py'
    python -m pip install -r docs/requirements.txt
    sphinx-build -W -b html docs _site
+
+增量发版转换
+~~~~~~~~~~~~~~
+
+新正式版本须通过增量转换门禁。固定上一个正式 Metadata tag、旧编译
+registry 与对应源码检出、候选 registry 与源码检出、完整策展记录提案及共享
+模块影响判断。每个新增或变化的共享模块须在 impact JSON 中以模块名为键，
+填入 papers（受影响 Paper ID 数组，确无影响可为空）及非空 reason。
+
+授权的 Metadata 工作树中运行以下命令。changes JSON 按稳定 ID 保存完整
+Paper、Unit 提案，并可提供 manifest、domains、theorem_notes、references
+的完整替换值。先更新新增/变化的真实定理关联再审阅。普通 propose 允许准备
+草案；普通 apply 只允许非语义编辑，不能换库 pin。
+
+.. code-block:: bash
+
+   qatlib-metadata transition plan --root . --base-tag v4.0.0 \
+     --old-registry old.jsonl --old-code OLD_CODE \
+     --candidate-registry candidate.jsonl --candidate-code STAGE_CODE \
+     --changes changes.json --shared-impact impact.json --out plan.json
+
+计划明确 affected 和确定性 reused Paper。独立评估者必须核对已固定原件、
+实际声明及四维全部等级；等级不变也写明本次判断依据。复审 JSON 按 Paper ID
+为键，包含 plan_sha256、source_sha256、dimensions。每个维度含 reason、
+source_location 及完整拟定评价记录的规范 JSON SHA-256 assessment_sha256。
+本地原件映射以受影响 Paper ID 为键，含 source 实际原件路径和 supplements
+路径数组，校验实际字节摘要但不把路径写入回执。语义正确性由独立审阅及
+Collector 核定，摘要不代替数学核验。
+
+.. code-block:: bash
+
+   qatlib-metadata transition check --root . --base-tag v4.0.0 \
+     --old-registry old.jsonl --old-code OLD_CODE \
+     --candidate-registry candidate.jsonl --candidate-code STAGE_CODE \
+     --changes changes.json --shared-impact impact.json \
+     --plan plan.json --reviews reviews.json --sources sources.json \
+     --out checked.json
+
+复审通过后以同一组参数运行 transition apply，使用新回执输出路径。实际
+Public 落地时同时提供 --final-registry 和 --final-code，候选完整树、编译
+registry、工具链及模块依赖身份必须严格一致。写入器校验独立暂存树并生成
+定理与阅读索引，将回执摘要绑定至新 manifest，并保留前一树本地备份。
+
+新正式版导出必须提供 scripts/export_public.py --help 所列全部
+--transition-* 证据。导出器从旧正式记录、实际原件以及旧、候选、实际
+Public 三份固定 registry 独立重算计划与回执。初版 v4 的唯一历史精确配对
+可以回放；历史队列 finalize 仅用于迁移回放，不能作为新正式发版门禁。

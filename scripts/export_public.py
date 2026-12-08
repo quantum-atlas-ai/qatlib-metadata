@@ -22,6 +22,9 @@ def main() -> None:
     parser.add_argument("--declarations", type=Path, help="JSONL declaration registry for the Public commit")
     parser.add_argument("--receipt", type=Path, help="external pairing receipt; defaults beside --out")
     parser.add_argument("--audit-candidate", type=Path, help="audit a candidate open-source tree")
+    for option in ("receipt", "base", "old-registry", "old-code", "candidate-registry", "candidate-code", "sources"):
+        parser.add_argument("--transition-" + option, type=Path,
+                            help="checked transition evidence: " + option)
     args = parser.parse_args()
 
     if args.audit_candidate is not None:
@@ -45,6 +48,10 @@ def main() -> None:
     ]
     if missing:
         parser.error(f"v4 export requires {', '.join(missing)}")
+    evidence = {key: getattr(args, "transition_" + key)
+                for key in ("receipt", "base", "old_registry", "old_code", "candidate_registry", "candidate_code", "sources")}
+    if any(evidence.values()) and not all(evidence.values()):
+        parser.error("all --transition-* evidence options must be provided together")
     export_public(
         args.revision,
         args.public_commit,
@@ -53,6 +60,7 @@ def main() -> None:
         public_repo=args.public_repo,
         declarations=args.declarations,
         receipt=args.receipt,
+        transition=evidence if all(evidence.values()) else None,
     )
 
 

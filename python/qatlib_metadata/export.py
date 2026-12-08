@@ -20,6 +20,12 @@ from typing import Any, Iterable, Iterator, Mapping, Sequence
 from .reader_view import make_reader_view, complete_reader_view, bibliography_view
 
 SCHEMA_VERSION = 4
+# The initial v4 release predates incremental transitions. Only its exact,
+# immutable published pairing may be replayed without a transition receipt.
+HISTORICAL_PAIRS = {
+    ("280cf94692e2d5906c9701c56a3ab0b8adc40e50",
+     "724710d0eb110c0f5c28c9e1efa3a9e8f2c251d7"),
+}
 SHA_RE = re.compile(r"[0-9a-f]{40}")
 SHA256_RE = re.compile(r"[0-9a-f]{64}")
 FQN_RE = re.compile(r"[^\s]+")
@@ -445,6 +451,7 @@ def export_public(
     public_repo: Path,
     declarations: Path,
     receipt: Path | None = None,
+    transition: dict | None = None,
 ) -> dict[str, Any]:
     """Export one exact Metadata v4 commit and return its pairing receipt.
 
@@ -458,6 +465,8 @@ def export_public(
     public_commit = _commit(public_repo, code_commit, "Public commit")
     if metadata_commit == public_commit:
         raise ExportError("metadata and Public commits must be distinct")
+    if transition is None and (metadata_commit, public_commit) not in HISTORICAL_PAIRS:
+        raise ExportError("formal v4 export requires a checked release transition")
     out = Path(out)
     receipt = Path(receipt) if receipt is not None else out.with_name(out.name + ".receipt.json")
     for destination in (out, receipt):
@@ -511,6 +520,25 @@ def export_public(
         for path, data in files.items():
             _write_file(staged / path, data)
         reader_view = _validate_shared_tree(staged, public_commit, verified)
+        transition_digest = None
+        if transition is not None:
+            from .transition import capture_snapshot, recompute_release_receipt
+            from .store import MetadataStore
+            from .common import read_json, digest_json
+            try:
+                checked = read_json(Path(transition["receipt"]))
+                if not checked.get("plan", {}).get("formal_base"):
+                    raise ValueError("transition lacks formal Metadata base tag")
+                base = MetadataStore.open(Path(transition["base"]))
+                old = capture_snapshot(Path(transition["old_registry"]), Path(transition["old_code"]))
+                candidate = capture_snapshot(Path(transition["candidate_registry"]), Path(transition["candidate_code"]))
+                final = capture_snapshot(Path(declarations), Path(public_repo))
+                recompute_release_receipt(base, MetadataStore.open(staged), old, candidate, final, checked,
+                                          source_artifacts=read_json(Path(transition["sources"])))
+                transition_digest = digest_json(checked)
+            except (ValueError, OSError, KeyError, RuntimeError) as exc:
+                raise ExportError(f"release transition verification failed: {exc}") from exc
+
         if (staged / "metadata/reader/catalog.json").is_file():
             from .web_reader import generate
             generate(staged, check=True)
@@ -537,6 +565,8 @@ def export_public(
                 path: sha256_bytes(output_files[path]) for path in sorted(output_files)
             },
         }
+        if transition_digest is not None:
+            pairing["transition_sha256"] = transition_digest
         staged.rename(out)
     _write_file(receipt, canonical_bytes(pairing))
     return pairing

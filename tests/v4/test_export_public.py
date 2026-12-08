@@ -205,14 +205,23 @@ class PublicExportTest(unittest.TestCase):
 
     def export(self, name="out", metadata_commit=None):
         output = self.directory / name
-        return output, export_public(
-            metadata_commit or self.fixture.metadata_commit,
+        revision = metadata_commit or self.fixture.metadata_commit
+        # Existing projection cases exercise the historical exact-pair replay.
+        with mock.patch.object(export, "HISTORICAL_PAIRS", {(revision, self.fixture.public_commit)}):
+            return output, export_public(
+            revision,
             self.fixture.public_commit,
             output,
             metadata_repo=self.fixture.metadata,
             public_repo=self.fixture.public,
             declarations=self.fixture.declarations,
         )
+
+    def test_new_release_requires_transition_receipt(self):
+        with self.assertRaisesRegex(ExportError, "checked release transition"):
+            export_public(self.fixture.metadata_commit, self.fixture.public_commit,
+                          self.directory / "not-released", metadata_repo=self.fixture.metadata,
+                          public_repo=self.fixture.public, declarations=self.fixture.declarations)
 
     def test_schema_keywords_are_not_mistaken_for_declaration_names(self):
         schema_path = self.fixture.metadata_tree / "schemas/v4/papers-index.schema.json"
