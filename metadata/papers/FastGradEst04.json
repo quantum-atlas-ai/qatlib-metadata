@@ -1,0 +1,738 @@
+{
+  "arxiv_id": "quant-ph/0405146",
+  "authors": [
+    "Stephen P. Jordan"
+  ],
+  "cite_key": "FastGradEst04",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c004",
+      "locator": "Single-query finite-grid gradient construction",
+      "statement": "Let N=2^n, h_j=(l/N)*(j-N/2) on the d-dimensional grid, l,m>0, and g=grad f(0). A coherent fixed-point value oracle adds a scaled approximation of f(h_j) mod No into an output register. With a Fourier ancilla chosen to induce phase exp(2*pi*i*N*f(h_j)/(m*l)), one oracle call prepares the input phase state. In the ideal affine case it factors as a global phase times product_i N^-1/2 sum_(j_i=0)^(N-1)exp(2*pi*i*j_i*g_i/m)|j_i>. Applying the matching inverse-sign Fourier transform outputs the frequencies N*g_i/m mod N exactly when all lie on the integer grid. Otherwise it gives the finite Fourier peak distribution, with nonlinearity and oracle approximation separately budgeted."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c005",
+      "locator": "Equations1–2: value-oracle precision comparison",
+      "statement": "Let Rf=max f-min f on the evaluation domain. For target derivative grid spacing m/N at a fixed step length l, the source classical value-precision estimate is n_o,cl approximately log2(Rf*N/(m*l)). Requiring uniform quantum phase error<=theta needs absolute value error<=theta*m*l/(2*pi*N), hence n_o,q approximately log2(Rf*N*2*pi/(m*l*theta)), with ceilings and the chosen fixed-point range convention. Thus for the same fixed l,theta the value bit requirements differ only by the additive constant log2(2*pi/theta)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c006",
+      "locator": "Quadratic remainder stationary-phase model",
+      "statement": "For a quadratic local model with symmetric Hessian H and the centered cube C=(-1/2,1/2)^d, the Fourier integral has phase2*pi*[N*l*u^T*H*u/(2m)-k·u]. Its stationary point solves k=A*u, A=N*l*H/m. When the stationary-phase approximation is valid and H is nonsingular, the interior spectral intensity is approximated by a uniform pushforward of the cube through A. Since Cov(u)=I/12, Cov(k) approximately A*A^T/12 and physical derivative variance approximately(l²/12)*sum_j H_ij², so sigma_i approximately l/(2sqrt3)*sqrt(sum_j H_ij²), independent of N at fixed local model."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c007",
+      "locator": "Uniform phase perturbation overlap",
+      "statement": "For an ideal normalized phase state |psi>=sum_j a_j|j> and a perturbed state |psi_tilde>=sum_j a_j*exp(i*delta_j)|j> with |delta_j|<=theta<=pi/2, Re<psi|psi_tilde>>>=cos theta, hence norm squared of the overlap>=cos²theta. Applying the same unitary preserves this overlap. If the ideal output is one deterministic computational basis state, measuring the actual output returns that state with probability>=cos²theta."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c008",
+      "locator": "Nonlinear remainder phase budget as a conditional sufficient bound",
+      "statement": "For f(h)=f(0)+g·h+r(h), suppose |r(h_j)|<=R on every sampled grid point and the value oracle has error<=E. The induced phase error relative to the affine model is bounded by2*pi*N*(R+E)/(m*l). Imposing this<=theta gives the overlap guarantee of c007. For f twice differentiable with ||H_f(h)||op<=B on the cube, Taylor remainder satisfies |r(h)|<=B*||h||²/2<=B*d*l²/8."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c009",
+      "locator": "Finite Fourier peak, signed decoding and joint-output boundary",
+      "statement": "For ideal affine input, one output register with frequency a=N*g_i/m has probability P(k)=|N^-1*sum_(j=0)^(N-1)exp(2*pi*i*j*(a-k)/N)|², the Dirichlet-kernel distribution. Integer a gives deterministic k=a modN; otherwise the nearest-bin probability is at least4/pi² in1D, a derived bound rather than a printed constant. Separate coordinates factor for affine input; a dimension-d joint target event has the product of its one-coordinate probabilities."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c010",
+      "locator": "Classical finite differences and the exact affine query lower bound",
+      "statement": "A forward-difference baseline uses d+1 function evaluations. In the exact infinite-precision affine model, no deterministic algorithm making at most d point-value queries, even adaptively, recovers every gradient. A centered coordinate baseline uses2d values and estimates g_i by[f(x+l*e_i/2)-f(x-l*e_i/2)]/l. If the third partial derivative along that line is bounded by D3, centered truncation error is at most D3*l²/24; with absolute value-evaluation errorE, its additional derivative error is at most2E/l."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c011",
+      "locator": "Step-size/precision tradeoff at fixed physical derivative error",
+      "statement": "Using the source typical derivative magnitudes D2 for Hessian entries and D3 for cubic derivatives, its quadratic stationary-phase estimate gives sigma_Q about l*D2*sqrt(d)/(2sqrt3), whereas centered classical truncation gives sigma_C about D3*l²/24. For a target sigma, the suggested steps are l_Q about2sqrt3*sigma/(D2*sqrt(d)) and l_C aboutsqrt(24*sigma/D3)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c012",
+      "locator": "Figures1–3: numerical stationary-phase checks",
+      "statement": "The author compares1D finite-Fourier numerical variances with the stationary-phase prediction sigma_register²=alpha²*N²/3, alpha=l*f_second/(2m): Fig1 fixesalpha=.02 and variesN; Fig2 fixesN=80 and variesalpha. For (N/m)H=.1*[[1,1],[1,-1]], the predicted pushforward of the cube is a45degree rotated square of side(sqrt2/10)*l; Fig3 displays numerical intensity and that geometric region."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c013",
+      "locator": "Higher derivatives and the input-dependent global phase",
+      "statement": "The one-query gradient state is not automatically a clean modular-addition scalar-value oracle suitable for coherent recursion: an input-dependent phase and probabilistic/approximate output must be controlled. The source describes straightforward phase-eliminating recursion using an additional function query per level, giving2^r original-oracle queries for an r-th partial derivative, matching its classical finite-difference baseline."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "精确仿射确定性查询下界不覆盖随机或近似算法；值精度为实数 logb 模型，不含 ceiling 与有效函数求值；递归次数只是指定递归的簿记，未由实际高阶线路导出。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Concepts.GradientOracle.ValueKickback.gradient_value_one_query_clean_fourier_consumer"
+        },
+        {
+          "fqn": "Qatlib.Concepts.GradientOracle.C2GradientAlg.adaptive_no_exact_gradient"
+        },
+        {
+          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.quantumRequiredBits_eq_n_add"
+        },
+        {
+          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.quantumRequiredBits_gap_independent_of_n"
+        },
+        {
+          "fqn": "Qatlib.Papers.FastGradEst04.HigherOracle.queryRec_pos"
+        },
+        {
+          "fqn": "Qatlib.Concepts.GradientOracle.StepSizes.centered_truncation"
+        }
+      ],
+      "rank": "B",
+      "target": "核定单次黑箱查询与维数 d 无关、经典 d+1 或中心差分 2d 次求值、大 n 时量子值精度仅多可加常数位，以及 r 阶递归的 2^r 次原始查询。"
+    },
+    "circuit": {
+      "boundary": "宏门未综合为固定基本门；真值表接口不覆盖未知实函数的有效求值；高阶消相位递归尚无实际线路与清理合同。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.gradient_char_prep_inverse_qft"
+        },
+        {
+          "fqn": "Qatlib.Concepts.SignalPrimitive.GridGradient.gradient_coordinate_qft_word_unitarity"
+        },
+        {
+          "fqn": "Qatlib.Concepts.SignalPrimitive.GridGradient.gradient_affine_actual_exact_readout"
+        },
+        {
+          "fqn": "Qatlib.Concepts.GradientOracle.ValueKickback.gradient_value_one_query_clean_fourier_consumer"
+        },
+        {
+          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.gradient_readout_inner_phase_error"
+        }
+      ],
+      "rank": "B",
+      "target": "核定固定有限网格上一次模加 value 查询的相位反冲、坐标 Hadamard/逆 QFT 读出、符号解码与干净辅助态语义。"
+    },
+    "math": {
+      "boundary": "驻相峰模型是局部非退化近似，未把实际 Born 律严格桥接到该模型；一般 smooth 输入的无条件 n-bit 联合保证未建立；高阶递归与下游误差传播仍未闭合。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.gradient_value_c2_rounded_consumer"
+        },
+        {
+          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.normSq_overlap_phasePerturbed_ge_cos_sq"
+        },
+        {
+          "fqn": "Qatlib.Concepts.GradientOracle.C2GradientAlg.gradient_value_c2_same_record_consumer"
+        },
+        {
+          "fqn": "Qatlib.Concepts.GradientOracle.C2GradientAlg.phase_error_bound"
+        },
+        {
+          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.quantumRequiredBits_eq_classicalRequiredBits_add"
+        },
+        {
+          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.gradient_affine_precision_cos2_window"
+        }
+      ],
+      "rank": "B",
+      "target": "核定有限 Fourier 峰值分布与最近 bin 下界、相位扰动 cos² 重叠、C² 非线性与舍入的联合成功概率、Eqs.(1)–(2) 位宽关系，以及 Eq.(3) 驻相方差与步长-精度权衡。"
+    },
+    "resource": {
+      "boundary": "宏门不是基本门；full-range dyadic 方案不同于任意 θ 的有效位宽选择器；高阶递归只有 queryRec 算术，无实际递归词与清理合同。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Concepts.GradientOracle.ValueKickback.gradient_value_one_query_clean_fourier_consumer"
+        },
+        {
+          "fqn": "Qatlib.Concepts.GradientOracle.FullRange.fullRangePrecisionBits"
+        },
+        {
+          "fqn": "Qatlib.Papers.FastGradEst04.HigherOracle.recursionQueries_eq"
+        },
+        {
+          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.gradient_char_prep_inverse_qft"
+        },
+        {
+          "fqn": "Qatlib.Concepts.GradientOracle.ValueKickback.gradient_value_precision_actual_readout_event"
+        }
+      ],
+      "rank": "B-",
+      "target": "按黑箱查询、值位宽与宏操作分别核定：主算法 1 次查询与 2d 个坐标 QFT 宏门、经典 d+1/2d 次求值、量子值精度多出固定常数位、r 阶递归 2^r 次原始查询。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "doi": "10.1103/PhysRevLett.95.050501",
+  "errata": [
+    {
+      "assessment": {
+        "basis": "quant-ph/0405146v2，PDF p. 3，驻相峰形、变量代换及 Eq. (3)。固定 v2 的驻相振幅和后续概率积分使用 Det A。实对称不定或负定 Hessian 可使 det A 为负，非奇异实高斯驻相的模需要 |det A|，振幅另有由 Hessian signature 决定的整体相位。取一维负曲率即可见有符号测度不能作概率；奇异 Hessian 也超出此非退化驻相近似。",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c006",
+        "c011"
+      ],
+      "classification": "typo",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Concepts/GradientOracle/StationaryPhase/StationaryPhaseVarianceFast.lean",
+          "fqn": "Qatlib.Concepts.GradientOracle.StationaryPhase.stationaryPhaseVariance"
+        },
+        {
+          "file": "Qatlib/Concepts/GradientOracle/StepSizes/StepSizeTradeoff.lean",
+          "fqn": "Qatlib.Concepts.GradientOracle.StepSizes.quantum_step_inverse"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/quant-ph/0405146v2",
+          "https://arxiv.org/abs/quant-ph/0405146v2",
+          "https://openalex.org/W2062938319",
+          "https://api.semanticscholar.org/graph/v1/paper/ARXIV:quant-ph/0405146?fields=title,citationCount,externalIds",
+          "https://doi.org/10.1103/PhysRevLett.95.050501"
+        ],
+        "locator": "c006: Quadratic remainder stationary-phase model；c011: Step-size/precision tradeoff at fixed physical derivative error"
+      },
+      "summary": "驻相振幅需 det A 的绝对值与符号差相位，属局部公式/约定修正；标准非奇异与内部大振荡近似条件应明示，未证梯度 oracle 主保证失效。"
+    }
+  ],
+  "id": "FastGradEst04",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "Fixedv2 PDFp4 numbered reference[1]. Full displayed citation read; missing titles are marked rather than invented.",
+      "target": "ext:16354"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixedv2 PDFp4 numbered reference[2]. Full displayed citation read; missing titles are marked rather than invented.",
+      "target": "ext:16355"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixedv2 PDFp4 numbered reference[3]. Full displayed citation read; missing titles are marked rather than invented.",
+      "target": "ext:16356"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixedv2 PDFp4 numbered reference[4]. Full displayed citation read; missing titles are marked rather than invented.",
+      "target": "ext:16357"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixedv2 PDFp4 numbered reference[5]. Full displayed citation read; missing titles are marked rather than invented.",
+      "target": "ext:16358"
+    },
+    {
+      "kind": "cites",
+      "note": "FastGradEst04 fixedv2 p4 ref[6] actually prints C.H.Bennett,G.Brassard,P.Høyer,U.Vazirani,SIAM Journal of Computing26,1510(1997). The journal/volume/page identifies Strengths and Weaknesses of Quantum Computing,whose canonical authors are CharlesH.Bennett,EthanBernstein,GillesBrassard,UmeshVazirani. Thus PeterHøyer in the source is a bibliographic author-list error; preserve that original-print evidence separately,while canonical reference data uses EthanBernstein. QAtlas fixedquant-ph/9701001v1 metadata asset180519 and existing mainQWeakness97 identity independently confirm authors,title,DOI. No new full-paper extraction is claimed.",
+      "target": "QWeakness97"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixedv2 PDFp4 numbered reference[7]. Full displayed citation read; missing titles are marked rather than invented.",
+      "target": "ext:16360"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixedv2 PDFp4 numbered reference[8]. Internal explanatory note,not a distinct external paper. This numbered bibliography item is an internal explanatory note written by the sole paper author Stephen P. Jordan; it is not an external source with missing authors.",
+      "target": "ext:16361"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixedv2 PDFp4 numbered reference[9]. Internal explanatory note,not a distinct external paper. This numbered bibliography item is an internal explanatory note written by the sole paper author Stephen P. Jordan; it is not an external source with missing authors.",
+      "target": "ext:16362"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "68145060689911fee07375bbfe4bd90c69ebd282ed09781b2617b4d5df8042b9",
+    "url": "https://arxiv.org/pdf/quant-ph/0405146v2",
+    "version": "v2"
+  },
+  "summary": "Jordan（2004，arXiv:quant-ph/0405146v2）给出光滑实标量函数数值梯度估计的单查询量子算法：固定点模加 value oracle 把 f 写入相位 2πN f/(ml)，逐坐标逆 QFT 读出 N∇f/m，n 位精度下一次查询即替代经典 d+1 次（或中心差分 2d 次）求值；大 n 时量子值精度只比经典多可加常数位；对二次项用驻相近似得到峰宽与步长-精度权衡；直接递归到 r 阶导数需 2^r 次原始查询，并受输入相关全局相位与概率/近似输出限制。",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "For any e : ℕ → ℝ and ρ, ε ∈ ℝ with 0 ≤ ρ ≤ 1, 0 ≤ ε, 0 ≤ e 0 and e (k+1) ≤ ρ * e k + ε for all k, every k satisfies e k ≤ e 0 + ε * k."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "statement": "For all real a, b, c, the localEnergy functional satisfies localEnergy a b c = (b - (a + c) / 2)^2 + (a - c)^2 / 4, decomposing into a midpoint-deviation square plus a curvature square."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "statement": "For all real a, b, c, localEnergy a b c = (a - c)^2 / 4 if and only if 2 * b = a + c; the minimum over b is attained exactly at the midpoint b = (a + c) / 2."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s005",
+      "statement": "For all real a, b, c, localEnergy a b c ≥ (a - c)^2 / 4."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.C2GradientAlg.adaptive_no_exact_gradient"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.C2GradientAlg.affine_models_agree_with_distinct_gradients"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.C2GradientAlg.cube_remainder_bound"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.C2GradientAlg.cube_sum_sq_le"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.C2GradientAlg.cube_taylor_remainder"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.C2GradientAlg.exists_nontrivial_kernel_vector"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.C2GradientAlg.exists_nonzero_gradient_model_vanishing_on_queries"
+    },
+    {
+      "claims": [
+        "c004",
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.C2GradientAlg.gradient_value_c2_same_record_consumer"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.C2GradientAlg.no_exact_gradient_from_le_d_queries"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.C2GradientAlg.numericalGradientAlgorithm"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.C2GradientAlg.phase_error_bound"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.C2GradientAlg.quadratic_remainder_bound"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.FullRange.fullRangeCharacterKickback"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.FullRange.fullRangeFixedPointPrecision"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.FullRange.fullRangeGradientReadout"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.FullRange.fullRangePrecisionBits"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.fourierAmp_norm_eq"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.fourierAmp_period"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.fourierAmp_zero"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.gradient_affine_precision_cos2_window"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.gradient_char_prep_inverse_qft"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.gradient_readout_inner_phase_error"
+    },
+    {
+      "claims": [
+        "c005",
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.gradient_value_c2_rounded_consumer"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.gradient_value_rounded_table_precision"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.joint_prob_eq_prod"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.measProb_phasePerturbed_single_ge_cos_sq"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.normSq_overlap_phasePerturbed_ge_cos_sq"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.overlap_preserved_by_isometry"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.prob_ge_four_div_pi_sq"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.quantumRequiredBits_eq_classicalRequiredBits_add"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.quantumRequiredBits_eq_n_add"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.quantumRequiredBits_gap_independent_of_n"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.quantumRequiredBits_sub_classicalRequiredBits"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.quantumRequiredBits_sub_classicalRequiredBits_pi_div_eight"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.re_overlap_phasePerturbed_ge_cos"
+    },
+    {
+      "claims": [
+        "c006",
+        "c012"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.StationaryPhase.stationaryPhaseVariance"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.StepSizes.both_step_inverses"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.StepSizes.centered_total_error"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.StepSizes.centered_truncation"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.StepSizes.centered_value_error"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.StepSizes.classicalQuantumStepSizes"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.StepSizes.classical_step_inverse"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.StepSizes.quantum_step_inverse"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.ValueKickback.gradient_value_one_query_clean_fourier_consumer"
+    },
+    {
+      "claims": [
+        "c007",
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.ValueKickback.gradient_value_precision_actual_readout_event"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.ValueKickback.gradient_value_query_actual_kickback"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.SignalPrimitive.GridGradient.gradient_affine_actual_exact_readout"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.SignalPrimitive.GridGradient.gradient_coordinate_qft_word_unitarity"
+    },
+    {
+      "claims": [
+        "c004",
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.SignalPrimitive.GridGradient.gradient_quadratic_function_consumer"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.SignalPrimitive.GridGradient.gradient_second_derivative_remainder"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.SignalPrimitive.GridGradient.gradient_smooth_function_actual_consumer"
+    },
+    {
+      "claims": [
+        "c004",
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.FastGradEst04.C2GradientAlg.local_numerical_gradient"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.FastGradEst04.C2GradientAlg.local_second_derivative_remainder"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.FastGradEst04.Downstream.error_accumulation",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.FastGradEst04.Downstream.localEnergy_completion",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.FastGradEst04.Downstream.localEnergy_eq_iff",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.FastGradEst04.Downstream.localEnergy_ge",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Papers.FastGradEst04.HigherOracle.classicalQueries_eq"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Papers.FastGradEst04.HigherOracle.inputDependentPhase_not_global"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Papers.FastGradEst04.HigherOracle.queryRec_pos"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Papers.FastGradEst04.HigherOracle.recursionQueries_eq"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Papers.FastGradEst04.HigherOracle.recursion_matches_classical"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Papers.FastGradEst04.PeakNumerics.rotated_square_orthogonal"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Papers.FastGradEst04.PeakNumerics.rotated_square_side_pos"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Papers.FastGradEst04.PeakNumerics.rotated_square_sides"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Papers.FastGradEst04.PeakNumerics.sigmaSq1D_eq"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Papers.FastGradEst04.PeakNumerics.sigmaSq1D_figure2_value"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Papers.FastGradEst04.PeakNumerics.sigmaSq1D_scale_N"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Papers.FastGradEst04.PeakNumerics.sigmaSq1D_scale_alpha"
+    }
+  ],
+  "title": "Fast quantum algorithm for numerical gradient estimation",
+  "venue": "arXiv:quant-ph/0405146v2 (fixed preprint; year follows first submission)",
+  "year": "2004"
+}

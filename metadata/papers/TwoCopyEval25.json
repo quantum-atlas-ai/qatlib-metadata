@@ -1,0 +1,405 @@
+{
+  "arxiv_id": "2508.11744",
+  "authors": [
+    "Viet T. Tran",
+    "Richard Kueng"
+  ],
+  "cite_key": "TwoCopyEval25",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c001",
+      "locator": "PDF p. 2 Fig. 1(a), p. 3 §II-B Eq. (3)",
+      "statement": "The first-copy CNOT controls receive Hadamards and both copies are measured in the computational basis. For each Pauli word P, the signed joint Bell score on ρ⊗ρ has expectation |tr(Pρ)|²."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "PDF pp. 3–4 §II-B, p. 5 §III-A stage 1",
+      "statement": "Independent Bell trials use a common record for all target Pauli words, estimate the squared means, then take square roots. The stated sample bound is O(log|S|/ε⁴) at the paper's high-probability convention."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c003",
+      "locator": "PDF p. 3 §II-A, Eqs. (1)–(2)",
+      "statement": "Pauli pairs commute or anticommute, and doubled Pauli words commute in either case. The introductory text additionally gives 4ⁿ/2^{weight(P)} as the number of words commuting with P."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c004",
+      "locator": "PDF pp. 4–5 Eqs. (4),(7), p. 6 Algorithm 1",
+      "statement": "Threshold the estimated magnitude at 3ε/4 and look for a Hermitian, positive semidefinite trace-one mimicking state σ with |tr(Pσ)|≥ε/4 on the selected support. The stage consumes single-copy Pauli data."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c005",
+      "locator": "PDF p. 4 Eqs. (5)–(6), p. 5 §III-A stage 3",
+      "statement": "Paired Bell sampling of ρ⊗σ estimates tr(Pρ)tr(Pσ). On the required kept support, the known nonzero σ trace supplies the sign correction. The product has scale ε² under the lower-magnitude assumptions and needs the stated quartic-precision repeated-trial budget."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c006",
+      "locator": "PDF pp. 2,5 Fig. 1(a,d), §III-A and Eq. (8)",
+      "statement": "The paired circuit uses n pairwise CNOTs and n Hadamards before computational measurements. The three-stage sample bound includes the Stage 2 update and per-update copies of ρ as well as Stage 1 and 3 Bell rounds."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c007",
+      "locator": "PDF pp. 5–6 §III-B, Algorithm 1 and Subroutines 1–2",
+      "statement": "The original MMW updates a Gibbs Hamiltonian with a sign direction, while the adaptive update uses a proportional residual, grows accepted steps, halves failed proposals and rejects ineffective changes below its numerical threshold."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c008",
+      "locator": "PDF p. 3 §II-B Eq. (3) and square-root remark, p. 4 §III-A Stage 1, p. 6 Algorithm 1 input guarantee",
+      "statement": "Stage 1 Bell data estimate the squared magnitude |tr(Pρ)|² to additive accuracy ε². Taking the nonnegative square root of the clipped estimate then yields an ε-accurate magnitude: if |estimate − |tr(Pρ)|²| ≤ ε², then |√(max 0 estimate) − |tr(Pρ)|| ≤ ε. The paper notes that the square root amplifies approximation errors, which is why quartic 1/ε⁴ precision is requested, and clips small magnitudes to zero by thresholding."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "The quoted bounds and the ⌈64n/ε²⌉ stopping time exist only as prose and algorithmic parameters; no Lean theorem captures the concentration inequality, the uniform maximum over |S| words or the simultaneous three-stage bound. Only the ε²-accuracy to ε square-root propagation is formalized.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TwoCopyEval25/MainResults/BellMagnitude.lean",
+          "fqn": "Qatlib.Papers.TwoCopyEval25.MainResults.magnitude_error_of_score",
+          "note": "Supplies the squared-estimate-to-magnitude error step that drives the 1/ε⁴ demand; the sample-count scaling itself is unformalized."
+        }
+      ],
+      "rank": "C-",
+      "target": "Stage-wise sample budgets O(log|S|/ε⁴) for magnitude and sign Bell rounds, O(n/ε²) Stage 2 iterations with O(log(n/ε)/ε²) single-copy measurements per update, and O(n log(n/ε)/ε⁴) total sample complexity, plus the fitted finite-size exponents."
+    },
+    "circuit": {
+      "boundary": "No circuit formalization is present in these bindings; an indexed CNOT/Hadamard analyzer for identical copies, state preparation of the Gibbs mimicking state σ and general Clifford compilation remain outside the library evidence.",
+      "rank": "D+",
+      "target": "The two-copy Bell-sampling circuit: n pairwise CNOTs and n single-qubit Hadamards before computational-basis measurement, applied to ρ⊗ρ for magnitudes and ρ⊗σ for signs, avoiding high-degree entangled measurements."
+    },
+    "math": {
+      "boundary": "Only the measurement-statistics identity, its scalar error propagation and the Pauli commutation core are formalized; support thresholding, the mimicking-state feasibility problem, sign recovery via tr(Pσ) and MMW convergence are not formalized.",
+      "covered_by": [
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/TwoCopyEval25/MainResults/BellMagnitude.lean",
+          "fqn": "Qatlib.Papers.TwoCopyEval25.MainResults.paired_magnitude",
+          "note": "Formal paired-score expectation matches the paper's Bell-score identity."
+        },
+        {
+          "coverage": "full",
+          "file": "Qatlib/Papers/TwoCopyEval25/MainResults/BellMagnitude.lean",
+          "fqn": "Qatlib.Papers.TwoCopyEval25.MainResults.magnitude_error_of_score",
+          "note": "Deterministic square-root/clipping error bound for the magnitude stage."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/PauliClifford/PauliAlgebra/CliffordTableauConstruction.lean",
+          "fqn": "Qatlib.Concepts.PauliClifford.PauliAlgebra.CliffordTableauConstruction.op_commute_iff",
+          "note": "Operator commutativity characterized by the Pauli commutation predicate."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/PauliClifford/PauliAlgebra/CliffordTableauConstruction.lean",
+          "fqn": "Qatlib.Concepts.PauliClifford.PauliAlgebra.CliffordTableauConstruction.op_mul_comm_symplectic",
+          "note": "Symplectic sign of the product records commutation versus anticommutation."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/PauliClifford/PauliAlgebra/CliffordTableauConstruction.lean",
+          "fqn": "Qatlib.Concepts.PauliClifford.PauliAlgebra.CliffordTableauConstruction.op_mul_self",
+          "note": "Hermitian Pauli words square to the identity, supporting the doubled-word cancellation."
+        }
+      ],
+      "rank": "B",
+      "target": "The two-copy Bell-score identity E[signed joint score on ρ⊗ρ] = |tr(Pρ)|², the deterministic ε²→ε square-root error bound for magnitude estimates, and the Pauli (anti)commutation and doubled-word self-inverse facts underpinning joint measurability."
+    },
+    "resource": {
+      "boundary": "Budgets are recorded only as paper claims and algorithm text; copies of ρ, per-update measurement counts, Gibbs-state preparation cost and classical optimization cost are not formally accounted.",
+      "rank": "D",
+      "target": "Resource accounting across the three stages: independent Bell repetitions for magnitudes and signs, per-update single-copy Pauli measurements, T = ⌈64n/ε²⌉ Hamiltonian updates, additional Gibbs-state computations per adaptive step, and classical postprocessing."
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "doi": "10.1109/qce65121.2025.00177",
+  "errata": [
+    {
+      "assessment": {
+        "basis": "The known-mistakes record m001 (source_defect_confirmed) documents the defect; the fixed PDF is not available locally, so the printed sentence was not re-read here. The algebra was re-checked independently: a Pauli word commutes with X ⊗ X exactly when an even number of its two letters anticommute with X, giving 2·2 + 2·2 = 8 words, and the general count for a nonidentity word of weight at least one is 4^n / 2, which coincides with the printed formula only at weight one. The doubled-word identity of Eq. (2) and the square in Eq. (3) are unaffected because both rely on the even cancellation of the sign.",
+        "status": "documented"
+      },
+      "claims": [
+        "c003"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2508.11744v1#page=3"
+        ],
+        "locator": "§II-A introductory commutation-count sentence (fixed arXiv:2508.11744v1, PDF p. 3)"
+      },
+      "summary": "The displayed count 4^n / 2^(weight P) of Pauli words commuting with P is the strict sitewise count and is wrong for every nonidentity P of weight at least two: for P = X ⊗ X eight words commute (I⊗I, I⊗X, X⊗I, X⊗X, Y⊗Y, Y⊗Z, Z⊗Y, Z⊗Z) while the formula gives four, and Z ⊗ Z commutes with X ⊗ X."
+    }
+  ],
+  "id": "TwoCopyEval25",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 10, bibliography [1].",
+      "target": "InfoLearnHKP21"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 10, bibliography [2]. The printed citation is the SODA 2025 proceedings edition, DOI 10.1137/1.9781611978322.27.",
+      "target": "TriplyShadow24"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 10–11, bibliography [3].",
+      "target": "ext:TwoCopyEval25:R03"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 11, bibliography [4].",
+      "target": "ext:TwoCopyEval25:R04"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 11, bibliography [5].",
+      "target": "ext:TwoCopyEval25:R05"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 11, bibliography [6].",
+      "target": "ext:TwoCopyEval25:R06"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 11, bibliography [7].",
+      "target": "ext:TwoCopyEval25:R07"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 11, bibliography [8].",
+      "target": "ext:TwoCopyEval25:R08"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 11, bibliography [9].",
+      "target": "ext:TwoCopyEval25:R09"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 11, bibliography [10].",
+      "target": "ext:TwoCopyEval25:R10"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 11, bibliography [11].",
+      "target": "ext:TwoCopyEval25:R11"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 11–12, bibliography [12].",
+      "target": "ext:TwoCopyEval25:R12"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 11, bibliography [13].",
+      "target": "ext:TwoCopyEval25:R13"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 11, bibliography [14].",
+      "target": "ext:TwoCopyEval25:R14"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 11, bibliography [15].",
+      "target": "ext:TwoCopyEval25:R15"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 11, bibliography [16].",
+      "target": "ext:TwoCopyEval25:R16"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 11, bibliography [17].",
+      "target": "ext:TwoCopyEval25:R17"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 11, bibliography [18].",
+      "target": "ext:TwoCopyEval25:R18"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 11, bibliography [19].",
+      "target": "ext:TwoCopyEval25:R19"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 11, bibliography [20].",
+      "target": "ext:TwoCopyEval25:R20"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 11, bibliography [21].",
+      "target": "ext:TwoCopyEval25:R21"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 11, bibliography [22].",
+      "target": "ext:TwoCopyEval25:R22"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 11–12, bibliography [23].",
+      "target": "ext:TwoCopyEval25:R23"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 12, bibliography [24].",
+      "target": "ExpLearnHuang21"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 12, bibliography [25].",
+      "target": "ext:TwoCopyEval25:R25"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 12, bibliography [26].",
+      "target": "ext:TwoCopyEval25:R26"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 12, bibliography [27].",
+      "target": "ext:TwoCopyEval25:R27"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 12, bibliography [28].",
+      "target": "QMetropolis11"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 12, bibliography [29].",
+      "target": "ext:TwoCopyEval25:R29"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 12, bibliography [30].",
+      "target": "ext:TwoCopyEval25:R30"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 12, bibliography [31].",
+      "target": "ext:TwoCopyEval25:R31"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 12, bibliography [32].",
+      "target": "ext:TwoCopyEval25:R32"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 12, bibliography [33].",
+      "target": "ext:TwoCopyEval25:R33"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 12, bibliography [34].",
+      "target": "ext:TwoCopyEval25:R34"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 12, bibliography [35].",
+      "target": "ext:TwoCopyEval25:R35"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 12, bibliography [36].",
+      "target": "ext:TwoCopyEval25:R36"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv:2508.11744v1 PDF pp. 12, bibliography [37].",
+      "target": "ext:TwoCopyEval25:R37"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "f233596f007c39d887aace8e47ae3f6c93c43d41381e379b7d011b9ac66ba518",
+    "url": "https://arxiv.org/pdf/2508.11744v1",
+    "version": "v1"
+  },
+  "summary": "This paper reports an empirical, noise-free classical-simulation evaluation of the triply efficient Pauli shadow tomography protocol of King, Gosset, Kothari and Babbush. The protocol estimates all target Pauli expectations in three stages: two-copy Bell measurements on ρ⊗ρ for the magnitudes, a matrix multiplicative weights (MMW) feasibility solve over density matrices to construct a mimicking state σ from single-copy Pauli data, and Bell measurements on ρ⊗σ to recover the signs. The authors replace the original MMW update with an adaptive Hamiltonian-update variant (v2) that scales the correction by the residual violation, grows accepted step sizes, halves failed proposals and halts on numerically insignificant changes. Benchmarks on GHZ, computational-basis and random Gibbs states for n = 2 to 7 qubits fit stage-wise scaling exponents close to the theoretical O(log|S|/ε⁴) for magnitude and sign estimation and O(n/ε²) for the update count, with comparatively benign constants and far fewer iterations for v2. The results corroborate the predicted scaling for generic Gibbs states and show slightly improved scaling and stability for highly structured stabilizer states.",
+  "supplemental_results": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.PauliClifford.PauliAlgebra.CliffordTableauConstruction.op_commute_iff"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.PauliClifford.PauliAlgebra.CliffordTableauConstruction.op_mul_comm_symplectic"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.PauliClifford.PauliAlgebra.CliffordTableauConstruction.op_mul_self"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.TwoCopyEval25.MainResults.magnitude_error_of_score"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.TwoCopyEval25.MainResults.paired_magnitude"
+    }
+  ],
+  "title": "One, Two, Three: One Empirical Evaluation of a Two-Copy Shadow Tomography Scheme with Triple Efficiency",
+  "venue": "2025 IEEE International Conference on Quantum Computing and Engineering, pp. 1599–1610",
+  "year": "2025"
+}

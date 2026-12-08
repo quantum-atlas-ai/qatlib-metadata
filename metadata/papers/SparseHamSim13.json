@@ -1,0 +1,842 @@
+{
+  "arxiv_id": "1312.1414",
+  "authors": [
+    "Dominic W. Berry",
+    "Andrew M. Childs",
+    "Richard Cleve",
+    "Robin Kothari",
+    "Rolando D. Somma"
+  ],
+  "cite_key": "SparseHamSim13",
+  "claims": [
+    {
+      "aspects": [
+        "asymptotic",
+        "math",
+        "resource"
+      ],
+      "id": "c001",
+      "locator": "Theorem 1.1 (Sparse Hamiltonian simulation)",
+      "statement": "A $d$ -sparse Hamiltonian $H$ acting on n qubits can be simulated for time t within error ǫ with $ { \\boldsymbol { O } } \\bigl ( \\tau \\frac { \\log ( \\tau / \\epsilon ) } { \\log \\log ( \\tau / \\epsilon ) } \\bigr )$ queries and $\\begin{array} { r } { O \\bigl ( \\tau \\frac { \\log ^ { 2 } ( \\tau / \\epsilon ) } { \\log \\log ( \\tau / \\epsilon ) } n \\bigr ) } \\end{array}$ additional 2-qubit gates, where $\\tau : = d ^ { 2 } \\| H \\| _ { \\operatorname* { m a x } } t \\geq 1$ .\n\nOur algorithm has no query dependence on $n$ , improved dependence on $d$ and $t$ , and exponentially improved dependence on $1 / \\epsilon$ . Our new approach to Hamiltonian simulation strictly improves all previous approaches based on product formulas (e.g., [1, 5, 8, 13, 26]). An alternative Hamiltonian simulation method based on a quantum walk [6, 9] is incomparable. That method has query complexity $O ( d \\| H \\| _ { \\operatorname* { m a x } } t / \\sqrt { \\epsilon } )$ , so its performance is better in terms of $\\| H \\| _ { \\operatorname* { m a x } } t$ and $d$ but significantly worse in terms of $\\epsilon$ . Thus, while suboptimal for (say) constant-precision simulation, the results of Theorem 1.1 currently give the best known Hamiltonian simulations as a function of $\\epsilon$ .\n\nEssentially the same approach used for Theorem 1.1 can be applied even when the Hamiltonian is time dependent. The query complexity is unaffected by any such time dependence, except that we take the largest max-norm of the Hamiltonian over all times (i.e., $h : = \\mathrm { m a x } _ { s \\in [ 0 , t ] } \\| H ( s ) \\| _ { \\mathrm { m a x } } \\big )$ . The number of additional 2-qubit g $\\tau$ is redefined as es is $\\begin{array} { r } { O \\big ( \\tau \\frac { \\log ( \\tau / \\epsilon ) \\log ( ( \\tau + \\tau ^ { \\prime } ) / \\epsilon ) } { \\log \\log ( \\tau / \\epsilon ) } n \\big ) } \\end{array}$ $\\tau : = d ^ { 2 } h t$ with where $\\tau ^ { \\prime } : = d ^ { 2 } h ^ { \\prime } t$ with $\\begin{array} { r } { \\begin{array} { r } { h ^ { \\prime } : = \\operatorname* { m a x } _ { s \\in [ 0 , t ] } \\| \\frac { \\mathrm { d } } { \\mathrm { d } s } H ( s ) \\| } \\end{array} } \\end{array}$ . This dependence on $h ^ { \\prime }$ is a dramatic improvement over previous methods for simulating time-dependent Hamiltonians using high-order product formulas [35]. Another previous simulation method [31] also improved the dependence on $h ^ { \\prime }$ , but at the cost of substantially worse dependence on $t$ and $\\epsilon$ .\n\nWhile our approach applies to sparse Hamiltonians in general, it can sometimes be improved using additional structure. In particular, consider the case of a $k$ -local Hamiltonian acting on a system of qubits. (A $k$ -local Hamiltonian acting on subsystems of limited dimension is equivalent to a $k$ -local Hamiltonian acting on qubits with an increased value of $k$ .) Since a term acting only on $k$ qubits is $2 ^ { k }$ -sparse, we can apply Theorem 1.1 with $d = 2 ^ { k } M$ , where $M$ is the total number of local terms. However, by taking the structure of sparse Hamiltonians into account, we find an improved simulation with $\\tau$ replaced by $\\widetilde { \\tau } : = 2 ^ { k } M \\| H \\| _ { \\operatorname* { m a x } } t$ .\n\nThe performance of our algorithm is optimal or nearly optimal as a function of some of its parameters. A lower bound of $\\Omega ( \\| H \\| _ { \\operatorname* { m a x } } t )$ follows from the no-fast-forwarding theorem of [5], showing that our algorithm’s dependence on $\\| H \\| _ { \\operatorname* { m a x } } t$ is almost optimal. However, prior to our\n\nwork, there was no known $\\epsilon$ -dependent lower bound, not even one ruling out algorithms with no dependence on $\\epsilon$ . We show that, surprisingly, our query dependence on $\\epsilon$ in Theorem 1.1 is optimal."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "math"
+      ],
+      "id": "c002",
+      "locator": "Theorem 1.2 ($\\epsilon$-dependent lower bound for Hamiltonian simulation)",
+      "statement": "For any $\\epsilon > 0$ , there exists a $\\mathcal { Q }$ -sparse Hamiltonian $H$ with $\\| H \\| _ { \\operatorname* { m a x } } < 1$ such that simulating $H$ with precision ǫ for constant time requires $\\Omega \\big ( \\frac { \\log ( 1 / \\epsilon ) } { \\log \\log ( 1 / \\epsilon ) } \\big )$ queries.\n\nOur Hamiltonian simulation algorithm is based on a connection to the so-called fractional quantum query model. A result of Cleve, Gottesman, Mosca, Somma, and Yonge-Mallo [17] shows that this model can be simulated with only small overhead using standard, discrete quantum queries. While this can be seen as a kind of Hamiltonian simulation, simulating the dynamics of a sparse Hamiltonian appears a priori unrelated. Here we relate these tasks, giving a simple reduction from Hamiltonian simulation to the problem of simulating (a slight generalization of) the fractional-query model, so that improved simulations of the fractional-query model directly yield improvements in Hamiltonian simulation.\n\nTo introduce the notion of fractional queries, recall that in the usual model of quantum query complexity, we wish to solve a problem whose input $x \\in \\{ 0 , 1 \\} ^ { N }$ is given by an oracle (or black box) that can be queried to learn the bits of $x$ . The measure of complexity, called the query complexity, is the number of times we query the oracle. More precisely, we are given access to a unitary gate $Q _ { x }$ whose action on the basis states $| j \\rangle | b \\rangle$ for all $j \\in [ N ] : = \\{ 1 , 2 , \\dots , N \\}$ and $b \\in \\{ 0 , 1 \\}$ is $Q _ { x } | j \\rangle | b \\rangle = ( - 1 ) ^ { b x _ { j } } | j \\rangle | b \\rangle$ . A quantum query algorithm is a quantum circuit consisting of arbitrary $x$ -independent unitaries and $Q _ { x }$ gates. The query complexity of such an algorithm is the total number of $Q _ { x }$ gates used in the circuit.\n\nThe query model is often used to study the complexity of evaluating a classical function of $x$ . However, it is also natural to consider more general tasks. In order of increasing generality, such tasks include state generation [3], state conversion [25], and implementing unitary operations [6]. Here we focus on the last of these tasks, where for each possible input $x$ we must perform some unitary operation $U _ { x }$ . Considering this task leads to a strong notion of simulation: to simulate a given algorithm in the sense of unitary implementation, one must reproduce the entire correct output state for every possible input state, rather than simply (say) evaluating some predicate in one bit of the output with a fixed input state.\n\nSince quantum mechanics is fundamentally described by the continuous dynamics of the Schr¨odinger equation, it is natural to ask if the query model can be made less discrete. In particular, instead of using the gate $Q _ { x }$ for unit cost, what if we can make half a query for half the cost? This perspective is motivated by the idea that if $Q _ { x }$ is performed by a Hamiltonian running for unit time, we can stop the evolution after half the time to obtain half a query. In general we could run this Hamiltonian for time $\\alpha \\in ( 0 , 1 ]$ at cost $\\alpha$ . This fractional-query model is at least as powerful as the standard (discrete-query) model. More formally, we define the model as follows."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "circuit",
+        "math",
+        "resource"
+      ],
+      "id": "c003",
+      "locator": "Theorem 1.3 (Continuous-query simulation)",
+      "statement": "An algorithm with continuous- or fractional-query complexity $T \\geq 1$ can be simulated with error at most ǫ with $\\begin{array} { r } { O \\big ( T \\frac { \\log ( T / \\epsilon ) } { \\log \\log ( T / \\epsilon ) } \\big ) } \\end{array}$ queries. For continuousquery simulation, if there is a circuit using at most $g$ gates that implements the time evolution due to $H _ { D } ( t )$ between any two times $t _ { 1 }$ and $t _ { 2 }$ with precision $\\epsilon / T$ , then the number of additional 2-qubit gates for the simulation is $\\begin{array} { r } { O \\big ( T \\frac { \\log ( T / \\epsilon ) } { \\log \\log ( T / \\epsilon ) } [ g + \\log ( \\bar { h } T / \\epsilon ) ] \\big ) } \\end{array}$ , where $\\begin{array} { r } { \\bar { h } : = \\frac { 1 } { T } \\int _ { 0 } ^ { T } \\| H _ { D } ( t ) \\| \\mathrm { d } t } \\end{array}$ ."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "math"
+      ],
+      "id": "c004",
+      "locator": "Theorem 3.1 (Equivalence of continuous- and fractional-query models)",
+      "statement": "For any $\\epsilon > 0$ , any algorithm with continuous-query complexity $T$ can be implemented with fractional-query complexity $T$ with error at most $\\epsilon$ and $m = O ( h T ^ { 2 } / \\epsilon )$ fractional-query gates, where $\\begin{array} { r } { \\bar { h } : = \\bar { \\frac { 1 } { T } } \\int _ { 0 } ^ { \\bar { T } } \\| H _ { D } \\bar { ( t ) } \\| \\mathrm { d } { t } } \\end{array}$ is the average norm of the driving Hamiltonian. Conversely, any algorithm with fractional-query complexity $T$ can be implemented with continuous-query complexity $T$ with error at most ǫ.\n\nSince the two models are equivalent, it suffices to convert a fractional-query algorithm to a discrete-query algorithm. We start with a fractional-query algorithm that makes at most 1 query. The result for multiple queries (Lemma 3.8) follows straightforwardly."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c005",
+      "locator": "Lemma 3.2",
+      "statement": "Any algorithm in the fractional-query model with query complexity at most 1 can be implemented with $O \\big ( \\frac { \\log ( 1 / \\epsilon ) } { \\log \\log ( 1 / \\epsilon ) } \\big )$ queries in the discrete-query model with error at most ǫ.\n\nThe construction of the algorithm in this main lemma can be viewed in two steps. First, we show how to unitarily construct a superposition of the required state along with a label in state $\\left| 0 ^ { m + 1 } \\right.$ and another state whose label is orthogonal. The construction is similar to that in [7, 17]; the main difference is that we do not measure the state of the label. (This step is shown in the sequence Lemma 3.3, Lemma 3.4, and Lemma 3.5.) Then, in the second step, rather than performing a fault-correction procedure upon seeing a measurement outcome other than $0 ^ { m + 1 }$ , we perform the underlying unitary operation in the first step three times (one of which is backwards) in conjunction with certain reflections to arrive at the required state. This step can be viewed as applying a generalization of amplitude amplification that is shown in Lemma 3.6.\n\n![](images/c3ab61799100a4a69f537ccc000dc048a0a64547dcb06ea146e70f96b8f87c5e.jpg)  \nFigure 1: The fractional-query gadget. After performing the controlled- $Q$ operation on the target state $| \\psi \\rangle$ , the operation $Q ^ { \\alpha }$ is performed with amplitude depending on $\\alpha$ .\n\nThe first step of the construction uses the fractional-query gadget [17, Section II.B] shown in Figure 1. This gadget behaves as follows, as we show in Appendix A.2."
+    },
+    {
+      "aspects": [
+        "circuit"
+      ],
+      "id": "c006",
+      "locator": "Lemma 3.4 (Segment Lemma)",
+      "statement": "Let $V$ be a unitary implementable by a fractional-query algorithm with query complexity at most $1 / 5$ , i.e., there exists an m such that $V = U _ { m } Q ^ { \\alpha _ { m } } U _ { m - 1 } \\cdot \\cdot \\cdot U _ { 1 } Q ^ { \\alpha _ { 1 } } U _ { 0 }$ with $\\alpha _ { i } \\geq 0$ for all i and $\\textstyle \\sum _ { i = 1 } ^ { m } \\alpha _ { i } \\leq 1 / 5$ . Let $P$ and $R _ { \\alpha }$ −be as in Lemma 3.3. Then there exists a unitary $\\Upsilon$ on the additional ancilla such that the circuit in Figure $\\mathcal { L }$ performs the map\n\n$$\n\\left| 0 ^ {m + 1} \\right\\rangle \\left| \\psi \\right\\rangle \\mapsto \\frac {1}{2} \\left| 0 ^ {m + 1} \\right\\rangle e ^ {i \\vartheta} V \\left| \\psi \\right\\rangle + \\frac {\\sqrt {3}}{2} \\left| \\Phi^ {\\perp} \\right\\rangle \\tag {4}\n$$\n\nfor some state $| \\Phi ^ { \\perp } \\rangle$ satisfying $( | 0 ^ { m + 1 } \\rangle \\langle 0 ^ { m + 1 } | \\otimes \\mathbb { 1 } ) | \\Phi ^ { \\perp } \\rangle = 0$ and some $\\vartheta \\in [ 0 , 2 \\pi )$\n\nAlthough the segment in Figure 2 makes $m$ queries, it is possible to approximate this segment within precision ǫ using only O( log(1/ǫ)log log(1/ǫ) ) q $\\epsilon$ $O ( \\frac { \\log ( 1 / \\epsilon ) } { \\log \\log ( 1 / \\epsilon ) } )$ log(1/e) ueries. To get some intuition for why this is possible, note that the state on the control registers decides how many queries are performed. For example, if all the control registers were set to $| 0 \\rangle$ when the controlled- $Q$ gates act, then no queries would be performed, even though the circuit contains $m$ query gates. In general, the number of queries performed when the control registers are set to $\\vert b _ { 1 } , b _ { 2 } , \\dots , b _ { m } \\rangle$ is the Hamming weight of $b$ . In Figure 2, the state of the control registers has very little overlap with high-weight states, so we can approximate that state with one that has no overlap with high-weight states. We then show how to rearrange such a circuit to obtain a new circuit that uses very few query gates.\n\nThis lemma follows the same proof structure as Section II.C of [17], but is more general since we do not restrict all the fractional queries to have the same value of $\\alpha$ . This change requires us to use a version of the Chernoff bound for independent (but not necessarily identically distributed) random variables instead of the one used in [17]. The lemma is proved in Appendix A.2."
+    },
+    {
+      "aspects": [
+        "circuit"
+      ],
+      "id": "c007",
+      "locator": "Lemma 3.5 (Approximate Segment Lemma)",
+      "statement": "Let $V$ be a unitary implementable by a fractionalquery algorithm with query complexity at most $1 / 5$ . Then for any $\\epsilon > 0$ , there exists a unitary quantum circuit that makes O log(1/ǫ)log log(1/ǫ)  $O \\big ( \\frac { \\log ( 1 / \\epsilon ) } { \\log \\log ( 1 / \\epsilon ) } \\big )$ discrete queries and, within error ǫ, performs a unitary $U$ acting as\n\n$$\nU \\left| 0 ^ {m + 1} \\right\\rangle \\left| \\psi \\right\\rangle = \\frac {1}{2} \\left| 0 ^ {m + 1} \\right\\rangle e ^ {i \\vartheta} V \\left| \\psi \\right\\rangle + \\frac {\\sqrt {3}}{2} \\left| \\Phi^ {\\perp} \\right\\rangle \\tag {5}\n$$\n\nfor some state $| \\Phi ^ { \\perp } \\rangle$ satisfying $( | 0 ^ { m + 1 } \\rangle \\langle 0 ^ { m + 1 } | \\otimes \\mathbb { 1 } ) | \\Phi ^ { \\perp } \\rangle = 0$ and some $\\vartheta \\in [ 0 , 2 \\pi )$ .\n\nUp to this point our proof is similar to previous approaches [7, 17]. In those previous approaches, the map of Lemma 3.5 was used to probabilistically create the desired state by measuring the first $m + 1$ qubits. With constant probability we obtain the desired state, but in the other case we have a fault and have to recover the original input state. This recovery stage required a fault-correction procedure that is difficult to analyze and considerably harder to make time efficient.\n\nWe avoid these difficulties by introducing oblivious amplitude amplification. Given a unitary $U$ that implements another unitary $V$ with some amplitude (in a certain precise sense), this idea allows one to use a version of amplitude amplification to give a better implementation of $V$ . In particular, as in amplitude amplification, if the amplitude for implementing $V$ is known, we can exactly perform $V$ .\n\nIn standard amplitude amplification, to amplify the “good” part of a state, we need to be able to reflect about the state itself and the projector onto the good subspace. While the latter is easy in our application, we cannot reflect about the unknown input state. Nevertheless, we show the following."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c008",
+      "locator": "Lemma 3.6 (Oblivious amplitude amplification)",
+      "statement": "Let $U$ and $V$ be unitary matrices on $\\mu + n$ qubits and n qubits, respectively, and let $\\theta \\in ( 0 , \\pi / 2 )$ . Suppose that for any n-qubit state $| \\psi \\rangle$ ,\n\n$$\nU | 0 ^ {\\mu} \\rangle | \\psi \\rangle = \\sin (\\theta) | 0 ^ {\\mu} \\rangle V | \\psi \\rangle + \\cos (\\theta) | \\Phi^ {\\perp} \\rangle , \\tag {6}\n$$\n\nwhere $| \\Phi ^ { \\bot } \\rangle$ is an $( \\mu + n )$ -qubit state that depends on $| \\psi \\rangle$ and satisfies $\\Pi | \\Phi ^ { \\bot } \\rangle = 0$ , where $\\Pi : =$ $\\left| 0 ^ { \\mu } \\right. \\left. 0 ^ { \\mu } \\right| \\otimes \\mathbb { 1 }$ . Let $R : = 2 \\Pi - \\mathbb { 1 }$ and $S : = - U R U ^ { \\dagger } R$ . Then for any $\\ell \\in \\mathbb { Z }$ ,\n\n$$\nS ^ {\\ell} U | 0 ^ {\\mu} \\rangle | \\psi \\rangle = \\sin \\big ((2 \\ell + 1) \\theta \\big) | 0 ^ {\\mu} \\rangle V | \\psi \\rangle + \\cos \\big ((2 \\ell + 1) \\theta \\big) | \\Phi^ {\\perp} \\rangle . \\tag {7}\n$$\n\nNote that $R$ is not the reflection about the initial state, so Lemma 3.6 does not follow from amplitude amplification alone. However, in the context described in the lemma, it suffices to use a different reflection.\n\nThe motivation for oblivious amplitude amplification comes from work of Marriott and Watrous on in-place amplification of QMA [27] (see also related work on quantum rewinding for zeroknowledge proofs [33] and on using amplitude amplification to obtain a quadratic improvement [30]). Specifically, the following technical lemma shows that amplitude amplification remains in a certain 2-dimensional subspace in which it is possible to perform the appropriate reflections."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c009",
+      "locator": "Lemma 3.7 (2D Subspace Lemma)",
+      "statement": "Let $U$ and $V$ be unitary matrices on $\\mu + n$ qubits and n qubits, respectively, and let $p \\in ( 0 , 1 )$ . Suppose that for any $n$ -qubit state $| \\psi \\rangle$ ,\n\n$$\nU | 0 ^ {\\mu} \\rangle | \\psi \\rangle = \\sqrt {p} | 0 ^ {\\mu} \\rangle V | \\psi \\rangle + \\sqrt {1 - p} | \\Phi^ {\\perp} \\rangle , \\tag {8}\n$$\n\nwhere $| \\Phi ^ { \\perp } \\rangle$ is an $( \\mu + n )$ -qubit state that depends on $| \\psi \\rangle$ and satisfies $\\Pi | \\Phi ^ { \\perp } \\rangle = 0$ , where $\\Pi : =$ $| 0 ^ { \\mu } \\rangle \\langle 0 ^ { \\mu } | \\otimes \\mathbb { 1 }$ . Then the state $| \\Psi ^ { \\perp } \\rangle$ defined by the equation\n\n$$\nU | \\Psi^ {\\perp} \\rangle := \\sqrt {1 - p} | 0 ^ {\\mu} \\rangle V | \\psi \\rangle - \\sqrt {p} | \\Phi^ {\\perp} \\rangle \\tag {9}\n$$\n\nis orthogonal to $| \\Psi \\rangle : = | 0 ^ { \\mu } \\rangle | \\psi \\rangle$ and satisfies $\\Pi | \\Psi ^ { \\perp } \\rangle = 0$ ."
+    },
+    {
+      "aspects": [
+        "asymptotic"
+      ],
+      "id": "c010",
+      "locator": "Lemma 3.8",
+      "statement": "An algorithm with continuous- or fractional-query complexity $T \\geq 1$ can be simulated with error at most ǫ with $O \\big ( T \\frac { \\log ( T / \\epsilon ) } { \\log \\log ( T / \\epsilon ) } \\big )$ queries."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c011",
+      "locator": "Section 4 'Hamiltonian simulation', Theorem 4.1 (Multiple-query model), source.txt lines 668-673 (proof lines 675-693)",
+      "statement": "Let $\\mathcal{Q}=\\{Q_1,\\dots,Q_\\eta\\}$ be a set of unitaries with eigenvalues $\\pm 1$. Let $U$ be a fractional-query algorithm over $\\mathcal{Q}$ with cost $T$. Let $Q:=\\sum_{j=1}^{\\eta}|j\\rangle\\langle j|\\otimes Q_j$. Then $U$ can be implemented by a circuit that makes $O\\big(T\\,\\frac{\\log(T/\\epsilon)}{\\log\\log(T/\\epsilon)}\\big)$ queries to $Q$ with error at most $\\epsilon$."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c012",
+      "locator": "Section 4, Corollary 4.2, source.txt lines 703-709",
+      "statement": "For a Hamiltonian $H=\\sum_{j=1}^{\\eta}H_j$, where $H_j$ has eigenvalues $0$ and $\\pi$ for all $j\\in[\\eta]$, define $Q:=\\sum_j |j\\rangle\\langle j|\\otimes e^{-iH_j}$. The unitary $e^{-iHt}$ can be implemented by a fractional-query algorithm over $Q$, up to error $\\epsilon$, with query complexity $\\tau=\\eta t$ and $O(\\eta^3 t^2/\\epsilon)$ fractional-query gates. Thus $e^{-iHt}$ can be implemented up to error $\\epsilon$ by a circuit with $O\\big(\\tau\\,\\frac{\\log(\\tau/\\epsilon)}{\\log\\log(\\tau/\\epsilon)}\\big)$ invocations of $Q$."
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "c013",
+      "locator": "Section 4, Lemma 4.3, source.txt lines 716-719 (proof lines 721-757)",
+      "statement": "For any 1-sparse Hamiltonian $G$ and precision $\\gamma>0$, there exist $O(\\|G\\|_{\\max}/\\gamma)$ Hamiltonians $G_j$ with eigenvalues $\\pm 1$ such that $\\|G-\\gamma\\sum_j G_j\\|_{\\max}\\le\\sqrt{2}\\,\\gamma$."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "math"
+      ],
+      "id": "c014",
+      "locator": "Section 4, Lemma 4.4, source.txt lines 768-769 (proof lines 771-792)",
+      "statement": "If $H$ is a $d$-sparse Hamiltonian, there exists a decomposition $H=\\sum_{j=1}^{d^2}H_j$ where each $H_j$ is 1-sparse and a query to any $H_j$ can be simulated with $O(1)$ queries to $H$."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c015",
+      "locator": "Section 4, Lemma 4.5, source.txt lines 817-820",
+      "statement": "A $d$-sparse Hamiltonian $H$ can be simulated for time $t$ with error at most $\\epsilon$ using $O\\big(\\tau\\,\\frac{\\log(\\tau/\\epsilon)}{\\log\\log(\\tau/\\epsilon)}\\big)$ queries, where $\\tau:=d^2\\|H\\|_{\\max}t\\ge 1$. (The paper notes this is the query-complexity part of Theorem 1.1.)"
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "math"
+      ],
+      "id": "c016",
+      "locator": "Section 6 (lower bounds), Theorem 6.1 ($\\epsilon$-dependent lower bound for continuous-query simulation), source.txt lines 1059-1063 (proof lines 1064 onward)",
+      "statement": "For any $\\epsilon>0$, given a query Hamiltonian $H_x$ for a string of $N=\\Theta\\big(\\frac{\\log(1/\\epsilon)}{\\log\\log(1/\\epsilon)}\\big)$ bits, simulating $H_x+H_D(t)$ for constant time with precision $\\epsilon$ requires $\\Omega(N)$ queries."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "math"
+      ],
+      "id": "c017",
+      "kind": "lemma",
+      "locator": "Section 3 and Appendix A.2, Lemma 3.3, Eq. (3)",
+      "statement": "Let Q be a unitary matrix with eigenvalues +/-1 and alpha in [0,1]. The circuit of Figure 1 with R_alpha and P maps |0>|psi> to sqrt(q_alpha)|0> e^{-i pi alpha/2} Q^alpha|psi> + sqrt(1 - q_alpha)|1>|phi> for some |phi>, with c = cos(pi alpha/2), s = sin(pi alpha/2) and q_alpha = 1/(c+s)^2 = 1/(1+sin(pi alpha))."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "math",
+        "resource"
+      ],
+      "id": "c018",
+      "locator": "Section 1, paragraph after Theorem 1.1 (time-dependent Hamiltonians)",
+      "statement": "The construction of Theorem 1.1 extends to a time-dependent Hamiltonian $H(s)$, $s \\in [0,t]$: the query complexity is unaffected except that $\\tau := d^2 h t$ with $h := \\max_{s \\in [0,t]} \\|H(s)\\|_{\\max}$, while the number of additional 2-qubit gates becomes $O\\big(\\tau \\frac{\\log(\\tau/\\epsilon)\\,\\log((\\tau+\\tau')/\\epsilon)}{\\log\\log(\\tau/\\epsilon)}\\, n\\big)$ with $\\tau' := d^2 h' t$ and $h' := \\max_{s \\in [0,t]} \\|\\frac{d}{ds} H(s)\\|$, so the gate cost depends only logarithmically on the derivative bound $h'$."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "math",
+        "resource"
+      ],
+      "id": "c019",
+      "locator": "Section 1, paragraph on $k$-local Hamiltonians (also restated at the end of Section 4)",
+      "statement": "For a $k$-local Hamiltonian on qubits with $M$ local terms, using the sparse structure (a term acting on at most $k$ qubits is $2^k$-sparse; colour an edge between $x$ and $y$ by which of the $k$ bits are flipped, giving a $2^k$-colouring instead of the $4^k$-colouring) gives a simulation as in Theorem 1.1 but with $\\tau$ replaced by $\\tilde{\\tau} := 2^k M \\|H\\|_{\\max} t$, improving on the direct application of Theorem 1.1 with $d = 2^k M$."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c020",
+      "locator": "Section 3, Lemma 3.3 (Eq. (3) and the sentence following it), Appendix A.2",
+      "statement": "For a unitary $Q$ with eigenvalues $\\pm 1$ and $\\alpha \\in [0,1]$, the fractional power is $Q^{\\alpha} = \\frac{1}{2}(1+Q) + e^{-i\\pi\\alpha}\\frac{1}{2}(1-Q) = e^{-i\\pi\\alpha/2}\\big(\\cos(\\pi\\alpha/2)\\,\\mathbb{1} + i \\sin(\\pi\\alpha/2)\\, Q\\big)$; the gadget of Figure 1 additionally yields the exact orthogonal branch $|\\phi\\rangle = e^{-i\\pi/4} Q^{-1/2}|\\psi\\rangle$, a fact the paper states but does not use in its analysis."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c021",
+      "locator": "Section 3, proof of Lemma 3.7 (Eqs. (12)-(15) and the Jordan's-lemma paragraph)",
+      "statement": "Under the hypotheses of Lemma 3.7 (unitary $U$ on $\\mu+n$ qubits, unitary $V$ on $n$ qubits, $p \\in (0,1)$, $U|0^{\\mu}\\rangle|\\psi\\rangle = \\sqrt{p}\\,|0^{\\mu}\\rangle V|\\psi\\rangle + \\sqrt{1-p}\\,|\\Phi^{\\perp}\\rangle$ with $\\Pi|\\Phi^{\\perp}\\rangle = 0$ and $\\Pi := |0^{\\mu}\\rangle\\langle 0^{\\mu}| \\otimes \\mathbb{1}$), the operator $Q := (\\langle 0^{\\mu}| \\otimes \\mathbb{1}) U^{\\dagger} \\Pi U (|0^{\\mu}\\rangle \\otimes \\mathbb{1})$ equals $p\\,\\mathbb{1}$, and the space decomposes into exactly $2^{n}$ two-dimensional subspaces invariant under $\\Pi$ and $U^{\\dagger}\\Pi U$, on each of which $\\Pi$ is a rank-one projector."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c022",
+      "locator": "Appendix A.2, Lemma 3.3 (Gadget Lemma), Eq. (48)",
+      "statement": "For a unitary $Q$ with eigenvalues $\\pm 1$ and $\\alpha \\in [0,1]$, the Figure 1 circuit with $R_\\alpha$ and $P$ maps $|0\\rangle|\\psi\\rangle$ to exactly $\\sqrt{q_\\alpha}\\,|0\\rangle e^{i\\pi\\alpha/2}Q^\\alpha|\\psi\\rangle + \\sqrt{q_\\alpha \\sin(\\pi\\alpha)}\\,|1\\rangle e^{-i\\pi/4}Q^{-1/2}|\\psi\\rangle$, with $c := \\cos(\\pi\\alpha/2)$, $s := \\sin(\\pi\\alpha/2)$, $q_\\alpha = 1/(c+s)^2 = 1/(1+\\sin(\\pi\\alpha))$."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c023",
+      "locator": "Appendix A.2, Lemma 3.4 (Segment Lemma) proof, Eq. (50)",
+      "statement": "For $V = U_m Q^{\\alpha_m} U_{m-1} \\cdots U_1 Q^{\\alpha_1} U_0$ with all $\\alpha_i \\ge 0$ and $\\sum_{i=1}^m \\alpha_i \\le 1/5$, the success probability of the $m$-gadget segment is $p = \\prod_{i=1}^m q_{\\alpha_i} = \\prod_{i=1}^m 1/(1+\\sin(\\pi\\alpha_i)) \\ge \\prod_i 1/(1+\\pi\\alpha_i) \\ge 1-\\pi\\sum_i \\alpha_i \\ge 1-\\pi/5 > 1/4$, hence $\\sqrt{p} > 1/2$ and there is an ancilla unitary $\\Upsilon$ sending $|0\\rangle$ to $\\frac{1}{2\\sqrt{p}}|0\\rangle + (1-\\frac{1}{4p})^{1/2}|1\\rangle$, so the amplitude on $|0^{m+1}\\rangle$ becomes exactly $1/2$."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c024",
+      "locator": "Appendix A.2, Lemma 3.5 (Approximate Segment Lemma) proof, Eq. (51) and Hamming-weight truncation",
+      "statement": "In the proof of Lemma 3.5, with independent $X_i$ satisfying $\\Pr(X_i=1) = s_i/(c_i+s_i)$ and $\\mu = \\sum_i \\Pr(X_i=1) \\le \\sum_i \\sin(\\pi\\alpha_i/2) \\le \\pi/10 \\le 1$, the Chernoff bound gives $\\Pr(\\sum_i X_i > k) < e^k/k^k$ for $k = (1+\\delta)\\mu$; taking $k = \\Omega(\\log(1/\\epsilon)/\\log\\log(1/\\epsilon))$ makes this tail less than $\\epsilon^2/2$, so the truncated control state $|\\tilde{\\zeta}\\rangle$ has inner product at least $1-\\epsilon^2/2$ with the exact $|\\zeta\\rangle$ and the segment is reproduced within error $\\epsilon$ by a circuit with at most $k$ query gates."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "Only the bounding functions and their positivity in the regimes exp 1 < τ/ε (and 1 ≤ n for the gate bound) are formalised (`queryBound`, `gateBound`, `lowerBoundRate`). No theorem relates a counted word to these functions, and the cost identities proved only equate `fracCost` with weighted time. Every asymptotic statement and the ε-dependent lower bound are unproved.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SparseHamSim13/MainResults/Model/SparseSimModel.lean",
+          "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.queryBound_pos",
+          "note": "Positivity of the query bound under 0 < ε and exp 1 < τ/ε; an arithmetic prerequisite, not an asymptotic complexity statement."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SparseHamSim13/MainResults/Model/SparseSimModel.lean",
+          "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.gateBound_pos",
+          "note": "Positivity of the gate bound for 1 ≤ n in the same regime."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SparseHamSim13/MainResults/Model/SparseSimModel.lean",
+          "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.lowerBoundRate_pos",
+          "note": "Positivity of log(1/ε)/log log(1/ε) in its regime; the lower bound itself is not formalised."
+        }
+      ],
+      "rank": "D+",
+      "target": "The paper's stated complexities in τ = d²‖H‖max t ≥ 1: O(τ log(τ/ε)/log log(τ/ε)) queries and O(τ log²(τ/ε)/log log(τ/ε)·n) gates (Theorem 1.1, p. 2), the T-parameterised bounds of Theorem 1.3, Lemma 3.8 and Theorem 4.1, and the Ω(log(1/ε)/log log(1/ε)) lower bounds (Theorem 1.2, p. 3; Theorem 6.1)."
+    },
+    "circuit": {
+      "boundary": "Interface and rotation core only: oracle unitarity, exact row action on encoded basis records, a well-formed counted body, error-ε approximation on the data register, the 2-dimensional subspace and range-reflection identities, Lemma 3.6's rotation, and the exact continuous -> fractional translation. Missing: any register-level gadget or gate synthesis, the Chernoff/segment estimate, control-register bookkeeping with the V_j gates, the decomposition and colouring, and error accumulation over segments.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SparseHamSim13/MainResults/ObliviousAmplification/ObliviousAmplitudeAmplification.lean",
+          "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.lemma_3_6_oblivious_amplitude_amplification",
+          "note": "Circuit-algebra step converting an amplitude-p implementation into an exact one; no registers or gates constructed."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SparseHamSim13/MainResults/RangeReflection.lean",
+          "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.oblivious_rotation_with_range_reflection",
+          "note": "Rotation built from the orthogonal-range reflection R = 2Π - 1 and the reflected unitary S; the concrete register embedding is absent."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SparseHamSim13/MainResults/RangeReflection.lean",
+          "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.range_projection_zero_iff",
+          "note": "Projector-kernel characterisation used to state the perpendicular branch; a supporting identity, not a construction step."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SparseHamSim13/MainResults/Model/SparseSimModel.lean",
+          "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.SparseSimulationWord.oracle_row_spec",
+          "note": "Exact row-oracle action on the encoded basis state; states the interface, not the segment circuit."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SparseHamSim13/MainResults/Model/SparseSimModel.lean",
+          "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.SparseSimulationWord.body_well_formed",
+          "note": "Well-formed counted body of the target word; the existence of such a body is not proved."
+        }
+      ],
+      "rank": "C-",
+      "target": "The constructed processes and their semantics: the counted discrete-query word over the sparse row oracle implementing e^{-iHt} on the data register with clean ancillas (`SparseSimulationWord`); the segment/gadget circuit of Lemmas 3.3-3.5 giving O(log(1/ε)/log log(1/ε)) discrete queries with |0^{m+1}⟩|ψ⟩ -> (1/2)|0^{m+1}⟩ e^{iϑ} V|ψ⟩ + (√3/2)|Φ⊥⟩; the multiple-oracle control-register construction of Theorem 4.1 with Q = Σ_j |j⟩⟨j| ⊗ Q_j; and the decomposition/colouring stage of Lemmas 4.3-4.4."
+    },
+    "math": {
+      "boundary": "The word interface is fully specified (`SparseSimulationWord`: well-formed counted body, unitary oracle with exact row action, and approximation to e^{-iHt} within ε on the data register). Lemma 3.7's two conclusions hold for abstract complex inner-product spaces with the range projection and reflection derived, Lemma 3.6's Eq. (7) holds for every integer ℓ, and every finite continuous program is exactly a fractional word. No inhabitant of the target word is constructed, so the simulation theorem itself, error accumulation over segments, the ε-dependent lower bounds and the decomposition lemmas remain unproved; paper-layer results are only negative (refutations of retired pointwise forms, model gaps).",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SparseHamSim13/MainResults/ObliviousAmplification/TwoDSubspace.lean",
+          "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.twoD_subspace_lemma",
+          "note": "Lemma 3.7's support identity and orthogonality of the perpendicular branch, for abstract A, U, V, Φ with 0 < p < 1."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SparseHamSim13/MainResults/ObliviousAmplification/ObliviousAmplitudeAmplification.lean",
+          "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.lemma_3_6_oblivious_amplitude_amplification",
+          "note": "Eq. (7) with rotation angle (2ℓ+1)θ for all integer ℓ; the reflection is supplied as a hypothesis."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SparseHamSim13/MainResults/BoundProbe.lean",
+          "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.continuous_frac_exact",
+          "note": "Exact matrix identity continuous program -> fractional word; asserts no normalised query cost or discretisation bound."
+        }
+      ],
+      "rank": "C",
+      "target": "Correctness and error semantics of the sparse-Hamiltonian simulation: e^{-iHt} implemented on the data register to error ε in operator norm (Theorem 1.1, p. 2), the oblivious-amplification identities of Lemmas 3.6-3.7 (p. 9, Eqs. 6-11), and the exact continuous/fractional equivalence of Theorem 3.1 (p. 7)."
+    },
+    "resource": {
+      "boundary": "The counting apparatus (`adjointQueryCount`, `fracQueryCount`, `fracGateCount`, `fracCost`, `ContinuousProgram.queryCount`) and exact cost identities (weighted time, and time for unit weights) exist, but no count of any source algorithm is bounded. The model cannot yet support a resource claim: `free_gate_bypass` makes every unitary a well-formed word with zero counted queries (gate cost untracked), and `no_half_budget`, `sparse_refuted` and `multi_refuted` refute the retired pointwise budgets at ε = 1/2, so any future count must be asymptotic.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SparseHamSim13/MainResults/WeightedBudget.lean",
+          "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.frac_cost_continuous_embed",
+          "note": "Exact cost of the embedded word: sum over segments of duration times max entry; an accounting identity, not a bound."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SparseHamSim13/MainResults/WeightedBudget.lean",
+          "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.frac_cost_eq_time_of_unit_weights",
+          "note": "For unit max-entry weights the fractional cost equals total time; the normalisation used by Theorem 3.1, still without a complexity bound."
+        }
+      ],
+      "rank": "D+",
+      "target": "The paper's billed costs in its own units: O(τ log(τ/ε)/log log(τ/ε)) oracle queries and O(τ log²(τ/ε)/log log(τ/ε)·n) additional 2-qubit gates (Theorem 1.1, p. 2); O(log(1/ε)/log log(1/ε)) discrete queries per one-query fractional algorithm (Lemma 3.2, p. 7); m = O(ℏT²/ε) fractional-query gates (Theorem 3.1, p. 7); O(T log(T/ε)/log log(T/ε)) queries to Q (Theorem 4.1, p. 12); O(‖G‖max/γ) Hamiltonians (Lemma 4.3) and d² or 2^k M 1-sparse terms (Lemma 4.4, pp. 13-14)."
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "SparseHamSim13",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] Dorit Aharonov and Amnon Ta-Shma, Adiabatic quantum state generation and statistical zero knowledge, Proceedings of the 35th ACM Symposium on Theory of Computing, pp. 20–29, 2003, arXiv:quant-ph/0301023. [pp. 1, 2, 17]",
+      "target": "AdiabStateGen03"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] Andris Ambainis, Andrew M. Childs, Ben W. Reichardt, Robert Spalek, and Shengyu Zhang, ˇ Any AND-OR formula of size N can be evaluated in time $N ^ { 1 / 2 + o ( 1 ) }$ on a quantum computer, SIAM Journal on Computing 39 (2010), no. 6, 2513–2530, arXiv:quant-ph/0703015 and arXiv:0704.3628. [p. 4]",
+      "target": "ext:3684"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] Andris Ambainis, Lo¨ıck Magnin, Martin Roetteler, and J´er´emie Roland, Symmetry-assisted adversaries for quantum state generation, Proceedings of the 26th IEEE Conference on Computational Complexity, pp. 167–177, 2011, arXiv:1012.2112. [p. 3]",
+      "target": "SymmetryAdv10"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] Robert Beals, Harry Buhrman, Richard Cleve, Michele Mosca, and Ronald de Wolf, Quantum lower bounds by polynomials, Journal of the ACM 48 (2001), no. 4, 778–797, arXiv:quant-ph/9802049. [pp. 6, 18]",
+      "target": "PolyMethod01"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] Dominic W. Berry, Graeme Ahokas, Richard Cleve, and Barry C. Sanders, Efficient quantum algorithms for simulating sparse Hamiltonians, Communications in Mathematical Physics 270 (2007), no. 2, 359–371, arXiv:quant-ph/0508139. [pp. 2, 5, 13, 14, 18]",
+      "target": "SparseHam05"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] Dominic W. Berry and Andrew M. Childs, Black-box Hamiltonian simulation and unitary implementation, Quantum Information and Computation 12 (2012), no. 1–2, 29–62, arXiv:0910.4157. [pp. 2, 3, 21]",
+      "target": "BlackBoxHam09"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] Dominic W. Berry, Richard Cleve, and Sevag Gharibian, Gate-efficient discrete simulations of continuous-time quantum query algorithms, Quantum Information and Computation 14 (2014), no. 1–2, 1–30, arXiv:1211.4637. [pp. 4, 5, 6, 7, 9, 15, 16]",
+      "target": "GateEffSim12"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] Andrew M. Childs, Quantum information processing in continuous time, Ph.D. thesis, Massachusetts Institute of Technology, 2004. [p. 2]",
+      "target": "ext:3690"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] , On the relationship between continuous- and discrete-time quantum walk, Communications in Mathematical Physics 294 (2010), no. 2, 581–603, arXiv:0810.0312. [pp. 2, 4, 21]",
+      "target": "ContDiscWalk08"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] Andrew M. Childs, Richard Cleve, Enrico Deotto, Edward Farhi, Sam Gutmann, and Daniel A. Spielman, Exponential algorithmic speedup by quantum walk, Proceedings of the 35th ACM Symposium on Theory of Computing, pp. 59–68, 2003, arXiv:quant-ph/0209131. [pp. 2, 17, 20]",
+      "target": "QWalkSpeedup02"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] Andrew M. Childs, Richard Cleve, Stephen P. Jordan, and David Yonge-Mallo, Discretequery quantum algorithm for NAND trees, Theory of Computing 5 (2009), no. 5, 119–123, arXiv:quant-ph/0702160. [pp. 1, 4]",
+      "target": "NANDTreeQuery07"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] Andrew M. Childs, David Gosset, and Zak Webb, Universal computation by multi-particle quantum walk, Science 339 (2013), no. 6121, 791–794, arXiv:1205.3782. [p. 21]",
+      "target": "UniversalWalk12"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] Andrew M. Childs and Robin Kothari, Simulating sparse Hamiltonians with star decompositions, Theory of Quantum Computation, Communication, and Cryptography (TQC 2010), Lecture Notes in Computer Science, vol. 6519, pp. 94–103, 2011, arXiv:1003.3683. [pp. 2, 14]",
+      "target": "StarDecompSim10"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] Andrew M. Childs and Nathan Wiebe, Hamiltonian simulation using linear combinations of unitary operations, Quantum Information and Computation 12 (2012), 901–924, arXiv:1202.5822. [p. 2]",
+      "target": "HamLCUSim12"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] Matthias Christandl, Nilanjana Datta, Artur Ekert, and Andrew J. Landahl, Perfect state transfer in quantum spin networks, Physical Review Letters 92 (2004), no. 18, 187902, arXiv:quant-ph/0309131. [p. 18]",
+      "target": "StateTransfer03"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] B. David Clader, Bryan C. Jacobs, and Chad R. Sprouse, Preconditioned quantum linear system algorithm, Physical Review Letters 110 (2013), no. 25, 250504, arXiv:1301.2340. [p. 1]",
+      "target": "PrecondQLSA13"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] Richard Cleve, Daniel Gottesman, Michele Mosca, Rolando D. Somma, and David Yonge-Mallo, Efficient discrete-time simulations of continuous-time quantum query algorithms, Proceedings of the 41st ACM Symposium on Theory of Computing, pp. 409–416, 2009, arXiv:0811.4428. [pp. 3, 4, 5, 6, 7, 8, 9, 24, 25]",
+      "target": "DiscreteSim08"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] Edward Farhi, Jeffrey Goldstone, and Sam Gutmann, A quantum algorithm for the Hamiltonian NAND tree, Theory of Computing 4 (2008), no. 8, 169–190, arXiv:quant-ph/0702144. [p. 4]",
+      "target": "HamNANDTree07"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] Edward Farhi, Jeffrey Goldstone, Sam Gutmann, and Michael Sipser, Limit on the speed of quantum computation in determining parity, Physical Review Letters 81 (1998), no. 24, 5442– 5444, arXiv:quant-ph/9802045. [pp. 6, 18]",
+      "target": "ParityLimit98"
+    },
+    {
+      "kind": "cites",
+      "note": "[20] Edward Farhi and Sam Gutmann, Analog analogue of a digital quantum computation, Physical Review A 57 (1998), no. 4, 2403–2406, arXiv:quant-ph/9612026. [pp. 3, 4]",
+      "target": "AnalogDigital96"
+    },
+    {
+      "kind": "cites",
+      "note": "[21] Richard P. Feynman, Simulating physics with computers, International Journal of Theoretical Physics 21 (1982), no. 6–7, 467–488. [p. 1]",
+      "target": "ext:3703"
+    },
+    {
+      "kind": "cites",
+      "note": "[22] Aram W. Harrow, Avinatan Hassidim, and Seth Lloyd, Quantum algorithm for linear systems of equations, Physical Review Letters 103 (2009), no. 15, 150502, arXiv:0811.3171. [p. 1]",
+      "target": "LinearSystems09"
+    },
+    {
+      "kind": "cites",
+      "note": "[23] Jacky Huyghebaert and Hans De Raedt, Product formula methods for time-dependent Schr¨odinger problems, Journal of Physics A 23 (1990), no. 24, 5777. [pp. 6, 24]",
+      "target": "ext:3705"
+    },
+    {
+      "kind": "cites",
+      "note": "[24] Camille Jordan, Essai sur la g´eom´etrie `a n dimensions, Bulletin de la Soci´et´e Math´ematique de France 3 (1875), 103–174. [p. 10]",
+      "target": "ext:3706"
+    },
+    {
+      "kind": "cites",
+      "note": "[25] Troy Lee, Rajat Mittal, Ben W. Reichardt, Robert Spalek, and Mario Szegedy, ˇ Quantum query complexity of state conversion, Proceedings of the 52nd IEEE Symposium on Foundations of Computer Science, pp. 344–353, 2011, arXiv:1011.3020. [pp. 3, 4, 5]",
+      "target": "StateConvLee10"
+    },
+    {
+      "kind": "cites",
+      "note": "[26] Seth Lloyd, Universal quantum simulators, Science 273 (1996), no. 5278, 1073–1078. [pp. 1, 2]",
+      "target": "ext:3708"
+    },
+    {
+      "kind": "cites",
+      "note": "[27] Chris Marriott and John Watrous, Quantum Arthur–Merlin games, Computational Complexity 14 (2005), no. 2, 122–152, arXiv:cs/0506068. [pp. 5, 9]",
+      "target": "ArxivCs0506068"
+    },
+    {
+      "kind": "cites",
+      "note": "[28] Carlos Mochon, Hamiltonian oracles, Physical Review A 75 (2007), no. 4, 042313, arXiv:quant-ph/0602032. [pp. 4, 7]",
+      "target": "HamOracle06"
+    },
+    {
+      "kind": "cites",
+      "note": "[29] Rajeev Motwani and Prabhakar Raghavan, Randomized algorithms, Cambridge University Press, 1995. [p. 27]",
+      "target": "ext:3711"
+    },
+    {
+      "kind": "cites",
+      "note": "[30] Daniel Nagaj, Pawel Wocjan, and Yong Zhang, Fast amplification of QMA, Quantum Information and Computation 9 (2009), no. 11-12, 1053–1068, arXiv:0904.1549. [p. 9]",
+      "target": "QMAAmplify09"
+    },
+    {
+      "kind": "cites",
+      "note": "[31] David Poulin, Angie Qarry, Rolando D. Somma, and Frank Verstraete, Quantum simulation of time-dependent Hamiltonians and the convenient illusion of Hilbert space, Physical Review Letters 106 (2011), no. 17, 170501, arXiv:1102.1360. [pp. 2, 15]",
+      "target": "TimeDepSim11"
+    },
+    {
+      "kind": "cites",
+      "note": "[32] Masuo Suzuki, General theory of fractal path integrals with applications to many-body theories and statistical physics, Journal of Mathematical Physics 32 (1991), no. 2, 400–407. [p. 2]",
+      "target": "ext:3714"
+    },
+    {
+      "kind": "cites",
+      "note": "[33] John Watrous, Zero-knowledge against quantum attacks, SIAM Journal on Computing 39 (2009), no. 1, 296–305, arXiv:quant-ph/0511020. [p. 9]",
+      "target": "ext:3715"
+    },
+    {
+      "kind": "cites",
+      "note": "[34] George N. Watson, A treatise on the theory of Bessel functions, Cambridge University Press, 1922. [p. 20]",
+      "target": "ext:3716"
+    },
+    {
+      "kind": "cites",
+      "note": "[35] Nathan Wiebe, Dominic W. Berry, Peter Høyer, and Barry C. Sanders, Simulating quantum dynamics on a quantum computer, Journal of Physics A 44 (2011), no. 44, 445308, arXiv:1011.3489. [pp. 2, 14]",
+      "target": "QDynamics10"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "da0ac5da54a59315d2a00a7172063c0a260378a65963fbc9229f49a7ab7ce3a7",
+    "url": "https://arxiv.org/pdf/1312.1414v2",
+    "version": "v2"
+  },
+  "summary": "The paper gives a quantum algorithm for simulating sparse Hamiltonians with exponentially improved dependence on the precision ε. For a d-sparse Hermitian H on n qubits it simulates e^{-iHt} within error ε using O(τ log(τ/ε)/log log(τ/ε)) queries and O(τ log²(τ/ε)/log log(τ/ε)·n) additional two-qubit gates, where τ = d²‖H‖max t ≥ 1, and it proves a matching Ω(log(1/ε)/log log(1/ε)) query lower bound. The method reduces Hamiltonian simulation to the fractional-query model, realizes each segment through an oblivious amplitude-amplification step, and handles multiple oracle terms with a control register plus a decomposition and colouring of the Hamiltonian.\n\nThe formalization covers the model layer: the sparse row-oracle interface and its unitarity and row action, the counted word type for simulation together with its error-ε approximation guarantee, the continuous and fractional query programs with exact cost identities, the two-dimensional subspace and range-reflection lemmas underlying the amplification, and the rotation identity of Lemma 3.6. It does not yet construct the segment/gadget circuit, prove the query and gate bounds or the ε-dependent lower bound, or accumulate error over segments; several retired pointwise budget statements are refuted at ε = 1/2.",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "arXiv:1312.1414v2，分数查询模型中连续时间演化算子的词表示"
+      },
+      "id": "s001",
+      "scope": "n 段连续程序；纯矩阵级恒等式，不含归一化成本与离散化误差",
+      "statement": "连续分段程序的精确分数查询词表示：对任意 n 段连续程序 P（ContinuousProgram n），把每段 (p.1,p.2) 映射为带负时间的查询步 FracStep.query p.1 (−p.2) 后，分数查询词的求值 evalFracWord 恰等于 P.eval。该恒等式不涉及原文的归一化查询成本或离散化界，是由连续程序定义直接导出的补充事实。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "连续程序 ContinuousProgram 由若干分段组成，每个分段为（哈密顿量, 时长）；任一分段的时长非负：对任意 p ∈ P.segments，0 ≤ p.2。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "statement": "连续程序每个分段中的哈密顿量是 Hermitian 矩阵：对任意 p ∈ P.segments，p.1.IsHermitian。"
+    },
+    {
+      "aspects": [
+        "circuit"
+      ],
+      "id": "s004",
+      "statement": "稀疏模拟词 SparseSimulationWord 的程序体是良构的伴随电路：WellFormedAdjointCircuit self.body 成立。"
+    },
+    {
+      "aspects": [
+        "circuit",
+        "math"
+      ],
+      "id": "s005",
+      "statement": "稀疏模拟词所用的稀疏行 oracle 是酉矩阵：IsUnitary self.oracle 成立。"
+    },
+    {
+      "aspects": [
+        "circuit"
+      ],
+      "id": "s006",
+      "statement": "稀疏行 oracle 在计算基上的作用为 |x,k,0^n⟩ ↦ |x,k,f(x,k)⟩：对任意行指标 x 与列指标 k，oracle 将填充后的基态映到列索引为 f x k 的基态。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s007",
+      "statement": "不存在连续程序 P，使其总时长 P.totalTime 等于单个自由门步 [FracStep.gate 0] 的分数查询成本，且 P.eval 与该门步求值 evalFracWord [gate 0] 的算子范数距离不超过 1/2；即把自由门步嵌入连续程序并保持成本与求值的朴素逆命题不成立。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s008",
+      "statement": "对 2 量子比特、d=2 的情形，常矩阵 H x y = 1/4 不能由任何行函数 f 与值函数 v 构成 2-sparse 行 oracle：¬ SparseRowOracle 2 2 (fun _ _ => 1/4) f v。"
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "s009",
+      "statement": "将连续程序 P 的每个分段 (H,t) 嵌入为带负时间的分数查询步 FracStep.query H (−t) 后，所得词表的分数查询成本等于各分段 t·matMaxEntry H 之和：fracCost (map (fun p => query p.1 (−p.2)) P.segments) = Σ p ∈ P.segments, p.2·matMaxEntry p.1。"
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "s010",
+      "statement": "若连续程序 P 每个分段的矩阵最大元素 matMaxEntry p.1 = 1，则把各分段嵌入为负时间查询步后，分数查询成本恰等于总时长 P.totalTime。"
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "s011",
+      "statement": "对任意酉矩阵 U，单个门步 [FracStep.gate U] 是良构分数查询词，其查询计数为 0，且 evalFracWord [gate U] = U；即自由门不消耗查询预算。"
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "s012",
+      "statement": "在 1 ≤ n、0 < ε 且 exp 1 < τ/ε 的条件下，门数界 gateBound τ ε n 为正。"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s013",
+      "statement": "在 τ=1、ε=1/2 处，查询界取负值：queryBound 1 (1/2) < 0。"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "s014",
+      "statement": "对任意 ε，存在 Hermitian 矩阵 H、正时间 t0 与正常数 c，满足 H 的稀疏最大元素小于 1，且对任意行/值函数 f、v，只要给出 H 的 2-sparse 行 oracle，任意相应稀疏模拟词 W 的程序体伴随查询数都满足 c·lowerBoundRate ε ≤ adjointQueryCount W.body；该旧形式下界在相应参数区域为空泛。"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s015",
+      "statement": "当 exp 1 < log(1/ε) 时，下界速率 lowerBoundRate ε 为正。"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s016",
+      "statement": "在 ε=1/2 的平凡情形，空分数查询词的 fracCost 为 0 ≤ 1，且不存在良构输出词 out 与常数 C>0，使查询数满足 fracQueryCount out ≤ C·log(1/(1/2))/log(log(1/(1/2))) 且 evalFracWord out 与空词求值相差不超过 1/2；即该朴素多查询界在 ε=1/2 处不成立。"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "s017",
+      "statement": "对任意分数查询词 out 与任意 C>0，查询数不可能满足 fracQueryCount out ≤ C·queryBound 1 (1/2)；由于 queryBound 1 (1/2) 为负，该预算不容纳任何非负查询数。"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s018",
+      "statement": "在 0 < ε 且 exp 1 < τ/ε 时，查询界 queryBound τ ε 为正。"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s019",
+      "statement": "在 0 < ε 且 exp(exp 1)·ε ≤ τ 时，查询界 queryBound τ ε 为正。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s020",
+      "statement": "对等距线性嵌入 A : E → H，向量 x 在 A 的像上的正交投影为零，当且仅当 x 与 A 的整个像正交：A.range.starProjection x = 0 ↔ ∀ w : E, inner ℂ (A w) x = 0。"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "s021",
+      "statement": "取 d=1、H=1 的稀疏行 oracle，此时 τ = tau 1 (sparseMaxEntry 1) 1 = 1；不存在模拟词 W 与常数 C>0 使 W.body 的伴随查询数不超过 C·queryBound 1 (1/2)。这是查询上界在 ε=1/2 处失效的边界反例。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s022",
+      "statement": "对任意分段列表 S，若每段时长非负且总时长 Σ t_i = 0，则各段哈密顿量演化 e^{−iH_i t_i} 的乘积为单位算子。"
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.ContinuousProgram.duration_nonneg",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.ContinuousProgram.hermitian",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.SparseSimulationWord.approximate"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.SparseSimulationWord.body_well_formed",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.SparseSimulationWord.oracle_mem",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.SparseSimulationWord.oracle_row_spec",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.continuous_frac_exact",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.converse_refuted",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.dense_no_oracle",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.frac_cost_continuous_embed",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.frac_cost_eq_time_of_unit_weights",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.free_gate_bypass",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.gateBound_pos",
+      "supplemental": "s012"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.half_rate_neg",
+      "supplemental": "s013"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.legacy_lower_vacuous",
+      "supplemental": "s014"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.lemma_3_6_oblivious_amplitude_amplification"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.lowerBoundRate_pos",
+      "supplemental": "s015"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.multi_refuted",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.no_half_budget",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.oblivious_rotation_with_range_reflection"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.queryBound_pos",
+      "supplemental": "s018"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.query_bound_pos_of_regime",
+      "supplemental": "s019"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.range_projection_zero_iff",
+      "supplemental": "s020"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.sparse_refuted",
+      "supplemental": "s021"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.timeline_zero",
+      "supplemental": "s022"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.twoD_subspace_lemma"
+    }
+  ],
+  "title": "Exponential improvement in precision for simulating sparse Hamiltonians",
+  "venue": "arxiv",
+  "year": "2013"
+}

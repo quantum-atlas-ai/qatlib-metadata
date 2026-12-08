@@ -1,0 +1,588 @@
+{
+  "arxiv_id": "0908.1921",
+  "authors": [
+    "Ivan Kassal",
+    "Alán Aspuru-Guzik"
+  ],
+  "cite_key": "MolGeometry09",
+  "claims": [
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c001",
+      "locator": "Main result: 2^{n-1} energy queries for the n-th molecular property",
+      "statement": "Computing higher derivatives would require additional factors of two in the number of required black box calls, caused by the need to uncompute a global phase at each step (this problem is a common feature when it comes to recursing quantum algorithms [15]). Hence, evaluating the $n ^ { \\mathrm { t h } }$ derivative requires $2 ^ { n - 1 }$ queries to $E$ , which, although exponential in $n$ , is much better than $d ^ { n } + 1$ , which is the minimum number of function queries required to compute the derivative by classical \nnite difference. We stress that the number of calls to $E$ is independent of $d$ , and thus of the size of the system, for the derivative of any order."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "Main result: Newton's method with 3 energy queries per iteration",
+      "statement": "If a quantum computer were used to compute the derivatives, one would require exactly 3 calls to a black box for $E$ per iteration: one for the gradient and two for the Hessian. A classical approach, on the other hand, would be much slower, requiring at least $d ^ { 2 } + 1$ function calls for \nnite di\u001berence, and approximately $O ( d )$ e\u001bort in the analytical case [30]. For large molecules with large $d$ , this savings could prove signi\ncant, even if each energy evaluation takes much longer on a quantum machine than on a classical computer."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c003",
+      "locator": "Main result: Householder methods with 2^{l+1}-1 energy queries",
+      "statement": "In addition, we remark that Newton's method is the rst in the class of Householder methods, which o\u001ber a rate of convergence of $\\ell + 1$ , provided that derivatives up to order $\\ell + 1$ exist and can be calculated. A quantum computer could be used tmethods of any degree, requirin $\\begin{array} { r } { \\sum _ { m = 1 } ^ { \\ell + 1 } 2 ^ { m - 1 } = 2 ^ { \\ell + 1 } - 1 } \\end{array}$ $\\ell$ tion method. Although exponential in $\\ell$ , this expression is independent of system dimension $d$ ."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c004",
+      "kind": "theorem",
+      "locator": "41.md L168-L175 (Section III, energy black-box discussion; arXiv:0908.1921)",
+      "statement": "Energy black-box costs (§III). (i) Quantum full CI: the quantum FCI algorithm of [8] computes the molecular ground-state energy to a given precision in O(M^5) time, where M is the number of basis functions, and a quantum computer running the quantum FCI algorithm can be used to obtain a molecular property of a system with basis size M in O(M^5) time — a dramatic improvement over the exponential possibilities of classical computers; the algorithm can be recast as the energy black box for Jordan's gradient algorithm. (ii) Real-space alternative: simulating, to a given precision, the exact dynamics of a system of P particles interacting under a pairwise interaction requires at most O(P^2) time and O(P) space (Zalka-type real-space simulation, [10,17,18]); preparing an eigenstate of the system Hamiltonian as the initial state [19] and reading out the phase by phase estimation [14,20,21] forms the required energy black box."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c005",
+      "kind": "theorem",
+      "locator": "41.md L174-L183 (Section III, Eq. (17); arXiv:0908.1921)",
+      "statement": "Energy-precision requirement (Eq. (17)). If the gradient is desired to n bits of precision (as in Eq. (11)), the black box should evaluate the energy to n_E = log₂[(E_max − E_min) / ((mh/2^n)(θ/2π))] ≈ n + log₂(2π/θ) bits of precision [13], where cos²θ is the desired success probability of the algorithm. The four additional digits at θ = π/8 (success probability 85%) present only a constant overhead, meaning that the computation of any molecular property at any precision is, up to a constant factor, as hard as computing the energy of the same molecule at the same precision."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c006",
+      "kind": "theorem",
+      "locator": "41.md L200 (Section IV closing paragraph, quantum basin hopper; arXiv:0908.1921)",
+      "statement": "Quantum basin-hopper global-optimization bound (multistart discussion). A Grover search can find the minimum of an unstructured database with O(√K log K) calls to the database (where K is the number of database entries, i.e. multistart points), as opposed to the classically required O(K log K) queries (Dürr-Høyer [28]); applying this to the minima of the local basins visited by the multistart technique (an unstructured database searched with Grover's algorithm [11,14]) gives the quantum basin hopper [24,25,26,27] its quadratic speedup over the classical multistart technique."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c007",
+      "locator": "Sec. II, Eqs. (7)-(12) with Fig. 1 (Jordan quantum gradient estimation)",
+      "statement": "Jordan's quantum gradient estimation algorithm evaluates the gradient of a black-box function with a single query, regardless of the dimension d. It prepares an equal superposition over d registers of n qubits each (N = 2^n, so nd qubits and M^d grid points), applies the energy oracle once so that each basis state |k> acquires the phase (2*pi*N/(h*m))*E((h/N)(k - N/2)), and applies the inverse quantum Fourier transform to each of the d registers, producing |0> -> e^{i*Phi(0)} |(N/m) dE/dmu|_0> with n bits of precision per coordinate. One call to E thus replaces the d+1 evaluations required by the classical finite-difference gradient."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c008",
+      "locator": "Sec. II, Eqs. (13)-(16) (Hessian obtained by iterating the gradient algorithm)",
+      "statement": "The Hessian and higher derivatives are obtained by iterating the gradient algorithm. Querying E(mu - nu) instead of E(mu), at the cost of one subtraction, yields |0> -> e^{i*Phi(nu)} |(N/m) dE/dmu|_nu> with global phase Phi(nu); uncomputing that phase needs one additional evaluation of E at nu, so the shifted-gradient black box uses two calls to E. Running the gradient algorithm with this box produces e^{i*Phi^(2)(0)} |(N/m^(2)) d^2E/dmu^2|_0>, a two-dimensional array of d^2 registers holding all Hessian elements, where m^(2) estimates the largest second derivative. Hence the Hessian costs exactly two energy queries, twice the gradient's single query, independent of d."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "仅证自定义高阶词的查询数 2^(n-1) 对任意 d 不变、固定门数 2^(n-1)*2d，并证与经典 d^n+1 的数值比较；高阶词没有相应的导数语义，故这些不是端到端复杂度；FCI、real-space、Newton/Householder 收敛迭代数和 Grover 全局优化复杂度均未覆盖。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.MolGeometry09.MainResults.DerivativeQueryLedger.derivative_query_count_dimension_free"
+        },
+        {
+          "fqn": "Qatlib.Papers.MolGeometry09.MainResults.DerivativeQueryLedger.derivativeCircuit_gateCount"
+        }
+      ],
+      "rank": "C",
+      "target": "以微扰维数 d、导数阶 n、基组大小 M、粒子数 P、精度及 multistart 点数 K 为规模变量，核对 2^(n-1) 且与 d 无关的量子查询、O(M^5)、O(P^2) time/O(P) space、Newton/Householder 每步费用及 O(sqrt(K) log K) 全局搜索。"
+    },
+    "circuit": {
+      "boundary": "实际 rounded gradientValueProgram 已有一次查询、2d+1 门和测量成功合同；derivative/newton/householder 词也证酉性和归一化保持，但高阶定义只是拼接同一梯度词，缺少移位 E(mu-nu)、全局相位反计算和递归导数 oracle 的表示桥，Newton/Householder 词不执行矩阵求逆或优化更新。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Concepts.GradientOracle.C2GradientAlg.numericalGradientAlgorithm"
+        },
+        {
+          "fqn": "Qatlib.Papers.MolGeometry09.MainResults.DerivativeQueryLedger.derivativeCircuit_normalized_run"
+        }
+      ],
+      "rank": "C",
+      "target": "实现 Eqs.(7)-(12) 的网格制备、能量相位 oracle 和逐寄存器逆 QFT，及 Eqs.(13)-(16) 的平移、全局相位反计算与递归高阶 oracle；进一步连接 Newton/Householder 寄存器更新。"
+    },
+    "math": {
+      "boundary": "共享库只证了一个 C^2、全局 Hessian 范数有界且梯度坐标受限的 rounded value-oracle 一阶梯度的成功概率合同，以及 pi/8 时额外四比特的算术；derivativeCircuit(n+2) 仅重复同一 gradientWord，未产生 Hessian/n 阶导数语义，Newton/Householder 更新与收敛、FCI 能量黑箱和全局最小化均未证。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Concepts.GradientOracle.C2GradientAlg.numericalGradientAlgorithm"
+        },
+        {
+          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.quantumRequiredBits_sub_classicalRequiredBits_pi_div_eight"
+        }
+      ],
+      "rank": "C",
+      "target": "在能量光滑有界、局部网格与给定精度/成功概率前提下验证 Jordan 梯度输出，并递归得到 Hessian 与高阶导数；同时覆盖 Eq.(17) 的能量精度需求及 Newton/Householder 收敛、全局优化结论。"
+    },
+    "resource": {
+      "boundary": "三组查询数均在所定义的 Circuit 上精确证明，维数无关性和 pi/8 的四比特差也有证据；但高阶/Newton/Householder 词未实现所标称的数学对象，故只能记为账本部分支持。能量黑箱的精度运行费用、FCI/real-space 时空资源和全局搜索查询账未覆盖。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.MolGeometry09.MainResults.DerivativeQueryLedger.derivativeCircuit_query_count"
+        },
+        {
+          "fqn": "Qatlib.Papers.MolGeometry09.MainResults.NewtonIteration.newton_iteration_three_queries"
+        },
+        {
+          "fqn": "Qatlib.Papers.MolGeometry09.MainResults.HouseholderIteration.householderCircuit_query_count"
+        },
+        {
+          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.quantumRequiredBits_sub_classicalRequiredBits_pi_div_eight"
+        }
+      ],
+      "rank": "C",
+      "target": "以能量黑箱调用为首要单位精确核对 n 阶导数 2^(n-1)、Newton 每步 3 次、Householder 每步 2^(l+1)-1 次；并核 Eq.(17) 能量精度比特及 FCI/real-space/global-search 的时间、空间和查询预算。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "MolGeometry09",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] P. Pulay, Mol. Phys. 17, 197 (1969).",
+      "target": "ext:1496"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] P. Pulay, Adv. Chem. Phys. 69, 241 (1987).",
+      "target": "ext:1497"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] T. Helgaker and P. Jørgensen, Adv. Quantum Chem. 19, 183 (1988).",
+      "target": "ext:1498"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] Y. Yamaguchi, J. D. Goddard, Y. Osamura, and H. Schaefer, A New Dimension to Quantum Chemistry: Analytic Derivative Methods in Ab Initio Molecular Electronic Structure Theory (Oxford University Press, New York, 1994).",
+      "target": "ext:1499"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] R. Shepard, in Modern Electronic Structure Theory, edited by D. Yarkony (World Scienti\nc, Singapore, 1995), pp. 345\u0015458.",
+      "target": "ext:1500"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] P. Pulay, in Modern Electronic Structure Theory, edited by D. Yarkony (World Scienti\nc, Singapore, 1995), pp. 1191\u00151240.",
+      "target": "ext:1501"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] T. Helgaker, in The Encyclopedia of Computational Chemistry, edited by P. v. R. Schleyer, N. L. Allinger, T. Clark, J. Gasteiger, P. A. Kollman, H. F. Schaefer III, and P. R. Schreiner (Wiley, New York, 1998), pp. 1157\u00151169.",
+      "target": "ext:1502"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] A. Aspuru-Guzik, A. D. Dutoi, P. J. Love, and M. Head-Gordon, Science 309, 1704 (2005).",
+      "target": "ext:1503"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] H. Wang, S. Kais, A. Aspuru-Guzik, and M. R. Ho\u001b- mann, Phys. Chem. Chem. Phys. 10, 5388 (2008).",
+      "target": "ext:1504"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] I. Kassal, S. P. Jordan, P. J. Love, M. Mohseni, and A. Aspuru-Guzik, Proc. Natl. Acad. Sci. 105, 18681 (2008).",
+      "target": "ext:1505"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] L. Grover, Proceedings of the 28th Annual ACM Symposium on the Theory of Computing pp. 212\u0015219 (1996).",
+      "target": "ext:1506"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] A. N. Tikhonov and V. Y. Arsenin, Solutions of Ill-Posed Problems (Winston, Washington, 1977).",
+      "target": "ext:1507"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] S. P. Jordan, Phys. Rev. Lett. 95, 050501 (2005).",
+      "target": "ext:1508"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] M. A. Nielsen and I. L. Chuang, Quantum Computation and Quantum Information (Cambridge University Press, New York, 2000).",
+      "target": "ext:1509"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] S. Aaronson, Quantum Inform. Comput. 3, 165 (2003).",
+      "target": "ext:1510"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] B. P. Lanyon, J. D. Whit\neld, G. G. Gillet, M. E. Goggin, M. P. Almeida, I. Kassal, J. D. Biamonte, M. Mohseni, B. J. Powell, M. Barbieri, A. Aspuru-Guzik, and A. G. White, arXiv:0905.0887 (2009).",
+      "target": "ext:1511"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] D. A. Lidar and H. Wang, Phys. Rev. E 59, 2429 (1999).",
+      "target": "ext:1512"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] C. Zalka, Proc. Roy. Soc. A 454, 313 (1998).",
+      "target": "ext:1513"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] N. J. Ward, I. Kassal, and A. Aspuru-Guzik, J. Chem. Phys. 130, 194105 (2009).",
+      "target": "ext:1514"
+    },
+    {
+      "kind": "cites",
+      "note": "[20] A. Y. Kitaev, quant-ph/9511026 (1995).",
+      "target": "AbelianStabil95"
+    },
+    {
+      "kind": "cites",
+      "note": "[21] D. S. Abrams and S. Lloyd, Phys. Rev. Lett. 83, 5162\n(1999).",
+      "target": "ext:1516"
+    },
+    {
+      "kind": "cites",
+      "note": "[22] K. R. Brown, R. J. Clark, and I. L. Chuang, Phys. Rev. Lett. 97, 050504 (2006).",
+      "target": "ext:1517"
+    },
+    {
+      "kind": "cites",
+      "note": "[23] R. Fletcher, Practical Methods of Optimization (Wiley, New York, 2000), 2nd ed.",
+      "target": "ext:1518"
+    },
+    {
+      "kind": "cites",
+      "note": "[24] D. Bulger, quant-ph/0507193 (2005).",
+      "target": "QBasinHopping05"
+    },
+    {
+      "kind": "cites",
+      "note": "[25] D. Bulger, J. Optim. Theory Appl. 133, 289 (2007).",
+      "target": "ext:1520"
+    },
+    {
+      "kind": "cites",
+      "note": "[26] W. P. Baritompa, D. Bulger, and G. Wood, SIAM J. Optim. 15, 1170 (2005).",
+      "target": "ext:1521"
+    },
+    {
+      "kind": "cites",
+      "note": "[27] J. Zhu, Z. Huang, and S. Kais, arXiv:0906.2375 (2009).",
+      "target": "ext:1522"
+    },
+    {
+      "kind": "cites",
+      "note": "[28] C. Dürr and P. Høyer, quant-ph/9607014 (1996).",
+      "target": "QMinimum99"
+    },
+    {
+      "kind": "cites",
+      "note": "[29] For some classes of useful properties, $d$ is independent of system size. For example, if the perturbation is the electric \neld, then $d = 3$ , and indeed there are classical techniques for computing electrical properties of large molecules. The quantum speed-up is therefore most pronounced in cases where $d$ varies with system size, as it does whenever there is di\u001berentiation with respect to nuclear coordiates.",
+      "target": "ext:1524"
+    },
+    {
+      "kind": "cites",
+      "note": "[30] Quasi-Newton methods (such as the Broyden\u0015Fletcher\u0015Goldfarb\u0015Shanno method), or even simpler methods such as simple gradient descent, can remove the need to compute the molecular Hessian at each step, or at all. While such schemes are useful and widely applied, we do not discuss them here because they are typically slower and, for a given number of steps, less accurate than Newton's method. While they o\u001ber a classical computational advantage, on a quantum computer that advantage would be erased by the ability to rapidly compute the exact Hessian at each step.",
+      "target": "ext:1525"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "8aa22f58777d2356cdffc68368eb6c9cfeb62836165fae09ed6ae88bfc43492d",
+    "url": "https://arxiv.org/abs/0908.1921"
+  },
+  "summary": "Kassal and Aspuru-Guzik ask whether the quantum speed-up for exact electronic-structure simulation can be extended from molecular energies to molecular properties, i.e. energy derivatives with respect to external perturbations and nuclear coordinates. They note that classical finite differences require d+1 energy evaluations for a gradient and d^n+1 for the n-th derivative, while analytic derivative theory reduces the cost to O(d^(floor(n/2))) through wavefunction responses and Wigner's 2n+1 rule. Applying Jordan's quantum gradient estimation to a smooth, bounded energy black box, they obtain the gradient with a single query independent of the dimension d; iterating the algorithm with shifted queries and global-phase uncomputation gives the n-th derivative with 2^(n-1) queries, exponential in n but independent of system size. Any exact quantum energy routine, such as quantum full CI (O(M^5)) or real-space dynamics simulation (O(P^2) time, O(P) space), can serve as the black box, and Eq. (17) shows that about n + log2(2*pi/theta) energy bits suffice, a constant overhead at theta = pi/8. The paper closes by applying the derivatives to geometry optimization: Newton's method needs three energy queries per iteration, Householder methods of order l+1 need 2^(l+1)-1, and a quantum basin hopper adds a quadratic Grover speed-up O(sqrt(K) log K) over classical multistart.",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "s001",
+      "statement": "Derivative-circuit ledger: derivativeCircuit d M 0 is the empty circuit, derivativeCircuit d M 1 is the single gradient word, derivativeCircuit d M (n+2) is the concatenation of two copies of derivativeCircuit d M (n+1), GateCount is 2^(n-1)*(2*d), and the circuit is unitary and preserves normalization for every unitary oracle. This is a formal bookkeeping layer over the paper's query recursion; it does not encode shifted energy queries E(mu - nu) or global-phase uncomputation, so it does not by itself define a genuine higher-derivative circuit."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "s002",
+      "statement": "Householder-circuit ledger: householderCircuit d M l concatenates derivativeCircuit d M (m+1) for m = 0,...,l, its base case l = 0 is the gradient word, its recursion appends derivativeCircuit d M (l+2), and the circuit is unitary and preserves normalization. It records only the query-composition skeleton behind the geometric count 2^(l+1)-1; it does not implement the order-(l+1) Householder update or its convergence."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "s003",
+      "statement": "Newton-circuit ledger: newtonCircuit d M is the concatenation derivativeCircuit d M 1 ++ derivativeCircuit d M 2, i.e. one gradient word followed by a two-word Hessian block; it is a unitary circuit whose Run preserves normalization. It records the query composition 1 + 2 = 3, not the Newton update R(n+1) = R(n) - (dE/dR)(d^2E/dR^2)^(-1) or the inversion of the Hessian."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.DerivativeQueryLedger.derivativeCircuit_gateCount",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.DerivativeQueryLedger.derivativeCircuit_normalized_run",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.DerivativeQueryLedger.derivativeCircuit_one"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.DerivativeQueryLedger.derivativeCircuit_query_count"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.DerivativeQueryLedger.derivativeCircuit_succ_succ"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.DerivativeQueryLedger.derivativeCircuit_unitary",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.DerivativeQueryLedger.derivativeCircuit_zero",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.DerivativeQueryLedger.derivative_query_count_dimension_free"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.DerivativeQueryLedger.gradient_base_energy_query"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.DerivativeQueryLedger.gradient_register_card"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.DerivativeQueryLedger.hessianCircuit_eq_two_gradient_calls"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.DerivativeQueryLedger.hessianCircuit_query_count"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.DerivativeQueryLedger.hessian_array_size_vs_queries"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.DerivativeQueryLedger.hessian_costs_twice_gradient"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.DerivativeQueryLedger.hessian_register_card"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.DerivativeQueryLedger.higherDerivativeQueryLedger_closed_form"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.DerivativeQueryLedger.higherDerivativeQueryLedger_succ_succ"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.DerivativeQueryLedger.nth_derivative_query_count"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.DerivativeQueryLedger.quantum_beats_classical_finite_difference"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.HouseholderIteration.householderCircuit_normalized_run",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.HouseholderIteration.householderCircuit_queryCount"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.HouseholderIteration.householderCircuit_query_count"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.HouseholderIteration.householderCircuit_succ",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.HouseholderIteration.householderCircuit_unitary",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.HouseholderIteration.householderCircuit_zero",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.HouseholderIteration.householderIterationQueries_eq_circuit"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.HouseholderIteration.householder_ledger_eq_pow"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.HouseholderIteration.householder_ledger_eq_pow_sum"
+    },
+    {
+      "claims": [
+        "c002",
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.HouseholderIteration.householder_order_one_eq_newton"
+    },
+    {
+      "claims": [
+        "c002",
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.HouseholderIteration.householder_order_one_eq_newton_circuit"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.HouseholderIteration.householder_query_count"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.HouseholderIteration.householder_query_count_dimension_free"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.HouseholderIteration.sum_range_pow_two"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.NewtonIteration.gradient_order_one"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.NewtonIteration.hessian_order_two"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.NewtonIteration.newtonCircuit_eq_gradient_hessian"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.NewtonIteration.newtonCircuit_normalized_run",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.NewtonIteration.newtonCircuit_unitary",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.NewtonIteration.newton_beats_classical_finite_difference"
+    },
+    {
+      "claims": [
+        "c002",
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.NewtonIteration.newton_hessian_output_size"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.NewtonIteration.newton_iteration_queries_dimension_free"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.MolGeometry09.MainResults.NewtonIteration.newton_iteration_three_queries"
+    }
+  ],
+  "title": "Quantum Algorithm for Molecular Properties and Geometry Optimization",
+  "venue": "arxiv",
+  "year": "2009"
+}

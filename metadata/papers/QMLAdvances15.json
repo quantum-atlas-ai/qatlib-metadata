@@ -1,0 +1,834 @@
+{
+  "arxiv_id": "1512.02900",
+  "authors": [
+    "Jeremy Adcock",
+    "Euan Allen",
+    "Matthew Day",
+    "Stefan Frick",
+    "Janna Hinchliff",
+    "Mack Johnson",
+    "Sam Morley-Short",
+    "Sam Pallister",
+    "Alasdair Price",
+    "Stasja Stanisic"
+  ],
+  "cite_key": "QMLAdvances15",
+  "claims": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c001",
+      "kind": "lemma",
+      "locator": "Lemma 1",
+      "statement": "Lemma 1: The distance can now be calculated classically from\r\n\r\n$$\r\nD _ {i} = \\sqrt {2 p Z}. \\tag {27}"
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "Main result: quantum perceptron runtime O(W + log N log(1/ε))",
+      "statement": "HHL offers an exponential improvement in N . In addition, it scales similarly in ε as the best possible classical algorithm because the output of the training stage is a quantum state, rather than some classical data. Both the quantum and classical classification stages run linearly in W , giving total runtimes of\n\n$$\nO \\left(W + \\log (N) \\cdot \\log \\left(\\frac {1}{\\varepsilon}\\right)\\right) \\tag {21}\n$$\n\nquantumly and\n\n$$\nO \\left(W + N \\cdot \\log \\left(\\frac {1}{\\varepsilon}\\right)\\right) \\tag {22}\n$$\n\nclassically. Therefore, provided that the number of training instances N is much larger than the number of weights, W , we can expect a much better performance from the quantum algorithm. Practically, this is almost always the case. In fact, exponentially more training instances than weights already gives an exponential speedup for the quantum algorithm, even for the na¨ıve classification scheme presented here."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "已有对论文给定成本表达式的对数恒等式、逐项比较和指数实例算术；HHL/共轭梯度成本是作者给定的子程序界，不是 Lean 中算法执行定理。其他综述算法及条件未覆盖，不能把成本表达式比较说成实际指数加速认证。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QMLAdvances15/MainResults/Perceptron/SourceRuntime.lean",
+          "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.source_exponential_speedup_with_exponential_instances",
+          "note": "完整类型：theorem source_exponential_speedup_with_exponential_instances (m : ℕ) (hm : 1 ≤ m) (ε : ℝ) (hL : 1 ≤ Real.log (1 / ε)) : 2 * (m : ℝ) * classicalPerceptronCost (m : ℝ) ((2 : ℝ) ^ m) ε ≥ (2 : ℝ) ^ m * quantumPerceptronCost (m : ℝ) ((2 : ℝ) ^ m) ε。实际边界：在 m≥1、N=2^m、log(1/ε)≥1 下比较两个自定义实数成本表达式；不构造 HHL 或经典算法，不证明各自实际运行时间，也不覆盖正文其他算法的渐近主张。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QMLAdvances15/MainResults/Perceptron/SourceRuntime.lean",
+          "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.source_hhl_runtime_logarithmic_in_instances",
+          "note": "完整类型：theorem source_hhl_runtime_logarithmic_in_instances (W ε : ℝ) (m : ℕ) : quantumPerceptronCost W (2 ^ m) ε = W + (m : ℝ) * Real.log 2 * Real.log (1 / ε)。实际边界：只把 N=2^m 时的成本公式重写为 W+m·log2·log(1/ε)，不证明 HHL 实际达到该上界。"
+        }
+      ],
+      "rank": "C",
+      "target": "附录 A Eq.(19)–(22)：HHL 训练 O(logN·log(1/ε))、经典共轭梯度 O(N·log(1/ε))，双方分类 O(W)，故量子总时间 O(W+logN·log(1/ε))、经典总时间 O(W+N·log(1/ε))；在 N 相对 W 指数增长时给出指数比较。正文和附录 C 还列有 QPCA、nearest-centroid、k-NN、MST 等带前提的渐近综述目标。"
+    },
+    "circuit": {
+      "boundary": "已证明计算基上的 Toffoli 门列可逆、保持数据/权重寄存器，并实现零偏置二值分类语义；HHL 训练算子、一般非二值权重、附录 B 物理态制备/投影、估计重复和正文实验实现均未覆盖，没有门数或深度语义。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QMLAdvances15/MainResults/Perceptron/SourcePerceptron.lean",
+          "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.basisClassify_involutive",
+          "note": "完整类型：theorem basisClassify_involutive : ∀ {W : ℕ}, Function.Involutive fun p => basisClassify p.1 p.2.1 p.2.2。实际边界：只说明计算基三寄存器映射自逆；不涉及门分解、深度或物理实现。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QMLAdvances15/MainResults/Perceptron/SourcePerceptron.lean",
+          "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.basisClassify_zero_vote",
+          "note": "完整类型：theorem basisClassify_zero_vote {W : ℕ} (x w : BitVec W) : ancillaVote (basisClassify x w (fun _ => false)).2.2 = basisVote x w。实际边界：零 ancilla 初态下对 ancilla 寄存器投票等价于 basisVote；不覆盖非二值权重、偏置或态制备。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QMLAdvances15/MainResults/Perceptron/SourcePerceptron.lean",
+          "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.binary_score_pos_iff_ancilla_vote",
+          "note": "完整类型：theorem binary_score_pos_iff_ancilla_vote {W : ℕ} (x w : BitVec W) : 0 < perceptronScore (realOfBits x) (realOfBits w) 0 ↔ ancillaVote ((basisClassify x w (fun _ => false)).2.2) = true。实际边界：精确覆盖二进制特征/权重、零偏置、零 ancilla 下 Figure 17 的计算基分类语义；不覆盖 HHL 权重态制备、非二进制权重、一般偏置或物理测量线路。"
+        }
+      ],
+      "rank": "C",
+      "target": "附录 A Figure 16–17：以 HHL 算子 O 从 |0⟩^W 产生权重态，再用权重和特征双控 Toffoli 门列将各 xj∧wj 写入零 ancilla，测量 OR 分类且保留权重；附录 B Eq.(25)–(29) 的叠加态制备和 ancilla 投影也是适用局部过程。正文实验图只按其实际范围计入。"
+    },
+    "math": {
+      "boundary": "已完成训练方程等价、二进制投票/分数语义和投影距离恒等式；HHL 训练算子及解的正确性、非二进制权重、一般偏置、分类概率误差、附录 B 的物理态制备/投影与重复估计未形式化，正文综述算法的数学结论也未系统覆盖。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QMLAdvances15/MainResults/Perceptron/SourcePerceptron.lean",
+          "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.trainingEquation_iff_rows",
+          "note": "完整类型：theorem trainingEquation_iff_rows {N W : ℕ} (X : Fin N → RealVec W) (w : RealVec W) (y b : Fin N → ℝ) : (trainingMatrix X).mulVec w = y - b ↔ ∀ t, perceptronScore (X t) w (b t) = y t。实际边界：仅证明 Eq.(17)–(18) 的实矩阵/逐行等价；不假设或证明方程可解、HHL 正确性、稀疏性、权重二进制约束或训练成功率。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QMLAdvances15/MainResults/ProbDistance/SourceLemma1.lean",
+          "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.source_lemma_one_from_projection",
+          "note": "完整类型：theorem source_lemma_one_from_projection {n : ℕ} {u v : EuclideanSpace ℝ (Fin n)} (hu : u ≠ 0) (hv : v ≠ 0) : Real.sqrt (2 * ‖projectedData u v‖ ^ 2 * (‖u‖ ^ 2 + ‖v‖ ^ 2)) = ‖u - v‖。实际边界：覆盖附录 B Eq.(29)–(32) 的实欧氏向量投影代数，要求 u,v 均非零；projectedData 是数学向量而非物理线路，未覆盖概率估计误差或两类分类流程。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QMLAdvances15/MainResults/Perceptron/SourcePerceptron.lean",
+          "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.binary_score_pos_iff_vote",
+          "note": "完整类型：theorem binary_score_pos_iff_vote {W : ℕ} (x w : BitVec W) : 0 < perceptronScore (realOfBits x) (realOfBits w) 0 ↔ basisVote x w = true。实际边界：仅覆盖二进制特征/权重、零偏置下分数为正与 basis 投票的等价，不涉及 HHL 训练或非二进制权重。"
+        }
+      ],
+      "rank": "C",
+      "target": "附录 A/B 的自有数学：训练方程 Aw=y−b 与逐行感知机方程等价；二值零偏置感知机分数与 basis/ancilla 投票一致；非零实向量的投影成功概率 p=D²/(2Z)、D=√(2pZ)，并据此比较两类距离。"
+    },
+    "resource": {
+      "boundary": "已有 Eq.(21)–(22) 成本表达式比较，但没有实际门/操作计数、HHL 资源定理、概率估计样本界、空间账本或附录 C 其他算法的资源证明。成本函数是实数公式，不含执行模型。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QMLAdvances15/MainResults/Perceptron/SourceRuntime.lean",
+          "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.source_quantum_no_worse_than_classical",
+          "note": "完整类型：theorem source_quantum_no_worse_than_classical (W N ε : ℝ) (hN : 2 ≤ N) (hL : 0 ≤ Real.log (1 / ε)) : quantumPerceptronCost W N ε ≤ classicalPerceptronCost W N ε。实际边界：N≥2 且精度对数非负时比较论文给定的两个成本公式；没有证明 HHL、共轭梯度或分类线路实际消耗这些资源，也不覆盖 p 的采样费用或空间资源。"
+        }
+      ],
+      "rank": "C",
+      "target": "按 §1.3 的操作数/连续门数和量子比特空间口径，核定附录 A 的训练加分类总时间、非二进制权重的精度开销；附录 B 以 O(p(1−p)/ε²) 次重复估计 p；附录 C 另列各综述算法的时间/空间及其 QRAM 等前提。不同算法的 oracle、QRAM 和实验费用不得混为同一单位。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "QMLAdvances15",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] Witten, I. H. & Frank, E. Data Mining: Practical Machine Learning Tools and Techniques. Morgan Kaufmann (2005)",
+      "target": "ext:5405"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] Jordan, S. “Quantum Algorithm Zoo”. http://math.nist.gov/quantum/zoo/",
+      "target": "ext:5406"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] Nielsen, M. A. & Chuang, I. L. Quantum Computation and Quantum Information: 10th Anniversary Edition. Cambridge University Press, New York, NY, USA, 10th ed. (2011)",
+      "target": "ext:5407"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] Wedel, M. & Kamakura, W. A. Market Segmentation: Conceptual and Methodological Foundations. Springer Science & Business Media, New York, NY, USA, 2nd ed. (2000)",
+      "target": "ext:5408"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] A¨ımeur, E.; Brassard, G. & Gambs, S. “Machine Learning in a Quantum World”. In “Advances in Artificial Intelligence”, 431–442. Springer (2006)",
+      "target": "ext:5409"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] Gambs, S. “Quantum Classification”. arXiv quant-ph/0809.0444 (2008)",
+      "target": "ext:5410"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] Hentschel, A. & Sanders, B. C. “Machine Learning for Precise Quantum Measurement”. Physical Review Letters, 104(6), 063603 (2010)",
+      "target": "ext:5411"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] Grover, L. “Quantum Mechanics Helps in Searching for a Needle in a Haystack”. Physical Review Letters, 79(2), 325 (1997)",
+      "target": "GroverSearch97"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] Shor, P. W. “Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer”. SIAM Journal on Computing, 26(5), 1484 (1997)",
+      "target": "ShorFactoring97"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] Toffoli, T. Reversible Computing. Springer (1980)",
+      "target": "ext:5414"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] Wittek, P. Quantum Machine Learning. Elsevier (2014)",
+      "target": "ext:5415"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] Schuld, M.; Sinayskiy, I. & Petruccione, F. “An Introduction to Quantum Machine Learning”. Contemporary Physics, 56(2), 172 (2014)",
+      "target": "QMachineLearn14"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] Hopfield, J. J. “Neural Networks and Physical Systems with Emergent Collective Computational Abilities.” Proceedings of the National Academy of Sciences, 79(8), 2554 (1982)",
+      "target": "ext:5417"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] Aleksander, I.; De Gregorio, M.; Franca, F. M. G.; Lima, P. M. V. & Morton, H. “A Brief Introduction to Weightless Neural Systems”. In “ESANN”, 299–305 (2009)",
+      "target": "ext:5418"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] Cheng, B. & Titterington, D. M. “Neural Networks: A Review from a Statistical Perspective”. Statistical Science, 9(1), 2 (1994)",
+      "target": "ext:5419"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] Altaisky, M. V.; Kaputkina, N. E. & Krylov, V. A. “Quantum Neural Networks: Current Status and Prospects for Development”. Physics of Particles and Nuclei, 45(6), 1013 (2014)",
+      "target": "ext:5420"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] Aaronson, S. “Read the Fine Print”. Nature Physics, 11(4), 291 (2015)",
+      "target": "ext:5421"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] Behrman, E.; Niemel, J.; Steck, J. & Skinner, S. “A Quantum Dot Neural Network”. In “Fourth Workshop on Physics and Computation”, Boston, MA (1996)",
+      "target": "ext:5422"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] Toth, G. et al. “Quantum Cellular Neural Networks”. Superlattices and Microstructures, 20(4), 473 (1996)",
+      "target": "ext:5423"
+    },
+    {
+      "kind": "cites",
+      "note": "[20] Manju, A. & Nigam, M. J. “Applications of Quantum Inspired Computational Intelligence: a Survey”. Artificial Intelligence Review, 42(1), 79 (2012)",
+      "target": "ext:5424"
+    },
+    {
+      "kind": "cites",
+      "note": "[21] Ventura, D. “Learning Quantum Operators”. Proceedings of the Joint Conference on Information Sciences, 750–752 (2000)",
+      "target": "ext:5425"
+    },
+    {
+      "kind": "cites",
+      "note": "[22] Howell, J. C.; Yeazell, J. A. & Ventura, D. “Optically Simulating a Quantum Associative Memory”. Physical Review A, 62(4), 42303 (2000)",
+      "target": "ext:5426"
+    },
+    {
+      "kind": "cites",
+      "note": "[23] Ricks, B. & Ventura, D. “Training a Quantum Neural Network”. In “Advances in Neural Information Processing Systems”, 1019–1026 (2004)",
+      "target": "ext:5427"
+    },
+    {
+      "kind": "cites",
+      "note": "[24] Behrman, E.; Nash, L.; Steck, J.; Chandrashekar, V. & Skinner, S. “Simulations of Quantum Neural Networks”. Information Sciences, 128(3-4), 257 (2000)",
+      "target": "ext:5428"
+    },
+    {
+      "kind": "cites",
+      "note": "[25] Behrman, E. C. et al. “A Quantum Neural Network Computes Entanglement”. arXiv quantph/0202131 (2002)",
+      "target": "ext:5429"
+    },
+    {
+      "kind": "cites",
+      "note": "[26] Behrman, E. C.; Steck, J. E. & Skinner, S. R. “A Spatial Quantum Neural Computer”. In “IJCNN’99. International Joint Conference on Neural Networks. Proceedings”, vol. 2, 874–877. IEEE (1999)",
+      "target": "ext:5430"
+    },
+    {
+      "kind": "cites",
+      "note": "[27] Behrman, E. C. & Steck, J. E. “A Quantum Neural Network Computes its own Relative Phase”. In “2013 IEEE Symposium on Swarm Intelligence (SIS)”, 119–124. IEEE (2013)",
+      "target": "ext:5431"
+    },
+    {
+      "kind": "cites",
+      "note": "[28] Behrman, E. C.; Steck, J. E.; Kumar, P. & Walsh, K. A. “Quantum Algorithm Design Using Dynamic Learning”. arXiv quant-ph/0808.1558 (2008)",
+      "target": "ext:5432"
+    },
+    {
+      "kind": "cites",
+      "note": "[29] de Oliveira, W. R. et al. “Quantum Logical Neural Networks”. In “10th Brazilian Symposium on Neural Networks”, 147–152 (2008)",
+      "target": "ext:5433"
+    },
+    {
+      "kind": "cites",
+      "note": "[30] da Silva, A. J.; de Oliveira, W. R. & Ludermir, T. B. “A Weightless Neural Node Based on a Probabilistic Quantum Memory”. In “11th Brazilian Symposium on Neural Networks”, 259–264. IEEE (2010)",
+      "target": "ext:5434"
+    },
+    {
+      "kind": "cites",
+      "note": "[31] da Silva, A. J.; Ludermir, T. B. & de Oliveira, W. R. “On the Universality of Quantum Logical Neural Networks”. In “13th Brazilian Symposium on Neural Networks”, 102–106. IEEE (2012)",
+      "target": "ext:5435"
+    },
+    {
+      "kind": "cites",
+      "note": "[32] da Silva, A. J.; de Oliveira, W. R. & Ludermir, T. B. “Classical and Superposed Learning for Quantum Weightless Neural Networks”. Neurocomputing, 75(1), 52 (2012)",
+      "target": "ext:5436"
+    },
+    {
+      "kind": "cites",
+      "note": "[33] Schuld, M.; Sinayskiy, I. & Petruccione, F. “Quantum Walks on Graphs Representing the Firing Patterns of a Quantum Neural Network”. Physical Review A, 89(3), 32333 (2014)",
+      "target": "ext:5437"
+    },
+    {
+      "kind": "cites",
+      "note": "[34] Schuld, M.; Sinayskiy, I. & Petruccione, F. Quantum Computing for Pattern Classification, vol. 8862 of Lecture Notes in Computer Science. Springer International Publishing (2014)",
+      "target": "ext:5438"
+    },
+    {
+      "kind": "cites",
+      "note": "[35] Schuld, M.; Sinayskiy, I. & Petruccione, F. “Simulating a Perceptron on a Quantum Computer”. Physics Letters A, 379(7), 660 (2015)",
+      "target": "ext:5439"
+    },
+    {
+      "kind": "cites",
+      "note": "[36] Zhou, R. & Ding, Q. “Quantum M-P Neural Network”. International Journal of Theoretical Physics, 46(12), 3209 (2007)",
+      "target": "ext:5440"
+    },
+    {
+      "kind": "cites",
+      "note": "[37] da Silva, A. J.; de Oliveira, W. R. & Ludermir, T. B. “Comments on “Quantum M-P Neural Network””. International Journal of Theoretical Physics, 54(6), 1878 (2014)",
+      "target": "ext:5441"
+    },
+    {
+      "kind": "cites",
+      "note": "[38] Trugenberger, C. A. “Probabilistic Quantum Memories”. Physical Review Letters, 87(6), 67901 (2001)",
+      "target": "ext:5442"
+    },
+    {
+      "kind": "cites",
+      "note": "[39] Schuld, M.; Sinayskiy, I. & Petruccione, F. “The Quest for a Quantum Neural Network”. Quantum Information Processing, 13(11), 2567 (2014)",
+      "target": "ext:5443"
+    },
+    {
+      "kind": "cites",
+      "note": "[40] Childs, A. M. & Kothari, R. “Limitations on the Simulation of Non-sparse Hamiltonians”. Quantum Information & Computation, 10(7), 669 (2010)",
+      "target": "NonSparseHam09"
+    },
+    {
+      "kind": "cites",
+      "note": "[41] Lovett, N. B.; Cooper, S.; Everitt, M.; Trevers, M. & Kendon, V. “Universal Quantum Computation Using the Discrete-time Quantum Walk”. Physical Review A, 81(4), 042330 (2010)",
+      "target": "ext:5445"
+    },
+    {
+      "kind": "cites",
+      "note": "[42] LeCun, Y.; Bengio, Y. & Hinton, G. “Deep Learning”. Nature, 521(7553), 436 (2015)",
+      "target": "ext:5446"
+    },
+    {
+      "kind": "cites",
+      "note": "[43] Ackley, D. H.; Hinton, G. E. & Sejnowski, T. J. “A Learning Algorithm for Boltzmann Machines\\*”. Cognitive Science, 9(1), 147 (1985)",
+      "target": "ext:5447"
+    },
+    {
+      "kind": "cites",
+      "note": "[44] Wiebe, N.; Kapoor, A. & Svore, K. M. “Quantum Deep Learning”. arXiv quant-ph/1412.3489 (2014)",
+      "target": "QDeepLearn14"
+    },
+    {
+      "kind": "cites",
+      "note": "[45] Wiebe, N.; Kapoor, A.; Granade, C. & Svore, K. M. “Quantum Inspired Training for Boltzmann Machines”. arXiv quant-ph/1507.02642 (2015)",
+      "target": "ext:5449"
+    },
+    {
+      "kind": "cites",
+      "note": "[46] Nilsson, N. Artificial Intelligence: A New Synthesis. Morgan Kaufmann (1998)",
+      "target": "ext:5450"
+    },
+    {
+      "kind": "cites",
+      "note": "[47] Ben-Gal, I.; Ruggeri, F.; Faltin, F. & Kenett, R. “Bayesian Networks”. Encyclopedia of Statistics in Quality and Reliability (2007)",
+      "target": "ext:5451"
+    },
+    {
+      "kind": "cites",
+      "note": "[48] Heckerman, D. “A Tutorial on Learning with Bayesian Networks” (1996)",
+      "target": "ext:5452"
+    },
+    {
+      "kind": "cites",
+      "note": "[49] Balasubramanian, J. B.; Visweswaran, S.; Cooper, G. F. & Gopalakrishnan, V. “Selective Model Averaging with Bayesian Rule Learning for Predictive Biomedicine.” AMIA Summit on Translational Science, 2014, 17 (2014)",
+      "target": "ext:5453"
+    },
+    {
+      "kind": "cites",
+      "note": "[50] Sclove, S. L. “A Review of Statistical Model Selection Criteria: Application to Prediction in Regression, Histograms, and Finite Mixture Models”. SSRN Electronic Journal (2011)",
+      "target": "ext:5454"
+    },
+    {
+      "kind": "cites",
+      "note": "[51] Gales, M. & Young, S. “The Application of Hidden Markov Models in Speech Recognition”. Foundations and Trends in Signal Processing, 1(3), 195 (2007)",
+      "target": "ext:5455"
+    },
+    {
+      "kind": "cites",
+      "note": "[52] Monras, A.; Beige, A. & Wiesner, K. “Hidden Quantum Markov Models and Non-adaptive Read-out of Many-body States” (2010)",
+      "target": "ext:5456"
+    },
+    {
+      "kind": "cites",
+      "note": "[53] Clark, L. “Hidden Quantum Markov Models and Open Quantum Systems with Instantaneous Feedback”. In “ISCS 2014: Interdisciplinary Symposium on Complex Systems”, vol. 14 of Emergence, Complexity and Computation. Springer International Publishing (2015)",
+      "target": "ext:5457"
+    },
+    {
+      "kind": "cites",
+      "note": "[54] Tucci, R. R. “Quantum Bayesian Nets”. International Journal of Modern Physics B, 9(03), 295 (1995)",
+      "target": "ext:5458"
+    },
+    {
+      "kind": "cites",
+      "note": "[55] Harrow, A. W.; Hassidim, A. & Lloyd, S. “Quantum Algorithm for Linear Systems of Equations”. Physical Review Letters, 103(15), 150502 (2009)",
+      "target": "ext:5459"
+    },
+    {
+      "kind": "cites",
+      "note": "[56] Childs, A.; Kothari, R. & Somma, R. “Quantum linear systems algorithm with exponentially improved dependence on precision”. arXiv quant-ph/1511.02306 (2015)",
+      "target": "LinearSystems15"
+    },
+    {
+      "kind": "cites",
+      "note": "[57] Jolliffe, I. Principal Component Analysis. Wiley Online Library (2002)",
+      "target": "ext:5461"
+    },
+    {
+      "kind": "cites",
+      "note": "[58] Scholz, M. Approaches to Analyse and Interpret Biological Profile Data. Ph.D. thesis, Max Planck Institute for Molecular Plant Physiology (2006)",
+      "target": "ext:5462"
+    },
+    {
+      "kind": "cites",
+      "note": "[59] Lloyd, S.; Mohseni, M. & Rebentrost, P. “Quantum Principal Component Analysis”. Nature Physics, 10(9), 631 (2014)",
+      "target": "QuantumPCA14"
+    },
+    {
+      "kind": "cites",
+      "note": "[60] Mahajan, M.; Nimbhorkar, P. & Varadarajan, K. “The Planar k-means Problem is NP-hard”. In “WALCOM: Algorithms and Computation”, 274–285. Springer (2009)",
+      "target": "ext:5464"
+    },
+    {
+      "kind": "cites",
+      "note": "[61] Lloyd, S.; Mohseni, M. & Rebentrost, P. “Quantum Algorithms for Supervised and Unsupervised Machine Learning”. arXiv quant-ph/1307.0411 (2013)",
+      "target": "SupervisedML13"
+    },
+    {
+      "kind": "cites",
+      "note": "[62] Rebentrost, P.; Mohseni, M. & Lloyd, S. “Quantum Support Vector Machine for Big Data Classification”. Physical Review Letters, 113(13), 130503 (2014)",
+      "target": "QuantumSVM13"
+    },
+    {
+      "kind": "cites",
+      "note": "[63] Johnson, D. S. & McGeoch, L. A. “The Traveling Salesman Problem: A Case Study in Local Optimization”. In “Local search in Combinatorial Optimization”, Wiley (1997)",
+      "target": "ext:5467"
+    },
+    {
+      "kind": "cites",
+      "note": "[64] Wiebe, N.; Kapoor, A. & Svore, K. “Quantum Algorithms for Nearest-Neighbor Methods for Supervised and Unsupervised Learning”. arXiv quant-ph/1401.2142 (2014)",
+      "target": "NearestLearn14"
+    },
+    {
+      "kind": "cites",
+      "note": "[65] Zahn, C. T. “Graph-Theoretical Methods for Detecting and Describing Gestalt Clusters”. IEEE Transactions on Computers, 20(1), 68 (1971)",
+      "target": "ext:5469"
+    },
+    {
+      "kind": "cites",
+      "note": "[66] Kaufmann, L. & Rousseuw, P. “Clustering by Means of Medoids”. In “Statistical Data Analysis Based on the L1 Norm and Related Methods”, 405–416 (1987)",
+      "target": "ext:5470"
+    },
+    {
+      "kind": "cites",
+      "note": "[67] A¨ımeur, E.; Brassard, G. & Gambs, S. “Quantum Speed-up for Unsupervised Learning”. Machine Learning, 90, 261 (2012)",
+      "target": "ext:5471"
+    },
+    {
+      "kind": "cites",
+      "note": "[68] Durr, C.; Heiligman, M. & Hoyer, P. “Quantum Query Complexity of Some Graph Problems”. In “Proceedings of the 31st international conference on automata, languages and programming”, 481–493 (2004)",
+      "target": "QQueryGraph04"
+    },
+    {
+      "kind": "cites",
+      "note": "[69] Durr, C. & Hoyer, P. “A Quantum Algorithm for Finding the Minimum”. arXiv quantph/9607014, 2 (1996)",
+      "target": "QMinimum99"
+    },
+    {
+      "kind": "cites",
+      "note": "[70] Tenenbaum, J. B.; de Silva, V. & Langford, J. C. “A Global Geometric Framework for Nonlinear Dimensionality Reduction”. Science, 290, 2319 (2000). URL http://www.sciencemag.org/ content/290/5500/2319",
+      "target": "ext:5474"
+    },
+    {
+      "kind": "cites",
+      "note": "[71] Neven, H.; Rose, G. & Macready, W. G. “Image Recognition with an Adiabatic Quantum Computer: I. Mapping to Quadratic Unconstrained Binary Optimization”. arXiv quant-ph/0804.4457, 7 (2008)",
+      "target": "ext:5475"
+    },
+    {
+      "kind": "cites",
+      "note": "[72] Neven, H.; Denchev, V. S.; Rose, G. & Macready, W. G. “Training a Binary Classifier with the Quantum Adiabatic Algorithm”. OPT 2008: NIPS Workshop on Optimization for Machine Learning (2008)",
+      "target": "AdiabClass08"
+    },
+    {
+      "kind": "cites",
+      "note": "[73] Neven, H.; Denchev, V. S.; Rose, G. & Macready, W. G. “Training a Large Scale Classifier with the Quantum Adiabatic Algorithm”. arXiv quant-ph/0911.0779 (2009)",
+      "target": "ext:5477"
+    },
+    {
+      "kind": "cites",
+      "note": "[74] Neven, H. et al. “Binary Classification using Hardware Implementation of Quantum Annealing”. Proc. NIPS, Demo. (Quantum), 1–17 (2009)",
+      "target": "ext:5478"
+    },
+    {
+      "kind": "cites",
+      "note": "[75] Neven, H.; Denchev, V. S.; Rose, G. & Macready, W. G. “QBoost: Large Scale Classifier Training with Adiabatic Quantum Optimisation”. JMLR: Workshop and Conference Proceedings (Asian Conference on Machine Learning), 25, 333 (2012)",
+      "target": "ext:5479"
+    },
+    {
+      "kind": "cites",
+      "note": "[76] Pudenz, K. L. & Lidar, D. A. “Quantum Adiabatic Machine Learning”. Quantum Inf. Process., 12(5), 2027 (2012)",
+      "target": "AdiabLearn11"
+    },
+    {
+      "kind": "cites",
+      "note": "[77] Boixo, S. et al. “Evidence for Quantum Annealing with more than One Hundred Qubits”. Nature Physics, 10, 218 (2014)",
+      "target": "ext:5481"
+    },
+    {
+      "kind": "cites",
+      "note": "[78] Lanting, T. et al. “Entanglement in a Quantum Annealing Processor”. Phys. Rev. X, 4(021041) (2014)",
+      "target": "ext:5482"
+    },
+    {
+      "kind": "cites",
+      "note": "[79] Albash, T.; Hen, I.; Spedalieri, F. M. & Lidar, D. A. “Reexamination of the Evidence for Entanglement in the D-Wave Processor”. arXiv quant-ph/1506.03539 (2015)",
+      "target": "ext:5483"
+    },
+    {
+      "kind": "cites",
+      "note": "[80] Ronnow, T. F. et al. “Defining and Detecting Quantum Speedup”. Science, 345(6195), 420 (2014)",
+      "target": "ext:5484"
+    },
+    {
+      "kind": "cites",
+      "note": "[81] Cai, X.-D. et al. “Entanglement-Based Machine Learning on a Quantum Computer”. Physical Review Letters, 114(11), 110504 (2015). URL http://link.aps.org/doi/10.1103/PhysRevLett. 114.110504",
+      "target": "ext:5485"
+    },
+    {
+      "kind": "cites",
+      "note": "[82] Li, Z.; Liu, X.; Xu, N. & Du, J. “Experimental Realization of a Quantum Support Vector Machine”. Physical Review Letters, 114(14), 140504 (2015). URL http://link.aps.org/doi/ 10.1103/PhysRevLett.114.140504",
+      "target": "ext:5486"
+    },
+    {
+      "kind": "cites",
+      "note": "[83] Zhaokai, L.; Xiaomei, L.; Nanyang, X. & Jiangfeng, D. “Experimental Realization of Quantum Artificial Intelligence”. arXiv quant-ph/1410.1054 (2014)",
+      "target": "ext:5487"
+    },
+    {
+      "kind": "cites",
+      "note": "[84] Braunstein, S. L. et al. “Separability of Very Noisy Mixed States and Implications for NMR Quantum Computing”. Physical Review Letters, 83(5), 1054 (1999)",
+      "target": "ext:5488"
+    },
+    {
+      "kind": "cites",
+      "note": "[85] Menicucci, N. C. & Caves, C. M. “Local Realistic Model for the Dynamics of Bulk-Ensemble NMR Information Processing”. Physical Review Letters, 88(16), 167901 (2002)",
+      "target": "ext:5489"
+    },
+    {
+      "kind": "cites",
+      "note": "[86] Muller, R. P. & Blume-Kohout, R. “The Promise of Quantum Simulation”. ACS Nano (2015)",
+      "target": "ext:5490"
+    },
+    {
+      "kind": "cites",
+      "note": "[87] Fowler, A. G.; Mariantoni, M.; Martinis, J. M. & Cleland, A. N. “Surface Codes: Towards Practical Large-scale Quantum Computation”. Physical Review A, 86(3), 32324 (2012)",
+      "target": "ext:5491"
+    },
+    {
+      "kind": "cites",
+      "note": "[88] Prakash, A. Quantum Algorithms for Linear Algebra and Machine Learning. Ph.D. thesis, University of California Berkeley (2014)",
+      "target": "ext:5492"
+    },
+    {
+      "kind": "cites",
+      "note": "[89] Giovannetti, V.; Lloyd, S. & Maccone, L. “Quantum Random Access Memory”. Physical Review Letters, 100(16), 160501 (2008)",
+      "target": "ext:5493"
+    },
+    {
+      "kind": "cites",
+      "note": "[90] Giovannetti, V.; Lloyd, S. & Maccone, L. “Architectures for a Quantum Random Access Memory”. Physical Review A, 78(5), 52310 (2008)",
+      "target": "ext:5494"
+    },
+    {
+      "kind": "cites",
+      "note": "[91] Arunachalam, S.; Gheorghiu, V.; Jochym-O’Connor, T.; Mosca, M. & Srinivasan, P. V. “On the Robustness of Bucket Brigade Quantum RAM”. arXiv quant-ph/1502.03450 (2015)",
+      "target": "ext:5495"
+    },
+    {
+      "kind": "cites",
+      "note": "[92] Hong, F.-Y.; Xiang, Y.; Zhu, Z.-Y.; Jiang, L.-z. & Wu, L.-n. “Robust Quantum Random Access Memory”. Physical Review A, 86(1), 10306 (2012)",
+      "target": "ext:5496"
+    },
+    {
+      "kind": "cites",
+      "note": "[93] Grover, L. & Rudolph, T. “Creating Superpositions that Correspond to Efficiently Integrable Probability Distributions”. arXiv quant-ph/0208112 (2002)",
+      "target": "Superposition02"
+    },
+    {
+      "kind": "cites",
+      "note": "[94] Zalka, C. “Simulating quantum systems on a quantum computer”. Proceedings of the Royal Society A: Mathematical, Physical and Engineering Sciences, 454(1969), 313 (1998)",
+      "target": "ext:5498"
+    },
+    {
+      "kind": "cites",
+      "note": "[95] Kaye, P. & Mosca, M. “Quantum Networks for Generating Arbitrary Quantum States”. arXiv quant-ph/0407102 (2004)",
+      "target": "ext:5499"
+    },
+    {
+      "kind": "cites",
+      "note": "[96] Sagheer, A. & Zidan, M. “Autonomous Quantum Perceptron Neural Network”. arXiv quantph/1312.4149 (2013)",
+      "target": "ext:5500"
+    },
+    {
+      "kind": "cites",
+      "note": "[97] Bishop, C. Neural Networks for Pattern Recognition. Oxford University Press (1995)",
+      "target": "ext:5501"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "e40f3aaef2b353f91d8b97815aaee8d9d43c0e91266edb72124f993bddd94870",
+    "url": "https://arxiv.org/abs/1512.02900"
+  },
+  "summary": "本文是布里斯托尔量子工程 CDT 的量子机器学习综述，围绕“量子计算能否为机器学习带来实际优势”梳理神经网络、贝叶斯网络、HHL 线性系统求解、量子主成分分析、量子最近质心/k-means、k 近邻、绝热量子分类和量子 SVM 实验实现，并在第 4 节讨论 QRAM、态制备与测量等实现瓶颈。其自有技术贡献集中在附录 A/B：附录 A 提出“权重在态中”的量子感知机，用 HHL 求解训练方程 Aw=y−b，以受控 Toffoli 线路在计算基上完成二值分类，并比较得到量子 O(W+logN·log(1/ε)) 与经典 O(W+N·log(1/ε)) 的总时间；附录 B 证明量子 SVM 中可由 ancilla 投影成功概率 p 计算欧氏距离的 Lemma 1，即 D=√(2pZ)。正文其余部分主要是对已有算法的评述与复杂度汇总，而非新定理。",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s001",
+      "statement": "For every W and every triple (x, w, a) of W-bit vectors, basisClassify is an involution that leaves the data register x and the weight register w unchanged and only updates the ancilla register."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s002",
+      "statement": "When the ancilla register is initialised to 0, basisClassify writes the elementwise product fun j => x j && w j into the ancilla register, and voting on that output (ancillaVote) equals basisVote x w."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s003",
+      "statement": "basisVote x w = true if and only if there is a coordinate j with x j = true and w j = true."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "statement": "For binary vectors x and w with zero bias, the perceptron score is zero if and only if no coordinate j has both x j and w j true, and the score is always nonnegative."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s005",
+      "statement": "For binary vectors x and w with zero bias, the perceptron score is positive if and only if basisVote x w = true, equivalently if and only if the ancilla vote on the elementwise products is true."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s006",
+      "statement": "For any real epsilon with 0 < epsilon < 1, Real.log (1 / epsilon) is positive."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s007",
+      "statement": "For any nonzero vector u, normalizedVector u has unit self-inner-product, and scaling it by the norm of u recovers u."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s008",
+      "statement": "For a training matrix built row-wise from inputs X, the matrix equation (trainingMatrix X).mulVec w = y - b holds if and only if perceptronScore (X t) w (b t) = y t for every training index t."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.basisClassify_involutive",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.basisClassify_preserves_inputs",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.basisClassify_preserves_weights",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.basisClassify_zero_ancilla",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.basisClassify_zero_vote",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.basisVote_eq_true_iff",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.binary_score_eq_zero_iff_no_product",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.binary_score_nonneg",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.binary_score_pos_iff_ancilla_vote",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.binary_score_pos_iff_vote",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.distance_lt"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.log_inv_pos_of_pos_of_lt_one",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.norm_smul_normalizedVector",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.normalizedVector_self_inner",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.projectedData_eq_sub"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.projectedData_norm_sq"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.source_exponential_speedup_of_pos_error"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.source_exponential_speedup_of_pos_log"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.source_exponential_speedup_with_exponential_instances"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.source_hhl_runtime_logarithmic_in_instances"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.source_lemma_one"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.source_lemma_one_from_projection"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.source_quantum_no_worse_of_pos_error"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.source_quantum_no_worse_than_classical"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.success_probability_distance_form"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.success_probability_squared_distance"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QMLAdvances15.MainResults.trainingEquation_iff_rows",
+      "supplemental": "s008"
+    }
+  ],
+  "title": "Advances in quantum machine learning",
+  "venue": "arxiv",
+  "year": "2015"
+}

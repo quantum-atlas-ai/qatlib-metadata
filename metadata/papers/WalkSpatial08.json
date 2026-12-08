@@ -1,0 +1,1065 @@
+{
+  "arxiv_id": "0801.0497",
+  "authors": [
+    "Avatar Tulsi"
+  ],
+  "cite_key": "WalkSpatial08",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c001",
+      "locator": "Main result: O(sqrt(N log N)) two-dimensional spatial search",
+      "statement": "We consider the problem of finding a desired item out of $N$ items arranged on the sites of a two-dimensional lattice of size $\\sqrt { N } \\times \\sqrt { N }$ . The previous quantum walk based algorithms take $O ( \\sqrt { N } \\log N )$ steps to solve this problem, and it is an open question whether the performance can be improved. We present a new algorithm which solves the problem in $O ( { \\sqrt { N \\log N } } )$ steps, thus giving an $O ( { \\sqrt { \\log N } } )$ improvement over the known algorithms. The improvement is achieved by controlling the quantum walk on the lattice using an ancilla qubit."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "已有 balanced_model_budget（∃C>0,c>0,N₀，∀n≥N₀，ModelBudgetWithin n (C·√(N log N)) c）和 controlledWalkTimeSteps 的 C√(N log N) 上界，是明确的渐近数值结果；但 ModelBudgetWithin 不是实际 LatticeSearchAlgorithm/SolvesWithin，未证明真实 U_C 的端到端运行，多标记、双标记、高维和连续时间推广均未形式化，故仅 C。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/WalkSpatial08/MainResults/MainResult.lean",
+          "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.balanced_model_budget",
+          "note": "∃C>0,c>0,N₀，∀n≥N₀，ModelBudgetWithin n (C·sqrtNLatticeLog n) c；这是数值调度的存在性陈述，不是实际量子搜索程序类。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/WalkSpatial08/MainResults/SpectralBounds.lean",
+          "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.controlledWalkTimeSteps_bound",
+          "note": "∃C>0,N₀，∀n≥N₀，controlledWalkTimeSteps n ≤ C·sqrtNLatticeLog n，给出主复杂度上界。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/WalkSpatial08/MainResults/SearchDefs.lean",
+          "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.sqrtNLatticeLog_eq",
+          "note": "sqrtNLatticeLog n = n·√(log(latticeSize n))，配合 latticeSize=n² 即 √(N log N) 形式；仅为定义恒等式，不是复杂度定理。"
+        }
+      ],
+      "rank": "C",
+      "target": "证明唯一标记二维空间搜索以 O(√(N log N)) 步和常数成功率完成，相对 AKR/CG 的 O(√N log N) 给出 O(√log N) 改进；§IV 的多标记 O(√N log^{3/2}N)、双标记、高维与连续时间推广属于同一渐近范围。"
+    },
+    "circuit": {
+      "boundary": "已有 X_δ、Z̄、|0⟩/|1⟩、|δ₀⟩/|δ₁⟩ 的矩阵恒等式，以及 Capp 对任意满足特征方程的 W 的特征向量提升（Eq. (19) 的代数骨架）；但没有构造实际 W、S、oracle 或完整 U_C 门词，也没有 8N 维寄存器初态制备与测量过程，故仅为部分支撑。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/WalkSpatial08/MainResults/ControlEigen.lean",
+          "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.Capp_eigen_ket1",
+          "note": "对任意 W、θ、Φ，若 W Φ = e^{iθ}Φ，则 Capp W θ (sinθ·Φ, cosθ·Φ) = e^{iθ}(sinθ·Φ, cosθ·Φ)；是 Eq. (19) 的抽象特征结构，W 与特征方程均为输入。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/WalkSpatial08/MainResults/ControlEigen.lean",
+          "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.Capp_eigen_ket0",
+          "note": "在 W·0=0 下给出零特征向量的 Capp 作用，是同一分块结构的退化情形，不涉及实际行走或门级实现。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/WalkSpatial08/MainResults/ControlledWalkDefs.lean",
+          "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.Xdelta_conj_rankOne_ket1",
+          "note": "X_δᵀ·rankOne ket1·X_δ = rankOne (delta1 δ)，支撑 Eq. (17) 中 c_{δ1}R̄ 与 c₁R̄ 的共轭关系；仅为 2×2 代数恒等式。"
+        }
+      ],
+      "rank": "C",
+      "target": "实现 Eq. (14) 的 U_C = Z̄_b·c₁W·X_δ†·c₁R̄_{uc,m}·X_δ：Eq. (5) 的邻点 shift、四维 coin、标记 oracle 反射、ancilla 控制，以及 Eqs. (15)–(20) 的寄存器语义、初态制备和测量。"
+    },
+    "math": {
+      "boundary": "双向对数谱和、α_δ 的显式与双侧界、finalOverlapSq≥1/33 和 modelSuccessWeight≥1/66 已形式化，但均停在数值模型层：modelSuccessWeight 是 finalOverlapSq·sin² 的预定义标量，不是实际 U_C 在 8N 维空间中的 Born 概率；Eq. (22) 的初态接近、W 的 Fourier 特征基展开以及 −1 特征空间（A_k）分析未闭合，故不能评 B。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/WalkSpatial08/MainResults/SpectralBounds.lean",
+          "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.akr_sum_inv_gap",
+          "note": "∃c₁,c₂>0,N₀，∀n≥N₀，c₁·logLattice n ≤ sumInvGap n ≤ c₂·logLattice n，即 Eq. (8) 的双侧 Θ(log N) 界；sumInvGap 是显式模型和，未从实际 W 的特征向量展开导出。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/WalkSpatial08/MainResults/SpectralBounds.lean",
+          "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.alphaDeltaStar_eq",
+          "note": "α_δ = 2/(√(latticeSize n)·√(5·logLattice n − 1))；配合 sqrt_five_log_sub_one_bounds 即 Eq. (21) 的 Θ(1/√(N log N)) 量级，但仍是数值模型量。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/WalkSpatial08/MainResults/RunCorrectness.lean",
+          "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.modelSuccessWeight_ge",
+          "note": "16≤n 时 1/66 ≤ modelSuccessWeight n ⌈π/(4α_δ)⌉；modelSuccessWeight 是 finalOverlapSq·sin² 的预定义标量，未识别为实际 U_C 的测量概率。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/WalkSpatial08/MainResults/RunRates.lean",
+          "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.finalOverlapSq_ge",
+          "note": "16≤n 时 1/33 ≤ finalOverlapSq n δ*，支撑 Eq. (23) 的常数重叠结论。"
+        }
+      ],
+      "rank": "C+",
+      "target": "在唯一标记、n×n 格点（N=n²）与平衡选择 cos δ = Θ(1/√log N) 下，建立受控行走的谱分析：sumInvGap 为 Θ(log N)，α_δ = Θ(1/√(N log N))，且迭代 T=⌈π/(4α_δ)⌉ 后目标态以常数概率出现。"
+    },
+    "resource": {
+      "boundary": "balanced_count 已给出 steps=controlledWalkTimeSteps、queries=iterations、moves=iterations+setup 的完整分账，与 TimeAccount.steps_eq、LatticeBudgetSchedule.steps_eq 及 controlledWalkTimeSteps ≤ C√(N log N) 相容；但账户仍定义在数值 schedule 记录上，未从实际 U_C 执行轨迹或门级实现计费，setup 与真实寄存器制备的对应未形式化，故为 C+。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/WalkSpatial08/MainResults/StepAccount.lean",
+          "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.balanced_count",
+          "note": "∃c>0,N₀，∀n≥N₀，∃alg，steps=controlledWalkTimeSteps n、queries=iterations、moves=iterations+setup 且 c≤modelSuccessWeight；给出原文的查询/移动分账。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/WalkSpatial08/MainResults/StepAccount.lean",
+          "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.source_count",
+          "note": "16≤n 时 iterationCount iterations (2n) 的 account 满足 steps=2·iterations+2n、queries=iterations、moves=iterations+2n，并附 1/66 成功权重；直接对应一次 examine 加一次 move 的计费。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/WalkSpatial08/MainResults/SpectralBounds.lean",
+          "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.controlledWalkTimeSteps_bound",
+          "note": "controlledWalkTimeSteps n ≤ C·sqrtNLatticeLog n，给出总步数上界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/WalkSpatial08/MainResults/SearchDefs.lean",
+          "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.TimeAccount.steps_eq",
+          "note": "self.steps = self.queries + self.moves，保证分账字段与总步数一致。"
+        }
+      ],
+      "rank": "C+",
+      "target": "按原文时间步计费：每次迭代一次 examine（oracle 查询）加一次邻点 move，均匀初态准备 2√N 步（N=n²），每次 U_C 两步，总步数 O(√(N log N))，并分别记录 queries 与 moves。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "WalkSpatial08",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] L.K.Grover, Phys. Rev. Lett. 79, 325 (1997).",
+      "target": "ext:17891"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] P.Benioff, AMS Contemporary Mathematics, 305, pp. 1–12 (2002). e-print quant-ph/0003006.",
+      "target": "ext:17892"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] S. Aaronson and A. Ambainis, Proc. 44th IEEE Symposium on Foundations of Computer Science, pp. 200–209 (2003). e-print quant-ph/0303041.",
+      "target": "ext:17893"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] N. Shenvi, J. Kempe, and K.B. Whaley, Phys. Rev. A 67, 052307 (2003).",
+      "target": "ext:17894"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] A. Childs and J. Goldstone, Phys. Rev. A 70, 022314 (2004).",
+      "target": "ext:17895"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] A. Ambainis, J. Kempe, and A. Rivosh, Proc. 16th ACM-SIAM SODA, pp. 1099-1108 (2005). e-print quant-ph/0402107.",
+      "target": "QWalkAmbainis04"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] A. Childs and J.Goldstone, Phys. Rev. A 70, 042312 (2004).",
+      "target": "ext:17897"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] C. Bennett, E. Bernstein, G. Brassard, and U. Vazirani, SIAM Journal on Computing, 26, 1510 (1997). e-print quant-ph/9701001.",
+      "target": "QWeakness97"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] G. Brassard, P. Hoyer, M. Mosca, and A. Tapp, AMS Contemporary Mathematics, 305, pp. 53–74 (2002). eprint quant-ph/0005055.",
+      "target": "AmpEstBrass00"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] A. Tulsi, A general framework for quantum search algorithms, manuscript in preparation.",
+      "target": "ext:17900"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] A. Patel, Poster presented at QIP-2008, New Delhi, December 2007, unpublished.",
+      "target": "ext:17901"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "cf697a619a1267b65dfe50372775cefa7ed310d2e3a6d0142d2f21bbb903b1cc",
+    "url": "https://arxiv.org/abs/0801.0497"
+  },
+  "summary": "Tulsi studies two-dimensional spatial search: N items on a √N×√N lattice with a unique marked site, where one time step allows either examining the current site (one oracle query) or moving to a neighbouring site. Prior discrete- and continuous-time quantum-walk algorithms (AKR; Childs–Goldstone) need O(√N log N) steps because the walk reaches a state |α⁺⟩ whose overlap with the marked state is only Θ(1/√log N), so O(√log N) amplitude-amplification rounds are required. The paper attaches an ancilla qubit and replaces the walk step by the controlled operator U_C = Z̄_b·c₁W·X_δ†·c₁R̄_{uc,m}·X_δ; choosing cos δ = Θ(1/√log N) makes α_δ = Θ(1/√(N log N)) while the final state retains constant overlap with the marked state, eliminating amplification and giving O(√(N log N)) steps, an O(√log N) improvement. The appendix re-derives the abstract-search analysis including a possible −1 eigenspace, and §IV discusses multiple marked items (O(√N log^{3/2}N)), two marked items, higher-dimensional and continuous-time variants.",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "statement": "For natural numbers a and b, the integer interval (a, b] is equal to the interval [a+1, b+1)."
+    },
+    {
+      "aspects": [
+        "resource",
+        "math"
+      ],
+      "id": "s002",
+      "statement": "For every lattice budget schedule, the total step count equals twice the iteration count plus the setup count."
+    },
+    {
+      "aspects": [
+        "resource",
+        "math"
+      ],
+      "id": "s003",
+      "statement": "For every time account, the total step count equals the sum of the query count and the move count."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "statement": "For natural numbers n and p with p < n, the cyclic distance dist n p is at most n/2."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s005",
+      "statement": "For natural numbers n and p with p < n, dist n p belongs to the finite range {0, 1, ..., n/2}."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s006",
+      "statement": "For every distance d, at most two residues p < n satisfy dist n p = d."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s007",
+      "statement": "For 0 < n and p, q < n, the spectral gap satisfies gap n p q ≥ 4 (dist n p ^ 2 + dist n q ^ 2) / n^2."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s008",
+      "statement": "For 0 < n and p, q < n, gap n p q ≤ π^2 (p^2 + q^2) / n^2."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s009",
+      "statement": "For all natural numbers n, p, q, the spectral gap gap n p q is nonnegative."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s010",
+      "statement": "For 0 < n with 1 ≤ p, q < n, the spectral gap gap n p q is positive."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s011",
+      "statement": "For n ≥ 1, the harmonic number H_{n/2+1} is at most 1 + log n."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s012",
+      "statement": "For every natural number K, the harmonic number H_K equals the sum of 1/q over q from 1 to K."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s013",
+      "statement": "For natural numbers d and K, the sum of 1/(d+e)^2 over e = 0, ..., K is at most 4/(d+1)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s014",
+      "statement": "For natural numbers d and e, 1/(d^2 + e^2) ≤ 2/(d+e)^2."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s015",
+      "statement": "For 0 < n and p, q < n, the reciprocal of gap n p q is at most n^2 / (4 (dist n p ^ 2 + dist n q ^ 2))."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s016",
+      "statement": "For complex-valued functions f, g, h, the inner product ip f (g + h) equals ip f g + ip f h."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s017",
+      "statement": "For complex-valued functions f and g, the real part of ip f g equals the sum over i of Re(conj(f i) * g i)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s018",
+      "statement": "For every complex-valued f, ip f f equals the real cast of nrm2 f."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s019",
+      "statement": "For complex-valued f, g and complex c, ip (c * f) g equals conj(c) * ip f g."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s020",
+      "statement": "For complex-valued f, g and complex c, ip f (c * g) equals c * ip f g."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s021",
+      "statement": "For complex-valued functions f, g, h, the inner product ip f (g - h) equals ip f g - ip f h."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s022",
+      "statement": "If 1 ≤ logLattice n, then -1 ≤ 1/√(logLattice n)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s023",
+      "statement": "For every real θ, the complex norm of exp(iθ) is 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s024",
+      "statement": "The complex norm of (√2)^(-1) equals (√2)^(-1)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s025",
+      "statement": "For every real θ, the complex norm of 2 i sin θ equals 2 |sin θ|."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s026",
+      "statement": "For every complex-valued f, nrm2 f is nonnegative."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s027",
+      "statement": "For a finite index type, complex-valued f and scalar c, the squared l2 norm of the pointwise product c*f equals |c|^2 times the squared l2 norm of f."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s028",
+      "statement": "For complex-valued f and g with inner product equal to 0, the squared l2 norm of f - g equals the sum of the squared l2 norms of f and g."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s029",
+      "statement": "If logLattice n >= 1, then 1/sqrt(logLattice n) <= 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s030",
+      "statement": "If u and v both have squared norm 1 and are orthogonal, then the rotated state rotState alpha T u v also has squared norm 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s031",
+      "statement": "For n > 0 and p <= n/2, 4*p^2/n^2 <= sin(pi*p/n)^2."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s032",
+      "statement": "For real theta with pi/4 <= theta <= pi/2, sin(theta)^2 >= 1/2."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s033",
+      "statement": "For every real theta, sin(theta)^2 + cos(theta)^2 = 1 (as a complex identity)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s034",
+      "statement": "For every n, sqrtNLogLattice n = sqrt(logLattice n) * sqrtNLatticeLog n."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s035",
+      "statement": "If logLattice n >= 1, then 2*sqrt(logLattice n) <= sqrt(5*logLattice n - 1) <= 3*sqrt(logLattice n)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s036",
+      "statement": "For every n, sumInvGap n >= 0."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s037",
+      "statement": "For every K, (1/2)*harmonic K <= sum over p,q in {1,...,K} of 1/(p^2+q^2)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s038",
+      "statement": "For every K, log(K+1) <= sum over q in {1,...,K} of 1/q."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s039",
+      "statement": "For every n and every nonnegative function phi on naturals, the sum over p < n of phi(dist n p) is at most 2 times the sum over d <= n/2 of phi d."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s040",
+      "statement": "For every K, the double sum over d,e < K+1 of 1/(d^2+e^2) is at most 8*harmonic (K+1)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s041",
+      "statement": "For every n, the double sum over p,q < n of 1/(dist(n,p)^2 + dist(n,q)^2) is at most 4 times the double sum over d,e <= n/2 of 1/(d^2+e^2)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s042",
+      "statement": "For every m >= 2 and every K, the sum over e < K of 1/(m+e)^2 is at most 1/(m-1)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s043",
+      "statement": "For every K, the sum over e < K of 1/(1+e)^2 is at most 2."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s044",
+      "statement": "For every K, the sum over e < K+1 of 1/e^2 is at most 2 (Lean's totalized division gives 1/0 = 0)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s045",
+      "statement": "For every K, the sum over d < K of 1/(d+1) equals harmonic K."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s046",
+      "statement": "For all n, p, q, the quotient aPQ n^2 / gap n p q is nonnegative."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.Capp_eigen_ket0"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.Capp_eigen_ket1"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.Ioc_eq_Ico_succ",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.LatticeBudgetSchedule.steps_eq",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.TimeAccount.steps_eq",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.Xdelta_conj_rankOne_ket1"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.Xdelta_transpose_mulVec_ket0"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.Xdelta_transpose_mulVec_ket1"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.Zbar_mulVec_ket0"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.Zbar_mulVec_ket1"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.aPQ_sq"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.akr_sum_inv_gap"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.alphaDeltaStar_eq"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.alphaDeltaStar_le_quarter"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.alphaDeltaStar_lower"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.alphaDeltaStar_pos"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.balanced_count"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.balanced_model_budget"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.balanced_model_old_budget"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.balanced_schedule_bound"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.card_site"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.controlledWalkTimeSteps_bound"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.controlled_walk_target_overlap"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.cos_deltaStar"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.delta0_norm"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.delta0_orthogonal_delta1"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.delta1_inner_ket0"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.delta1_inner_ket1"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.delta1_norm"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.dist_le_half",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.dist_mem_range",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.fiber_dist_card",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.finalOverlapSq_ge"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.gap_ge",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.gap_le_pi_sq",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.gap_nonneg",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.gap_pos",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.harmonic_half_succ_le",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.harmonic_real_eq_sum",
+      "supplemental": "s012"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.inner_sq_le",
+      "supplemental": "s013"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.inv_add_sq_le",
+      "supplemental": "s014"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.inv_gap_le",
+      "supplemental": "s015"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.ip_add_right",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.ip_re",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.ip_self",
+      "supplemental": "s018"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.ip_smul_left",
+      "supplemental": "s019"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.ip_smul_right",
+      "supplemental": "s020"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.ip_sub_right",
+      "supplemental": "s021"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.iterations_sin_sq_ge"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.latticeSize_eq_sq"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.latticeSize_pos"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.latticeSize_real"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.logLattice_eq_two_log"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.logLattice_ge_one_of_ge_16"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.logLattice_pos"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.modelSuccessWeight_ge"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.neg_one_le_one_div_sqrt_log",
+      "supplemental": "s022"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.norm_exp_I_mul",
+      "supplemental": "s023"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.norm_sqrt2_inv",
+      "supplemental": "s024"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.norm_two_I_sin",
+      "supplemental": "s025"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.nrm2_nonneg",
+      "supplemental": "s026"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.nrm2_smul",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.nrm2_sub_of_orthogonal",
+      "supplemental": "s028"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.one_div_sqrt_log_le_one",
+      "supplemental": "s029"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.rotState_bornProb"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.rotState_nrm2",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.rotState_success_ge"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.sin_dist"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.sin_sq_deltaStar"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.sin_sq_ge",
+      "supplemental": "s031"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.sin_sq_ge_half",
+      "supplemental": "s032"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.sincos_sq_add",
+      "supplemental": "s033"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.source_count"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.sq_cos_deltaStar"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.sqrtNLatticeLog_eq"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.sqrtNLatticeLog_le_sqrtNLogLattice"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.sqrtNLogLattice_eq_sqrt_log_mul",
+      "supplemental": "s034"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.sqrt_five_log_sub_one_bounds",
+      "supplemental": "s035"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.sqrt_latticeSize"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.sumInvGap_ge"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.sumInvGap_le"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.sumInvGap_le_logLattice"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.sumInvGap_nonneg",
+      "supplemental": "s036"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.sum_Icc_inv_add_sq_ge",
+      "supplemental": "s037"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.sum_Icc_inv_ge_log",
+      "supplemental": "s038"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.sum_dist_le",
+      "supplemental": "s039"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.sum_inv_add_sq_le",
+      "supplemental": "s040"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.sum_inv_dist_sum_le",
+      "supplemental": "s041"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.sum_range_inv_sq_ge_two",
+      "supplemental": "s042"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.sum_range_inv_sq_one",
+      "supplemental": "s043"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.sum_range_inv_sq_zero",
+      "supplemental": "s044"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.sum_range_inv_succ_eq_harmonic",
+      "supplemental": "s045"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.tan_sq_deltaStar"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.targetState_apply"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.targetState_eq_zero_of_ne"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkSpatial08.MainResults.term_nonneg",
+      "supplemental": "s046"
+    }
+  ],
+  "title": "Faster quantum walk algorithm for the two dimensional spatial search",
+  "venue": "arxiv",
+  "year": "2008"
+}

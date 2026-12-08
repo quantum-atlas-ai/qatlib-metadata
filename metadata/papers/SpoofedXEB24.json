@@ -1,0 +1,425 @@
+{
+  "arxiv_id": "2405.00789",
+  "authors": [
+    "Andrew Tanggara",
+    "Mile Gu",
+    "Kishor Bharti"
+  ],
+  "cite_key": "SpoofedXEB24",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c002",
+      "kind": "theorem",
+      "locator": "Theorem 1",
+      "statement": "Theorem 1. There exists an efficient classical algorithm taking an efficient description\nof n + 1-qubit unitary U with sublinear depth dU = o(n) and n bit string x as inputs\nand outputs an approximation q(U, x) of a single-block mQSVT circuit output probability\np(U, x) that satisfies eqn. (2)."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c003",
+      "kind": "theorem",
+      "locator": "Theorem 2",
+      "statement": "Theorem 2. There exists an efficient classical algorithm spoofing sXES for all noisy\nsingle-block mQSVT circuit with n + 1-qubit unitary U such that its sXES is at most\n2−n ( x̸=0 EU [p(U, x)] + cdU ) for some constant c > 0.\n     P"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c004",
+      "kind": "lemma",
+      "locator": "Lemma 1",
+      "statement": "Lemma 1. For k two-qubit Paulis Q1 , . . . , Qk and permutation operator Wπ for permu-\ntation π ∈ Sk , we have Tr(Wπ Q1 ⊗ · · · ⊗ Qk ) ̸= 0 if and only if the product of Paulis in\neach set in the cyclic partition of π on {Q1 , . . . , Qk } is equal to I ⊗ I. Moreover, let the\nnumber of cyclic partition of π be cπ . Then, if the product of Paulis in each partition of π\nis identity then Tr(Wπ Q1 ⊗ · · · ⊗ Qk ) = Tr(I ⊗ I)cπ = 4cπ ."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "库中没有任何经典算法、步数模型或关于 n、d_U 的统一大 O/Ω 论证；现有 sXQ/sXES 恒等式只是有限和与均匀平均的代数重排，不含 α、β、c 常数，不能替代 2^{-3n} 下界或 sXES 上界的渐近证明。",
+      "rank": "D",
+      "target": "对 d_U=o(n) 的单块 mQSVT，证明指定 Pauli 路径近似 q(U,x)=2^{-n}+F(U,r,x) 可在 poly(n) 经典时间内算出并满足式(2) 的 sXQ=Ω(2^{-3n})（Theorem 1）；以及在噪声使 sXES 低于 2^{-n}(∑_{x≠0}E_U[p(U,x)]+c d_U) 时完成欺骗（Theorem 2）。"
+    },
+    "circuit": {
+      "boundary": "permOp、tensorAll 与 Pauli 矩阵仅作为引理的矩阵表示工具；没有 mQSVT 门序列、寄存器/测量语义、Pauli path 正向传播或 q(U,x) 计算正确性的形式化。",
+      "rank": "D",
+      "target": "实现 Fig.1 单块 mQSVT 电路语义：d 个 block 内 U 与 U† 交替、顶部寄存器 R(φ) 相位门、测量顶部寄存器为 0 后读出 n 位 x；并给出式(8) 指定 Pauli 路径 r（除首层 Z⊗Z 外其余层 Z⊗I^{⊗n}，首层耦合位置 l 随架构选取）的计算过程与正确性。"
+    },
+    "math": {
+      "boundary": "已形式化的是 sXQ、sXES 的代数展开（式(13)、式(16) 的结构）、逐点 MSE 平方差恒等式、Pauli 乘积的迹判据，以及两块对换特例；缺四阶 Haar/Weingarten 矩计算、α/β/c 常数、sXQ 的 Ω(2^{-3n}) 下界和 sXES 上界，Theorem 1–2 主结论未覆盖。有限集上的均匀 avg 不是 Haar 期望；对换特例不是任意循环分块定理。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SpoofedXEB24/MainResults/FourierAlgebra.lean",
+          "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.sXQ_eq_sums",
+          "note": "类型：theorem sXQ_eq_sums … : sXQ F r n = 1/|X| * ∑ x, avg u (F r u x^2 + (2 * ∑ s ∈ univ.erase r, F s u x) * F r u x − 2 * 2^{-n} * F r u x)。即按 sXQ 定义把 MSE 差重排为式(13) 型的三项分解（F_r 一次项符号与原文式(57) 不同）；纯代数恒等式，不含 Haar 矩、α/β 常数或下界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SpoofedXEB24/MainResults/FourierAlgebra.lean",
+          "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.sXQ_eq_cross",
+          "note": "类型：sXQ F r n = 1/|X| * ∑ x, avg u (2 * pauliProb F u x * F r u x − 2 * 2^{-n} * F r u x − F r u x^2)。与 mse_pointwise 配套的交叉项展开，只重写 sXQ 的代数形式。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SpoofedXEB24/MainResults/FourierAlgebra.lean",
+          "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.mse_pointwise",
+          "note": "类型：逐点恒等式 (pauliProb F u x − 2^{-n})^2 − (pauliProb F u x − pauliApprox F r n u x)^2 = 2 * pauliProb F u x * F r u x − 2 * 2^{-n} * F r u x − F r u x^2。是式(2) 两误差之差展开的代数基础，本身不估计任何期望。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SpoofedXEB24/MainResults/FourierAlgebra.lean",
+          "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.sXES_eq_sums",
+          "note": "类型：sXES F r n = (∑ x avg u (pauliProb F u x * 2^{-n})) + (∑ x avg u (F r u x)^2) + ∑ x avg u ((∑ s ∈ univ.erase r, F s u x) * F r u x)。覆盖式(16) 的三项分解结构；不含 Theorem 2 需要的 sXES ≤ 2^{-n}(∑ p + c d_U) 估计。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SpoofedXEB24/MainResults/LemmaOne.lean",
+          "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.lemma_one_transposition_pauli",
+          "note": "类型：若 p.toMat * q.toMat = c • lbl.toMat，则 (permOp (swap 0 1) * tensorAll ![p,q]).trace = if lbl = (I,I) then 4*c else 0。只覆盖 k=2 的对换，且保留复相位 c；任意 π 的循环分块判据与实值 4^{c_π} 表述未闭合。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SpoofedXEB24/MainResults/LemmaOne.lean",
+          "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.lemma_one_transposition_pauli_eq_four",
+          "note": "类型：若 p.toMat * q.toMat = 1，则 (permOp (swap 0 1) * tensorAll ![p,q]).trace = 4。对换且乘积为单位阵时的 4^{c_π} 特例。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SpoofedXEB24/MainResults/CycleTrace.lean",
+          "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.trace_permOp_mul_tensorAll",
+          "note": "类型：一般 σ 下 (permOp σ * tensorAll Q).trace = ∑ x ∏ i, Q i (x (σ⁻¹ i)) (x i)。把迹化为不动点元组乘积之和，是循环分块分析的组合起点，但不直接给出逐循环乘积为 I 的判据。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SpoofedXEB24/MainResults/CycleTrace.lean",
+          "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.trace_permOp",
+          "note": "类型：(permOp σ).trace = ↑{x | x = x ∘ σ⁻¹}.card，即迹等于不动点元组数；与原文 Lemma 1 证明中的迹-不动点关系一致，但不含 Pauli 乘积判据。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SpoofedXEB24/MainResults/PauliTrace.lean",
+          "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.trace_prod_toMat_ne_zero_iff",
+          "note": "类型：对 l : List Pauli2 与 c ≠ 0、乘积 = c • lbl.toMat，有乘积迹 ≠ 0 ↔ lbl = (I,I)。给出 Lemma 1 中“乘积分量为单位”判据在单一乘积标签层面的版本，未覆盖按循环分块逐块判定。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SpoofedXEB24/MainResults/CycleTrace.lean",
+          "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.sum_fin_pi_prod",
+          "note": "类型：∑ x ∏ i, g i (x i) = ∏ i, ∑ a, g i a（有限依赖积的 Fubini 恒等式）。Weingarten 展开中分离各双比特门期望所需的求和重排工具。"
+        }
+      ],
+      "rank": "C",
+      "target": "Theorem 1 要求在单块 mQSVT、U 由无几何局域性的双比特 Haar 随机门构成且 d_U=o(n) 的模型下构造 q(U,x)=2^{-n}+F(U,r,x)，使式(2) 的 sXQ=Ω(2^{-3n})；Theorem 2 要求同一 Pauli 路径近似在给定噪声条件下欺骗 sXES；Appendix F Lemma 1 要求任意置换 π 的循环分块迹判据及 Tr(W_π Q_1⊗…⊗Q_k)=4^{c_π}。"
+    },
+    "resource": {
+      "boundary": "库中没有实际经典程序、操作计数或多项式预算，只有实数代数恒等式与矩阵迹引理，故该维度的直接成果尚未开始。",
+      "rank": "D",
+      "target": "按原文经典时间口径，证明 q(U,x) 可从 U 的有效描述在 poly(n) 经典运算内算出，并给出 Theorem 1–2 所依赖的算法复杂度陈述；不把量子门数混同经典费用。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "SpoofedXEB24",
+  "relations": [],
+  "source": {
+    "kind": "paper",
+    "sha256": "9cd11f538cdd4c8dc05003d7be72c354f1783806b787d59ff75b5fa699878f13",
+    "url": "https://arxiv.org/abs/2405.00789v2",
+    "version": "v2"
+  },
+  "summary": "论文研究 sXES（System Linear Cross Entropy Score，面向 mQSVT 电路的 XEB 类基准）能否被经典算法欺骗。sXES 的复杂度基础是 sXQUATH 猜想；作者证明该猜想在亚线性深度与足够噪声下不成立。方法上采用 Pauli path 算法：将 mQSVT 输出概率按 Pauli 路径展开为傅里叶系数之和，取一条除首层为 Z⊗Z 外其余层均为 Z⊗I^{⊗n} 的固定路径 r，以 q(U,x)=2^{-n}+F(U,r,x) 近似 p(U,x)。由于单块电路中 U 与 U† 使每个双比特 Haar 随机门出现四次，RCS 分析所用的二阶正交性失效，作者改用四阶矩的 Weingarten 函数展开，并以置换算子迹的循环分块判据（Lemma 1）筛出非零项，得到 α、β、c 等与 n、d_U 无关的常数估计。主要结果：Theorem 1 给出多项式时间经典算法，在 d_U=o(n) 的单块 mQSVT 上使式(2) 的 sXQ=Ω(2^{-3n})，从而反驳 sXQUATH；Theorem 2 证明同一 Pauli 路径近似可欺骗所有噪声使 sXES 降到 2^{-n}(∑_{x≠0}E_U[p(U,x)]+c d_U) 以下的含噪单块 mQSVT 电路。结论是 sXES 在高噪声、亚线性深度区域不足以作为量子优势的证据，需要更强复杂度保证的基准方案。",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "statement": "For any single-qubit Pauli labels a and b, the phase scalar a.phase b occurring in the matrix product a.toMat * b.toMat = (a.phase b) • (a.mul b).toMat is nonzero."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "For single-qubit Pauli labels a and b, the matrix product factors as a.toMat * b.toMat = (a.phase b) • (a.mul b).toMat, i.e. it is a phased product of the corresponding single-qubit Pauli matrices."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "statement": "The trace of the matrix of a single-qubit Pauli label a is 2 if a is the identity and 0 otherwise."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "statement": "For any two-qubit Pauli labels p and q, the phase scalar p.phase q occurring in the matrix product p.toMat * q.toMat = (p.phase q) • (p.mul q).toMat is nonzero."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s005",
+      "statement": "The matrix associated with the two-qubit identity Pauli label (I, I) is the identity matrix 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s006",
+      "statement": "For two-qubit Pauli labels p and q, the matrix product factors as p.toMat * q.toMat = (p.phase q) • (p.mul q).toMat."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s007",
+      "statement": "The trace of the matrix of a two-qubit Pauli label p is 4 if p is the identity label (I, I) and 0 otherwise."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s008",
+      "statement": "For a finite index type U and real functions g, h on U, the uniform average is additive: avg (fun u => g u + h u) = avg g + avg h."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s009",
+      "statement": "For a finite index type U and real functions g, h on U, the uniform average is subtractive: avg (fun u => g u - h u) = avg g - avg h."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s010",
+      "statement": "Every finite product of two-qubit Pauli matrices is a nonzero complex scalar multiple of the matrix of a single two-qubit Pauli label: for any list l of two-qubit Pauli labels there exist c ≠ 0 and a label lbl with (List.map toMat l).prod = c • lbl.toMat."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s011",
+      "statement": "Pointwise algebraic identity behind the sXQUATH error expansion: (pauliProb F u x - 2^{-n})^2 - (pauliProb F u x - pauliApprox F r n u x)^2 = 2 * pauliProb F u x * F r u x - 2 * 2^{-n} * F r u x - (F r u x)^2."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s012",
+      "statement": "Action of the permutation operator on a tensor product: for a permutation σ of Fin k, matrices Q : Fin k → Matrix d d ℂ and index tuples x, y, one has (permOp σ * tensorAll Q) x y = tensorAll Q (x ∘ σ⁻¹) y."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s013",
+      "statement": "The permutation operator of the identity permutation is the identity matrix: permOp 1 = 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s014",
+      "statement": "Expansion of the sXES score into three averages: sXES F r n = (∑ x avg u (pauliProb F u x * 2^{-n})) + (∑ x avg u (F r u x)^2) + ∑ x avg u ((∑ s ∈ univ.erase r, F s u x) * F r u x)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s015",
+      "statement": "Expansion of sXQ as an average of the pointwise cross term: sXQ F r n = 1/|X| * ∑ x avg u (2 * pauliProb F u x * F r u x - 2 * 2^{-n} * F r u x - (F r u x)^2)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s016",
+      "statement": "Alternative expansion of sXQ: sXQ F r n = 1/|X| * ∑ x avg u ((F r u x)^2 + (2 * ∑ s ∈ univ.erase r, F s u x) * F r u x - 2 * 2^{-n} * F r u x)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s017",
+      "statement": "Product/Fubini identity for a dependent finite product: for finite types β i and functions g i : β i → ℂ, ∑ x ∏ i, g i (x i) = ∏ i, ∑ a, g i a."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s018",
+      "statement": "The trace of the permutation operator permOp σ equals the cardinality of the set of tuples fixed by σ, i.e. of {x | x = x ∘ σ⁻¹}."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s019",
+      "statement": "For the identity permutation, Tr(permOp 1 * tensorAll Q) = ∏ i, Tr(Q i)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s020",
+      "statement": "The trace of a tensor product of matrices is the product of the traces: Tr(tensorAll Q) = ∏ i, Tr(Q i)."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.Pauli1.phase_ne_zero",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.Pauli1.toMat_mul",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.Pauli1.trace_toMat",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.Pauli2.phase_ne_zero",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.Pauli2.toMat_identity",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.Pauli2.toMat_mul",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.Pauli2.trace_toMat",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.avg_add",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.avg_sub",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.exists_smul_prod_toMat",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.lemma_one_transposition_pauli"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.lemma_one_transposition_pauli_eq_four"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.mse_pointwise",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.permOp_mul_tensorAll_apply",
+      "supplemental": "s012"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.permOp_one",
+      "supplemental": "s013"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.sXES_eq_sums",
+      "supplemental": "s014"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.sXQ_eq_cross",
+      "supplemental": "s015"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.sXQ_eq_sums",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.sum_fin_pi_prod",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.trace_permOp",
+      "supplemental": "s018"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.trace_permOp_mul_tensorAll"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.trace_permOp_one_mul_tensorAll",
+      "supplemental": "s019"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.trace_permOp_swap_mul_tensorAll"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.trace_prod_toMat"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.trace_prod_toMat_ne_zero_iff"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SpoofedXEB24.MainResults.trace_tensorAll",
+      "supplemental": "s020"
+    }
+  ],
+  "title": "Classically Spoofing System Linear Cross Entropy Score Benchmarking",
+  "venue": "arXiv preprint; publication venue not separately verified",
+  "year": "2024"
+}

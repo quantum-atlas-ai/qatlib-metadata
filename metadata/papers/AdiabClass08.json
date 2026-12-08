@@ -1,0 +1,290 @@
+{
+  "arxiv_id": "0811.0416",
+  "authors": [
+    "Hartmut Neven",
+    "Vasil S. Denchev",
+    "Geordie Rose",
+    "William G. Macready"
+  ],
+  "cite_key": "AdiabClass08",
+  "claims": [
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c001",
+      "locator": "Main result: logarithmic bit precision (Eq. 11)",
+      "statement": "Equation (11) is an important result as it shows that the bit precision needed for the weights only grows logarithmically with the ratio of the number of training examples to the number of weak classifiers."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c002",
+      "kind": "theorem",
+      "locator": "26.md L47-L102 (Section 2 Eqs. (1)-(4); Section 3 quadratic QUBO reformulation Eqs. (12)-(13))",
+      "statement": "Training a binary classifier of the form y = H(x) = sign(∑_{i=1}^N w_i h_i(x)) (Eq. 1), with weak classifiers h_i : x ↦ {−1, 1} and weights w_i ∈ [0, 1], amounts to solving the minimization problem w^opt = arg min_w (∑_{s=1}^S H(−y_s ∑_{i=1}^N w_i h_i(x_s)) + λ ∑_{i=1}^N w_i^0) (Eq. 4), where H is the Heaviside step function and λ controls the relative importance of regularization. To bring (4) to a form amenable to AQC, the weights are binary-expanded and the loss is changed to the quadratic loss, such that finding w^opt in (4) amounts to solving a quadratic optimization program: w^opt = arg min_w (∑_{i=1}^N ∑_{j=1}^N w_i w_j Corr(h_i, h_j) + ∑_{i=1}^N w_i (λ − 2 Corr(h_i, y))) (Eq. 12), where Corr(h_i, h_j) = ∑_{s=1}^S h_i(x_s) h_j(x_s) and Corr(h_i, y) = ∑_{s=1}^S h_i(x_s) y_s, the constant offset ∑_s y_s² being dropped; with h_i : x ↦ {−1/N, 1/N} and weights comprised of a single bit, Eqn. (12) corresponds to a quadratic unconstrained binary optimization (QUBO) problem. If an arbitrary number of bits is used, an auxiliary bit w_{i,aux} for each weight has to be introduced to enforce a 0-norm regularization within the framework of quadratic optimization: R(w) = ∑_{i=1}^N (κ w_i (1 − w_{i,aux}) + λ w_{i,aux}) (Eq. 13); minimizing R(w) causes the w_{i,aux} to act as indicator bits that are 1 when w_i > 0 and 0 otherwise, for κ chosen sufficiently large."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "只证得条件式下界：在给定 2^{(bits+1)N} ≥ (eS/N)^N（或 2^{bits+1} ≥ e·S/N）前提下有 bits ≥ log2(S/N) + log2 e − 1。该结论依赖 S ≥ N 的二项式界，原文亦注明 S < N 时界更松；未给出 S、N 任意增长族上的无条件渐近陈述，也未推出实际精度或硬件求解代价。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.AdiabClass08.MainResults.eq11_from_lattice_power"
+        },
+        {
+          "fqn": "Qatlib.Papers.AdiabClass08.MainResults.eq11_bit_precision"
+        },
+        {
+          "fqn": "Qatlib.Papers.AdiabClass08.MainResults.eq11_log_form"
+        }
+      ],
+      "rank": "C",
+      "target": "核验“所需权重位精度仅随训练样本数与弱分类器数之比 f = S/N 对数增长”的渐近结论及其适用规模。"
+    },
+    "circuit": {
+      "rank": "not_applicable",
+      "reason": "通读固定 v1 全文：论文把二分类器训练化为 Ising/QUBO 型二次无约束优化，交由 D-Wave 的绝热量子计算（物理退火）求解，算法本体是哈密顿量最小化，全文不构造数字门词、oracle 线路或寄存器级编译目标；唯一的定量资源结论是每权重位深度随 S/N 的对数下界，已计入 math/asymptotic/resource。故门级线路维度不适用。"
+    },
+    "math": {
+      "boundary": "已形式化式 (9) 的二项式上界、其组合与指数放缩分解，以及式 (11) 的对数代数；这些均以格点计数/幂不等式为显式前提。超平面区域数精确计数（式 (6)–(7) 及 N ≥ 4 的线性相关讨论）、式 (4) 到式 (12) 的 QUBO 等价与式 (13) 的 0 范数惩罚均未形式化；式 (11) 只是粗计数启发式，见 e001 的 boundary 判定。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.AdiabClass08.MainResults.region_sum_le_exp"
+        },
+        {
+          "fqn": "Qatlib.Papers.AdiabClass08.MainResults.sum_choose_mul_pow_le"
+        },
+        {
+          "fqn": "Qatlib.Papers.AdiabClass08.MainResults.eq11_from_lattice_power"
+        },
+        {
+          "fqn": "Qatlib.Papers.AdiabClass08.MainResults.region_count_capacity_iff"
+        }
+      ],
+      "rank": "C",
+      "target": "核对二分类器训练目标（0-1 损失加 0 范数正则，式 (4)）、对角超平面排列的解区域计数上界（式 (6)–(9)）、由格点计数导出式 (11) 位深度估计的推导，以及平方损失 QUBO（式 (12)）与多位权重的辅助位正则（式 (13)）。"
+    },
+    "resource": {
+      "boundary": "仅有以 bits 为一维资源的条件式下界（式 (11)），以及辅助位与正则强度 κ 的定性说明；未形式化实际硬件的比特/连接嵌入代价，实验中只报告位深设置与弱分类器数（含 order 1/2 字典规模 60 与 930），未做资源量化的形式化推导。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.AdiabClass08.MainResults.eq11_bit_precision"
+        },
+        {
+          "fqn": "Qatlib.Papers.AdiabClass08.MainResults.eq11_from_lattice_power"
+        },
+        {
+          "fqn": "Qatlib.Papers.AdiabClass08.MainResults.eq11_suffices_for_count"
+        }
+      ],
+      "rank": "C",
+      "target": "核验每权重位深度（每位对应一个量子比特，总逻辑变量约 bits·N）、单位权重对应的 QUBO 逻辑变量、多位权重实现 0 范数正则所需的辅助位（式 (13)），以及实验中的资源口径。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [
+    {
+      "assessment": {
+        "basis": "0811.0416v1，PDF p. 4 Eqs. (9)–(11)；p. 5 对 S≥N 的讨论。作者先提出每个解区域含格点的要求，随后把格点总数与区域数比较，明确称为粗估。总数条件不能给逐区域覆盖，即使一维有许多格点也可把窄区间放在相邻格点之间。本轮按正文把 Eq. (11) 限定为组合计数启发式。",
+        "status": "documented"
+      },
+      "claims": [
+        "c001"
+      ],
+      "classification": "boundary",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/AdiabClass08/MainResults/Eq11BitPrecision.lean",
+          "fqn": "Qatlib.Papers.AdiabClass08.MainResults.eq11_from_lattice_power"
+        },
+        {
+          "file": "Qatlib/Papers/AdiabClass08/MainResults/Eq11BitPrecision.lean",
+          "fqn": "Qatlib.Papers.AdiabClass08.MainResults.lattice_root_step"
+        },
+        {
+          "file": "Qatlib/Papers/AdiabClass08/MainResults/Eq11BitPrecision.lean",
+          "fqn": "Qatlib.Papers.AdiabClass08.MainResults.eq11_bit_precision"
+        },
+        {
+          "file": "Qatlib/Papers/AdiabClass08/MainResults/Eq11BitPrecision.lean",
+          "fqn": "Qatlib.Papers.AdiabClass08.MainResults.eq11_log_form"
+        }
+      ],
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/0811.0416v1",
+          "https://arxiv.org/abs/0811.0416v1",
+          "https://openalex.org/W1674280336",
+          "https://api.semanticscholar.org/graph/v1/paper/ARXIV:0811.0416?fields=title,citationCount,externalIds"
+        ],
+        "locator": "c001: Main result: logarithmic bit precision (Eq. 11)；本轮核查定位 PDF p. 4 Eqs. (9)–(11)；p. 5 对 S≥N 的讨论"
+      },
+      "summary": "格点数大于区域数不能保证逐区覆盖，但原文将式 11 作为粗略计数估计；目前没有原精度定理反例。"
+    }
+  ],
+  "id": "AdiabClass08",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[FGGS00] Edward Farhi, Jeffrey Goldstone, Sam Gutmann, and Michael Sipser. Quantum computation by adiabatic evolution. 2000. preprint quant-ph/0001106v1.",
+      "target": "AdiabaticEvol00"
+    },
+    {
+      "kind": "cites",
+      "note": "[FS99] Yoav Freund and Robert E. Schapire. A short introduction to boosting. Journal of Japanese Society for Artificial Intelligence, 14(5):771–780, 1999.",
+      "target": "ext:949"
+    },
+    {
+      "kind": "cites",
+      "note": "[HR98] Christoph Helmberg and Franz Rendl. Solving quadratic (0,1)-problems by semidefinite programs and cutting planes. Math. Program., 82(3):291–315, 1998.",
+      "target": "ext:950"
+    },
+    {
+      "kind": "cites",
+      "note": "[KN01] Kengo Katayama and Hiroyuki Narihisa. Performance of simulated annealing-based heuristic for the unconstrained binary quadratic programming problem. European Journal of Operational Research, 134(1):103–119, 2001.",
+      "target": "ext:951"
+    },
+    {
+      "kind": "cites",
+      "note": "[KSJ00] Eric R. Kandel, James H. Schwartz, and Thomas M. Jessell. Principles of Neural Science. McGraw-Hill, 2000.",
+      "target": "ext:952"
+    },
+    {
+      "kind": "cites",
+      "note": "[OT92] Peter Orlik and Hiroaki Terao. Arrangements of hyperplanes. Grundlehren der Mathematischen Wissenschaften [Fundamental Principles of Mathematical Sciences]. Springer-Verlag, Berlin, Germany, 1992.",
+      "target": "ext:953"
+    },
+    {
+      "kind": "cites",
+      "note": "[Pal04] Gintaras Palubeckis. Multistart tabu search strategies for the unconstrained binary quadratic optimization problem. Ann. Oper. Res., 131:259–282, 2004.",
+      "target": "ext:954"
+    },
+    {
+      "kind": "cites",
+      "note": "[Sau72] Norbert Sauer. On the density of families of sets. Journal of Combinatorial Theory, 13:145–147, 1972.",
+      "target": "ext:955"
+    },
+    {
+      "kind": "cites",
+      "note": "[Vez06] Alexander Vezhnevets. GML AdaBoost Matlab toolbox 0.3. MSU Graphics & Media Lab, Computer Vision Group, Department of Computer Science, Moscow State University, 2006.",
+      "target": "ext:956"
+    },
+    {
+      "kind": "cites",
+      "note": "[Zha08] Tong Zhang. Forward-backward greedy algorithm for learning sparse representations. Rutgers Statistics Department Technical Report, 2008.",
+      "target": "ext:957"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "31c1523391fe5bac49c2c268a08bb819504c88aede60cfd05b306bf7fef60103",
+    "url": "https://arxiv.org/abs/0811.0416v1",
+    "version": "v1"
+  },
+  "summary": "论文研究如何把二分类器 y = sign(Σ_{i=1}^{N} w_i h_i(x))（式 (1)，h_i 取 ±1 的弱分类器，w_i ∈ [0,1]）的训练化为绝热量子计算可用的形式：先最小化 0-1 训练误差加 λ‖w‖_0 正则（式 (2)–(4)），再把权重二值展开。将 (2^{bits})^N 个格点与 S 个对角超平面在正象限划出的约 N_regions/2^N 个解区域相比（式 (8)–(9)，用 Σ_{k≤N} C(S,k) ≤ (eS/N)^N）得到位精度仅随 f = S/N 对数增长的下界 bits ≥ log2(f) + log2(e) − 1（式 (11)），故实践中常只需极少位数甚至一位。为适配 D-Wave 的最多二次项哈密顿量，把损失换成平方损失，训练化为 QUBO（式 (12)，Q_{i,j} = Corr(h_i,h_j)，对角项含 S/N² + λ − 2Corr(h_i,y)）；多位权重另需每个权重一个辅助位实现 0 范数正则（式 (13)，κ 充分大时辅助位成为指示位）。实验在 30 维合成高斯数据与人脸 Gabor 小波特征（20,000 向量，训练/验证/测试均分，30 折交叉验证选 λ）上，用模拟退火求式 (4)、多起点禁忌搜索求式 (12)，结果显示全局优化分类器在测试误差上不劣于或优于 AdaBoost（含 GML 工具箱），且位受限（1 位或 3 位）权重往往比高精度权重泛化更好、所需非零弱分类器更少（自然数据上误差相对 AdaBoost 提升不足 10%，但开关弱分类器减少逾 50%）；作者据此把位约束视为一种内在正则，并指出所得二次二值程序是 NP 难的，为后续 AQC 硬件求解留出空间。",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "s001",
+      "statement": "退化边界计数反例：取 S = N = 1、bits = 0，则格点计数不等式 Σ_{k=0}^{N} C(S,k) ≤ 2^{(bits+1)N} 成立（左边 1+1 = 2，右边 2^{1} = 2），但式 (11) 的位深度下界 log2(S/N) + log2 e − 1 = log2 e − 1 ≈ 0.4427 严格为正，故 bits = 0 不满足式 (11)。这说明原文式 (8)–(11) 的“格点总数不少于解区域数”只是粗计数判据，在退化边界上弱于由它导出的对数下界，不能承担逐区域覆盖的论证。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "开 N 次方步骤：对 N > 0 与 X ≥ 0，若 2^{(bits+1)N} ≥ X^N，则 2^{bits+1} ≥ X。这是式 (9) 到式 (10) 中把 (2^{bits+1})^N ≥ (eS/N)^N 化为 2^{bits+1} ≥ eS/N 所用的实数单调幂/开方步骤，属于辅助代数引理。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "statement": "指数放缩：对 0 < N ≤ S，(1 + N/S)^S ≤ e^N。它配合二项式截断 Σ_{k=0}^{N} C(S,k) x^k ≤ (1+x)^S 在 x = N/S 处给出原文所引“标准结果” Σ_{k=0}^{N} C(S,k) ≤ (eS/N)^N。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "statement": "格点容量阈值等价：对 N > 0 与实数 bits，Σ_{k=0}^{N} C(S,k) ≤ 2^{(bits+1)N} ⇔ bits ≥ log2(Σ_{k=0}^{N} C(S,k))/N − 1。即“格点数不少于解区域数”的容量条件与位深度阈值公式互为充要，是把式 (9) 解出 bits 的代数形式，属辅助等价变形。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s005",
+      "statement": "二项式截断不等式：对 N ≤ S 与 x ≥ 0，Σ_{k=0}^{N} C(S,k) x^k ≤ (1+x)^S。由二项式定理舍去 k > N 的非负项得到，是原文引用的组合计数上界的辅助引理（原文只陈述其推论 Σ_{k=0}^{N} C(S,k) ≤ (eS/N)^N）。"
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AdiabClass08.MainResults.count_bound_counterexample",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.AdiabClass08.MainResults.eq11_bit_precision"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.AdiabClass08.MainResults.eq11_from_lattice_power"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.AdiabClass08.MainResults.eq11_log_form"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.AdiabClass08.MainResults.eq11_suffices_for_count"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AdiabClass08.MainResults.lattice_root_step",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AdiabClass08.MainResults.one_add_div_pow_le_exp",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AdiabClass08.MainResults.region_count_capacity_iff",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.AdiabClass08.MainResults.region_sum_le_exp"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AdiabClass08.MainResults.sum_choose_mul_pow_le",
+      "supplemental": "s005"
+    }
+  ],
+  "title": "Training a Binary Classifier with the Quantum Adiabatic Algorithm",
+  "venue": "arxiv",
+  "year": "2008"
+}

@@ -1,0 +1,598 @@
+{
+  "arxiv_id": "1704.06174",
+  "authors": [
+    "Leonard Wossnig",
+    "Zhikuan Zhao",
+    "Anupam Prakash"
+  ],
+  "cite_key": "QLinSysDense17",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c001",
+      "kind": "theorem",
+      "locator": "Theorem 3",
+      "statement": "Theorem 3. Let $A \\in \\mathbb { R } ^ { n \\times n }$ be a Hermitian matrix with spectral decomposition $\\begin{array} { r } { A = \\sum _ { i } \\lambda _ { i } \\mathbf { u _ { i } } \\mathbf { u _ { i } } ^ { \\dagger } } \\end{array}$ stored in the data structure in Lemma 1. Further let κ be the condition number A, and $\\left\\| A \\right\\| _ { F }$ the Frobenius norm and $\\epsilon > 0$ be a precision parameter. Then Algorithm 2 has runtime $\\mathcal { O } \\left( \\kappa ^ { 2 } \\cdot \\mathrm { p o l y l o g } ( n ) \\cdot \\mathbf { \\bar { \\kappa } } \\right) .$ that outputs state $| \\overline { { A ^ { - 1 } \\mathbf { b } } } \\rangle$ such that $\\left\\| | { \\overline { { A ^ { - 1 } { \\bf b } } } } \\rangle - | A ^ { - 1 } { \\bf b } \\rangle \\right\\| \\leq \\epsilon .$"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "Main result (abstract): sparsity-independent QLSA with sqrt(n) dense scaling",
+      "statement": "Solving linear systems of equations is a frequently encountered problem in machine learning and optimisation. Given a matrix A and a vector b the task is to find the vector x such that $A \\mathbf { x } = \\mathbf { b }$ . We describe a quantum algorithm that achieves a sparsity-independent runtime scaling of O $\\left. \\right| \\left( \\kappa ^ { 2 } \\left\\| A \\right\\| _ { F } \\cdot \\mathrm { p o l y l o g } ( n ) / \\epsilon \\right)$ , where n × n is the dimensionality of A with Frobenius norm $\\| A \\| _ { F } ,$ κ denotes the condition number of A, and ǫ is the desired precision parameter. When applied to a dense matrix with spectral norm bounded by a constant, the runtime of the proposed algorithm is bounded by $\\mathcal { O } \\left( \\kappa ^ { 2 } \\sqrt { n } \\cdot \\mathrm { p o l y l o g } ( \\hat { n } ) / \\epsilon \\right)$ , which is a quadratic improvement over known quantum linear system algorithms. Our algorithm is built upon a singular value estimation subroutine, which makes use of a memory architecture that allows for efficient preparation of quantum states that correspond to the rows and row Frobenius norms of A."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "Proved: the ledger shape kappa^2 * AF * polylog / eps and its nonnegativity; the dense sqrt(n) refinement, where ||A||_F <= C sqrt n is derived from ||A||_F <= sqrt(n) ||A||_2; the factor identity (kappa^2 sqrt n pl/eps) * sqrt n = kappa^2 n pl/eps and the ordering against the n-ledger; and constancy of the ledger in s(A). Not proved: the actual query cost polylog(mn)/delta of QSVE and phase estimation, and that Algorithm 2 attains the ledger, since algorithm2_runtime_isBigO consumes 'T n <= ledger' as a hypothesis.",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.dense_runtime_le_sqrtn_matrix"
+        },
+        {
+          "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.algorithm2_runtime_isBigO"
+        },
+        {
+          "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.algorithm2_runtime_sparsity_independent"
+        },
+        {
+          "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.dense_runtime_le_linear"
+        }
+      ],
+      "rank": "C",
+      "target": "Algorithm 2 runs in O(kappa^2 ||A||_F polylog(n)/eps), independent of the sparsity s(A) (abstract p.1, Theorem 3 p.3); for a dense matrix with bounded spectral norm (||A||_F <= C sqrt n) the bound is O(kappa^2 sqrt(n) polylog(n)/eps), a quadratic improvement over the O(kappa^2 n polylog(n)/eps) bound for [3] on dense input; QSVE runs in O(polylog(mn)/delta) with delta = O(eps/(kappa ||A||_F)). Scale variable n; model: data structure of Lemma 1 plus a phase-estimation oracle."
+    },
+    "circuit": {
+      "boundary": "Constructed: an actual two-dimensional ancilla unitary controlled by the given signed spectral label, with the accepted slice from the input zero bit proved, and sign comparison proved for a kappa^-1 shift at precision strictly below half the gap. Not built: generation of the QSVE phase labels, compilation of the subsequent inverse computations, or any QRAM implementation.",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.SignedReciprocal.reciprocal_gate_unitary"
+        },
+        {
+          "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.SignedReciprocal.zero_branch"
+        },
+        {
+          "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.sign_recovered_shift"
+        }
+      ],
+      "rank": "D",
+      "target": "Algorithm 1 (QSVE): create |alpha>, append |0^ceil(log m)>, run phase estimation with precision 2 delta on W = (2 M M^dag - I_mn)(2 N N^dag - I_mn), compute sigma-bar_i = cos(plus-or-minus theta-bar_i/2) ||A||_F, uncompute. Algorithm 2: create |b>, run two QSVEs on A and A + mu I, compare the two registers into a flag f_i with a conditional phase, apply a rotation conditioned on register B with gamma = O(1/kappa), uncompute B, C, D and post-select |0>."
+    },
+    "math": {
+      "boundary": "Proved at operator level: KP isometry and factorization, walk rotation/half-angle relations, the accepted reciprocal branch solving A x = kappa^-1 b, normalized-branch error <= 2 kappa delta, and the Appendix overlap-deficit chain yielding err <= eps for delta = eps/(c kappa ||A||_F). Not derived: the QSVE phase-label error and label clearing from two actual QSVE runs, the printed 4/kappa shift's sign guarantee, and the |A^-1 b> overlap-deficit inequality, which is assumed rather than obtained from the QSVE state.",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.theorem3_core_content"
+        },
+        {
+          "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.algorithm2_output_error_le_epsilon"
+        },
+        {
+          "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.pseudoinverse_apply_is_leastSquares"
+        },
+        {
+          "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.SignedReciprocal.accepted_solves"
+        },
+        {
+          "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.SignedReciprocal.normalized_solution_error"
+        },
+        {
+          "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.qsve_precision_choice_error_le"
+        }
+      ],
+      "rank": "B",
+      "target": "Theorem 3 (p.3): for a Hermitian A in R^{n x n} stored in the data structure of Lemma 1, with condition number kappa, Frobenius norm ||A||_F and eps > 0, Algorithm 2 outputs a state within eps of |A^-1 b>. The proof uses the KP frames of Lemma 2 with M^T N = A/||A||_F, the walk relations (3)-(4) and cos(theta/2) = sigma/||A||_F, sign recovery by comparing QSVE of A and A + mu I, the post-selection count, and the Appendix c*kappa-Lipschitz filter chain (8)-(11)."
+    },
+    "resource": {
+      "boundary": "Proved: the positive-spectrum retry estimate, and that the accepted slice of the signed reciprocal rotation has probability at least kappa^-2 for normalized input when 1/kappa <= |lambda| <= 1. Not proved: data-storage/update costs, QSVE query cost, and the kappa budget of amplitude amplification.",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.postselection_repetitions_le"
+        },
+        {
+          "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.SignedReciprocal.success_mass_ge"
+        },
+        {
+          "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.postselection_success_ge"
+        }
+      ],
+      "rank": "B",
+      "target": "Algorithm 2's query/gate cost is accounted by the Theorem 3 ledger; post-selection needs kappa^2 repetitions on average, reducible to kappa by amplitude amplification [28]; the Lemma 1 data structure stores O(w log(mn)) words for w nonzero entries, supports a single-entry update in O(log^2(mn)), and performs the row and row-norm maps in O(polylog(mn))."
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "QLinSysDense17",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] C. E. Rasmussen and C. K. I. Williams, Gaussian processes for machine learning, vol. 14 (2004), ISBN 026218253X.",
+      "target": "ext:7198"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] C. M. Bishop, Pattern Recognition and Machine Learning, vol. 4 (2006), ISBN 9780387310732.",
+      "target": "ext:7199"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] A. W. Harrow, A. Hassidim, and S. Lloyd, Physical Review Letters 103 (2009).",
+      "target": "ext:7200"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] P. Rebentrost, M. Mohseni, and S. Lloyd, Physical Review Letters 113 (2014).",
+      "target": "ext:7201"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] M. Schuld, I. Sinayskiy, and F. Petruccione, Physical Review A\n94 (2016).",
+      "target": "ext:7202"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] N. Wiebe, D. Braun, and S. Lloyd, Physical Review Letters 109 (2012).",
+      "target": "ext:7203"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] N. Wiebe and C. Granade (2015), arXiv:1512.03145.",
+      "target": "ext:7204"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] N. Wiebe, C. Granade, and D. G. Cory, New Journal of Physics 17 (2015).",
+      "target": "ext:7205"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] N. Wiebe, A. Kapoor, and K. M. Svore, Quantum Info. Comput. 15 (2015), ISSN 1533-7146.",
+      "target": "ext:7206"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] N. Wiebe, A. Kapoor, and K. M. Svore (2014), arXiv:1412.3489.",
+      "target": "QDeepLearn14"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] N. Wiebe, A. Kapoor, and K. M. Svore, in NIPS (2016), arXiv:1602.04799.",
+      "target": "QPerceptron16"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] W. Zeng and B. Coecke, Proceedings of the 2016 Workshop on Semantic Spaces at the Intersection of NLP, Physics and Cognitive Science, Glasgow, Scotland, 11th June 2016 221 (2016).",
+      "target": "ext:7209"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] Z. Zhao, J. K. Fitzsimons, and J. F. Fitzsimons (2015), arXiv: 1512.03929.",
+      "target": "QGaussProc15"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] D. Coppersmith and S. Winograd, Journal of symbolic computation (1990), ISSN 0747-7171.",
+      "target": "ext:7211"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] F. Le Gall, in Proceedings of the 39th international symposium on symbolic and algebraic computation (ACM, 2014), pp. 296– 303.",
+      "target": "ext:7212"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] A. M. Childs, R. Kothari, and R. D. Somma (2015), arXiv:1511.02306.",
+      "target": "LinearSystems15"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] A. Ambainis, in 29th International Symposium on Theoretical Aspects of Computer Science, STACS 2012, February 29th - March 3rd, 2012, Paris, France (2012).",
+      "target": "ext:7214"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] B. D. Clader, B. C. Jacobs, and C. R. Sprouse, Physical Review Letters 110 (2013), ISSN 00319007.",
+      "target": "ext:7215"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] A. M. Childs, Nature Physics (2009), ISSN 1745-2473.",
+      "target": "ext:7216"
+    },
+    {
+      "kind": "cites",
+      "note": "[20] S. Aaronson, Nature Physics 11 (2015).",
+      "target": "ext:7217"
+    },
+    {
+      "kind": "cites",
+      "note": "[21] A. G. Wilson, C. Dann, and H. Nickisch (2015), arXiv:1511.01870.",
+      "target": "ext:7218"
+    },
+    {
+      "kind": "cites",
+      "note": "[22] J. Yangqing, Ph.D. thesis, University of California, Berkeley (2014).",
+      "target": "ext:7219"
+    },
+    {
+      "kind": "cites",
+      "note": "[23] S. Chetlur and C. Woolley (2014), arXiv:1410.0759.",
+      "target": "ext:7220"
+    },
+    {
+      "kind": "cites",
+      "note": "[24] I. Kerenidis and A. Prakash, in Innovations in Theoretical Computer Science (2017).",
+      "target": "ext:7221"
+    },
+    {
+      "kind": "cites",
+      "note": "[25] A. Y. Kitaev (1995), arXiv: 9511026.",
+      "target": "ext:7222"
+    },
+    {
+      "kind": "cites",
+      "note": "[26] M. Szegedy, in Foundations of Computer Science, 2004. Proceedings. 45th Annual IEEE Symposium on (IEEE, 2004), pp. 32–41.",
+      "target": "ext:7223"
+    },
+    {
+      "kind": "cites",
+      "note": "[27] A. M. Childs, Communications in Mathematical Physics 294, 581 (2010).",
+      "target": "ext:7224"
+    },
+    {
+      "kind": "cites",
+      "note": "[28] G. Brassard, P. Hoyer, M. Mosca, and A. Tapp, Quantum Computation and Information 305 (2002).",
+      "target": "ext:7225"
+    },
+    {
+      "kind": "cites",
+      "note": "[29] D. W. Berry and A. M. Childs, Quantum Info. Comput. 12, 29 (2012), ISSN 1533-7146.",
+      "target": "ext:7226"
+    },
+    {
+      "kind": "cites",
+      "note": "[30] A. Scherer, B. Valiron, S.-C. Mau, S. Alexander, E. van den Berg, and T. E. Chapuran, Quantum Information Processing 16 (2017).",
+      "target": "ext:7227"
+    },
+    {
+      "kind": "cites",
+      "note": "[31] P. C. Hansen, Rank-deficient and discrete ill-posed problems: numerical aspects of linear inversion (1998).",
+      "target": "ext:7228"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "9b1cdecab95043a80e4d8becbb260d5a5bc80dd7922ddf883c522f86d4407523",
+    "url": "https://arxiv.org/abs/1704.06174v2",
+    "version": "v2"
+  },
+  "summary": "Presents a quantum linear system solver built on quantum singular value estimation (QSVE) with runtime O(kappa^2 * ||A||_F * polylog(n) / eps), independent of the sparsity s(A); for dense A with bounded spectral norm (||A||_F = O(sqrt n)) this becomes O(kappa^2 sqrt(n) polylog(n) / eps), a quadratic improvement over the O(kappa^2 n polylog(n) / eps) scaling obtained by applying HHL to dense matrices. The algorithm recovers eigenvalue signs by comparing QSVE estimates for A and A + mu I (mu = 2/kappa, then 4/kappa), applies a kappa-conditioned rotation and post-selects, needing kappa^2 repetitions on average (reducible to kappa by amplitude amplification). The analysis assumes the binary-tree data structure of Lemma 1 with polylog(mn) row and row-norm maps and O(log^2(mn)) entry updates; constant gate overhead and the black-box-entry comparison remain open.",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "statement": "Given a real matrix A with nonzero Frobenius norm and KP frames kpLeft, kpRight built from the row and row-norm data structure, kpLeft and kpRight are isometries with kpLeft^T kpRight = A/||A||_F; for singular data A v = sigma u with unit v, u and 0 <= sigma <= ||A||_F, the right reflection fixes kpRight v, the walk satisfies kpWalk (kpRight v) = (2 sigma/||A||_F) (kpLeft u) - kpRight v and its dot product with kpRight v equals 2 sigma^2/||A||_F^2 - 1, and there is theta with cos theta equal to that dot product and cos(theta/2) = sigma/||A||_F."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "Appendix error chain: if the filter map lambda -> |h(lambda)> is c*kappa-Lipschitz (c <= pi/2), the QSVE eigenvalue estimate satisfies |lambda_i - lambda_bar_i| <= delta*||A||_F, and the overlap deficit obeys err^2 <= 2*((c*kappa*delta*||A||_F)^2/2), then err <= c*kappa*delta*||A||_F; choosing delta = eps/(c*kappa*||A||_F) yields err <= eps."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "statement": "Sign-recovery algebra: for mu > 0, |lambda + mu| <= |lambda| iff lambda <= -mu/2, while for lambda >= 0, |lambda + mu| = |lambda| + mu; hence with 1/kappa <= |lambda| <= 1 and mu = 2/kappa the comparison of the two QSVE magnitudes decides whether lambda <= 0; and if 2*delta < 1/kappa with |a - |lambda|| <= delta and |shifted - |lambda + kappa^-1|| <= delta, the signed estimate is within delta of lambda."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s004",
+      "statement": "For spectral labels satisfying kappa^-1 <= |lambda_j|, the controlled reciprocal gate on the label register tensored with a qubit is unitary, and its zero (accepted) branch applied to b tensor |0> produces exactly the accepted amplitude vector with components accepted_j b_j."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s005",
+      "statement": "If A has eigenvectors v_j with nonzero eigenvalues spectrum_j and b has coefficients b_j, the accepted branch satisfies A (sum_j accepted_j b_j v_j) = kappa^-1 (sum_j b_j v_j); moreover, if the true and approximate spectra both lie in [kappa^-1, 1] and differ pointwise by at most delta, the corresponding normalized accepted states are within Euclidean distance 2*kappa*delta."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "s006",
+      "statement": "Post-selection resource bounds: for normalized b with kappa^-1 <= |lambda_j| <= 1 the accepted mass satisfies ||accepted||^2 >= kappa^-2; for weights beta with sum beta_j^2 = 1 and 0 < lambda_j <= 1, gamma^2 <= sum_j beta_j^2 (gamma/lambda_j)^2, so the reciprocal success weight (sum_j beta_j^2 (1/kappa/lambda_j)^2)^-1 is at most kappa^2, giving at most kappa^2 repetitions."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "s007",
+      "statement": "The cost ledger of Algorithm 2 is denseQLSARuntime kappa AF polylog eps = kappa^2 * AF * polylog / eps, which is nonnegative for nonnegative inputs; the ledger is a definition, so claims about it are algebraic identities rather than a bound on an implemented circuit."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s008",
+      "statement": "Elementary Frobenius and row-norm facts: the Frobenius norm and squared Frobenius norm are nonnegative, each row norm squared is nonnegative and vanishes only for a zero row, and ||A||_F <= sqrt(card I) * ||A||_2 for a matrix whose column index set is I."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s009",
+      "statement": "Pseudoinverse bridge: for the continuous HHL matrix with nonzero eigenvalues and a unitary eigenvector matrix, A A^+ = 1, and A^+ b is the Euclidean least-squares solution of A x = b, i.e. the vector represented by the output state |A^-1 b>."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s010",
+      "statement": "Inner-product norm lemmas: for an orthogonal family w_i and coefficients beta with sum ||beta_i||^2 = 1 and ||w_i|| <= L, ||sum_i beta_i w_i|| <= L; and for orthogonal w_i, ||sum_i beta_i w_i||^2 = sum_i ||beta_i w_i||^2."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.SignedReciprocal.accepted_solves",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.SignedReciprocal.normalized_solution_error",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.SignedReciprocal.reciprocal_gate_unitary",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.SignedReciprocal.signed_estimate_error",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.SignedReciprocal.success_mass_ge",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.SignedReciprocal.zero_branch",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.abs_shift_le_iff",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.abs_shift_of_nonneg",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.abstract_core_content"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.algorithm2RunCost_eq_denseQLSARuntime",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.algorithm2_output_error_le_epsilon"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.algorithm2_runtime_isBigO"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.algorithm2_runtime_sparsity_independent"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.continuousHHLMatrix_mul_pseudoinverse_eq_one",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.corner_eq_scaled",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.denseQLSARuntime_nonneg",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.dense_runtime_isBigO_sqrtn"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.dense_runtime_le_linear"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.dense_runtime_le_sqrtn"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.dense_runtime_le_sqrtn_matrix"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.dense_runtime_sqrtn_factor"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.filter_state_distance_le",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.frobNormC_le_sqrt_card_mul_opNorm",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.frobNormSq_nonneg",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.frobNorm_nonneg",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.kpLeft_isometry",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.kpReflectR_mulVec",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.kpRight_isometry",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.kpWalk_dotProduct",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.kpWalk_half_angle",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.kpWalk_mulVec",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.kp_corner",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.orthogonal_weighted_norm_sq",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.postselection_repetitions_le",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.postselection_success_ge",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.pseudoinverse_apply_is_leastSquares",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.qsve_precision_choice_error_le",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.qsve_state_error_le",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.rowNormSq_eq_zero_entry",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.rowNormSq_nonneg",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.sign_recovered_shift",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.source_abstract_main_result"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.source_theorem3"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.state_error_le_of_overlap_deficit",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QLinSysDense17.MainResults.theorem3_core_content"
+    }
+  ],
+  "title": "A quantum linear system algorithm for dense matrices",
+  "venue": "arxiv",
+  "year": "2017"
+}

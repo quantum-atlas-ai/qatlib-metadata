@@ -1,0 +1,733 @@
+{
+  "arxiv_id": "quant-ph/0601001",
+  "authors": [
+    "Dave Bacon",
+    "Isaac L. Chuang",
+    "Aram W. Harrow"
+  ],
+  "cite_key": "SchurTrans06",
+  "claims": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c001",
+      "kind": "theorem",
+      "locator": "Theorem 1 (Wigner-Eckart)",
+      "statement": "Theorem 1 (Wigner-Eckart) For any irreducible tensor operator Tν = {T ν\nqν }qν ∈Qdν ⊂ Hom(Qd\nµ, Qd\nλ ),\nthere exist ˆTα ∈ C for each α ∈M λ\nµ,ν such that for all |qµ ⟩ ∈ Qd\nµ , |qν ⟩ ∈ Qd\nν and |qλ ⟩ ∈ Qd\nλ :\n⟨qλ |T ν\nqν |qµ ⟩=\n∑\nα ∈M λµ,ν\nˆTα\n⟨\nqλ,α †⏐⏐Uµ,ν\nCG|qµ,q ν ⟩. (45)"
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "Main result: n poly(d, log n, log(1/ǫ)) Schur transform circuit",
+      "statement": "The total size of our circuit construction\nfor the Schur transform is n poly(d, logn, log 1/ǫ)."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c003",
+      "locator": "Result: poly(d, log n, log(1/ǫ)) Clebsch-Gordan transform",
+      "statement": "Putting everything together as depicted in ﬁgures 4 and 5 giv es a poly(d, logn, log 1/ǫ) algorithm to reduce\nU[d]\nCG to U[d−1]\nCG . Naturally this can be applied d times to yield a poly( d, logn, log 1/ǫ) algorithm for U[d]\nCG."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "自定义 sourceCGCost/sourceSchurCost 具有统一多项式上界，Schur 账为 n·32·sourceScale^5，支持原文渐近形状；但 tHatCost 是预设数值账本而非实际门词成本，未闭合 CG 递归实现、可选 poly(n) 压缩或精度合格的端到端复杂度。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SchurTrans06/MainResults/CostDefs.lean",
+          "fqn": "Qatlib.Papers.SchurTrans06.MainResults.sourceCGCost_poly",
+          "note": "IsPolyCost sourceCGCost：取指数 5、常数 2 的自定义 CG 费用多项式界。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SchurTrans06/MainResults/CostDefs.lean",
+          "fqn": "Qatlib.Papers.SchurTrans06.MainResults.sourceSchurCost_poly",
+          "note": "IsNStageCascadePoly sourceSchurCost：n 级数值账本的多项式界，未连接实际 Schur 门词。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SchurTrans06/MainResults/CostDefs.lean",
+          "fqn": "Qatlib.Papers.SchurTrans06.MainResults.sourceSchurCost_le",
+          "note": "sourceSchurCost ≤ n·32·sourceScale^5 的显式上界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SchurTrans06/MainResults/CostDefs.lean",
+          "fqn": "Qatlib.Papers.SchurTrans06.MainResults.sourceSchurStageScale_le",
+          "note": "每级误差 ε/(n+1) 时尺度至多翻倍。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SchurTrans06/MainResults/CostDefs.lean",
+          "fqn": "Qatlib.Papers.SchurTrans06.MainResults.le_sourceScale",
+          "note": "d ≤ sourceScale，把 d 因子吸收进尺度多项式。"
+        }
+      ],
+      "rank": "C+",
+      "target": "按门数随 n、d、log n、log(1/ε) 的规模，验证单次 U^[d]_CG 的 poly(d,log n,log 1/ε)、p.22 的 d³poly(log n,log 1/ε)，以及 Schur 级联 n·poly(d,log n,log 1/ε)；可选 p 寄存器压缩另加 poly(n)。"
+    },
+    "circuit": {
+      "boundary": "仅有给定有限酉矩阵阶段的乘积仍酉这一结构性结果；没有实际 CG/Schur 阶段、寄存器编码、基本门词、受控 Wigner 合成或近似误差传播，因此直接线路覆盖仍属局部。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SchurTrans06/MainResults/CostDefs.lean",
+          "fqn": "Qatlib.Papers.SchurTrans06.MainResults.cascade_unitary",
+          "note": "任意有限阶段抽象矩阵的级联酉性，不证明各阶段实现 CG/Schur 变换。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SchurTrans06/MainResults/CostDefs.lean",
+          "fqn": "Qatlib.Papers.SchurTrans06.MainResults.IsUnitary.mul",
+          "note": "酉矩阵乘积闭合。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SchurTrans06/MainResults/CostDefs.lean",
+          "fqn": "Qatlib.Papers.SchurTrans06.MainResults.isUnitary_one",
+          "note": "单位矩阵酉性，级联零阶段基例。"
+        }
+      ],
+      "rank": "C",
+      "target": "实现 Fig.3 的 n−1 次 CG 级联、Figs.4–5 的 U^[d]_CG→U^[d−1]_CG 递归与受控 d×d 约化 Wigner 门，并验证 |i₁,…,i_n⟩ 到 |λ⟩|q⟩|p⟩ 的寄存器语义和总误差 ε。"
+    },
+    "math": {
+      "boundary": "已有一般有限指标矩阵表示下的不变张量与任意不变基展开，数学核心较强，故为 C+；但没有把该任意基识别为原文指定 CG 基，也没有 U_d/S_n 的 Schur–Weyl、GZ 实例化、实际 CG/Schur 变换语义或 ε 精度结论，不能升 B。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SchurTrans06/MainResults/WignerEckart.lean",
+          "fqn": "Qatlib.Papers.SchurTrans06.MainResults.source_wigner_eckart_unconditional",
+          "note": "构造某个有限不变张量基并给出展开，但未证明该基就是式 (44)–(45) 的 Clebsch–Gordan 系数。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SchurTrans06/MainResults/WignerEckart.lean",
+          "fqn": "Qatlib.Papers.SchurTrans06.MainResults.source_wigner_eckart",
+          "note": "在给定张开不变子空间的基 B 下给出式 (45) 形式的展开，属条件形式。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SchurTrans06/MainResults/WignerEckart.lean",
+          "fqn": "Qatlib.Papers.SchurTrans06.MainResults.assocTensor_invariant",
+          "note": "张量算子与不变算子复合的结构引理。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SchurTrans06/MainResults/WignerEckart.lean",
+          "fqn": "Qatlib.Papers.SchurTrans06.MainResults.exists_spanning_invariant",
+          "note": "不变张量子空间存在张开基。"
+        }
+      ],
+      "rank": "C+",
+      "target": "在 n 个 d 维 qudit 上验证 Schur–Weyl 分解、GZ/Young–Yamanouchi 表示、Clebsch–Gordan 变换及 Theorem 1/Eq.(45) 的 Wigner–Eckart 展开，并保留有限维复酉表示和不可约张量算子的前提。"
+    },
+    "resource": {
+      "boundary": "已有显式数值上界及每级误差预算尺度，能支持门费账的多项式包络；但费用定义没有实际线路承载，ε/(n+1) 只是足够保守的自定义分配，尚无原文 ε/n 精度证明，也没有任何工作空间或压缩资源证据。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SchurTrans06/MainResults/CostDefs.lean",
+          "fqn": "Qatlib.Papers.SchurTrans06.MainResults.sourceSchurCost_le",
+          "note": "自定义 Schur 费用的显式统一上界，非实际基本门总数。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SchurTrans06/MainResults/CostDefs.lean",
+          "fqn": "Qatlib.Papers.SchurTrans06.MainResults.tHatCost_le",
+          "note": "单级约化 Wigner 门费用 ≤ 2·sourceScale^4。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SchurTrans06/MainResults/CostDefs.lean",
+          "fqn": "Qatlib.Papers.SchurTrans06.MainResults.sourceCGCost_le",
+          "note": "CG 费用 ≤ d·2·sourceScale^4。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SchurTrans06/MainResults/CascadeCost.lean",
+          "fqn": "Qatlib.Papers.SchurTrans06.MainResults.schurCost_sum",
+          "note": "Schur 费用展开为 n−1 阶段、每阶段 d−1 层的累加账本。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SchurTrans06/MainResults/CostDefs.lean",
+          "fqn": "Qatlib.Papers.SchurTrans06.MainResults.sourceSchurStageScale_le",
+          "note": "每级 ε/(n+1) 预算下尺度至多翻倍，未证明实现原文精度。"
+        }
+      ],
+      "rank": "C+",
+      "target": "按原文基本门/经典在线计算口径核对 TCG(n,d,ε)、n·(TCG(n,d,ε/n)+O(1)) 和可选 poly(n) 压缩费用；另核 GZ 的 d²log(n+1) 位、未压缩 p 的 n log d qubits 与压缩后的 ⌈log dim Pλ⌉ qubits。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [
+    {
+      "assessment": {
+        "basis": "quant-ph/0601001v1，PDF pp. 2, 13–22，§§IV–V、定理 1 与式 (45)。源文的 Wigner–Eckart 分解在指定的表示基中给出 CG 系数，并用群链递归和受控门合成得到门数界。任意不变空间基的存在性、给定的级联预算只认证抽象展开和账本，指定基和系数识别仍是形式覆盖边界。",
+        "status": "documented"
+      },
+      "claims": [
+        "c001",
+        "c002",
+        "c003"
+      ],
+      "classification": "boundary",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/SchurTrans06/MainResults/WignerEckart.lean",
+          "fqn": "Qatlib.Papers.SchurTrans06.MainResults.assocTensor_invariant"
+        },
+        {
+          "file": "Qatlib/Papers/SchurTrans06/MainResults/WignerEckart.lean",
+          "fqn": "Qatlib.Papers.SchurTrans06.MainResults.exists_spanning_invariant"
+        },
+        {
+          "file": "Qatlib/Papers/SchurTrans06/MainResults/WignerEckart.lean",
+          "fqn": "Qatlib.Papers.SchurTrans06.MainResults.source_wigner_eckart_unconditional"
+        },
+        {
+          "file": "Qatlib/Papers/SchurTrans06/MainResults/CostDefs.lean",
+          "fqn": "Qatlib.Papers.SchurTrans06.MainResults.sourceSchurStageScale_le"
+        },
+        {
+          "file": "Qatlib/Papers/SchurTrans06/MainResults/CostDefs.lean",
+          "fqn": "Qatlib.Papers.SchurTrans06.MainResults.tHatCost_le"
+        }
+      ],
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/quant-ph/0601001v1"
+        ],
+        "locator": "c001: Theorem 1 (Wigner-Eckart)；c002: Main result: n poly(d, log n, log(1/ǫ)) Schur transform circuit；c003: Result: poly(d, log n, log(1/ǫ)) Clebsch-Gordan transform"
+      },
+      "summary": "不变空间任意基展开不等于指定 CG 系数识别，级联酉与预设成本不等于 Schur 变换实现。"
+    }
+  ],
+  "id": "SchurTrans06",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] C. H. Bennett and S. J. Wiesner. Communication via one- an d two-particle opeartors on einstein-podolsky-rosen\nstates. Phys. Rev. Lett. , 69:2881–2884, 1992.",
+      "target": "ext:16875"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] C. H. Bennett, G. Brassard, C. Cr´ epeau, R. Jozsa, A. Pere s, and W. K. Wootters. Teleporting an unknown\nquantum state via dual classical and einstein-podolsky-ro sen channels. Phys. Rev. Lett. , 70:1895–1899, 1993.",
+      "target": "ext:16876"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] B. Schumacher. Quantum coding. Phys. Rev. A , 51:2738–2747, 1995.",
+      "target": "ext:16877"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] C. H. Bennett, D. P. DiVincenzo, J. A. Smolin, and W. K. Woo ters. Mixed state entanglement and quantum\nerror correction. Phys. Rev. A , 52:3824–3851, 1996.",
+      "target": "ext:16878"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] C. H. Bennett, H. J. Bernstein, S. Popescu, and B. Schumac her. Concentrating partial entanglement by local\noperations. Phys. Rev. A , 53:2046–2052, 1996.",
+      "target": "ext:16879"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] I. Devetak and P. W. Shor. The capacity of a quantum channe l for simultaneous transmission of classical and\nquantum information. quant-ph/0311131, 2003.",
+      "target": "ext:16880"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] A. S. Holevo. The capacity of the quantum channel with gen eral signal states. IEEE Trans. Inf. Theory , 44,\n1998. quant-ph/9611023.",
+      "target": "ext:16881"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] B. Schumacher and M. D. Westmoreland. Sending classical information via noisy quantum channels. Phys. Rev.\nA, 56, 1997.",
+      "target": "ext:16882"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] C. H. Bennett, P. Hayden, D. W. Leung, P. W. Shor, and A. J. W inter. Remote preparation of quantum states.\nIEEE Trans. Inf. Theory , 51(1):56–74, 2005. quant-ph/0307100.",
+      "target": "ext:16883"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] I. Devetak and A.J. Winter. Relating quantum privacy an d quantum coherence: an operational approach. Phys.\nRev. Lett., 93, 2004. quant-ph/0307053.",
+      "target": "ext:16884"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] R. Jozsa and B. Schumacher. A new proof of the quantum noi seless coding theorem. J. Mod. Opt. , 41:2343,\n1994.",
+      "target": "ext:16885"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] R. Cleve and D.P. DiVincenzo. Schumacher’s quantum dat a compression as a quantum computation. Phys. Rev.\nA, 54(4):2636–2650, 1996. quant-ph/9603009.",
+      "target": "ext:16886"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] P. Kaye and M. Mosca. Quantum networks for concentratin g entanglement. J. Phys. A , 34:6939–6948, 2001.\nquant-ph/0101009.",
+      "target": "ext:16887"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] C. H. Bennett and G. Brassard. Quantum cryptography: Pu blic key distribution and coin tossing. In Proceedings\nof IEEE International Conference on Computers, Systems, an d Signal Processing , pages 175–179. IEEE, 1984.",
+      "target": "ext:16888"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] P. W. Shor. Fault tolerant quantum computation. In Proceedings of the 37th Symposium on the Foundations of\nComputer Science, pages 56–65, Los Alamitos, CA, 1996. IEEE.",
+      "target": "ext:16889"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] D. Gottesman and I. L. Chuang. Demonstrating the viabil ity of universal quantum computation using telepor-\ntation and single-qubit operations. Nature, 402:390–393, 1999.",
+      "target": "ext:16890"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] E. Knill. Fault-tolerant postselected quantum comput ation: Schemes. quant-ph/0402171, 2004.",
+      "target": "ext:16891"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] A. Ambainis and A. Smith. Small pseudo-random families of matrices: Derandomizing approximate quantum\nencryption. In K. Jansen, S. Khanna, J.D.P. Rolim, and D. Ron , editors, APPROX-RANDOM, volume 3122 of\nLecture Notes in Computer Science , pages 249–260. Springer, 2004. quant-ph/0404075.",
+      "target": "ext:16892"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] M. Keyl and R. F. Werner. Estimating the spectrum of a den sity operator. Phys. Rev. A , 64:052311, 2001.\nquant-ph/0102027.",
+      "target": "ext:16893"
+    },
+    {
+      "kind": "cites",
+      "note": "[20] R. Gill and S. Massar. State estimation for large ensemb les. Phys. Rev. A , 61:042312, 2002. quant-ph/9902063.",
+      "target": "ext:16894"
+    },
+    {
+      "kind": "cites",
+      "note": "[21] G. Vidal, J.I. Latorre, P. Pascual, and R. Tarrach. Opti mal minimal measurements of mixed states. Phys. Rev.\nA, 60:126, 1999. quant-ph/9812068.",
+      "target": "ext:16895"
+    },
+    {
+      "kind": "cites",
+      "note": "[22] M. Hayashi and K. Matsumoto. Universal distortion-fre e entanglement concentration, 2002. quant-ph/0209030.",
+      "target": "ext:16896"
+    },
+    {
+      "kind": "cites",
+      "note": "[23] M. Hayashi and K. Matsumoto. Quantum universal variabl e-length source coding. Phys. Rev. A , 66(2):022311,\n2002. quant-ph/0202001.",
+      "target": "ext:16897"
+    },
+    {
+      "kind": "cites",
+      "note": "[24] M. Hayashi and K. Matsumoto. Simple construction of qua ntum universal variable-length source coding. Quan-\ntum Inform. Compu. , 2:519–529, 2002. quant-ph/0209124.",
+      "target": "ext:16898"
+    },
+    {
+      "kind": "cites",
+      "note": "[25] M. Hayashi. Optimal sequence of quantum measurements i n the sense of stein’s lemma in quantum hypothesis\ntesting. J. Phys. A , 35:10759–10773, 2002. quant-ph/0208020.",
+      "target": "ext:16899"
+    },
+    {
+      "kind": "cites",
+      "note": "[26] P. Zanardi and M. Rasetti. Error avoiding quantum codes . Mod. Phys. Lett. B , 11(25):1085–1093, 1997.",
+      "target": "ext:16900"
+    },
+    {
+      "kind": "cites",
+      "note": "[27] E. Knill, R. Laﬂamme, and L. Viola. Theory of quantum err or correction for general noise. Phys. Rev. Lett. ,\n84:2525–2528, 2000.",
+      "target": "ext:16901"
+    },
+    {
+      "kind": "cites",
+      "note": "[28] J. Kempe, D. Bacon, D. A. Lidar, and K. B. Whaley. Theory o f decoherence-free fault-tolerant quantum\ncomputation. Phys. Rev. A , 63:042307–1–042307–29, 2001. quant-ph/0004064.\n<!-- page 24 -->",
+      "target": "ext:16902"
+    },
+    {
+      "kind": "cites",
+      "note": "[29] D. Bacon. Decoherence, Control, and Symmetry in Quantum Computers . PhD thesis, University of Calfornia at\nBerkeley, Berkeley, CA, 2001. quant-ph/0305025.",
+      "target": "ext:16903"
+    },
+    {
+      "kind": "cites",
+      "note": "[30] S.D. Bartlett, T. Rudolph, and R.W. Spekkens. Classica l and quantum communication without a shared reference\nframe. Phys. Rev. Lett. , 91:027901, 2003.",
+      "target": "ext:16904"
+    },
+    {
+      "kind": "cites",
+      "note": "[31] I.M. Gelfand and M.L. Zetlin. Matrix elements for the un itary groups. Dokl. Akad. Nauk. , 71:825, 1950.",
+      "target": "ext:16905"
+    },
+    {
+      "kind": "cites",
+      "note": "[32] G. D. James and A. Kerber. The representation theory of the symmetric group . Addison-Wesley, Reading, Mass.,\n1981.",
+      "target": "ext:16906"
+    },
+    {
+      "kind": "cites",
+      "note": "[33] C. Moore, D. Rockmore, and A. Russell. Generic quantum f ourier transforms. quant-ph/0304064, 2003.",
+      "target": "ext:16907"
+    },
+    {
+      "kind": "cites",
+      "note": "[34] M. Artin. Algebra. Prentice Hall, New Jersey, 1995.",
+      "target": "ext:16908"
+    },
+    {
+      "kind": "cites",
+      "note": "[35] R. Goodman and N.R. Wallach. Representations and Invariants of the Classical Groups . Cambridge University\nPress, 1998.",
+      "target": "ext:16909"
+    },
+    {
+      "kind": "cites",
+      "note": "[36] W. Fulton and J. Harris. Representation Theory – A First Course . Springer–Verlag, 1991.",
+      "target": "ext:16910"
+    },
+    {
+      "kind": "cites",
+      "note": "[37] J. Chen, J. Ping, and F. Want. Group Representation Theory for Physicists . World Scientiﬁc, New Jersey, 2002.",
+      "target": "ext:16911"
+    },
+    {
+      "kind": "cites",
+      "note": "[38] H. Georgi. Lie Algebras in Particle Physics . Perseus Books Group, 1999.",
+      "target": "ext:16912"
+    },
+    {
+      "kind": "cites",
+      "note": "[39] J. D. Louck. Recent progress toward a theory of tensor op erators in unitary groups. Am. J. Phys. , 38(1):3, 1970.",
+      "target": "ext:16913"
+    },
+    {
+      "kind": "cites",
+      "note": "[40] V.V. Shende, S.S. Bullock, and I.L. Markov. Synthesis o f quantum logic circuits, 2004. quant-ph/0406176.",
+      "target": "QLogicSynth04"
+    },
+    {
+      "kind": "cites",
+      "note": "[41] M. Reck, A. Zeilinger, H.J. Bernstein, and P. Bertani. E xperimental realization of any discrete unitary operator.\nPhys. Rev. Lett. , 73:58–61, 1994.",
+      "target": "ext:16915"
+    },
+    {
+      "kind": "cites",
+      "note": "[42] A. Barenco. A universal two-bit gate for quantum comput ation. Proc. Roy. Soc. London Ser. A , 449:679–683,\n1995.",
+      "target": "ext:16916"
+    },
+    {
+      "kind": "cites",
+      "note": "[43] M. A. Nielsen and I. L. Chuang. Quantum Computation and Quatum Information . Cambridge University Press,\nNew York, 2000.",
+      "target": "ext:16917"
+    },
+    {
+      "kind": "cites",
+      "note": "[44] C.M. Dawson and M.A. Nielsen. The solovay-kitaev algor ithm. quant-ph/0505030, 2005.",
+      "target": "SolovayKitaev05"
+    },
+    {
+      "kind": "cites",
+      "note": "[45] A. Yu Kitaev, A. H. Shen, and M. N. Vyalyi. Classical and Quantum Computation , volume 47 of Graduate\nStudies in Mathematics . AMS, 2002.",
+      "target": "ext:16919"
+    },
+    {
+      "kind": "cites",
+      "note": "[46] L. C. Biedenharn and J. D. Louck. A pattern calculus for t ensor operators in the unitary groups. Commun.\nMath. Phys. , 8:89–131, 1968.",
+      "target": "ext:16920"
+    },
+    {
+      "kind": "cites",
+      "note": "[47] A. Messiah. Quantum Mechanics, Vol. 2 , chapter Representation of Irreducible Tensor Operators: Wigner-Eckart\nTheorem, pages 573–575. North-Holland, Amsterdam, Nether lands, 1962.",
+      "target": "ext:16921"
+    },
+    {
+      "kind": "cites",
+      "note": "[48] D. Bacon, I. Chuang, and A. Harrow. Eﬃcient quantum circ uits for quantum information theory. quant-\nph/0407082, 2004.",
+      "target": "ext:16922"
+    },
+    {
+      "kind": "cites",
+      "note": "[49] A. Kitaev. Quantum measurements and the abelian stabil izer problem. quant-ph/9511026.",
+      "target": "AbelianStabil95"
+    },
+    {
+      "kind": "cites",
+      "note": "[50] R. Beals. Quantum computation of fourier transforms ov er symmetric groups. In Proceedings of the 29th Annual\nACM Symposium on Theory of Computing , pages 48–53, New York, NY, May 1997. ACM Press.",
+      "target": "ext:16924"
+    },
+    {
+      "kind": "cites",
+      "note": "[51] G. Kuperberg. A subexponential-time quantum algorith m for the dihedral hidden subgroup. quant-ph/0302112,\n2003.",
+      "target": "DihHSPSieve03"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "db642b4098af1102dab2003e1cc309a0bc1ad8ab12061f4297b13f401af7df18",
+    "url": "https://arxiv.org/abs/quant-ph/0601001v1",
+    "version": "v1"
+  },
+  "summary": "论文给出 n 个 d 维 qudit 上 Schur 变换的高效量子线路：把计算基 |i₁,…,i_n⟩ 变为表示论标号 |λ⟩|q⟩|p⟩，其中 λ 是至多 n 个盒子的 d 部 Young 图，q 取 Gelfand–Zetlin 基标号，p 取 Young–Yamanouchi 基标号。方法有三：选取子群适配基（GZ 与 YY），将 Schur 变换化为 n−1 个 U_d Clebsch–Gordan 变换的级联；用 Wigner–Eckart 定理把 d 维 CG 变换递归归约为 d−1 维 CG 变换加一个 d×d 小酉门；经经典多项式时间在线计算约化 Wigner 系数并以受控门实现。主要结果：单次 U^[d]_CG 达到精度 ε 需 poly(d, log n, log 1/ε) 门（算法框给出 d³ poly(log n, log 1/ε)），Schur 变换总门数为 n poly(d, log n, log 1/ε)，即 n·(T_CG(n,d,ε/n)+O(1))；压缩 p 寄存器另需 poly(n)。论文构造线路并分析渐近门数，未给出线路级形式化验证。",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "statement": "对任意有限指标类型 ι 上的复矩阵 A、B，若 A 与 B 均为酉矩阵（IsUnitary A、IsUnitary B），则乘积 A * B 仍为酉矩阵。这是原文 Schur/CG 级联线路中“酉阶段之积仍酉”的矩阵层辅助引理，原文无直接对应陈述。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "有限指标类型 ι 上的单位复矩阵 1 是酉矩阵（IsUnitary 1）；作为级联乘积的零阶段基例。"
+    },
+    {
+      "aspects": [
+        "asymptotic"
+      ],
+      "id": "s003",
+      "statement": "对 n,d : ℕ 与 0 < ε ≤ 1，有 d ≤ sourceScale n d ε，即自定义尺度参数 sourceScale 至少按维数 d 线性增长；用于把 d 因子吸收进多项式门数界。"
+    },
+    {
+      "aspects": [
+        "asymptotic"
+      ],
+      "id": "s004",
+      "statement": "对 0 < ε ≤ 1，0 ≤ Real.log (1/ε)，即精度倒数对数非负；用于把 log(1/ε) 因子纳入门费多项式的非负性估计。"
+    },
+    {
+      "aspects": [
+        "asymptotic"
+      ],
+      "id": "s005",
+      "statement": "对任意自然数 n，0 ≤ Real.log (n + 1)；用于 log n 因子的非负性估计。"
+    },
+    {
+      "aspects": [
+        "asymptotic"
+      ],
+      "id": "s006",
+      "statement": "对 0 < ε ≤ 1，sourceScale n d ε > 0；作为自定义尺度参数的正性辅助事实。"
+    },
+    {
+      "aspects": [
+        "asymptotic"
+      ],
+      "id": "s007",
+      "statement": "对 0 < ε ≤ 1，0 ≤ sourceScale n d ε，即自定义尺度参数非负。"
+    },
+    {
+      "aspects": [
+        "asymptotic"
+      ],
+      "id": "s008",
+      "statement": "对 0 < ε ≤ 1，1 ≤ sourceScale n d ε，即尺度参数不小于 1，保证其幂次不退化。"
+    },
+    {
+      "aspects": [
+        "asymptotic"
+      ],
+      "id": "s009",
+      "statement": "固定 n 与 ε 时 sourceScale 关于维数 d 单调不减：d₁ ≤ d₂ → sourceScale n d₁ ε ≤ sourceScale n d₂ ε；用于逐级 CG 费用的单调包络。"
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "s010",
+      "statement": "sourceCGCost n 0 ε = 0：维数下界 d = 0 时 CG 费用为零的退化基例。"
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "s011",
+      "statement": "sourceCGCost n 1 ε = 0：d = 1 时 CG 变换按原文为平凡映射（µ ↦ µ+1），相应费用账为零。"
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "s012",
+      "statement": "sourceCGCost n (d+2) ε = sourceCGCost n (d+1) ε + tHatCost n (d+2) ε：CG 费用按维数逐级累加，对应原文将 d 维 CG 变换递归归约为 d−1 维 CG 变换加一个 d×d 受控酉门的费用记账形式。"
+    },
+    {
+      "aspects": [
+        "resource",
+        "asymptotic"
+      ],
+      "id": "s013",
+      "statement": "sourceSchurCost n d ε = Σ_{k<n−1} Σ_{i<d−1} tHatCost (k+1) (i+2) (ε/(n+1))：Schur 级联费用按 n−1 个阶段、每阶段 d−1 个 CG 层累加，并对每阶段分配误差预算 ε/(n+1)；对应原文 n 次级联 CG 的预算记账，但为自定义账本而非实际门词。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s014",
+      "statement": "设 QM,QN,QL 为有限指标集，ρm、ρn、ρl 为群 G 在相应空间上的矩阵表示，T : QN → Matrix QL QM 为张量算子；若 ρn 逐点右酉且有限族 B 张开不变张量子空间（SpansInvariant ρm ρn ρl B），则存在约化系数 Tred，使对所有 ql,qm,qn 有 T qn ql qm = Σ_α Tred α * cgCoeff B ql α qm qn。这是 Theorem 1（式 (45)）在任意不变基 B 与由 B 定义的 cgCoeff 下的条件形式，未断言 B 即原文指定的 Clebsch–Gordan 基。"
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SchurTrans06.MainResults.IsUnitary.mul",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.SchurTrans06.MainResults.assocTensor_invariant"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.SchurTrans06.MainResults.cascade_unitary"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.SchurTrans06.MainResults.exists_spanning_invariant"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SchurTrans06.MainResults.isUnitary_one",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SchurTrans06.MainResults.le_sourceScale",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SchurTrans06.MainResults.log_inv_nonneg",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SchurTrans06.MainResults.log_nat_succ_nonneg",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SchurTrans06.MainResults.schurCost_sum",
+      "supplemental": "s013"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.SchurTrans06.MainResults.sourceCGCost_eq_sum"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.SchurTrans06.MainResults.sourceCGCost_le"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SchurTrans06.MainResults.sourceCGCost_one",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.SchurTrans06.MainResults.sourceCGCost_poly"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SchurTrans06.MainResults.sourceCGCost_succ",
+      "supplemental": "s012"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SchurTrans06.MainResults.sourceCGCost_zero",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.SchurTrans06.MainResults.sourceCG_one_level_poly"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SchurTrans06.MainResults.sourceScale_mono_d",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SchurTrans06.MainResults.sourceScale_nonneg",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SchurTrans06.MainResults.sourceScale_one_le",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SchurTrans06.MainResults.sourceScale_pos",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.SchurTrans06.MainResults.sourceSchurCost_le"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.SchurTrans06.MainResults.sourceSchurCost_poly"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.SchurTrans06.MainResults.sourceSchurStageScale_le"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SchurTrans06.MainResults.source_wigner_eckart",
+      "supplemental": "s014"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.SchurTrans06.MainResults.source_wigner_eckart_unconditional"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.SchurTrans06.MainResults.tHatCost_le"
+    }
+  ],
+  "title": "The Quantum Schur Transform: I. Efficient Qudit Circuits",
+  "venue": "arxiv",
+  "year": "2006"
+}

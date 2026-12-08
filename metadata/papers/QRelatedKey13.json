@@ -1,0 +1,381 @@
+{
+  "arxiv_id": "1306.2301",
+  "authors": [
+    "Martin Roetteler",
+    "Rainer Steinwandt"
+  ],
+  "cite_key": "QRelatedKey13",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c001",
+      "kind": "theorem",
+      "locator": "Theorem 2",
+      "statement": "Theorem 2 For every $s \\in \\{ 0 , 1 \\} ^ { k } \\setminus \\{ 0 ^ { k } \\}$ the function $f _ { s }$ defined above satisfies the conditions needed to apply Theorem 1, and the bound $t _ { f _ { s } }$ can be chosen to be polynomial."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "Main result: expected polynomial-time key extraction from superposition related-key queries",
+      "statement": "In this short note we show that for a quantum adversary such attacks are quite powerful: if the secret key is (i) uniquely determined by a small number of plaintextciphertext pairs, (ii) the block cipher can be evaluated efficiently, and (iii) a superposition of related keys can be queried, then the key can be extracted efficiently."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "已证真实重试核期望轮数 ≤ 2、期望 f_s 查询数 ≤ 2(k+3)，并证 2(k+3)·tF 与 hidingEvalCost = 2·cipherCost + (2rn+1) 的多项式界。尚缺把 tF 从实际密码/排序线路中提取出来，以及经典线性求解 g(k) 与数据装载、解码的接合，因此不是完整端到端运行时间。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.KeyExtraction.relatedKey_attack_expected_poly"
+        },
+        {
+          "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.KeyExtraction.attackExpectedWork_poly"
+        },
+        {
+          "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.HidingFunction.hidingEvalCost_poly"
+        }
+      ],
+      "rank": "B",
+      "target": "按密钥长度 k 验证 Theorem 1 的期望时间 O(k·t_f(k) + g(k)) 及主结果的期望多项式时间，其中 r、n 与密码求值成本按原文为多项式有界。"
+    },
+    "circuit": {
+      "boundary": "现有证据仅为数学 hiding function、编码与随机重试核，没有实现 f_s 的寄存器级门词，也没有密码、比较、受控复制与反计算的作用等式；原文的线路级目标尚未开始闭合。",
+      "covered_by": [],
+      "rank": "D",
+      "target": "实现并验证 Figures 1–4 的相关密钥 Simon 线路：叠加密钥扇出、普通与 related-key 密码求值、比较器、受控复制/交换、排序对的唯一编码，以及所有中间结果的反计算，并与后续 Simon 采样组合。"
+    },
+    "math": {
+      "boundary": "在全域 transcript 单射前提下：零密钥测试当且仅当 s = 0；非零分支几乎必然停止且以总质量 1 停在真实 s，任何错误输出的首停质量为零。承诺刻画覆盖排序对编码，并证明仅区分目标密钥乃至逐对区分仍不足。不宣称可逆密码/排序线路或端到端期望总运行时间已完成。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.KeyExtraction.relatedKey_attack_complete"
+        },
+        {
+          "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.KeyExtraction.relatedKey_attack_output_is_exact"
+        },
+        {
+          "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.KeyExtraction.zeroKeyTest_iff"
+        },
+        {
+          "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.HidingFunction.encodedRelatedKeyHidingFunction_simonPromise"
+        },
+        {
+          "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.HidingFunction.relatedKeyHidingFunction_simonPromise"
+        },
+        {
+          "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.HidingFunction.separates_cipher_pairs_iff"
+        },
+        {
+          "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.HidingFunction.unique_target_transcript_insufficient"
+        }
+      ],
+      "rank": "A",
+      "target": "在明文组使 K ↦ E_K(m) 单射、密码可有效求值且允许相关密钥叠加查询的模型中，验证 Theorem 2 的 Simon 归约以及 Section 3 对零密钥与非零密钥的精确提取正确性。"
+    },
+    "resource": {
+      "boundary": "实际 Simon 重试核的期望 f_s 查询上界 2(k+3) 已证，逐求值标量账本的多项式性也已证。尚缺把每次 f_s 求值精确分解为 r 次 related-key 查询及普通密码求值，并补齐 g(k)、门级操作与空间成本；不能将 hidingEvalCost 当作真实线路门数。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.KeyExtraction.relatedKey_attack_expected_poly"
+        },
+        {
+          "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.HidingFunction.hidingEvalCost_poly"
+        }
+      ],
+      "rank": "B",
+      "target": "按原文分别计量 f_s 求值、related-key oracle 查询与密码/比较/复制操作：每次 f_s 求值对 r 个明文调用相关密钥 oracle，Simon 采样 O(k) 次，并以期望口径核算完整攻击。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "QRelatedKey13",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] P. W. Shor, Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer, SIAM Journal on Computing 26 (1997) 1484–1509.",
+      "target": "ShorFactoring97"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] D. J. Bernstein, Introduction to post-quantum cryptography, in: Post-Quantum Cryptography, D. J. Bernstein, J. Buchmann, E. Dahmen (eds.), Springer, 2009, pp. 1–14.",
+      "target": "ext:3306"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] J. Kelsey, B. Schneier, D. Wagner, Key-Schedule Cryptoanalysis of IDEA, G-DES, GOST, SAFER, and Triple-DES, in: N. Koblitz (Ed.), Advances in Cryptology – CRYPTO 1996, volume 1109 of Lecture Notes in Computer Science, Springer, 1996, pp. 237–251.",
+      "target": "ext:3307"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] R. Winternitz, M. Hellman, Chosen-key attacks on a block cipher, Cryptologia XI (1987) 16–20.",
+      "target": "ext:3308"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] N. Ferguson, J. Kelsey, S. Lucks, B. Schneier, M. Stay, D. Wagner, D. Whiting, Improved Cryptanalysis of Rijndael, in: B. Schneier (Ed.), Fast Software Encryption – FSE 2000, volume 1978 of Lecture Notes in Computer Science, Springer, 2001, pp. 213–230.",
+      "target": "ext:3309"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] M. Bellare, T. Kohno, A Theoretical Treatment of Related-Key Attacks: RKA-PRPs, RKA-PRFs, and Applications, in: E. Biham (Ed.), Advances in Cryptology – EUROCRYPT 2003, volume 2656 of Lecture Notes in Computer Science, International Association for Cryptologic Research, Springer, 2003, pp. 491–506.",
+      "target": "ext:3310"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] M. R. Albrecht, P. Farshim, K. G. Paterson, G. J. Watson, On Cipher-Dependent Related-Key Attacks in the Ideal-Cipher Model, in: Fast Software Encryption – FSE 2011, volume 6733 of Lecture Notes in Computer Science, International Association for Cryptologic Research, Springer, 2011, pp. 128–145.",
+      "target": "ext:3311"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] NIST, Specification for the ADVANCED ENCRYPTION STANDARD (AES), Federal Information Processing Standards Publication 197, 2001.",
+      "target": "ext:3312"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] A. J. Menezes, P. C. van Oorschot, S. A. Vanstone, Handbook of Applied Cryptography, CRC Press, 2001. Sample chapters available at http://cacr.uwaterloo.ca/hac/.",
+      "target": "ext:3313"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] D. R. Simon, On the Power of Quantum Computation, in: 35th Annual Symposium on Foundations of Computer Science – FOCS 1994, IEEE Computer Society, 1994, pp. 116–123.",
+      "target": "ext:3314"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] G. Brassard, P. Høyer. An exact polynomial–time algorithm for Simon’s problem, in: Proceedings of Fifth Israeli Symposium on Theory of Computing and Systems – ISTCS 1997, IEEE Computer Society, 1997, pp. 12–23.",
+      "target": "ext:3315"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] M. Mosca, A. Ekert. The hidden subgroup problem and eigenvalue estimation on a quantum computer, in: Quantum Computing and Quantum Communications – QCQC 1998, volume 1509 of Lecture Notes in Computer Science, Springer, 1998, pp. 174–188.",
+      "target": "ext:3316"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] S. A. Cuccaro, T. G. Draper, S. A. Kutin, D. P. Moulton, A new quantum ripple-carry addition circuit, 2004. ArXiv:quant-ph/0410184.",
+      "target": "ext:3317"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] T. G. Draper, S. A. Kutin, E. M. Rains, K. M. Svore, A logarithmic-depth quantum carry-lookahead adder, Quantum Information and Computation 6 (2006) 351–369.",
+      "target": "ext:3318"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] Y. Takahashi, S. Tani, N. Kunihiro, Quantum addition circuits and unbounded fan-out, Quantum Information and Computation 10 (2010) 872–890.",
+      "target": "ext:3319"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] C. H. Bennett, Logical reversibility of computation, IBM J. Res. Develop. 17 (1973) 525–532.",
+      "target": "ext:3320"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "c19c8ea9a15ce0af4dede4677c1f67de5517774fe82c946e1621e4f844c9255a",
+    "url": "https://arxiv.org/abs/1306.2301v2",
+    "version": "v2"
+  },
+  "summary": "论文《A note on quantum related-key attacks》（Roetteler–Steinwandt, arXiv:1306.2301v2）研究量子敌手在相关密钥模型下的密钥提取。主结果：若密钥 K 由少量明文-密文对唯一确定（r > ⌈k/n⌉）、分组密码可由多项式规模量子线路求值、且允许对相关密钥做叠加查询，则可把找密钥归约为 Simon 问题并以期望多项式时间提取密钥。构造上定义隐藏函数 f_s(x) = {E_x(m⃗), E_{s⊕x}(m⃗)}，用有序对 (min, max) 编码为 2rn 位串，证明 f_s(x) = f_s(x') ⟺ x = x' ⊕ s，并说明其求值代价为多项式。攻击先以 E_{0^k}(m⃗) 与给定密文比较测试零密钥，否则运行 Simon 算法（O(k) 次采样，每次 f_s 求值对 r 个明文调用相关密钥 oracle）。形式化证据覆盖承诺与编码的刻画、零/非零密钥分支的几乎必然终止与输出唯一性、以及期望查询数与时间界；线路级实现与端到端门数尚未覆盖。",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "statement": "在 BooleanVec k（F_2^k 上的逐位加法）中，对任意 s 有 s + s = 0，即每个元素阶为 2，加法群特征为 2。"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s002",
+      "statement": "多项式有界性对逐点加法封闭：若 t、u 均为 k 的多项式有界函数，则 k ↦ t(k) + u(k) 亦多项式有界。"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s003",
+      "statement": "任意常函数 k ↦ c（c 为自然数常数）都是多项式有界的。"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s004",
+      "statement": "多项式有界函数乘以自然数常数仍多项式有界：若 t 多项式有界、c : ℕ，则 k ↦ c * t(k) 多项式有界。"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s005",
+      "statement": "多项式有界性对逐点乘法封闭：若 t、u 均为多项式有界函数，则 k ↦ t(k) * u(k) 亦多项式有界。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s006",
+      "statement": "将 N 位布尔向量按二进制解释为 [0, 2^N) 中整数的映射 booleanVecIndex 是单射，因此位串到整数的解释不丢失信息。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s007",
+      "statement": "若两个无序对 (c, c') 与 (a, b) 的有序编码相等，则它们作为有限集合相等，即 {c, c'} = {a, b}。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s008",
+      "statement": "无序对编码对分量交换不变：unorderedPairEncode c c' = unorderedPairEncode c' c，故 (min, max) 形式给出集合 {c, c'} 的唯一表示。"
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.HidingFunction.add_self_booleanVec",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.HidingFunction.encodedRelatedKeyHidingFunction_simonPromise"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.HidingFunction.hidingEvalCost_poly"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.HidingFunction.relatedKeyHidingFunction_hidesSubgroup"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.HidingFunction.relatedKeyHidingFunction_pair_ne"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.HidingFunction.relatedKeyHidingFunction_simonPromise"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.HidingFunction.separates_cipher_pairs_iff"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.HidingFunction.separates_cipher_pairs_of_transcript_collision"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.HidingFunction.unique_target_transcript_insufficient"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.HidingFunction.unordered_pair_encode_eq_iff"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.KeyExtraction.attackExpectedWork_poly"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.KeyExtraction.relatedKey_attack_complete"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.KeyExtraction.relatedKey_attack_expected_poly"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.KeyExtraction.relatedKey_attack_output_is_exact"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.KeyExtraction.zeroKeyTest_iff"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.SourceModel.PolyBounded.add",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.SourceModel.PolyBounded.const",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.SourceModel.PolyBounded.const_mul",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.SourceModel.PolyBounded.mul",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.SourceModel.booleanVecIndex_injective",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.SourceModel.finset_eq_of_unorderedPairEncode_eq",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QRelatedKey13.MainResults.SourceModel.unorderedPairEncode_comm",
+      "supplemental": "s008"
+    }
+  ],
+  "title": "A note on quantum related-key attacks",
+  "venue": "arxiv",
+  "year": "2013"
+}

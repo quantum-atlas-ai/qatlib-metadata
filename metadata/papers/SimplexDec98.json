@@ -1,0 +1,765 @@
+{
+  "authors": [
+    "Alexander Barg",
+    "Shiyu Zhou"
+  ],
+  "cite_key": "SimplexDec98",
+  "claims": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c001",
+      "locator": "Section 2, Equation (3) and Proposition 2.1",
+      "statement": "The extended binary simplex code has a common distance of half the block length between distinct codewords, and its signed Walsh coefficient is length minus twice the Hamming distance."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "Section 3 and Theorem 4.1",
+      "statement": "On the common Dθ(c) and Eθ(c) margin promise, independent Walsh samples followed by plurality recover the simplex label with error at most n^(1−32 c₀ θ⁶) at the logarithmic trial budget."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c003",
+      "locator": "Section 2, simplex code definition and parameters",
+      "statement": "For n = 2^m, the dual space (Z_2^m)^* defines the binary [n = 2^m, m, 2^{m-1}] simplex code extended by an all-zero column, whose codewords are c_u(v) = <u,v>; by the Plotkin bound its covering radius is rho(C) = 2^{m-1}."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c004",
+      "locator": "Section 3, Algorithm A(c0, theta), Steps 6-7",
+      "statement": "After the Walsh-Hadamard transform of the first register, one iteration of the algorithm produces the state sum_u (F_r_hat(u)/n)|u>|0>, so the measurement in Step 7 yields a message u with probability p_u = |F_r_hat(u)|^2/n^2."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c005",
+      "locator": "Section 3, consequences of definitions (1)-(2), Eq. (4)",
+      "statement": "If r belongs to D_theta(C) cap E_theta(C) and c = delta_theta(r) is the closest codeword, then d(r,c) <= n(1/2 - theta)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c006",
+      "locator": "Section 3, decoding region inclusion",
+      "statement": "The union over c in C of the Hamming balls S_{n(1/4 - theta)}(c) is properly contained in D_theta(C) cap E_theta(C)."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c007",
+      "locator": "Section 3, complexity analysis of Algorithm A(c0, theta)",
+      "statement": "With t = c0 ln n iterations, Algorithm A(c0, theta) runs in time O(log^2 n) and has total circuit size O(n), where the computation sub-circuit has size O(log^2 n) and the O(n)-size input sub-circuit provides bitwise access to the input in time O(log n)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c008",
+      "locator": "Section 4, Remarks 1",
+      "statement": "The first-order Reed-Muller code RM(1,m) equals C union (1+C), so the decoding algorithm also applies to RM(1,m), but then the output can only be guaranteed to be either the correct codeword or its complement."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c009",
+      "locator": "Section 4, Remarks 2",
+      "statement": "Every binary [n, n-m] linear code can be embedded in the simplex code of length 2^m, so the algorithm can be applied to decoding general linear codes."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c010",
+      "locator": "Section 5, the real case",
+      "statement": "For transmission over the Gaussian channel, maximizing the normalized Walsh-Hadamard transform over u is equivalent to minimizing the Euclidean distance ||(-1)^{c_u} - r||, through F_r_hat(u) = (n + ||r||^2 - ||(-1)^{c_u} - r||^2)/(2||r||^2); however, the real-valued initialization requires a classical O(n) computation for each coordinate and yields no complexity gain over the classical O(n log n) algorithm."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "The printed failure exponent is retained; physical serial time and parallel depth of the real gate circuit are not proved.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SimplexDec98/MainResults/Plurality.lean",
+          "fqn": "Qatlib.Papers.SimplexDec98.MainResults.logarithmic_decoding_spec",
+          "note": "Rounded logarithmic trials give the n^(1-32 c0 theta^6) bound together with the matching query and gate counts."
+        }
+      ],
+      "rank": "B",
+      "target": "Rounded logarithmic trial schedule and the polynomial failure bound of Theorem 4.1 at fixed positive margin."
+    },
+    "circuit": {
+      "boundary": "Two whole-register Walsh gates are applied from the zero state; synthesis into single-qubit Hadamard gates and the input lookup table are not yet formalized.",
+      "covered_by": [
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/SimplexDec98/MainResults/FourierSample.lean",
+          "fqn": "Qatlib.Papers.SimplexDec98.MainResults.value_sampling_probability",
+          "note": "Value query, sign flip, uncomputation and Walsh readout keep the answer qubit cleared and give the same Born probability and phase query."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SimplexDec98/MainResults/FourierSample.lean",
+          "fqn": "Qatlib.Papers.SimplexDec98.MainResults.sampling_amplitude",
+          "note": "The sampled amplitude of the phase-oracle circuit equals the Fourier amplitude F_hat_r(u)/n."
+        }
+      ],
+      "rank": "C",
+      "target": "The value query, sign flip, uncomputation and Walsh readout of Section 3."
+    },
+    "math": {
+      "boundary": "Simplex labels are compared; repeated rounds are reset and independent; ties in the frequency count are included in the failure bound; RM(1,m) is determined only up to complementation.",
+      "covered_by": [
+        {
+          "coverage": "full",
+          "file": "Qatlib/Papers/SimplexDec98/MainResults/Code.lean",
+          "fqn": "Qatlib.Papers.SimplexDec98.MainResults.sum_sign_eq_hamming",
+          "note": "The signed Walsh correlation equals the length minus twice the Hamming distance."
+        },
+        {
+          "coverage": "full",
+          "file": "Qatlib/Papers/SimplexDec98/MainResults/Code.lean",
+          "fqn": "Qatlib.Papers.SimplexDec98.MainResults.twice_codeword_distance",
+          "note": "Twice the distance between distinct extended simplex codewords equals the block length."
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/SimplexDec98/MainResults/FourierSample.lean",
+          "fqn": "Qatlib.Papers.SimplexDec98.MainResults.sample_probability_gap_of_margins",
+          "note": "The two distance inequalities directly give the probability gap of at least 4 theta^2 used in (7)."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SimplexDec98/MainResults/Plurality.lean",
+          "fqn": "Qatlib.Papers.SimplexDec98.MainResults.logarithmic_decoding_spec",
+          "note": "Under positive D_theta(c) and E_theta(c) margins of one codeword, the rounded logarithmic trial count attains the Theorem 4.1 exponent and binds the query and abstract gate counts of the same sampling word."
+        }
+      ],
+      "rank": "B+",
+      "target": "Decoding correctness of Algorithm A on the margin region D_theta(c) cap E_theta(c), through Equation (3), the probability gap (7) and Theorem 4.1."
+    },
+    "resource": {
+      "boundary": "On the same execution word the formalization counts exactly t phase queries, 2t value queries and 3t whole-register or answer-qubit abstract gates; real lookup gate counts and the classical frequency cost are not counted.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SimplexDec98/MainResults/Plurality.lean",
+          "fqn": "Qatlib.Papers.SimplexDec98.MainResults.logarithmic_decoding_spec",
+          "note": "Binds the error bound to t phase queries, 2t value queries and 3t gates for the rounded logarithmic schedule."
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/SimplexDec98/MainResults/FourierSample.lean",
+          "fqn": "Qatlib.Papers.SimplexDec98.MainResults.sampling_word_counts",
+          "note": "Repeated rounds have exactly t sampling queries, 2t value-sampling queries and 3t abstract gates."
+        }
+      ],
+      "rank": "B-",
+      "target": "Per-round value and uncomputation queries plus the quantum and classical operations of Section 3."
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [
+    {
+      "assessment": {
+        "basis": "The old metadata known-mistake m001 is hash-pinned to the source (sha256 bf048bf5d0df91ae3b6ebc031ace900e22c624c5ad9f525c2f73c6c06eb5da40) and gives a self-contained arithmetic witness once the common distance n/2 of distinct extended simplex codewords is available. No local transcription was available for an independent re-reading, and the Lean witness equation_five_counterexample lives only in the non-sanctioned clone qatlib-dev-3, so the record is documented rather than confirmed.",
+        "status": "documented"
+      },
+      "claims": [
+        "c002"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/SimplexDec98/MainResults/FourierSample.lean",
+          "fqn": "Qatlib.Papers.SimplexDec98.MainResults.equation_five_counterexample"
+        },
+        {
+          "file": "Qatlib/Papers/SimplexDec98/MainResults/FourierSample.lean",
+          "fqn": "Qatlib.Papers.SimplexDec98.MainResults.equation_five_length_two"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://user.eng.umd.edu/~abarg/reprints/rm1dq.pdf"
+        ],
+        "locator": "Section 3, p. 4, Equation (5); Equation (3)"
+      },
+      "summary": "Equation (5) fails on a clean codeword: with r = c and any distinct c0, both decoding margin promises hold, while the common simplex distance d(c, c0) = n/2 is strictly below the printed bound n(1/2 + theta/2) for every 0 < theta <= 1/2."
+    },
+    {
+      "assessment": {
+        "basis": "The old metadata known-mistake m002 records this proof-chain gap under the same hash-pinned source document and classifies its impact as a local tightening. The replacement proof and the corrected exponent are formalized only in the non-sanctioned clone qatlib-dev-3 (logarithmic_decoding_spec), so the record is documented rather than confirmed.",
+        "status": "documented"
+      },
+      "claims": [
+        "c002"
+      ],
+      "classification": "boundary",
+      "id": "e002",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/SimplexDec98/MainResults/Plurality.lean",
+          "fqn": "Qatlib.Papers.SimplexDec98.MainResults.logarithmic_decoding_spec"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://user.eng.umd.edu/~abarg/reprints/rm1dq.pdf"
+        ],
+        "locator": "Section 4, pp. 5-6, Lemma 4.1 and proof of Theorem 4.1 following Equation (7)"
+      },
+      "summary": "The Chernoff step in the proof of Theorem 4.1 is applied to a signed frequency difference that is not a Bernoulli sum; a bounded-difference Hoeffding argument replaces it and still yields the printed exponent for theta <= 1/2 and the rounded schedule."
+    }
+  ],
+  "id": "SimplexDec98",
+  "relations": [],
+  "source": {
+    "kind": "paper",
+    "sha256": "bf048bf5d0df91ae3b6ebc031ace900e22c624c5ad9f525c2f73c6c06eb5da40",
+    "url": "https://user.eng.umd.edu/~abarg/reprints/rm1dq.pdf"
+  },
+  "summary": "The paper gives a quantum algorithm that decodes the binary simplex code of length n = 2^m, trading running time against circuit size. Codewords are the linear functions c_u(v) = <u,v> on Z_2^m extended by an all-zero column, an [n, m, n/2] code with common distance n/2 and covering radius n/2. Algorithm A(c0, theta) prepares the uniform superposition, queries the received word r bitwise, applies a conditional sign shift, uncomputes the query and applies the Walsh-Hadamard transform, so that a measurement returns u with probability |F_hat_r(u)|^2/n^2 where F_hat_r(u) = n - 2 d(r,c_u). Repeating t = c0 ln n independent trials and taking the plurality yields the closest codeword with error at most n^(1-32 c0 theta^6) on the margin region D_theta(C) cap E_theta(C), in time O(log^2 n) and with a circuit of total size O(n) whose computation sub-circuit has size O(log^2 n) while the O(n)-size input sub-circuit gives bitwise access to the input in time O(log n). The method extends to RM(1,m), determined only up to complementation, and to general linear codes; over the Gaussian channel maximizing the transform is equivalent to minimizing Euclidean distance, but real-valued initialization costs O(n) classically per coordinate and removes the complexity gain.",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "statement": "The sign of a bit is ±1, so its absolute value is one."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "Bit addition is its own inverse: b + b = 0 in Z_2 for every bit b."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "statement": "The bit sign is multiplicative: sign(a + b) = sign(a)·sign(b)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "statement": "sign(a + b) = −1 exactly when the bits differ and +1 when they agree."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s005",
+      "statement": "The block length n = 2^m is strictly positive for every m."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s006",
+      "statement": "The binary dot product is additive in its first argument."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s007",
+      "statement": "The binary dot product is additive in its second argument."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s008",
+      "statement": "Pairing a vector with the i-th standard basis vector returns its i-th coordinate."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s009",
+      "statement": "The binary dot product is symmetric."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s010",
+      "statement": "A received word is orthogonal to every simplex codeword if and only if its syndrome vanishes."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s011",
+      "statement": "Encoding is the row-vector–matrix product of the message with the generator matrix."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s012",
+      "statement": "The encoding map from messages to simplex codewords is injective: distinct messages give distinct codewords."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s013",
+      "statement": "Printed bound (5) fails: for distinct messages u ≠ v and every 0 < θ ≤ 1/2, the clean word r = c_u satisfies both margin promises while d(c_u, c_v) = n/2 < n(1/2 + θ/2)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s014",
+      "statement": "Length-two witness for the same failure: with m = 1, r = c_0 and θ = 1/4 satisfies the margin promises, yet d(c_0, c_1) = 1 < 2(1/2 + 1/8) = 5/4."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s015",
+      "statement": "The joint law of t independent sampling trials is a probability measure on message sequences."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s016",
+      "statement": "Under the joint trial law every coordinate is marginally distributed according to the single-trial sampling probability p_u."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s017",
+      "statement": "The conditional sign shift multiplies the amplitude of basis state v by (−1)^{r(v)} and leaves the other registers unchanged."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s018",
+      "statement": "The diagonal phase oracle determined by the received word r is unitary."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s019",
+      "statement": "If 4·d(r, c_u) ≤ n, i.e. the word lies in the radius-n/4 ball around c_u, then the sampling probability of u is at least 1/4."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s020",
+      "statement": "If d(r, c_u) ≤ n(1/4 − θ) and u ≠ v, then the sampling probability of u exceeds that of v by at least 16θ²."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s021",
+      "statement": "A nontrivial additive character sums to zero over Z_2^m, while the trivial character sums to 2^m."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s022",
+      "statement": "The sampling probabilities over all messages sum to one (Parseval identity)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s023",
+      "statement": "The syndrome of a received word equals the generator matrix applied to that word."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s024",
+      "statement": "The uniform superposition on m qubits produced by the Walsh transform is a normalized state."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s025",
+      "statement": "Running the value-phase circuit on a zero answer register equals applying the phase oracle to the input state and resetting the answer register to zero."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s026",
+      "statement": "The value-sampling circuit simulates the phase-oracle sampling circuit: from the zero state it produces the same post-transform state with the answer register cleared."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s027",
+      "statement": "The reversible value-query permutation valueStep r is an involution, so it serves as its own inverse in uncomputation."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s028",
+      "statement": "The Walsh–Hadamard matrix on m qubits is unitary."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s029",
+      "statement": "The Walsh–Hadamard transform maps the all-zero state to the uniform superposition."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s030",
+      "statement": "Distinct Walsh–Hadamard rows are orthogonal: Σ_v sign⟨u,v⟩·sign⟨w,v⟩ is 2^m when u = w and 0 otherwise."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s031",
+      "statement": "The Walsh normalization factor 2^{−m/2} is nonnegative."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s032",
+      "statement": "The square of the Walsh normalization factor equals 1/n with n = 2^m."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s033",
+      "statement": "Pairing a codeword c_u with the received word r equals the dot product of u with the syndrome of r."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.abs_bit_sign",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.bit_add_self",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.bit_sign_add",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.bit_sign_compare",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.block_length_eq_pow"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.block_length_pos",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.decoding_error_of_margins"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.dot_add_left",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.dot_add_right",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.dot_basis_right",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.dot_comm",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.dual_iff_syndrome_zero",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.encode_eq_vec_mul",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.encode_injective",
+      "supplemental": "s012"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.encode_zero_column"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.equation_five_counterexample",
+      "supplemental": "s013"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.equation_five_length_two",
+      "supplemental": "s014"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.frequency_le_plurality"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.jointTrialLaw_isProbabilityMeasure",
+      "supplemental": "s015"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.joint_trial_law_coordinate",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.logarithmic_decoding_spec"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.pair_frequency_error_bound"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.phase_oracle_apply",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.phase_oracle_unitary",
+      "supplemental": "s018"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.plurality_error_bound"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.plurality_error_bound_of_gap"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.repeated_decoding_error"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.repeated_query_counts"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.sample_probability_at_radius",
+      "supplemental": "s019"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.sample_probability_eq"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.sample_probability_gap",
+      "supplemental": "s020"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.sample_probability_gap_of_margins"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.sampling_amplitude"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.sampling_word_counts"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.sum_character",
+      "supplemental": "s021"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.sum_sample_probability",
+      "supplemental": "s022"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.sum_sign_eq_hamming"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.syndrome_eq_mul_vec",
+      "supplemental": "s023"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.twice_codeword_distance"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.uniform_input_normalized",
+      "supplemental": "s024"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.value_phase_run",
+      "supplemental": "s025"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.value_sampling_probability"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.value_sampling_run",
+      "supplemental": "s026"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.value_step_involutive",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.walsh_matrix_unitary",
+      "supplemental": "s028"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.walsh_prepares_uniform",
+      "supplemental": "s029"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.walsh_row_orthogonal",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.walsh_scale_nonneg",
+      "supplemental": "s031"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.walsh_scale_sq",
+      "supplemental": "s032"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SimplexDec98.MainResults.word_pairing_eq_dot_syndrome",
+      "supplemental": "s033"
+    }
+  ],
+  "title": "A quantum decoding algorithm of the simplex code",
+  "venue": "Annual Allerton Conference on Communication, Control and Computing",
+  "year": "1998"
+}

@@ -1,0 +1,1570 @@
+{
+  "arxiv_id": "2011.03494",
+  "authors": [
+    "Joonho Lee",
+    "Dominic W. Berry",
+    "Craig Gidney",
+    "William J. Huggins",
+    "Jarrod R. McClean",
+    "Nathan Wiebe",
+    "Ryan Babbush"
+  ],
+  "cite_key": "TensorHyper20",
+  "claims": [
+    {
+      "aspects": [
+        "asymptotic",
+        "circuit"
+      ],
+      "id": "c001",
+      "locator": "Main result: Õ(N) Toffoli block encoding of chemistry Hamiltonians",
+      "statement": "We describe quantum circuits with only Õ(N) Toffoli complexity that block encode the spectra of quantum chemistry Hamiltonians in a basis of N arbitrary (e.g., molecular) orbitals. With O(λ/ε) repetitions of these circuits one can use phase estimation to sample in the molecular eigenbasis, where λ is the 1-norm of Hamiltonian coefficients and ε is the target precision. This is the lowest complexity that has been shown for quantum computations of chemistry within an arbitrary basis. Furthermore, up to logarithmic factors, this matches the scaling of the most efficient prior block encodings that can only work with orthogonal basis functions diagonalizing the Coloumb operator (e.g., the plane wave dual basis). Our key insight is to factorize the Hamiltonian using a method known as tensor hypercontraction (THC) and then to transform the Coulomb operator into an isospectral diagonal form with a non-orthogonal basis defined by the THC factors. We then use qubitization to simulate the non-orthogonal THC Hamiltonian, in a fashion that avoids most complications of the nonorthogonal basis. We also reanalyze and reduce the cost of several of the best prior algorithms for these simulations in order to facilitate a clear comparison to the present work. In addition to having lower asymptotic scaling spacetime volume, compilation of our algorithm for challenging finite-sized molecules such as FeMoCo reveals that our method requires the least fault-tolerant resources of any known approach. By laying out and optimizing the surface code resources required of our approach we show that FeMoCo can be simulated using about four million physical qubits and under four days of runtime, assuming 1 µs cycle times and physical gate error rates no worse than 0.1%."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c002",
+      "locator": "Main result: non-orthogonal THC Hamiltonian with diagonal Coulomb operator",
+      "statement": "This provides a diagonal form of the Coulomb operator in the expanded basis:\n\n$$\nG = \\frac {1}{2} \\sum_ {\\alpha , \\beta \\in \\{\\uparrow , \\downarrow \\}} \\sum_ {\\mu , \\nu = 1} ^ {M} \\zeta_ {\\mu \\nu} n _ {\\mu , \\alpha} n _ {\\nu , \\beta} \\tag {12}\n$$\n\nwhere $n _ { \\mu , \\sigma } = c _ { \\mu , \\sigma } ^ { \\dagger } c _ { \\mu , \\sigma }$ is the number operator in the larger basis. To our knowledge, we are the first to derive this representation of the Hamiltonian (it does not seem to appear in any prior literature even for classical electronic structure). Even though the basis size (and thus the number of qubits) has been increased by a factor that is roughly between 4 and 10 in most contexts, the appeal of highly efficient algorithms presented in [15–18, 78] for diagonal Coulomb operators makes this representation interesting. Unfortunately, this larger basis is not orthogonal, which complicates our approach to directly simulating this Hamiltonian. For example, one cannot use methods such as those in [16, 18] that were developed to simulate diagonal electronic Hamiltonians in orthogonal basis sets. Instead, we will pursue a qubitization based approach that involves rotating into the underlying non-orthogonal basis, one tensor factor at a time, avoiding complications that arise if the rotations were done globally. The Hamiltonian in Eq. (12) will be referred to as the non-orthogonal THC Hamiltonian."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c003",
+      "locator": "Result: λ for the non-orthogonal THC representation (Eq. 20)",
+      "statement": "where $t _ { \\ell }$ are eigenvalues of $T _ { p q } ^ { \\prime } ,$ and $U _ { T , p }$ are individual rotations for T similar to the $U _ { p }$ for G. The first term is an overall energy shift, and the second term is the one-body term that contributes towards λ. The net result of this is\n\n$$\n\\lambda = \\sum_ {\\ell = 1} ^ {N / 2} | t _ {\\ell} | + \\frac {1}{2} \\sum_ {\\mu , \\nu} | \\zeta_ {\\mu \\nu} | = \\mathcal {O} (\\lambda_ {\\zeta}). \\tag {20}\n$$\n\nAs we will discuss later on, $\\lambda _ { \\zeta }$ actually scales even better than the λ values associated with any prior algorithm in the literature, including the $\\lambda _ { \\mathrm { D F } }$ associated with the doubled factorized algorithm of von Burg et al. [10]."
+    },
+    {
+      "aspects": [
+        "resource",
+        "circuit"
+      ],
+      "id": "c004",
+      "locator": "Result: Toffoli cost of one qubitization step (Eqs. 44–45)",
+      "statement": "$$\n\\begin{array}{l} C _ {S} + C _ {P} + C _ {P ^ {\\dagger}} + 2 n _ {M} + \\aleph + 4 = 3 0 n _ {M} + 4 b _ {r} - 1 6 + 2 n _ {M} ^ {2} + 3 \\aleph + \\left\\lceil \\frac {d}{k _ {s 1}} \\right\\rceil + m (k _ {s 1} - 1) + \\left\\lceil \\frac {d}{k _ {s 2}} \\right\\rceil + k _ {s 2} \\\\ + 2 M + 4 N \\beth - \\frac {1 1 N}{2} + \\left\\lceil \\frac {M}{k _ {r 1}} \\right\\rceil + \\left\\lceil \\frac {N}{2 k _ {r 1}} \\right\\rceil + k _ {r 1} + \\left\\lceil \\frac {M}{k _ {r 2}} \\right\\rceil + k _ {r 2}, \\tag {44} \\\\ \\end{array}\n$$\n\nwith $m = 2 n _ { M } + 2 + \\aleph , n _ { M } = \\lceil \\log ( M + 1 ) \\rceil$ . For the total cost, this needs to be multiplied by the number of iterations needed for the phase estimation\n\n$$\n\\mathcal {I} = \\lceil \\pi \\lambda / (2 \\epsilon_ {\\mathrm{PEA}}) \\rceil . \\tag {45}\n$$"
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "c005",
+      "locator": "Result: logical qubit count (Eq. 46)",
+      "statement": "This costing gives us a total number of logical qubits\n\n$$\n2 \\lceil \\log (\\mathcal {I} + 1) \\rceil + N + 2 n _ {M} + \\beth + \\lceil \\log d \\rceil + \\aleph + 5 + \\max \\left(m k _ {s 1} + \\lceil \\log d / k _ {s 1} \\rceil , m + \\beth N / 2 + \\beth - 2\\right). \\tag {46}\n$$"
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "c006",
+      "locator": "Result: 3× and 6× spacetime-volume reduction for FeMoCo",
+      "statement": "For the FeMoCo Hamiltonians of Reiher et al. and Li et al. we find a reduction in spacetime volume of about 3× and 6× (respectively) compared to [10]. The results for FeMoCo are summarized in Table III."
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "c007",
+      "locator": "Result: surface-code estimate of four million physical qubits",
+      "statement": "We determine that the computation could execute using approximately four million physical qubits and run in under four days, assuming surface code cycle times of 1 microsecond and gate error rates of about 0.1%. We find that if error rates were reduced to 0.01% that the computation could complete using about one million physical qubits and under two days."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c008",
+      "locator": "Result: qDRIFT mean-square error scales as O(λ^4/ε^4)",
+      "statement": "$$\nN _ {\\mathrm{exp}} = \\frac {4 \\max | \\pi \\pm \\phi | ^ {2} \\lambda^ {4}}{2 \\epsilon^ {4}} \\leq \\frac {8 \\pi^ {2} \\lambda^ {4}}{\\epsilon^ {4}}. \\tag {D14}\n$$\n\nThis scaling is as $\\mathcal { O } ( \\lambda ^ { 4 } / \\epsilon ^ { 4 } )$ and will therefore yield large gate counts for the problems that we focus on. The reason for the large scaling, is that the diamond norm bounds the difference in the probabilities of measurement results, which can allow an increase in probability concentrated at the maximum error leading to large mean-square error."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c010",
+      "locator": "pp8–10 Eqs4–7",
+      "statement": "The source approximates Vpqrs by a real THC sum Gpqrs=sum_mu,nu chi_mu,p chi_mu,q zeta_mu,nu chi_nu,r chi_nu,s, minimizes a squared tensor objective and uses a regularized nonlinear optimization protocol. The reported finite numerical rank behavior is not a universal approximation theorem."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c011",
+      "locator": "pp9–10 normalization discussion",
+      "statement": "Each real chi vector is individually normalized by absorbing its squared length into zeta; different chi vectors are generally nonorthogonal, so the enlarged orbital labels do not obey a Kronecker-delta canonical CAR."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c012",
+      "locator": "pp10–12 Eqs14–19",
+      "statement": "The source expands actual orbital number operators using n=(1−R)/2, extracts the scalar shift and combines the resulting one-body contractions with T, then diagonalizes the corrected one-body operator to obtain t_ell and orbital rotations."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c013",
+      "locator": "pp10–11 Eqs8–9",
+      "statement": "Naive THC LCU uses absolute products of chi and zeta and has a much larger reported coefficient mass than the nonorthogonal number-operator representation; this comparison depends on actual input factor data."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "asymptotic"
+      ],
+      "id": "c014",
+      "locator": "pp12–14 Eqs21–24 Figs1–2",
+      "statement": "The controlled qubitized walk uses PREPARE, self-inverse SELECT and an ancilla reflection. Unary iteration implements arbitrary integer-length phase estimation with source iteration count ceil(pi lambda/(2 epsilon_PEA)); actual native costs and approximation transport are required."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c015",
+      "locator": "p14 Eq25",
+      "statement": "The source allocates chemical-accuracy target 0.0016 Hartree between PEA at most0.001 and Hamiltonian approximation at most0.0006, including factor truncation, alias-sampling and basis-rotation approximation. Empirical CCSD(T) energy tests are used to assess the latter."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c016",
+      "locator": "p15 Eqs26–30",
+      "statement": "The normalized source PREPARE superposes one-body labels and two-body THC labels with two spin-plus ancillas; the triangular mu≤nu table has d=N/2+M(M+1)/2 entries, and contiguous index nu(nu−1)/2+mu for one-based labels."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c017",
+      "locator": "pp15–17 Eqs31–33 Figs3–4",
+      "statement": "The source constructs an equal triangular superposition, coherent alias QROM with alternate labels, signed phases and finite keep values, and conditionally swaps mu/nu. It reports explicit prepare/unprepare costs including QROM ceil(d/k)+m(k−1)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c018",
+      "locator": "p16 finite keep-probability error",
+      "statement": "Independent nearest rounding of coefficient probabilities need not preserve total probability; source normalized rounding can have error as large as lambda/(2^aleph d), while a shifted rounding threshold can improve typical errors."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c019",
+      "locator": "pp16–19 Eqs34–35,43 Fig5",
+      "statement": "Actual source SELECT loads orbital-rotation angles from QROM, routes spin blocks, rotates to one chosen orbital, applies controlled Z and uncomputes; one-body and two-body branches have different second-rotation controls and actual native-cost obligations."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c020",
+      "locator": "pp18–20 Eqs36–42 Figs6–7",
+      "statement": "Two noncommuting physical orbital reflections require an orientation ancilla and its X operation to make SELECT self-inverse. Compression on the prepared plus ancilla yields half the sum of both product orders."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c026",
+      "locator": "p33 initial-state limitations",
+      "statement": "The source assumes a sufficiently good initial guess state, discusses overlap amplification and adiabatic alternatives, and explicitly acknowledges possible exponential preparation cost in the thermodynamic limit and unknown efficient preparation for FeMoCo."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c027",
+      "locator": "pp36–37 EqsA1–A10",
+      "statement": "The sparse comparison uses actual Jordan–Wigner Hermitian hopping/number strings, corrects a factor of two from the prior Q operator, removes identity contributions, and derives the revised one-body and two-body coefficient masses."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c028",
+      "locator": "pp37–40 EqsA11–A18 Fig13",
+      "statement": "The sparse method uses signed symmetry-generated state preparation and actual controlled Majorana SELECT, measurement-assisted uncomputation and ancilla reuse. Source explicit cost/space formulas depend on valid powers-of-two QROM block parameters and actual finite precision."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c029",
+      "locator": "pp40–41 EqsA19–A20",
+      "statement": "Eightfold Coulomb permutation symmetry partitions index quartets into four categories; the source gives the permutation-unique total and threshold enumeration, adding the symmetry-unique one-body coefficients to obtain d."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c031",
+      "locator": "pp42–43 EqsB1–B7",
+      "statement": "The source squared single-factor Coulomb representation separates constant and one-body terms and uses oblivious amplitude amplification to halve the effective squared-term coefficient mass, yielding lambda_SF=onequarter sum_ell(sum_pq|W_ell,pq|)^2."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c032",
+      "locator": "pp43–46 EqsB8–B17 Fig15",
+      "statement": "The revised SF algorithm separately prepares the first factor register and the conditional second index registers, handles the one-body label without the second OAA half, and reports native QROM/reflect/SELECT costs and peak-qubit accounting."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c034",
+      "locator": "pp47–49 EqsC1–C11",
+      "statement": "Double factorization diagonalizes each squared one-body factor, separates scalar and one-body shifts, and obtains lambda_DF=onequarter sum_ell(sum_p|f_ell,p|)^2 with an actually diagonalized corrected one-body Schatten-one contribution."
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "c035",
+      "locator": "pp49–51 EqsC12–C26",
+      "statement": "The source reanalyzes prior DF QROM, rotation, reflection and ancilla costs, explicitly requiring powers-of-two block choices and noting that a joint preparation cannot cleanly support the needed reflection on only its second register."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c036",
+      "locator": "pp51–55 EqsC27–C40 Figs16–17",
+      "statement": "The repaired DF method separately prepares the factor register and its conditional orbital register, outputs rank/offset/rotation data, handles the one-body case and uses a catalytic T-state controlled Hadamard. The source reports full actual-circuit Toffoli/qubit formulas."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c037",
+      "locator": "p56 EqC41",
+      "statement": "The numerical DF truncation scheme first orders factors, then discards second eigenvectors using (sum_p |f_ell,p|)|f_ell,m|<threshold, stopping later factors if none survive the current one. Source monotonicity and resulting physical error are not automatically certified."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c039",
+      "locator": "pp57–58 EqsD1–D4",
+      "statement": "qDRIFT randomly selects a Hamiltonian term proportional to its spectral norm and evolves for the corresponding inverse-probability time; diamond distance to exact evolution is bounded by2lambda²tau² and composes to2Rlambda²tau², including controlled/reverse evolution."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c040",
+      "locator": "pp58–59 EqsD5–D14",
+      "statement": "Worst-case phase squared-error observable transport plus finite PEA variance gives the source mean-square bound; continuous optimization and maximal alias-safe time produce a sufficient O(lambda^4/epsilon^4) exponential-count bound, not a universal quartic lower bound."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c045",
+      "locator": "pp63–64 EqsE1–E7",
+      "statement": "Direct THC uses the original physical Jordan–Wigner string LCU and factorized chi/zeta coefficient amplitudes; a normalized conditional preparation must include the norm weights of each intermediate conditional state."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c046",
+      "locator": "pp64–66 EqsE8–E18",
+      "statement": "The source gives actual direct-THC triangular zeta preparation, four conditional chi preparations, two-register QROM, SELECT/reflection and peak-space resource formulas, with all block sizes powers of two and finite bit-width guards."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c048",
+      "locator": "pp67–72 EqsF1–F13 TablesXV–XVI",
+      "statement": "For zero-based p,q, the source derives a reversible bit-sum construction of p(p+1)/2+q and counts n²+n−1 Toffolis by separate even/odd carry schedules. Valid small n, printed F12b p-versus-q typo and actual circuit correctness require explicit treatment."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c049",
+      "locator": "pp72–73 EqsG1–G7",
+      "statement": "Two-register QROM iterates over ceil(N1/k1)ceil(N2/k2) blocks and uses output swaps, giving cost product-of-ceilings+b(k1k2−1), inverse cost product-of-ceilings+k1k2 and ancillas sum-of-ceiling-logs plus the actual output buffer. k1,k2 are powers of two."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c050",
+      "locator": "pp32–33 conclusion and availability",
+      "statement": "Source asymptotic advantage assumes empirical small-rank THC and useful initial overlap; tighter lambda and state preparation are future work. The public Zenodo data/code are available for numerical checking but their nonlinear optimization may be difficult to reproduce."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "已证的是声明式成本模型上的标量上界：N≥1、M≥1、M≤(N+1)L*、br≤L*、ℵ≤L*、2≤i≤L*、d≤((N+1)L*)²、λ≥0、ε>0 时存在 QROM 分块参数使 totalToffoli ≤ (πλ/(2ε)+1)·200(N+1)(L*)³，即 Õ(N log³N·λ/ε)。但 stepCost/prepareCost/selectCost 是定义的整数表达式而非从线路数出的门数；没有定理把该界接到 block-encoding 线路，也未形式化 Table I 的 Õ 记号、下界/紧性或与既有算法的比较。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TensorHyper20/MainResults/ToffoliBlockEncoding.lean",
+          "fqn": "Qatlib.Papers.TensorHyper20.MainResults.ToffoliBlockEncoding.main_result_total_toffoli",
+          "note": "在 N≥1、M≥1、M≤(N+1)L*、⋯、λ≥0、ε>0 下存在 QROM 分块参数使 totalToffoli ≤ (πλ/(2ε)+1)·200(N+1)(L*)³，即 Õ(N log³N·λ/ε)；这是对定义式 totalToffoli 的不等式，不对应已实现线路。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TensorHyper20/MainResults/QubitizationCost.lean",
+          "fqn": "Qatlib.Papers.TensorHyper20.MainResults.QubitizationCost.eq45_total_cost",
+          "note": "Eq.(45) 按定义：总成本等于整数相位估计迭代数乘声明式单步成本，迭代数不来自线路推导。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TensorHyper20/MainResults/LambdaTHC.lean",
+          "fqn": "Qatlib.Papers.TensorHyper20.MainResults.LambdaTHC.lambdaTHC_asymptotic",
+          "note": "Eq.(20) λ=O(λ_ζ) 的标量内容，常数 c 为输入且无随 N 的一致有界族。"
+        }
+      ],
+      "rank": "C",
+      "target": "按 Toffoli 门计量，在 N 个任意轨道基下给出 block encoding 加相位估计的总复杂度 Õ(N λ/ε)（Table I 的 Present work 行）与 Õ(N) 空间，允许 M=Õ(N)、d=Õ(N²)，并与 sparse/SF/DF 作渐近比较；λ 为系数 1-范数、ε 为 PEA 精度，成本方向为上界。"
+    },
+    "circuit": {
+      "boundary": "已证的是矩阵层 oracle 语义：实际 Jordan–Wigner 模式、SELECT 项酉性与平方为一、plusEmbedding 压缩、两体项对称化和、系数质量与压缩求和。未构造任何 PREPARE 态或制备线路，未给出 SELECT 的 QROM/Givens 门词、寄存器顺序、条件 μ/ν 交换、符号相位与 ancilla 清理，未实现 unary iteration/受控 walk，也未证明 Eq.(43) 的 Toffoli 证书或附录 F/G 的索引/QROM 电路。故门级目标未闭合。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/TensorHyper20/PhysicalTHC/PhysicalSelect.lean",
+          "fqn": "Qatlib.Papers.TensorHyper20.PhysicalTHC.PhysicalSelect.actual_term_unitary",
+          "note": "仅证矩阵 SELECT 项酉性，不是 Fig.5–7 的原生 Givens/QROM 门词。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/TensorHyper20/PhysicalTHC/PhysicalSelect.lean",
+          "fqn": "Qatlib.Papers.TensorHyper20.PhysicalTHC.PhysicalSelect.actual_term_square",
+          "note": "SELECT 在矩阵层自逆（平方为一）；orientation ancilla 与受控交换未单独形式化。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/TensorHyper20/PhysicalTHC/PhysicalSelect.lean",
+          "fqn": "Qatlib.Papers.TensorHyper20.PhysicalTHC.PhysicalSelect.actual_two_compression",
+          "note": "两体项压缩语义（Eqs.(36)–(42)），仍为矩阵层而非门级构造。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/TensorHyper20/PhysicalTHC/PhysicalModes.lean",
+          "fqn": "Qatlib.Papers.TensorHyper20.PhysicalTHC.PhysicalModes.physical_coulomb_eq",
+          "note": "物理寄存器上 Eq.(11)–(12) 的算子恒等式；PREPARE、别名 QROM 与 keep 值寄存器均未出现。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/TensorHyper20/PhysicalTHC/PhysicalSelect.lean",
+          "fqn": "Qatlib.Papers.TensorHyper20.PhysicalTHC.PhysicalSelect.actual_lcu_compression",
+          "note": "Eq.(26) 压缩 SELECT 和的算子形式，无门级 PREPARE/SELECT 序列。"
+        }
+      ],
+      "rank": "C",
+      "target": "实现第 III 节与附录 F–G 的门级构造：PREPARE（Eqs.(26)–(33)、Figs.3–4）制备单体/两体标签、符号与自旋的归一化叠加；SELECT（Eqs.(34)–(43)、Figs.5–7）用 QROM 读取非正交 Givens/Majorana 旋转角、按自旋路由、施加受控 Z，并以 orientation ancilla 使两体项自逆；qubitization walk 由 PREPARE、自逆 SELECT 与 ancilla 反射组成；另含可逆三角索引与双寄存器 QROM 的 Toffoli/空间计数。"
+    },
+    "math": {
+      "boundary": "已证的是有限矩阵层：实际自旋标记 Jordan–Wigner 模式、Eq.(12) 的算子恒等式、归一化模式 reflection 的酉性与对合、SELECT 项酉性/平方为一、两体项对称化压缩、系数质量等于 λ。缺口：将 reflection=1−2·occupation 代入后得到常数项+单体项+对角库仑的等式（需 ζ 对称，未见定理）；PREPARE 的归一化构造与符号相位；受控 walk 角块等于 H/λ 的 block-encoding 定理及相位估计误差界；THC 对原始积分张量的近似误差。故核心数学目标未闭合。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/TensorHyper20/PhysicalTHC/PhysicalModes.lean",
+          "fqn": "Qatlib.Papers.TensorHyper20.PhysicalTHC.PhysicalModes.physical_coulomb_eq",
+          "note": "有限维实 THC 因子上 Eq.(12) 的算子恒等式 diagonalCoulomb = factorizedCoulomb，保留两体算符次序；未断言 THC 和逼近原始积分张量。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TensorHyper20/PhysicalTHC/PhysicalModes.lean",
+          "fqn": "Qatlib.Papers.TensorHyper20.PhysicalTHC.PhysicalModes.physical_reflection",
+          "note": "归一化 χ 的 reflection 酉且对合，即 Eq.(26)–(42) 所用的反射；未含 n=(1−Z)/2 展开与哈密顿量识别。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TensorHyper20/PhysicalTHC/PhysicalSelect.lean",
+          "fqn": "Qatlib.Papers.TensorHyper20.PhysicalTHC.PhysicalSelect.actual_term_unitary",
+          "note": "矩阵层 SELECT 项在给定归一化因子下属于酉群；非门级 Givens/QROM 构造。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/TensorHyper20/PhysicalTHC/PhysicalSelect.lean",
+          "fqn": "Qatlib.Papers.TensorHyper20.PhysicalTHC.PhysicalSelect.actual_two_compression",
+          "note": "两体项经 plusEmbedding 压缩为两个非交换 reflection 的对称化和，对应 Eqs.(36)–(42) 的矩阵语义。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/TensorHyper20/PhysicalTHC/PhysicalSelect.lean",
+          "fqn": "Qatlib.Papers.TensorHyper20.PhysicalTHC.PhysicalSelect.actual_coefficient_mass",
+          "note": "系数绝对值和等于 lambdaTHC t ζ，即 Eq.(20) 的 λ 账本；t 为输入向量而非修正单体算符谱数据。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/TensorHyper20/MainResults/DiagonalCoulomb.lean",
+          "fqn": "Qatlib.Papers.TensorHyper20.MainResults.DiagonalCoulomb.eq12_diagonal_coulomb",
+          "note": "Eq.(12) 的抽象环有限和展开，保留算符次序；不构成 block-encoding 定理。"
+        }
+      ],
+      "rank": "C",
+      "target": "在固定 arXiv:2011.03494v3 的模型下，对实 THC 因子 χ（各 μ 归一化、彼此一般不正交）与对称 ζ，在 2N 个自旋轨道的 Jordan–Wigner 寄存器上证明 Eq.(12) 的对角库仑算符 G=½Σ_{σ,τ}Σ_{μ,ν}ζ_{μν}n_{μσ}n_{ντ} 与其四指标展开一致，并证明由 PREPARE、自逆 SELECT 与 ancilla 反射构成的 qubitization 线路以 λ=Σ|t|+½Σ|ζ| 为尺度 block encode 该哈密顿量的谱，使 O(λ/ε) 次相位估计可在本征基采样。"
+    },
+    "resource": {
+      "boundary": "已证：Eq.(44) 三项分解、Eq.(45) total=迭代数×单步、Eq.(46) 部件和=紧凑式（I≥1）、Table III 报告数的时空比、surface-code 代理下 1953 逻辑 qubit 的 4M/1M 预算、固定 483000×13880 Toffoli 与 25000/s 工厂吞吐的四天/两天预算、qDRIFT D14 的 8π² 标量上界。全部是定义式公式或报告数值的算术，没有从已实现线路数出任何门/qubit/时间；physical_qubits_four_million 用 1953 逻辑 qubit，而原文 Fig.10 为 53×36=1908、Table III 为 2142，1953 未在固定原文出现；p.29「3 days」与 483000×13880/25000≈3.10 days 亦不一致。故资源维核心目标未闭合。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TensorHyper20/MainResults/QubitizationCost.lean",
+          "fqn": "Qatlib.Papers.TensorHyper20.MainResults.QubitizationCost.eq44_decomposition",
+          "note": "在整数定义层证明 Eq.(44) 的 selectCost+prepareCost+reflectionCost=stepCost；各项非线路计数。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TensorHyper20/MainResults/QubitizationCost.lean",
+          "fqn": "Qatlib.Papers.TensorHyper20.MainResults.QubitizationCost.eq45_total_cost",
+          "note": "Eq.(45) 定义式恒等式；qpeIterations 为 πλ/(2ε) 的取整，不来自已实现相位估计。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TensorHyper20/MainResults/LogicalQubits.lean",
+          "fqn": "Qatlib.Papers.TensorHyper20.MainResults.LogicalQubits.eq46_logical_qubits",
+          "note": "I≥1 时 Eq.(46) 的寄存器求和等于紧凑式；不实例化 FeMoCo 参数、不数活 qubit。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TensorHyper20/MainResults/FeMoCoResources.lean",
+          "fqn": "Qatlib.Papers.TensorHyper20.MainResults.FeMoCoResources.feMoCo_spacetime_reduction",
+          "note": "以 Table III 数值为输入证明 3× 与 ≥29/5× 时空体积缩减；无独立资源推导。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TensorHyper20/MainResults/SurfaceCodeEstimate.lean",
+          "fqn": "Qatlib.Papers.TensorHyper20.MainResults.SurfaceCodeEstimate.physical_qubits_four_million",
+          "note": "physPerLogical 31·1953≤4e6 与 physPerLogical 15·1953≤1e6 的算术；但 1953 不是原文计数（Fig.10 为 53×36=1908，Table III 为 2142）。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TensorHyper20/MainResults/SurfaceCodeEstimate.lean",
+          "fqn": "Qatlib.Papers.TensorHyper20.MainResults.SurfaceCodeEstimate.runtime_lt_four_days",
+          "note": "483000×13880 Toffoli 在 25000/s 下不超过四天；同组数字实为 3.10 天，与 p.29 的 3 天措辞一致、与 p.31 的 3.5 天不一致。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TensorHyper20/MainResults/SurfaceCodeEstimate.lean",
+          "fqn": "Qatlib.Papers.TensorHyper20.MainResults.SurfaceCodeEstimate.runtime_optimistic_lt_two_days",
+          "note": "距离 15 重标定的两天预算，不是调度后 surface-code 计算的运行时间定理。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TensorHyper20/MainResults/QdriftScaling.lean",
+          "fqn": "Qatlib.Papers.TensorHyper20.MainResults.QdriftScaling.d14_scaling",
+          "note": "对定义式 qdriftExponentials 的 8π²λ⁴/ε⁴ 标量界，非通道级 qDRIFT 定理或整数最优/普适下界。"
+        }
+      ],
+      "rank": "C",
+      "target": "按原文单位核对：单步成本 C_S+C_P+C_P†+2n_M+ℵ+4 及其 Eq.(44) 分解、Eq.(45) 的 total=I·step（I=⌈πλ/(2ε)⌉）、Eq.(46) 的逻辑 qubit；FeMoCo 的 Table III 逻辑 qubit/Toffoli 与 3×/≥29/5× 时空体积；surface code 2(d+1)² 代理、1 µs 周期、0.1%/0.01% 门错误率下四百万/一百万物理 qubit 与四天/两天 runtime；附录 D 的 qDRIFT N_exp≤8π²λ⁴/ε⁴。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "doi": "10.1103/prxquantum.2.030305",
+  "errata": [
+    {
+      "assessment": {
+        "basis": "2011.03494v3，§§III–IV 与 Appendices A、C，式 (8)–(9)、(36)–(42)、(A1)–(A20)、(C1)–(C11)。源文分别给 THC 拟合、条件权重、QROM 及角度反射账本，并以特定分子数据、截断和误差口径估算资源。有限 THC 项具酉性只是编译证明的一环。v3 的修订 λ 与数值口径按该版本评估。",
+        "status": "documented"
+      },
+      "claims": [
+        "c013",
+        "c020",
+        "c027",
+        "c028",
+        "c029",
+        "c034"
+      ],
+      "classification": "boundary",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/TensorHyper20/PhysicalTHC/PhysicalSelect.lean",
+          "fqn": "Qatlib.Papers.TensorHyper20.PhysicalTHC.PhysicalSelect.actual_term_unitary"
+        }
+      ],
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2011.03494v3",
+          "https://arxiv.org/abs/2011.03494v3"
+        ],
+        "locator": "c013: pp10–11 Eqs8–9；c020: pp18–20 Eqs36–42 Figs6–7；c027: pp36–37 EqsA1–A10；c028: pp37–40 EqsA11–A18 Fig13；c029: pp40–41 EqsA19–A20；c034: pp47–49 EqsC1–C11"
+      },
+      "summary": "已有有限 THC 矩阵与成本代理，条件权重、QROM 约定、费米编译和分子数据误差尚待独立验证。"
+    },
+    {
+      "assessment": {
+        "basis": "Independent reading of the pinned transcription: the left side of Eq.(3) has the two free indices p,q, while the right side contains the same index r twice inside V_prrs and a free s, so the equation cannot define T_pq. Later equations use the self-contraction V_pqrr (Eq.(18), Eq.(A9)) and T_pq + sum_r V_pqrr is the standard one-body correction, fixing the intended index.",
+        "status": "confirmed"
+      },
+      "claims": [],
+      "classification": "typo",
+      "id": "e003",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2011.03494v3",
+          "https://arxiv.org/abs/2011.03494v3",
+          "https://doi.org/10.1103/prxquantum.2.030305"
+        ],
+        "locator": "509.md lines 123-129, Eqs.(2)-(3) (p.4)"
+      },
+      "summary": "Eq.(3) prints T_pq = h_pq - (1/2) sum_r V_prrs, leaving the free index s on the right-hand side although T_pq carries only p and q; the correct Coulomb self-contraction is V_prrq (equivalently the sum_r V_pqrr convention used in Eq.(18) and Eq.(A9))."
+    },
+    {
+      "assessment": {
+        "basis": "Independent arithmetic on the paper own inputs: 483000 * 13880 = 6.70404e9 Toffolis; divided by 25000 per second this is 268161.6 s = 3.1036 days, not 3.5 days; rescaling by 15/31 gives 1.502 days. The p.29 wording 3 days is the rounded figure, the p.31 3.5 days is inconsistent with both.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c007"
+      ],
+      "classification": "typo",
+      "id": "e002",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2011.03494v3",
+          "https://arxiv.org/abs/2011.03494v3",
+          "https://doi.org/10.1103/prxquantum.2.030305"
+        ],
+        "locator": "509.md lines 1163-1181 (section IV.C.4-5)"
+      },
+      "summary": "The surface-code runtime is quoted as 3 days on p.29 but as 3.5 days on p.31 (shrinking to 1.5 days at distance 15); the paper own numbers 483000 x 13880 Toffolis at a 25 kHz factory rate give 3.10 days, and 3.10 x 15/31 = 1.50 days."
+    }
+  ],
+  "id": "TensorHyper20",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [1], pp34–36; TeX bibitem Bauer2020QuantumScience. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r001"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [2], pp34–36; TeX bibitem Cao2019QuantumComputing. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r002"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [3], pp34–36; TeX bibitem McArdle2020QuantumChemistry. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r003"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [4], pp34–36; TeX bibitem Aspuru-Guzik2005. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r004"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [5], pp34–36; TeX bibitem mardirossian2017thirty. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r005"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [6], pp34–36; TeX bibitem ruedenberg1973energy. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r006"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [7], pp34–36; TeX bibitem Kitaev1995B. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "AbelianStabil95"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [8], pp34–36; TeX bibitem Abrams1999. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r008"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [9], pp34–36; TeX bibitem Berry2019B. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r009"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [10], pp34–36; TeX bibitem vonBurg2020. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "QCatalysis20"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [11], pp34–36; TeX bibitem Whitfield2010. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r011"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [12], pp34–36; TeX bibitem Low2016. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r012"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [13], pp34–36; TeX bibitem Poulin2017. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r013"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [14], pp34–36; TeX bibitem Berry2018. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r014"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [15], pp34–36; TeX bibitem BabbushLow. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r015"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [16], pp34–36; TeX bibitem BabbushSpectraB. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r016"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [17], pp34–36; TeX bibitem Low2018. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "InteractPic18"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [18], pp34–36; TeX bibitem Kivlichan2019. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r018"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [19], pp34–36; TeX bibitem McClean2020. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r019"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [20], pp34–36; TeX bibitem white2017hybrid. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r020"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [21], pp34–36; TeX bibitem Kassal2008. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r021"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [22], pp34–36; TeX bibitem BabbushContinuum. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r022"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [23], pp34–36; TeX bibitem Reiher2017. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r023"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [24], pp34–36; TeX bibitem Beinert1997. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r024"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [25], pp34–36; TeX bibitem McClean2014. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "QChemistry14"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [26], pp34–36; TeX bibitem Fowler2012. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r026"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [27], pp34–36; TeX bibitem Litinski2018. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r027"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [28], pp34–36; TeX bibitem Fowler2018. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r028"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [29], pp34–36; TeX bibitem Motta2018v2. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r029"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [30], pp34–36; TeX bibitem aquilante2011cholesky. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r030"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [31], pp34–36; TeX bibitem Whitten1973. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r031"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [32], pp34–36; TeX bibitem Baerends1973. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r032"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [33], pp34–36; TeX bibitem Jafri1974. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r033"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [34], pp34–36; TeX bibitem peng2017highly. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r034"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [35], pp34–36; TeX bibitem Li2019. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r035"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [36], pp34–36; TeX bibitem Lowpreparation. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r036"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [37], pp34–36; TeX bibitem Hohenstein2012. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r037"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [38], pp34–36; TeX bibitem Parrish2012. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r038"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [39], pp34–36; TeX bibitem Hohenstein2012a. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r039"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [40], pp34–36; TeX bibitem kivlichan2018quantum. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r040"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [41], pp34–36; TeX bibitem Seeley2012. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r041"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [42], pp34–36; TeX bibitem Wecker2014B. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r042"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [43], pp34–36; TeX bibitem Toloui2013. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "SparseCIMat13"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [44], pp34–36; TeX bibitem Hastings2015. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "QChemImprove14"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [45], pp34–36; TeX bibitem Poulin2014. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r045"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [46], pp34–36; TeX bibitem BabbushTrotter. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "TrotterSuzuki14"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [47], pp34–36; TeX bibitem BabbushSparse1. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r047"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [48], pp34–36; TeX bibitem BabbushSparse2. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r048"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [49], pp34–36; TeX bibitem Campbell2018B. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r049"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [50], pp34–36; TeX bibitem Kivlichan2019PhaseHamiltoniansB. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r050"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [51], pp34–36; TeX bibitem Kivlichan2016. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r051"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [52], pp34–36; TeX bibitem Gidney2018pub. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r052"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [53], pp34–36; TeX bibitem Parrish2013a. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r053"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [54], pp34–36; TeX bibitem Hohenstein2013a. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r054"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [55], pp34–36; TeX bibitem Hohenstein2013. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r055"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [56], pp34–36; TeX bibitem benedikt2013tensor. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r056"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [57], pp34–36; TeX bibitem Parrish2014. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r057"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [58], pp34–36; TeX bibitem Lu2015. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r058"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [59], pp34–36; TeX bibitem KokkilaSchumacher2015. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r059"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [60], pp34–36; TeX bibitem Song2016. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r060"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [61], pp34–36; TeX bibitem Lu2016. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r061"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [62], pp34–36; TeX bibitem Hu2017. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r062"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [63], pp34–36; TeX bibitem Song2017. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r063"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [64], pp34–36; TeX bibitem Lu2017. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r064"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [65], pp34–36; TeX bibitem Song2017a. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r065"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [66], pp34–36; TeX bibitem hummel2017low. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r066"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [67], pp34–36; TeX bibitem schutski2017tensor. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r067"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [68], pp34–36; TeX bibitem Dong2018. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r068"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [69], pp34–36; TeX bibitem Hu2018. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r069"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [70], pp34–36; TeX bibitem Duchemin2019. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r070"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [71], pp34–36; TeX bibitem lee2019systematically. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r071"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [72], pp34–36; TeX bibitem A.Matthews2020ImprovedHypercontraction. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r072"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [73], pp34–36; TeX bibitem Huggins2019EfficientComputersNew. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r073"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [74], pp34–36; TeX bibitem zenodo. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. The source prints no individual author for this data/code repository.",
+      "target": "ext:THC20-r074"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [75], pp34–36; TeX bibitem 2020SciPy-NMeth. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r075"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [76], pp34–36; TeX bibitem jax2018github. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI.",
+      "target": "ext:THC20-r076"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [77], pp34–36; TeX bibitem duchi2011adaptive. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r077"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [78], pp34–36; TeX bibitem Childs2019BError. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r078"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [79], pp34–36; TeX bibitem Childs2012. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r079"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [80], pp34–36; TeX bibitem Gilyen2019QuantumArithmetics. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r080"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [81], pp34–36; TeX bibitem Szegedy2004. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r081"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [82], pp34–36; TeX bibitem Sanders2020CompilationOptimizationB. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r082"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [83], pp34–36; TeX bibitem GidneyAdder. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r083"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [84], pp34–36; TeX bibitem szabo1996modern. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI.",
+      "target": "ext:THC20-r084"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [85], pp34–36; TeX bibitem shavitt2009many. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI.",
+      "target": "ext:THC20-r085"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [86], pp34–36; TeX bibitem lee2018regularized. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r086"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [87], pp34–36; TeX bibitem raghavachari1989fifth. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r087"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [88], pp34–36; TeX bibitem weigend2006accurate. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r088"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [89], pp34–36; TeX bibitem aquilante2010molcas. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r089"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [90], pp34–36; TeX bibitem Dunning1989. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r090"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [91], pp34–36; TeX bibitem edmiston1963localized. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r091"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [92], pp34–36; TeX bibitem Fowler2012aB. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r092"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [93], pp34–36; TeX bibitem Gidney2019aB. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r093"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [94], pp34–36; TeX bibitem Litinski2019B. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r094"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [95], pp34–36; TeX bibitem Gidney2019bB. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "RSAFactoring19"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [96], pp34–36; TeX bibitem Childs2019c. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r096"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [97], pp34–36; TeX bibitem xing2020linear. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r097"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [98], pp34–36; TeX bibitem Lin2020b. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r098"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [99], pp34–36; TeX bibitem McClean2014b. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "QChemistry14"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [100], pp34–36; TeX bibitem Verstraete2009. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r100"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [101], pp34–36; TeX bibitem Low2017. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r101"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [102], pp34–36; TeX bibitem BabbushSYK. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r102"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [103], pp34–36; TeX bibitem Berry2020. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r103"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [104], pp34–36; TeX bibitem hodges1963. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI. Article titles are not printed in this fixed-source bibliography; when absent, title retains the literal printed author/publication locator rather than inventing a title.",
+      "target": "ext:THC20-r104"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed arXiv2011.03494v3 bibliography [105], pp34–36; TeX bibitem lehmann99. TeX accents are transliterated for matching. DOI wrappers and publisher asset/supplement routes in source hrefs are normalized to the embedded primary DOI.",
+      "target": "ext:THC20-r105"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "36a2aa2aeeeedbe109edd7d9d233753727b7dedd67843fde463bddb00baeb57c",
+    "url": "https://arxiv.org/pdf/2011.03494v3",
+    "version": "v3"
+  },
+  "summary": "针对在任意（含非正交分子）轨道基下模拟电子结构哈密顿量时 Toffoli 复杂度偏高的问题，本文以张量超收缩（THC）分解哈密顿量，并把库仑算符在由 THC 因子定义的非正交基中等谱对角化，得到 Eq.(12) 的对角库仑形式，再对该非正交 THC 哈密顿量做 qubitization 模拟。作者给出仅需 Õ(N) 个 Toffoli 的 block-encoding 线路，配合 O(λ/ε) 次相位估计即可在分子本征基采样，其中 λ 为哈密顿量系数的 1-范数、ε 为目标精度；该复杂度为任意基下已知最低，并与仅适用于使库仑算符对角化的正交基（如平面波对偶基）的最高效编码在模对数因子意义下相当。文中还重新分析并降低了若干既有算法（稀疏化、单因子与双因子分解等）的成本以便比较，并给出 FeMoCo 的容错资源编译：约四百万物理量子比特、四天以内运行时间（1 µs 周期、物理门错误率不高于 0.1%）。仓库中的形式化覆盖有限矩阵层的算子恒等式、SELECT 的酉性语义与定义式成本上界，门级 PREPARE/SELECT 线路与完整 block-encoding 定理尚未闭合。",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "statement": "For real scalars x, y and elements a, b of a real algebra A, (x • a) * (y • b) = (x * y) • (a * b)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "For real scalars x, y, z, w and elements a, b, c, d of a real algebra A, (x • a) * (y • b) * (z • c) * (w • d) = (x * y * z * w) • (a * b * c * d)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "statement": "For finite index types and a commutative ring A, ((sum i, f i) * sum j, g j) * ((sum k, h k) * sum m, l m) = sum i, sum j, sum k, sum m, f i * g j * h k * l m."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "statement": "For any real coupling matrix zeta on Fin M, lambdaZeta zeta = (1/2) * sum mu, sum nu, |zeta mu nu| is nonnegative."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s005",
+      "statement": "For real phi with |phi| <= pi, max |pi - phi| |pi + phi| <= 2 * pi."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s006",
+      "statement": "For natural numbers d, k with 1 <= k, the coercion of ceilDiv d k to reals is at most d / k + 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s007",
+      "statement": "For natural numbers d, k with 1 <= k, ceilDiv d k <= d / k + 1 in the natural numbers."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s008",
+      "statement": "For natural numbers b, x, y with 1 < b, Nat.clog b (x * y) <= Nat.clog b x + Nat.clog b y."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s009",
+      "statement": "For every natural number L, Nat.clog 2 L <= L."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s010",
+      "statement": "If M <= (N + 1) * Lstar N and aleph <= Lstar N, then mOf M aleph <= 7 * Lstar N."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s011",
+      "statement": "For natural numbers d, m with 0 < m, m * sqrt (d / m) = sqrt (d * m) over the reals."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s012",
+      "statement": "If M <= (N + 1) * Lstar N, then nOf M <= 2 * Lstar N."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s013",
+      "statement": "For every natural number N, 1 <= Lstar N."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s014",
+      "statement": "For natural numbers d, m with 0 < d and 0 < m, d / sqrt (d / m) = sqrt (d * m) over the reals."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s015",
+      "statement": "For every real x with 1 <= x, sqrt x <= x."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s016",
+      "statement": "The lowering (annihilation) part of the weighted spin mode spinVector v spin is sum p, v p • annihilation (p, spin)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s017",
+      "statement": "If sum p, v p ^ 2 = 1, then the occupation of the weighted mode spinVector v spin is positive semidefinite and idempotent."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s018",
+      "statement": "The raising (creation) part of the weighted spin mode spinVector v spin is sum p, v p • creation (p, spin)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s019",
+      "statement": "The squared norm sum j, spinVector v spin j ^ 2 of the weighted spin mode equals sum p, v p ^ 2."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.DiagonalCoulomb.eq12_diagonal_coulomb"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.DiagonalCoulomb.eq12_term"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.DiagonalCoulomb.nOp_expand"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.DiagonalCoulomb.smul_mul_smul",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.DiagonalCoulomb.smul_mul_smul_four",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.DiagonalCoulomb.sum_prod_expand",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.FeMoCoResources.feMoCo_spacetime_reduction"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.FeMoCoResources.li_spacetime_reduction"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.FeMoCoResources.reiher_spacetime_reduction"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.LambdaTHC.lambdaTHC_asymptotic"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.LambdaTHC.lambdaTHC_eq"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.LambdaTHC.lambdaTHC_le_two_lambdaZeta"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.LambdaTHC.lambdaZeta_nonneg",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.LogicalQubits.eq46_logical_qubits"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.QdriftScaling.d14_exponentials_bound"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.QdriftScaling.d14_scaling"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.QdriftScaling.max_pi_shift_le",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.QubitizationCost.eq44_decomposition"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.QubitizationCost.eq45_iterations_ge"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.QubitizationCost.eq45_iterations_lt"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.QubitizationCost.eq45_qpeIterations_def"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.QubitizationCost.eq45_total_cost"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.SurfaceCodeEstimate.physPerLogical_ratio"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.SurfaceCodeEstimate.physical_qubits_factor_four"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.SurfaceCodeEstimate.physical_qubits_four_million"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.SurfaceCodeEstimate.runtime_lt_four_days"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.SurfaceCodeEstimate.runtime_optimistic_lt_two_days"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.ToffoliBlockEncoding.ceilDiv_cast_le",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.ToffoliBlockEncoding.ceilDiv_le_div_add_one",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.ToffoliBlockEncoding.clog_mul_le",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.ToffoliBlockEncoding.clog_self_le",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.ToffoliBlockEncoding.exists_step_cost_polylog"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.ToffoliBlockEncoding.mOf_le_seven_Lstar",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.ToffoliBlockEncoding.m_mul_sqrt_div",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.ToffoliBlockEncoding.main_result_total_toffoli"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.ToffoliBlockEncoding.nOf_le_two_Lstar",
+      "supplemental": "s012"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.ToffoliBlockEncoding.one_le_Lstar",
+      "supplemental": "s013"
+    },
+    {
+      "claims": [
+        "c017"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.ToffoliBlockEncoding.qrom_balanced"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.ToffoliBlockEncoding.sqrt_div_self",
+      "supplemental": "s014"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.ToffoliBlockEncoding.sqrt_le_self",
+      "supplemental": "s015"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TensorHyper20.PhysicalTHC.PhysicalModes.lower_spinVector",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.PhysicalTHC.PhysicalModes.physical_coulomb_eq"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TensorHyper20.PhysicalTHC.PhysicalModes.physical_number",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [
+        "c020"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.PhysicalTHC.PhysicalModes.physical_reflection"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TensorHyper20.PhysicalTHC.PhysicalModes.raise_spinVector",
+      "supplemental": "s018"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TensorHyper20.PhysicalTHC.PhysicalModes.spinVector_energy",
+      "supplemental": "s019"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.PhysicalTHC.PhysicalSelect.actual_coefficient_domination"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.PhysicalTHC.PhysicalSelect.actual_coefficient_mass"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.PhysicalTHC.PhysicalSelect.actual_lcu_compression"
+    },
+    {
+      "claims": [
+        "c020"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.PhysicalTHC.PhysicalSelect.actual_one_compression"
+    },
+    {
+      "claims": [
+        "c020"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.PhysicalTHC.PhysicalSelect.actual_term_square"
+    },
+    {
+      "claims": [
+        "c020"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.PhysicalTHC.PhysicalSelect.actual_term_unitary"
+    },
+    {
+      "claims": [
+        "c020"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.PhysicalTHC.PhysicalSelect.actual_two_compression"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.ThcFactors.normalized_coulomb_eq"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.ThcFactors.normalized_orbital_squared_norm"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.ThcFactors.rescaled_coupling_symmetric"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.TensorHyper20.ThcFactors.rescaled_quartic"
+    }
+  ],
+  "title": "Even more efficient quantum computations of chemistry through tensor hypercontraction",
+  "venue": "PRX Quantum",
+  "year": "2021"
+}

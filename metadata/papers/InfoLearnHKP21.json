@@ -1,0 +1,654 @@
+{
+  "arxiv_id": "2101.02464",
+  "authors": [
+    "Hsin-Yuan Huang",
+    "Richard Kueng",
+    "John Preskill"
+  ],
+  "cite_key": "InfoLearnHKP21",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c001",
+      "locator": "Theorem 1 (PDF p. 3, Sec. III; Appendix C, pp. 13–22)",
+      "statement": "Fix an input distribution D, an unknown n-input/m-output qubit channel in a known family, and an observable of operator norm ≤1. If N_Q coherent queries suffice with high probability for average squared prediction error ε on computational-basis inputs, O(m N_Q/ε) independent classical experiments suffice for O(ε) average squared error. Only query complexity is bounded; classical computation for fitting the model can be unbounded."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "Proposition 1 (PDF p. 21, Appendix C, Eq. (C97))",
+      "statement": "For the maximal packing M at mean-square separation 4ε, the empirical least-squares minimizer over M has squared prediction error below 12ε with probability ≥1−δ from at least (38/ε) log(4|M|/δ) independent examples obtained by measuring the prescribed observable."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c003",
+      "locator": "Proposition 2 (PDF pp. 22–24, Appendix D)",
+      "statement": "For every ε∈(0,1/3) and m there exists a channel family, observable and input distribution on m−1 bits for which the restricted classical learner using the prescribed sampled observations needs Ω(m N_Q/ε) examples for mean-square error ≤ε, where N_Q is the best quantum query count. This tightness example concerns the restricted classical model."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c004",
+      "locator": "Theorem 2; Theorem 4 (PDF p. 4 and pp. 25–28, Appendix E.2)",
+      "statement": "For any fixed M Pauli observables on an unknown state, collective measurements on O(log(M/δ)/ε⁴) copies suffice to estimate all M signed expectations simultaneously within ε with probability ≥1−δ. Pairwise Bell measurements estimate magnitudes; an additional collective stage resolves signs."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c005",
+      "locator": "Theorem 3; Eqs. (E39)–(E43), (E62) (PDF p. 4 and pp. 29–34, Appendix E.4)",
+      "statement": "To predict all n-qubit Pauli expectations at fixed small error with constant success using classical records of single-copy measurements takes Ω(n·2ⁿ) copies nonadaptively and Ω(2^(n/3)) even adaptively. The adaptive hard family compares the maximally mixed state with an unknown single-Pauli perturbation."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c006",
+      "locator": "Appendix E.5, Eq. (E79) (PDF p. 34, Appendix E.5)",
+      "statement": "Simultaneously estimating all Pauli expectations at fixed small error on arbitrary states needs Ω(n) copies even with general entangled measurements, matching the coherent upper bound in n at fixed confidence and precision."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c007",
+      "locator": "Corollary 1 (PDF pp. 25–26, Appendix E.2, Eq. (E15))",
+      "statement": "A Bell measurement on each of independent pairs of copies yields characters with mean tr(Pρ)². Taking the square root of a clipped empirical estimate gives the magnitude |tr(Pρ)| to ε with probability ≥1−δ using O(log(1/δ)/ε⁴) pairs; this step alone does not recover the sign."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "仅形式化了幅度估计的指数尾部 2exp(−Nε⁴/2)（N 个独立有界样本）这一渐近组件；上述主渐近界、其常数因子与最优性均未形式化。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/InfoLearnHKP21/RiskModels/BellMagnitude.lean",
+          "fqn": "Qatlib.Papers.InfoLearnHKP21.RiskModels.magnitude_tail",
+          "note": "给出样本量 N 的显式指数衰减率 ε⁴/2，是 Corollary 1 的 O(log(1/δ)/ε⁴) 副本复杂度的集中不等式核心；不包含主定理的渐近比较。"
+        }
+      ],
+      "rank": "C-",
+      "target": "论文的样本复杂度渐近界：经典查询模拟 O(mN_Q/ε)、集体测量 O(log(M/δ)/ε⁴) 副本、单副本测量记录 Ω(n·2ⁿ)（非自适应）/Ω(2^(n/3))（自适应）以及纠缠测量 Ω(n) 下界。"
+    },
+    "circuit": {
+      "boundary": "仅形式化抽象双副本 POVM 的特征值代数；逐比特 Bell 基测量电路、量子存储与多数表决符号读出电路均未构造或形式化。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/InfoLearnHKP21/RiskModels/BellMagnitude.lean",
+          "fqn": "Qatlib.Papers.InfoLearnHKP21.RiskModels.two_copy_expectation",
+          "note": "以矩阵 POVM 模型刻画双副本测量在 P⊗P 本征态上的字符期望；属于电路语义的代数骨架，不含具体测量电路。"
+        }
+      ],
+      "rank": "C-",
+      "target": "双副本 Bell 测量估计 |tr(Pρ)|、并以集体测量与量子存储补全符号的测量流程（Theorem 2、Theorem 4、Corollary 1）。"
+    },
+    "math": {
+      "boundary": "Lean 侧仅覆盖 Corollary 1 的局部组件：给定双副本 POVM 特征值关系时的字符期望恒等式、|y−x²|≤ε² ⇒ |√(max 0 y)−|x||≤ε 的实分析步骤，以及给定平方均值的裁剪幅度尾部界；主定理的平均风险与样本复杂度陈述及证明未形式化。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/InfoLearnHKP21/RiskModels/BellMagnitude.lean",
+          "fqn": "Qatlib.Papers.InfoLearnHKP21.RiskModels.two_copy_expectation",
+          "note": "对抽象双副本 POVM {B_s}（ΣB_s=1 且 P⊗P·B_s=χ_s·B_s）证明 Σ_s χ_s·tr(B_s(ρ⊗ρ))=tr(Pρ)²，即 Eq. (E10) 的字符期望恒等式；未涉及具体 Bell 基投影的构造。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/InfoLearnHKP21/RiskModels/BellMagnitude.lean",
+          "fqn": "Qatlib.Papers.InfoLearnHKP21.RiskModels.clipped_sqrt_error",
+          "note": "Corollary 1 中由平方估计恢复幅度的裁剪平方根步骤：|y−x²|≤ε² 且 ε≥0 ⇒ |√(max 0 y)−|x||≤ε。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/InfoLearnHKP21/RiskModels/BellMagnitude.lean",
+          "fqn": "Qatlib.Papers.InfoLearnHKP21.RiskModels.magnitude_tail",
+          "note": "独立有界分数样本（score∈[−1,1]、均值为 x²）的裁剪幅度估计尾部界 2exp(−Nε⁴/2)，对应 Corollary 1 的集中不等式部分。"
+        }
+      ],
+      "rank": "C",
+      "target": "论文关于经典与量子 ML 模型预测误差的样本复杂度结论（Theorem 1–3、Proposition 1–2），及其双副本 Bell 测量幅度估计技术（Corollary 1）。"
+    },
+    "resource": {
+      "boundary": "尚未形式化任何资源计量；幅度尾部界中的样本数 N 仅作为概率参数出现，未用于查询/实验/副本的分别计数或资源类别比较。",
+      "rank": "D",
+      "target": "经典实验次数、相干查询 N_Q 与副本数 N 的分别计量，以及 O(mN_Q/ε) 上界与 Ω(mN_Q/ε) 下界给出的资源分离（Theorem 1、Proposition 2）。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "doi": "10.1103/physrevlett.126.190505",
+  "errata": [],
+  "id": "InfoLearnHKP21",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "Reference [1] in 2101.02464v2.",
+      "target": "ext:aaronson2006qma"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [2] in 2101.02464v2.",
+      "target": "ext:aaronson2007learnability"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [3] in 2101.02464v2.",
+      "target": "ext:aaronson2015read"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [4] in 2101.02464v2.",
+      "target": "ext:aaronson2018shadow"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [5] in 2101.02464v2.",
+      "target": "ext:aaronson2019gentle"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [6] in 2101.02464v2.",
+      "target": "ext:aharonov2021quantum"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [7] in 2101.02464v2.",
+      "target": "ext:alon1997scale"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [8] in 2101.02464v2.",
+      "target": "ext:ambainis_wise_2007"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [9] in 2101.02464v2.",
+      "target": "ext:araki2002entropy"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [10] in 2101.02464v2.",
+      "target": "ext:arrazola2019quantum"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [11] in 2101.02464v2.",
+      "target": "SampleComplex16"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [12] in 2101.02464v2.",
+      "target": "ext:arunachalam2017guest"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [13] in 2101.02464v2.",
+      "target": "ext:arunachalam2020quantum"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [14] in 2101.02464v2.",
+      "target": "ext:bartlett1998prediction"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [15] in 2101.02464v2.",
+      "target": "ext:bartlett2002rademacher"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [16] in 2101.02464v2.",
+      "target": "PolyMethod01"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [17] in 2101.02464v2.",
+      "target": "ext:becke1993new"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [18] in 2101.02464v2.",
+      "target": "ext:bengtsson2017geometry"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [19] in 2101.02464v2.",
+      "target": "ext:bernien2017probing"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [20] in 2101.02464v2.",
+      "target": "ext:biamonte2017quantum"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [21] in 2101.02464v2.",
+      "target": "ext:blumer1989learnability"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [22] in 2101.02464v2.",
+      "target": "ext:bonet2020nearly"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [23] in 2101.02464v2.",
+      "target": "ext:brandao2019sdp"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [24] in 2101.02464v2.",
+      "target": "ext:bubeck2020entanglement"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [25] in 2101.02464v2.",
+      "target": "ext:buluta2009quantum"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [26] in 2101.02464v2.",
+      "target": "ext:badescu2020improved"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [27] in 2101.02464v2.",
+      "target": "ext:car1985unified"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [28] in 2101.02464v2.",
+      "target": "ext:carleo2017solving"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [29] in 2101.02464v2.",
+      "target": "ext:caro2020binary"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [30] in 2101.02464v2.",
+      "target": "ext:carrasquilla2017machine"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [31] in 2101.02464v2.",
+      "target": "ext:chung2019sample"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [32] in 2101.02464v2.",
+      "target": "ext:cong2019quantum"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [33] in 2101.02464v2.",
+      "target": "ext:cotler2019quantum"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [34] in 2101.02464v2.",
+      "target": "ext:crawford2020efficient"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [35] in 2101.02464v2.",
+      "target": "ext:dunjko2018machine"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [36] in 2101.02464v2.",
+      "target": "ext:elben2020mixed"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [37] in 2101.02464v2.",
+      "target": "ext:evans2019scalable"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [38] in 2101.02464v2.",
+      "target": "ext:farhi2018classification"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [39] in 2101.02464v2.",
+      "target": "ext:flammia2012quantum"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [40] in 2101.02464v2.",
+      "target": "ext:gilmer2017neural"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [41] in 2101.02464v2.",
+      "target": "ext:gilyen2018quantum"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [42] in 2101.02464v2.",
+      "target": "ext:gross2017schur"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [43] in 2101.02464v2.",
+      "target": "ext:haah2017sample"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [44] in 2101.02464v2.",
+      "target": "ext:hamamura2020efficient"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [45] in 2101.02464v2.",
+      "target": "ext:harper2020fast"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [46] in 2101.02464v2.",
+      "target": "ext:harrow2009quantum"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [47] in 2101.02464v2.",
+      "target": "ext:havlivcek2019supervised"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [48] in 2101.02464v2.",
+      "target": "ext:Helstrom1969"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [49] in 2101.02464v2.",
+      "target": "ext:holevo1973bounds"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [50] in 2101.02464v2.",
+      "target": "ext:Holevo1973"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [51] in 2101.02464v2.",
+      "target": "ext:horodecki2009quantum"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [52] in 2101.02464v2.",
+      "target": "ext:huang2019near"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [53] in 2101.02464v2.",
+      "target": "ext:huang2020power"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [54] in 2101.02464v2.",
+      "target": "ClassShadows20"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [55] in 2101.02464v2.",
+      "target": "ext:huggins2020virtual"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [56] in 2101.02464v2.",
+      "target": "ext:huggins2019efficient"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [57] in 2101.02464v2.",
+      "target": "ext:izmaylov2019unitary"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [58] in 2101.02464v2.",
+      "target": "ext:jiang2020optimal"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [59] in 2101.02464v2.",
+      "target": "ext:kandala2017hardware"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [60] in 2101.02464v2.",
+      "target": "ext:kearns1994efficient"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [61] in 2101.02464v2.",
+      "target": "ext:kokail2019self"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [62] in 2101.02464v2.",
+      "target": "ext:Kueng2019"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [63] in 2101.02464v2.",
+      "target": "ext:levine2018high"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [64] in 2101.02464v2.",
+      "target": "SupervisedML13"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [65] in 2101.02464v2.",
+      "target": "QuantumPCA14"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [66] in 2101.02464v2.",
+      "target": "ext:Matthews_2009"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [67] in 2101.02464v2.",
+      "target": "ext:melnikov2018active"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [68] in 2101.02464v2.",
+      "target": "ext:mohri2018foundations"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [69] in 2101.02464v2.",
+      "target": "ext:montanaro2017learning"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [70] in 2101.02464v2.",
+      "target": "ext:montanaro2016survey"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [71] in 2101.02464v2.",
+      "target": "ext:niu2020learnability"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [72] in 2101.02464v2.",
+      "target": "ext:paini2019approximate"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [73] in 2101.02464v2.",
+      "target": "ext:parr1980density"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [74] in 2101.02464v2.",
+      "target": "ext:peruzzo2014variational"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [75] in 2101.02464v2.",
+      "target": "ext:poland2020no"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [76] in 2101.02464v2.",
+      "target": "ext:preskill2018quantum"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [77] in 2101.02464v2.",
+      "target": "ext:rebentrost2014quantum"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [78] in 2101.02464v2.",
+      "target": "ext:rocchetto2019experimental"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [79] in 2101.02464v2.",
+      "target": "ext:schuld2019quantum"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [80] in 2101.02464v2.",
+      "target": "LearnQuery04"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [81] in 2101.02464v2.",
+      "target": "ext:sharir2020deep"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [82] in 2101.02464v2.",
+      "target": "ext:sharma2020reformulation"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [83] in 2101.02464v2.",
+      "target": "ExpShadowOpt20"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [84] in 2101.02464v2.",
+      "target": "ext:sweke2020quantum"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [85] in 2101.02464v2.",
+      "target": "QPCAAssume18"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [86] in 2101.02464v2.",
+      "target": "ext:tang2019quantum"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [87] in 2101.02464v2.",
+      "target": "ext:valiant1984theory"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [88] in 2101.02464v2.",
+      "target": "ext:van2017learning"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [89] in 2101.02464v2.",
+      "target": "ext:vapnik2013nature"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [90] in 2101.02464v2.",
+      "target": "ext:vershynin2018high"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [91] in 2101.02464v2.",
+      "target": "ext:verteletskyi2020measurement"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [92] in 2101.02464v2.",
+      "target": "ext:white1993density"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [93] in 2101.02464v2.",
+      "target": "ext:wiebe2012quantum"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [94] in 2101.02464v2.",
+      "target": "ext:zhang2010improved"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [95] in 2101.02464v2.",
+      "target": "ext:zhao2016fast"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [96] in 2101.02464v2.",
+      "target": "ext:zhou2017optimizing"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "51d3d528defc099d7dc10d90a695dff734e4c75aafa3e9afbaa95d9fd572fcb3",
+    "url": "https://arxiv.org/pdf/2101.02464v2",
+    "version": "v2"
+  },
+  "summary": "论文研究经典与量子机器学习模型预测物理实验输出时所需样本代价的分离。实验由输入 x 和未知量子过程 E 决定，模型或每轮执行测量并记录经典结果、或对 E 作相干查询，评价指标是达到给定平均平方预测误差所需运行 E 的次数。主要结果：对任意输入分布，经典模型平均预测所需的 E 访问次数至多比最优量子模型多 O(m/ε) 倍（Theorem 1；Proposition 1 给出打包最小二乘界，Proposition 2 表明该界在受限经典学习模型下不可改进）；但若要求对所有输入准确预测，则存在指数级量子优势——集体测量用 O(log(M/δ)/ε⁴) 个副本即可同时估计 M 个 Pauli 期望（Theorem 2、Theorem 4），而仅用单副本测量记录预测全部 n 比特 Pauli 期望需 Ω(n·2ⁿ)（非自适应）或 Ω(2^(n/3))（自适应）个副本（Theorem 3），即使允许任意纠缠测量也需 Ω(n) 个副本。关键技术是用成对副本的 Bell 测量得到均值等于 tr(Pρ)² 的字符，并以裁剪平方根从经验估计恢复 |tr(Pρ)|（Corollary 1），再用集体测量与量子存储补全符号。",
+  "supplemental_results": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.InfoLearnHKP21.RiskModels.clipped_sqrt_error"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.InfoLearnHKP21.RiskModels.magnitude_tail"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.InfoLearnHKP21.RiskModels.two_copy_expectation"
+    }
+  ],
+  "title": "Information-theoretic bounds on quantum advantage in machine learning",
+  "venue": "arXiv",
+  "year": "2021"
+}

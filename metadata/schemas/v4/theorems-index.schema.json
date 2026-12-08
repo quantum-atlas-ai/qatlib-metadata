@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qatlas.example/schemas/v4/theorems-index.schema.json",
+  "title": "Derived public theorem index, keyed by FQN",
+  "type": "object",
+  "propertyNames": {
+    "type": "string",
+    "pattern": "^[^\\s]+$"
+  },
+  "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "module",
+      "file",
+      "statement",
+      "statement_sha256",
+      "paper_links",
+      "note",
+      "note_source"
+    ],
+    "properties": {
+      "module": {
+        "type": "string",
+        "pattern": "^(Qatlib|QatlibDev)\\.[A-Za-z0-9_.]+$"
+      },
+      "file": {
+        "type": "string",
+        "pattern": "^(Qatlib|QatlibDev)/[^\\s]+\\.lean$"
+      },
+      "statement": {
+        "type": "string",
+        "minLength": 1
+      },
+      "statement_sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "paper_links": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "paper_id",
+            "claims"
+          ],
+          "properties": {
+            "paper_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,14}$"
+            },
+            "claims": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^c[0-9]{3,5}$"
+              },
+              "uniqueItems": true
+            },
+            "supplemental": {
+              "type": "string",
+              "pattern": "^s[0-9]{3,5}$"
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "claims": {
+                    "type": "array",
+                    "maxItems": 0
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "supplemental"
+                ]
+              },
+              "else": {
+                "not": {
+                  "required": [
+                    "supplemental"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "note": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Declaration docstring, digest-pinned curated Note when the docstring is absent, or explicitly labeled exact formal fallback."
+      },
+      "note_source": {
+        "enum": [
+          "docstring",
+          "formal_statement",
+          "curated_note"
+        ]
+      }
+    }
+  }
+}

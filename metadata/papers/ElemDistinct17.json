@@ -1,0 +1,530 @@
+{
+  "arxiv_id": "1711.11336",
+  "authors": [
+    "Renato Portugal"
+  ],
+  "cite_key": "ElemDistinct17",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c001",
+      "kind": "theorem",
+      "locator": "Theorem 3.1",
+      "statement": "Theorem 3.1. The values $t _ { 1 } = \\pi \\sqrt { r } / 4$ and $t _ { 2 } = \\pi \\sqrt { r } / ( 2 \\sqrt { k } )$ are asymptotically optimal and the success probability of the algorithm is $1 - O ( 1 / r ^ { 1 / k } )$ ."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c002",
+      "kind": "lemma",
+      "locator": "226.md L343-L367 (proof of Theorem 3.1, Eqs. (26)-(28))",
+      "statement": "Eqs. (26)-(28) in the proof of Theorem 3.1: the asymptotic expansion of π/φ_k gives the optimal second parameter t₂ = π/φ_k = π√r/(2√k) + O(1) (Eq. 26); the success probability is then p_succ = 1 − (k/r^{1/k}) cot²(π/2 √((k−1)/k)) + O(r^{−2/k}) (Eq. 27); and the optimal running time is t₁ = π/(2λ) = (π/4)√r + O(r^{(k−2)/(2k)}) (Eq. 28). (These explicit expansions are currently tracked only as boundary obligations of c001, not as separate claims.)"
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c003",
+      "kind": "theorem",
+      "locator": "226.md L382 (Sec. 4, concluding paragraph)",
+      "statement": "Sec. 4, concluding paragraph: With the optimal values of the two critical parameters (t₁ = π√r/4 and t₂ = π√r/(2√k)), the total number of quantum queries is (π²/(4√k) + 1)r + O(r^{(k−1)/k}), and at the end r classical queries are necessary."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c004",
+      "locator": "source.txt L162-L232, L292-L320 (proof of Theorem 3.1, Eqs. (7)-(11), (19)-(22))",
+      "statement": "The (2k+1) unit vectors |eta_l^j>, 0<=l<=k, j in {0,1}, (l,j) != (k,1), span a (2k+1)-dimensional subspace invariant under U_alpha, U_beta and R; on it u = u_beta u_alpha has characteristic polynomial |lambda I - u| = (r+1)^k (N-r)^k (lambda-1) prod_{n=1}^k (lambda^2 - 2 lambda cos phi_n + 1) with cos phi_n = 1 - 2n(N-n+1)/((r+1)(N-r)) (Eq. 19), so that k < N - r gives phi_n in (0,pi); the overlaps <k,0|psi_n> satisfy the closed forms (20)-(22), with <k,0|psi_n>^2 = O((r/N)^{k-n}) for n<k and <k,0|psi_k>^2 = O(1)."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c005",
+      "locator": "source.txt L242-L368 (proof of Theorem 3.1, Eqs. (12)-(18), (23)-(25))",
+      "statement": "The probability of finding a marked vertex is p(t) = |<k,0|(u^{t_2} R)^t|psi_0>|^2 (Eq. 12); in the two-eigenvalue approximation the principal eigenvalue has phase lambda = <k,0|psi_0>/sqrt(b) with b = sum_{n=1}^k <k,0|psi_n>^2/(1-cos(t_2 phi_n)) (Eqs. 17-18), and <k,0|lambda> = 1/(2 sqrt(2b)) (Eq. 23), <psi_0|lambda> = i/sqrt(2) + O(1/sqrt(r)) (Eq. 24), hence p(t) = (1/(4b)) sin^2(lambda t) (Eq. 25). The success probability is maximized at the first t with sin(lambda t) = 1, namely t_1 = pi/(2 lambda), giving p_succ = 1/(4b)."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c006",
+      "locator": "source.txt L89-L154 (Sec. 2.2 Algorithm; Eqs. (5)-(6), Notes (i)-(iii))",
+      "statement": "The element k-distinctness algorithm uses two registers with basis |S,y> tensor |x'_1,...,x'_{r+1}>, S in S_r, y in [N]\\S, x'_i in [M]; the Hilbert space has dimension binom(N,r)(N-r)M^{r+1} and the memory is O(r(log_2 N + log_2 M)) qubits. It performs r initial queries, then t_1 repetitions of [conditional phase flip R on k-collisions K subseteq S, followed by t_2 repetitions of Subroutine 1 (U_alpha, oracle O adding x_y to the last slot, U_beta^EXT with the slot permutation pi, oracle O)], and finally measures the first register and checks S classically; the total is r + pi^2 r/(4 sqrt(k)) quantum queries and r classical queries."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "已证 r 取最近整数时 r/N^{k/(k+1)}->1，且 t_2/(pi sqrt(r)/(2 sqrt(k)))->1，并有 t_2 的显式上界；但 t_2 的绝对余项对 k>=3 无界并趋于 -infinity（形式化结果直接否定 Eq. (26) 的 O(1) 余项），t_1 与 p_succ 的渐近展开尚无形式化证据，故渐近维仅部分开始。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ElemDistinct17/MainResults/T2Asymptotic.lean",
+          "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.nearest_radius_ratio",
+          "note": "r 取最近整数时 r/N^{k/(k+1)}->1，形式化 §2.1 的参数约定。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ElemDistinct17/MainResults/T2Asymptotic.lean",
+          "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.t2Opt_ratio_tendsto",
+          "note": "t2Opt/(pi sqrt(r)/(2 sqrt(k)))->1，即 Eq. (26) 主项的比例形式。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ElemDistinct17/MainResults/T2Asymptotic.lean",
+          "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.t2Opt_remainder_unbounded",
+          "note": "k>=3 时余项无界，限定 Eq. (26) 的 O(1) 表述在该区间不成立，只保留比例极限。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ElemDistinct17/MainResults/T2Asymptotic.lean",
+          "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.t2Opt_sub_tendsto_atBot",
+          "note": "k>=3 时 t2Opt-pi sqrt(r)/(2 sqrt(k)) 趋于 -infinity，给出余项的符号与发散率。"
+        }
+      ],
+      "rank": "D+",
+      "target": "证明固定 k、N->infty 且 r/N^{k/(k+1)}->1 时 t_2=pi sqrt(r)/(2 sqrt(k))+O(1)、t_1=pi sqrt(r)/4+O(r^{(k-2)/(2k)})、p_succ=1-O(r^{-1/k})，并与 O(N^{k/(k+1)}) 查询规模保持同一参数约定。"
+    },
+    "circuit": {
+      "boundary": "仓库中只有约化标量与相位参数及最优性引理，没有寄存器、oracle 门词、U_beta^EXT 的 pi 置换或线路组合语义；§4 也把详细线路与门计数列为后续工作，故线路维尚未开始。",
+      "rank": "D",
+      "target": "验证 §2.2 的两寄存器过程：r 次初查询、条件相位翻转 R、t_1 轮 x t_2 次 U_alpha->O->U_beta^EXT->O、第二寄存器槽位置换 pi 与末测量，并保留 U=U_beta U_alpha、U'=U^{t_2}R 的接口。"
+    },
+    "math": {
+      "boundary": "已形式化约化谱参数 cos phi_n 落在 (-1,1]、phi_n 落在 (0,pi)、t_2=pi/phi_k 的相位代数（cos(t_2 phi_k)=-1、1-cos=2）、p(t)<=p_succ 与 sin 首次最大点；但约化子空间不变性、Eqs. (20)-(24) 的振幅与 <psi_0|lambda> 渐近、以及从完整态到压缩态误差的推导尚未形式化，因此只是关键前置结果。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ElemDistinct17/MainResults/ReducedSubspace.lean",
+          "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.cosPhi_mem_Icc",
+          "note": "cos phi_n 落在 [-1,1] 及其端点界，对应 Eq. (19) 的取值域，但不含不变子空间或振幅公式。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ElemDistinct17/MainResults/ReducedSubspace.lean",
+          "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.t2Opt_eq",
+          "note": "t2Opt = pi/phi，对应 Eq. (26) 的精确最优点 t_2=pi/phi_k。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ElemDistinct17/MainResults/Optimality.lean",
+          "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.one_sub_cos_le_at_t2Opt",
+          "note": "证明 t_2=pi/phi_k 使 1-cos(t phi_k) 全局最大（相位分母最小），但不含主项系数。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ElemDistinct17/MainResults/Optimality.lean",
+          "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.sin_lt_one_before_t1Opt",
+          "note": "证明 t_1=pi/(2 lambda) 是 sin(lambda t) 的首次到达 1 的时刻，对应 Eq. (25) 后的最优运行时间论证。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ElemDistinct17/MainResults/Optimality.lean",
+          "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.phaseProbability_le_pSucc",
+          "note": "在 b>0 下证明 p(t)<=1/(4b)=p_succ，即 Eq. (25) 的 sin^2 上界；phaseProbability 是标量模型而非完整最终态导出的概率。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ElemDistinct17/MainResults/ReducedSubspace.lean",
+          "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.pSucc_eq",
+          "note": "把 p_succ 定义为 1/(4b)，对应 Eq. (25) 后的 p_succ=1/(4b)。"
+        }
+      ],
+      "rank": "C",
+      "target": "在固定 k、r 取最接近 N^{k/(k+1)} 的整数并假设 k<N-r 下，验证 (2k+1) 维约化子空间的不变性、频谱 Eq. (19) 给出的 cos phi_n 与相位取值、Eqs. (17)-(18) 的 lambda/b、Eq. (25) 的 p(t)=(1/(4b))sin^2(lambda t)，以及 t_2=pi/phi_k 使相位分母最大、t_1=pi/(2 lambda) 为 sin 首次最大点、p(t)<=1/(4b)。"
+    },
+    "resource": {
+      "boundary": "未形式化量子/经典查询账本、内存上界或由同一线路导出的精确计数；现有 pSucc_eq、phaseProbability_* 只是概率模型，不能移作费用证据，故资源维尚未开始。",
+      "rank": "D",
+      "target": "按原文分别计量量子 oracle 与经典查询：初始化 r 次量子查询，主过程约 pi^2 r/(4 sqrt(k)) 次，合计 (pi^2/(4 sqrt(k))+1)r+O(r^{(k-1)/k}) 次量子查询，测量后再需 r 次经典查询；工作空间为 O(r(log_2 N+log_2 M)) qubits。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "ElemDistinct17",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] A. C. C. Yao. Near-optimal time-space tradeoff for element distinctness. In Proc. of 29th Annual Symposium on Foundations of Computer Science, pages 91–97, 1988.",
+      "target": "ext:7620"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] D. Grigoriev, M. Karpinski, F. M. Heide, and R. Smolensky. A lower bound for randomized algebraic decision trees. Computational Complexity, 6(4):357–375, 1996.",
+      "target": "ext:7621"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] P. Beame, M. Saks, X. Sun, and E. Vee. Time-space trade-off lower bounds for randomized computation of decision problems. J. ACM, 50(2):154–195, 2003.",
+      "target": "ext:7622"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] S. Aaronson and Y. Shi. Quantum lower bounds for the collision and the element distinctness problems. J. ACM, 51(4):595–605, 2004.",
+      "target": "ext:7623"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] A. Ambainis. Polynomial degree and lower bounds in quantum complexity: Collision and element distinctness with small range. Theory of Computing, 1:37–46, 2005.",
+      "target": "ext:7624"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] H. Buhrman, C. D¨urr, M. Heiligman, P. Høyer, F. Magniez, M. Santha, and R. de Wolf. Quantum algorithms for element distinctness. SIAM Journal on Computing, 34(6):1324–1330, 2005.",
+      "target": "ElemDistinct00"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] A. Ambainis. Quantum walk algorithm for element distinctness. In FOCS ’04: Proc. of the 45th Annual IEEE Symposium on Foundations of Computer Science, pages 22–31, Washington, DC, 2004.",
+      "target": "QWalkAmbainis03"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] A. Ambainis. Quantum walk algorithm for element distinctness. SIAM Journal on Computing, 37(1):210–239, 2007.",
+      "target": "QWalkAmbainis03"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] M. Szegedy. Quantum speed-up of markov chain based algorithms. In Proc. of the 45th Annual IEEE Symposium on Foundations of Computer Science, FOCS ’04, pages 32–41, Washington, DC, 2004.",
+      "target": "ext:7628"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] F. Magniez, M. Santha, and M. Szegedy. Quantum algorithms for the triangle problem. SIAM Journal on Computing, 37(2):413–424, 2007.",
+      "target": "QTriangle03"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] A. M. Childs and J. M. Eisenberg. Quantum algorithms for subset finding. Quantum Info. Comput., 5(7):593–604, 2005.",
+      "target": "SubsetFinding03"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] S. Kutin. Quantum lower bound for the collision problem with small range. Theory of Computing, 1:29–36, 2005.",
+      "target": "ext:7631"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] G. Brassard, P. Høyer, and A. Tapp. Quantum cryptanalysis of hash and claw-free functions. In Proc. of LATIN’98: Theoretical Informatics: Third Latin American Symposium, Campinas, pages 163–169, 1998.",
+      "target": "ext:7632"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] M. Santha. Quantum walk based search algorithms. In Proc. of Theory and Applications of Models of Computation: 5th International Conference, TAMC 2008, Xi’an, pages 31–46, 2008.",
+      "target": "ext:7633"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] A. M. Childs. On the relationship between continuous- and discrete-time quantum walk. Communications in Mathematical Physics, 294(2):581–603, 2010.",
+      "target": "ContDiscWalk08"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] E. Farhi and S. Gutmann. Quantum computation and decision trees. Phys. Rev. A, 58:915–928, 1998.",
+      "target": "DecisionTrees97"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] A. Belovs. Learning-graph-based quantum algorithm for k-distinctness. In Proc. of 2012 IEEE 53rd Annual Symposium on Foundations of Computer Science, pages 207–216, 2012.",
+      "target": "LearnGraphDis12"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] A. Belovs, A. M. Childs, S. Jeffery, R. Kothari, and F. Magniez. Time-efficient quantum walks for 3-distinctness. In Proc. of Automata, Languages, and Programming: 40th International Colloquium, ICALP 2013, Riga, pages 105–122, 2013.",
+      "target": "ext:7637"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] A. Rosmanis. Quantum adversary lower bound for element distinctness with small range. Chicago Journal of Theoretical Computer Science, 2014(4), 2014.",
+      "target": "ext:7638"
+    },
+    {
+      "kind": "cites",
+      "note": "[20] M. Kaplan. Quantum attacks against iterated block ciphers. Mat. Vopr. Kriptogr., 7:71–90, 2016.",
+      "target": "CipherAttack14"
+    },
+    {
+      "kind": "cites",
+      "note": "[21] S. Jeffery, F. Magniez, and R. de Wolf. Optimal parallel quantum query algorithms. Algorithmica, 79(2):509–529, 2017.",
+      "target": "ext:7640"
+    },
+    {
+      "kind": "cites",
+      "note": "[22] R. Portugal, R. A. M. Santos, T. D. Fernandes, and D. N. Gon¸calves. The staggered quantum walk model. Quantum Information Processing, 15(1):85–101, 2016.",
+      "target": "ext:7641"
+    },
+    {
+      "kind": "cites",
+      "note": "[23] R. Portugal. Establishing the equivalence between Szegedy’s and coined quantum walks using the staggered model. Quantum Information Processing, 15(4):1387–1409, 2016.",
+      "target": "ext:7642"
+    },
+    {
+      "kind": "cites",
+      "note": "[24] R. Portugal. Staggered quantum walks on graphs. Phys. Rev. A, 93:062335, 2016.",
+      "target": "ext:7643"
+    },
+    {
+      "kind": "cites",
+      "note": "[25] Alexandre S. Abreu. Tessela¸c˜oes em grafos e suas aplica¸c˜oes em computa¸c˜ao quˆantica. Master’s thesis, UFRJ, 2017.",
+      "target": "ext:7644"
+    },
+    {
+      "kind": "cites",
+      "note": "[26] N. Shenvi, J. Kempe, and K. B. Whaley. A quantum random walk search algorithm. Phys. Rev. A, 67(5):052307, 2003.",
+      "target": "QWalkSearch02"
+    },
+    {
+      "kind": "cites",
+      "note": "[27] A. Ambainis, J. Kempe, and A. Rivosh. Coins make quantum walks faster. In Proc. Sixteenth Annual ACM-SIAM Symposium on Discrete Algorithms, SODA, pages 1099– 1108, 2005.",
+      "target": "QWalkAmbainis04"
+    },
+    {
+      "kind": "cites",
+      "note": "[28] A. Tulsi. General framework for quantum search algorithms. Phys. Rev. A, 86:042331, 2012.",
+      "target": "ext:7647"
+    },
+    {
+      "kind": "cites",
+      "note": "[29] Renato Portugal. Quantum Walks and Search Algorithms. Springer, New York, 2013.",
+      "target": "ext:7648"
+    },
+    {
+      "kind": "cites",
+      "note": "[30] Douglas B. West. Introduction to Graph Theory. Prentice Hall, 2000.",
+      "target": "ext:7649"
+    },
+    {
+      "kind": "cites",
+      "note": "[31] A. Brandst¨adt, V. B. Le, and J. P. Spinrad. Graph Classes: A Survey. SIAM, Philadelphia, 1999.",
+      "target": "ext:7650"
+    },
+    {
+      "kind": "cites",
+      "note": "[32] Frank Harary. Graph Theory. Addison-Wesley, Massachusetts, 1969.",
+      "target": "ext:7651"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "05cf30ae55cc6127cc2630ef4c8c9b075526f87d6c859b7bb546530340c80e2a",
+    "url": "https://arxiv.org/abs/1711.11336"
+  },
+  "summary": "The paper revisits Ambainis' quantum walk algorithm for the element k-distinctness problem and fixes the two constants that his analysis left open. The walk is modelled as a staggered quantum walk on the line graph of Ambainis' bipartite graph; the dynamics of the relevant marked-vertex classes is shown to stay inside a (2k+1)-dimensional subspace whose spectrum is cos phi_n = 1 - 2n(N-n+1)/((r+1)(N-r)), with explicit overlap amplitudes, so that the search probability reduces to p(t) = (1/(4b)) sin^2(lambda t). Minimizing b gives t_2 = pi/phi_k = pi sqrt(r)/(2 sqrt(k)) + O(1), and the first maximum of sin(lambda t) gives t_1 = pi/(2 lambda) = (pi/4) sqrt(r) + O(r^{(k-2)/(2k)}); with these values the success probability is 1 - (k/r^{1/k}) cot^2((pi/2) sqrt((k-1)/k)) + O(r^{-2/k}), i.e. 1 - O(r^{-1/k}), improving Ambainis' 3/4. The resulting cost is (pi^2/(4 sqrt(k)) + 1) r + O(r^{(k-1)/k}) quantum queries plus r final classical queries, with O(r(log_2 N + log_2 M)) qubits.",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "asymptotic"
+      ],
+      "id": "s001",
+      "statement": "With r the integer nearest to N^{k/(k+1)} one has r(N)/N^{k/(k+1)} -> 1; more generally, if |r_N - N^a| <= C eventually for a fixed a > 0, then r_N/N^a -> 1. This records the rounding convention of Sec. 2.1 and its elementary ratio consequence."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "For every real x, 1 - cos x <= 2 and sin^2 x <= 1; hence the phase factor 1 - cos(t phi_k) is at most 2 and the search probability p(t) = (1/(4b)) sin^2(lambda t) is at most 1/(4b) = p_succ for every t."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "statement": "The reduced-space phase phi(N,r,n) used in MainResults is the Johnson-graph phase Qatlib.Concepts.WalkFind.SearchAlgorithm.johnsonPhase k N r; this is a formal interface identity relating the reduced model of the paper to the shared walk-finding phase, not a separate source result."
+    },
+    {
+      "aspects": [
+        "asymptotic"
+      ],
+      "id": "s004",
+      "statement": "Under 0 < k, k <= r, 2r <= N, k < N - r, one has t2Opt k N r <= (pi/(2 sqrt(k))) sqrt((r+1)(N-r)/(N-k+1)); in particular t2Opt = O(sqrt(r)), a quantitative refinement of the leading term pi sqrt(r)/(2 sqrt(k)) of Eq. (26)."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "math"
+      ],
+      "id": "s005",
+      "statement": "Under 0 < k, 2k <= r, 2r <= N, 4N <= r^2, t2Opt k N r - pi sqrt(r)/(2 sqrt(k)) <= -(pi/(16 sqrt(k))) (r sqrt(r)/N). Consequently, for k >= 3 and any r(N) with r(N)/N^{k/(k+1)} -> 1, this difference tends to -infinity and is not bounded above by any constant C, so the O(1) remainder of Eq. (26) is not valid in that regime, while the ratio t2Opt/(pi sqrt(r)/(2 sqrt(k))) still tends to 1."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.cosPhi_gt_neg_one"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.cosPhi_le_one"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.cosPhi_mem_Icc"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.cos_t2Opt_phase"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.denominator_at_t2Opt"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.nearest_radius_ratio",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.one_sub_cos_le_at_t2Opt"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.one_sub_cos_le_two",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.pSucc_eq"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.phaseProbability_le_pSucc"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.phaseProbability_t1Opt"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.phi_eq_johnson",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.phi_lt_pi"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.phi_mem_Ioo"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.phi_pos"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.radius_ratio_of_bounded_rounding",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.sin_at_t1Opt"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.sin_lt_one_before_t1Opt"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.sin_sq_le_one",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.t1Opt_mul_lambda"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.t2Opt_eq"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.t2Opt_le_phase_scale",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.t2Opt_mul_phi"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.t2Opt_pos"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.t2Opt_ratio_tendsto"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.t2Opt_remainder_unbounded",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.t2Opt_sub_le",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ElemDistinct17.MainResults.t2Opt_sub_tendsto_atBot",
+      "supplemental": "s005"
+    }
+  ],
+  "title": "Element Distinctness Revisited",
+  "venue": "arxiv",
+  "year": "2017"
+}

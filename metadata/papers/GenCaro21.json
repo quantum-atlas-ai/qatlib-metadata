@@ -1,0 +1,822 @@
+{
+  "arxiv_id": "2111.05292",
+  "authors": [
+    "Matthias C. Caro",
+    "Hsin-Yuan Huang",
+    "M. Cerezo",
+    "Kunal Sharma",
+    "Andrew Sornborger",
+    "Lukasz Cincio",
+    "Patrick J. Coles"
+  ],
+  "cite_key": "GenCaro21",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c001",
+      "locator": "Theorem 1; Theorem C.6 (PDF pp. 3, 25–28, Appendix C.2, Eq. (C26))",
+      "statement": "For a fixed circuit architecture of T trainable two-qubit channels and arbitrary fixed channels, N i.i.d. labeled examples and losses given by observables bounded by C, the population risk minus empirical risk of any fitted parameters is at most O(C[√(T log T/N)+√(log(1/δ)/N)]) with probability ≥1−δ. The guarantee assumes reproducible quantum labels when they are required to evaluate training error."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "Theorem 2; Corollaries C.1–C.2 (PDF pp. 3–4, 29–30, Eqs. (C65), (C74))",
+      "statement": "If trainable channel t occurs M_t times in a fixed architecture, the corresponding generalization bound gains O(C√(Σ_t log M_t/N)). With M identically parameterized parallel copies and a bounded joint loss observable this gives O(C[√(T log(TM)/N)+√(log(1/δ)/N)])."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c003",
+      "locator": "Theorem 3; Theorem C.7 (PDF p. 3 and pp. 31–35, Eqs. (7), (C84))",
+      "statement": "For a fixed architecture and reference initialization, let Δ_t be the diamond-distance movement of the learned local channels, in decreasing order, and let M upper-bound their reuse. At fixed confidence and loss bound the gap is O(min over 0≤K≤T of [√(K log(MT)/N)+M Σ_{t>K} Δ_t]). Few large movements improve the estimate only when the aggregate residual motion is small."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c004",
+      "locator": "Theorem 4; Corollary C.3 (PDF pp. 3–4, 30–31, Eqs. (8), (C75))",
+      "statement": "When the training algorithm chooses among G_T possible architectures with T fitted local channels and at most M reuses, a fixed-confidence gap bound is O(√(T log(MT)/N)+√(log G_T/N)) for bounded loss. T can be chosen using the same data."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c005",
+      "locator": "Theorem 5; Theorem C.4 (PDF pp. 8, 22, 36–38, Eq. (12))",
+      "statement": "With architecture chosen from G_T structures and local maps reused at most M times, sort fitted-to-reference diamond distances as Δ_1≥…≥Δ_T. The constant-confidence upper bound combines √(log G_T/N) with min_K[√(K log(MT)/N)+M Σ_{t>K} Δ_t]. The appendix resolves gate-specific reuse, local metric entropy and confidence."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c006",
+      "locator": "Lemmas C.1–C.2; Theorems C.1–C.3, C.8 (PDF pp. 19–21, 32–35, Appendix C.1, C.2, Eqs. (C2), (C5), (C6), (C9), (C10), (C85))",
+      "statement": "For ε∈(0,1], the log size of a diamond-norm ε-cover for T trainable two-qubit unitaries is bounded by 32T log(12T/ε). For arbitrary trainable two-qubit channels a bound is 512T log(6T/ε); reuse M_t contributes 512 Σ_t log M_t. Restricting movement about reference channels permits covering only K chosen gates, with residual displacement added to the cover radius."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c007",
+      "locator": "Corollary C.4 (PDF p. 36, Eq. (C109))",
+      "statement": "If the trained fixed architecture is evaluated by σ_est measurement outcomes on uniformly resampled training examples, a confidence-1−δ population-risk bound relative to this measured cost adds O(C√(log(1/δ)/σ_est)) to the finite-training-set error terms."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "尚未形式化任何渐近率、集中不等式或置信联合界；现有 Lean 只给出有限 diamond 不等式与覆盖基数界。",
+      "rank": "D",
+      "target": "从门数 T、复用 M、参数移动量 Δ_t 与架构数 G_T 推出 O(√(T log(MT)/N)) 型泛化间隙渐近界。"
+    },
+    "circuit": {
+      "boundary": "已形式化抽象通道字的线路组合、diamond 界与冻结槽位覆盖；两比特门在整体寄存器上的嵌入、具体门集与参数化线路构造尚未形式化。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/GenCaro21/CircuitRisk/RepeatedChannelCover.lean",
+          "fqn": "Qatlib.Papers.GenCaro21.CircuitRisk.channel_word_diamond_le",
+          "note": "对任意索引型量子信道列表定义通道字并给出组合后的 diamond 界，是线路组合的抽象版本。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GenCaro21/CircuitRisk/RepeatedChannelCover.lean",
+          "fqn": "Qatlib.Papers.GenCaro21.CircuitRisk.exists_channel_word_cover_with_frozen_slots",
+          "note": "以参考信道刻画未选中（固定）槽位，支持固定门与可训练槽位并存的线路结构。"
+        }
+      ],
+      "rank": "C-",
+      "target": "两比特可训练信道与固定信道在整体线路中的组合及覆盖。"
+    },
+    "math": {
+      "boundary": "已形式化 CPTP 通道字的 diamond 三角链、局部半径界与乘积基数覆盖（含冻结槽位残差）；两比特酉/通道的具体覆盖数上界（32T log(12T/ε)、512T log(6T/ε)）与统计泛化率尚未形式化。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GenCaro21/CircuitRisk/RepeatedChannelCover.lean",
+          "fqn": "Qatlib.Papers.GenCaro21.CircuitRisk.channel_word_diamond_le",
+          "note": "通道字的 diamond 范数不超过逐槽位局部 diamond 距离之和，对应 Eq. (C89) 一类的三角链。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GenCaro21/CircuitRisk/RepeatedChannelCover.lean",
+          "fqn": "Qatlib.Papers.GenCaro21.CircuitRisk.exists_channel_word_cover",
+          "note": "由逐槽位局部覆盖构造覆盖像，基数不超过各槽位覆盖基数之积。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GenCaro21/CircuitRisk/RepeatedChannelCover.lean",
+          "fqn": "Qatlib.Papers.GenCaro21.CircuitRisk.exists_channel_word_cover_with_frozen_slots",
+          "note": "仅覆盖被选中的 K 个槽位，未选中槽位以相对参考信道的移动量计入半径，对应 Eq. (C85)–(C89) 的冻结残差处理。"
+        }
+      ],
+      "rank": "C",
+      "target": "由局部覆盖网组合出可复用通道线路的 diamond 覆盖数界，并支撑论文的泛化间隙估计。"
+    },
+    "resource": {
+      "boundary": "样本复杂度、测量次数与重采样代价均未在 Lean 中建模，无风险估计或置信界形式化。",
+      "rank": "D",
+      "target": "训练样本量 N 与重采样测量次数 σ_est 下的风险估计预算。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "doi": "10.1038/s41467-022-32550-3",
+  "errata": [
+    {
+      "assessment": {
+        "basis": "覆盖网是局部网经线路合成后的像，像基数未必等于参数选择数。取 T=K=1、局部网含两条不同信道、末端固定为状态重置信道，则两种选择得到同一复合信道。",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c006"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2111.05292v2"
+        ],
+        "locator": "arXiv v2 PDF p. 33, Appendix C, Eq. (C89)"
+      },
+      "summary": "覆盖网是局部网经线路合成后的像，像基数未必等于参数选择数。取 T=K=1、局部网含两条不同信道、末端固定为状态重置信道，则两种选择得到同一复合信道。"
+    }
+  ],
+  "id": "GenCaro21",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "Reference [1] in 2111.05292v2.",
+      "target": "ext:vapnik1971uniform"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [2] in 2111.05292v2.",
+      "target": "ext:pollard1984convergence"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [3] in 2111.05292v2.",
+      "target": "ext:gine1984some"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [4] in 2111.05292v2.",
+      "target": "ext:dudley1999uniform"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [5] in 2111.05292v2.",
+      "target": "ext:bartlett2002rademacher"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [6] in 2111.05292v2.",
+      "target": "ext:biamonte2017quantum"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [7] in 2111.05292v2.",
+      "target": "ext:schuld2015introduction"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [8] in 2111.05292v2.",
+      "target": "ext:schuld2014quest"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [9] in 2111.05292v2.",
+      "target": "ext:dunjko2018machine"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [10] in 2111.05292v2.",
+      "target": "ext:cerezo2020variationalreview"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [11] in 2111.05292v2.",
+      "target": "ext:havlivcek2019supervised"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [12] in 2111.05292v2.",
+      "target": "ext:farhi2018classification"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [13] in 2111.05292v2.",
+      "target": "ext:romero2017quantum"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [14] in 2111.05292v2.",
+      "target": "ext:wan2017quantum"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [15] in 2111.05292v2.",
+      "target": "ext:larocca2021theory"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [16] in 2111.05292v2.",
+      "target": "ext:schatzki2021entangled"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [17] in 2111.05292v2.",
+      "target": "ext:huang2021power"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [18] in 2111.05292v2.",
+      "target": "ext:abbas2020power"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [19] in 2111.05292v2.",
+      "target": "SupervSpeedup20"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [20] in 2111.05292v2.",
+      "target": "InfoLearnHKP21"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [21] in 2111.05292v2.",
+      "target": "ext:aharonov2021quantum"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [22] in 2111.05292v2.",
+      "target": "ext:mcclean2018barren"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [23] in 2111.05292v2.",
+      "target": "ext:cerezo2020cost"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [24] in 2111.05292v2.",
+      "target": "ext:cerezo2020impact"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [25] in 2111.05292v2.",
+      "target": "ext:arrasmith2020effect"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [26] in 2111.05292v2.",
+      "target": "ext:holmes2021connecting"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [27] in 2111.05292v2.",
+      "target": "ext:pesah2020absence"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [28] in 2111.05292v2.",
+      "target": "ext:volkoff2021large"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [29] in 2111.05292v2.",
+      "target": "ext:sharma2020trainability"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [30] in 2111.05292v2.",
+      "target": "ext:holmes2020barren"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [31] in 2111.05292v2.",
+      "target": "ext:marrero2020entanglement"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [32] in 2111.05292v2.",
+      "target": "ext:uvarov2020barren"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [33] in 2111.05292v2.",
+      "target": "ext:patti2020entanglement"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [34] in 2111.05292v2.",
+      "target": "ext:wang2020noise"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [35] in 2111.05292v2.",
+      "target": "ext:larocca2021diagnosing"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [36] in 2111.05292v2.",
+      "target": "ext:thanaslip2021subtleties"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [37] in 2111.05292v2.",
+      "target": "ext:banchi2021generalization"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [38] in 2111.05292v2.",
+      "target": "ext:du2021efficient"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [39] in 2111.05292v2.",
+      "target": "ext:poland2020no"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [40] in 2111.05292v2.",
+      "target": "ext:sharma2020reformulation"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [41] in 2111.05292v2. The source abbreviates the author list.",
+      "target": "ext:bharti2021noisy"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [42] in 2111.05292v2.",
+      "target": "ext:endo2021hybrid"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [43] in 2111.05292v2.",
+      "target": "ext:romero2021variational"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [44] in 2111.05292v2.",
+      "target": "ext:johnson2017qvector"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [45] in 2111.05292v2.",
+      "target": "ext:cong2019quantum"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [46] in 2111.05292v2.",
+      "target": "ext:khatri2019quantum"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [47] in 2111.05292v2.",
+      "target": "ext:sharma2019noise"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [48] in 2111.05292v2.",
+      "target": "ext:cirstoiu2020variational"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [49] in 2111.05292v2.",
+      "target": "ext:commeau2020variational"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [50] in 2111.05292v2.",
+      "target": "ext:endo2020variational"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [51] in 2111.05292v2.",
+      "target": "ext:li2017efficient"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [52] in 2111.05292v2.",
+      "target": "ext:cincio2018learning"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [53] in 2111.05292v2.",
+      "target": "ext:cincio2021machine"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [54] in 2111.05292v2.",
+      "target": "ext:qFactor"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [55] in 2111.05292v2.",
+      "target": "ext:perez2020data"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [56] in 2111.05292v2.",
+      "target": "ext:preskill2018quantum"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [57] in 2111.05292v2.",
+      "target": "ext:romero2018strategies"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [58] in 2111.05292v2.",
+      "target": "ext:shirai2021quantumtangent"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [59] in 2111.05292v2.",
+      "target": "ext:liu2021representation"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [60] in 2111.05292v2.",
+      "target": "ext:grimsley2019adaptive"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [61] in 2111.05292v2.",
+      "target": "ext:tang2019qubit"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [62] in 2111.05292v2.",
+      "target": "ext:bilkis2021semi"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [63] in 2111.05292v2.",
+      "target": "ext:zhu2020adaptive"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [64] in 2111.05292v2.",
+      "target": "ext:verresen2017one"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [65] in 2111.05292v2.",
+      "target": "ext:kottmann2021unsupervised"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [66] in 2111.05292v2.",
+      "target": "ext:kottmann2021variational"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [67] in 2111.05292v2.",
+      "target": "ext:cross2017open"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [68] in 2111.05292v2.",
+      "target": "ext:smith2016apractical"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [69] in 2111.05292v2.",
+      "target": "ext:nielsen2000quantum"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [70] in 2111.05292v2.",
+      "target": "ext:VAns"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [71] in 2111.05292v2.",
+      "target": "ext:nam2020approximate"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [72] in 2111.05292v2.",
+      "target": "ext:gibbs2021long"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [73] in 2111.05292v2.",
+      "target": "ext:geller2021experimental"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [74] in 2111.05292v2.",
+      "target": "ext:fletcher2008channel"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [75] in 2111.05292v2.",
+      "target": "ext:fletcher2008structured"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [76] in 2111.05292v2.",
+      "target": "ext:kosut2008robust"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [77] in 2111.05292v2.",
+      "target": "ext:kosut2009quantum"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [78] in 2111.05292v2.",
+      "target": "ext:taghavi2010channel"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [79] in 2111.05292v2.",
+      "target": "ext:lloyd2018quantumgenerative"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [80] in 2111.05292v2.",
+      "target": "ext:dallaire2018quantum"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [81] in 2111.05292v2.",
+      "target": "ext:caro2020pseudo"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [82] in 2111.05292v2.",
+      "target": "ext:bu2021onthestatistical"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [83] in 2111.05292v2.",
+      "target": "ext:bu2021effects"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [84] in 2111.05292v2.",
+      "target": "ext:bu2021rademacher"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [85] in 2111.05292v2.",
+      "target": "ext:gyurik2021structural"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [86] in 2111.05292v2.",
+      "target": "ext:caro2021encodingdependent"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [87] in 2111.05292v2.",
+      "target": "ext:chen2021expressibility"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [88] in 2111.05292v2.",
+      "target": "ext:popescu2021learning"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [89] in 2111.05292v2.",
+      "target": "ext:cai2022sample"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [90] in 2111.05292v2.",
+      "target": "ext:mohri2018foundations"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [91] in 2111.05292v2.",
+      "target": "ext:vershynin2018highdimensional"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [92] in 2111.05292v2.",
+      "target": "ext:white1992density"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [93] in 2111.05292v2.",
+      "target": "ext:orus2014practical"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [94] in 2111.05292v2.",
+      "target": "ext:vidal2007classical"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [95] in 2111.05292v2.",
+      "target": "ext:ferris2012perfect"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [96] in 2111.05292v2.",
+      "target": "ext:spall1998overview"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [97] in 2111.05292v2.",
+      "target": "ext:kubler2020adaptive"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [99] in 2111.05292v2.",
+      "target": "ext:browne2007efficient"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [100] in 2111.05292v2.",
+      "target": "ext:bousquet2002stability"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [101] in 2111.05292v2.",
+      "target": "ext:dwork2006calibrating"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [102] in 2111.05292v2.",
+      "target": "ext:littlestone1986relating"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [103] in 2111.05292v2.",
+      "target": "ext:mcallester1999some"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [104] in 2111.05292v2.",
+      "target": "ext:wang2021towards"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [105] in 2111.05292v2.",
+      "target": "ext:kubler2021inductive"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [106] in 2111.05292v2.",
+      "target": "ext:neupeurt2017"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [107] in 2111.05292v2.",
+      "target": "ext:leiwang2016"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [108] in 2111.05292v2.",
+      "target": "ext:evert2017nature"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [109] in 2111.05292v2.",
+      "target": "ext:carrasquilla2017nature"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [110] in 2111.05292v2.",
+      "target": "ManyBodyLearn21"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [111] in 2111.05292v2.",
+      "target": "ext:venturelli2018compiling"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [112] in 2111.05292v2.",
+      "target": "ext:booth2018comparing"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [113] in 2111.05292v2.",
+      "target": "ext:mckiernan2019automated"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [114] in 2111.05292v2.",
+      "target": "ext:heya2018variational"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [115] in 2111.05292v2.",
+      "target": "ext:jones2022robustquantum"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [116] in 2111.05292v2.",
+      "target": "ext:hoeffding1963probability"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [117] in 2111.05292v2.",
+      "target": "ext:mcdiarmid1989onthemethod"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [118] in 2111.05292v2.",
+      "target": "ext:massart2000some"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [119] in 2111.05292v2.",
+      "target": "ext:watrous2018thetheory"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [120] in 2111.05292v2.",
+      "target": "ext:chen2021concentration"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [121] in 2111.05292v2.",
+      "target": "CryptoDisting99"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [122] in 2111.05292v2.",
+      "target": "ext:gil2020input"
+    },
+    {
+      "kind": "cites",
+      "note": "Reference [123] in 2111.05292v2.",
+      "target": "ext:schuld2021effect"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "e12010f284fd02634729d39e7a0a650b57fc3e36b549012754d961ed55e6bf22",
+    "url": "https://arxiv.org/pdf/2111.05292v2",
+    "version": "v2"
+  },
+  "summary": "该文研究变分量子机器学习在仅有 N 个训练样本时的泛化性能，证明泛化误差可随可训练门数 T 以 O(√(T log T/N)) 增长，而不依赖希尔伯特空间维数。方法上先用 diamond 范数下的覆盖数刻画模型可实现的量子信道类，将局部两比特信道覆盖经线路组合与链式论证提升为整条线路的覆盖界，再结合经验风险与置信项得到风险差距上界；进一步处理同一信道多次复用、相对参考初值的参数移动量，以及从 G_T 个候选架构中挑选结构的情形。主要结果包括：固定架构的 O(C[√(T log T/N)+√(log(1/δ)/N)]) 界、复用带来的 √(Σ_t log M_t/N) 修正、仅 K 个门显著移动时的 √(K log(MT)/N)+M Σ_{t>K} Δ_t 权衡、架构选择引入的 √(log G_T/N) 项，以及用测量结果估计训练代价时的额外误差项。文中还讨论了酉编译、量子态相分类等应用。",
+  "supplemental_results": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c003",
+        "c005",
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.GenCaro21.CircuitRisk.channel_word_diamond_le"
+    },
+    {
+      "claims": [
+        "c003",
+        "c005",
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.GenCaro21.CircuitRisk.channel_word_of_local_bounds"
+    },
+    {
+      "claims": [
+        "c002",
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.GenCaro21.CircuitRisk.exists_channel_word_cover"
+    },
+    {
+      "claims": [
+        "c003",
+        "c005",
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.GenCaro21.CircuitRisk.exists_channel_word_cover_with_frozen_slots"
+    }
+  ],
+  "title": "Generalization in quantum machine learning from few training data",
+  "venue": "arXiv",
+  "year": "2021"
+}

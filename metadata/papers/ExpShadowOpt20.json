@@ -1,0 +1,415 @@
+{
+  "arxiv_id": "2008.05234",
+  "authors": [
+    "G. I. Struchalin",
+    "Ya. A. Zagorovskii",
+    "E. V. Kovlakov",
+    "S. S. Straupe",
+    "S. P. Kulik"
+  ],
+  "cite_key": "ExpShadowOpt20",
+  "claims": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c001",
+      "locator": "Physical pp. 1–2, §II, Eqs. (1)–(3), acquisition discussion",
+      "statement": "Represent a stabilizer measurement outcome as a projector onto U†|b>. In the optical acquisition with P chosen projectors and N total detections the authors use normalized frequencies in the linear inversion and evaluate traces against it; record the condition of positive total detections."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c002",
+      "locator": "Physical p. 2, Theorem 1, Eq. (4), and p. 9, Appendix B",
+      "statement": "In the cited single-shot stabilizer model with P=N, the authors report logarithmic simultaneous-observable sample cost proportional to the maximum squared Hilbert–Schmidt norm divided by squared error. Their experiment uses an empirical mean with repeated exposures and compares it with median-of-means; the paper itself flags the change of model."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c004",
+      "locator": "Physical pp. 7–8, Appendix A, Theorem 2, Eqs. (A3)–(A9)",
+      "statement": "For each 0≤k≤n, independent uniform binary phase data and a uniform full-column-rank n by k binary matrix give a uniform stabilizer ray on support size 2^k; the k=0 branch draws a computational basis state."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c005",
+      "locator": "Physical p. 8, Appendix A, Theorem 3, Eqs. (A10)–(A11)",
+      "statement": "The number of distinct n-qubit stabilizer rays with exactly 2^k nonzero coordinates equals 2^(n+k(k+1)/2) times the Gaussian binomial [n choose k]_2."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c006",
+      "locator": "Physical pp. 8–9, Appendix A, Theorem 4 and implementation paragraph, Eq. (A12)",
+      "statement": "Sampling the support index k in proportion to its class cardinality and applying the conditional sampler gives every stabilizer ray the same probability. The explicit vector requires O(2^n poly(n)) classical operations under the stated implementation; rank testing costs O(n²k) per attempt."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c009",
+      "locator": "Physical p. 9, Appendix B, Eqs. (B1)–(B3)",
+      "statement": "For independent observations with finite variance, derive the Chebyshev confidence bound at the non-strict error threshold and the corresponding integer number of observations."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c010",
+      "locator": "Physical PDF p. 9, Appendix B, Eqs. (B4)–(B6), especially (B5).",
+      "statement": "Separate the actual median of disjoint block means from the printed constant, the floor in block sizes and the prescribed choice of block count. Verify any proposed confidence and sample budget on the same probability law."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "Only a finite three-sample counterexample to the printed median-of-means constant exists; no formal sample-complexity or CLT statement, and no justified replacement constant, is established.",
+      "rank": "D+",
+      "target": "Sample-complexity statements: Theorem 1 with N proportional to log M max_i Tr O_i^2 over epsilon squared, and the Appendix B bounds (B3), (B6), (B8) with log 1/delta scaling and the Gaussian limit."
+    },
+    "circuit": {
+      "boundary": "The paper deliberately replaces Clifford gates by explicit state vectors because the optical setup has no gate decomposition; no gate-level sampler, optical acquisition or calibration model is formalized.",
+      "rank": "D",
+      "target": "Circuit-level model of the stabilizer measurement: explicit random stabilizer vectors, projective measurement of spatial modes via the SLM setup, and the classical post-processing chain."
+    },
+    "math": {
+      "boundary": "Trace normalization of the rank-one projectors, the frequency-weighted prediction identity, unit total frequency and the exact three-sample median tail are formalized; the stabilizer cardinality formulas (A1), (A10), (A11), the sampler correctness statement (A12), unbiasedness of the estimator and the Chebyshev/CLT bounds are not.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ExpShadowOpt20/CountInversion.lean",
+          "fqn": "Qatlib.Papers.ExpShadowOpt20.CountInversion.sum_frequency",
+          "note": "Observed frequencies normalized by the positive detection total sum to one, as used in Eq. (2)."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ExpShadowOpt20/CountInversion.lean",
+          "fqn": "Qatlib.Papers.ExpShadowOpt20.CountInversion.projector_trace",
+          "note": "A normalized vector defines a rank-one projector of unit trace, the building block of Eq. (2)."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ExpShadowOpt20/CountInversion.lean",
+          "fqn": "Qatlib.Papers.ExpShadowOpt20.CountInversion.estimate_trace",
+          "note": "The counted linear inverse in Eq. (2) has trace one whenever the total count is positive."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ExpShadowOpt20/CountInversion.lean",
+          "fqn": "Qatlib.Papers.ExpShadowOpt20.CountInversion.prediction_eq",
+          "note": "Eq. (3) is the linear-inversion prediction expressed as a frequency-weighted sum of observable scores minus the identity term."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ExpShadowOpt20/MedianBoundary.lean",
+          "fqn": "Qatlib.Papers.ExpShadowOpt20.MedianBoundary.median_tail",
+          "note": "The exact deviation mass for three independent singleton batches is 13/125, the witness against the printed Appendix B bound."
+        }
+      ],
+      "rank": "C+",
+      "target": "Formal account of the linear-inversion shadow estimator of Eqs. (2)-(3), the uniform stabilizer-state sampler of Theorems 2-4 and the Appendix B concentration bounds."
+    },
+    "resource": {
+      "boundary": "The complexity claims and the P < N regime are textual only; no cost model, measurement-budget theorem or resource scaling proof is formalized.",
+      "rank": "D+",
+      "target": "Resource accounting for explicit stabilizer-vector generation at O(2^n poly(n)) classical operations with O(n^2 k) rank testing, and for the measurement budget pair N (detections) and P (projectors) in the overexposure regime P << N."
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "doi": "10.1103/prxquantum.2.010307",
+  "errata": [
+    {
+      "assessment": {
+        "basis": "Take N=K=3 independent Bernoulli(1/5) observations with variance 4/25 and tolerance 4/5. The printed δ is exp(−3), so K=log(1/δ). A binary singleton-batch median deviates by at least 4/5 exactly when at least two observations equal one. Its exact mass is 13/125, which exceeds exp(−3).",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c002",
+        "c010"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/ExpShadowOpt20/MedianBoundary.lean",
+          "fqn": "Qatlib.Papers.ExpShadowOpt20.MedianBoundary.printed_failure"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2008.05234v1#page=9"
+        ],
+        "locator": "Physical PDF p. 9, Appendix B, Eqs. (B4)–(B6), especially (B5)."
+      },
+      "summary": "The printed non-strict median-of-means deviation bound fails for three independent singleton batches."
+    }
+  ],
+  "id": "ExpShadowOpt20",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [1], fixed BBL key Paris_Book2004. M. Paris and J. Řeháček, eds., Quantum State Estimation, Lecture Notes in Physics, Vol. 649 (Springer-Verlag, 2004).",
+      "target": "ext:ExpShadowOpt20:1"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [2], fixed BBL key Banaszek_PRA99. K. Banaszek, G. M. D’Ariano, M. G. A. Paris, and M. F. Sacchi, Phys. Rev. A 61, 010304 (1999).",
+      "target": "ext:ExpShadowOpt20:2"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [3], fixed BBL key Eisert_PRL10. D. Gross, Y.-K. Liu, S. T. Flammia, S. Becker, and J. Eisert, Phys. Rev. Lett. 105, 150401 (2010).",
+      "target": "ext:ExpShadowOpt20:3"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [4], fixed BBL key Teo_QMQM2013. Y. S. Teo, J. Řeháček, and Z. Hradil, Quantum Measurements and Quantum Metrology 1, 57 (2013).",
+      "target": "ext:ExpShadowOpt20:4"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [5], fixed BBL key Delgado_PRL15. D. Goyeneche, G. Cañas, S. Etcheverry, E. S. Gómez, G. B. Xavier, G. Lima, and A. Delgado, Phys. Rev. Lett. 115, 090401 (2015).",
+      "target": "ext:ExpShadowOpt20:5"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [6], fixed BBL key Cramer_NatureComm2010. M. Cramer, M. B. Plenio, S. T. Flammia, R. Somma, D. Gross, S. D. Bartlett, O. Landon-Cardinal, D. Poulin, and Y.-K. Liu, Nature communications 1, 1 (2010).",
+      "target": "ext:ExpShadowOpt20:6"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [7], fixed BBL key Lanyon_NaturePhys2017. B. Lanyon, C. Maier, M. Holzäpfel, T. Baumgratz, C. Hempel, P. Jurcevic, I. Dhand, A. Buyskikh, A. Daley, M. Cramer, et al., Nature Physics 13, 1158 (2017).",
+      "target": "ext:ExpShadowOpt20:7"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [8], fixed BBL key Torlai_NaturePhys2018. G. Torlai, G. Mazzola, J. Carrasquilla, M. Troyer, R. Melko, and G. Carleo, Nature Physics 14, 447 (2018).",
+      "target": "ext:ExpShadowOpt20:8"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [9], fixed BBL key Carrasquilla_NatureMI2019. J. Carrasquilla, G. Torlai, R. G. Melko, and L. Aolita, Nature Machine Intelligence 1, 155 (2019).",
+      "target": "ext:ExpShadowOpt20:9"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [10], fixed BBL key Tiunov_Optica2020. E. S. Tiunov, V. Tiunova, A. E. Ulanov, A. Lvovsky, and A. Fedorov, Optica 7, 448 (2020).",
+      "target": "ext:ExpShadowOpt20:10"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [11], fixed BBL key Aaronson_Proc2018. S. Aaronson, in Proceedings of the 50th Annual ACM SIGACT Symposium on Theory of Computing (2018) pp. 325–338.",
+      "target": "ShadowTomoAar18"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [12], fixed BBL key Rocchetto_ScienceAdvances2019. A. Rocchetto, S. Aaronson, S. Severini, G. Carvacho, D. Poderini, I. Agresti, M. Bentivegna, and F. Sciarrino, Science advances 5, eaau1946 (2019).",
+      "target": "ext:ExpShadowOpt20:12"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [13], fixed BBL key Kueng_NatPhys2020. H.-Y. Huang, R. Kueng, and J. Preskill, Nat. Phys. 10.1038/s41567-020-0932-7 (2020).",
+      "target": "ClassShadows20"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [14], fixed BBL key Gottesman_Thesis. D. Gottesman, arXiv:quant-ph/9705052 [quant-ph] (1997).",
+      "target": "ext:ExpShadowOpt20:14"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [15], fixed BBL key Kueng_JPA2020. M. Guţă, J. Kahn, R. Kueng, and J. A. Tropp, Journal of Physics A: Mathematical and Theoretical 53, 204001 (2020).",
+      "target": "ext:ExpShadowOpt20:15"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [16], fixed BBL key Webb_QIC2016. Z. Webb, Quantum Info. Comput. 16, 13791400 (2016).",
+      "target": "ext:ExpShadowOpt20:16"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [17], fixed BBL key Leach_SciRep2014. F. Tonolini, S. Chan, M. Agnew, A. Lindsay, and J. Leach, Scientific Reports 4, 6542 (2014).",
+      "target": "ext:ExpShadowOpt20:17"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [18], fixed BBL key Eisert_QSciTech2017. A. Steffens, C. A. Riofro, W. McCutcheon, I. Roth, B. A. Bell, A. McMillan, M. S. Tame, J. G. Rarity, and J. Eisert, Quantum Sci. Technol. 2, 025005 (2014).",
+      "target": "ext:ExpShadowOpt20:18"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [19], fixed BBL key Teo_PRA2020. Y. S. Teo, G. I. Struchalin, E. V. Kovlakov, D. Ahn, H. Jeong, S. S. Straupe, S. P. Kulik, G. Leuchs, and L. L. Sánchez-Soto, Phys. Rev. A 101, 022334 (2020).",
+      "target": "ext:ExpShadowOpt20:19"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [20], fixed BBL key Note1. The only exception are the results presented in Fig. 3.",
+      "target": "ext:ExpShadowOpt20:20"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [21], fixed BBL key Bent:2015experimental. N. Bent, H. Qassim, A. A. Tahir, D. Sych, G. Leuchs, L. L. Sánchez-Soto, E. Karimi, and R. W. Boyd, Physical Review X 5, 041006 (2015).",
+      "target": "ext:ExpShadowOpt20:21"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [22], fixed BBL key Macarone:2019experimental. A. M. Palmieri, E. Kovlakov, F. Bianchi, D. Yudin, S. Straupe, J. D. Biamonte, and S. Kulik, npj Quantum Information 6, 20 (2020).",
+      "target": "ext:ExpShadowOpt20:22"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [23], fixed BBL key Bolduc:2013aa. E. Bolduc, N. Bent, E. Santamato, E. Karimi, and R. W. Boyd, Opt. Lett. 308, 3546 (2013).",
+      "target": "ext:ExpShadowOpt20:23"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [24], fixed BBL key Zyczkowski_PRA05. K. Życzkowski and H.-J. Sommers, Phys. Rev. A 71, 032313 (2005).",
+      "target": "ext:ExpShadowOpt20:24"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [25], fixed BBL key Jerrum_TCS1968. M. R. Jerrum, L. G. Valiant, and V. V. Vazirani, Theor. Comput. Sci. 43, 169 (1986).",
+      "target": "ext:ExpShadowOpt20:25"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [26], fixed BBL key Chen_Arxiv2011. Y. Chen and X. Ye, (2011), arXiv:1101.6081.",
+      "target": "ext:ExpShadowOpt20:26"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [27], fixed BBL key Schwemmer_PRL2015. C. Schwemmer, L. Knips, D. Richart, H. Weinfurter, T. Moroder, M. Kleinmann, and O. Gühne, Phys. Rev. Lett. 114, 080403 (2015).",
+      "target": "ext:ExpShadowOpt20:27"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [28], fixed BBL key Shang_PRA2017. J. Shang, Z. Zhang, and H. K. Ng, Phys. Rev. A 95, 062336 (2017).",
+      "target": "ext:ExpShadowOpt20:28"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [29], fixed BBL key Kulik_PRA16. G. I. Struchalin, I. A. Pogorelov, S. S. Straupe, K. S. Kravtsov, I. V. Radchenko, and S. P. Kulik, Phys. Rev. A 93, 012103 (2016).",
+      "target": "ext:ExpShadowOpt20:29"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [30], fixed BBL key Aaronson_JSM2019. S. Aaronson, X. Chen, E. Hazan, S. Kale, and A. Nayak, Journal of Statistical Mechanics: Theory and Experiment 2019, 124019 (2019).",
+      "target": "ext:ExpShadowOpt20:30"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [31], fixed BBL key Chen_Arxiv2020. Y. Chen and X. Wang, arXiv preprint arXiv:2006.01013 (2020).",
+      "target": "ext:ExpShadowOpt20:31"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [32], fixed BBL key Gottesman_PRA2004. S. Aaronson and D. Gottesman, Phys. Rev. A 70, 052328 (2004).",
+      "target": "StabilizerSim04"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [33], fixed BBL key Gottesman_Proc1998. D. Gottesman, in Proceedings of the XXII International Colloquium on Group Theoretical Methods in Physics, edited by S. P. Corney, R. Delbourgo, and P. D. Jarvis (Cambridge, MA, International Press, 1999) pp. 32–43, arXiv:quant-ph/9807006.",
+      "target": "ext:ExpShadowOpt20:33"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [34], fixed BBL key Koenig_JMP2014. R. Koenig and J. A. Smolin, Journal of Mathematical Physics 55, 122202 (2014).",
+      "target": "ext:ExpShadowOpt20:34"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [35], fixed BBL key Dehaene_PRA2003. J. Dehaene and B. De Moor, Phys. Rev. A 68, 042318 (2003).",
+      "target": "ext:ExpShadowOpt20:35"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [36], fixed BBL key Nest_QIC2010. M. V. den Nest, Quant. Inf. Comp. 10, 0258 (2010).",
+      "target": "ext:ExpShadowOpt20:36"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [37], fixed BBL key Goldman_SAM1970. J. Goldman and G.-C. Rota, Studies in Applied Mathematics 49, 239 (1970).",
+      "target": "ext:ExpShadowOpt20:37"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical PDF p. 10, printed item [38], fixed BBL key RandStab_GitHub. https://github.com/qotlabs/randstab.",
+      "target": "ext:ExpShadowOpt20:38"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "42686f3ae24456dd163f90fc58df3dfb86d92903707da55335afc3bfd939122c",
+    "url": "https://arxiv.org/pdf/2008.05234v1",
+    "version": "v1"
+  },
+  "summary": "The paper reports an experimental realization of classical-shadow property estimation for high-dimensional spatial states of photons. It reformulates the linear-inversion shadow protocol for a photonic setting: random stabilizer outcomes are treated as projectors onto explicit state vectors, measurement data are collected as normalized frequencies f_i over P chosen projectors with N total detections, and the classical shadow rho-hat = (2^n + 1) sum_i f_i |psi_i><psi_i| - I is substituted into Tr(O_i rho-hat) to predict M observable means. Because several photons can be detected per chosen projector, the experiment runs with P < N, and the authors note that the original single-shot guarantees must then be rejustified. Experiments with Hermite-Gaussian modes up to dimension 32 compare shadow estimates of observable means and preparation fidelity against maximum-likelihood tomography, finding the shadow estimator essentially unbiased even when P is far below D^2. Appendix A gives an explicit uniform sampler of n-qubit stabilizer states, with cardinality 2^(n + k(k+1)/2) times the Gaussian binomial [n choose k]_2 and O(2^n poly(n)) classical cost; Appendix B derives Chebyshev, Gaussian-limit and median-of-means sample budgets.",
+  "supplemental_results": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ExpShadowOpt20.CountInversion.counted_predictions"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ExpShadowOpt20.CountInversion.estimate_trace"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ExpShadowOpt20.CountInversion.prediction_eq"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ExpShadowOpt20.CountInversion.projector_trace"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ExpShadowOpt20.CountInversion.sum_frequency"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.ExpShadowOpt20.MedianBoundary.median_tail"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.ExpShadowOpt20.MedianBoundary.moments"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.ExpShadowOpt20.MedianBoundary.printed_failure"
+    }
+  ],
+  "title": "Experimental Estimation of Quantum State Properties from Classical Shadows",
+  "venue": "PRX Quantum 2, 010307 (2021)",
+  "year": "2020"
+}

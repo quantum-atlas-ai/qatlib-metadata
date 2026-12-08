@@ -1,0 +1,620 @@
+{
+  "arxiv_id": "0904.2211",
+  "authors": [
+    "Stephen P. Jordan",
+    "Pawel Wocjan"
+  ],
+  "cite_key": "SparseUnitary09",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c001",
+      "locator": "Main result: efficient quantum circuits for sparse unitaries",
+      "statement": "However, we show that quantum circuits can efficiently implement any unitary provided it has at most polynomially many nonzero entries in any row or column, and these entries are efficiently computable."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c002",
+      "locator": "Main result: sparse unitary model equals BQP",
+      "statement": "Thus the sparse unitary model is equivalent to BQP."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c003",
+      "locator": "Corollary: QTM, anyonic, permutational, and quantum-walk models are contained in BQP",
+      "statement": "We next show that the quantum Turing machine model, anyonic models, permutational quantum computation, and discrete time quantum walks all lie within the sparse unitary model of quantum computation. Thus we obtain as an immediate corollary to our efficient implementation for sparse unitaries the fact that all of these models are contained in BQP."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "库内只有 polynomially many nonzero entries 的稀疏性谓词、polyStepBound N = (Nat.log 2 N + 1)^2 的模型步数定义与 unitaryDilation_sparse（H 保持 d-行/列稀疏）。没有任何以门为单位的渐近定理，也没有把 Hamiltonian simulation 的复杂度函数作为接口接入，ε 依赖完全没有出现。",
+      "rank": "D",
+      "reason": "适用目标已由原文 Sec. I 的 poly 门数句确认，但该目标的直接证明尚未开始，故记 D。",
+      "target": "门数随输入规模与精度按 poly(log N, d, ‖Ht‖, 1/ε) 增长：原文称可在该门数内把 d-稀疏、可计算酉实现到误差 ε，其依据是 [1,3] 的 sparse Hamiltonian simulation。"
+    },
+    "circuit": {
+      "boundary": "已证演化算符在 |1⟩|ψ⟩ 上的精确语义（Eq.(4)）与相位形式，以及 evolution-implements 归约；QTM 腿另有显式 Φ₃ 门词、0 查询与门数 ≤ t·((2t−1)·phi3PaddingBudget(3b)+(2t+1)·phi3PaddingBudget b)。未给出 e^{−iHπ/2} 的门级综合、初始 NOT 的形式化、任意子编织门词。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Dilation.unitaryDilation_phase_kickback"
+        },
+        {
+          "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Dilation.unitary_dilation_evolution_implements_with_ancilla_flip"
+        },
+        {
+          "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.ContainedModels.qtm_window_simulation_by_phi3"
+        }
+      ],
+      "rank": "B",
+      "target": "实现线路：在 ancilla 上加一个初始 NOT 把 |1⟩ 变 |0⟩，对 H 做时间 π/2 的演化，再由 phase kickback 得到 −i|0⟩U|ψ⟩；原文把 e^{−iHt} 的实现交给 sparse Hamiltonian simulation。"
+    },
+    "math": {
+      "boundary": "Eq.(1)–(4) 的代数内容对任意有限维酉精确成立（含全局相位 −i 与 ancilla 扇区）；poly 步稀疏模型与门模型已被证为同一组酉。未覆盖：ε-近似（simulation 误差传播到 U 的误差）、efficiently computable entries 的复杂度条件、任意子编织腿；量子游走腿与置换腿在 Lean 中为同一陈述，无独立 coin+shift 模型。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Dilation.sparse_unitary_dilation_main"
+        },
+        {
+          "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Model.sparse_realizable_iff_unitary_realizable_poly_steps"
+        },
+        {
+          "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.ContainedModels.qtm_window_and_sparse_permutation_containment"
+        }
+      ],
+      "rank": "B",
+      "target": "对任意 N×N 酉 U（每行或每列至多 d 个非零元且这些元素可高效计算），存在量子线路在误差 ε 内实现 U。数学核心为扩张 H=[[0,U],[U†,0]]：H†=H、H²=1、‖H‖=1、e^{−iθH}=cosθ·1−i sinθ·H、e^{−iHπ/2}|1⟩|ψ⟩=−i|0⟩U|ψ⟩；以及 sparse unitary 模型与门模型等价、QTM/任意子/置换/离散时间量子游走含于该模型。"
+    },
+    "resource": {
+      "boundary": "没有任何门数计数或预算定理。unitaryDilation_sparse 只给 H 的 d-行/列稀疏性，使 simulation 的 d 参数成立；polyStepBound 计的是模型步数，不是实现一步所需的门数；NOT 门只出现在注释而非形式化对象。QTM 腿的门数是 Concepts 层另一编译路线的计数，不能充当本条预算。",
+      "rank": "D",
+      "reason": "适用目标已由原文的 poly 门数句确认，直接的门数计数尚未开始，故记 D。",
+      "target": "以量子门为计费单位：实现一个 d-稀疏酉的门数预算是 poly(log N, d, ‖Ht‖, 1/ε)，外加 1 个 ancilla NOT 门；原文同时说明任意（非稀疏）n-qubit 酉需指数多门（引自 [6]）。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "SparseUnitary09",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] D. Aharonov and A. Ta-Shma, in STOC (2003), arXiv:quant-ph/0301023.",
+      "target": "AdiabStateGen03"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] A. M. Childs, Ph.D. thesis, MIT (2004).",
+      "target": "ext:18110"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] D. Berry, G. Ahokas, R. Cleve, and B. C. Sanders, Communications in Mathematical Physics 270, 359 (2007), arXiv:quant-ph/0508139.",
+      "target": "SparseHam05"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] A. W. Harrow, A. Hassidim, and S. Lloyd, arXiv:0811.3171 (2008).",
+      "target": "LinearSystems09"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] A. M. Childs, ArXiv:0810.0312 (2008).",
+      "target": "ContDiscWalk08"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] M. A. Nielsen and I. L. Chuang, Quantum Computation and Quantum Information (Cambridge University Press, Cambridge, UK, 2000).",
+      "target": "ext:18114"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] V. V. Shende, S. S. Bullock, and I. L. Markov, IEEE Transactions on Computer-Aided Design 25, 1000 (2006).",
+      "target": "ext:18115"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] G. K. Brennan, S. S. Bullock, and D. P. O’Leary, Quantum Information and Computation 6, 436 (2006).",
+      "target": "ext:18116"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] Y. Nakajima, Y. Kawano, and H. Sekigawa, Quantum Information and Computation 6, 67 (2006).",
+      "target": "ext:18117"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] Y. Nakajima, Y. Kawano, H. Sekigawa, and M. Nakanishi, Quantum Information and Computation 9, 423 (2009).",
+      "target": "ext:18118"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] D. W. Berry and A. M. Childs, arXiv:0910.4157 (2009).",
+      "target": "BlackBoxHam09"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] R. R. Tucci, arXiv:quant-ph/9902062 (1999).",
+      "target": "ext:18120"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] M. Freedman, M. Larsen, and Z. Wang, arXiv:quantph/0001108 (2000).",
+      "target": "ModularFunct00"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] D. Aharonov, V. Jones, and Z. Landau, in STOC (2006), arXiv:quant-ph/0511096.",
+      "target": "JonesPoly05"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] A. Yao, in FOCS (1993), pp. 352–361.",
+      "target": "ext:18123"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] S. P. Jordan, arXiv:0906.2508 (2009).",
+      "target": "ext:18124"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] E. Bernstein and U. Vazirani, SIAM Journal on Computing 26, 11 (1997).",
+      "target": "ext:18125"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] L. H. Kauffman and S. J. Lomonaco Jr., Journal of Knot Theory 16, 267 (2006), arXiv:quant-ph/0606114.",
+      "target": "AnyonicSpin06"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] M. Freedman, A. Kitaev, and Z. Wang, Communications in Mathematical Physics 227, 587 (2002).",
+      "target": "ext:18127"
+    },
+    {
+      "kind": "cites",
+      "note": "[20] P. Wocjan and J. Yard, Quantum Information and Computation 8, 147 (2006), arXiv:quant-ph/0603069.",
+      "target": "JonesPoly06"
+    },
+    {
+      "kind": "cites",
+      "note": "[21] S. Jordan and P. Wocjan, Quantum Information and Computation 9, 264 (2009), arxiv:0807.4688.",
+      "target": "ext:18129"
+    },
+    {
+      "kind": "cites",
+      "note": "[22] C. Moore, D. Rockmore, and A. Russell, in SODA (2004), pp. 778–787, arXiv:quant-ph/0304064.",
+      "target": "ext:18130"
+    },
+    {
+      "kind": "cites",
+      "note": "[23] R. Beals, in STOC (1997), pp. 48–53.",
+      "target": "ext:18131"
+    },
+    {
+      "kind": "cites",
+      "note": "[24] A. Childs and J. Goldstone, Physical Review A 70, 042312 (2004), arXiv:quant-ph/0405120.",
+      "target": "DiracSearch04"
+    },
+    {
+      "kind": "cites",
+      "note": "[25] A. Ambainis, J. Kempe, and A. Rivosh, in SODA (2005), pp. 1099–1108, arXiv:quant-ph/0402107.",
+      "target": "QWalkAmbainis04"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "93de508e1501f122b15e587159df0c6d01c46ce454f159a652418a6fed32d9a7",
+    "url": "https://arxiv.org/abs/0904.2211"
+  },
+  "summary": "Jordan and Wocjan ask which unitaries quantum circuits can implement efficiently. They show that any N x N unitary whose rows and columns each contain at most polynomially many nonzero entries, with efficiently computable entries, can be implemented to error epsilon by a circuit of poly(log N, d, ||Ht||, 1/epsilon) gates, by reducing the problem to sparse Hamiltonian simulation through the reflection H = [[0,U],[U^dagger,0]] and the identity e^{-i H pi/2}|1>|psi> = -i|0> U|psi>. The paper introduces a sparse-unitary model of computation, proves it equivalent to BQP, and obtains as a corollary that quantum Turing machines, anyonic models, permutational quantum computation, and discrete-time quantum walks are all contained in BQP. It also bounds the truncation error of finite-window quantum Turing machine simulation in Appendix A and discusses applications to braid-group representations, permutation-group representations in subgroup-adapted bases, and non-Abelian Fourier transforms. Lemma-level formalization covers the dilation identities (H^2=1, ||H||=1, the cosine-sine exponential formula, and ancilla phase kickback), sparsity closure under Kronecker products, and the equivalence of polynomial-step sparse and unitary realizability.",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s001",
+      "statement": "If R implies S for every matrix, then k-step realizability in R implies k-step realizability in S: RealizableIn R k U -> RealizableIn S k U."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "The permutation matrix of sigma has entries (permMatrix sigma) i j = 1 when j = sigma i and 0 otherwise."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "statement": "Every permutation matrix permMatrix sigma is column-sparse with bound 1: ColSparse (permMatrix sigma) 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "statement": "Every permutation matrix permMatrix sigma is row-sparse with bound 1: RowSparse (permMatrix sigma) 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s005",
+      "statement": "Every permutation matrix permMatrix sigma is unitary: permMatrix sigma is in the unitary group."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s006",
+      "statement": "If S * S = 1 then for every complex t, exp(t S) = cosh(t) * 1 + sinh(t) * S."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s007",
+      "statement": "If predicates R and S are pointwise equivalent, then RealizableIn R k U iff RealizableIn S k U for every step bound k."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s008",
+      "statement": "Every m x n complex matrix is column-sparse with bound equal to the number of rows, card m."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s009",
+      "statement": "Every m x n complex matrix is row-sparse with bound equal to the number of columns, card n."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s010",
+      "statement": "Column-sparsity bounds multiply under Kronecker products: ColSparse A dA and ColSparse B dB imply ColSparse (A (x) B) (dA * dB)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s011",
+      "statement": "Tensoring a matrix on the right with the 1 x 1 identity preserves its column-sparsity bound dA."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s012",
+      "statement": "If A is unitary then the Kronecker product of A with the 1 x 1 identity is unitary."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s013",
+      "statement": "Tensoring a matrix on the right with the 1 x 1 identity preserves its row-sparsity bound dA."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s014",
+      "statement": "Row-sparsity bounds multiply under Kronecker products: RowSparse A dA and RowSparse B dB imply RowSparse (A (x) B) (dA * dB)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s015",
+      "statement": "The 1 x 1 identity matrix is column-sparse with bound 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s016",
+      "statement": "The 1 x 1 identity matrix is row-sparse with bound 1."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s017",
+      "statement": "SparseStepBounded d U holds iff U is unitary, row-sparse with bound d, and column-sparse with bound d."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s018",
+      "statement": "SparseStepOn U holds iff there exists a bound d such that SparseStepBounded d U."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s019",
+      "statement": "SparseStepOn U holds iff U is a unitary matrix."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s020",
+      "statement": "For every 4 x 4 unitary two-qubit gate G, the Kronecker product of G with the identity is a sparse step bounded by 4."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s021",
+      "statement": "If U is row- and column-sparse with bound d, then unitaryDilation U is column-sparse with bound d."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s022",
+      "statement": "If U is row- and column-sparse with bound d, then unitaryDilation U is row-sparse with bound d."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s023",
+      "statement": "If U is row- and column-sparse with bound d, then unitaryDilation U is both row- and column-sparse with bound d."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.UniformBqp.Phi3Compile.qtmPhi3WindowSimulation"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.ContainedModels.RealizableIn_mono",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.ContainedModels.gateFamilyContained_of_sparse"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.ContainedModels.permMatrix_apply",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.ContainedModels.permMatrix_colSparse",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.ContainedModels.permMatrix_rowSparse",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.ContainedModels.permMatrix_unitary",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.ContainedModels.permutation_gate_family_contained_in_sparse_unitaries"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.ContainedModels.qtm_window_and_sparse_permutation_containment"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.ContainedModels.qtm_window_simulation_by_phi3"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.ContainedModels.walk_shift_permutation_family_contained_in_sparse_unitaries"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Dilation.matrix_exp_reflection",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Dilation.sparse_unitary_dilation_main"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Dilation.unitaryDilation_exp"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Dilation.unitaryDilation_exp_pi_half"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Dilation.unitaryDilation_isHermitian"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Dilation.unitaryDilation_mulVec_anc1"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Dilation.unitaryDilation_mul_self"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Dilation.unitaryDilation_norm_eq_one"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Dilation.unitaryDilation_phase_kickback"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Dilation.unitary_dilation_evolution_implements_with_ancilla_flip"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Model.RealizableIn_congr",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Model.dense_colSparse",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Model.dense_rowSparse",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Model.kronecker_colSparse",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Model.kronecker_one_colSparse",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Model.kronecker_one_mem_unitary",
+      "supplemental": "s012"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Model.kronecker_one_rowSparse",
+      "supplemental": "s013"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Model.kronecker_rowSparse",
+      "supplemental": "s014"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Model.localGate_sparseStepBounded"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Model.one_colSparse",
+      "supplemental": "s015"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Model.one_rowSparse",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Model.sparseStepBounded_iff",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Model.sparseStepOn_iff_exists_bounded",
+      "supplemental": "s018"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Model.sparseStepOn_iff_unitary",
+      "supplemental": "s019"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Model.sparseStep_dilation_implements"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Model.sparse_realizable_iff_unitary_realizable_poly_steps"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Model.twoQubitGate_sparseStepBounded",
+      "supplemental": "s020"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Model.unitaryDilation_colSparse",
+      "supplemental": "s021"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Model.unitaryDilation_rowSparse",
+      "supplemental": "s022"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SparseUnitary09.MainResults.Model.unitaryDilation_sparse",
+      "supplemental": "s023"
+    }
+  ],
+  "title": "Efficient quantum circuits for arbitrary sparse unitaries",
+  "venue": "arxiv",
+  "year": "2009"
+}

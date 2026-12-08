@@ -1,0 +1,559 @@
+{
+  "arxiv_id": "1806.06893",
+  "authors": [
+    "Stefan Woerner",
+    "Daniel J. Egger"
+  ],
+  "cite_key": "QRiskWoerner18",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "circuit"
+      ],
+      "id": "c001",
+      "locator": "Expected value construction via amplitude estimation (Sec. II)",
+      "statement": "Now we can use amplitude estimation to approximate\nqubits are first put into equal superposition by applying\n                                                                                     the probability of measuring |1i in the last qubit, which\nHadamard gates. Then, they are used to control differ-                                         PN −1\nent powers of Q. And last, after an inverse Quantum                                  equals      i=0 pi f (i) and thus also E [f (X)].      Choos-\nFourier Transform has been applied, their state is mea-                              ing f (i) = i/(N − 1) allows us to estimate E[ NX−1 ]\nsured, see the circuit in Fig. 1. This results in an integer                         and hence E[X]. If we choose f (i) = i2 /(N − 1)2 we\ny ∈ {0, ..., M − 1}, which is classically mapped to the                              can efficiently estimate E[X 2 ] which yields the variance\nestimator ã = sin2 (yπ/M ) ∈ [0, 1]. The estimator ã sat-                          Var(X) = E[X 2 ] − E[X]2 . In the remainder of this sec-\nisfies                                                                               tion we extend this technique and show how to evaluate\n                         p                                                           risk measures such as VaR and CVaR."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c002",
+      "locator": "Value at risk via bisection and amplitude estimation (Sec. II)",
+      "statement": "..                                       .               ..         The probability of measuring |1i for the last qubit is\n                  .                                  ..                    .         Pl\n                                                                                        i=0 pi = P[X ≤ l].          Therefore, with a bisection\n      (j) |0i                              •                          †\n                 H                                                   Fm\n                 ..                                                       ..\n                                                                                     search over l we can find the smallest level lα such that\n                                    .\n                  .            ..                                          .         P[X ≤ lα ] ≥ 1 − α in at most n steps. The smallest\n      (0) |0i    H     •                                                             level lα is equal to VaRα (X). This allows \u0001us to estimate\n                                                                                     VaRα (X) as before with accuracy O M −1 , which again\n          |0in                                                                       is a quadratic speedup compared to classical Monte Carlo\n                           0                   j               m−1\n                 A    Q2       ···      Q2           ···      Q2                     methods."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c003",
+      "locator": "Conditional value at risk construction (Sec. II, Eqs. 6–7)",
+      "statement": "CVaRα (X) is the conditional expectation of X re-\n                                                                                     stricted to {0, ..., lα }, where we compute lα = VaRα (X)\nFIG. 1: Quantum circuit for amplitude estimation as intro-                           as before. To estimate CVaR we apply the operator F\n                                           †\nduced in [8]. H is the Hadamard gate and Fm   denotes the                            that corresponds to the function f (i) = liα · flα (i) to\ninverse Quantum Fourier Transform on m qubits.                                       |ψin |0i, which leads to the state\n\n  We now explain how to use amplitude estimation to                                           N −1                    lα   r              !\n                                                                                              X        √              X         i√\napproximate the expected value of a random variable [15,                                                   pi |iin +       1−      pi |iin |0i\n16]. Suppose a quantum state                                                                                         i=0\n                                                                                                                               lα\n                                                                                             i=lα +1\n                                                                                                                           lα r\n                                    N −1                                                                                  X      i√\n                                    X      √                                                                            +           pi |iin |1i .     (6)\n                      |ψin =                       pi |iin ,                   (3)                                              lα\n                                                                                                                          i=0\n                                    i=0\n                                                                                     The probability of measuring |1i for the last qubit equals\nwhere the probability of measuring the state |iin is pi ∈                            Plα i\n                                                                                        i=0 lα pi , which we approximate using amplitude esti-\n              PN −1\n[0, 1], with i=0 pi = 1, and N = 2n . The state |iin is                                                                 Plα\none of the N possible realizations of a bounded discrete                             mation. However, we know that i=0        pi does not sum\nrandom variable X, which, for instance, can represent a                              up to one but to P[X ≤ lα ] as evaluated during the VaR\ndiscretized interest rate or the value of a portfolio.                               estimation. Therefore we must normalize the probability\n   We consider a function f : {0, ..., N − 1} → [0, 1] and                           of measuring |1i to get\na corresponding operator\n                                                                                                                                   lα\n                                                                                                                          lα      X    i\n                         \u0010p               p         \u0011                                            CVaRα (X) =                             pi .         (7)"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "circuit"
+      ],
+      "id": "c004",
+      "locator": "Circuit-depth / convergence-rate trade-off (Sec. III, Eqs. 10–12)",
+      "statement": "The smallest scenario of interest is s = 1 and u = 0,              To estimate the CVaR, we apply the circuit Fl for lα\ni.e., both, f and p, are linear functions, which leads to a      to an ancilla qubit and use this ancilla qubit as a con-\ncircuit for F where the number of gates scales quadrati-         trol for the operator F used to estimate the expected\ncally as the number of qubits n representing |ψin grows          value, but with a different normalization, as shown in\nlinearly.                                                        Eq. (6). Based on the previous discussion, it follows\n   \u0002Thus, using amplitude        estimation to estimate          that amplitude estimation can then be used to approxi-\nE c(f (x) − 21 ) + 12 leads to a maximal error\n                     \u0003\n                                                                 mate CVaRα (X) with the same trade-off between circuit\n                                                                 depth and convergence rate as for the expected value.\n      π       c2u+3\n                        + O c2u+5 + M −2 ,\n                                        \u0001\n        +           u+1\n                                                         (10)\n      M   (2u + 3)2\n                                                                 IV.     T-BILL ON A SINGLE PERIOD BINOMIAL\nwhere we ignore the higher order terms in the following.                               TREE\nSince our estimation uses cf (x), we also need to analyze\nthe scaled error c\u000f, where \u000f > 0 denotes the resulting              Our first model consists of a zero coupon bond dis-\nestimation error for E[f (X)]. Setting Eq. (10) equal to         counted at an interest rate r. We seek to find the value\nc\u000f and reformulating it leads to                                 of the bond today given that in the next time step there\n                                                                 might be a δr rise in r. The value of the bond with face\n                            c2u+3      π                         value VF is\n                 c\u000f −                =   .               (11)\n                        (2u + 3)2u+1   M\n                                                                         (1 − p)VF   pVF\n                                                                   V =             +      = (1 − p)Vlow + pVhigh ,     (13)\nMaximizing the left-hand-side with respect to c, i.e. min-               1 + r + δr 1 + r\nimizing the number of required  √ samples  M to achieve a\n                                       1                         where p and (1 − p) denote the probabilities of a constant\ntarget error \u000f, results in c∗ = 2\u000f 2u+2 . Plugging c∗ into\n                                                                 interest rate and a rise, respectively. This model is the\nEq. (11) gives\n                                                                 first step of a binomial tree. Binomial trees can be used\n            √\n                 \u0012\n                          1\n                              \u0013\n                                      1    π                     to price securities with a path dependency such as bonds\n               2 1−             \u000f1+ 2u+2 =   .        (12)       with embedded options [30].\n                       2u + 3              M\n                                                                    The simple scenario in Eq. (13) could correspond to a\nTranslating this into a rate of convergence for the esti-        market participant who bought a 1 year T-bill the day be-\nmation error \u000f \u0010with respect                              M      fore a Federal Open Markets Committee announcement\n                     2u+2\n                           \u0011 to the number of samples\n                                                   \u0010     2\n                                                           \u0011     and expects a δr = 0.25%-points increase of the Federal\nleads to \u000f = O M − 2u+3 . For u = 0, we get O M − 3 ,\n                                                                 Funds Rate with a (1 − p) = 70% probability and no\nwhich is \u0010already\u0011 better than the classical convergence         change with a p = 30% probability [50].\n                1\nrate of O M − 2 . For increasing u, the convergence rate            We show how to calculate the value of the investor’s\n                                                                 T-bill using the IBM Q Experience by using amplitude\nquickly approaches the optimal rate of O M −1 ."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c005",
+      "locator": "Polynomial controlled-rotation construction without ancillas (Sec. III)",
+      "statement": "\u0011        by lα , otherwise we would estimate            Our contribution rests on the fact that an operator\n            X\nCVaRα lα . Even though we replace P[X ≤ lα ] by an                 P : |xin |0i 7→ |xin (cos(p(x)) |0i + sin(p(x)) |1i), for a\n                                                                                             Pk\nestimation, the error bound on CVaR, computed in Ap-               given polynomial p(x) = j=0 pj xj of order k, can be ef-\npendix C, shows that we still achieve a quadratic speed            ficiently constructed using multi- controlled Y-rotations,\nup compared to classical Monte Carlo methods.                      as illustrated in Fig. 2. Single qubit operations with\n   We have shown how to calculate the expected value,              n − 1 control qubits can be exactly constructed, e.g., us-\nvariance, VaR and CVaR of X. However, if we are in-                ing O(n) gates and O(n) ancillas or O(n2 ) gates without\nstead interested in properties of g(X), for a given func-          any ancillas. They can also be approximated with accu-\n                                                      0            racy \u000f > 0 using O(n log(1/\u000f)) gates [28]. For simplicity,\ntion g : {0, ..., N − 1} → {0, ..., N 0 − 1}, N 0 = 2n , n0 ∈ N,\n                                                                   we use O(n) gates and O(n) ancillas. Since the binary\nwe can apply an operator G : |iin |0in0 7→ |iin |g(i)in0\n                                                                   variable representation of p, illustrated in Fig. 2, leads\nand use the previously introduced algorithms on the\n                                                                   to at most nk terms, the operator P can be constructed\nsecond register. Alternatively, as long as we can effi-\n                                                                   using O(nk+1 ) gates and O(n) ancillas."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "任意 u、0<ε≤1 时已构造 c、M、bits，使读出窗≤ε且 M≤8πε^{-(2u+3)/(2u+2)}；实际修正旋转词有 31(k+1)n^{k+1} 上界，Taylor 复合次数界也已证明。该核心收敛指数覆盖较强，但有限位 angleBits 尚未进入执行线路或同一总深度账，CVaR 同率依赖 margin/分母，硬件 Table I 的 O(M) 未证明，故保留 B-。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.RiskEstimation.PolyReadout.riskPolyDepthConvergenceRate",
+          "note": "∀u,0<ε≤1 构造 c、M、bits，读出窗≤ε 且 M≤8πε^{-(2u+3)/(2u+2)}；不含有限位角加载与端到端深度编译。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.RiskEstimation.PolyRotation.riskPolyRotationFigTwoDepthCorrected",
+          "note": "Taylor 复合次数 s(2u+1) 与实际旋转词长 ≤31(s(2u+1)+1)n^{s(2u+1)+1}。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.RiskEstimation.PopulationGap.riskPolyDepthConvergenceTradeoff",
+          "note": "深度与收敛率权衡的显式陈述；未合并硬件门表。"
+        }
+      ],
+      "rank": "B-",
+      "target": "按 n、s、u、M、ε 核对：k 阶多项式旋转 O(n^{k+1}) 门和 O(n) ancilla；Taylor 复合次数 s(2u+1)；Eq.(10)–(12) 的 ε=O(M^{-(2u+2)/(2u+3)})，u=0 时 M^{-2/3}、大 u 趋近 M^{-1}；VaR 最优 M^{-1} 和 §V 的 CNOT O(M)。"
+    },
+    "circuit": {
+      "boundary": "修正 Fig.2 对任意次数≤k 的实多项式具有真实寄存器状态语义、清洁工作位恢复和精确词长，Expanded preparation 的完整 good-fiber Born mass 与 native median 也已接合。缺口是 angleBits 仅进入误差阈值而未量化实际执行角，Fig.3/Fig.8 的指定硬件线路、连接性 SWAP 和 IBM 门集未形式化，故为 B-。",
+      "covered_by": [
+        {
+          "coverage": "generalization",
+          "fqn": "Qatlib.Concepts.RiskEstimation.PolyRotation.riskPolyRotationFigTwoCorrected",
+          "note": "任意次数≤k 多项式的角程序、真实工作位语义与 ≤31(k+1)n^{k+1} 词长；精确实角不冒充有限位硬件综合。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.RiskEstimation.PolyReadout.polyFigTwoExpandedReadout",
+          "note": "实际读出组合的 native median 失败界；不含 Fig.3/Fig.8 硬件实例线路。"
+        }
+      ],
+      "rank": "B-",
+      "target": "实现并验证 Fig.1 AE、Eq.(4) 任意 payoff 旋转、VaR 比较/二分、CVaR 二次读出、Fig.2 多控制 Y 旋转及其工作位复原、Taylor 组合和 AE/native median 组合；另核 Fig.3 T-bill 编译及 Fig.8 分布加载。"
+    },
+    "math": {
+      "boundary": "一般 payoff 的实际制备、Born 均值和 BHMT AE 窗口已完整连接，阈值与 CVaR 源读出也已建立；精确比较二分在 2ⁿ 支持上 n 步返回最小 crossing。Native VaR/CVaR 提供有限有理读出和联合失败界，但精确 VaR 依赖额外 margin，CVaR 依赖正分母及误差窗口。Expanded Figure 2 的实际 AE/native median 与 Taylor 偏差已合并。尚未给出无 margin 的有限查询精确 VaR、真实有限位角加载的稳定性，也未形式化 §IV–V 的金融实例、Eq.(20) 噪声模型及硬件数值结论。B- 表示核心理论链已有较广覆盖，仍有明确模型与实例缺口。",
+      "covered_by": [
+        {
+          "coverage": "full",
+          "fqn": "Qatlib.Papers.QRiskWoerner18.PayoffMean.source_payoff_probability_and_ae",
+          "note": "一般有限分布和任意有界 payoff 的酉制备、Born 均值与 AE 置信窗；给定酉制备列是前提。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QRiskWoerner18.VaRQuantile.source_bisect_finds_vaR",
+          "note": "精确 CDF 比较下的 n 步二分返回最小 crossing，不是有限 AE 查询、无 margin 的精确 VaR。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.RiskEstimation.PolyReadout.polyFigTwoExpandedReadout",
+          "note": "精确实角线路律的 native median/Taylor 联合误差；不含 angleBits 进入执行词的有限位实现。"
+        }
+      ],
+      "rank": "B-",
+      "target": "验证有限离散分布 Eq.(3)–(4) 的一般 [0,1] payoff Born 期望、AE Eq.(1)–(2) 误差与置信度、均值/二阶矩/方差、Eq.(5) VaR 二分、Eqs.(6)–(7) 与 Appendix C 的 CVaR 比值误差，以及 §III 多项式旋转的 Taylor/AE 联合误差；保留正分母、quantile margin、近似比较和有限精度前提。"
+    },
+    "resource": {
+      "boundary": "一般 payoff 的重复 AE 恰有 (2r+1)(M−1) 个 QueryCount 和 (2r+1)(5(M−1)+3) 个矩阵宏 GateCount，访问词另有正逆制备计数；expanded Figure 2 还有真实旋转词长上界，native VaR 有 supportwise 查询预算。上述账本区分宏门和基本旋转门，但未合并有限位角加载、QFT 基本门、CVaR 所有分支费用，也未覆盖硬件 shots、物理量子位和 Table I，故为 C+。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QRiskWoerner18.PayoffMean.source_payoff_accesses",
+          "note": "重复 AE 查询/矩阵宏精确账；不是原文基本门或 bit-time。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.RiskEstimation.PolyReadout.polyFigTwoExpandedWordLedger",
+          "note": "expanded 词的角度长度与 AE 宏账闭合，未计硬件门表。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.RiskEstimation.VaRQuantile.risk_native_var_query_budget",
+          "note": "每个支持输出的自适应 VaR 查询上界；不是硬件资源账。"
+        }
+      ],
+      "rank": "C+",
+      "target": "分别按原文计费：AE 的 m 个附加量子位和 M=2^m 次 Q；2r+1 次重复/median 的制备、逆制备、mark query 和矩阵宏；多项式旋转的基本门与 O(n) ancilla；Fig.3 最多五量子位和每线路 8192 shots；§V 的 m+12/m+13 量子位及 Table I 的 all-to-all/IBM Q20 CNOT 精确数。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "QRiskWoerner18",
+  "relations": [],
+  "source": {
+    "kind": "paper",
+    "sha256": "668dab3fdf45686a6bd7661d00e0ff278594bc776f0eec2e65a258d440569c24",
+    "url": "https://arxiv.org/abs/1806.06893v1",
+    "version": "v1"
+  },
+  "summary": "Woerner and Egger show how quantum amplitude estimation (AE) can evaluate financial risk measures quadratically faster than classical Monte Carlo. After preparing a bounded discrete loss distribution in a quantum register, an amplitude-encoded payoff rotation makes the probability of a flagged ancilla equal to a Born expectation, so AE yields the mean, second moment and variance, a bisection over the CDF yields Value at Risk, and a normalized threshold readout yields Conditional Value at Risk. The central technical contribution is a circuit-side trade-off: the payoff rotation is built from multi-controlled Y-rotations that realize a polynomial of order k with O(n^{k+1}) gates and O(n) ancillas, and composing it with a Taylor approximation of order 2u+1 gives an estimation error O(M^{-(2u+2)/(2u+3)}). With linear payoff and rotation (u=0) the rate is O(M^{-2/3}), already better than Monte Carlo's O(M^{-1/2}), and it approaches the optimal O(M^{-1}) as the allowed polynomial depth grows. The paper illustrates the algorithm on a one-period binomial-tree Treasury-bill model executed on IBM Q hardware with at most five qubits, and on a simulated two-asset Treasury portfolio including crosstalk and relaxation noise, reporting speed-ups over classical sampling.",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "statement": "For ω : Fin N → Option (Fin n) and finite bit precision bits, the empirical preparation is unitary and the risk CDF read from it differs from the exact empirical CDF by at most 64·n/2^bits uniformly in the threshold."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "For any payoff f with 0 ≤ f ≤ 1, the Born mean of the finite-bit empirical preparation differs from the Born mean of the ideal weight preparation by at most 64·n/2^bits."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s003",
+      "statement": "Same-sample adaptive VaR: with one independent sample law shared by all thresholds, the adaptive VaR index estimates the population crossing level up to eps + ν + 64·n/2^bits, except with probability at most xs.length/(4·N·ν²) + (clog₂ xs.length + 1)·(8/9)^r."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s004",
+      "statement": "Finite-bit payoff loading in the Figure 2 polynomial readout: quantizing the payoff/angle to a finite number of bits leaves a bounded payoff gap relative to the exact polynomial readout, recorded as a model gap rather than a source claim."
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "s005",
+      "statement": "CVaR cumulative rotation fees: the controlled-rotation cost of the CVaR readout accumulates additively across the threshold-flag and value stages and is accounted as a separate resource ledger item."
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "s006",
+      "statement": "Payoff access ledger: repeating the counted amplitude-estimation circuit 2r+1 times costs exactly (2r+1)(M−1) queries and (2r+1)(5(M−1)+3) matrix-macro gates, with 2(M−1)+1 forward and M−1 backward preparation accesses per repetition."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "s007",
+      "statement": "Median readout: taking the median of 2r+1 independent amplitude-estimation runs bounds the probability that the readout window is exceeded by (8/9)^r."
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "s008",
+      "statement": "Variance fees: estimating the mean and the second moment with two counted amplitude-estimation circuits, each repeated 2r+1 times, yields the summed query bookkeeping (2r+1)(M−1) per moment."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s009",
+      "statement": "Bisection width arithmetic: for natural numbers d, W with 1 ≤ W and d ≤ 2W−1, one has d/2 ≤ W−1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s010",
+      "statement": "For any distribution p on Fin (2^n), the source CDF at the top index satisfies CDF p (2^n − 1) = 1, so the bisection target level is always attained."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s011",
+      "statement": "For any distribution p on Fin (2^n) and alpha ≥ 0, the VaR index is bounded by 2^n − 1, i.e. the crossing level lies in the support."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.NativeNumerics.EmpiricalRisk.empiricalCVaR_target_error"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Concepts.NativeNumerics.EmpiricalRisk.empirical_actual_preparation_cdf_bias",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Concepts.NativeNumerics.EmpiricalRisk.empirical_prepare_payoff_bias",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Concepts.NativeNumerics.EmpiricalRisk.empirical_same_sample_adaptive_var",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.NativeNumerics.EmpiricalRisk.empirical_tail_ratio_stability"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.RiskEstimation.CDFEstimation.riskCDFActualFinite"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.RiskEstimation.CDFEstimation.riskNativeCDFReadout"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.RiskEstimation.CVaREstimation.riskCVaRAlgorithmFinite"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.RiskEstimation.CVaREstimation.riskNativeCVaRFinite"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.RiskEstimation.PolyReadout.polyFigTwoExpandedPayoffMass"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.RiskEstimation.PolyReadout.polyFigTwoExpandedReadout"
+    },
+    {
+      "claims": [
+        "c004",
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.RiskEstimation.PolyReadout.polyFigTwoExpandedWordLedger"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.RiskEstimation.PolyReadout.riskPolyDepthConvergenceRate"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.RiskEstimation.PolyReadout.riskPolyDepthConvergenceReadout"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.RiskEstimation.PolyRotation.riskPolyRotationFigTwoCorrected"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.RiskEstimation.PolyRotation.riskPolyRotationFigTwoDepthCorrected"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.RiskEstimation.PolyRotation.riskPolyRotationFigTwoPayoffCorrected"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.RiskEstimation.PolyRotation.riskPolyRotationTarget"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.RiskEstimation.PolyRotation.riskPolyRotationTaylorBias"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.RiskEstimation.PopulationGap.marketPayoffLoading"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Concepts.RiskEstimation.PopulationGap.polyFigTwoFiniteBitPayoff",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Concepts.RiskEstimation.PopulationGap.riskCVaRCumulativeRotationFees",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.RiskEstimation.PopulationGap.riskExactQuantileNoMargin"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.RiskEstimation.PopulationGap.riskPolyDepthConvergenceTradeoff"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.RiskEstimation.VaRQuantile.riskNativeRouting"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.RiskEstimation.VaRQuantile.riskNativeVaRFinite"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.RiskEstimation.VaRQuantile.riskStableQuantileFinite"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.RiskEstimation.VaRQuantile.riskVaRAlgorithmFinite"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QRiskWoerner18.CVaREstimation.sourceCVaRPayoff_mem_Icc"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QRiskWoerner18.CVaREstimation.source_cvar_flag_probability"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QRiskWoerner18.CVaREstimation.source_cvar_normalization"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QRiskWoerner18.EmpiricalRisk.empiricalNativeCDFReadoutJoint"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QRiskWoerner18.EmpiricalRisk.empiricalNativeCVaRTargetError"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QRiskWoerner18.EmpiricalRisk.empiricalNativeVaRJoint"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QRiskWoerner18.PayoffMean.sourceLevel_mem_Icc"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QRiskWoerner18.PayoffMean.source_born_probability"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QRiskWoerner18.PayoffMean.source_mean_flag_probability"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QRiskWoerner18.PayoffMean.source_payoff_accesses",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QRiskWoerner18.PayoffMean.source_payoff_median",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QRiskWoerner18.PayoffMean.source_payoff_probability_and_ae"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QRiskWoerner18.PayoffMean.source_second_moment_flag_probability"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QRiskWoerner18.PayoffMean.source_variance_readout"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QRiskWoerner18.PayoffMean.variance_fees",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QRiskWoerner18.VaRQuantile.sourceBisect_bounds"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QRiskWoerner18.VaRQuantile.sourceBisect_correct"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QRiskWoerner18.VaRQuantile.sourceBisect_div_two_le",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QRiskWoerner18.VaRQuantile.sourceBisect_width"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QRiskWoerner18.VaRQuantile.sourceCDF_at_top",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QRiskWoerner18.VaRQuantile.sourceCDF_monotone"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QRiskWoerner18.VaRQuantile.sourceVaRIndex_exists"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QRiskWoerner18.VaRQuantile.sourceVaRIndex_le",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QRiskWoerner18.VaRQuantile.sourceVaRIndex_spec"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QRiskWoerner18.VaRQuantile.source_bisect_finds_vaR"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QRiskWoerner18.VaRQuantile.source_threshold_flag_probability"
+    }
+  ],
+  "title": "Quantum Risk Analysis",
+  "venue": "arXiv:1806.06893v1 (fixed preprint; year follows first submission)",
+  "year": "2018"
+}

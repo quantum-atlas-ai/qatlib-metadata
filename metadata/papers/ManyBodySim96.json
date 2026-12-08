@@ -1,0 +1,938 @@
+{
+  "arxiv_id": "quant-ph/9603028",
+  "authors": [
+    "Stephen Wiesner"
+  ],
+  "cite_key": "ManyBodySim96",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c001",
+      "locator": "Main result: polynomial-time simulation of N two-state systems",
+      "statement": "The first example is almost trivial. Consider N two-state systems acted on by M one and two-body Hamiltonians. In the computer the two state systems are represented by N qubits. We chose a small time $\\Delta t$ and act on the qubits with the M unitary operators $I + i H \\Delta t / \\hbar$ , where I is the identity operator and H runs over the Hamiltonians. If we wish to advance the system by time T we of course repeat the whole process $T / \\Delta t$ times. As with simulating the planets, $\\Delta t$ can be chosen small enough so that further decreasing of $\\Delta t$ does not produce a significant efect on the result. After the system has advanced forward by time $T$ we can make measurements on it and by repeating the whole process a number of times we can get the averages of these measurements. The result will be obtained in a time polynomial in N. On the other hand, a classical computer simulating this system in the same way would need to keep track of entangled states that are a vector in a space of $2 ^ { N }$ dimensions, so the computation time would grow exponentially with N."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "Main result: polynomial-time simulation of N particles in 1D",
+      "statement": "The second example involves N particles moving according to the Schr¨odinger equation with one and two particle potentials between the particles. The particles could be the electrons in a complex atom and the potentials could be the Coulomb potential between the pairs of electrons and between the electrons and the nucleus. To keep things simple we will assume that the particles move in one dimension, we will not anti-symmetrize or symmetrize the wave function and we will assume that the motion of each particle is limited to a region of length L. Again, we chose a suitable time, $\\Delta t ,$ and in addition we chose a small distance $\\Delta x \\equiv L / 2 ^ { k }$ . In the quantum computer the wave function for each particle is represented by k qubits. For example, the amplitude that a particle is in the position $7 3 L / 2 ^ { k }$ from one end of its region of motion is equal to the amplitude that the qubits representing it are in the state corresponding to the binary number 73.\n\nTo simulate the portion of the particle’s motion due to the $P ^ { 2 } / 2 m$ part of the Hamiltonian the computer first does a fast Fourier transform on the qubits that carry its wave function which can be done in k log k time[7, 8]. This gives the amplitudes for the particle having diferent momentums. The phase of the result is then advanced by $\\Delta t \\left( P ^ { 2 } / 2 m \\hbar \\right)$ and the system is then fast Fourier transformed back to the position dependent wave function.\n\nThe Hamiltonians that are a function of particles position are acted on in turn in much the same way as the Hamiltonians in the first example. If a potential, $V _ { i j }$ , is a function of the positions of particles i and j then its value is calculated using the positions represented by the qubits that carry the wave functions for the particles i and j. Then the phase of the computer is advanced by $\\Delta t V _ { i j } / \\hbar$ . Since the qubits carrying the wave functions will typically be in a superposition of states the state of the computer as a whole will be advanced by a superposition of diferent phases. As before the computer runs through $T / \\Delta t$ actions of the Hamiltonian and then measurements can be made on its state which simulates the system at time T. The whole calculation can be done it time polynomial in N and k. To take this kind of straightforward approach to integrating equations of motion on a classical computer would involve keeping track of $2 ^ { N k }$ amplitudes, and thus would run time which is exponential in N and k."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "已有在 M≤(N+1)^2、范数界与每字母成本假设下的显式多项式宏词/门数界；粒子账使用 O(k²) QFT 与外部 cV。精确 QFT 实际门数为 k+k(k−1)/2+k/2，未证明原文 k log k，也未给出覆盖完整 N 粒子程序的端到端 poly(N,k) 界；经典侧仅有 2^N 增长比较，不是任意算法下界。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.source_first_order_polynomial_macro_count"
+        },
+        {
+          "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.particle_total_gates_polynomial'"
+        },
+        {
+          "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.kineticQFTGates_le"
+        },
+        {
+          "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.twoPow_not_eventually_polynomial"
+        }
+      ],
+      "rank": "C",
+      "target": "核对第一例 poly(N) 与第二例 poly(N,k) 的运行时间，包括原文 Fourier 子步 k log k 的说法，以及经典模拟需跟踪 2^N / 2^{Nk} 个幅度的指数对照。"
+    },
+    "circuit": {
+      "boundary": "已有给定逐字母实现时拼成合法零查询词（长度 ≤ M·r·C）、单个局部 Hermitian 指数的 frame-wire 合成，以及正/逆精确 QFT 程序及其矩阵恒等与酉性；尚缺把局部实现接成共用增长寄存器的完整运行、付费的动量与势能相位程序，以及原文 k log k 的线路实现。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.compiled_first_order_word"
+        },
+        {
+          "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.localQFT_program_ledger"
+        },
+        {
+          "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.known_local_hamiltonian_wire_synthesis"
+        }
+      ],
+      "rank": "C",
+      "target": "第一例逐项局部 Hamiltonian 演化在 N qubit 上的门级实现，以及第二例每粒子 QFT–动量相位–逆 QFT 加位置势求值/相位/反算的全局寄存器线路。"
+    },
+    "math": {
+      "boundary": "已证 Lie–Strang 精确指数字母乘积公式、字长与算子及观测误差、逐项分区提升的 Hermiticity，以及带符号离散动量动能层在 QFT 基下的精确酉演化；但字面一阶 Taylor 步 I+iHΔt/ħ 非酉有反例 e001，连续模型到网格的离散化误差、物理量映射与完整全局演化/输出分布尚未建立。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.source_first_order_selected"
+        },
+        {
+          "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.first_order_common_partition"
+        },
+        {
+          "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.kinetic_actual_qft_signed"
+        },
+        {
+          "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.twoState_selected_accuracy"
+        }
+      ],
+      "rank": "C+",
+      "target": "两类模拟的数学核心：N 个两态系统受 M 个一/二体 Hermitian 项作用时的 T 时间演化与测量平均；N 个一维粒子在长度 L、间距 L/2^k 网格上的 P²/2m 动能与位置势演化，保持原文不作对称化/反对称化的范围。"
+    },
+    "resource": {
+      "boundary": "条件门账给出 M、重复次数与每字母费用 C 的显式多项式关系，粒子账给出 4Nk²+(N+1)²cV 形式的标量预算，测量侧给出 max(1,⌈1/(4δ²η)⌉) 样本界；但每字母与每相位成本仍为外生假设，无完整共享寄存器记账，k log k 与端到端 poly(N,k) 费用未证。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.first_order_compiled_gate_polynomial"
+        },
+        {
+          "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.particle_total_gates_polynomial'"
+        },
+        {
+          "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.measurement_accuracy_with_simulation"
+        },
+        {
+          "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.kineticQFTGates_le"
+        }
+      ],
+      "rank": "C",
+      "target": "第一例的 N 个系统量子位、每时间片 M 个局部作用及 T/Δt 次重复；第二例每粒子 k 个位置/动量量子位，Fourier 子步声称 k log k；重复读出平均的样本开销。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [
+    {
+      "assessment": {
+        "basis": "核读固定版原文第 1 页，并比对 Qatlib 锁定版中的单量子比特投影反例。",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c001"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/ManyBodySim96/MainResults/TaylorBoundary.lean",
+          "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.oneBodyProjector_isHermitian"
+        },
+        {
+          "file": "Qatlib/Papers/ManyBodySim96/MainResults/TaylorBoundary.lean",
+          "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.taylorStep_projector_not_unitary"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/quant-ph/9603028v1",
+          "https://github.com/quantum-atlas-ai/qatlib/blob/571a16d3ad6c18a36dc46cd61b18e448999b1ef0/Qatlib/Papers/ManyBodySim96/MainResults/TaylorBoundary.lean#L51-L60"
+        ],
+        "locator": "p. 1, first example, paragraph beginning “The first example”"
+      },
+      "summary": "第一例把一阶 Taylor 步 I+iHΔt/ħ 称为酉算子。取单比特 Hermitian 投影 H=diag(1,0)，非零实时间步下该矩阵不酉。"
+    }
+  ],
+  "id": "ManyBodySim96",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] R. Landauer, IBM J. Res. Dev. 5, 183 (1961).",
+      "target": "ext:17636"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] C.H. Bennett, IBM J. Res. Dev. 17 ,525 (1973).",
+      "target": "ext:17637"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] P. Beniof, J. Stat. Phys. 29, 515 (1982).",
+      "target": "ext:17638"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] A. Peres, Phys. Rev. A 32, 3266 (1985).",
+      "target": "ext:17639"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] R.P. Feynman, Optics News 11, 11 (1985).",
+      "target": "ext:17640"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] D. Deutch and R. Jozsa, Proc. R. Soc. Lond. A 439, 553 (1992).",
+      "target": "ext:17641"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] P.W. Shor, Proc. of the 35th Annual Symposium on the Foundations of Computer Science (IEEE Computer Society Press, Los Alomitos CA, 1994), p.124.",
+      "target": "ext:17642"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] D. Coppersmith, “An approximate Fourier transform useful in quantum factoring”, IBM Research Report RC19642 (1994).",
+      "target": "ext:17643"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "3e143b4a34587af52254a9ce657d51ebacb568d46f5a9259363bfda6728d6781",
+    "url": "https://arxiv.org/pdf/quant-ph/9603028v1",
+    "version": "v1"
+  },
+  "summary": "1996 年 Wiesner 提出用量子计算机模拟量子多体系统。第一例把 N 个两态系统映射为 N 个量子位，取小时步 Δt 反复施加 M 个一/二体 Hamiltonian 的一阶步，重复测量取平均，论证总时间对 N 多项式；第二例把 N 个一维粒子放在长度 L、间距 L/2^k 的网格上，每粒子用 k 个量子位表示，借量子 Fourier 变换在动量基施加 P²/2m 相位、在位置基施加两体势相位，论证时间对 N 与 k 多项式，而经典直接积分需跟踪 2^N 或 2^{Nk} 个幅度。形式化版本围绕 Lie–Strang 精确指数字母乘积公式及其算子/观测误差、QFT 基下动能层的精确酉演化、精确 QFT 门数账、局部 Hamiltonian 的 frame-wire 合成与门数装配、重复采样界和 2^N 经典障碍展开；原文把一阶 Taylor 步 I+iHΔ/ħ 直接称为酉算子，其非酉性已作为反例记录。",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "resource"
+      ],
+      "basis": {
+        "locator": "arXiv:quant-ph/9603028v1, pp. 1-2, per-term local Hamiltonian updates",
+        "note": "Cost grows exponentially in the letter size a; it is a per-letter cost, not a global poly(N) bound."
+      },
+      "id": "s002",
+      "scope": "H is a given known matrix; a system wires plus a+1 clean frame work wires; legality and gate counting in the library's local reflection-word model.",
+      "statement": "For a known a-qubit Hermitian matrix H and real time t, the exact evolution exp(-iHt) can be implemented on the designated frame wires by at most 128(a+1)²·4^a gates with zero oracle queries, acting on frame-embedded states."
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "basis": {
+        "locator": "arXiv:quant-ph/9603028v1, p. 1, first example: repeat the whole process and average the measurements",
+        "note": "The bridge from the actual simulated circuit's output distribution to the hypothesis hμ is not established."
+      },
+      "id": "s003",
+      "scope": "Finite outcome sets, δ>0, η>0; one independent measurement per sample; eobs is a given expectation-deviation bound.",
+      "statement": "For a finite measurement outcome distribution with [0,1]-valued readout whose expectation differs from the target μ by at most eobs, taking max(1,⌈1/(4δ²η)⌉) independent samples bounds the probability that the sample mean deviates from μ by more than eobs+δ by at most η."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "statement": "For any finite D, the conjugate transpose of a member of the unitary group U(Fin D) is again unitary: F ∈ U(Fin D) implies Fᴴ ∈ U(Fin D)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s005",
+      "statement": "For any finite D, complex scalar c and vector v : Fin D → ℂ, scaling a phase-diagonal matrix is the phase-diagonal of the pointwise-scaled vector: c • phaseDiag v = phaseDiag (fun i => c * v i)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s006",
+      "statement": "Matrix exponential and Hamiltonian evolution commute with register reindexing and with the register partition lift, and the exponential of H ⊗ 1 is exp(H) ⊗ 1: exp(reindex e e H) = reindex e e (exp H); exp(partitionLift e H) = partitionLift e (exp H); HamiltonianEvolution (partitionLift e H) t = partitionLift e (HamiltonianEvolution H t); exp(H ⊗ 1) = exp(H) ⊗ 1."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "s007",
+      "statement": "For any a-qubit unitary U and any embedding of its system wires plus a+1 frame wires into b wires, there is a legal reflection-gate word of length at most 128(a+1)^2·4^a with zero oracle queries that exactly implements U on frame-embedded states, including on superpositions and entangled ambient states; for a = 2 the length bound is 18432 gates."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "s008",
+      "statement": "For b ≥ 1 and any Hermitian b-qubit Hamiltonian H, for every real s there is a legal reflection-gate word of length at most 768(b+1)^3·4^b with zero oracle queries whose relabelled program matrix is exactly HamiltonianEvolution H s, requiring no separate work matrix."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s009",
+      "statement": "For a bijection e : S ≃ A × B, the register partition lift partitionLift e is a unital *-algebra homomorphism preserving the operator norm: it commutes with addition, multiplication, scalar multiplication, finite sums and conjugate transpose, maps 1 to 1, preserves Hermiticity, and ‖partitionLift e U‖ = ‖U‖."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s010",
+      "statement": "The register partition lift commutes with the Lie–Strang product-formula family, its word, and its word interpretation: partitionLift e (pfFamily H t r) = pfFamily (fun j => partitionLift e (H j)) t r; the word is the pointwise lifted word; and partitionLift e (pfInterpret xs) = pfInterpret (map (fun p => (partitionLift e p.1, p.2)) xs)."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s011",
+      "statement": "For an injection e : Fin a ↪ Fin b and a frame assignment z on b wires, wireFill e z extends a word x on a wires to b wires (agreeing with x on the image of e and with z off that image); wireFiber e z is the induced linear map of state spaces: it is additive, complex-homogeneous, preserves finite sums, and sends the ket at x to the ket at wireFill e z x. In addition wireFill e z fixes z when x is z restricted to the image of e, and a point update on an image wire e t corresponds to the update of the source word at t."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "s012",
+      "statement": "For any legal reflection-gate word gs on a wires, its image under knownWireGateMap e is legal, and the compiled embedded program acts on wireFiber-embedded states exactly as the original program acts before embedding: pointwise on kets, and on an arbitrary whole state as the sum over frame assignments y of the amplitude of y times the fiber of the original action on the y-restricted ket. The embedded program has gate count equal to the length of gs and zero oracle queries."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s013",
+      "statement": "The program matrix of a flattened list of gate blocks is the ordered fold of the block program matrices; when each per-term program relabels to the Hamiltonian evolution by time s, the fold of evolutions along a word equals the relabelled matrix of the flattened mapped word applied to the running product; and for complex c and operators A, B, C one has c • (A * B * C) = A * (c • B) * C."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.avg_tail_quarter"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.bounded_tail_commutator_sum"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.compiled_first_order_word"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.conjTranspose_mem_unitaryGroup",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.diag_smul",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.eventually_linear_le_two_pow"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.eventually_pow_lt_two_pow"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.evolution_partitionLift",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.exp_partitionLift",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.exp_reindex",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.exp_tensor_right_one",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.expect_mem_unit"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.first_order_common_partition"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.first_order_compiled_gate_polynomial"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.first_order_total_work_polynomial"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.gridStep_pos"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.kineticHamiltonian_isHermitian"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.kineticLayer_eq_evolution"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.kineticLayer_mem_unitaryGroup"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.kineticQFTGates_le"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.kinetic_actual_qft"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.kinetic_actual_qft_signed"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.kinetic_particle_lift"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.known_local_hamiltonian_wire_synthesis",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.known_local_unitary_entangled_synthesis",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.known_local_unitary_wire_synthesis",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.known_two_qubit_wire_synthesis",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.linear_le_two_pow"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.localQFT_program_ledger"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.local_hamiltonian_no_work_matrix",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.measurement_accuracy_with_simulation"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.oneBodyProjector_isHermitian"
+    },
+    {
+      "claims": [
+        "c001",
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.oneTwoBodyTermCount_le"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.pairPotential_action"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.pairPotential_hermitian"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.pairPotential_layer_evolution"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.pairPotential_layer_unitary"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.pairPotential_particle_lift"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.pairPotential_zero_identity"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.particleDim_eq_card"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.particleDim_not_polynomial"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.particleDim_succ"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.particleSegmentGates_le"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.particle_finite_components"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.particle_qft_gate_bound"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.particle_selected_accuracy"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.particle_total_gates_polynomial"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.particle_total_gates_polynomial'"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.particle_word_ledger"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.partitionLift_add",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.partitionLift_conjTranspose",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.partitionLift_isHermitian",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.partitionLift_mul",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.partitionLift_norm",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.partitionLift_one",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.partitionLift_pfFamily",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.partitionLift_pfFamilyWord",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.partitionLift_pfInterpret",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.partitionLift_smul",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.partitionLift_sum",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [
+        "c001",
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.pfFamily_eq_segmentFold"
+    },
+    {
+      "claims": [
+        "c001",
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.phaseDiag_mem_unitaryGroup"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.phaseDiag_mulVec_apply"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.phaseDiag_ofReal_isHermitian"
+    },
+    {
+      "claims": [
+        "c001",
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.phaseVal_star_mul"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.posValue_injective"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.posValue_lt"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.posValue_nonneg"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.posValue_succ"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.potentialHamiltonian_isHermitian"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.potentialLayer_eq_evolution"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.potentialLayer_mem_unitaryGroup"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.pow_two_le_two_pow"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.probEvent_le_of_imp",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.qftProgram_unitary"
+    },
+    {
+      "claims": [
+        "c001",
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.reflectionProgramMatrix_flatten"
+    },
+    {
+      "claims": [
+        "c001",
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.relabel_flatten_fold"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.repeated_measurement_accuracy",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.sampleCount_pos",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.sampleCount_tail",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.signedMomentum_range"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.smul_mul_mul",
+      "supplemental": "s013"
+    },
+    {
+      "claims": [
+        "c001",
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.sourceFirstSegments_le"
+    },
+    {
+      "claims": [
+        "c001",
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.sourceSegments_le_uniform"
+    },
+    {
+      "claims": [
+        "c001",
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.source_first_order_polynomial_macro_count"
+    },
+    {
+      "claims": [
+        "c001",
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.source_first_order_selected"
+    },
+    {
+      "claims": [
+        "c001",
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.source_positive_evolution"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.taylorStep_projector_not_unitary"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.twoPow_not_eventually_polynomial"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.twoStateDim_eq_card"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.twoStateDim_ge_succ"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.twoStateDim_succ"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.twoState_classical_obstruction"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.twoState_finite_components"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.twoState_first_order_error"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.twoState_first_order_word_length"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.twoState_selected_accuracy"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.twoState_word_ledger"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.variance_le_quarter",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.wireFiber_add",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.wireFiber_ket",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.wireFiber_smul",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.wireFiber_sum",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.wireFill_at",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.wireFill_self",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.wireFill_update",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.wireGate_fiber",
+      "supplemental": "s012"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.wireGate_fiber_ket",
+      "supplemental": "s012"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.wireProgram_fiber",
+      "supplemental": "s012"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.wireProgram_resources",
+      "supplemental": "s012"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ManyBodySim96.MainResults.wireProgram_whole_state",
+      "supplemental": "s012"
+    }
+  ],
+  "title": "Simulations of Many-Body Quantum Systems by a Quantum Computer",
+  "venue": "arXiv quant-ph/9603028v1, 26 March 1996; manuscript dated 20 March 1996",
+  "year": "1996"
+}

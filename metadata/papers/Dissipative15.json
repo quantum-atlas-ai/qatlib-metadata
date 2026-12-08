@@ -1,0 +1,532 @@
+{
+  "authors": [
+    "R. Di Candia",
+    "J. S. Pedernales",
+    "A. del Campo",
+    "E. Solano",
+    "J. Casanova"
+  ],
+  "cite_key": "Dissipative15",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c001",
+      "locator": "Introduction, reduced finite-system dynamics",
+      "statement": "The system evolves jointly with its environment, and tracing out the environment gives the reduced dynamics."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c002",
+      "locator": "Equations (12)–(14)",
+      "statement": "A uniform bound on the dissipative superoperator in the trace norm gives a factorial bound for the Volterra truncation error."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c003",
+      "locator": "Equations (2)-(3), Volterra equation and iterated solution",
+      "statement": "With the generator split as L_t = L_t^H + L_t^D and e^{tL_H} = sum_{k>=0} t^k L_H^k / k!, the solution of the master equation satisfies the Volterra equation rho(t) = e^{tL_H} rho(0) + int_0^t ds e^{(t-s)L_H} L_s^D rho(s); its iterated solution is the series rho(t) = sum_{i>=0} rho_i(t) with rho_0(t) = e^{tL_H} rho(0) and, for i >= 1, rho_i(t) = (prod_{j=1}^i Phi_j) e^{s_i L_H} rho(0), where Phi_j xi = int_0^{s_{j-1}} ds_j e^{(s_{j-1}-s_j)L_H} L_{s_j}^D xi and s_0 := t (e.g. rho_2(t) = int_0^t ds_1 int_0^{s_1} ds_2 e^{(t-s_1)L_H} L_{s_1}^D e^{(s_1-s_2)L_H} L_{s_2}^D e^{s_2 L_H} rho(0))."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c004",
+      "locator": "Equation (4), truncated expectation value",
+      "statement": "For the order-n truncation rho_bar_n(t) = e^{tL_H} rho(0) + sum_{i=1}^n rho_i(t) of the series, the expectation value of an observable O is approximated as <O>_{rho(t)} = Tr[O rho(t)] ~= Tr[O e^{tL_H} rho(0)] + sum_{i=1}^n Tr[O rho_i(t)]; the first term is the unitary expectation value, measurable directly in a simulator implementing H, while each correction term Tr[O rho_i(t)] with i >= 1 involves multi-time correlation functions of the Lindblad operators and O."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c005",
+      "locator": "Equations (5)-(6), first-order correction and Pauli-kind decomposition",
+      "statement": "The first-order correction is <O>_{rho_1(t)} = int_0^t ds_1 Tr[O e^{(t-s_1)L_H} L_{s_1}^D rho_0(s_1)] = sum_{i=1}^N int_0^t ds_1 gamma_i(s_1) <L_i^dagger(s_1) O(t) L_i(s_1) - (1/2){O(t), L_i^dagger L_i(s_1)}>, where xi(s) = e^{iHs} xi e^{-iHs} and all expectation values are taken in rho(0); decomposing L_i = sum_k q_k^i Q_k^i and O = sum_l q_l^O Q_l^O in a basis {Q_j}_{j=1}^{d^2} of Pauli-kind operators (unitary and Hermitian), with M_i, M_o <= d^2, the correction becomes a finite sum of multi-time correlations of unitary operators, so estimating it reduces to measuring such correlations."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c006",
+      "locator": "Equations (7)-(8), n-th order term and single-shot estimator",
+      "statement": "The n-th order correction equals int dV_n Tr[O e^{(t-s_1)L_H} L_{s_1}^D ... L_{s_n}^D e^{s_n L_H} rho(0)] = sum_{i_1,...,i_n=1}^N int dV_n A^{[i_1,...,i_n]}(s_vec), where A^{[i_1,...,i_n]}(s_vec) = e^{s_n L_H} L_{s_n,i_n}^{D,dagger} ... L_{s_2,i_2}^{D,dagger} e^{(s_1-s_2)L_H} L_{s_1,i_1}^{D,dagger} e^{(t-s_1)L_H} O, with L_{s,i}^D xi = gamma_i(s)(L_i xi L_i^dagger - (1/2){L_i^dagger L_i, xi}), dV_n = int_0^t ... int_0^{s_{n-1}} ds_1...ds_n, and this integral is approximated by the uniform single-shot average (Nt)^n/(n! Omega_n) sum_{Omega_n} A_tilde(omega_vec, t_vec) over points sampled uniformly and independently from Omega_n subset of {(omega_vec, t_vec): omega_vec = (i_1,...,i_n), i_k in [1,N], t_vec in V_n}."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "asymptotic"
+      ],
+      "id": "c007",
+      "locator": "Equation (9) and following text, sampling error and measurement count",
+      "statement": "With probability higher than 1 - e^{-beta}, |sum_{i_1,...,i_n=1}^N int dV_n A^{[i_1,...,i_n]}(s_vec) - (Nt)^n/(n! Omega_n) sum_{Omega_n} A_tilde(omega_vec, t_vec)| <= delta_n provided Omega_n > 36 M_O^2 (2+beta) (2 gamma M N t)^{2n} / (delta_n^2 (n!)^2), where gamma = max_{i, s in [0,t]} gamma_i(s) and M = max_i M_i; hence the order-n quantity can be estimated with arbitrary precision by random single-shot measurements, the number of measurements to evaluate order n is bounded by 3^n Omega_n, and the total needed up to order K is bounded by sum_{n=0}^K 3^n Omega_n."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c008",
+      "locator": "Equations (10)-(12), trace distance and recursive bound",
+      "statement": "For the trace distance D_1(rho_1, rho_2) = (1/2)||rho_1 - rho_2||_1, with ||A||_1 = sum_i sigma_i(A) the sum of singular values, the truncated series rho_bar_n(t) = sum_{i=0}^n rho_i(t) satisfies the recursion rho_bar_n(t) = e^{tL_H} rho(0) + int_0^t ds e^{(t-s)L_H} L_s^D rho_bar_{n-1}(s), and consequently D_1(rho(t), rho_bar_n(t)) = (1/2)||int_0^t ds e^{(t-s)L_H} L_s^D (rho(s) - rho_bar_{n-1}(s))||_1 <= int_0^t ds ||L_s^D||_{1->1} D_1(rho(s), rho_bar_{n-1}(s)), where ||L||_{1->1} = sup_sigma ||L sigma||_1 / ||sigma||_1 is the induced superoperator norm."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c009",
+      "locator": "Equation (13), zeroth-order bound and operator normalization",
+      "statement": "For n = 0, i.e. rho_bar_0(t) = e^{tL_H} rho(0), D_1(rho(t), rho_bar_0(t)) <= (1/2) int_0^t ds ||L^D||_{1->1} ||rho(s)||_1 <= sum_{i=1}^N gamma_i(eps_i) ||L_i||_infinity^2 t, with 0 <= eps_i <= t and ||A||_infinity = sup_i sigma_i(A); in finite dimension the master equation is invariant under L_i -> L_i/||L_i||_infinity, gamma_i -> ||L_i||_infinity gamma_i, so one may always renormalize to ||L_i||_infinity = 1."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c010",
+      "locator": "Equation (14), n-th order bound and uniform convergence",
+      "statement": "Assuming ||L_i||_infinity = 1, induction on n from Eqs. (12)-(13) yields D_1(rho(t), rho_bar_n(t)) <= prod_{k=0}^n [2 sum_{i_k=1}^N gamma_{i_k}(eps_{i_k})] t^{n+1}/(2(n+1)!) <= (2 gamma N t)^{n+1}/(2(n+1)!), with 0 <= eps_{i_k} <= t and gamma = max_{i,s in [0,t]} gamma_i(s); hence the truncated series converges uniformly to the solution of the master equation for every finite t and every choice of rates gamma_i."
+    },
+    {
+      "aspects": [
+        "asymptotic"
+      ],
+      "id": "c011",
+      "locator": "Efficiency discussion following Eq. (14)",
+      "statement": "The total number of measurements required to simulate the dynamics at time t up to error eps < 1 grows polynomially in t_bar = gamma N t and in 1/eps, with only logarithmic dependence on 1/eps; the method is efficient when M is small (each Lindblad operator decomposes into few Pauli-kind operators), when the dissipative parameters gamma_i are small, and over the range of times where the exponential e^{12Mt} can be truncated at low order, i.e. where the time t is below the threshold t_c at which e^{12Mt} <= 1 + 12 e^{Mt}; for a site-independent coupling g and rate gamma, the system then oscillates C = g t_c times and the simulation is efficient for N of order g/(gamma C)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c012",
+      "locator": "Equation (15), non-Hermitian effective Hamiltonian",
+      "statement": "The method also applies to dynamics generated by a non-Hermitian effective Hamiltonian J = H - i Gamma with H = H^dagger and Gamma = Gamma^dagger, of the type emerging from the Feshbach partitioning formalism for a density matrix projected onto a subspace; the density matrix then obeys d rho/dt = -i[H, rho] + {Gamma, rho} (Eq. 15), and treating the non-Hermitian part as a perturbative term gives analogous error bounds, so the method remains reliable in this setting."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c013",
+      "locator": "Introduction and discussion after Eq. (8), simulation without reservoir engineering",
+      "statement": "Expectation values of observables evolving under a finite-dimensional Lindblad master equation can be reconstructed up to arbitrary finite error using only unitary evolution e^{tL_H} of the system Hamiltonian H, together with one ancillary qubit and entangling operations that make n-time correlation functions measurable by single shots, without physically engineering the system-environment interaction or implementing the Lindblad superoperator; the same scheme simulates at once master equations sharing the same Lindblad operators but with different rates gamma_i, including the case gamma_i = 0 for some i, and covers both Markovian and non-Markovian dynamics (rates gamma_i(t) of either sign satisfying int_0^t dt' gamma_i(t') > 0) with the same efficiency."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "阶乘尾界与有限权重合成已覆盖至显式常数；式 (9) 的集中不等式、Omega_n 下界与 sum_n 3^n Omega_n 的测量计数尚未在同一执行中形式化，仅部分支撑原复杂度结论。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.Dissipative15.Truncation.volterra_factorial_remainder",
+          "note": "给出式 (14) 的 (2*gamma*N*t)^(n+1)/(2(n+1)!) 阶乘尾界。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.Dissipative15.Mixtures.finite_simulation_error_and_cost",
+          "note": "以 M*t 的幂次尾项加重构与操作误差，部分支撑总误差合成。"
+        }
+      ],
+      "rank": "C",
+      "target": "式 (9) 的置信与精度采样界，及式 (14) 后以 t_bar = gamma*N*t 与 1/eps 计的总测量复杂度。"
+    },
+    "circuit": {
+      "boundary": "膨胀信道、凸混合与门词误差已覆盖，任意阶 n-time 相关提取电路及其单次测量实现未形式化。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.Dissipative15.Dilation.ancilla_channel_apply",
+          "note": "固定辅助态加联合幺正再偏迹的信道作用。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.Dissipative15.Dilation.target_has_unitary_simulation",
+          "note": "任意有限 CPTP 目标可由膨胀幺正加偏迹表示。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.Dissipative15.Mixtures.convex_dilation_trace_error",
+          "note": "分支膨胀幺正的加权迹范数误差合成。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.Dissipative15.Mixtures.dilation_word_error",
+          "note": "理想与实际操作词逐门误差累加。"
+        }
+      ],
+      "rank": "C",
+      "target": "式 (2)、(7) 中用系统 Hamiltonian 幺正演化、单辅助位与纠缠门提取多时相关函数的线路。"
+    },
+    "math": {
+      "boundary": "式 (14) 的阶乘界在给定统一常数版递推与零阶界下成立，有限合成误差与精确计费已覆盖；Eq. (15) 的印刷反对易符号经反例证伪，正确导数 -i[H,rho]-{Gamma,rho} 与跳算子实缩放平方律已形式化，但完整的源初值问题解及其余估计误差仍开放。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.Dissipative15.Truncation.volterra_factorial_remainder",
+          "note": "在给定式 (12) 统一常数版递推与零阶界时给出式 (14) 的阶乘尾界。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.Dissipative15.Dilation.target_simulation_error",
+          "note": "为给定有限 CPTP 目标构造理想幺正，并由算子范数误差同时控制输出两个范数。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.Dissipative15.Mixtures.finite_simulation_error_and_cost",
+          "note": "同一执行中合成阶乘尾项、重构误差与操作误差并精确计费。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.Dissipative15.MainResults.effective_matrix_density_derivative",
+          "note": "任意有限维 Hermitian H/Gamma 的真实密度导数为 -i[H,rho]-{Gamma,rho}，修正 Eq. (15) 印刷符号。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.Dissipative15.Truncation.lindblad_term_real_scale",
+          "note": "任意有限跳算子的耗散项按实缩放因子的平方缩放。"
+        }
+      ],
+      "rank": "C+",
+      "target": "式 (12)–(14) 的 Volterra 截断误差界、式 (8)–(9) 的观测量估计，以及 Eq. (15) 的有效非厄米密度演化。"
+    },
+    "resource": {
+      "boundary": "原始操作计数按演化与门区分并相加已覆盖；原式 (9) 的测量次数 3^n Omega_n 与截断阶 K 的合并预算未形式化。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.Dissipative15.Mixtures.primitive_counts_add",
+          "note": "操作词的演化查询数与门数之和等于词长总和。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.Dissipative15.Mixtures.finite_simulation_error_and_cost",
+          "note": "误差与原始操作计数在同一执行中同时给出。"
+        }
+      ],
+      "rank": "C",
+      "target": "以单次测量、相干演化查询与纠缠门为计量单位的模拟预算。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "doi": "10.1038/srep09981",
+  "errata": [],
+  "id": "Dissipative15",
+  "relations": [],
+  "source": {
+    "kind": "paper",
+    "sha256": "e65020a6581941fc9a51a807a762fca74e5e7e906007f76bec418c89060bd187",
+    "url": "https://www.nature.com/articles/srep09981.pdf"
+  },
+  "summary": "The paper proposes a quantum algorithm that simulates finite-dimensional Lindblad master equations without engineering system-environment interactions. The density matrix is expanded perturbatively in the dissipative generator around the unitary evolution, and observable expectation values are reconstructed from multi-time correlation functions of the Lindblad operators measured by single-shot sampling, using only the system Hamiltonian, one ancillary qubit and entangling operations. Trace-distance bounds give factorial convergence of the Volterra truncation and an explicit measurement budget, and the scheme is extended to dynamics generated by a non-Hermitian effective Hamiltonian J = H - i Gamma.",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "statement": "Appending a fixed ancilla state sigma and conjugating by a unitary U on the joint space, then discarding the ancilla by a partial trace, defines a completely positive and trace-preserving map on system density matrices."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "The state-append map sends a system matrix X to X (x) sigma, with joint entries (X (x) sigma)_{(i,a),(j,b)} = X_{ij} sigma_{ab} for all system indices i,j and ancilla indices a,b."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "statement": "For any complex square matrix X, the operator (spectral) norm is bounded by the trace norm: ||X|| <= ||X||_1 = sum_k sigma_k(X)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "statement": "For Hermitian H and G, the trace-norm distance between the outputs of the dilated unitary evolutions e^{-iHt} and e^{-iGt}, with the same ancilla state and reduction map, is at most 2|t| ||H - G|| times the input trace norm."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s005",
+      "statement": "For unitaries U and V on the joint system-ancilla space, with the same ancilla state and reduction map, the operator-norm distance between the reduced outputs on X is at most 2 ||U - V|| ||X||_1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s006",
+      "statement": "For unitaries U and V on the joint system-ancilla space, with the same ancilla state and reduction map, the trace-norm distance between the reduced outputs on X is at most 2 ||U - V|| ||X||_1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s007",
+      "statement": "A convex combination of completely positive trace-preserving maps with weights p_k >= 0 summing to 1 acts on X as the weighted sum sum_k p_k T_k(X)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s008",
+      "statement": "Any convex combination of completely positive trace-preserving maps with nonnegative weights summing to one is again completely positive and trace-preserving."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s009",
+      "statement": "For two families of completely positive trace-preserving maps T_k and S_k with weights p_k, the trace-norm distance of the convex combinations is at most sum_k p_k ||T_k(X) - S_k(X)||_1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s010",
+      "statement": "For a convex mixture of dilated unitaries with per-branch unitaries U_k and V_k and ancilla states sigma_k, the operator-norm error of the mixture on X is at most sum_k p_k * 2 ||U_k - V_k|| ||X||_1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s011",
+      "statement": "For a convex mixture of dilated unitaries with per-branch unitaries U_k and V_k and ancilla states sigma_k, the trace-norm error of the mixture on X is at most sum_k p_k * 2 ||U_k - V_k|| ||X||_1."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s012",
+      "statement": "For a finite sequence of ideal and implemented unitary steps, the operator-norm distance between the two products is at most the sum of the per-step errors."
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "s013",
+      "statement": "The total primitive cost of a family of implementation words, counted as evolution queries plus gates, equals the sum of the lengths of the words."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s014",
+      "statement": "A weighted reconstruction from ideal and implemented implementation words differs in trace norm by at most sum_k |w_k| times twice the summed per-step error of the k-th word times the input trace norm."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s015",
+      "statement": "Each Lindblad dissipator term, and hence the full dissipative generator, is traceless, so the dissipative part of the master equation preserves the trace of the density matrix."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s016",
+      "statement": "For any matrix L and density matrix X, the single Lindblad term L X L^dagger - (1/2){L^dagger L, X} has zero trace."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s017",
+      "statement": "In one dimension with H = 0, Gamma = 1 and initial density rho = 1, the true conjugate density derivative generated by J = -i equals -2, whereas the anticommutator term +{Gamma, rho} printed in Equation (15) gives +2; hence the printed sign is wrong for this J convention."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s018",
+      "statement": "For any finite-dimensional Hermitian H and Gamma, the density derivative generated by the effective Hamiltonian J = H - i Gamma is -i[H, rho] - {Gamma, rho}, not the printed -i[H, rho] + {Gamma, rho}."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s019",
+      "statement": "For any finite-dimensional jump operator L, matrix X and real scale c, the Lindblad term satisfies D(c L) X = c^2 D(L) X, i.e. it scales with the square of the real scaling factor."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s020",
+      "statement": "For the two-level jump operator 2X with X the Pauli-X matrix, rate gamma = 1 and initial state |0><0|, the (1,1) entry of the Lindblad term is 4, while replacing the jump operator by the normalized X with the printed rate gamma = 2 gives 2; the linear rate rescaling asserted after Equation (13) therefore fails."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Papers.Dissipative15.Dilation.ancilla_channel_apply"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Dissipative15.Dilation.ancilla_channel_cptp",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Dissipative15.Dilation.append_state_entry",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Dissipative15.Dilation.operator_norm_le_trace_norm",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Dissipative15.Dilation.reduced_hamiltonian_trace_error",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Dissipative15.Dilation.reduced_unitary_apply"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Dissipative15.Dilation.reduced_unitary_operator_error",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Dissipative15.Dilation.reduced_unitary_trace_error",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Papers.Dissipative15.Dilation.target_has_unitary_simulation"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Dissipative15.Dilation.target_simulation_error"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Dissipative15.MainResults.effective_density_sign_witness",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Dissipative15.MainResults.effective_matrix_density_derivative",
+      "supplemental": "s018"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Dissipative15.Mixtures.convex_channel_apply",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Dissipative15.Mixtures.convex_channel_cptp",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Dissipative15.Mixtures.convex_channel_trace_error",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Dissipative15.Mixtures.convex_dilation_operator_error",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Dissipative15.Mixtures.convex_dilation_trace_error",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Dissipative15.Mixtures.dilation_word_error",
+      "supplemental": "s012"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.Dissipative15.Mixtures.finite_simulation_error_and_cost"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Dissipative15.Mixtures.primitive_counts_add",
+      "supplemental": "s013"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Dissipative15.Mixtures.reconstruction_trace_error",
+      "supplemental": "s014"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.Dissipative15.Truncation.dissipative_generator_trace_norm_le"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Dissipative15.Truncation.lindblad_linear_rate_counterexample",
+      "supplemental": "s020"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Dissipative15.Truncation.lindblad_term_real_scale",
+      "supplemental": "s019"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.Dissipative15.Truncation.lindblad_term_trace_norm_le"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Dissipative15.Truncation.trace_dissipative_generator",
+      "supplemental": "s015"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Dissipative15.Truncation.trace_lindblad_term",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.Dissipative15.Truncation.volterra_factorial_remainder"
+    }
+  ],
+  "title": "Quantum Simulation of Dissipative Processes without Reservoir Engineering",
+  "venue": "Scientific Reports 5, 9981 (2015)",
+  "year": "2015"
+}

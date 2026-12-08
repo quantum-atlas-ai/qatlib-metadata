@@ -1,0 +1,663 @@
+{
+  "arxiv_id": "2510.06603",
+  "authors": [
+    "Andi Gu",
+    "Stephen P. Jordan"
+  ],
+  "cite_key": "AlgGeomCode25",
+  "claims": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c007",
+      "locator": "Theorem 1",
+      "statement": "DQI performance for HOPI: Let q be a prime power and consider an instance of HOPI (Hermitian Optimal Polynomial Intersection) over the Hermitian curve with n = q^3 constraints, alphabet F_{q^2}, and constraint sets of size r. Let C^perp be the dual Hermitian code of minimum distance d^perp, and assume efficient decoding up to l = floor((d^perp - 1)/2) errors (for a Hermitian code C_t, d^perp >= t + 2 - 2g). Then Decoded Quantum Interferometry produces solutions with expected satisfaction fraction <s>/n = ( sqrt((l/n)(1 - r/q^2)) + sqrt((r/q^2)(1 - l/n)) )^2 if r/q^2 <= 1 - l/n, and 1 otherwise."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c008",
+      "locator": "Definition 11 and the affine evaluation set",
+      "statement": "The curve y^q z + y z^q = x^(q+1) over the quadratic extension of the q-element field has q³ affine rational points and the unique point at infinity [0:1:0]."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c009",
+      "locator": "Prange information-set baseline, Eq. (9)",
+      "statement": "After satisfying k information-set constraints, the stated expected score is k+(n−k)r/q². Polynomially many repetitions are said to improve the fraction only by o(1)."
+    },
+    {
+      "aspects": [
+        "resource",
+        "asymptotic"
+      ],
+      "id": "c010",
+      "locator": "§3.3 pp. 6–7 (qubit cost per field element)",
+      "statement": "For a given block length n, Reed–Solomon codes over F_q require field size at least n, hence ⌈log₂ n⌉ qubits to represent each field element, whereas Hermitian codes achieve block length n = q³ over the smaller field F_{q²}, requiring only ⌈2 log₂ q⌉ = ⌈(2/3) log₂ n⌉ qubits per field element; this is an approximate one-third reduction in qubit cost per field element."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "已证明条件随机列表实验的精确均值；固定列表不能普遍以式(9)代替算法的期望。多项式次重复的 o(1) 仍需在正确、明确的概率模型下证明；Theorem 1 的译码实例化和图2的渐近比较也继续开放。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AlgGeomCode25/MainResults/ResidualLists.lean",
+          "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.expected_residual_score",
+          "note": "条件于信息集、实际插值得到的词，独立均匀置换其余预定大小的列表；每个余位贡献各自 |Fᵢ|/|A|。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AlgGeomCode25/MainResults/ResidualLists.lean",
+          "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.equal_list_expectation",
+          "note": "在上述不窥视余列表的实验中，若余列表大小均为 r，则 E[s]=k+(n−k)r/|A|；仅给最大列表大小时需要逐项求和。"
+        }
+      ],
+      "rank": "C",
+      "target": "§4 Eq. (9) 给出 Prange 基线的期望满足比例 (k+(r/q²)(n−k))/n，并明确主张多项式次重复只能把此比例改进 o(1)。n=q³，比较对象为满足比例；与 DQI 的比较按 Theorem 1 的译码假设及 Eqs. (8)–(9) 的模型，Fig. 2 的约 40% 为所示参数的数值比较。"
+    },
+    "circuit": {
+      "boundary": "还需把 Hermitian 对偶译码绑定到原列出的实际 DQI 寄存器路径；无原文基本门综合或物理辅助位成本。",
+      "rank": "D",
+      "target": "原文 §3.2 的五步 DQI 态制备：Dicke 态均匀叠加、按约束向量施加相位、可逆矩阵-向量乘计算 syndrome、对偶码译码的相干 uncomputation、QFT；§3.3 明确说 Hermitian 码及其对偶的译码可由 reversible circuits 实现，作为 syndrome-decoding 步的桥。"
+    },
+    "math": {
+      "boundary": "已有等大小约束下的半圆律标量公式及实际二次扩域上的 Hermitian 仿射点数与唯一无穷点。Theorem 1 的解码与输出分布、Riemann–Roch/对偶来源和参数、真实匹配率仍有开放部分。§4 p.11 选 ℓ=⌊(d⊥−1)/2⌋ 同时写 2ℓ+1<d⊥；两者同时成立要求正的 d⊥ 为偶数，奇距离时该行取等。式(9)的固定实例反例与独立均匀余列表的修正分别记录。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AlgGeomCode25/MainResults/HopiMainTheorem.lean",
+          "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.hopi_expected_satisfaction_fraction",
+          "note": "类型：{q r ℓ : ℕ} {f : ℝ} → SemicircleLaw (blockLength q) (q ^ 2) r ℓ f → f = hopiExpectedSatisfactionFraction (blockLength q) q r ℓ（87-93 行）。结论逐字给出 Eq.8 的两分支闭式，但半圆律是显式前提；相对原文只假设可高效译码，这里多了一个未证的 DQI 期望前提，故记 restricted。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AlgGeomCode25/MainResults/HopiMainTheorem.lean",
+          "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.hopi_expected_satisfaction_range",
+          "note": "类型：{q r ℓ : ℕ} (hq : 0 < q) (hr : r ≤ q ^ 2) (hℓ : ℓ ≤ blockLength q) {f : ℝ} → SemicircleLaw (blockLength q) (q ^ 2) r ℓ f → setFraction q r ≤ f ∧ f ≤ 1（98-124 行）。证明 f 落在随机基线 r/q² 与 1 之间，调用 hopiSatisfactionFraction_lower_bound/le_one。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AlgGeomCode25/MainResults/HopiMainTheorem.lean",
+          "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.hopi_expected_satisfaction_eq_one_iff",
+          "note": "类型：{q r ℓ : ℕ} (hq : 0 < q) (hr : r ≤ q ^ 2) (hℓ : ℓ ≤ blockLength q) {f : ℝ} → SemicircleLaw ... → (f = 1 ↔ 1 ≤ decodingFraction (blockLength q) ℓ + setFraction q r)（129-154 行）。对应原文的饱和分支与边界连续性。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AlgGeomCode25/MainResults/HopiMainTheorem.lean",
+          "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.hopi_expected_satisfaction_ge_of_dualDistance",
+          "note": "类型：{q t d r : ℕ} (hq : 0 < q) (hr : r ≤ q ^ 2) (hd : t + 2 - 2 * hermitianGenus q ≤ d) (hdn : d ≤ blockLength q) {f : ℝ} → SemicircleLaw (blockLength q) (q ^ 2) r (decodingRadius d) f → hopiSatisfactionFraction (((t + 1 - 2 * hermitianGenus q) / 2 : ℕ) / (blockLength q : ℕ)) (setFraction q r) ≤ f（162-193 行）。把 d^⊥≥t+2−2g 转为较弱解码半径并借单调性给下界。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AlgGeomCode25/MainResults/DivisorLemmas.lean",
+          "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.DivisorLemmas.riemann_roch_corollary",
+          "note": "类型：{X : Type} (l : (X →₀ ℤ) → ℤ) (K : X →₀ ℤ) (g : ℤ) (hdegK : divisorDegree K = 2 * g - 2) (hRR : ∀ D, l D - l (K - D) = divisorDegree D - g + 1) (hvan : ∀ E, divisorDegree E < 0 → l E = 0) (D : X →₀ ℤ) (hD : 2 * g - 2 < divisorDegree D) → l (K - D) = 0 ∧ l D = divisorDegree D - g + 1（72-85 行）。除数群是具体 Finsupp，l/K/g 是抽象接口；Corollary 1 本身成立，但 Riemann-Roch 关系作为假设进入。"
+        },
+        {
+          "coverage": "full",
+          "file": "Qatlib/Papers/AlgGeomCode25/MainResults/HermitianAffinePoints.lean",
+          "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.hermitian_affine_card",
+          "note": "在任意有限域 K 与任意二次扩张 L/K 上，实际仿射方程的有限解集基数为 |K|³，含特征2。"
+        },
+        {
+          "coverage": "full",
+          "file": "Qatlib/Papers/AlgGeomCode25/MainResults/HermitianAffinePoints.lean",
+          "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.hermitian_point_at_infinity",
+          "note": "最后齐次坐标为0时，任意非零解是 (0,1,0) 的非零倍数。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AlgGeomCode25/MainResults/PrangeLists.lean",
+          "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.prange_shared_list_counterexample",
+          "note": "F₄ 上原仿射曲线有8点，所有列表为 {0,1}。信息位允许值决定唯一常值词，8 个约束全中；源式(9)的 n=8,k=1,r=2 给 9/16。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AlgGeomCode25/MainResults/ResidualLists.lean",
+          "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.expected_residual_score",
+          "note": "条件于信息集、实际插值得到的词，独立均匀置换其余预定大小的列表；每个余位贡献各自 |Fᵢ|/|A|。"
+        }
+      ],
+      "rank": "B-",
+      "target": "原文 §4 Theorem 1（Eq.8）：对 Hermitian 曲线 y^q+y=x^{q+1} over F_{q²} 上的 HOPI，n=q³ 个约束、约束集大小 r、对偶 Hermitian 码 C^⊥ 的最小距离 d^⊥、可高效译码至 ℓ=⌊(d^⊥−1)/2⌋ 个错误（且 d^⊥≥t+2−2g）时，DQI 的期望满足比例在 r/q²≤1−ℓ/n 时为 (√((ℓ/n)(1−r/q²))+√((r/q²)(1−ℓ/n)))²，否则为 1；并核对 §A.2-A.4 的 Riemann-Roch、AG 对偶与 Hermitian 对偶背景。"
+    },
+    "resource": {
+      "boundary": "覆盖 §3.3 的等块长单域元素最小二进制基寄存器宽度与一比三的渐近节省。Reed–Solomon 字段基数至少 n；比较用原文下界且可在 n=q³ 时取对应基数。 码长 n=q³ 的前置几何计数现由真实方程给出；单域元素宽度按上取整，三分之一是节省量。",
+      "covered_by": [
+        {
+          "coverage": "full",
+          "file": "Qatlib/Papers/AlgGeomCode25/MainResults/AlphabetWidth.lean",
+          "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.register_width_iff",
+          "note": "对任意有限字母表，w 个寄存器基量子位可以无碰撞编码当且仅当其基数至多 2^w，等价为 w 至少是基数的向上取整二进制对数。"
+        },
+        {
+          "coverage": "full",
+          "file": "Qatlib/Papers/AlgGeomCode25/MainResults/AlphabetWidth.lean",
+          "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.two_alphabet_widths",
+          "note": "同块长 n=q³，Hermitian 字段 q² 的最小账和 Reed–Solomon 字段 n 的基准账恰为论文三条等同公式。"
+        },
+        {
+          "coverage": "full",
+          "file": "Qatlib/Papers/AlgGeomCode25/MainResults/AlphabetWidth.lean",
+          "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.alphabet_width_rounding",
+          "note": "真实整数宽度之差相对二维长度比例 2/3 的取整误差绝对值小于一个量子位，宽度增长时得到约三分之一节省。"
+        },
+        {
+          "coverage": "full",
+          "file": "Qatlib/Papers/AlgGeomCode25/MainResults/HermitianAffinePoints.lean",
+          "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.hermitian_affine_card",
+          "note": "在任意有限域 K 与任意二次扩张 L/K 上，实际仿射方程的有限解集基数为 |K|³，含特征2。"
+        }
+      ],
+      "rank": "A",
+      "target": "等块长 n 的每域元素寄存器宽度：Reed–Solomon 需 ⌈log₂ n⌉ 个量子比特，Hermitian 码 n=q³、域为 F_{q²} 时需 ⌈2 log₂ q⌉=⌈(2/3)log₂ n⌉ 个量子比特。论文据此给出约三分之一的渐近宽度节省。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "AlgGeomCode25",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[AR05] Dorit Aharonov and Oded Regev. Lattice problems in NP  coNP. Journal of the ACM (JACM), 52(5):749–765, 2005.",
+      "target": "ext:15252"
+    },
+    {
+      "kind": "cites",
+      "note": "[ATS03] Dorit Aharonov and Amnon Ta-Shma. Adiabatic quantum state generation and statistical zero knowledge. In Proceedings of the 35th Annual ACM Symposium on Theory of Computing (STOC), pages 20–29, 2003. arXiv:quantph/0301023.",
+      "target": "AdiabStateGen03"
+    },
+    {
+      "kind": "cites",
+      "note": "[Ber15] Elwyn R Berlekamp. Algebraic Coding Theory: Revised Edition. World Scientific, May 2015.",
+      "target": "ext:15254"
+    },
+    {
+      "kind": "cites",
+      "note": "[BMvT78a] E. Berlekamp, R. McEliece, and H. van Tilborg. On the inherent intractability of certain coding problems (corresp.). IEEE Transactions on Information Theory, 24(3):384–386, 1978.",
+      "target": "ext:15255"
+    },
+    {
+      "kind": "cites",
+      "note": "[BMvT78b] E. R. Berlekamp, R. J. McEliece, and H. C. A. van Tilborg. On the inherent intractability of certain coding problems. IEEE Transactions on Information Theory, 24(3):384–386, 1978.",
+      "target": "ext:15256"
+    },
+    {
+      "kind": "cites",
+      "note": "[BN00] Daniel Bleichenbacher and Phong Q. Nguyen. Noisy polynomial interpola tion and noisy Chinese remaindering. In Advances in Cryptology - EURO-CRYPT 2000, International Conference on the Theory and Application of Cryptographic Techniques, Bruges, Belgium, May 14-18, 2000, Proceeding, volume 1807 of Lecture Notes in Computer Science, pages 53–69. Springer, 2000.",
+      "target": "ext:15257"
+    },
+    {
+      "kind": "cites",
+      "note": "[CAB12] Earl T. Campbell, Hussain Anwar, and Dan E. Browne. Magic-state distillation in all prime dimensions using quantum reed-muller codes. Physical Review X, 2(4), December 2012.",
+      "target": "ext:15258"
+    },
+    {
+      "kind": "cites",
+      "note": "[CCJ09] Li Chen, Rolando Carrasco, and Martin Johnston. Soft-decision list decoding of Hermitian codes. Trans. Comm., 57(8):2169–2176, August 2009.",
+      "target": "ext:15259"
+    },
+    {
+      "kind": "cites",
+      "note": "[CLZ21] Yilei Chen, Qipeng Liu, and Mark Zhandry. Quantum algorithms for variants of average-case lattice problems via filtering, 2021.",
+      "target": "LatticeFilter21"
+    },
+    {
+      "kind": "cites",
+      "note": "[CT23] Andr´e Chailloux and Jean-Pierre Tillich. The quantum decoding problem, 2023.",
+      "target": "QDecoding23"
+    },
+    {
+      "kind": "cites",
+      "note": "[CT24] Andr´e Chailloux and Jean-Pierre Tillich. Quantum advantage from soft decoders. arXiv:2411.12553, 2024.",
+      "target": "SoftDecoder24"
+    },
+    {
+      "kind": "cites",
+      "note": "[DMS03] I. Dumer, D. Micciancio, and M. Sudan. Hardness of approximating the minimum distance of a linear code. IEEE Transactions on Information Theory, 49(1):22–37, 2003.",
+      "target": "ext:15263"
+    },
+    {
+      "kind": "cites",
+      "note": "[FR93] G.-L. Feng and T.R.N. Rao. Decoding algebraic-geometric codes up to the designed minimum distance. IEEE Transactions on Information Theory, 39(1):37–45, 1993.",
+      "target": "ext:15264"
+    },
+    {
+      "kind": "cites",
+      "note": "[GG24] Louis Golowich and Venkatesan Guruswami. Asymptotically good quantum codes with transversal non-cliford gates, 2024.",
+      "target": "ext:15265"
+    },
+    {
+      "kind": "cites",
+      "note": "[GMR13] Olav Geil, Ryutaroh Matsumoto, and Diego Ruano. Feng–Rao decoding of primary codes. Finite Fields and Their Applications, 23:35–52, September 2013.",
+      "target": "ext:15266"
+    },
+    {
+      "kind": "cites",
+      "note": "[Gop70] V. D. Goppa. A new class of linear correcting codes. Problemy Peredachi Informatsii, 6(3):24–30, 1970. English translation: Problems of Information Transmission 6(3), 196–203, 1970.",
+      "target": "ext:15267"
+    },
+    {
+      "kind": "cites",
+      "note": "[Gop83] V D Goppa. Algebraico-geometric codes. Mathematics of the USSR-Izvestiya, 21(1):75–91, February 1983.",
+      "target": "ext:15268"
+    },
+    {
+      "kind": "cites",
+      "note": "[GS98] V. Guruswami and M. Sudan. Improved decoding of Reed-Solomon and algebraic-geometric codes. In Proceedings 39th Annual Symposium on Foundations of Computer Science (Cat. No.98CB36280), pages 28–37, 1998.",
+      "target": "ext:15269"
+    },
+    {
+      "kind": "cites",
+      "note": "[GST23] Eitan Goldberg, Chong Shangguan, and Itzhak Tamo. List-decoding and listrecovery of reed–solomon codes beyond the johnson radius for every rate. IEEE Transactions on Information Theory, 69(4):2261–2268, 2023.\n[JSW<sup>+</sup>25] Stephen P. Jordan, Noah Shutty, Mary Wootters, Adam Zalcman, Alexander Schmidhuber, Robbie King, Sergei V. Isakov, Tanuj Khattar, and Ryan Babbush. Optimization by decoded quantum interferometry, 2025.",
+      "target": "DQIOptim24"
+    },
+    {
+      "kind": "cites",
+      "note": "[KT19] Anirudh Krishna and Jean-Pierre Tillich. Towards low overhead magic state distillation. Physical Review Letters, 123(7), August 2019.",
+      "target": "ext:15271"
+    },
+    {
+      "kind": "cites",
+      "note": "[KV03] R. Koetter and A. Vardy. Algebraic soft-decision decoding of Reed-Solomon codes. IEEE Transactions on Information Theory, 49(11):2809–2825, 2003.",
+      "target": "ext:15272"
+    },
+    {
+      "kind": "cites",
+      "note": "[LO06] Kwankyu Lee and Michael E. O’Sullivan. List decoding of Hermitian codes using Groebner bases, 2006.",
+      "target": "ext:15273"
+    },
+    {
+      "kind": "cites",
+      "note": "[Mas06] J. Massey. Shift-register synthesis and BCH decoding. IEEE Trans. Inf. Theor., 15(1):122–127, September 2006.",
+      "target": "ext:15274"
+    },
+    {
+      "kind": "cites",
+      "note": "[MRG13] Ryutaroh Matsumoto, Diego Ruano, and Olav Geil. Generalization of the Lee–O’Sullivan list decoding for one-point AG codes. Journal of Symbolic Computation, 55:1–9, August 2013.",
+      "target": "ext:15275"
+    },
+    {
+      "kind": "cites",
+      "note": "[NB15] Johan S. R. Nielsen and Peter Beelen. Sub-quadratic decoding of one-point Hermitian codes. IEEE Transactions on Information Theory, 61(6):3225–3240, June 2015.",
+      "target": "ext:15276"
+    },
+    {
+      "kind": "cites",
+      "note": "[NP99] Moni Naor and Benny Pinkas. Oblivious transfer and polynomial evaluation. In Proceedings of the Thirty-First Annual ACM Symposium on Theory of Computing, STOC ’99, page 245–254, New York, NY, USA, 1999. Association for Computing Machinery.",
+      "target": "ext:15277"
+    },
+    {
+      "kind": "cites",
+      "note": "[Pra62] E. Prange. The use of information sets in decoding cyclic codes. IRE Transactions on Information Theory, 8(5):5–9, 1962.",
+      "target": "ext:15278"
+    },
+    {
+      "kind": "cites",
+      "note": "[Reg04] Oded Regev. Quantum computation and lattice problems. SIAM Journal on Computing, 33(3):738–760, 2004.",
+      "target": "QLattice03"
+    },
+    {
+      "kind": "cites",
+      "note": "[Reg09] Oded Regev. On lattices, learning with errors, random linear codes, and cryptography. J. ACM, 56(6), September 2009.",
+      "target": "ext:15280"
+    },
+    {
+      "kind": "cites",
+      "note": "[Sak90] Shojiro Sakata. Extension of the Berlekamp-Massey algorithm to N dimen sions. Information and Computation, 84(2):207–239, 1990.\n[SJM<sup>+</sup>95] S. Sakata, J. Justesen, Y. Madelung, H.E. Jensen, and T. Hoholdt. Fast decoding of algebraic-geometric codes up to the designed minimum distance. IEEE Transactions on Information Theory, 41(6):1672–1677, 1995.",
+      "target": "ext:15281"
+    },
+    {
+      "kind": "cites",
+      "note": "[Sti93] H. Stichtenoth. Algebraic function fields and codes. Universitext. Springer-Verlag, Berlin; New York, 1993.",
+      "target": "ext:15282"
+    },
+    {
+      "kind": "cites",
+      "note": "[WHY24] Adam Wills, Min-Hsiu Hsieh, and Hayata Yamasaki. Constant-overhead magic state distillation, 2024.",
+      "target": "ext:15283"
+    },
+    {
+      "kind": "cites",
+      "note": "[YZ24] Takashi Yamakawa and Mark Zhandry. Verifiable quantum advantage without structure. Journal of the ACM, 71(3):1–50, June 2024.",
+      "target": "VerifiableAdv22"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "6ead8abfebac84f56609e2d0ea7b2eb11020d11c1ac1387d00939d50d65d0822",
+    "url": "https://arxiv.org/pdf/2510.06603v1",
+    "version": "v1"
+  },
+  "summary": "论文将 Decoded Quantum Interferometry（DQI）从 Reed–Solomon 码推广到 Hermitian 曲线 y^q+y=x^{q+1} 上的代数几何码，提出 Hermitian Optimal Polynomial Intersection（HOPI）问题：在 n=q³ 个约束点、字母表 F_{q²}、约束集大小 r 下，寻找极点阶数受控的有理函数以最大化满足的约束数，并指出其等价于 Hermitian 码的近似列表恢复。作者由一般半圆律得到定理 1（式 (8)）的期望满足比例闭式：当 r/q²≤1−ℓ/n 时为 (√((ℓ/n)(1−r/q²))+√((r/q²)(1−ℓ/n)))²，否则为 1，其中 ℓ=⌊(d^⊥−1)/2⌋ 来自对偶 Hermitian 码的最小距离 d^⊥ 且 d^⊥≥t+2−2g；并与 Prange 信息集译码基线 (k+(r/q²)(n−k))/n 以及模拟退火比较，给出 DQI 在较大参数区间内的优势。附录给出 Riemann–Roch、AG 码对偶与 Hermitian 码参数等背景；由于码长 n=q³ 而域为 F_{q²}，每域元素所需量子比特由 ⌈log₂n⌉ 降为 ⌈(2/3)log₂n⌉。",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "曲线 X 上的除子取值为有限支撑的整函数，其次数 deg(D)=Σ_P n_P 对加法与整数倍线性，故 deg(D+E)=deg D+deg E、deg(−D)=−deg D、deg(D−E)=deg D−deg E。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "statement": "Riemann–Roch 推论（Corollary 1，式 (17)）：设 X 为亏格 g 的光滑射影曲线，K 为次数 2g−2 的典范除子；若 deg D > 2g−2，则 ℓ(K−D)=0 且 ℓ(D)=deg D−g+1。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "statement": "半圆律标量函数 f(ε,α)=(√(ε(1−α))+√(α(1−ε)))²（ε,α∈[0,1]）满足：1−f(ε,α)=(√((1−ε)(1−α))−√(εα))²；f≤1 且 f=1 当且仅当 ε+α=1；f(0,α)=α；平衡情形 f(ε,1/2)=1/2+√(ε(1−ε))（即式 (3)）；在 ε+α≤1 时 f 关于 ε 单调不减。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s005",
+      "statement": "HOPI 满足比例 g(ε,α) 在 α≤1−ε 时取 f(ε,α)、否则取 1；对 ε,α∈[0,1] 有 0≤g≤1、α≤g、g=1 当且仅当 1≤ε+α、g(ε,1−ε)=1，且 g 关于 ε 单调不减。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s006",
+      "statement": "HOPI 实例参数算术：字母表大小 |F_{q²}|=q²；码长 n=q³；亏格 g=q(q−1)/2，故 2g=q(q−1)；对偶参数 t′=n+q(q−1)−2−t 在 t≤n+2g−2 上为对合；译码半径 ℓ(d)=⌊(d−1)/2⌋ 满足 2ℓ(d)≤d、d≥1 时 2ℓ(d)+1≤d、关于 d 单调不减，且 d≥t+2−2g 时 ℓ(d)≥(t+1−2g)/2。"
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "s007",
+      "statement": "For a finite alphabet S, a collision-free encoding into w one-bit registers (an injection S ↪ (Fin w → Bool)) exists if and only if ⌈log₂ |S|⌉ ≤ w; hence the minimal register width is Nat.clog 2 |S|."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s008",
+      "statement": "If a finite-dimensional linear code C over a field, viewed as a submodule of functions I → K, has dimension 1 and contains the constant word 1, then every codeword of C is a constant function."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s009",
+      "statement": "Fix an information set, an interpolated word, and prescribed residual list sizes; averaging the residual score over independent uniform permutations of the alphabet at each residual coordinate gives Σ_{i∈known} 1 + Σ_{i∉known} |F_i|/|A|."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s010",
+      "statement": "For a quadratic extension L/K, the affine Hermitian equation y^{|K|} + y = x^{|K|+1} is equivalent to Tr_{L/K}(y) = N_{L/K}(x) for the trace and norm of the extension."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s011",
+      "statement": "No finite set A of odd cardinality admits a subset F with 2|F| = |A|; in particular, for odd q the alphabet F_{q²} has no exactly half-sized constraint set."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s012",
+      "statement": "If every coordinate carries the same constraint list F and the evaluated word is the constant a with a ∈ F, then the list score equals the total number of coordinates."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.DivisorLemmas.divisorDegree_add",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.DivisorLemmas.divisorDegree_neg",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.DivisorLemmas.divisorDegree_sub",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.DivisorLemmas.riemann_roch_corollary",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.HopiFraction.satisfaction_fraction_le_one",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.alphabet_width_rounding"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.cast_alphabetSize",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.decodingRadius_ge_of_dualDistance",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.decodingRadius_le_self",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.decodingRadius_monotone",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.dimension_one_constants",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.dualParameter_eq_explicit",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.dualParameter_involutive",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.equal_list_expectation"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.expected_residual_score",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.four_symbol_point_count"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.hermitian_affine_card"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.hermitian_affine_iff",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.hermitian_point_at_infinity"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.hopiSatisfactionFraction_boundary",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.hopiSatisfactionFraction_eq_one",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.hopiSatisfactionFraction_eq_one_iff",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.hopiSatisfactionFraction_eq_semicircleFraction",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.hopiSatisfactionFraction_le_one",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.hopiSatisfactionFraction_lower_bound",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.hopiSatisfactionFraction_mono_left",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.hopiSatisfactionFraction_nonneg",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.hopi_expected_satisfaction_eq_one_iff"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.hopi_expected_satisfaction_fraction"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.hopi_expected_satisfaction_ge_of_dualDistance"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.hopi_expected_satisfaction_range"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.odd_alphabet_half_density",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.prange_shared_list_counterexample"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.register_width_iff",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.semicircleFraction_balanced",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.semicircleFraction_complement",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.semicircleFraction_eq_one_iff",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.semicircleFraction_le_one",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.semicircleFraction_mono_left",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.semicircleFraction_zero_left",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.shared_list_score",
+      "supplemental": "s012"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.two_alphabet_widths"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.two_mul_decodingRadius_add_one_le",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.two_mul_decodingRadius_le",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.two_mul_hermitianGenus",
+      "supplemental": "s006"
+    }
+  ],
+  "title": "Algebraic Geometry Codes and Decoded Quantum Interferometry",
+  "venue": "arxiv",
+  "year": "2025"
+}

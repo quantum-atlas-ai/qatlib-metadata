@@ -1,0 +1,509 @@
+{
+  "arxiv_id": "2402.18829",
+  "authors": [
+    "Ruyu Yang",
+    "Xiaoming Sun",
+    "Hongyi Zhou"
+  ],
+  "cite_key": "VirtDistShad24",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c001",
+      "locator": "§§II–III pp.2–5 Eqs. (4)–(18), Algorithm 1 and Figs.1–3",
+      "statement": "For the Mth-order nonlinear trace on repeated copies, use one control ancilla, two n-qubit registers, and repeated controlled swaps, readouts and in-place resets of one register. Postprocess local Pauli or global Clifford records and the ancillary X/Y flag to obtain the real/imaginary parts of the cyclic trace. The physical workspace is 2n+1 qubits independent of order M."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "§IV pp. 5–7, Eq. (26), Theorems IV.1–IV.3 and Appendices A–C",
+      "statement": "Bound real and imaginary variances for one actual shadow and for U-statistics combining independent shorter sequences, with separate Pauli/Clifford/mixed bounds. With two equal pieces the Pauli and Clifford fixed-precision shot scales stated are O(d^(3/2)) and O(d) respectively, with d=2^n and source assumptions on observables and order. Check the normalization of the distinct-shot tensor with the printed coefficient in Eq. (26)."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c003",
+      "locator": "§III, Appendix D pp.15–16, and §V experiments",
+      "statement": "Construct lower-depth M/a blocks combined by an explicit cross-block swap permutation and distinct records. Keep stated classical postprocessing complexity for evaluating the resulting tensor permutation trace, and distinguish the numerical resource comparisons from analytic upper bounds."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "None of the asymptotic rates (Theorems IV.2-IV.4 and Appendix C) has a formalized counterpart in the library.",
+      "rank": "D",
+      "target": "Variance and shot-count scalings: O((d/N)^a) for a-block Clifford shadows, O(d^{3/2}) Pauli and O(d) Clifford fixed-precision shot counts with two equal blocks, and O(a^2 N^3) classical post-processing."
+    },
+    "circuit": {
+      "boundary": "The circuit construction of Sections II-III and Appendix D has no formalized counterpart in the library.",
+      "rank": "D",
+      "target": "Qubit-reset circuit: one ancilla and two n-qubit registers, repeated controlled swaps with mid-circuit reset of one register, ancillary X/Y flag readout, and lower-depth M/a blocks joined by a cross-block swap permutation."
+    },
+    "math": {
+      "boundary": "Lean covers only the tensor-trace and weight-normalization algebra of the distinct-shot construction (plus the recorded Eq. (26) counterexample); the unbiasedness identities and the variance bounds of Theorems IV.1-IV.3 are not formalized.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/VirtDistShad24/DistinctShots.lean",
+          "fqn": "Qatlib.Papers.VirtDistShad24.DistinctShots.slot_tensor_trace",
+          "note": "Trace of the slot tensor factors into the product of per-slot traces."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/VirtDistShad24/DistinctShots.lean",
+          "fqn": "Qatlib.Papers.VirtDistShad24.DistinctShots.ordered_tensor_trace",
+          "note": "Trace of the ordered distinct-shot tensor sum with unit-trace factors."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/VirtDistShad24/DistinctShots.lean",
+          "fqn": "Qatlib.Papers.VirtDistShad24.DistinctShots.ordered_weight_counts",
+          "note": "Ordered weight times the descending factorial equals one, fixing the correct normalization."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/VirtDistShad24/DistinctShots.lean",
+          "fqn": "Qatlib.Papers.VirtDistShad24.DistinctShots.inverse_snapshot_trace",
+          "note": "Inverse-snapshot construction preserves unit trace of single-shot snapshots."
+        }
+      ],
+      "rank": "C",
+      "target": "Unbiased M-order cyclic-trace estimation and the distinct-shot tensor normalization underlying the shadow estimator."
+    },
+    "resource": {
+      "boundary": "The qubit, measurement, and classical-complexity statements have no formalized counterpart in the library.",
+      "rank": "D",
+      "target": "Resource accounting: 2n+1 physical qubits independent of the order M, O(M log F) measurement overhead, and O(a^2 N^3) classical complexity for the tensor permutation trace."
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [
+    {
+      "assessment": {
+        "basis": "Replicates the pinned known-mistakes record m001 (verification_status source_defect_confirmed). The small-case computation is checkable independently: with the printed factor 1/4 the twelve ordered distinct terms each of trace one total 3, and the six unordered terms give 3/2, whereas normalized states have unit trace; the factor (N-a)!/N! = 1/12 normalizes the ordered sum. No local transcription of arXiv:2402.18829v2 exists in this workspace to re-read Eq. (26), so the defect is recorded from the metadata record plus the arithmetic check rather than a re-read of the fixed text. The legacy Lean lemma ordered_normalization, which would encode this normalization, has no surviving module and is not cited.",
+        "status": "documented"
+      },
+      "claims": [
+        "c002"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/VirtDistShad24/DistinctShots.lean",
+          "fqn": "Qatlib.Papers.VirtDistShad24.DistinctShots.inverse_snapshot_trace"
+        },
+        {
+          "file": "Qatlib/Papers/VirtDistShad24/DistinctShots.lean",
+          "fqn": "Qatlib.Papers.VirtDistShad24.DistinctShots.printed_four_shots"
+        },
+        {
+          "file": "Qatlib/Papers/VirtDistShad24/DistinctShots.lean",
+          "fqn": "Qatlib.Papers.VirtDistShad24.DistinctShots.unordered_four_shots"
+        },
+        {
+          "file": "Qatlib/Papers/VirtDistShad24/DistinctShots.lean",
+          "fqn": "Qatlib.Papers.VirtDistShad24.DistinctShots.ordered_normalization"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2402.18829v2"
+        ],
+        "locator": "arXiv:2402.18829v2 physical p. 6, Eq. (26) and its distinct-shot condition"
+      },
+      "summary": "The factorial factor printed with Eq. (26) does not normalize the distinct-shot tensor: for N=4 shots and a=2 slots the printed coefficient is 3!/4! = 1/4, so the twelve ordered distinct terms of unit-trace tensors total trace 3 instead of 1, while the reciprocal ordered tuple count (N-a)!/N! = 1/12 restores trace one."
+    }
+  ],
+  "id": "VirtDistShad24",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "Physical p. 8, printed reference [1], fixed author key aaronson2018shadow.",
+      "target": "ext:VirtDistShad24:1"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 8, printed reference [2], fixed author key huang2020predicting.",
+      "target": "ext:VirtDistShad24:2"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 8, printed reference [3], fixed author key zhang2021experimental.",
+      "target": "ext:VirtDistShad24:3"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 8, printed reference [4], fixed author key PhysRevLett.125.200501.",
+      "target": "ext:VirtDistShad24:4"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 8, printed reference [5], fixed author key PhysRevLett.125.200502.",
+      "target": "ext:VirtDistShad24:5"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 8, printed reference [6], fixed author key PhysRevLett.129.260501.",
+      "target": "ext:VirtDistShad24:6"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 9, printed reference [7], fixed author key neven2021symmetry.",
+      "target": "ext:VirtDistShad24:7"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 9, printed reference [8], fixed author key li2021vsql.",
+      "target": "ext:VirtDistShad24:8"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 9, printed reference [9], fixed author key struchalin2021experimental.",
+      "target": "ext:VirtDistShad24:9"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 9, printed reference [10], fixed author key sack2022avoiding.",
+      "target": "ext:VirtDistShad24:10"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 9, printed reference [11], fixed author key hadfield2022measurements.",
+      "target": "ext:VirtDistShad24:11"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 9, printed reference [12], fixed author key hadfield2021adaptive.",
+      "target": "ext:VirtDistShad24:12"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 9, printed reference [13], fixed author key garcia2021quantum.",
+      "target": "ext:VirtDistShad24:13"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 9, printed reference [14], fixed author key mcginley2022quantifying.",
+      "target": "ext:VirtDistShad24:14"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 9, printed reference [15], fixed author key huggins2022unbiasing.",
+      "target": "ext:VirtDistShad24:15"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 9, printed reference [16], fixed author key huang2022provably.",
+      "target": "ext:VirtDistShad24:16"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 9, printed reference [17], fixed author key notarnicola2023randomized.",
+      "target": "ext:VirtDistShad24:17"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 9, printed reference [18], fixed author key helsen2023shadow.",
+      "target": "ext:VirtDistShad24:18"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 9, printed reference [19], fixed author key wu2023overlapped.",
+      "target": "ext:VirtDistShad24:19"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 9, printed reference [20], fixed author key yang2023shadow.",
+      "target": "ext:VirtDistShad24:20"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 9, printed reference [21], fixed author key wan2023matchgate.",
+      "target": "ext:VirtDistShad24:21"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 9, printed reference [22], fixed author key liu2021variational.",
+      "target": "ext:VirtDistShad24:22"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 9, printed reference [23], fixed author key zhou2023hybrid.",
+      "target": "ext:VirtDistShad24:23"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 9, printed reference [24], fixed author key rath2021quantum.",
+      "target": "ext:VirtDistShad24:24"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 9, printed reference [25], fixed author key chirolli2008decoherence.",
+      "target": "ext:VirtDistShad24:25"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 9, printed reference [26], fixed author key devoret2004superconducting.",
+      "target": "ext:VirtDistShad24:26"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 9, printed reference [27], fixed author key bruzewicz2019trapped.",
+      "target": "ext:VirtDistShad24:27"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [28], fixed author key preskill2018quantum.",
+      "target": "ext:VirtDistShad24:28"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [29], fixed author key chen2021robust.",
+      "target": "ext:VirtDistShad24:29"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [30], fixed author key koh2022classical.",
+      "target": "ext:VirtDistShad24:30"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [31], fixed author key bu2024classical.",
+      "target": "ext:VirtDistShad24:31"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [32], fixed author key wu2023error.",
+      "target": "ext:VirtDistShad24:32"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [33], fixed author key jnane2023quantum.",
+      "target": "ext:VirtDistShad24:33"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [34], fixed author key huggins2021virtual.",
+      "target": "ext:VirtDistShad24:34"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [35], fixed author key koczor2021exponential.",
+      "target": "ext:VirtDistShad24:35"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [36], fixed author key koczor2021dominant.",
+      "target": "ext:VirtDistShad24:36"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [37], fixed author key cai2020mitigating.",
+      "target": "ext:VirtDistShad24:37"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [38], fixed author key wallman2016noise.",
+      "target": "ext:VirtDistShad24:38"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [39], fixed author key hashim2020randomized.",
+      "target": "ext:VirtDistShad24:39"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [40], fixed author key bovino2005direct.",
+      "target": "ext:VirtDistShad24:40"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [41], fixed author key horodecki2003measuring.",
+      "target": "ext:VirtDistShad24:41"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [42], fixed author key ekert2002direct.",
+      "target": "ext:VirtDistShad24:42"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [43], fixed author key zhou2022hybrid.",
+      "target": "ext:VirtDistShad24:43"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [44], fixed author key seif2023shadow.",
+      "target": "ext:VirtDistShad24:44"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [45], fixed author key yirka2021qubit.",
+      "target": "ext:VirtDistShad24:45"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [46], fixed author key marrero2021entanglement.",
+      "target": "ext:VirtDistShad24:46"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [47], fixed author key huang2021efficient.",
+      "target": "ext:VirtDistShad24:47"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [48], fixed author key acharya2021shadow.",
+      "target": "ext:VirtDistShad24:48"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [49], fixed author key zhang2023minimal.",
+      "target": "MinCliffMUB24"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [50], fixed author key zhou2023performance.",
+      "target": "ext:VirtDistShad24:50"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [51], fixed author key hu2023classical.",
+      "target": "ext:VirtDistShad24:51"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [52], fixed author key hu2022hamiltonian.",
+      "target": "ext:VirtDistShad24:52"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [53], fixed author key zhao2021fermionic.",
+      "target": "ext:VirtDistShad24:53"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [54], fixed author key lukens2021bayesian.",
+      "target": "ext:VirtDistShad24:54"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [55], fixed author key low2022classical.",
+      "target": "ext:VirtDistShad24:55"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [56], fixed author key ippoliti2023operator.",
+      "target": "ext:VirtDistShad24:56"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [57], fixed author key gu2023efficient.",
+      "target": "ext:VirtDistShad24:57"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [58], fixed author key o2022fermionic.",
+      "target": "ext:VirtDistShad24:58"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [59], fixed author key bertoni2022shallow.",
+      "target": "ext:VirtDistShad24:59"
+    },
+    {
+      "kind": "cites",
+      "note": "Physical p. 10, printed reference [60], fixed author key shivam2023classical.",
+      "target": "ext:VirtDistShad24:60"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "3f8f753d1ecf2ca6de1f5e3cc0ea687dc90e6e1bb7d298e37b34fa7b33215afa",
+    "url": "https://arxiv.org/pdf/2402.18829v2",
+    "version": "v2"
+  },
+  "summary": "Targets gate-noise-robust shadow estimation for near-term quantum devices by combining virtual distillation with qubit reset. A single control ancilla plus two n-qubit registers is repeatedly coupled by controlled swaps while one register is measured and reset mid-circuit; post-processing of Pauli-, Clifford-, or mixed-type randomized measurement records together with the ancillary X/Y flag recovers the real and imaginary parts of M-order cyclic traces, using a 2n+1-qubit workspace independent of the order M. Variance analyses for single-shot and U-statistic (distinct-shot) estimators cover the Pauli, Clifford, and mixed cases; with two equal blocks the stated fixed-precision shot counts scale as O(d^{3/2}) for Pauli shadows and O(d) for Clifford shadows (d=2^n), and a-block Clifford shadows give variance O((d/N)^a) with O(a^2 N^3) classical post-processing. Numerical simulations illustrate the error-mitigation benefit and the circuit-depth versus measurement-overhead trade-off. A recorded source erratum concerns the factorial normalization printed with Eq. (26) for the distinct-shot tensor.",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "statement": "For every dimension d and every d-by-d complex matrix P with trace one, the inverse snapshot matrix built from P by the inverse-snapshot construction has trace one; per-shot snapshots entering the distinct-shot tensor therefore keep unit trace."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "For any number a of slots and any family of d-by-d complex matrices S_1,...,S_a, the trace of the slot tensor formed as the ordered Kronecker product of the S_k equals the product of the individual traces."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.VirtDistShad24.DistinctShots.inverse_snapshot_trace",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.VirtDistShad24.DistinctShots.ordered_normalization"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.VirtDistShad24.DistinctShots.ordered_tensor_trace"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.VirtDistShad24.DistinctShots.ordered_weight_counts"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.VirtDistShad24.DistinctShots.printed_four_shots"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.VirtDistShad24.DistinctShots.printed_weight_eq_scaled"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.VirtDistShad24.DistinctShots.slot_tensor_trace",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.VirtDistShad24.DistinctShots.unordered_four_shots"
+    }
+  ],
+  "title": "Error mitigated shadow estimation based on virtual distillation",
+  "year": "2024"
+}

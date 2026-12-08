@@ -1,0 +1,955 @@
+{
+  "arxiv_id": "quant-ph/0505030",
+  "authors": [
+    "Christopher M. Dawson",
+    "Michael A. Nielsen"
+  ],
+  "cite_key": "SolovayKitaev05",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c001",
+      "kind": "theorem",
+      "locator": "Theorem 1 (Solovay-Kitaev)",
+      "statement": "Theorem 1 (Solovay-Kitaev) Let G be an instruction set for SU (d), and let a desired\naccuracy ǫ > 0 be given. There is a constant c such that for any U ∈ SU (d) there exists a\nfinite sequence S of gates from G of length O(logc (1/ǫ)) and such that d(U, S) < ǫ."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "Eqs. (8)-(9): gate-sequence length and compiler runtime",
+      "statement": "Substituting this value of n back into Eqs. (5) and (6) we obtain expressions for the length of\nthe approximating sequence and the time of execution, now as a function of ǫ rather than n:\n                                          \u0010                 \u0011\n                                lǫ = O lnln 5/ ln(3/2) (1/ǫ)                                (8)\n                                          \u0010                 \u0011\n                                tǫ = O lnln 3/ ln(3/2) (1/ǫ) .                              (9)\n\nThese are the desired expressions for the length and execution time. Note that the exponent\nin the first expression is ln 5/ ln(3/2) ≈ 3.97, while the exponent in the second expression is\nln 3/ ln(3/2) ≈ 2.71."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c003",
+      "kind": "lemma",
+      "locator": "Lemma 1",
+      "statement": "Lemma 1 Suppose V, W, Ṽ , and W̃ are unitaries such that d(V, Ṽ ), d(W, W̃ ) < ∆, and also\nd(I, V ), d(I, W ) < δ. Then:\n                    d(V W V † W † , Ṽ W̃ Ṽ † W̃ † ) < 8∆δ + 4∆δ 2 + 8∆2 + 4∆3 + ∆4 .\n                                                                                    (14)"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c004",
+      "kind": "lemma",
+      "locator": "Lemma 2 (Based on Theorem 4.5.2 on page 288 of [11])",
+      "statement": "Lemma 2 (Based on Theorem 4.5.2 on page 288 of [11]) Let H be a traceless d-dimensional\nHermitian matrix. Then we can find Hermitian F and G such that:\n\n                               [F, G]   = iH                                                    (24)\n                                                  \u0012         \u00131/2\n                                                      d−1\n                           kF k, kGk ≤ d1/4\n                                                                   p\n                                                                    kHk.                        (25)\n                                                       2"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c005",
+      "kind": "lemma",
+      "locator": "Lemma 3",
+      "statement": "Lemma 3 Suppose F and G are Hermitian matrices such that kF k, kGk < δ. Then:\n\n              d (exp(iF ) exp(iG) exp(−iF ) exp(−iG), exp(i × i[F, G])) ≤ c1 δ 3 ,           (32)\n\nfor some constant c1 ≈ 4."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c006",
+      "locator": "Section 5.2 result: balanced commutators in SU(d)",
+      "statement": "In this subsection our goal is to show that if U satisfies d(I, U ) < ǫ then there exist V and\n                                                                                     √\nW satisfying d(V W V † W † , U ) < cgc′ ǫ3/2 and such that d(I, V ), d(I, W ) < cgc′′ ǫ, for some\nconstants cgc′ and cgc′′ . The proof combines two lemmas."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "Clifford+T 实例有真实词长界；一般递推和 Eq. (8)/(9) 有算术证明。尚无一般 SK 程序到 l_n/t_n 的桥、压缩指针表示、精度停止深度、qudit 基网枚举成本及原文明确保留的有限精度算术成本。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SolovayKitaev05/MainResults/SKTheorem.lean",
+          "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.SKTheorem.solovay_kitaev_su2_cliffordT",
+          "note": "完整类型：∃ K e : ℝ, 0 < K ∧ 0 < e ∧ ∀ ε : ℝ, 0 < ε → ε ≤ e → ∀ U ∈ su2Set, ∃ u : List (Fin 3), ‖U - ctEval u‖ ≤ ε ∧ (u.length : ℝ) ≤ K * (Real.log ε⁻¹) ^ skExponent。这里 su2Set/ctEval/skExponent 的完整 FQN 分别为 Qatlib.Concepts.UnbiasedBases.ThreeBasis.su2Set、...QuantumInfo.SU2.ctEval、...QuantumInfo.SU2.skExponent；只支持固定 SU(2) 门族长度。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SolovayKitaev05/MainResults/CostRecurrence.lean",
+          "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.CostRecurrence.time_le_const_mul_three_pow",
+          "note": "完整类型：(t : ℕ → ℝ) → (K : ℝ) → 0 ≤ K → (∀ n, t (n + 1) ≤ 3 * t n + K) → (n : ℕ) → t n ≤ (t 0 + K / 2) * 3 ^ n。只解假设的 Eq. (3) 递推，不证明实际编译器满足该递推。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SolovayKitaev05/MainResults/LengthTimeScaling.lean",
+          "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.LengthTimeScaling.eq8_length_exponent",
+          "note": "完整类型：{R : ℝ} → 0 < R → {n : ℕ} → (3 / 2 : ℝ) ^ n = R → (5 : ℝ) ^ n = R ^ skLengthExponent，其中 skLengthExponent = Real.log 5 / Real.log (3 / 2)。只是 Eq. (8) 的指数恒等式。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SolovayKitaev05/MainResults/LengthTimeScaling.lean",
+          "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.LengthTimeScaling.eq9_runtime_exponent",
+          "note": "完整类型：{R : ℝ} → 0 < R → {n : ℕ} → (3 / 2 : ℝ) ^ n = R → (3 : ℝ) ^ n = R ^ skRuntimeExponent，其中 skRuntimeExponent = Real.log 3 / Real.log (3 / 2)。只是 Eq. (9) 的指数恒等式，不是运行时间定理。"
+        }
+      ],
+      "rank": "C+",
+      "target": "Eqs. (1)–(9) 的精度递推、长度 O(log^{ln5/ln(3/2)}(1/ε))≈O(log^3.97(1/ε))、压缩表示的经典运行时间 O(log^{ln3/ln(3/2)}(1/ε))≈O(log^2.71(1/ε))，以及 qudit 和 m 门总编译开销。"
+    },
+    "circuit": {
+      "boundary": "已有固定 Clifford+T 字母表上的存在性门词及其 ctEval 矩阵逼近，不含任意指令集、一般 qudit 递归程序、基本近似查找或压缩数据结构；固定门族结果不能冒充通用编译器。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SolovayKitaev05/MainResults/SKTheorem.lean",
+          "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.SKTheorem.solovay_kitaev_su2_cliffordT",
+          "note": "完整类型：∃ K e : ℝ, 0 < K ∧ 0 < e ∧ ∀ ε : ℝ, 0 < ε → ε ≤ e → ∀ U ∈ Qatlib.Concepts.UnbiasedBases.ThreeBasis.su2Set, ∃ u : List (Fin 3), ‖U - Qatlib.Concepts.UnbiasedBases.ThreeBasis.QuantumInfo.SU2.ctEval u‖ ≤ ε ∧ (u.length : ℝ) ≤ K * (Real.log ε⁻¹) ^ Qatlib.Concepts.UnbiasedBases.ThreeBasis.QuantumInfo.SU2.skExponent。只覆盖 SU(2) Clifford+T 门词。"
+        }
+      ],
+      "rank": "C",
+      "target": "§3 与 §5.1 的九行递归 SK 门词生成、基本近似网、精确/近似平衡交换子、五段复合及指针压缩输出的语义。"
+    },
+    "math": {
+      "boundary": "Lemma 1 已完整证明；Lemma 2 仅 Eq. (24)，Lemma 3 为 0≤δ≤1/2 且常数 64 的充分界；SU(2) 有精确平衡交换子和 Clifford+T 多对数逼近。一般 SU(d)/任意 G 的 Theorem 1、Eq. (25)、Eq. (33) 常数链仍未闭合。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SolovayKitaev05/MainResults/SKTheorem.lean",
+          "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.SKTheorem.solovay_kitaev_su2_cliffordT",
+          "note": "完整类型：∃ K e : ℝ, 0 < K ∧ 0 < e ∧ ∀ ε : ℝ, 0 < ε → ε ≤ e → ∀ U ∈ Qatlib.Concepts.UnbiasedBases.ThreeBasis.su2Set, ∃ u : List (Fin 3), ‖U - Qatlib.Concepts.UnbiasedBases.ThreeBasis.QuantumInfo.SU2.ctEval u‖ ≤ ε ∧ (u.length : ℝ) ≤ K * (Real.log ε⁻¹) ^ Qatlib.Concepts.UnbiasedBases.ThreeBasis.QuantumInfo.SU2.skExponent。只覆盖 d=2 的 H,T,T⁻¹ 词及充分小 ε。"
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/SolovayKitaev05/MainResults/CommutatorPerturbation.lean",
+          "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.CommutatorPerturbation.lemma1_commutator_perturbation",
+          "note": "完整类型：{E : Type*} → [NormedRing E] → [StarRing E] → [CStarRing E] → {V W V' W' : E} → V ∈ unitary E → W ∈ unitary E → V' ∈ unitary E → W' ∈ unitary E → {Δ δ : ℝ} → ‖V - V'‖ < Δ → ‖W - W'‖ < Δ → ‖V - 1‖ < δ → ‖W - 1‖ < δ → ‖V * W * star V * star W - V' * W' * star V' * star W'‖ < 8 * Δ * δ + 4 * Δ * δ ^ 2 + 8 * Δ ^ 2 + 4 * Δ ^ 3 + Δ ^ 4。C*-代数形式涵盖原文矩阵 Lemma 1。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SolovayKitaev05/MainResults/HermitianDecomposition/GeneralDecomposition.lean",
+          "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.HermitianDecomposition.exists_hermitian_commutator_of_trace_zero",
+          "note": "完整类型：{d : ℕ} → [NeZero d] → (H : Matrix (ZMod d) (ZMod d) ℂ) → H.IsHermitian → H.trace = 0 → ∃ F G : Matrix (ZMod d) (ZMod d) ℂ, F.IsHermitian ∧ G.IsHermitian ∧ F * G - G * F = Complex.I • H。覆盖任意正 d 的 Eq. (24)，结论没有任何 Eq. (25) 范数界。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SolovayKitaev05/MainResults/ExponentialCommutator.lean",
+          "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.exp_commutator_hermitian",
+          "note": "完整类型：{ι : Type*} → [Fintype ι] → [DecidableEq ι] → [Nonempty ι] → (F G : Matrix ι ι ℂ) → F.IsHermitian → G.IsHermitian → (δ : ℝ) → ‖F‖ ≤ δ → ‖G‖ ≤ δ → 0 ≤ δ → δ ≤ 1/2 → ‖exp(I•F) * exp(I•G) * exp(-(I•F)) * exp(-(I•G)) - exp(-(F * G - G * F))‖ ≤ 64 * δ ^ 3。给出 Lemma 3 的充分三阶界，但限小 δ 且未优化为原文约 4 的常数。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SolovayKitaev05/MainResults/BalancedCommutator.lean",
+          "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.BalancedCommutator.balanced_commutator_su2_exact",
+          "note": "完整类型：{U : Matrix (Fin 2) (Fin 2) ℂ} → U ∈ unitary (Matrix (Fin 2) (Fin 2) ℂ) → U.det = 1 → ∃ V W : Matrix (Fin 2) (Fin 2) ℂ, V ∈ unitary (Matrix (Fin 2) (Fin 2) ℂ) ∧ W ∈ unitary (Matrix (Fin 2) (Fin 2) ℂ) ∧ V.det = 1 ∧ W.det = 1 ∧ U = V * W * star V * star W ∧ ‖V - 1‖ ≤ Real.sqrt 2 * Real.sqrt ‖U - 1‖ ∧ ‖W - 1‖ ≤ Real.sqrt 2 * Real.sqrt ‖U - 1‖。仅为 SU(2) 精确分解，不是一般 SU(d) 的 Eq. (33)。"
+        }
+      ],
+      "rank": "C+",
+      "target": "v2 Definition 1 的任意有限、逆封闭、稠密 SU(d) 指令集上的 Theorem 1，§4 的 SU(2) 平衡交换子与 Lemma 1，§5 的 Lemma 2/3 及 Eq. (33) 一般维数近似交换子。"
+    },
+    "resource": {
+      "boundary": "固定 SU(2) 实例有门数界；一般经典运行时间只有假定递推的解，没有实际程序成本、压缩输出账本、m 门误差分配或有限精度计费。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SolovayKitaev05/MainResults/SKTheorem.lean",
+          "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.SKTheorem.solovay_kitaev_su2_cliffordT",
+          "note": "完整类型：∃ K e : ℝ, 0 < K ∧ 0 < e ∧ ∀ ε : ℝ, 0 < ε → ε ≤ e → ∀ U ∈ su2Set, ∃ u : List (Fin 3), ‖U - ctEval u‖ ≤ ε ∧ (u.length : ℝ) ≤ K * (Real.log ε⁻¹) ^ skExponent。命名空间同 SKTheorem.lean；仅固定门族、充分小 ε 的门数。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SolovayKitaev05/MainResults/CostRecurrence.lean",
+          "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.CostRecurrence.time_le_const_mul_three_pow",
+          "note": "完整类型：(t : ℕ → ℝ) → (K : ℝ) → 0 ≤ K → (∀ n, t (n + 1) ≤ 3 * t n + K) → (n : ℕ) → t n ≤ (t 0 + K / 2) * 3 ^ n。是抽象费用递推界，不是实测或定义好的 SK 编译器运行时间。"
+        }
+      ],
+      "rank": "C",
+      "target": "按指令门数计量输出长度，按经典计算时间计量编译过程；包括单门 O(log^3.97)/O(log^2.71) 与 m 门总量 O(m log^3.97(m/ε))/O(m log^2.71(m/ε))。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [
+    {
+      "assessment": {
+        "basis": "Legacy known-mistakes record m001 (source_defect_confirmed, calibration snapshot 2026-11-29): exact third-order non-commutative expansion, an 85-digit operator-norm numerical replay and a recomputation for both ordered gate words. The original text is not available locally (source-index.json has no entry) and no network access is permitted, so this review cannot independently re-check the fixed source and records the defect as documented rather than confirmed.",
+        "status": "documented"
+      },
+      "claims": [
+        "c004",
+        "c005",
+        "c006"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/SolovayKitaev05/MainResults/HermitianDecomposition/GeneralDecomposition.lean",
+          "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.HermitianDecomposition.exists_hermitian_commutator_of_trace_zero"
+        },
+        {
+          "file": "Qatlib/Papers/SolovayKitaev05/MainResults/ExponentialCommutator.lean",
+          "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.exp_commutator_hermitian"
+        },
+        {
+          "file": "Qatlib/Papers/SolovayKitaev05/MainResults/BalancedCommutator.lean",
+          "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.BalancedCommutator.balanced_commutator_su2_exact"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/quant-ph/0505030v2",
+          "https://arxiv.org/abs/quant-ph/0505030"
+        ],
+        "locator": "§5.2 p.11 Lemma 2 Eqs. (24)-(25); pp.12-13 Lemma 3 Eqs. (32)-(33)"
+      },
+      "summary": "§5.2 composes Lemma 2 ([F,G] = iH, Eq. (24)) with Lemma 3 (Eq. (32)) to claim d(V W V† W†, U) < c'_gc ε^(3/2) for U with d(I,U) < ε (Eq. (33)). With U = exp(iH) the four-exponential group commutator converges to exp(i·i[F,G]) = exp(-H) = U†, not to U, so the printed construction targets U†; for the explicit choice F = tX, G = tY, H = 2t²Z the printed error is Θ(t²) (at least 2t² relative to 4t²) instead of Θ(t³). Swapping the two factors (or sending G to -G) restores a bound of order 64 t³."
+    }
+  ],
+  "id": "SolovayKitaev05",
+  "relations": [],
+  "source": {
+    "kind": "paper",
+    "sha256": "7f3eb90347ec8435aeac4e2be66ab8e26a4c33a1643c2e186d3d110c569d06b6",
+    "url": "https://arxiv.org/abs/quant-ph/0505030v2",
+    "version": "v2"
+  },
+  "summary": "本文是 Solovay–Kitaev（SK）定理的教学式综述与完整证明：对 SU(d) 的有限、逆封闭、稠密指令集 G 及任意精度 ε>0，任意 U∈SU(d) 都可由长度 O(log^c(1/ε)) 的 G 门序列逼近（Theorem 1）。作者把证明组织成一个经典编译算法：§3 给出递归 SK 程序与基本 ε-网，用平衡交换子把误差从 ε 收缩到约 ε^{3/2}；§4 在 SU(2) 上证明精确平衡交换子（Lemma 1 给出交换子对扰动的稳定性界）；§5 通过迹零 Hermitian 矩阵的交换子分解（Lemma 2）与四指数交换子的三阶展开（Lemma 3）推广到一般维数，得到 d(I,U)<ε 时 d(V W V† W†, U) = O(ε^{3/2})。代入递推即得输出长度 l_ε = O(log^{ln5/ln(3/2)}(1/ε)) ≈ O(log^{3.97}(1/ε)) 与编译运行时间 t_ε = O(log^{ln3/ln(3/2)}(1/ε)) ≈ O(log^{2.71}(1/ε))（Eqs. (8)–(9)），并讨论多比特门、SU(d) 与 m 个门的总编译开销。形式化侧已覆盖固定 Clifford+T 字母表上的存在性多对数门词、Lemma 1、SU(2) 精确平衡交换子、指数交换子的 64δ³ 界以及 Eq. (8)/(9) 的指数恒等式；一般 SU(d)/任意指令集的 Theorem 1、Eq. (25) 范数界与 Eq. (33) 常数链尚未闭合。另见 erratum e001：§5.2 的 Eq. (33) 组合存在因子次序缺陷，按原文乘序四指数交换子实际逼近 U† 而非 U，误差阶降为 Θ(t²)。",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "arXiv:quant-ph/0505030v2，§5.2，Eqs. (24)、(32)–(33)"
+      },
+      "id": "s001",
+      "scope": "2×2 Pauli 生成元与实际矩阵指数，算子范数；上界适用 0≤t≤1/2，下界适用 0≤t≤1/34。",
+      "statement": "取 F=tX、G=tY、H=2t²Z，并证明相应的指数因子和目标均属于 SU(2)。在原乘序中，四指数交换子的二阶生成元为 −iH，目标为 exp(iH)。算子范数误差相对 4t² 的偏差至多 68t³，小正 t 时至少为 2t²。交换两个因子后，目标误差至多 64t³。"
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "s002",
+      "statement": "对 w:ℕ、a c:Fin w、e:ℕ、neg:Bool、k:ℕ，若 4 ≤ e 且 1 ≤ k，则 HTC 词 htcWord w a c e neg k 的每个门都是 HTC 门，该词在局部反射门意义下合法，其编译电路的查询计数为 0；在 w+1 维清洁嵌入下，其程序矩阵与「清洁嵌入乘以局部 QFT 门矩阵 cp a c e neg」在相位意义下按容差 tolerance k 相互近似，辅助位在该容差下也得到恢复；并且该词长度不超过 (210 + 112·htCoefficient)·requestSize w (cp a c e neg) k 的四次方。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "statement": "在含单位元的 C*-代数中，若 K 与 K' 均为酉元，则 ‖K − K'‖ ≤ 2。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "statement": "对任意 ℂ 上有限维矩阵 a,b,c,d，‖a + b + c + d‖ ≤ ‖a‖ + ‖b‖ + ‖c‖ + ‖d‖。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s005",
+      "statement": "对任意 ℂ 上有限维矩阵 a1,…,a8，‖a1 + … + a8‖ ≤ ‖a1‖ + … + ‖a8‖。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s006",
+      "statement": "在 ℂ 上有限维矩阵空间中，常数矩阵 4 的算子范数满足 ‖4‖ = 4。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s007",
+      "statement": "对任意复矩阵 Z，‖4 * Z‖ ≤ 4 * ‖Z‖。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s008",
+      "statement": "对任意复矩阵 a,b,c，‖a * b * c‖ ≤ ‖a‖ * ‖b‖ * ‖c‖。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s009",
+      "statement": "对任意复矩阵 a,b,c,d，‖a * b * c * d‖ ≤ ‖a‖ * ‖b‖ * ‖c‖ * ‖d‖。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s010",
+      "statement": "对任意 n:ℕ，n 作为复矩阵（标量矩阵）的算子范数满足 ‖↑n‖ = n。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s011",
+      "statement": "对任意 n:ℕ 与复矩阵 Z，‖↑n * Z‖ ≤ ↑n * ‖Z‖。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s012",
+      "statement": "设 a1,…,a4 与 b1,…,b4 为复矩阵，M,ε 为满足 0 ≤ M、0 ≤ ε 的实数；若每个 ‖a_i‖、‖b_i‖ 均 ≤ M 且每个 ‖a_i − b_i‖ ≤ ε，则 ‖a1a2a3a4 − b1b2b3b4‖ ≤ 4·ε·M³。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s013",
+      "statement": "对任意复矩阵 a,b,c，‖a − c‖ ≤ ‖a − b‖ + ‖b − c‖。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s014",
+      "statement": "在 ℂ 上有限维矩阵空间中，常数矩阵 2 的算子范数满足 ‖2‖ = 2。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s015",
+      "statement": "对任意复矩阵 Z，‖2 * Z‖ ≤ 2 * ‖Z‖。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s016",
+      "statement": "若实数 δ 满足 0 ≤ δ ≤ 1/2，则 δ⁴ ≤ δ³·(1/2)。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s017",
+      "statement": "对任意 k:ℕ，6·2^k ≤ (k+3)!。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s018",
+      "statement": "对任意复数 a 与复矩阵 x1,…,x4，(a•x1)(a•x2)(a•x3)(a•x4) = a⁴•(x1x2x3x4)。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s019",
+      "statement": "对任意 a,b:ℂ 与复矩阵 x,y，(a•x)(b•y) = (a·b)•(x·y)。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s020",
+      "statement": "对任意 k:ℕ，2^(k+1) ≤ (k+2)!。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s021",
+      "statement": "底数 3/2 的自然对数满足 Real.log (3/2) > 0，因此由 ln 5/ln(3/2) 与 ln 3/ln(3/2) 给出的指数有定义且为正。"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s022",
+      "statement": "形式化把 Eq. (8) 中的序列长度指数冻结为常量 skLengthExponent，并证明它等于既有的 SU(2) 长度指数 skExponent，即 ln 5/ln(3/2)。"
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s023",
+      "statement": "取宽度为 w 的局部 QFT 门 g：若 g 是固定原语，则单字母词 {width := w, word := [g]} 被接受；任一被接受的综合字 p 满足存在 a 使 p.width = w + a、p 合法、且 p 的应答 oracle 调用数为 0；任一综合字 p 的门数等于其字母表长度且 oracle 调用数为 0。"
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s024",
+      "statement": "对任意 e 与符号 neg，二进相位角的绝对值满足 |dyadicPhaseAngle e neg| = 2π/2^e；当 k + 2 ≤ e 时其半角不超过容差 tolerance k；若角度输入 (bits, q) 满足 angleInputOK，则对 gateAngle g = some θ 有 |q − θ| ≤ 2^(−bits) 且存在整数 m 使 q = m/2^bits。"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "s025",
+      "statement": "对任意中窗综合器 S、宽度 w、局部 QFT 门 g 与精度 k，段 nextSegment S w g k 的应答 oracle 调用数为 0，其每个字母均为固定原语，且存在 a 使该段宽度等于 w + a；并存在常数 C, D 使 k ≥ 1 时该段字长 ≤ C·(requestSize w g k)^D。"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "s026",
+      "statement": "固定门综合的三项端点条款：clause1 汇合固定原语单字母词被接受、二进相位角绝对值为 2π/2^e、k + 2 ≤ e 时半角不超过容差、以及中窗段零应答 oracle、字母均为固定原语、宽度为 w + a；clause2 汇合二进角度输入 q = m/2^bits 且 |q − θ| ≤ 2^(−bits)、综合字门数等于字母数且零 oracle、接受字宽度为 w + a 且合法零 oracle；clause3 汇合中窗段字长的多项式上界 C·(requestSize)^D、请求位数等于 synthInputBits、综合字门数等于字母数。"
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.UnbiasedBases.ThreeBasis.CSD.SolovayKitaev.norm_groupCommutator_sub_le"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Concepts.UnbiasedBases.ThreeBasis.MiddleWindowFixedWord.htc_segment_approximation_ancilla_and_length",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.UnbiasedBases.ThreeBasis.QuantumInfo.SU2.exists_commutator_of_det_one"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.UnbiasedBases.ThreeBasis.QuantumInfo.SU2.exists_word_approx_polylog"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.BalancedCommutator.balanced_commutator_su2_exact"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.CommutatorPerturbation.lemma1_commutator_perturbation"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.CommutatorPerturbation.unitary_norm_sub_le_two",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.CostRecurrence.levelLength_eq_pow"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.CostRecurrence.levelLength_succ"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.CostRecurrence.time_le_const_mul_three_pow"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.CostRecurrence.time_le_three_pow"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.S1"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.S2"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.exp_commutator_hermitian"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.exp_commutator_third_order"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.exp_sub_lin_le"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.exp_sub_quad_le"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.expand_four"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.master_identity"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.norm_A_prod_sub_P"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.norm_Aexp_sub_q4_le"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.norm_Bq_le"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.norm_Err4_le"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.norm_Lin_sub_le"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.norm_P_sub_le"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.norm_Quad4_le"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.norm_Rem_le"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.norm_Trip4_le"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.norm_add4_le",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.norm_add8_le",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.norm_exp_four_smul_le"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.norm_exp_le_two"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.norm_four",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.norm_four_mul_le",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.norm_four_smul_exp_sub_q4_le"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.norm_mul3_le",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.norm_mul4_le",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.norm_natCast_matrix",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.norm_nat_mul_le",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.norm_prod4_sub_le",
+      "supplemental": "s012"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.norm_q4_le"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.norm_sub_le_add",
+      "supplemental": "s013"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.norm_two",
+      "supplemental": "s014"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.norm_two_mul_le",
+      "supplemental": "s015"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.pow_four_le_half",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.q4Prod_master"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.q4_eq"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.q4_eq_smul"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.six_mul_pow_two_le_factorial",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.smul_four_prod",
+      "supplemental": "s018"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.smul_mul_smul'",
+      "supplemental": "s019"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.ExponentialCommutator.two_pow_succ_le_factorial",
+      "supplemental": "s020"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.HermitianDecomposition.diag_zero_construction"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.HermitianDecomposition.exists_hermitian_commutator_of_trace_zero"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.HermitianDecomposition.exists_hermitian_commutator_zero_diagonal"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.HermitianDecomposition.fourierMat_entry_norm"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.HermitianDecomposition.fourierMat_orth"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.HermitianDecomposition.fourierMat_orth'"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.HermitianDecomposition.fourier_diag_conj"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.HermitianDecomposition.gval_star"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.HermitianDecomposition.gval_sub_ne_zero"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.HermitianDecomposition.mul_conj_entry"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.HermitianDecomposition.stdAddChar_conj"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.LengthTimeScaling.eq8_length_exponent"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.LengthTimeScaling.eq9_runtime_exponent"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.LengthTimeScaling.five_eq_rpow"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.LengthTimeScaling.log_three_halves_pos",
+      "supplemental": "s021"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.LengthTimeScaling.skLengthExponent_eq_frozen",
+      "supplemental": "s022"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.LengthTimeScaling.skLengthExponent_lt_four"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.LengthTimeScaling.skRuntimeExponent_lt_three"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.LengthTimeScaling.three_eq_rpow"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.LengthTimeScaling.three_lt_skLengthExponent"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.LengthTimeScaling.two_lt_skRuntimeExponent"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.SKTheorem.InstructionSet.inv_mem"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.SKTheorem.InstructionSet.mem_su"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.SKTheorem.InstructionSet.universal"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.SKTheorem.solovay_kitaev_su2_cliffordT"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.accepted_word_structure",
+      "supplemental": "s023"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.angle_input_is_dyadic",
+      "supplemental": "s024"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.clause1_endpoint",
+      "supplemental": "s026"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.clause2_endpoint",
+      "supplemental": "s026"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.clause3_endpoint",
+      "supplemental": "s026"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.dyadic_phase_angle_abs",
+      "supplemental": "s024"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.fixed_primitive_exact",
+      "supplemental": "s023"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.middle_window_ledger",
+      "supplemental": "s025"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.middle_window_legal",
+      "supplemental": "s025"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.middle_window_width",
+      "supplemental": "s025"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.middle_window_zero_oracle",
+      "supplemental": "s025"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.pauli_commutator_quadratic_sign",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.pauli_rotation_mem_su2",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.printed_pauli_commutator_quadratic_error",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.printed_pauli_commutator_quadratic_lower_bound",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.reversed_pauli_commutator_cubic_error",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.small_angle_below_tolerance",
+      "supplemental": "s024"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SolovayKitaev05.MainResults.synthesis_word_ledger",
+      "supplemental": "s023"
+    }
+  ],
+  "title": "The Solovay-Kitaev algorithm",
+  "venue": "Quantum Information and Computation review article",
+  "year": "2005"
+}

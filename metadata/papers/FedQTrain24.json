@@ -1,0 +1,222 @@
+{
+  "arxiv_id": "2409.02763",
+  "authors": [
+    "Chen-Yu Liu",
+    "Samuel Yen-Chi Chen"
+  ],
+  "cite_key": "FedQTrain24",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c001",
+      "locator": "Main result: batched parameter generation reduces qubit usage to ⌈log2⌈m/nmlp⌉⌉",
+      "statement": "• Reduction of qubit count in QT: Utilizing the batched\n\n                                           existing QML models [14]. It has been shown theoretically that                         parameter generation approach, we reduce the qubit usage\n                                                                                                                                                             m\n                                           VQC can outperform classical models when certain conditions                            from ⌈log2 m⌉ to ⌈log2 ⌈ nmlp ⌉⌉, compared to the original\n                                                                                                                                  QT proposal. Here, m is the number of parameters of the\n                                              The views expressed in this article are those of the authors and do not             target classical model and nmlp is the batch size in the\n                                           represent the views of Wells Fargo. This article is for informational purposes         parameter generation approach. In the example examined\n                                           only. Nothing contained in this article should be construed as investment\n                                           advice. Wells Fargo makes no express or implied warranties and expressly               in this study, qubit usage is reduced from 19 to as low\n                                           disclaims all legal, tax, and accounting implications related to this article.         as 8 qubits."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "Section IV (Quantum-Train with batched parameter generation), p.3: m parameters are divided into nch chunks of nnlp parameters each, nch = ceil(m/nnlp)",
+      "statement": "The m parameters of the target model are partitioned into nch = ceil(m / nnlp) chunks, each chunk containing nnlp parameters; the mapping model G~beta consumes one basis-measurement probability per chunk and emits the whole chunk, so the number of basis states needed is nch rather than m."
+    },
+    {
+      "aspects": [
+        "resource",
+        "circuit"
+      ],
+      "id": "c003",
+      "locator": "Section VI (Result and discussion), p.4: VGG-like CNN with 285226 parameters, nnlp in {2000,1000,500}, L = 5, qubit usage 8/9/10 versus 19 for vanilla QT",
+      "statement": "For the 285226-parameter CIFAR-10 VGG-like CNN with repetition L = 5, the batched scheme requires 8, 9 and 10 qubits at nnlp = 2000, 1000 and 500 respectively, compared with 19 qubits for the original QT, and the resulting chunk counts are 143, 286 and 571."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "Formalised: the closed form and the pointwise bound N <= ceil(log2 m) for all m, n > 0, hence logarithmic growth in m. Not formalised: no IsBigO/Theta statement in m, no O(polylog m) trainable-parameter count, and the measurement-shot claim has no formula in the source, so no asymptotic target can be pinned for it.",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.FedQTrain24.MainResults.BatchedQubitBound.batchedQubits_le_qnnQubits"
+        },
+        {
+          "fqn": "Qatlib.Papers.FedQTrain24.MainResults.BatchedQubitBound.batchedQubits_eq_clog_chunkCount"
+        }
+      ],
+      "rank": "C",
+      "target": "The qubit count N = ceil(log2 ceil(m/nnlp)) as a function of the parameter count m, the O(polylog(m)) trainable-parameter budget of theta and beta (Section III p.2), and the claim that fewer qubits mitigate the exponential measurement-shot requirement (Section IV p.3); scale variable m."
+    },
+    "circuit": {
+      "boundary": "No gate, register or semantic declaration exists in the library; only the qubit-count arithmetic is formalised, so the direct proof of this target has not started.",
+      "covered_by": [],
+      "rank": "D",
+      "target": "Circuit target (Eqs. (1)-(3), p.2; Eqs. (5)-(6), p.3): the VQC word |psi(theta)> = (prod_i CU3_{i,i+1} prod_j U3_j)^L |0>^(x)N with U3(mu,phi,lambda) and CU3 = I (x)|0><0| + U3 (x)|1><1|, plus the register process in which one basis-measurement probability is decoded by the MLP into a batch of nnlp parameters."
+    },
+    "math": {
+      "boundary": "Formalised: the chunk partition is a true ceiling (m <= nch*n < m+n), the nnlp = 1 degeneration, N = Nat.clog 2 nch, the reduction direction and the two-sided deficit <= ceil(log2 nnlp) + 1. Not formalised: the state/probability/MLP semantics of Eqs. (4)-(6), the O(polylog m) trainable-parameter count, and the generalization-error statement (reported only empirically).",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.FedQTrain24.MainResults.BatchedQubitBound.qubit_reduction_general"
+        },
+        {
+          "fqn": "Qatlib.Papers.FedQTrain24.MainResults.BatchedQubitBound.chunkCount_spec"
+        },
+        {
+          "fqn": "Qatlib.Papers.FedQTrain24.MainResults.BatchedQubitBound.batchedQubits_eq_clog_chunkCount"
+        }
+      ],
+      "rank": "B",
+      "target": "Section IV (Eqs. (4)-(7), p.3): the m parameters are cut into nch = ceil(m/nnlp) chunks of nnlp parameters, each chunk decoded from one basis-measurement probability by G~beta, giving N = ceil(log2 ceil(m/nnlp)) qubits, with vanilla QT the case nnlp = 1."
+    },
+    "resource": {
+      "boundary": "Formalised: the three exact benchmark qubit counts and the 19 reference, the two-sided saving bound for all m, n, and the nnlp = 1 degeneration. Not formalised: the O(polylog m) budget for theta and beta, and any measurement-shot budget (the source gives no counting rule).",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.FedQTrain24.MainResults.BatchedQubitBound.cifar10_qubit_usage"
+        },
+        {
+          "fqn": "Qatlib.Papers.FedQTrain24.MainResults.BatchedQubitBound.qnnQubits_le_batchedQubits_add"
+        },
+        {
+          "fqn": "Qatlib.Papers.FedQTrain24.MainResults.BatchedQubitBound.qnnQubits_285226"
+        }
+      ],
+      "rank": "B",
+      "target": "Resource target in qubits and trainable parameters: for the 285226-parameter CIFAR-10 CNN, 8 / 9 / 10 qubits at nnlp = 2000 / 1000 / 500 versus 19 for vanilla QT (Section VI p.4); saving approximately ceil(log2 nnlp) qubits (Section IV p.3); theta and beta together carry only O(polylog(m)) parameters."
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "FedQTrain24",
+  "relations": [],
+  "source": {
+    "kind": "paper",
+    "sha256": "6dda0b5c530c974ed49cb806d13c0375aada82e92109a1728adb979996b4c07a",
+    "url": "https://arxiv.org/abs/2409.02763v1",
+    "version": "v1"
+  },
+  "summary": "Federated Quantum-Train (FedQT) embeds the Quantum-Train scheme in federated learning: each quantum client uses an N-qubit QNN |psi(theta)> together with an MLP mapping model G~beta to generate the local parameters of a target classical model, which alone is used at inference time. The main contribution is batched parameter generation: the m target parameters are split into nch = ceil(m/nnlp) chunks of nnlp parameters, one chunk per basis-measurement probability, so the qubit count drops from N = ceil(log2 m) to N = ceil(log2 ceil(m/nnlp)), saving about ceil(log2 nnlp) qubits, with vanilla QT recovered at nnlp = 1. On a 285226-parameter VGG-like CNN for CIFAR-10 the batched scheme needs 8 / 9 / 10 qubits at nnlp = 2000 / 1000 / 500 instead of 19, and experiments indicate reduced generalization error and overfitting relative to purely classical training.",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "statement": "Auxiliary arithmetic fact used to evaluate the ceiling logarithm: for natural numbers n and k, if 2^(k-1) < n and n <= 2^k then Nat.clog 2 n = k; this identifies the bit-length of a ceiling count and is not itself a result stated in the paper."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.FedQTrain24.MainResults.BatchedQubitBound.batchedQubits_285226_1000"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.FedQTrain24.MainResults.BatchedQubitBound.batchedQubits_285226_2000"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.FedQTrain24.MainResults.BatchedQubitBound.batchedQubits_285226_500"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.FedQTrain24.MainResults.BatchedQubitBound.batchedQubits_eq_clog_chunkCount"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.FedQTrain24.MainResults.BatchedQubitBound.batchedQubits_le_qnnQubits"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.FedQTrain24.MainResults.BatchedQubitBound.batchedQubits_one"
+    },
+    {
+      "claims": [
+        "c002",
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.FedQTrain24.MainResults.BatchedQubitBound.chunkCount_285226_1000"
+    },
+    {
+      "claims": [
+        "c002",
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.FedQTrain24.MainResults.BatchedQubitBound.chunkCount_285226_2000"
+    },
+    {
+      "claims": [
+        "c002",
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.FedQTrain24.MainResults.BatchedQubitBound.chunkCount_285226_500"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.FedQTrain24.MainResults.BatchedQubitBound.chunkCount_le_self"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.FedQTrain24.MainResults.BatchedQubitBound.chunkCount_one"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.FedQTrain24.MainResults.BatchedQubitBound.chunkCount_spec"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.FedQTrain24.MainResults.BatchedQubitBound.cifar10_qubit_usage"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.FedQTrain24.MainResults.BatchedQubitBound.clog_two_eq_of_bounds",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.FedQTrain24.MainResults.BatchedQubitBound.qnnQubits_285226"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.FedQTrain24.MainResults.BatchedQubitBound.qnnQubits_le_batchedQubits_add"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.FedQTrain24.MainResults.BatchedQubitBound.qubit_reduction_general"
+    }
+  ],
+  "title": "Federated Quantum-Train with Batched Parameter Generation",
+  "venue": "arXiv preprint",
+  "year": "2024"
+}

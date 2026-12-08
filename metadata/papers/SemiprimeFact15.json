@@ -1,0 +1,689 @@
+{
+  "arxiv_id": "1511.04385",
+  "authors": [
+    "Frédéric Grosshans",
+    "Thomas Lawson",
+    "François Morain",
+    "Benjamin Smith"
+  ],
+  "cite_key": "SemiprimeFact15",
+  "claims": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c001",
+      "kind": "lemma",
+      "locator": "Lemma 1",
+      "statement": "Lemma 1. Let $N = p _ { 1 } p _ { 2 } = ( 2 q _ { 1 } + 1 ) ( 2 q _ { 2 } + 1 )$ be a safe semiprime, with $q _ { 1 } \\neq q _ { 2 }$ and $q _ { 1 } , q _ { 2 } > 2$ (so in particular, $p _ { 1 }$ and $p _ { 2 }$ are distinct safe primes greater than 3). Then\n\n1. ordN (2) is either q1q2 or 2q1q2.  \n2. QOFA yields $d \\in \\{ q _ { 1 } , q _ { 2 } , q _ { 1 } q _ { 2 } , 2 q _ { 1 } , 2 q _ { 2 } , 2 q _ { 1 } q _ { 2 } \\}$ with probability $\\begin{array} { r } { 1 - \\frac { 1 } { q _ { 1 } q _ { 2 } } \\tilde { \\mathbf { \\Omega } } \\sim 1 - \\frac { 4 } { N } ; } \\end{array}$ otherwise, $d \\in \\{ 1 , 2 \\}$"
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "Main result: one-call safe-semiprime factoring",
+      "statement": "We present an algorithm which, given one call to QOFA, factors safe semiprimes N with probability 1  4/N . In contrast, for a single query of QOFA, SFA’s classical routines fail to factor these numbers half the\n\ntime."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c003",
+      "locator": "Core observation: divisors of 2q1q2 recover the factors",
+      "statement": "At the core of our algorithm is the simple observation that for these numbers, the output d of QOFA always divides $2 q _ { 1 } q _ { 2 }$ , and all divisors of $2 q _ { 1 } q _ { 2 }$ , except 1 and 2, allow to compute $p _ { 1 }$ and $p _ { 2 }$ ."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "整个 SafeSemiprime 家族上已有精确失败概率和严格 4/N<1/(q₁q₂)，支持核心尺度，故为 C+；但没有 N→∞ 的渐近等价/指数位长定理，也没有由 SFA 成功率推出期望调用数至少 2 的声明，§IV 的“order of magnitude”仅为作者经验表述。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SemiprimeFact15/MainResults/QofaOutput.lean",
+          "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.useful_probability",
+          "note": "完整类型：theorem useful_probability (cs : SafeSemiprime) (r : ℕ) (hr : r = cs.q1 * cs.q2 ∨ r = 2 * cs.q1 * cs.q2) : 1 - (badTCount r : ℚ) / (r : ℚ) = 1 - 1 / ((cs.q1 : ℚ) * cs.q2)；实际边界：对每个安全半素数及两种合法阶给出精确成功概率，不是极限或位长渐近命题。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SemiprimeFact15/MainResults/QofaOutput.lean",
+          "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.four_div_N_lt_inv_q1q2",
+          "note": "完整类型：theorem four_div_N_lt_inv_q1q2 (cs : SafeSemiprime) : (4 : ℚ) / (cs.N : ℚ) < 1 / ((cs.q1 : ℚ) * cs.q2)；实际边界：统一证明 4/N 严格小于实际失败率，为 ∼4/N 提供有限实例比较，但未单独证明比值趋于 1。"
+        }
+      ],
+      "rank": "C+",
+      "target": "随 N 及其输入位长增长，核对理想 QOFA 失败概率 1/(q₁q₂)∼4/N、失败率随位长指数下降，以及 SFA 每次至多 1/2 成功所对应的期望 QOFA 调用数至少 2。"
+    },
+    "circuit": {
+      "boundary": "Dev 已把基数 2 的单次模相位估计、经端点校正的连分数、3s<N 阈值与两条经校验的因子分支接在同一输出上。采用公共库的模乘置换线路，基础门编译和重复运行资源仍待补齐。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SemiprimeFact15/MainResults/CoreObservation.lean",
+          "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.sComplement_classification",
+          "note": "完整类型：theorem sComplement_classification (cs : SafeSemiprime) {d : ℕ} (hd : d ∣ 2 * cs.q1 * cs.q2) (h1 : d ≠ 1) (h2 : d ≠ 2) : sComplement d = 2 * cs.q1 ∨ sComplement d = 2 * cs.q2 ∨ sComplement d = 2 * cs.q1 * cs.q2；实际边界：验证 Algorithm 1 的奇偶预处理和三种后续分支，但不是完整寄存器/经典程序。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SemiprimeFact15/MainResults/CoreObservation.lean",
+          "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.quadratic_recovery",
+          "note": "完整类型：theorem quadratic_recovery (cs : SafeSemiprime) : ({((cs.N + 1) / 2 - 2 * cs.q1 * cs.q2) - Nat.sqrt (((cs.N + 1) / 2 - 2 * cs.q1 * cs.q2) * ((cs.N + 1) / 2 - 2 * cs.q1 * cs.q2) - cs.N), ((cs.N + 1) / 2 - 2 * cs.q1 * cs.q2) + Nat.sqrt (((cs.N + 1) / 2 - 2 * cs.q1 * cs.q2) * ((cs.N + 1) / 2 - 2 * cs.q1 * cs.q2) - cs.N)} : Finset ℕ) = {cs.p1, cs.p2}；实际边界：验证 Algorithm 1 else 分支的输出算术，不覆盖阈值选择、Failure 或 QOFA 调用/复用。"
+        }
+      ],
+      "rank": "C+",
+      "target": "实现 Algorithm 1 的经典后处理：一次 QOFA(2,N)、d 的奇偶统一、s=2 失败、s<N/3 时线性返回、否则二次恢复，并在失败时复用同一 QOFA 线路；QOFA 本身是原文授予的量子原语，不额外虚构门级目标。"
+    },
+    "math": {
+      "boundary": "Lemma 1 两部分、奇偶统一和线性/二次因子恢复均已有直接证明，核心安全半素数数学接近 B。Dev 已将 Algorithm 1 的两条复原分支、实际有限精度采样与同一输出的成功率合并。仍缺抽象 CRT SFA 计数到实际 (Z/NZ)ˣ/QOFA 的运输，以及 §IV gcd(r,N)、小素数 ℓ 技巧和数值比较，故取 B-。",
+      "covered_by": [
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/SemiprimeFact15/MainResults/OrderStructure.lean",
+          "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.orderOf_two_N",
+          "note": "完整类型：theorem orderOf_two_N (cs : SafeSemiprime) : orderOf (2 : ZMod cs.N) = cs.q1 * cs.q2 ∨ orderOf (2 : ZMod cs.N) = 2 * cs.q1 * cs.q2；实际边界：精确覆盖 Lemma 1(1)，SafeSemiprime 已封装 q₁≠q₂、q₁,q₂>2 及所有素性/乘积前提。"
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/SemiprimeFact15/MainResults/QofaOutput.lean",
+          "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.lemma1_part2",
+          "note": "完整类型：theorem lemma1_part2 (cs : SafeSemiprime) (r : ℕ) (hr : r = cs.q1 * cs.q2 ∨ r = 2 * cs.q1 * cs.q2) : (∀ t, qofaOutput r t ∈ usefulSet cs.q1 cs.q2 ∪ badSet) ∧ (badTCount r : ℚ) / (r : ℚ) = 1 / ((cs.q1 : ℚ) * cs.q2)；实际边界：精确覆盖理想 QOFA 的 d=r/gcd(t,r)、均匀相位 t∈{1,…,r} 下输出集合与失败概率，不包含近似 QFT/模糊输出的实现误差。"
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/SemiprimeFact15/MainResults/CoreObservation.lean",
+          "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.sComplement_classification",
+          "note": "完整类型：theorem sComplement_classification (cs : SafeSemiprime) {d : ℕ} (hd : d ∣ 2 * cs.q1 * cs.q2) (h1 : d ≠ 1) (h2 : d ≠ 2) : sComplement d = 2 * cs.q1 ∨ sComplement d = 2 * cs.q2 ∨ sComplement d = 2 * cs.q1 * cs.q2；实际边界：完整覆盖非 1/2 因子经 Algorithm 1 lines 4–5 奇偶统一后的三种情形，尚未与阈值分支和返回语句打包。"
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/SemiprimeFact15/MainResults/CoreObservation.lean",
+          "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.quadratic_recovery",
+          "note": "完整类型：theorem quadratic_recovery (cs : SafeSemiprime) : ({((cs.N + 1) / 2 - 2 * cs.q1 * cs.q2) - Nat.sqrt (((cs.N + 1) / 2 - 2 * cs.q1 * cs.q2) * ((cs.N + 1) / 2 - 2 * cs.q1 * cs.q2) - cs.N), ((cs.N + 1) / 2 - 2 * cs.q1 * cs.q2) + Nat.sqrt (((cs.N + 1) / 2 - 2 * cs.q1 * cs.q2) * ((cs.N + 1) / 2 - 2 * cs.q1 * cs.q2) - cs.N)} : Finset ℕ) = {cs.p1, cs.p2}；实际边界：精确证明 s=2q₁q₂ 时 Eq.(5)/Algorithm 1 的自然数平方根恢复；另两个线性情形由 linear_recovery_q1/q2 覆盖，但三者尚无统一算法输出声明。"
+        }
+      ],
+      "rank": "B-",
+      "target": "在不同奇素数 q₁,q₂>2 的安全半素数 N=(2q₁+1)(2q₂+1) 上，验证 ord_N(2) 的两种可能、理想 QOFA 输出分布与 1−1/(q₁q₂) 成功概率、所有非 1/2 因子的因子恢复，并对照 SFA 单次完美求阶的 1/2 成功率及 §IV 一般整数改进。"
+    },
+    "resource": {
+      "boundary": "单次 QOFA 口径包括整个求阶采样。当前实际 M 点模乘置换线路使用 M(M−1)/2 次模乘 oracle 调用与 M(M−1)+2 个宏门。在 M>2N² 时一次成功率至少 (8/π²)(1−1/(q₁q₂))。原理想精确失败率、SFA 抽象半数成功分别已有证明；实际单位群运输及重复资源仍待证明。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SemiprimeFact15/MainResults/QofaOutput.lean",
+          "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.lemma1_part2",
+          "note": "完整类型：theorem lemma1_part2 (cs : SafeSemiprime) (r : ℕ) (hr : r = cs.q1 * cs.q2 ∨ r = 2 * cs.q1 * cs.q2) : (∀ t, qofaOutput r t ∈ usefulSet cs.q1 cs.q2 ∪ badSet) ∧ (badTCount r : ℚ) / (r : ℚ) = 1 / ((cs.q1 : ℚ) * cs.q2)；实际边界：支持单次理想 QOFA 样本的失败预算，但该类型没有查询计数或重复执行资源语义。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SemiprimeFact15/MainResults/SfaModel.lean",
+          "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.sfa_count_half",
+          "note": "完整类型：theorem sfa_count_half (q1 q2 : ℕ) (hq1 : q1.Prime) (hq2 : q2.Prime) (h1 : 2 < q1) (h2 : 2 < q2) [NeZero q1] [NeZero q2] : 2 * sfaSuccessCount q1 q2 = Fintype.card (UnitModel q1 q2)；实际边界：在抽象加法 CRT UnitModel 上证明实际偶阶/半阶测试恰半数输入成功，对应完美求阶的比较；未运输到具体 (Z/NZ)ˣ，也未推出不完美 QOFA 的期望调用数。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SemiprimeFact15/MainResults/FourierFactor.lean",
+          "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.safe_semiprime_actual_fourier_factor",
+          "note": "One actual modular phase-estimation execution and continued-fraction readout followed by verified postprocessing. Gives a finite-clock lower bound and exact query and macro-gate counts for the existing modular-permutation circuit."
+        }
+      ],
+      "rank": "C+",
+      "target": "以 QOFA 调用为首要计费单位，验证 Algorithm 1 每次恰一次调用、失败概率 1/(q₁q₂)、失败可重复同一线路，并对照随机 a 的 SFA 期望调用数至少 2；保留单次与重复试验的区别。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "SemiprimeFact15",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] P. W. Shor, “Algorithms for quantum computation: Discrete logarithms and factoring,” in Proc. 35th Annu. Symp. Foundations of Computer Science and IEEE Computer Society and Los Alamitos and CA, pp. 124–134, 1994. Ed. S. Goldwasser.",
+      "target": "ext:5322"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] P. W. Shor, “Polynomial time algorithms for prime factorization and discrete logarithms on a quantum computer,” SIAM J. Sci. Statist. Comput., vol. 26, p. 1484, 1997.",
+      "target": "ShorFactoring97"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] M. A. Nielsen and I. L. Chuang, Quantum Computation and Quantum Information. Cambridge U.P., 2000.",
+      "target": "ext:5324"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] L. M. K. Vandersypen, M. Steffen, G. Breyta, C. S. Yannoni, M. H. Sherwood, and I. L. Chuang, “Experimental realization of Shor’s quantum factoring algorithm using nuclear magnetic resonance,” Nature, vol. 414, no. 6866, pp. 883–887, 2001.",
+      "target": "ext:5325"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] C.-Y. Lu, D. E. Browne, T. Yang, and J.-W. Pan, “Demonstration of a compiled version of Shor’s quantum factoring algorithm using photonic qubits,” Phys. Rev. Lett., vol. 99, no. 25, p. 250504, 2007.",
+      "target": "ext:5326"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] B. P. Lanyon, T. J. Weinhold, N. K. Langford, M. Barbieri, D. F. V. James, A. Gilchrist, and A. G. White, “Experimental demonstration of a compiled version of Shor’s algorithm with quantum entanglement,” Phys. Rev. Lett., vol. 99, p. 250505, Dec 2007.",
+      "target": "ext:5327"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] A. Politi, J. C. F. Matthews, and J. L. O’Brien, “Shor’s quantum factoring algorithm on a photonic chip,” Science, vol. 325, no. 5945, p. 1221, 2009.",
+      "target": "ext:5328"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] E. Martin-Lopez, A. Laing, T. Lawson, R. Alvarez, X.-\nQ. Zhou, and J. L. O’Brien, “Experimental realization of Shor’s quantum factoring algorithm using qubit recycling,” Nat Photon, vol. 6, pp. 773–776, 11 2012.",
+      "target": "ext:5329"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] E. Lucero, R. Barends, Y. Chen, J. Kelly, M. Mariantoni, A. Megrant, P. O’Malley, D. Sank, A. Vainsencher, J. Wenner, T. White, Y. Yin, A. N. Cleland, and J. M. Martinis, “Computing prime factors with a Josephson phase qubit quantum processor,” Nat Phys, vol. 8, pp. 719–723, 10 2012.",
+      "target": "ext:5330"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] T. Monz, D. Nigg, E. A. Martinez, M. F. Brandl, P. Schindler, R. Rines, S. X. Wang, I. L. Chuang, and R. Blatt, “Realization of a scalable Shor algorithm,” Science, vol. 351, no. 6277, pp. 1068–1070, 2016.",
+      "target": "ext:5331"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] R. Laubenbacher and D. Pengelley, “ ‘Voici ce que j’ai trouvé:’ Sophie Germain’s grand plan to prove Fermat’s last theorem,” Historia Mathematica, vol. 37, no. 4, pp. 641–692, 2010.",
+      "target": "ext:5332"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] J. M. Pollard, “Theorems on factorization and primality testing,” Mathematical Proceedings of the Cambridge Philosophical Society, vol. 76, pp. 3049–3052, 1974.",
+      "target": "ext:5333"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] H. W. Lenstra, Jr., “Factoring integers with elliptic curves,” Ann. of Math. (2), vol. 126, no. 3, pp. 649–673, 1987.",
+      "target": "ext:5334"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] R. L. Rivest and R. D. Silverman, “Are ‘strong’ primes needed for RSA?.” Cryptology ePrint Archive, Report 2001/007, 2001.",
+      "target": "ext:5335"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] National Institute of Standards and Technology, FIPS PUB 186-4: Digital Signature Standard (DSS). Gaithersburg, MD 20899–8900, USA: National Institute of Stan-\ndards and Technology, July 2013.",
+      "target": "ext:5336"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] R. Cramer and V. Shoup, “Signature schemes based on the strong RSA assumption,” ACM Trans. Inf. Syst. Secur., vol. 3, pp. 161–185, Aug. 2000.",
+      "target": "ext:5337"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] G. Leander, “Improving the Success Probability for Shor’s Factoring Algorithm,” arXiv:quant-ph/0208183, Aug. 2002.",
+      "target": "ext:5338"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] I. L. Markov and M. Saeedi, “Constant-optimized quantum circuits for modular multiplication and exponentiation,” Quantum Info. Comput., vol. 12, pp. 361–394, May 2012.",
+      "target": "ext:5339"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] T. Lawson, “Odd orders in Shor’s factoring algorithm,” Quantum Information Processing, vol. 14, no. 3, pp. 831– 838, 2015.",
+      "target": "ext:5340"
+    },
+    {
+      "kind": "cites",
+      "note": "[20] E. Knill, “On Shor’s quantum factor finding algorithm: Increasing the probability of success and tradeoffs involving the Fourier transform modulus,” Tech. Rep. LAUR-95-3350, Los Alamos National Laboratory, 1995.",
+      "target": "ext:5341"
+    },
+    {
+      "kind": "cites",
+      "note": "[21] J. A. Smolin, G. Smith, and A. Vargo, “Oversimplifying quantum factoring,” Nature, vol. 499, pp. 163–165, 2013.",
+      "target": "ext:5342"
+    },
+    {
+      "kind": "cites",
+      "note": "[22] R. L. Rivest, A. Shamir, and L. Adleman, “A method for obtaining digital signatures and public-key cryptosystems,” Communications of the ACM, vol. 21, pp. 120– 126, 1978.",
+      "target": "ext:5343"
+    },
+    {
+      "kind": "cites",
+      "note": "[23] G. L. Miller, “Riemann’s hypothesis and tests for primality,” Journal of Computer and System Sciences, vol. 13, no. 3, pp. 300 – 317, 1976.",
+      "target": "ext:5344"
+    },
+    {
+      "kind": "cites",
+      "note": "[24] D. Coppersmith, “An approximate Fourier transform useful in quantum factoring,” Tech. Rep. RC 19642, IBM, 1994.",
+      "target": "ext:5345"
+    },
+    {
+      "kind": "cites",
+      "note": "[25] R. Cleve and J. Watrous, “Fast parallel circuits for the quantum Fourier transform,” in Proceedings 41st Annual Symposium on Foundations of Computer Science, pp. 526–536, 2000.",
+      "target": "ext:5346"
+    },
+    {
+      "kind": "cites",
+      "note": "[26] D. Cheung, “Improved bounds for the approximate QFT,” in Proceedings of the Winter International Synposium on Information and Communication Technologies, WISICT ’04, pp. 1–6, Trinity College Dublin, 2004.",
+      "target": "ext:5347"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "4c5d4ab0d7656210bc5fd2d9e61c24bbb9570874c6be5a3669b5091fd76a94b0"
+  },
+  "summary": "The paper studies mathematical properties of a restricted number-theoretic instance family. The library formalizes finite arithmetic, order and probability relationships under the source assumptions.",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "scope": "Supporting mathematical results under the precise hypotheses of the linked public Lean declarations.",
+      "statement": "Elementary arithmetic relations between prime factors, divisibility and multiplicative structure."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "scope": "Supporting mathematical results under the precise hypotheses of the linked public Lean declarations.",
+      "statement": "Mathematical soundness properties of the specified finite Fourier model."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "scope": "Supporting mathematical results under the precise hypotheses of the linked public Lean declarations.",
+      "statement": "Multiplicative-order identities for the stated algebraic model."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "scope": "Supporting mathematical results under the precise hypotheses of the linked public Lean declarations.",
+      "statement": "Finite counting and probability identities in the modeled output distribution."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s005",
+      "scope": "Supporting mathematical results under the precise hypotheses of the linked public Lean declarations.",
+      "statement": "Structural algebraic properties of the defined finite involution model."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s006",
+      "scope": "Supporting mathematical results under the precise hypotheses of the linked public Lean declarations.",
+      "statement": "Elementary modular arithmetic and divisibility lemmas supporting the finite number-theoretic model."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.SafeSemiprime.N_eq",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.SafeSemiprime.N_odd",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.SafeSemiprime.N_pos",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.SafeSemiprime.coprime_p1_p2",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.SafeSemiprime.p1_add_p2",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.SafeSemiprime.p1_eq",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.SafeSemiprime.p1_gt_three",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.SafeSemiprime.p1_gt_two",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.SafeSemiprime.p1_mul_p2",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.SafeSemiprime.p1_ne_p2",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.SafeSemiprime.p1_odd",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.SafeSemiprime.p1_prime",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.SafeSemiprime.p2_eq",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.SafeSemiprime.p2_gt_three",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.SafeSemiprime.p2_gt_two",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.SafeSemiprime.p2_odd",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.SafeSemiprime.p2_prime",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.SafeSemiprime.q1_ge_three",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.SafeSemiprime.q1_gt_two",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.SafeSemiprime.q1_ne_q2",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.SafeSemiprime.q1_odd",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.SafeSemiprime.q1_prime",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.SafeSemiprime.q2_ge_three",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.SafeSemiprime.q2_gt_two",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.SafeSemiprime.q2_odd",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.SafeSemiprime.q2_prime",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.SafeSemiprime.totient_N",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.SafeSemiprime.two_coprime_N",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.badTCount_q1q2",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.badTCount_two_q1q2",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.bad_filter_q1q2",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.bad_filter_two_q1q2",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.bad_probability",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.dvd_mul_prime_of_coprime",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.dvd_two_mul_prime",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.dvd_two_mul_q1q2",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.four_div_N_lt_inv_q1q2",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.lcm_of_prime_orders",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.lemma1_part2",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.linear_recovery_q1",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.linear_recovery_q2",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.not_two_dvd_q1",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.not_two_dvd_q1q2",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.not_two_dvd_q2",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.old_involution",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.orderOf_two_N"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.orderOf_two_zmod_of_safe_prime",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.p1_add_p2_eq_two_M",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.qofaOutput_dvd",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.qofaOutput_dvd_two_q1_q2",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.qofaOutput_eq_one_iff",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.qofaOutput_eq_two_iff",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.qofaOutput_mem_useful_or_bad",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.qofaOutput_not_useful_mem_bad",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.qofaOutput_self",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.quadratic_recovery",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.sComplement_classification",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.sComplement_of_even",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.sComplement_of_odd",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.safe_factor_postprocess_sound",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.safe_factor_postprocess_useful",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.safe_factor_readout_sound",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.safe_semiprime_actual_fourier_factor",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.sfa_count_half"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.sfa_negative",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.sfa_positive",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.sfa_success_iff",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.two_q1_add_one",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.two_q2_add_one",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.unitCrt_involution",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.SemiprimeFact15.MainResults.useful_probability",
+      "supplemental": "s004"
+    }
+  ],
+  "title": "Factoring Safe Semiprimes with a Single Quantum Query",
+  "venue": "arxiv",
+  "year": "2015"
+}

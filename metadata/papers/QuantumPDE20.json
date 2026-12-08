@@ -1,0 +1,716 @@
+{
+  "arxiv_id": "2002.07868",
+  "authors": [
+    "Andrew M. Childs",
+    "Jin-Peng Liu",
+    "Aaron Ostrander"
+  ],
+  "cite_key": "QuantumPDE20",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c014",
+      "kind": "theorem",
+      "locator": "Theorem 1",
+      "statement": "Theorem 1 (quantum FDM algorithm for Poisson's equation). There exists a quantum algorithm that outputs a state ε-close to |u⟩ (the state proportional to the exact solution of Poisson's equation on the grid) that runs in time Õ(d^6.5 log^4.5(|d^{2k+1}u/dx^{2k+1}|/ε) · sqrt(log[d^4 log^3(|d^{2k+1}u/dx^{2k+1}|/ε)/ε])) and makes Õ(d^4 log^3(|d^{2k+1}u/dx^{2k+1}|/ε) · sqrt(log[d^4 log^3(|d^{2k+1}u/dx^{2k+1}|/ε)/ε])) queries to the oracle for f."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c015",
+      "kind": "lemma",
+      "locator": "Lemma 2",
+      "statement": "Lemma 2. For k < (6/π²)^{1/3} n^{2/3}, the matrix L = r_0 I + Σ_{j=1}^k r_j (S^j + S^{-j}) with r_j the order-2k central finite difference coefficients of (3.4) has condition number κ(L) = O(n²)."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c016",
+      "kind": "lemma",
+      "locator": "Lemma 3",
+      "statement": "Lemma 3. For k < (6/π²)^{1/3} n^{2/3}, let L := r_0 I + Σ_{j=1}^k r_j (S^j + S^{-j}) with r_j as in (3.4). The d-dimensional Laplacian L' := L ⊗ I^{⊗d-1} + I ⊗ L ⊗ I^{⊗d-2} + ⋯ + I^{⊗d-1} ⊗ L has condition number κ(L') = O(d n²)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c017",
+      "kind": "lemma",
+      "locator": "Lemma 4",
+      "statement": "Lemma 4. Let u(x) be the exact solution of (Σ_{i=1}^d d²/dx_i²) u(x) = f(x). Let u⃗ ∈ R^{(2n)^d} encode the exact solution on the grid, u⃗ = Σ_j u(πj/n) ⊗ e_{j_i}. Let ū ∈ R^{(2n)^d} be the exact solution of the FDM linear system (1/h²) L' ū = f⃗, where L' is a d-dimensional (2k)th-order Laplacian with k < (6/π²)^{1/3} n^{3/2}, and f⃗ the discretized inhomogeneity. Then ‖u⃗ − ū‖ ≤ O(2^{d/2} n^{(d/2)−2k+1} |d^{2k+1}u/dx^{2k+1}| (e²/4)^k)."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c018",
+      "kind": "theorem",
+      "locator": "Theorem 2",
+      "statement": "Theorem 2 (quantum spectral algorithm for elliptic PDEs). Consider an instance of the quantum PDE problem (Problem 1: a second-order elliptic PDE with globally strictly diagonally dominant coefficients) with Dirichlet boundary conditions (4.28). Then there exists a quantum algorithm that produces a state whose amplitudes are proportional to u(x) on a set of interpolation nodes x (uniform grid nodes for periodic boundary conditions or Chebyshev–Gauss–Lobatto quadrature nodes for non-periodic boundary conditions), where u(x)/‖u(x)‖ is ε-close to û(x)/‖û(x)‖ in l2 norm for all nodes x, succeeding with probability Ω(1), with a flag indicating success, using ((d‖A‖_Σ)/(C‖A‖_*) + q d²) poly(log(g′/(g ε))) queries to the oracles of Section 4.4. Here ‖A‖_Σ := Σ_{‖j‖_1≤h} ‖A_j‖, ‖A‖_* := Σ_{j=1}^d |A_{j,j}|, C > 0 quantifies global strict diagonal dominance, g = min_x ‖û(x)‖, g′ bounds ‖û^{(n+1)}(x)‖, and q is the state-preparation parameter of (4.3). The gate complexity is larger than the query complexity by a factor of poly(log(d‖A‖_Σ/ε))."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c019",
+      "kind": "lemma",
+      "locator": "Lemma 5",
+      "statement": "Lemma 5. The quantum shifted Fourier transform QSFT F_n^s defined by (4.13) can be performed with gate complexity O(log n log log n). More generally, the d-dimensional QSFT defined by (4.14) can be performed with gate complexity O(d log n log log n)."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c020",
+      "kind": "lemma",
+      "locator": "Lemma 6",
+      "statement": "Lemma 6. The quantum cosine transform C_n defined by (4.22) can be performed with gate complexity O(log n log log n). More generally, the multi-dimensional QCT defined by (4.23) can be performed with gate complexity O(d log n log log n)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c021",
+      "kind": "lemma",
+      "locator": "Lemma 7",
+      "statement": "Lemma 7. Consider the case of periodic boundary conditions. Then for n ≥ 4, the largest and smallest singular values of D̄_n^{(2)} (the normalized second-derivative spectral matrix defined in (4.59)) satisfy σ_max(D̄_n^{(2)}) ≤ (2n)^{2.5} and σ_min(D̄_n^{(2)}) ≥ 1/√2. Proof appears in Appendix B."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c022",
+      "kind": "lemma",
+      "locator": "Lemma 8",
+      "statement": "Lemma 8. Consider the case of non-periodic boundary conditions. Then the largest and smallest singular values of D̄_n^{(2)} defined in (4.60) satisfy σ_max(D̄_n^{(2)}) ≤ n^4 and σ_min(D̄_n^{(2)}) ≥ 1/16. Proof appears in Appendix B."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c023",
+      "kind": "lemma",
+      "locator": "Lemma 9",
+      "statement": "Lemma 9. Let L = ⊕_{j=1}^d M_j = M_1 ⊗ I^{⊗d-1} + I ⊗ M_2 ⊗ I^{⊗d-2} + ⋯ + I^{⊗d-1} ⊗ M_d, where {M_j} are square matrices. If the largest and smallest singular values of M_j satisfy σ_max(M_j) ≤ s_j^max and σ_min(M_j) ≥ s_j^min, then the condition number of L satisfies κ_L ≤ (Σ_j s_j^max)/(Σ_j s_j^min)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c024",
+      "kind": "corollary",
+      "locator": "Corollary 1",
+      "statement": "Corollary 1. Consider an instance of the quantum PDE problem (Problem 1) for Poisson's equation (2.6) with Dirichlet boundary conditions (4.28). Then for n ≥ 4, the condition number of L_Poisson in the spectral-method linear system (4.37) satisfies κ_{L_Poisson} ≤ (2n)^4."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c025",
+      "kind": "lemma",
+      "locator": "Lemma 10",
+      "statement": "Lemma 10. Consider an instance of the quantum PDE problem (Problem 1) with Dirichlet boundary conditions (4.28). Then for n ≥ 4, the condition number of L in the linear system (4.37) satisfies κ_L ≤ (‖A‖_Σ/(C‖A‖_*)) (2n)^4, where ‖A‖_Σ := Σ_{‖j‖_1≤2} |A_j| = Σ_{j1,j2=1}^d |A_{j1,j2}|, ‖A‖_* := Σ_{j=1}^d |A_{j,j}|, and C > 0 quantifies the extent to which the global strict diagonal dominance condition (2.8) holds."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c026",
+      "kind": "lemma",
+      "locator": "Lemma 11",
+      "statement": "Lemma 11. Let O_f be a unitary oracle that maps |0⟩|0⟩ to a state proportional to |0⟩|f⟩, and |φ⟩|0⟩ to |φ⟩|0⟩ for any |φ⟩ orthogonal to |0⟩; let O_x be a unitary oracle that maps |0⟩|0⟩ to |0⟩|0⟩, |j⟩|0⟩ to a state proportional to |j⟩|γ^{j+}⟩ for j ∈ [d], and |j+d⟩|0⟩ to a state proportional to |j+d⟩|γ^{j−}⟩ for j ∈ [d]. Suppose ‖|f⟩‖, ‖|γ^{j+}⟩‖, ‖|γ^{j−}⟩‖ and A_{j,j} for j ∈ [d] are known. Define q as the ratio in (4.98). Then the normalized quantum state |B⟩ ∝ Σ_{‖k‖_∞≤n} Σ_{j=1}^d (f̂_k + A_{j,j} γ̂_k^{j+} + A_{j,j} γ̂_k^{j−}) |k_1⟩…|k_d⟩ can be prepared with gate and query complexity O(q d² log n log log n)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c027",
+      "locator": "Section 3.5, Eq. (3.43) and the preceding subspace decomposition (also the 2n+2-vertex variant below Eq. (3.43))",
+      "statement": "Method of images for homogeneous boundary conditions: for Poisson's equation on [-1,1] with homogeneous Dirichlet (resp. Neumann) conditions, the solution extended to R is periodic with period 4 (resp. 2), so it suffices to work on [0,2π) with the cycle graph on 2n vertices. Restricting R^{2n} to the symmetric subspace span{e_j + e_{2n+1-j}}_{j=1..n} (Neumann) or the antisymmetric subspace span{e_j - e_{2n+1-j}}_{j=1..n} (Dirichlet) yields a (2k)th-order finite-difference system L''u'' = f'' whose matrix has entries [L'']_{i,j} = r_{|i-j|} ± r_{i+j-1} for i ≤ k, r_{|i-j|} for k < i ≤ n-k, and r_{|i-j|} ± r_{2n-i-j+1} for n-k ≤ i, with sign + for Neumann and − for Dirichlet, where r_j are the order-2k coefficients (3.4) and r_j = 0 for j > k. The system can still be solved by the periodic-boundary-condition quantum FDM algorithm by preparing |f''⟩|+⟩ (Neumann) or |f''⟩|−⟩ (Dirichlet). Alternatively, on the cycle graph with 2n+2 vertices (boundary vertices 0 and n+1 fixed to 0) and antisymmetric subspace span{e_j - e_{2n+2-j}}_{j=1..n}, the same construction reproduces the Dirichlet graph Laplacian with (1,1) and (n,n) diagonal entries 3 and all other diagonal entries 2."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c028",
+      "locator": "Appendix B, Eq. (B.2)",
+      "statement": "For the periodic second-derivative spectral matrix D_n^{(2)} of (4.59) with n ≥ 4, the inverse is given entrywise by [(D_n^{(2)})^{-1}]_{k,k} = -1/((k-⌊n/2⌋)π)^2 for k ∈ [n+1]_0 \\ {⌊n/2⌋}, and [(D_n^{(2)})^{-1}]_{⌊n/2⌋,k} = 1/((k-⌊n/2⌋)π)^2 for every k ∈ [n+1]_0; in particular the centre row of the inverse is the all-ones row."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c029",
+      "locator": "Appendix B, Eqs. (B.1), (B.3), (B.4)",
+      "statement": "For n ≥ 4 the periodic D_n^{(2)} satisfies ‖D_n^{(2)}‖_∞ ≤ ((n+1)π/2)^2 ≤ (2n)^2 (maximum absolute column sum), and ‖(D_n^{(2)})^{-1}‖_F^2 ≤ 1 + 2Σ_{k≥1} 1/(kπ)^4 ≤ 2; consequently σ_max(D_n^{(2)}) ≤ √(n+1)‖D_n^{(2)}‖_∞ ≤ (2n)^{2.5} and σ_min(D_n^{(2)}) ≥ 1/‖(D_n^{(2)})^{-1}‖_F ≥ 1/√2."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c030",
+      "locator": "Appendix B, Eqs. (B.5), (B.19), (B.20)",
+      "statement": "For the non-periodic D_n^{(2)} of (4.60), ‖D_n^{(2)}‖_F^2 ≤ n^2 max_{k,r} (r(r^2-k^2)/σ_k)^2 ≤ n^8, and ‖(D_n^{(2)})^{-1}‖ = sup_{‖b‖≤1} ‖x‖ ≤ 12 < 16; hence σ_max(D_n^{(2)}) ≤ ‖D_n^{(2)}‖_F ≤ n^4 and σ_min(D_n^{(2)}) ≥ 1/‖(D_n^{(2)})^{-1}‖ ≥ 1/16."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c031",
+      "locator": "Section 4.5, proof of Theorem 2, Eqs. (4.105)-(4.108)",
+      "statement": "Choosing n := ⌊log(Ω)/log(log(Ω))⌋ with Ω = g'(1+ε)/(gε) guarantees the truncation error ‖û(x) - u(x)‖ ≤ max_x ‖û^{(n+1)}(x)‖ (e/2)^n ≤ g'/Ω = gε/(1+ε) =: δ, and ‖û(x)-u(x)‖ ≤ δ implies ‖û(x)/‖û(x)‖ - u(x)/‖u(x)‖‖ ≤ δ/min{‖û(x)‖,‖u(x)‖} ≤ δ/(g-δ) < ε, so the normalized output state is ε-close to û(x)/‖û(x)‖."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource",
+        "asymptotic"
+      ],
+      "id": "c032",
+      "locator": "Section 4.5, Eq. (4.111)",
+      "statement": "For Poisson's equation with homogeneous boundary conditions one has ‖A‖_Σ = ‖A‖_* = d and C = 1; the state-preparation complexity then reduces to d·poly(log(g'/gε)) because 2d applications of the QSFT/QCT and the postselection on the uniform superposition are unnecessary (γ = 0), so the overall query complexity is d·poly(log(g'/gε)), with gate complexity larger by a factor poly(log(d‖A‖_Σ/ε))."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c033",
+      "locator": "Section 4.3, proof of Lemma 10, Eqs. (4.79), (4.90)-(4.96)",
+      "statement": "In the proof of Lemma 10, writing L = L1 + L2 with L1 = A_{1,1} D_n^{(2)}⊗I^{⊗d-1} + ⋯ + A_{d,d} I^{⊗d-1}⊗D_n^{(2)}, one has ‖L‖ ≤ Σ_{‖j‖_1≤2} |A_j| n^4 = ‖A‖_Σ n^4, ‖L_2 L_1^{-1}‖ ≤ 1 - C, and ‖L_1^{-1}‖ ≤ 16/‖A‖_*, hence ‖L^{-1}‖ ≤ 16/(C‖A‖_*) and κ_L ≤ (‖A‖_Σ/(C‖A‖_*)) (2n)^4."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c034",
+      "locator": "Appendix A, Eqs. (A.10)-(A.14)",
+      "statement": "For the two-dimensional Poisson example with periodic boundary conditions and n = 2, D_2 = diag(-iπ, 0, iπ) and D_2^2 = diag(-π^2, 0, -π^2), so the 9×9 matrix D_2^2⊗I + I⊗D_2^2 has rank (n+1)^d - 1 = 8; adding the single row Σ_{k1,k2=0}^2 c_{k1,k2} = γ (the condition u(0,0) = γ), or alternatively fixing c_{1,1} = γ, yields a full-rank linear system."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c035",
+      "locator": "Appendix A, Eqs. (A.17)-(A.27)",
+      "statement": "For the Chebyshev example with n = 3 the difference matrices are D_3 = [[0,1,0,3],[0,0,4,0],[0,0,0,6],[0,0,0,0]] and D_3^2 = [[0,0,4,0],[0,0,0,24],[0,0,0,0],[0,0,0,0]]; in general rank(D_n^2) = n - 1, so a second derivative has truncation order n - 2 with coefficients determined by c_2,…,c_n (e.g. u'' = 4c_2 T_0 + 24c_3 T_1), and the differential-equation rows (A.21) together with the boundary-condition rows (A.25) form the full-rank matrix D_3^{(2)}⊗I + I⊗D_3^{(2)} with D_3^{(2)} = [[0,0,4,0],[0,0,0,24],[1,-1,1,-1],[1,1,1,1]]."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "已确认原文提出该维目标；库内没有 QLSA、块编码或 Hamiltonian simulation 的复杂度推导，也没有 d、n、ε 的规模函数或大 O/Õ 渐近陈述，尚无任何渐近证据。",
+      "rank": "D",
+      "target": "定理 1 的运行时间 Õ(d^{6.5} log^{4.5}(|d^{2k+1}u/dx^{2k+1}|/ε)·√(log[d⁴ log³(|d^{2k+1}u/dx^{2k+1}|/ε)/ε]))（式 3.1）随 d 与 log(1/ε) 的标度；定理 2 的总复杂度 ((d‖A‖_Σ)/(C‖A‖_*)+q d²)·poly(log(g′/(gε)))（式 4.1）随 d、‖A‖、q 的标度；以及引理 2/3 的 κ = O(n²)、O(d n²) 与引理 5/6 的 O(d log n log log n)。计算模型为量子线路加 QLSA/谱方法，规模变量为 d、n、ε。"
+    },
+    "circuit": {
+      "boundary": "已确认原文提出该维目标；库内只有经典矩阵 D_n^(2) 及其逆与范数结果，没有门词、oracle 接口、寄存器过程或 QSFT/QCT 的组合语义，线路维无任何 Lean 证据。",
+      "rank": "D",
+      "target": "§4 的线路构造：量子平移 Fourier 变换 QSFT（引理 5，式 4.13/4.14，门数 O(log n log log n)、d 维 O(d log n log log n)）；量子余弦变换 QCT（引理 6，式 4.22/4.23）；以及引理 11 的状态制备线路，含 oracle O_f、O_x 的接口与 |B⟩ 的制备（门与查询 O(q d² log n log log n)）。"
+    },
+    "math": {
+      "boundary": "已形式化的是周期谱矩阵 D_n^(2) 的显式逆（B.2）、(B.1)/(B.3)/(B.4) 的行和与 Frobenius 范数界，引理 7 的 σ_max ≤ (2n)^{5/2}、σ_min ≥ 1/√2（n ≥ 4），以及引理 9 抽象张量模态条件数比这一局部代数部分。缺口：引理 2/3 的 κ = O(n²)、O(d n²)，引理 4 的 FDM 截断误差，引理 8 的非周期 (4.60) 奇异值界，引理 10 与推论 1 的具体条件数界，以及定理 1/2 的端到端误差、成功概率与自适应阶 k(ε)；定理 2 的插值节点误差与状态制备未形式化。",
+      "covered_by": [
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/QuantumPDE20/MainResults/PeriodicSpectralBound.lean",
+          "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.lemma7_sigmaMax",
+          "note": "‖periodicSecondDerivative n‖ ≤ √((2n)^5)（n ≥ 4），即 σ_max(D_n^(2)) ≤ (2n)^{5/2}，与引理 7/式 (4.61) 一致，经 (B.1) 行和估计与 Frobenius 比较证得。"
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/QuantumPDE20/MainResults/PeriodicSpectralBound.lean",
+          "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.lemma7_sigmaMin",
+          "note": "‖x‖ ≤ √2·‖D x‖，等价于 σ_min(D_n^(2)) ≥ 1/√2，由显式逆 (B.2) 与 (B.3) 的 ‖D⁻¹‖ ≤ √2 得到。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QuantumPDE20/MainResults/PeriodicSpectralBound.lean",
+          "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.periodicSecondDerivative_mul_inv",
+          "note": "D_n^(2)·D_n^(2)⁻¹ = 1，支撑附录 B 式 (B.2) 的显式逆。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QuantumPDE20/MainResults/PeriodicSpectralBound.lean",
+          "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.periodicSecondDerivativeInv_opNorm_le",
+          "note": "‖(D_n^(2))⁻¹‖ ≤ √2，即 (B.3) 的算子范数界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QuantumPDE20/MainResults/PeriodicSpectralBound.lean",
+          "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.sum_sq_entries_le_two",
+          "note": "∑_{i,j} [D_n^(2)⁻¹]_{ij}² ≤ 2，对应 (B.4) 的 Frobenius 范数界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QuantumPDE20/MainResults/TensorGap.lean",
+          "fqn": "Qatlib.Papers.QuantumPDE20.tensor_mode_condition_bound",
+          "note": "张量模态幅度比 ≤ d·M/δ，支撑引理 9 的 κ_L ≤ (Σ s_j^max)/(Σ s_j^min) 抽象条件数估计。"
+        }
+      ],
+      "rank": "C",
+      "target": "固定版 arXiv:2002.07868v2 的核心数学结论：Poisson 方程高阶自适应有限差分离散（定理 1）与二阶椭圆 PDE 谱方法（定理 2）的解误差界与成功概率，以及支撑条件数估计的引理 2、3、4、7、8、9、10 与推论 1；模型为 n 个网格点/插值节点、空间维 d、误差参数 ε、对 f 的 oracle 访问、周期或 Dirichlet/Neumann 边界。"
+    },
+    "resource": {
+      "boundary": "已确认原文提出该维目标；无任何 oracle 调用次数或门计数的 Lean 证明，也没有把 D_n^(2) 的谱界接到查询或门预算的程序性证据。",
+      "rank": "D",
+      "target": "按 oracle 调用与门计费：定理 1 的 Õ(d⁴ log³(|d^{2k+1}u/dx^{2k+1}|/ε)·√(log[d⁴ log³(|d^{2k+1}u/dx^{2k+1}|/ε)/ε])) 次对 f 的 oracle 查询（式 3.2）；定理 2 的查询数 ((d‖A‖_Σ)/(C‖A‖_*)+q d²)poly(log(g′/(gε))) 与门数相对查询数的 poly(log(d‖A‖_Σ/ε)) 因子；引理 5/6/11 的门数预算 O(log n log log n)、O(d log n log log n)、O(q d² log n log log n)。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [
+    {
+      "assessment": {
+        "basis": "对固定版 arXiv:2002.07868v2 转录逐行复核：Lemma 2 的陈述与 (3.27) 均为 k < (6/π²)^{1/3} n^{2/3}，且 Lemma 2 的证明由 (3.27) 的因子 (1 − π²k³/(6n²))^{-1} 得到 λ₁ = Θ(1/n²)；当 k 达到 n^{3/2} 量级时该因子不再 有界，λ₁ = Θ(1/n²) 失效。Lemma 4 的证明 (3.34)-(3.35) 正是使用 λ₁ = Θ(1/n²) 并由此得到 n^{(d/2)−2k+1}，故其假设中的 n^{3/2} 无法支撑结论；§3.4 选取 k = c n^{2/3} 亦印证正确指数为 2/3。此处为可定位的指数印刷错误，不影响 提取的忠实性（c017 仍为 stated）。",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c017"
+      ],
+      "classification": "typo",
+      "id": "e001",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/abs/2002.07868",
+          "https://arxiv.org/pdf/2002.07868v2"
+        ],
+        "locator": "§3.3 Lemma 4 (data/papers/261.md line 319); cf. §3.2 Lemma 2 (line 187) and §3.4 \"k = c n^{2/3}\" (line 387)"
+      },
+      "summary": "Lemma 4 的假设写成 k < (6/π²)^{1/3} n^{3/2}，但其证明直接调用 Lemma 2 的 λ₁ = Θ(1/n²)，而 Lemma 2 及其证明 (3.27) 只在 k < (6/π²)^{1/3} n^{2/3} 时成立；§3.4 也明确取 k = c n^{2/3}（c = (6/π²)^{1/3}）。故 Lemma 4 陈述中的指数 n^{3/2} 与证明及全文用法不一致，应为 n^{2/3}。"
+    }
+  ],
+  "id": "QuantumPDE20",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] Andris Ambainis, Variable time amplitude amplification and quantum algorithms for linear algebra problems, 29th Symposium on Theoretical Aspects of Computer Science, vol. 14, pp. 636–647, LIPIcs, 2012, doi:10.4230/LIPIcs.STACS.2012.636.",
+      "target": "ext:9048"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] Richard Bellman, Dynamic programming, Princeton University Press, 1957.",
+      "target": "ext:9049"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] Ivo Babuˇska and Manil Suri, The h − p version of the finite element method with quasiuniform meshes, Mathematical Modelling and Numerical Analysis 21 (1987), no. 2, 199–238, doi:10.1051/m2an/1987210201991.",
+      "target": "ext:9050"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] Dominic W. Berry, Andrew M. Childs, Richard Cleve, Robin Kothari, and Rolando D. Somma, Simulating Hamiltonian dynamics with a truncated Taylor series, Physical Review Letters 114 (2015), no. 9, 090502, doi:10.1103/PhysRevLett.114.090502.",
+      "target": "ext:9051"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] , Exponential improvement in precision for simulating sparse Hamiltonians, Forum of Mathematics, Sigma 5 (2017), e8, doi:10.1145/2591796.2591854.",
+      "target": "ext:9052"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] Hans-Joachim Bungartz and Michael Griebel, Sparse grids, Acta Numerica 13 (2004), 147–269, doi:10.1017/S0962492904000182.",
+      "target": "ext:9053"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] Yudong Cao, Anargyros Papageorgiou, Iasonas Petras, Joseph Traub, and Sabre Kais, Quantum algorithm and circuit design solving the Poisson equation, New Journal of Physics 15 (2013), no. 1, 013021, doi:10.1088/1367-2630/15/1/013021.",
+      "target": "ext:9054"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] Andrew M. Childs, Robin Kothari, and Rolando D. Somma, Quantum algorithm for systems of linear equations with exponentially improved dependence on precision, SIAM Journal on Computing 46 (2017), no. 6, 1920–1950, doi:10.1137/16M1087072.",
+      "target": "ext:9055"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] Andrew M. Childs and Jin-Peng Liu, Quantum spectral methods for differential equations, doi:10.1007/s00220-020-03699-z.",
+      "target": "ext:9056"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] B. David Clader, Bryan C. Jacobs, and Chad R. Sprouse, Preconditioned quantum linear system algorithm, Physical Review Letters 110 (2013), no. 25, 250504, doi:10.1103/PhysRevLett.110.250504.",
+      "target": "ext:9057"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] Daniel T. Colbert and William H. Miller, A novel discrete variable representation for quantum mechanical reactive scattering via the S-matrix Kohn method, Journal of Chemical Physics 96 (1992), no. 3, 1982–1991, doi:10.1063/1.462100.",
+      "target": "ext:9058"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] Pedro C. S. Costa, Stephen Jordan, and Aaron Ostrander, Quantum algorithm for simulating the wave equation, Physical Review A 99 (2019), no. 1, 012323, doi:10.1103/PhysRevA.99.012323.",
+      "target": "ext:9059"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] Lawrence C. Evans, Partial differential equations (2nd ed.), American Mathematical Society, 2010, doi:10.1090/gsm/019.",
+      "target": "ext:9060"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] Fran¸cois Fillion-Gourdeau and Emmanuel Lorin, Simple digital quantum algorithm for symmetric first-order linear hyperbolic systems, Numerical Algorithms 82 (2019), 1009–1045, doi:10.1007/s11075-018-0639-3.",
+      "target": "ext:9061"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] C˘alin Ioan Gheorghiu, Spectral methods for differential problems, Casa C˘art¸ii de S¸tiint¸˘a Cluj-Napoca, 2007.",
+      "target": "ext:9062"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] Aram W. Harrow, Avinatan Hassidim, and Seth Lloyd, Quantum algorithm for linear systems of equations, Physical Review Letters 103 (2009), no. 15, 150502, doi:10.1103/PhysRevLett.103.150502.",
+      "target": "ext:9063"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] Roger A. Horn and Charles R. Johnson, Matrix analysis, Cambridge University Press, 2012, doi:10.1017/CBO9780511810817.",
+      "target": "ext:9064"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] Ian D. Kivlichan, Nathan Wiebe, Ryan Babbush, and Al´an Aspuru-Guzik, Bounding the costs of quantum simulation of many-body physics in real space, Journal of Physics A: Mathematical and Theoretical 50 (2017), no. 30, 305301, doi:10.1088/1751- 8121/aa77b8.",
+      "target": "ext:9065"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] Andreas Klappenecker and Martin Rotteler, Discrete cosine transforms on quantum computers, Proceedings of the 2nd International Symposium on Image and Signal Processing and Analysis, pp. 464–468, 2001, doi:10.1109/ISPA.2001.938674.",
+      "target": "ext:9066"
+    },
+    {
+      "kind": "cites",
+      "note": "[20] Benjamin P. Lanyon, James D. Whitfield, Geoff G. Gillett, Michael E. Goggin, Marcelo P. Almeida, Ivan Kassal, Jacob D. Biamonte, Masoud Mohseni, Ben J. Powell, Marco Barbieri, Al´an Aspuru-Guzik, and Andrew G. White, Towards quantum chemistry on a quantum computer, Nature Chemistry 2 (2010), no. 2, 106, doi:10.1038/nchem.483.",
+      "target": "ext:9067"
+    },
+    {
+      "kind": "cites",
+      "note": "[21] Jianping Li, General explicit difference formulas for numerical differentiation, Journal of Computational and Applied Mathematics 183 (2005), no. 1, 29–52, doi:10.1016/j.cam.2004.12.026.",
+      "target": "ext:9068"
+    },
+    {
+      "kind": "cites",
+      "note": "[22] Ashley Montanaro and Sam Pallister, Quantum algorithms and the finite element method, Physical Review A 93 (2016), no. 3, 032324, doi:10.1103/PhysRevA.93.032324.",
+      "target": "QuantumFEM15"
+    },
+    {
+      "kind": "cites",
+      "note": "[23] David Poulin, Angie Qarry, Rolando D. Somma, and Frank Verstraete, Quantum simulation of time-dependent Hamiltonians and the convenient illu-\nsion of Hilbert space, Physical Review Letters 106 (2011), no. 17, 170501, doi:10.1103/PhysRevLett.106.170501.",
+      "target": "ext:9070"
+    },
+    {
+      "kind": "cites",
+      "note": "[24] Markus P¨uschel, Martin R¨otteler, and Thomas Beth, Fast quantum Fourier transforms for a class of non-abelian groups, International Symposium on Applied Algebra, Algebraic Algorithms, and Error-Correcting Codes, pp. 148–159, 1999, doi:10.1007/3- 540-46796-3 15.",
+      "target": "ext:9071"
+    },
+    {
+      "kind": "cites",
+      "note": "[25] Markus Reiher, Nathan Wiebe, Krysta M. Svore, Dave Wecker, and Matthias Troyer, Elucidating reaction mechanisms on quantum computers, Proceedings of the National Academy of Sciences 114 (2017), no. 29, 7555–7560, doi:10.1073/pnas.1619152114.",
+      "target": "ext:9072"
+    },
+    {
+      "kind": "cites",
+      "note": "[26] Martin R¨otteler, Markus P¨uschel, and Thomas Beth, Fast signal transforms for quantum computers, Proceedings of the Workshop on Physics and Computer Science, pp. 31–43, 1999.",
+      "target": "ext:9073"
+    },
+    {
+      "kind": "cites",
+      "note": "[27] Norbert Schuch and Jens Siewert, Programmable networks for quantum algorithms, Physical Review Letters 91 (2003), no. 2, 027902, doi:10.1103/PhysRevLett.91.027902.",
+      "target": "ext:9074"
+    },
+    {
+      "kind": "cites",
+      "note": "[28] Jie Shen, Tao Tang, and Li-Lian Wang, Spectral methods: algorithms, analysis and applications, vol. 41, Springer Science & Business Media, 2011, doi:10.1007/978-3- 540-71041-7.",
+      "target": "ext:9075"
+    },
+    {
+      "kind": "cites",
+      "note": "[29] Jie Shen and Haijun Yu, Efficient spectral sparse grid methods and applications to high-dimensional elliptic problems, SIAM Journal on Scientific Computing 32 (2010), no. 6, 3228–3250, doi:10.1137/100787842.",
+      "target": "ext:9076"
+    },
+    {
+      "kind": "cites",
+      "note": "[30] Jie Shen and Haijun Yu, Efficient spectral sparse grid methods and applications to high-dimensional elliptic equations II. Unbounded domains, SIAM Journal on Scientific Computing 34 (2012), no. 2, A1141–A1164, doi:10.1137/110834950.",
+      "target": "ext:9077"
+    },
+    {
+      "kind": "cites",
+      "note": "[31] Vivek V. Shende, Stephen S. Bullock, and Igor L. Markov, Synthesis of quantumlogic circuits, IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems 25 (2006), no. 6, 1000–1010, doi:10.1109/TCAD.2005.855930.",
+      "target": "ext:9078"
+    },
+    {
+      "kind": "cites",
+      "note": "[32] Sergei Abramovich Smolyak, Quadrature and interpolation formulas for tensor products of certain classes of functions, Doklady Akademii Nauk, vol. 148, pp. 1042–1045, 1963.",
+      "target": "ext:9079"
+    },
+    {
+      "kind": "cites",
+      "note": "[33] Daniel Spielman, Rings, paths, and Cayley graphs (course notes), 2014, http://www. cs.yale.edu/homes/spielman/561/lect05-15.pdf.",
+      "target": "ext:9080"
+    },
+    {
+      "kind": "cites",
+      "note": "[34] Jie Shen and Tao Tang, Spectral and high-order methods with applications, 2006, Science Press Beijing, https://www.math.purdue.edu/∼shen7/sp intro12/book.pdf.",
+      "target": "ext:9081"
+    },
+    {
+      "kind": "cites",
+      "note": "[35] Shengbin Wang, Zhimin Wang, Wendong Li, Lixin Fan, Zhiqiang Wei, and Yongjian Gu, Quantum fast Poisson solver: the algorithm and modular circuit design, Quantum Information Processing 19 (2020), no. 6, 1–25, doi:10.1007/s11128-020-02669-7.",
+      "target": "FastPoisson19"
+    },
+    {
+      "kind": "cites",
+      "note": "[36] Jonathan Welch, Daniel Greenbaum, Sarah Mostame, and Al´an Aspuru-Guzik, Efficient quantum circuits for diagonal unitaries without ancillas, New Journal of Physics 16 (2014), no. 3, 033040, doi:10.1088/1367-2630/16/3/033040.",
+      "target": "ext:9083"
+    },
+    {
+      "kind": "cites",
+      "note": "[37] Stephen Wiesner, Simulations of many-body quantum systems by a quantum computer, arXiv:quant-ph/9603028 (1996).",
+      "target": "ManyBodySim96"
+    },
+    {
+      "kind": "cites",
+      "note": "[38] Christof Zalka, Efficient simulation of quantum systems by quantum computers, Fortschritte der Physik 46 (1998), no. 6-8, 877–879, doi:10.1002/(SICI)1521- 3978(199811)46:6/8<877::AID-PROP877>3.0.CO;2-A.",
+      "target": "ext:9085"
+    },
+    {
+      "kind": "cites",
+      "note": "[39] Christoph Zenger, Sparse grids, (1991), https://www5.in.tum.de/pub/zenger91sg.pdf.",
+      "target": "ext:9086"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "e0a8c02d8aab61264094e34f8d4af4f94724d82ac8ab48dcf15dc402d70016b3",
+    "url": "https://arxiv.org/pdf/2002.07868v2",
+    "version": "v2"
+  },
+  "summary": "研究问题：线性偏微分方程的量子求解。此前最好的量子 PDE 算法复杂度为 poly(1/ε)；本文利用高精度量子线性系统算法，把对误差容限 ε 的依赖降为 poly(log(1/ε))，总复杂度为 poly(d, log(1/ε))，其中 d 为空间维数。方法：一是针对 Poisson 方程的自适应阶有限差分法（定理 1），通过 2k 阶中心差分与量子线性系统算法求解离散系统，并论证条件数 O(d n²) 与截断误差；二是针对二阶椭圆方程的谱方法（定理 2），在周期边界下用 Fourier 谱、非周期边界下用 Chebyshev–Gauss–Lobatto 配置，配合量子平移 Fourier 变换、量子余弦变换与状态制备线路。主要结果：定理 1 的运行时间为 Õ(d^{6.5} log^{4.5}(|d^{2k+1}u/dx^{2k+1}|/ε)·√(log[d⁴ log³(|d^{2k+1}u/dx^{2k+1}|/ε)/ε]))，对 f 的查询数为 Õ(d⁴ log³(...)·√(log[...]))；定理 2 的查询数为 ((d‖A‖_Σ)/(C‖A‖_*)+q d²)poly(log(g′/(gε)))，门数多一个 poly(log(d‖A‖_Σ/ε)) 因子。库内形式化目前仅涉及周期谱矩阵 D_n^(2) 的显式逆、行和/Frobenius 范数界与引理 7 的奇异值界，以及引理 9 的抽象张量条件数部分，算法整体尚未形式化。",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "statement": "Given one-dimensional eigenvalue data eig : K → R with a zero eigenmode zeroMode (eig zeroMode = 0) and a gap eigenmode gapMode with eig gapMode = δ, for every tensor coordinate i : Fin d there exists a d-fold tensor mode (mode : Fin d → K) whose tensor-mode magnitude with respect to eig equals δ; i.e. the spectral gap of the one-dimensional factor is attained by a tensor mode in each coordinate direction."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c028"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.abs_sub_center_le"
+    },
+    {
+      "claims": [
+        "c028"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.center_val"
+    },
+    {
+      "claims": [
+        "c029"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.inv_entry_sq_le"
+    },
+    {
+      "claims": [
+        "c021"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.lemma7_sigmaMax"
+    },
+    {
+      "claims": [
+        "c021"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.lemma7_sigmaMin"
+    },
+    {
+      "claims": [
+        "c029"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.opNorm_le_of_row_sums"
+    },
+    {
+      "claims": [
+        "c029"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.opNorm_le_of_sum_sq"
+    },
+    {
+      "claims": [
+        "c028"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.periodicSecondDerivativeInv_center_center"
+    },
+    {
+      "claims": [
+        "c028"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.periodicSecondDerivativeInv_center_off"
+    },
+    {
+      "claims": [
+        "c028"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.periodicSecondDerivativeInv_off_diag"
+    },
+    {
+      "claims": [
+        "c028"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.periodicSecondDerivativeInv_off_off"
+    },
+    {
+      "claims": [
+        "c029"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.periodicSecondDerivativeInv_opNorm_le"
+    },
+    {
+      "claims": [
+        "c021"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.periodicSecondDerivative_center_row"
+    },
+    {
+      "claims": [
+        "c021"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.periodicSecondDerivative_diag"
+    },
+    {
+      "claims": [
+        "c028"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.periodicSecondDerivative_inv_mul"
+    },
+    {
+      "claims": [
+        "c028"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.periodicSecondDerivative_mul_inv"
+    },
+    {
+      "claims": [
+        "c021"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.periodicSecondDerivative_off_diag"
+    },
+    {
+      "claims": [
+        "c021"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.periodicSecondDerivative_off_row"
+    },
+    {
+      "claims": [
+        "c029"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.row_sq_center"
+    },
+    {
+      "claims": [
+        "c029"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.row_sq_off"
+    },
+    {
+      "claims": [
+        "c029"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.row_sum_center"
+    },
+    {
+      "claims": [
+        "c029"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.row_sum_le"
+    },
+    {
+      "claims": [
+        "c029"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.row_sum_off"
+    },
+    {
+      "claims": [
+        "c028"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.sub_center_ne_zero"
+    },
+    {
+      "claims": [
+        "c028"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.sum_inv_col_center"
+    },
+    {
+      "claims": [
+        "c028"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.sum_inv_col_off"
+    },
+    {
+      "claims": [
+        "c029"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.sum_inv_sq_erase_center_le"
+    },
+    {
+      "claims": [
+        "c029"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.sum_range_inv_sq_succ_le_two"
+    },
+    {
+      "claims": [
+        "c029"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.sum_sq_entries"
+    },
+    {
+      "claims": [
+        "c029"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.sum_sq_entries_le_two"
+    },
+    {
+      "claims": [
+        "c023"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.tensor_mode_condition_bound"
+    },
+    {
+      "claims": [
+        "c023"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPDE20.tensor_mode_gap"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPDE20.tensor_mode_gap_attained",
+      "supplemental": "s001"
+    }
+  ],
+  "title": "High-precision quantum algorithms for partial differential equations",
+  "venue": "arxiv",
+  "year": "2020"
+}

@@ -1,0 +1,699 @@
+{
+  "arxiv_id": "0912.0746",
+  "authors": [
+    "Boris Altshuler",
+    "Hari Krovi",
+    "Jeremie Roland"
+  ],
+  "cite_key": "AndersonLoc09",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c001",
+      "locator": "Main result: exponentially small gaps and failure of AQO",
+      "statement": "It turns out that due to a phenomenon similar to Anderson localization, exponentially small gaps appear close to the end of the adiabatic algorithm for large random instances of NP-complete problems. This implies that unfortunately, adiabatic quantum optimization fails: the system gets trapped in one of the numerous local minima."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c002",
+      "locator": "Statement (i): anti-crossings occur with finite probability",
+      "statement": "From Eq. (7), it follows that the anti-crossing probability for the instance with $M$ clauses is finite provided that $\\lambda \\ge \\lambda _ { * } \\sim N ^ { - 1 / 8 }$ ."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c003",
+      "locator": "Main result: minimal gap estimate (Eq. (9))",
+      "statement": "Combining this with Eq. (7), we see that an anti-crossing at $\\lambda$ close to $\\lambda _ { * }$ yields the minimum gap as small as $\\Delta _ { \\operatorname* { m i n } } \\sim \\mathrm { e x p } [ - ( n / 8 ) \\ln ( N / N _ { 0 } ) ]$ , where $N _ { 0 } = 1 6 A ^ { 8 } ( f ^ { ( 2 ) } ) ^ { - 2 } = O ( 1 )$ . We can estimate the distance $n$ between the assignments as $v ( \\alpha ) N$ , where $v ( \\alpha ) \\approx ( 4 / 9 ) ( 1 - \\exp ( - 3 \\alpha ) )$ , and obtain the final form of the minimal gap estimation\n\n$$\n\\Delta_ {\\mathrm {m i n}} \\sim \\exp [ (- v (\\alpha) N / 8) \\ln (N / N _ {0}) ]. \\tag {9}\n$$\n\nOne can see that as $N  \\infty$ , the gap indeed decreases even faster than an exponential - statement (ii). This implies that the adiabatic computation time exceeds $\\exp ( N )$ ."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "已知代数趋势；实际谱隙、随机事件及 ε 依赖仍待。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AndersonLoc09/MainResults/MainResult.lean",
+          "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.aqo_minimal_gap_super_exponential",
+          "note": "完整类型：(N0 v : ℝ) → 0 < N0 → 0 < v → ∃ N1 : ℝ, 0 < N1 ∧ ∀ N : ℝ, N1 ≤ N → gapFormula (v * N) N N0 ≤ Real.exp (-N) ∧ Real.exp N ≤ 1 / (gapFormula (v * N) N N0) ^ 2。给出公式及其倒数平方的统一最终界，不含随机模型、绝热定理适用前提或实际算法时间。"
+        }
+      ],
+      "rank": "C+",
+      "target": "N→∞ 时 λ*∼N^{-1/8}，v(α)≈(4/9)(1−e^{-3α})，Eq. (9) 的 Δ_min 比 e^{-cN} 更快衰减，并由 T∼1/(εΔ²) 推出绝热计算时间超过 e^N。"
+    },
+    "circuit": {
+      "covered_by": [],
+      "rank": "not_applicable",
+      "reason": "固定原文 §§b–j 研究含时绝热 Hamiltonian H(s) 及超立方体上的 Anderson 模型。文中仅引用 AQO 与线路模型等价的既有结果，没有本文自己的门词、oracle 线路、寄存器编译或门级语义目标。"
+    },
+    "math": {
+      "boundary": "现有 EC3 组合核、二能级代数与条件上的 Eq. (9) 尚未绑定真实随机多体谱或末态错误概率；Eq. (1) 的系数 4 更正见 e002，真实随机多体模型仍开放。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AndersonLoc09/MainResults/MinimalGap.lean",
+          "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.minimal_gap_eq9",
+          "note": "完整类型：(A f2 N n : ℝ) → 0 < A → 0 < f2 → 0 < N → Real.rpow (A * lambdaStar N f2) n = Real.exp (-(n / 8) * Real.log (N / N0 A f2))。这是 Eq. (9) 的实幂恒等式，不证明实际随机 EC3 最小能隙等于该式。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AndersonLoc09/MainResults/MainResult.lean",
+          "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.gap_ultra_small",
+          "note": "完整类型：(N0 v : ℝ) → 0 < N0 → 0 < v → ∃ N1 : ℝ, 0 < N1 ∧ ∀ N : ℝ, N1 ≤ N → gapFormula (v * N) N N0 ≤ Real.exp (-N)。结论仅关于显式 gapFormula，且是最终上界而非原文 ∼ 估计或随机典型能隙。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AndersonLoc09/MainResults/ComplexCrossing.lean",
+          "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.complex_crossing_det",
+          "note": "复耦合 2×2 行列式等于以 |V| 为实耦合的 2×2 行列式，仅为式 (1) 能隙代数的化简步骤。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AndersonLoc09/MainResults/ComplexCrossing.lean",
+          "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.complex_crossing_roots",
+          "note": "按原文实际复数非对角矩阵元，两个真正特征根的差为 sqrt((E₁−E₂)²+4|V|²)，适用任意复耦合。"
+        }
+      ],
+      "rank": "C+",
+      "target": "随机 Exact Cover 3 在 α 接近 α_s、N→∞ 时的 AQO 反交叉与 Anderson 局域化论证：statement (i) 反交叉以有限概率发生，statement (ii) Eq. (9) 最小能隙超指数小，并推出错误解概率趋于 1。"
+    },
+    "resource": {
+      "boundary": "条件谱隙公式的倒数平方已证，实际调度与时间/失败约束仍待。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AndersonLoc09/MainResults/MainResult.lean",
+          "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.aqo_minimal_gap_super_exponential",
+          "note": "完整类型：(N0 v : ℝ) → 0 < N0 → 0 < v → ∃ N1 : ℝ, 0 < N1 ∧ ∀ N : ℝ, N1 ≤ N → gapFormula (v * N) N N0 ≤ Real.exp (-N) ∧ Real.exp N ≤ 1 / (gapFormula (v * N) N N0) ^ 2。资源单位仅是 1/gapFormula² 的实数表达式，尚未证明等于任何实际协议的预期或最坏运行时间。"
+        }
+      ],
+      "rank": "C",
+      "target": "原文 AQO 的物理运行时间账本：为把激发概率维持在 ε 以下取 T∼1/(εΔ²)，Eq. (9) 推出大随机实例的计算时间超过 e^N，并据此否定多项式时间 AQO。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [
+    {
+      "assessment": {
+        "basis": "PDF pp. 8–12，Eqs. (6)–(9) 与微扰有效性讨论。v1 将典型候选对的四阶分裂尺度用于最低两条能级，继而从 Eq. (7) 声称 λ≈N^(−1/8) 时有有限反交叉概率，再由 Eq. (9) 给出极小能隙。Knysh–Smelyanskiy 对读指出最低能量需要按极值条件化，原方差外推不支持该概率。PNAS 正式版的 Anticrossings in AQO 与 Eqs. (7)–(10) 仍使用此推理。",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c001",
+        "c002",
+        "c003"
+      ],
+      "classification": "boundary",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/AndersonLoc09/MainResults/ExactCover.lean",
+          "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.instanceCost_eq_zero_iff"
+        },
+        {
+          "file": "Qatlib/Papers/AndersonLoc09/MainResults/ExactCover.lean",
+          "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.clause_energy_eq_ising"
+        },
+        {
+          "file": "Qatlib/Papers/AndersonLoc09/MainResults/ExactCover.lean",
+          "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.separates_of_patterns"
+        },
+        {
+          "file": "Qatlib/Papers/AndersonLoc09/MainResults/ExactCover.lean",
+          "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.satPattern_card"
+        },
+        {
+          "file": "Qatlib/Papers/AndersonLoc09/MainResults/Defs.lean",
+          "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.prefactor_pow_eight"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/0912.0746v1",
+          "https://api.openalex.org/works?filter=cites%3AW2076227063&sort=cited_by_count%3Adesc&per-page=12",
+          "https://www.semanticscholar.org/search?q=Anderson%20localization%20makes%20adiabatic%20quantum%20optimization%20fail",
+          "https://pmc.ncbi.nlm.nih.gov/articles/PMC2906561/",
+          "https://arxiv.org/pdf/1005.3011v1",
+          "https://arxiv.org/pdf/1506.08608v2",
+          "https://arxiv.org/pdf/1611.04471v2",
+          "https://arxiv.org/abs/0912.0746v1",
+          "https://doi.org/10.1073/pnas.1002116107"
+        ],
+        "locator": "c001: Main result: exponentially small gaps and failure of AQO；c002: Statement (i): anti-crossings occur with finite probability；c003: Main result: minimal gap estimate (Eq. (9))"
+      },
+      "summary": "已证给定谱隙公式下的衰减与二能级代数，未证随机 EC3 系综和真实多体谱隙。"
+    },
+    {
+      "assessment": {
+        "basis": "取两个对角同为 0、实际实耦合 V₁₂=1，特征值为 −1 与 1，能隙为 2；印刷式给 1。锁定库已证标准特征根差及印刷式仅在半耦合参数下的等价。",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c002"
+      ],
+      "classification": "counterexample",
+      "id": "e002",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/AndersonLoc09/MainResults/AntiCrossing.lean",
+          "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.eigen_gap"
+        },
+        {
+          "file": "Qatlib/Papers/AndersonLoc09/MainResults/AntiCrossing.lean",
+          "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.paperGap_eq_levelGap"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/0912.0746v1"
+        ],
+        "locator": "§c printed p. 4, Eq. (1) and the preceding definition of V₁₂"
+      },
+      "summary": "原文式 (1) 在以 V₁₂ 指实际非对角矩阵元时漏系数 4。"
+    }
+  ],
+  "id": "AndersonLoc09",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] M. R. Garey and D. S. Johnson, Computers and Intractability: A Guide to the Theory of NP-Completeness (W. H. Freeman & Co., New York, NY, USA, 1979).",
+      "target": "ext:1654"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] S. Arora and B. Barak, Computational Complexity: A Modern Approach (Cambridge University Press, 2009).",
+      "target": "ext:1655"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] P. W. Shor, SIAM Journal on Computing 26, 1484 (1997).",
+      "target": "ext:1656"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] E. Farhi, J. Goldstone, S. Gutmann, and M. Sipser (2000), e-print arXiv:quant-ph/0001106.",
+      "target": "AdiabaticEvol00"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] E. Farhi, J. Goldstone, S. Gutmann, J. Lapan, A. Lundgren, and D. Preda, Science 292, 472 (2001).",
+      "target": "ext:1658"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] A. Messiah, M´ecanique Quantique (Dunod, Paris, 1959).",
+      "target": "ext:1659"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] D. Aharonov, W. van Dam, J. Kempe, Z. Landau, and S. Lloyd, SIAM Journal on Computing 37, 166 (2007).",
+      "target": "ext:1660"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] M. Znidariˇc and M. Horvat, Physical Review A ˇ 73, 022329 (2006).",
+      "target": "ext:1661"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] E. Farhi, J. Goldstone, S. Gutmann, and D. Nagaj, International Journal of Quantum Information 6, 503 (2008).",
+      "target": "ext:1662"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] W. van Dam, M. Mosca, and U. Vazirani, in Proceedings of the 42nd Annual IEEE Symposium on the Foundations of Computer Science (IEEE, New York, 2001), pp. 279–287.",
+      "target": "ext:1663"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] W. van Dam and U. Vazirani (2003), unpublished manuscript.",
+      "target": "ext:1664"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] B. Reichardt, in Proceedings of the 36th Annual ACM Symposium on Theory of Computing (IEEE, New York, 2004), pp. 279–287.",
+      "target": "ext:1665"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] M. H. S. Amin and V. Choi (2009), e-print arXiv:0904.1387.",
+      "target": "ext:1666"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] E. Farhi, J. Goldstone, D. Gosset, S. Gutmann, H. B. Meyer, and P. Shor (2009), e-print arXiv:0909.4766.",
+      "target": "AdiabGaps09"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] T. Hogg, Physical Review A 67, 022314 (2003).",
+      "target": "ext:1668"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] M. C. Ba˜nuls, R. Or´us, J. I. Latorre, A. P´erez, and P. Ruiz-Femen´ıa, Physical Review A 73, 022344 (2006).",
+      "target": "ext:1669"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] A. P. Young, S. Knysh, and V. N. Smelyanskiy, Physical Review Letters 101, 170503 (2008).",
+      "target": "ext:1670"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] J. von Neuman and E. Wigner, Zeitschrift f¨ur Physik 30, 467 (1929).",
+      "target": "ext:1671"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] P. W. Anderson, Physical Review 109, 1492 (1958).",
+      "target": "ext:1672"
+    },
+    {
+      "kind": "cites",
+      "note": "[20] G. Biroli, R. Monasson, and M. Weigt, European Physical Journal B 14, 551 (2000).",
+      "target": "ext:1673"
+    },
+    {
+      "kind": "cites",
+      "note": "[21] J. Raymond, A. Sportiello, and L. Zdeborov´a, Physical Review E 76, 011101 (2007).",
+      "target": "ext:1674"
+    },
+    {
+      "kind": "cites",
+      "note": "[22] G. E. Mayer and M. Goeppert-Mayer, Statistical Mechanics (Wiley, New York, 1948).",
+      "target": "ext:1675"
+    },
+    {
+      "kind": "cites",
+      "note": "[23] P. W. Anderson, Local Moments and Localized States (World Scientific, 1992), Nobel Lectures, Physics 1971-1980.",
+      "target": "ext:1676"
+    },
+    {
+      "kind": "cites",
+      "note": "[24] K. Efetov, Soviet Physics - Journal of Experimental and Theoretical Physics 67, 199 (1988).",
+      "target": "ext:1677"
+    },
+    {
+      "kind": "cites",
+      "note": "[25] R. Abou-Chacra, D. J. Thouless, and P. W. Anderson, Journal of Physics C 6, 1734 (1972).",
+      "target": "ext:1678"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "191c1df15bb0211f53c30659b15e04994eb61aad83695ebfb9ca44d79a99a0ce",
+    "url": "https://arxiv.org/abs/0912.0746"
+  },
+  "summary": "Altshuler–Krovi–Roland（2009）研究随机 Exact Cover 3 实例上绝热量子优化（AQO）的谱隙统计，借用无序系统 Anderson 局域化的思路：在 N 维超立方体上的 Anderson 模型描述下，局域化使相距 n 次翻转的两个解之间矩阵元 V12 仅为 λ^n 量级，从而反交叉间隙指数小。主要结论为：(i) 当 λ ≥ λ* ~ N^(−1/8)（式 (7)）时，含 M 条 clause 的实例以有限概率出现反交叉；(ii) 结合 V12 ≲ (Aλ)^n，取 n≈v(α)N、v(α)≈(4/9)(1−e^(−3α))，得最小能隙 Δ_min ~ exp[−(v(α)N/8)·ln(N/N0)]（式 (9)），随 N→∞ 比指数更快衰减，故绝热计算时间超过 e^N，AQO 失效。文中 §d 给出 EC3 代价函数与随机系综，§e 构造 H_P、H_0，§f 说明与 Anderson 模型的对应，§h–§i 做微扰展开并讨论其适用性。形式化侧仅覆盖 EC3 组合核、二能级 2×2 代数与给定谱隙公式下的渐近估计；随机系综与真实多体谱隙论证仍为未证边界（e001），式 (1) 的系数问题见 e002。",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "statement": "EC3 的每个 clause 由三个互不相同的比特指标 (i_c,j_c,k_c) 组成，形式化结构给出 self.i ≠ self.j、self.i ≠ self.k、self.j ≠ self.k。对应原文 §d 中每个 clause 均匀随机选取 3 个比特指标的定义；属定义性组合事实，原文未将其作为独立数学结果断言。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "对 0/1 赋值 x，EC3 单 clause 代价 (x_i+x_j+x_k−1)^2 仅取 0、1、4：等于 0 当且仅当三项之和为 1，等于 4 当且仅当三项全为 1；instance 代价为各 clause 代价之和，故非负。若 x 在某 clause 上恰有一个 1 而 y 在该三位全为 0，则该 clause 对 x 代价为 0、对 y 代价非零，即原文 §g 中“加入一条被 σ1 满足而不被 σ2 满足的 clause”的组合核；三个比特中恰有一个 1 的赋值模式共 3 种。属原文 §d 代价函数定义下的初等组合事实。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "statement": "在 N 维超立方体顶点集上以 Hamming 距离 d 度量：d(x,x)=0、d 对称、翻第 i 位后 d(flip_i x, x)=1，且 d(y,x)=1 当且仅当 y 恰为某个 flip_i x；单比特翻转映射为单射，且在第 i 位取反、其余坐标不变。由此每个顶点的最近邻数恰为 N。对应原文 §d 的 Hamming 距离定义与 §f 的最近邻跳跃结构，属背景定义与初等计数。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "statement": "二能级矩阵 [[E1,V],[V,E2]] 的特征值 λ 满足特征方程 (E1−λ)(E2−λ)−V²=0，故上下特征值之差等于 levelGap；在 E1=E2 时其特征值差为 2|V|，与原文式 (1) 的 √((E1−E2)²+|V12|²) 形式相对照（式 (1) 以 V12 指实际非对角元时漏系数 4，见 e002）。属标准 2×2 线性代数，原文仅引用该既有结果。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s005",
+      "statement": "正实数底的实幂运算律：x^0=1、x^(a+b)=x^a·x^b、x^(−a)=(x^a)⁻¹、x^(a·m)=(x^a)^m（m∈ℕ）、x^n=x^n（n∈ℕ）、x^y=exp(y·log x)。这些恒等式用于把式 (7) 的 λ*=√2(f^(2))^(−1/4)N^(−1/8) 化为式 (9) 的指数形式，属既有代数事实，不构成原文的独立 Claim。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s006",
+      "statement": "对复非对角元 V∈ℂ 的 2×2 矩阵 complexCrossing(E1,E2,V)，其平移行列式满足 det(complexCrossing(E1,E2,V)−zI)=det(twoLevel(E1,E2,|V|)−zI)；故两个特征根为 lowerEigen 与 upperEigen，且两特征根之差 hi−lo=√((E1−E2)²+4|V|²)。这给出原文式 (1) 在 V12 取实际非对角矩阵元时的正确能隙形式（原文式 (1) 漏系数 4，已由既有 e002 记录）；属标准 2×2 线性代数，原文未将其作为独立命题陈述。"
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.Clause.hij",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.Clause.hik",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.Clause.hjk",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.N0_pos"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.adiabatic_time_ge_exp"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.aqo_minimal_gap_super_exponential"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.aqo_runtime_exceeds_exp"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.card_neighbors"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.card_trajectories"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.clauseCost_eq_four_iff",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.clauseCost_eq_zero_iff",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.clauseCost_eq_zero_or_one_or_four",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.clauseCost_le_four",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.clauseCost_nonneg",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.clause_anticrossing"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.clause_energy_eq_ising"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.complex_crossing_det",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.complex_crossing_roots",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.eigen_gap",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.flip_injective",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.flip_of_ne",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.flip_self",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.gap_ultra_small"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.gap_ultra_small_vAlpha"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.hammingDist_comm",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.hammingDist_eq_one_iff_flip",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.hammingDist_flip",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.hammingDist_self",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.instanceCost_eq_zero_iff"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.instanceCost_nonneg",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.lambdaStar_pos"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.lambdaStar_rate"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.lambdaStar_tendsto_zero"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.leadingSplitting_lambdaStar"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.lowerEigen_charpoly",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.minimal_gap_eq9"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.minimal_gap_eq9_vAlpha"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.paperGap_eq_abs_iff"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.paperGap_eq_levelGap"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.paperGap_eq_zero_iff"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.paperGap_ge_abs"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.paperGap_pos_iff"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.prefactor_pow_eight"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.rpow_add_fn",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.rpow_def_fn",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.rpow_natcast_fn",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.rpow_neg_fn",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.rpow_pow_nat",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.rpow_zero_fn",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.satPattern_card",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.separates_of_patterns"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.splitting_ge_four_of_lambda_ge"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.twoLevel_det_sub",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.twoLevel_sub_scalar",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.upperEigen_charpoly",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.vAlpha_lt_fourNinths"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.vAlpha_monotone"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.vAlpha_pos"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.AndersonLoc09.MainResults.vAlpha_tendsto"
+    }
+  ],
+  "title": "Anderson localization casts clouds over adiabatic quantum optimization",
+  "venue": "arxiv",
+  "year": "2009"
+}

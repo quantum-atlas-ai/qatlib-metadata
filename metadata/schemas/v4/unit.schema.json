@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qatlas.example/schemas/v4/unit.schema.json",
+  "title": "QAtlas Concepts/Foundations Unit (schema v4)",
+  "description": "Unscored public semantic knowledge module: identity, reader-facing introduction, domain membership and mapping to real Lean modules. Only Concepts and Foundations are handled by this schema. No goal-rank, block scores, task state or forced claim bindings exist here; related papers, imports and used_by are derived from the real Lean graph.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "level",
+    "title",
+    "domains",
+    "modules"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]{0,14}$",
+      "description": "Globally unique unit name, at most 15 characters."
+    },
+    "level": {
+      "enum": [
+        "Concepts",
+        "Foundations"
+      ],
+      "description": "Semantic level of the unit."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable unit title."
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Reader-facing introduction of the unit; must be consistent with the module docstrings."
+    },
+    "domains": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "description": "Domain IDs resolvable in domains.json; a unit may belong to several domains, and no membership is an empty array."
+    },
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "module",
+          "file"
+        ],
+        "properties": {
+          "module": {
+            "type": "string",
+            "pattern": "^(Qatlib|QatlibDev)\\.[A-Za-z0-9_.]+$",
+            "description": "Real Lean module name of the unit."
+          },
+          "file": {
+            "type": "string",
+            "pattern": "^(Qatlib|QatlibDev)/[^\\s]+\\.lean$",
+            "description": "File of the module."
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Module introduction consistent with the source docstring."
+          }
+        }
+      },
+      "description": "Real Lean modules of the unit; empty while the unit has no promoted code."
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/relation"
+      },
+      "description": "Semantic relations to other units, papers or claims."
+    }
+  },
+  "$defs": {
+    "relation": {
+      "title": "QAtlas Semantic Relation (schema v4)",
+      "description": "A curated semantic edge. Internal targets resolve to stable Paper, Claim, Concept or Foundation IDs. A real citation outside this corpus is identified by a stable external reference and bibliographic evidence, not an unfinished internal record. Code-generated imports and used_by are derived, never manually copied.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target",
+        "kind"
+      ],
+      "properties": {
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable Paper, Claim, Concept or Foundation ID of the relation endpoint."
+        },
+        "kind": {
+          "enum": [
+            "cites",
+            "extends",
+            "corrects",
+            "related"
+          ],
+          "description": "Semantic kind of the edge; only actual semantic relations may be registered."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Short description of the relation."
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Locator of the relation evidence inside the fixed source."
+        }
+      }
+    }
+  }
+}

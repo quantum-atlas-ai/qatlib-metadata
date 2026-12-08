@@ -1,0 +1,481 @@
+{
+  "arxiv_id": "quant-ph/0208112",
+  "authors": [
+    "Lov Grover",
+    "Terry Rudolph"
+  ],
+  "cite_key": "Superposition02",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c001",
+      "locator": "Main result: efficient superposition for efficiently integrable distributions",
+      "statement": "We give a simple and eficient process for generating a quantum superposition of states which form a discrete approximation of any eficiently integrable (such as log concave) probability density functions."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c002",
+      "locator": "p. 2, Example (ii) \"Sampling of non-log-concave distributions\", Eq. (8)",
+      "statement": "Applying a Walsh-Hadamard transform to every qubit of the coherent state (1) yields outcome j with probability q_j = (1/N) (sum_i (-1)^(i.dot.j) sqrt(p_i))^2 with N = 2^n, and the resulting distribution is in general not log-concave."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "Only size relations for the 2^n regions and mass conservation are available. There is no cost proof for a real n-layer program, for angle computation and uncomputation; f(i) uses parent and left-child integrals and the paper gives no fixed per-level integrator call count.",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.Superposition02.MainResults.refinement_rounds_strictMono"
+        },
+        {
+          "fqn": "Qatlib.Papers.Superposition02.MainResults.discretization_size"
+        }
+      ],
+      "rank": "D",
+      "target": "For the fixed one-dimensional dyadic construction with n = log2 N, check the conditional efficiency of stacking n layers of angle computation, controlled rotation and uncomputation under the given efficient-integration and coherent-computation interfaces; the paper gives no precision-dependent total complexity."
+    },
+    "circuit": {
+      "boundary": "Available are the scalar identities for the two child amplitudes and the two conditional Born probabilities at positive parent mass, which are prerequisites of the controlled rotation. There is no theta_i register, controlled gate, integrator circuit, uncomputation or random ancilla; source_refinement_step must not be read as an actual refinement circuit.",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.Superposition02.MainResults.source_refinement_step"
+        },
+        {
+          "fqn": "Qatlib.Papers.Superposition02.MainResults.ControlledRotation.refined_left_amplitude"
+        },
+        {
+          "fqn": "Qatlib.Papers.Superposition02.MainResults.ControlledRotation.refined_right_amplitude"
+        },
+        {
+          "fqn": "Qatlib.Papers.Superposition02.MainResults.ControlledRotation.dyadic_refined_left_amplitude"
+        },
+        {
+          "fqn": "Qatlib.Papers.Superposition02.MainResults.ControlledRotation.dyadic_refined_right_amplitude"
+        }
+      ],
+      "rank": "C",
+      "target": "Construct the angle register, controlled rotation, uncomputation and n-layer composition of Eqs. (3)-(6) under the given coherent angle-computation interface; check against the paper the random-bit ancilla of the probabilistic integrator branch and the coherence of its output."
+    },
+    "math": {
+      "boundary": "Public code gives the DyadicMass specification, the local scalar rotation identities, level-by-level mass conservation, and Eq. (8) via walsh_sqrt_mass_born. The construction of the coherent state from an integration subroutine and the uncomputation of the actual registers remain outside the formalization; the application sections use amplitude estimation as a known subroutine.",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.Superposition02.MainResults.source_encodedState_spec"
+        },
+        {
+          "fqn": "Qatlib.Papers.Superposition02.MainResults.Composition.block_mass"
+        },
+        {
+          "fqn": "Qatlib.Papers.Superposition02.MainResults.Composition.descendant_born_probability"
+        },
+        {
+          "fqn": "Qatlib.Papers.Superposition02.MainResults.Composition.sqrt_mul_cosTheta"
+        },
+        {
+          "fqn": "Qatlib.Papers.Superposition02.MainResults.walsh_sqrt_mass_born"
+        }
+      ],
+      "rank": "C",
+      "target": "For a one-dimensional density p with an efficient classical integrator, check the binary interval masses, local branch amplitudes and target coherent state of Eqs. (1)-(6), and check the per-outcome Walsh-Hadamard probability of Eq. (8)."
+    },
+    "resource": {
+      "boundary": "No counting proof for the corresponding register process exists. Integration and angle computation are treated as given subroutines, and the working-register and random-bit widths are set by those subroutines.",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.Superposition02.MainResults.discretization_size"
+        },
+        {
+          "fqn": "Qatlib.Papers.Superposition02.MainResults.refinement_rounds_strictMono"
+        }
+      ],
+      "rank": "D",
+      "target": "The one-dimensional construction represents N discretization points with n = log2 N output qubits; each additional output qubit of Eqs. (3)-(6) needs one controlled rotation with angle-register computation and uncomputation around it."
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [
+    {
+      "assessment": {
+        "basis": "Independent recomputation from the fixed transcription 560.md: for p = 1 on [0,1], the parent [1/2,1] has denominator 1/2 and the printed upper limit 1/4, so the numerator is the oriented integral -1/4 and the ratio is -1/2, which has no real square root. The midpoint reading x_L + (x_R - x_L)/2 = 3/4 gives the mass 1/4 per child and total 1. The defect is local and is repaired by the midpoint convention plus angle 0 for zero parent mass; the surrounding O(n) layer count is unaffected.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c001"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/Superposition02/MainResults/Superposition.lean",
+          "fqn": "Qatlib.Papers.Superposition02.MainResults.source_refinement_step"
+        },
+        {
+          "file": "Qatlib/Papers/Superposition02/MainResults/RefinementComposition.lean",
+          "fqn": "Qatlib.Papers.Superposition02.MainResults.Composition.dyadic_left_amplitude"
+        },
+        {
+          "file": "Qatlib/Papers/Superposition02/MainResults/RefinementComposition.lean",
+          "fqn": "Qatlib.Papers.Superposition02.MainResults.Composition.dyadic_right_amplitude"
+        },
+        {
+          "file": "Qatlib/Papers/Superposition02/MainResults/RefinementComposition.lean",
+          "fqn": "Qatlib.Papers.Superposition02.MainResults.Composition.block_mass"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/quant-ph/0208112v1",
+          "https://arxiv.org/pdf/2101.02240v2"
+        ],
+        "locator": "arXiv:quant-ph/0208112v1, p. 1, unnumbered f(i) after Eqs. (1)-(4) (560.md lines 60-64) and p. 2, Eqs. (5)-(6) (560.md lines 66-70)"
+      },
+      "summary": "The printed f(i) takes the half-width (x_R - x_L)/2 as the upper integration limit instead of the midpoint x_L + (x_R - x_L)/2. On the flat unit density and the second-level right parent [1/2, 1] the numerator integrates p from 1/2 to 1/4, giving -1/4 over the denominator 1/2, so f = -1/2 cannot be a squared real rotation factor. A parent of zero mass also makes the ratio 0/0."
+    }
+  ],
+  "id": "Superposition02",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] D. Aharonov, A. Kitaev and N. Nisan. Proceedings of 30th STOC, 20 (1998).",
+      "target": "ext:22879"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] D. Aharonov, A. Ambainis, J. Kempe and U. Vazirani, Proceedings of 33th STOC, 20 (2001).\n(ii) Sampling of non-log-concave distributions A state of the form (1) is clearly of little value if we were to just measure the qubits and obtain outcome i with probability $p _ { i } ,$ since such sampling is possible classically. The fundamental diference between a quantum superposition and a classical sample however, is quantum interference. In particular, we may perform unitary transformations on this state to take it to some other state of the form\n$$\n| \\psi^ {\\prime} \\rangle = \\sum_ {j} \\sqrt {q _ {j} (\\{p _ {i} \\})} | j \\rangle .\\tag{7}\n$$\nEach of the new probabilities $q _ { j }$ can in some sense be functions of the full set of $p _ { i } \\mathrm { ^ { * } s }$ , and we may obtain “interference” between the probabilities that has no classical analogue. For example, a simple Walsh-Hadamard transformation on each of the the qubits produces the new distribution\n$$\nq _ {j} = \\frac {1}{N} (\\sum_ {i} (- 1) ^ {i \\cdot j} \\sqrt {p _ {i}}) ^ {2}\\tag{8}\n$$\nand this distribution is not log-concave.\n(iii) Estimating the magnitude of a fourier component. A state of the form (1) can be fourier transformed efficiently [5]. If we are interested in the magnitude of a partciular fourier component, then techniques exist for the process of amplitude estimation, and these proceed quadratically faster than their classical counterparts.",
+      "target": "ext:22881"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] D. Applegate and R. Kannan, Proceedings of STOC ’91,",
+      "target": "ext:22880"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "6c781043102c0fa7e4b372313ba78ef57e0b2b5bb3f09e92ea615f1edcb9bbae",
+    "url": "https://arxiv.org/abs/quant-ph/0208112v1",
+    "version": "v1"
+  },
+  "summary": "Given a probability distribution {p_i}, the paper asks when the coherent superposition sum_i sqrt(p_i)|i> over an exponentially large index set can be prepared efficiently. The authors show that if a classical algorithm can efficiently integrate the density p(x), the discretized distribution over N = 2^n points can be generated: starting from the m-qubit state of Eq. (2), they split every region into a left and right half using the classically computable interval integrals, store theta_i = arccos sqrt(f(i)) in an ancilla register, apply a controlled rotation on the next qubit, and uncompute the angle register, repeating for n = log N levels. The resulting state of Eq. (4) yields the discrete approximation of any efficiently integrable (for example log-concave) density. The paper also notes that a Walsh-Hadamard transform maps the superposition to the non-log-concave distribution q_j = (1/N)(sum_i (-1)^(i.dot.j) sqrt(p_i))^2 of Eq. (8), and discusses non-uniform priors for quantum search, sampling of non-log-concave distributions, and Fourier-component estimation by amplitude estimation. Caveat: the printed formula for f(i) uses the half-width rather than the interval midpoint as the upper integration limit, which can give a negative ratio (see erratum e001).",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "arXiv:quant-ph/0208112v1，p. 1，未编号 f(i)；Herbert arXiv:2101.02240v1/v2，Eq. (7)"
+      },
+      "id": "s001",
+      "scope": "常数单位密度、精确的有向积分与两层 dyadic 细分；该实例也适用于 Herbert 同式的半宽上限。",
+      "statement": "单位密度的有向积分可用精确有理端点差表示。第二层右父区间 [1/2,1] 采用印刷半宽上限时，左质量比为 −1/2，无法作为实旋转因子的平方。改用区间中点后，每个子区间质量为 1/4；两比特受控旋转四个输出各为 1/4，总质量为 1。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "arXiv:quant-ph/0208112v1, Eqs. (2)-(4) (560.md lines 44-59)",
+        "note": "The binary interval split of Eq. (2) and the level-by-level refinement of Eqs. (3)-(4); the statement is the induced marginal of the Born distribution of the refined amplitude state."
+      },
+      "id": "s002",
+      "scope": "Any natural m and d with 0 <= k < 2^m; the distribution is any nonnegative DyadicMass whose parent mass equals the sum of the two child masses. The conclusion is the marginal Born probability of the state with the specified square-root amplitudes.",
+      "statement": "For every DyadicMass D, level m, region k and depth d, measuring the level-(m+d) amplitude state and ignoring the last d qubits returns the prefix k with probability exactly the level-m mass D.mass m k."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "statement": "For masses pL, pR >= 0 with pL + pR > 0, the left fraction f = pL/(pL+pR) lies in [0,1] and its complement is 1 - f = pR/(pL+pR); hence theta = arccos(sqrt f) is a real angle, sin^2 theta = 1 - f, and cos^2 theta + sin^2 theta = 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "statement": "Dyadic bookkeeping for the refinement: masses are nonnegative; region k of level m splits into the left child 2k and right child 2k+1 of level m+1; level m has levelSize m = 2^m regions, which is 1 at m = 0, doubles at each level and is always positive; and a sum over range (2n) splits into the even-index and odd-index subsums, which supports the level-by-level mass conservation induction."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.Composition.block_mass"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.Composition.branch_probabilities_sum"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.Composition.descendant_born_probability",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.Composition.dyadic_left_amplitude"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.Composition.dyadic_right_amplitude"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.Composition.sqrt_mul_cosTheta"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.Composition.sqrt_mul_sinTheta"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.ControlledRotation.cosTheta_sq"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.ControlledRotation.cos_sq_add_sin_sq"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.ControlledRotation.dyadic_left_branch_probability"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.ControlledRotation.dyadic_refined_left_amplitude"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.ControlledRotation.dyadic_refined_right_amplitude"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.ControlledRotation.dyadic_right_branch_probability"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.ControlledRotation.leftFraction_le_one",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.ControlledRotation.leftFraction_nonneg",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.ControlledRotation.one_sub_leftFraction",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.ControlledRotation.refined_left_amplitude"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.ControlledRotation.refined_right_amplitude"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.ControlledRotation.rotate_norm_sq"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.ControlledRotation.sinTheta_sq"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.DyadicSource.DyadicMass.nonneg",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.DyadicSource.DyadicMass.refine"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.DyadicSource.DyadicMass.total_zero"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.DyadicSource.born_amplitude"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.DyadicSource.encodedState_normalized"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.DyadicSource.leftChild_eq",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.DyadicSource.levelSize_eq_pow"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.DyadicSource.levelSize_pos",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.DyadicSource.levelSize_succ",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.DyadicSource.levelSize_zero",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.DyadicSource.level_total"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.DyadicSource.rightChild_eq",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.DyadicSource.sum_range_even_odd",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.discretization_size"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.flat_mass_eq_integral",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.midpoint_controlled_rotation_conserves_mass",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.midpoint_controlled_rotation_probability",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.midpoint_right_parent_masses",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.printed_half_width_negative_ratio",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.printed_ratio_has_no_real_rotation",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.refinement_rounds_strictMono"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.sourceState_eq"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.sourceState_normalized"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.source_encodedState_spec"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.source_encodedState_spec_of_cdf"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.source_refinement_step"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.Superposition02.MainResults.walsh_sqrt_mass_born"
+    }
+  ],
+  "title": "Creating superpositions that correspond to efficiently integrable probability distributions",
+  "venue": "arxiv",
+  "year": "2002"
+}

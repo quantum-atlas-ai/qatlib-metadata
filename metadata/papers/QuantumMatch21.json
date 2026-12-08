@@ -1,0 +1,392 @@
+{
+  "authors": [
+    "Pradeep Niroula",
+    "Yunseong Nam"
+  ],
+  "cite_key": "QuantumMatch21",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c001",
+      "locator": "Equations (6)–(9) and (11)–(12)",
+      "statement": "Controlled bit rotations followed by XOR mark exactly the cyclic matches, and the retained position is a substring match on a nonwrapping window."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c002",
+      "locator": "Results, Equations (3)–(5)",
+      "statement": "For a binary text $T$ of length $N=2^n$ and pattern $P$ of length $M\\le N$, encoding $|T\\rangle=\\bigotimes_{i=0}^{N-1}|t_i\\rangle$ and $|P\\rangle=\\bigotimes_{j=0}^{M-1}|p_j\\rangle$ on $N+M$ qubits together with an $n$-qubit index register initialized in $|0\\rangle$, then applying $H^{\\otimes n}$ to the index register, produces the uniform superposition $\\frac{1}{\\sqrt{N}}\\sum_{k=0}^{N-1}|k\\rangle|T\\rangle|P\\rangle$ over all $N$ cyclically bit-shifted text states."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c003",
+      "locator": "Results, Equations (6), (8)–(9)",
+      "statement": "The cyclic-shift operator $S$ acts on the text and index registers as $S|k\\rangle\\bigotimes_{i=0}^{N-1}|t_i\\rangle=|k\\rangle\\bigotimes_{i=0}^{N-1}|t_{i+k}\\rangle$ with indices taken modulo $N$; writing $k=\\sum_j 2^j k_j$ in binary and using $S_aS_b=S_{a+b}$, the $k$-controlled shift $S_k$ decomposes into a product over $j=0,\\dots,n-1$ of shifts by $2^j$ bit positions, each controlled on the $j$-th qubit of the index register."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c004",
+      "locator": "Results, Equation (7) and surrounding text",
+      "statement": "After the controlled cyclic shift, applying CNOT gates between each of the first $M$ bits of the shifted text register and the corresponding bit of the pattern register yields, in the target register, the bitwise mismatches between the pattern and the shifted $M$-bit window; the register is all zeros if and only if the window and pattern match completely, and contains $d$ ones when they differ in exactly $d$ positions. The same comparison structure supports fuzzy matches or matches with wildcards through suitably constructed Grover oracles."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c005",
+      "locator": "Grover oracle, Equation (11)",
+      "statement": "The Grover oracle $U_w$ acts on a computational-basis state $|x_0x_1\\cdots x_{M-1}\\rangle$ of the pattern register by multiplying the amplitude by $-1$ when $\\sum_{i=0}^{M-1}x_i\\le d$ and by $+1$ when $\\sum_{i=0}^{M-1}x_i>d$, where $d=0$ selects exact matches and a small positive $d$ selects close matches; on an architecture with long-range interactions it has circuit depth $O(\\log M)$ using $O(M)$ ancilla qubits."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c006",
+      "locator": "Construction of the cyclic-shift operator, Equation (10) and Fig. 2",
+      "statement": "A circular shift by $s$ bits realizes the modulo-$N$ permutation $P_s=\\{N-s,\\,N-s+1,\\,\\dots,\\,N-s-1\\}$ of bit positions, which decomposes into a product of transpositions and hence into SWAP operations; since $N/2$ SWAP gates can act in parallel and each layer places half of the remaining qubits, an arbitrary permutation of $N$ qubits can be performed in $O(\\log N)$ time steps (depth $\\log N-1$) using parallel SWAP operations."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c007",
+      "locator": "Construction of the cyclic-shift operator, Equations (8)–(9) and cost discussion",
+      "statement": "Each controlled shift $S^{(c)}_{2^j}$ is implemented by a fan-out CNOT operation that copies the control qubit onto $N/2$ clean ancillas, up to $N/2$ Fredkin (controlled-SWAP) gates applied in a single time step, and the inverse fan-out returning the ancillas to $|0\\rangle$; the fan-out costs $O(\\log N)$ time and, since $O(\\log N)$ parallel SWAP layers are needed, the overall cost of $S^{(c)}_{2^j}$ is $O(\\log N)$ time. Each Fredkin gate costs 7 CNOT gates and 7 T gates."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c008",
+      "locator": "Time complexity subsection; Discussion",
+      "statement": "Encoding the strings and applying the Hadamard transform take $O(1)$ time, the cyclic-shift operator $S$ takes $O((\\log N)^2)$ time, XOR evaluation takes $O(1)$ time, and the Grover oracle takes $O(\\log M)$ time; hence one Grover step costs $O((\\log N)^2+\\log M)$, and repeating $O(\\sqrt N)$ times for amplitude amplification gives total time complexity $O(\\sqrt N((\\log N)^2+\\log M))$."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c009",
+      "locator": "Space complexity subsection",
+      "statement": "The algorithm needs $N+M$ qubits to encode the text and pattern, $O(\\log N)$ qubits for the index register, $N/2$ ancilla qubits for the depth-optimized index-register shift, and $O(M)$ ancilla qubits for the depth-optimized Grover oracle, so its total space complexity is $O(N+M)$, which reduces to $O(N)$ when $N>M$."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c010",
+      "locator": "Gate counts subsection, Equation (12)",
+      "statement": "The cyclic-shift operator costs at most $(8N-9)\\log N$ CNOT gates and $7(N-1)\\log N$ T gates (with at most $N-1$ transpositions and 7 CNOT plus 7 T per Fredkin gate), the XOR operation takes $M$ CNOT gates, and the Grover oracle can be implemented with $6M-12$ CNOT gates and $8M-17$ T gates with ancilla overhead linear in $M$; repeating $2\\sqrt N$ times for amplitude amplification gives the total counts $\\#\\mathrm{CNOT}=(7M-12+(8N-9)\\log N)\\cdot 2\\sqrt N$ and $\\#T=(8M-17+7(N-1)\\log N)\\cdot 2\\sqrt N$."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c011",
+      "locator": "Introduction (comparison with prior work) and Discussion",
+      "statement": "When a match exists, the algorithm fails with probability $O(1/N)$ solely because of the internal randomness of Grover's algorithm, and repeating the algorithm suppresses this failure probability to an arbitrarily small value with average repetition number $N/(N-1)$; no assumption is made on the length $M$ of the pattern or on the distribution of text and pattern, so the algorithm works for all worst-case inputs."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c012",
+      "locator": "Introduction; Table 1",
+      "statement": "The string-matching algorithm has query complexity $O(\\sqrt N)$ and uses no quantum random-access memory or random-access oracle, avoiding the at-least $O((\\log N)^2)$ multiplicative QRAM query cost and the $O(N)$ memory-initialization overhead; instead it provides an explicit Grover-oracle circuit built from single-qubit Clifford, T, and CNOT gates."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c013",
+      "locator": "Discussion, final paragraph",
+      "statement": "For data of $N$ bits the algorithm admits processing in $C\\,(\\log_2 N)^2\\sqrt N$ time steps with a constant $C<20$."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "仅以实数乘法核对「轮数 × 单轮深度 ≤ 放大因子 × 深度因子 × √N(log²N+log M+1)」这一预算合成；未形式化渐近记号、Grover 轮数调度与成功概率界。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QuantumMatch21/ShiftCompare.lean",
+          "fqn": "Qatlib.Papers.QuantumMatch21.depth_budget_le"
+        }
+      ],
+      "rank": "D",
+      "target": "总深度 O(√N((log N)²+log M))，空间 O(N+M)，查询复杂度 O(√N)。"
+    },
+    "circuit": {
+      "boundary": "已证基标签层面的功能语义（移位=循环旋转、XOR 对合、相位标记）；未建实际门序列、并行 SWAP 深度 log N−1 的线路实现、Fredkin 分解与补充材料中的 oracle 构造。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumMatch21/ShiftCompare.lean",
+          "fqn": "Qatlib.Papers.QuantumMatch21.controlled_shifts_eq"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumMatch21/ShiftCompare.lean",
+          "fqn": "Qatlib.Papers.QuantumMatch21.compare_mark_iff"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumMatch21/ShiftCompare.lean",
+          "fqn": "Qatlib.Papers.QuantumMatch21.phase_marks_iff"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumMatch21/ShiftCompare.lean",
+          "fqn": "Qatlib.Papers.QuantumMatch21.rotate_add"
+        }
+      ],
+      "rank": "C+",
+      "target": "式 (9) 受控移位的乘积分解、式 (7) CNOT 比较、式 (11) oracle 的门级构造，以及 Fredkin 7 CNOT/7 T 分解。"
+    },
+    "math": {
+      "boundary": "已证确定性线路的基标签功能语义（循环移位=模 N 旋转、XOR 对合、相位标记当且仅当循环匹配）以及非环绕窗口下的读出正确性；未证 Grover 成功概率、振幅放大收敛性，也未处理环绕窗口的排除。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumMatch21/ShiftCompare.lean",
+          "fqn": "Qatlib.Papers.QuantumMatch21.controlled_shifts_eq"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumMatch21/ShiftCompare.lean",
+          "fqn": "Qatlib.Papers.QuantumMatch21.compare_mark_iff"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumMatch21/ShiftCompare.lean",
+          "fqn": "Qatlib.Papers.QuantumMatch21.phase_marks_iff"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumMatch21/ShiftCompare.lean",
+          "fqn": "Qatlib.Papers.QuantumMatch21.readout_of_marked_window"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumMatch21/ShiftCompare.lean",
+          "fqn": "Qatlib.Papers.QuantumMatch21.cyclic_match_iff_linear"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumMatch21/ShiftCompare.lean",
+          "fqn": "Qatlib.Papers.QuantumMatch21.xor_all_zero_iff"
+        }
+      ],
+      "rank": "C",
+      "target": "式 (6)–(9)、(11)：循环移位算子的基标签语义、XOR 比较的零判定、相位标记与读出位置；式 (3)–(5) 的初态制备。"
+    },
+    "resource": {
+      "boundary": "在门数估计（Fredkin 7 CNOT/7 T、oracle 6M−12 CNOT/8M−17 T）与轮数为输入的前提下核对式 (12)、移位 CNOT 计数恒等式与逻辑线宽预算；未证任何门数估计本身，也未证辅助比特上界。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumMatch21/ShiftCompare.lean",
+          "fqn": "Qatlib.Papers.QuantumMatch21.gate_budget_eq"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumMatch21/ShiftCompare.lean",
+          "fqn": "Qatlib.Papers.QuantumMatch21.rotation_cnot_count"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumMatch21/ShiftCompare.lean",
+          "fqn": "Qatlib.Papers.QuantumMatch21.logical_wires_le"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumMatch21/ShiftCompare.lean",
+          "fqn": "Qatlib.Papers.QuantumMatch21.depth_budget_le"
+        }
+      ],
+      "rank": "C",
+      "target": "式 (12)：#CNOT=(7M−12+(8N−9)log N)·2√N、#T=(8M−17+7(N−1)log N)·2√N；深度 O(√N((log N)²+log M))；宽度 O(N+M)。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "doi": "10.1038/s41534-021-00369-3",
+  "errata": [
+    {
+      "assessment": {
+        "basis": "Old known-mistakes record m001 (source_boundary_documented) with the explicit witness text 1000 and pattern 01 matching cyclically at offset 3 while no linear occurrence exists. The source PDF was not re-read in this review, so the defect is recorded from the pinned metadata record, not independently re-verified.",
+        "status": "documented"
+      },
+      "claims": [
+        "c001"
+      ],
+      "classification": "boundary",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/QuantumMatch21/ShiftCompare.lean",
+          "fqn": "Qatlib.Papers.QuantumMatch21.cyclic_match_iff_linear"
+        },
+        {
+          "file": "Qatlib/Papers/QuantumMatch21/ShiftCompare.lean",
+          "fqn": "Qatlib.Papers.QuantumMatch21.readout_of_marked_window"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://www.nature.com/articles/s41534-021-00369-3.pdf",
+          "https://doi.org/10.1038/s41534-021-00369-3"
+        ],
+        "locator": "Step 2 (p. 2, 'assuming modulo-N space') and the paragraph after Eq. (7) (p. 3)"
+      },
+      "summary": "Step 2 shifts the text modulo N, so a cyclic match can wrap past the end of the text and fail to be a linear substring occurrence; the implication after Eq. (7) needs k + M ≤ N or an explicit nonwrapping validation step."
+    },
+    {
+      "assessment": {
+        "basis": "Old known-mistakes record m002 (source_boundary_documented) notes that the iteration count and the small-failure claim presuppose a known number of marked shifts; no Lean evidence exists for this schedule. Recorded from the pinned metadata without an independent source read.",
+        "status": "documented"
+      },
+      "claims": [
+        "c001"
+      ],
+      "classification": "boundary",
+      "id": "e002",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://www.nature.com/articles/s41534-021-00369-3.pdf",
+          "https://doi.org/10.1038/s41534-021-00369-3"
+        ],
+        "locator": "Time complexity (p. 4) and the Discussion paragraph beginning 'Our work also fails with probability O(1/N)' (p. 2)"
+      },
+      "summary": "A fixed Grover iteration count has success probability sin²((2t+1)θ) with sin²θ equal to the marked fraction; the reported O(1/N) conditional failure requires a schedule that fixes the number of marked shifts."
+    }
+  ],
+  "id": "QuantumMatch21",
+  "relations": [],
+  "source": {
+    "kind": "paper",
+    "sha256": "5f9176c65085a28597ac76e2d36f0286eeeb6aa9480003427da5b8c81ac93f62",
+    "url": "https://www.nature.com/articles/s41534-021-00369-3.pdf"
+  },
+  "summary": "提出一种无 QRAM 的显式线路级量子字符串匹配算法：把长度 N=2^n 的文本与长度 M≤N 的模式分别编码到 N、M 个量子比特，对 n 量子比特索引寄存器施加 Hadamard 得到所有循环位移文本的均匀叠加，再以受控循环移位算子 S（按 k 的二进制逐位分解为受控 2^j 位移，并用并行 SWAP/Fredkin 实现）对齐，随后用 M 个 CNOT 做逐位 XOR，使模式寄存器全零当且仅当窗口与模式完全匹配；最后用广义 Grover/振幅放大隔离全零标记并从索引寄存器读出匹配位置。算法对任意输入（不假设模式长度或输入分布）在 O(√N((log N)^2+log M)) 电路深度、O(N+M) 空间内完成，查询复杂度 O(√N)，并给出式 (12) 的总 CNOT/T 门数估计（循环移位至多 (8N−9)log N 个 CNOT 与 7(N−1)log N 个 T，XOR 用 M 个 CNOT，oracle 用 6M−12 个 CNOT 与 8M−17 个 T，整体乘 2√N 的振幅放大因子），同时给出 20 字符模式在 1 MB 文本等资源实例。形式化侧仅覆盖基标签层面的移位/XOR/相位语义与非环绕窗口读出，以及门数与深度预算的代数核对。",
+  "supplemental_results": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumMatch21.compare_mark_iff"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QuantumMatch21.controlled_shifts_eq"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QuantumMatch21.cyclic_match_iff_linear"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QuantumMatch21.depth_budget_le"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QuantumMatch21.gate_budget_eq"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QuantumMatch21.logical_wires_le"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QuantumMatch21.phase_marks_iff"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QuantumMatch21.readout_of_marked_window"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QuantumMatch21.rotate_add"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QuantumMatch21.rotate_length"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QuantumMatch21.rotate_zero"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.QuantumMatch21.rotation_cnot_count"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumMatch21.xor_all_zero_iff"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QuantumMatch21.xor_mask_involutive"
+    }
+  ],
+  "title": "A quantum algorithm for string matching",
+  "venue": "npj Quantum Information",
+  "year": "2021"
+}

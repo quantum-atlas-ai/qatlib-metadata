@@ -1,0 +1,691 @@
+{
+  "arxiv_id": "quant-ph/0011023",
+  "authors": [
+    "John Watrous"
+  ],
+  "cite_key": "QSolvableGrp00",
+  "claims": [
+    {
+      "aspects": [
+        "asymptotic",
+        "circuit",
+        "math",
+        "resource"
+      ],
+      "id": "c001",
+      "kind": "theorem",
+      "locator": "Theorem 1",
+      "statement": "Theorem 1 There exists a quantum algorithm operating as follows (relative to an arbitrary group oracle). Given generators $g _ { 1 } , \\ldots , g _ { k }$ such that $G = \\langle g _ { 1 } , \\ldots , g _ { k } \\rangle$ is solvable, the algorithm outputs the order of G with probability of error bounded by ε in time polynomial in $n + \\log ( 1 / \\varepsilon )$ (where n is the length of the strings representing the generators). Moreover, the algorithm produces a quantum state ρ that approximates the pure state $| G \\rangle = | G | ^ { - 1 / 2 } \\sum _ { g \\in G } | g \\rangle$ with accuracy ε (in the trace norm metric)."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "math"
+      ],
+      "id": "c002",
+      "locator": "§4.1 membership testing reduction",
+      "statement": "Suppose we are given elements $g _ { 1 } , \\ldots , g _ { k }$ and h in some black-box group with encoding length n. Clearly $h \\in \\langle g _ { 1 } , \\ldots , g _ { k } \\rangle$ if and only if $| \\langle g _ { 1 } , \\dots , g _ { k } \\rangle | = | \\langle g _ { 1 } , \\dots , g _ { k } , h \\rangle |$ . Thus, ${ \\mathrm { i f ~ } } \\langle g _ { 1 } , \\ldots , g _ { k } , h \\rangle$ is solvable, then the question of whether $h \\in \\langle g _ { 1 } , \\ldots , g _ { k } \\rangle$ can be computed in quantum polynomial time. Since there is a classical algorithm for testing solvability, it is really only necessary that $\\langle g _ { 1 } , \\ldots , g _ { k } \\rangle$ is solvable; if $\\langle g _ { 1 } , \\ldots , g _ { k } \\rangle$ is solvable but $\\langle g _ { 1 } , \\ldots , g _ { k } , h \\rangle$ is not, then clearly $h \\not \\in \\langle g _ { 1 } , \\ldots , g _ { k } \\rangle$"
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "circuit",
+        "math",
+        "resource"
+      ],
+      "id": "c003",
+      "locator": "§4.2 abelian factor-group computation",
+      "statement": "We have that ker $( f ) ^ { \\perp } \\cong G / H$ , and in fact $f$ is an isomorphism when restricted to ker $( f ) ^ { \\perp }$ . A straightforward analysis reveals that observation of $A _ { 1 } , \\ldots , A _ { k }$ will give a random element in ker $( f ) ^ { \\perp }$\n\nThus, running the algorithm in Figure $2 \\ O ( k )$ times results in a generating set for $\\ker ( f ) ^ { \\perp }$ with high probability. Letting B be a matrix whose columns are the randomly generated elements of ker $( f ) ^ { \\perp }$ , we may determine the numbers $q _ { 1 } , \\ldots , q _ { m }$ in polynomial time by computing the Smith normal form of B (see Kannan and Bachem [24] and Hafner and McCurley [20] for polynomial-time algorithms for computing Smith normal forms)."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "没有与实际黑盒执行器相连的时间或查询规模渐近定理；OrderOutputAnnotation.PolyBounded 只约束独立声明的 gateCost，且允许常数依赖固定 G；run 不是可计算或量子过程，故不构成原文渐近结论的部分证明。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.OrderFinding.solvable_order_output_annotation"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.FactorGroup.perpSubgroup_generated_by_k"
+        }
+      ],
+      "rank": "D",
+      "target": "按黑盒编码长度 n 与误差 ε 验证 Theorem 1 的 poly(n + log(1/ε)) 时间，§3.1 的 O(log(1/ε)) 重复与 N = 2^{2n + O(log(1/ε))}，§3.3 的 k = O((log n)(log(m/ε)))，以及§4.2 的 O(k) 次采样与多项式 Smith 后处理。"
+    },
+    "circuit": {
+      "boundary": "现有证据仅为有限群、QState 振幅与抽象 Fourier Born 概率；没有黑盒群门词、oracle 调用结构、寄存器级主算法或经典/量子子程序的组合执行器。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.cosetState_apply"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.FactorGroup.fig2OutcomeProb_eq_of_mem"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.leftMul_phaseState_of_mem_normalizer"
+        }
+      ],
+      "rank": "D",
+      "target": "实现 §2 的 U_G 与 U_G^{-1} 群 oracle 接口、§3.1 的 QFT 与受控群幂后动、§3.2 的相位修正，并验证 Figure 1/2 寄存器过程的语义与误差。"
+    },
+    "math": {
+      "boundary": "链阶乘积、r_H(g) 的最小正性与周期性、陪集态正交/归一、相位本征值、成员归约、Figure 2 单点均匀律与有限阿贝尔群素幂分解存在性均有形式化；但主定理的真实黑盒量子算法、§3.1 连分数恢复与误差界、§3.2 再生 l-1 份拷贝的概率界、§4.2 中 O(k) 采样的集中界与 Smith 后处理均未闭合。solvable_order_output_annotation 的 run 非计算地直接返回精确乘积与精确态，gateCost 独立声明且常数可依赖固定 G，不能据此提升算法正确性或复杂度覆盖。",
+      "covered_by": [
+        {
+          "coverage": "equivalent",
+          "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.OrderFinding.chain_order_product"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.Membership.membership_reduces_to_order"
+        },
+        {
+          "coverage": "equivalent",
+          "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.relOrder_spec"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.leftMul_phaseState_of_mem_normalizer"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.FactorGroup.fig2OutcomeProb_eq_of_mem"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.FactorGroup.finite_abelian_primePower_decomposition"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.FactorGroup.card_annihilator_eq_card_range"
+        },
+        {
+          "coverage": "equivalent",
+          "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.adjoin_not_mem"
+        }
+      ],
+      "rank": "C+",
+      "target": "Theorem 1 的可解黑盒群阶计算与均匀态制备；§3 的相对阶 r_H(g) 与陪集/相位态恒等式；§3.3 的链阶乘积；§4.1 成员归约；§4.2 阿贝尔因子群的 annihilator 对偶、Figure 2 单点 Born 律与有限阿贝尔群素幂分解。"
+    },
+    "resource": {
+      "boundary": "没有把任何实际程序连接到这些资源单位；声明式 gateCost 与群 oracle 调用无关，均匀态与 Fourier 概率定理也不包含拷贝数、查询数或门数账本。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.OrderFinding.solvable_order_output_annotation"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.FactorGroup.perpSubgroup_generated_by_k"
+        }
+      ],
+      "rank": "D",
+      "target": "按单元成本群 oracle、QFT/群操作、独立均匀态副本数与 Figure 2 采样次数计费，核对 §3.3 的 k 选择与 §4.2 的 O(k) 次运行。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "QSolvableGrp00",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] V. Arvind and N. V. Vinodchandran. Solvable black-box group problems are low for PP. Theoretical Computer Science, 180:17–45, 1997.",
+      "target": "ext:15680"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] L. Babai. Local expansion of vertex-transitive graphs and random generation in finite groups. In Proceedings of the Twenty-Third Annual ACM Symposium on Theory of Computing, pages 164–174, 1991.",
+      "target": "ext:15681"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] L. Babai. Bounded round interactive proofs in finite groups. SIAM Journal on Discrete Math, 5(1):88–111, 1992.",
+      "target": "ext:15682"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] L. Babai. Randomization in group algorithms: conceptual questions. In Groups and Computation, II, volume 28 of DIMACS Ser. Discrete Math. Theoret. Comput. Sci., pages 1–17. American Mathematical Society, 1997.",
+      "target": "ext:15683"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] L. Babai and R. Beals. A polynomial-time theory of black box groups I. In Groups St. Andrews 1997 in Bath, volume 260 of London Math. Soc. Lecture Note Ser. Cambridge University Press, 1999.",
+      "target": "ext:15684"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] L. Babai, G. Cooperman, L. Finkelstein, E. Luks, and A. Seress. Fast Monte Carlo algorithms ´ for permutation groups. Journal of Computer and System Sciences, 50:296–307, 1995.",
+      "target": "ext:15685"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] L. Babai and E. Szemer´edi. On the complexity of matrix group problems I. In Proceedings of the 25th Annual Symposium on Foundations of Computer Science, pages 229–240, 1984.",
+      "target": "ext:15686"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] R. Beals. Quantum computation of Fourier transforms over symmetric groups. In Proceedings of the Twenty-Ninth Annual ACM Symposium on Theory of Computing, pages 48–53, 1997.",
+      "target": "ext:15687"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] C. H. Bennett. Logical reversibility of computation. IBM Journal of Research and Development, 17:525–532, 1973.",
+      "target": "ext:15688"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] D. Boneh and R. Lipton. Quantum cryptanalysis of hidden linear functions. In Advances in Cryptology – Crypto’95, volume 963 of Lecture Notes in Computer Science, pages 242–437. Springer-Verlag, 1995.",
+      "target": "ext:15689"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] G. Brassard and P. Høyer. An exact quantum polynomial-time algorithm for Simon’s problem. In Fifth Israeli Symposium on Theory of Computing and Systems, pages 12–23, 1997.",
+      "target": "ExactSimon97"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] K. Cheung and M. Mosca. Decomposing finite Abelian groups. Manuscript, 2000.",
+      "target": "AbelianDecomp01"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] R. Cleve, A. Ekert, C. Macchiavello, and M. Mosca. Quantum algorithms revisited. Proceedings of the Royal Society, London, A454:339–354, 1998.",
+      "target": "ext:15692"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] H. Cohen. A Course in Computational Algebraic Number Theory. Springer-Verlag, 1993.",
+      "target": "ext:15693"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] D. Deutsch. Quantum theory, the Church–Turing principle and the universal quantum computer. Proceedings of the Royal Society of London, A400:97–117, 1985.",
+      "target": "ext:15694"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] M. Ettinger and P. Høyer. On quantum algorithms for noncommutative hidden subgroups. In Proceedings of the 16th Annual Symposium on Theoretical Aspects of Computer Science, volume 1563 of Lecture Notes in Computer Science, pages 478–487, 1999.",
+      "target": "NoncommHSP98"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] M. Ettinger, P. Høyer, and E. Knill. Hidden subgroup states are almost orthogonal. Los Alamos Preprint Archive, quant-ph/9901034, 1999.",
+      "target": "ext:15696"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] L. Fortnow and J. Rogers. Complexity limitations on quantum computation. Journal of Computer and System Sciences, 59(2):240–252, 1999.",
+      "target": "ext:15697"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] D. Grigoriev. Testing shift-equivalence of polynomials using quantum machines. In Proceedings of the 1996 International Symposium on Symbolic and Algebraic Computation, pages 49–54, 1996.",
+      "target": "ext:15698"
+    },
+    {
+      "kind": "cites",
+      "note": "[20] J. Hafner and K. McCurley. Asymptotically fast triangularization of matrices over rings. SIAM Journal on Computing, 20(6):1068–1083, 1991.",
+      "target": "ext:15699"
+    },
+    {
+      "kind": "cites",
+      "note": "[21] S. Hallgren, A. Russell, and A. Ta-Shma. Normal subgroup reconstruction and quantum computation using group representations. In Proceedings of the 32nd ACM Symposium on Theory of Computing, pages 627–635, 2000.",
+      "target": "ext:15700"
+    },
+    {
+      "kind": "cites",
+      "note": "[22] P. Høyer. Quantum Algorithms. PhD thesis, Odense University, Denmark, 2000.",
+      "target": "ext:15701"
+    },
+    {
+      "kind": "cites",
+      "note": "[23] I. M. Isaacs. Algebra: a Graduate Course. Brooks/Cole, 1994.",
+      "target": "ext:15702"
+    },
+    {
+      "kind": "cites",
+      "note": "[24] R. Kannan and A. Bachem. Polynomial algorithms for computing the Smith and Hermite normal forms of an integer matrix. SIAM Journal on Computing, 8(4):499–507, 1979.",
+      "target": "ext:15703"
+    },
+    {
+      "kind": "cites",
+      "note": "[25] A. Kitaev. Quantum measurements and the abelian stabilizer problem. Manuscript, 1995. Los Alamos Preprint Archive, quant-ph/9511026.",
+      "target": "AbelianStabil95"
+    },
+    {
+      "kind": "cites",
+      "note": "[26] A. Kitaev. Quantum computations: algorithms and error correction. Russian Mathematical Surveys, 52(6):1191–1249, 1997.",
+      "target": "ext:15705"
+    },
+    {
+      "kind": "cites",
+      "note": "[27] M. Mosca. Quantum Computer Algorithms. PhD thesis, University of Oxford, 1999.",
+      "target": "ext:15706"
+    },
+    {
+      "kind": "cites",
+      "note": "[28] M. Mosca and A. Ekert. The hidden subgroup problem and eigenvalue estimation on a quantum computer. In Proceedings of the 1st NASA International Conference on Quantum Computing and Quantum Communication, volume 1509 of Lecture Notes in Computer Science, 1999. Also available from the Los Alamos Preprint Archive, quant-ph/9903071.",
+      "target": "ext:15707"
+    },
+    {
+      "kind": "cites",
+      "note": "[29] M. A. Nielsen and I. L. Chuang. Quantum Computation and Quantum Information. Cambridge University Press, 2000.",
+      "target": "ext:15708"
+    },
+    {
+      "kind": "cites",
+      "note": "[30] M. R¨otteler and T. Beth. Polynomial-time solution to the hidden subgroup problem for a class of non-abelian groups. Los Alamos Preprint Archive, quant-ph/9812070, 1999.",
+      "target": "NonabelianHSP98"
+    },
+    {
+      "kind": "cites",
+      "note": "[31] P. Shor. Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer. SIAM Journal on Computing, 26(5):1484–1509, 1997.",
+      "target": "ShorFactoring97"
+    },
+    {
+      "kind": "cites",
+      "note": "[32] D. Simon. On the power of quantum computation. SIAM Journal on Computing, 26(5):1474– 1483, 1997.",
+      "target": "ext:15711"
+    },
+    {
+      "kind": "cites",
+      "note": "[33] J. Watrous. Succinct quantum proofs for properties of finite groups. In Proceedings of the 41st Annual Symposium on Foundations of Computer Science, pages 537–546, 2000.",
+      "target": "ext:15712"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "c3b36924d04b004e073b074216369559f3386eccef9c0f085479fb3e3f98f8d5",
+    "url": "https://arxiv.org/abs/quant-ph/0011023"
+  },
+  "summary": "Watrous (2000) 在黑盒群模型下给出计算可解群阶的多项式时间量子算法（Theorem 1），并由此得到可解群成员测试、子群包含/相等/正规性测试的量子多项式时间算法。算法沿可解列逐层以相对阶 r_H(g)（最小正整数 r 使 g^r ∈ H）计算因子群阶 r_j，并用 §3.2 的相位修正把 |H_{j-1}> 副本转换为 |H_j> 副本，从而同时制备 |G> 的迹范数近似。§4.1 将成员测试归约为比较两个子群的阶，并讨论子群包含、相等与正规性测试；§4.2 用 ker(f)^⊥ 的对偶采样加 Smith 正规形处理阿贝尔因子群 G/H，以克服因子群元素无唯一紧凑经典表示的困难。论文还包含对早期版本中可解群同构测试声明的更正。",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "arXiv:quant-ph/0011023, §3.2 state conversion (phase states)",
+        "note": "The paper uses the phase action inside its state-conversion subroutine; the formalization states the explicit preservation identity for normalizing elements, which is a supporting fact of the order-finding algorithm rather than one of its three main results."
+      },
+      "id": "s001",
+      "scope": "Normalizer hypothesis and explicit phase factor; covers the spectral/phase step used to read off the relative order, not the continued-fraction post-processing.",
+      "statement": "For g in the normalizer of H and r = relOrder H g, left multiplication by g^j h_0 with h_0 in H sends the phase state |psi_b> to the scalar ZMod.stdAddChar (-(j * b)) times |psi_b>, for every b in ZMod r."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "For a homomorphism f : A → B of finite abelian groups and a character χ in the annihilator of ker f, χ is constant on each fiber of f: χ(a) = χ(b) whenever f(a) = f(b), equivalently whenever a - b ∈ ker f."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "statement": "For a finite subgroup H of G the coset amplitude (√|H|)^{-1} is nonzero, so the uniform coset vector over H is a well-defined nonzero state."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "statement": "For r > 0, a ∈ ZMod r and j ∈ ℕ, the canonical representative satisfies (a + j).val = (a.val + j) mod r and a.val + j = (a + j).val + r * ((a.val + j) / r)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s005",
+      "statement": "If g lies in the normalizer of a subgroup H, then conjugation by any integer power of g preserves H: (g^j)^{-1} h g^j ∈ H for every j ∈ ℤ and h ∈ H."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.FactorGroup.abelian_structure_exists"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.FactorGroup.addSubgroup_fin_generated_by_k"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.FactorGroup.annihilator_apply_eq_of_apply_eq",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.FactorGroup.annihilator_apply_eq_of_sub_mem_ker",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.FactorGroup.annihilator_card_mul_ker_card"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.FactorGroup.card_annihilator_eq_card_range"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.FactorGroup.factorMap_ker_iff"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.FactorGroup.fig2OutcomeProb_eq_of_mem"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.FactorGroup.fig2OutcomeProb_eq_of_not_mem"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.FactorGroup.finite_abelian_primePower_decomposition"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.FactorGroup.natCard_annihilator_eq_card_range"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.FactorGroup.perpSubgroup_generated_by_k"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.FactorGroup.rangeCharToAnnihilator_apply"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.FactorGroup.rangeCharToAnnihilator_injective"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.FactorGroup.rangeCharToAnnihilator_surjective"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.Membership.closure_eq_iff_le_and_le"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.Membership.closure_le_iff_card_eq_union"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.Membership.mem_closure_iff_card_eq"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.Membership.membership_reduces_to_order"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.Membership.normal_iff_generators"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.OrderFinding.OrderOutputAnnotation.Correct.order_correct"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.OrderFinding.OrderOutputAnnotation.Correct.state_close"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.OrderFinding.chain_order_product"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.OrderFinding.inner_uniformSubgroupState_self"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.OrderFinding.normalized_uniformSubgroupState"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.OrderFinding.solvable_order_output_annotation"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.card_sup_zpowers"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.conj_pow_mem_of_mem_normalizer",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.conj_zpow_mem_of_mem_normalizer",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.cosetAmplitude_ne_zero",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.cosetRep_injective"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.cosetRep_surjective"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.cosetState_apply"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.cosetState_apply_self"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.cosetState_congr_iff"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.cosetState_left_mul"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.cosetState_mul_mem"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.cosetState_pow_add_mul_eq"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.cosetState_pow_add_mul_eq_of_eq"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.cosetState_pow_val_add"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.inner_cosetState_eq"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.inner_cosetState_self"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.leftMulState_cosetState"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.leftMul_cosetState_of_mem_normalizer"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.leftMul_phaseState_of_mem_normalizer",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.mem_sup_zpowers_rep"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.mem_sup_zpowers_rep_mod"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.normalized_cosetState"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.pow_relOrder_mem"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.pow_relOrder_mul_mem"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.relOrder_exists"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.relOrder_min"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.relOrder_pos"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.relOrder_spec"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.zmod_val_add_nat",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.StateConversion.zmod_val_add_nat_eq",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QSolvableGrp00.MainResults.adjoin_not_mem"
+    }
+  ],
+  "title": "Quantum algorithms for solvable groups",
+  "venue": "arxiv",
+  "year": "2000"
+}

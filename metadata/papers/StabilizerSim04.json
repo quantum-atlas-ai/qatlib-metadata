@@ -1,0 +1,973 @@
+{
+  "arxiv_id": "quant-ph/0406196",
+  "authors": [
+    "Scott Aaronson",
+    "Daniel Gottesman"
+  ],
+  "cite_key": "StabilizerSim04",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c001",
+      "kind": "theorem",
+      "locator": "Theorem 1",
+      "statement": "Theorem 1 Given an n-qubit state |ψi, the following are          bilizer circuits efficiently on a classical computer. A well-\nequivalent:                                                      known fact from group theory says that any finite group\n  (i) |ψi can be obtained from |0i⊗n by CNOT,                    G has a generating set of size at most log2 |G|. So if |ψi\n      Hadamard, and phase gates only.                            is a stabilizer state on n qubits, then the group S (|ψi)\n                                                                 of Pauli operators that stabilize |ψi has a generating set\n (ii) |ψi can be obtained from |0i⊗n by CNOT,\n                                                                 of size n = log2 2n . Each generator takes 2n + 1 bits to\n      Hadamard, phase, and measurement gates only.\n                                                                 specify: 2 bits for each of the n Pauli matrices, and 1 bit\n(iii) |ψi is stabilized by exactly 2n Pauli operators.           for the phase [40]. So the total number of bits needed\n (iv) |ψi is uniquely determined by S (|ψi) = Stab (|ψi)∩        to specify |ψi is n (2n + 1). What Gottesman and Knill\n      Pn , or the group of Pauli operators that stabilize        showed, furthermore, is that these bits can be updated\n      |ψi.                                                       in polynomial time after a CNOT, Hadamard, phase, or"
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c002",
+      "kind": "proposition",
+      "locator": "Proposition 3",
+      "statement": "Proposition 3 The following are invariants of the\n                                                                     to a), p a (apply phase gate to a), and m a (measure a\ntableau algorithm:\n                                                                     in the standard basis, output the result, and update the\n  (i) Rn+1 , . . . , R2n generate S (|ψi), and R1 , . . . , R2n      state accordingly). Here a and b are nonnegative inte-\n      generate Pn .                                                  gers indexing qubits; the maximum a or b that occurs in\n                                                                     any instruction is assumed to be n − 1, where n is the\n (ii) R1 , . . . , Rn commute.\n                                                                     number of qubits. As an example, the following program\n(iii) For all h ∈ {1, . . . , n}, Rh anticommutes with               demonstrates the famous quantum teleportation protocol\n      Rh+n .                                                         of Bennett et al. [16]:\n (iv) For all i, h ∈ {1, . . . , n} such that i 6= h, Ri com-                   )\n      mutes with Rh+n .                                                 h 1         EPR pair is prepared (qubit 1 is"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c003",
+      "locator": "Main result: inner product of stabilizer states and its O(n^3) algorithm",
+      "statement": "We end this section by explaining how to compute the              ments. The only reason to use CHP instead of a general-\ninner product between two stabilizer states |ψi and |ϕi,             purpose quantum computer simulator such as QuIDD [3]\ngiven their full tableaus. The inner product is 0 if the             or QCL [2] is performance, so we wanted to leverage that\nstabilizers contain the same Pauli operator with oppo-               advantage and make thousands of qubits easily simula-\nsite signs. Otherwise it equals 2−s/2 , where s is the               ble rather than just hundreds. Also, the results of Sec-\nminimum, over all sets of generators {G1 , . . . , Gn } for          tion V suggest that classical postprocessing is unavoid-\nStab (|ψi) and {H1 , . . . , Hn } for Stab (|ϕi), of the num-        able for stabilizer circuits, since stabilizer circuits are not\nber of i for which Gi 6= Hi . For √      example, hXX, ZZi           even universal for classical computation. So if we want\nand hZI, IZi have inner product 1/ 2, since hZI, IZi =               to simulate (for example) Simon’s algorithm, then one\nhZI, ZZi. The proof is easy: it suffices to observe that             measurement is needed for each bit of the first register.\nneither the inner product nor s is affected if we transform          CHP’s execution time will be dominated by these mea-\n|ψi and |ϕi to U |ψi and U |ϕi respectively, for some uni-           surements, since as discussed in Section III, each unitary\ntary U such that U |ψi = |0i⊗n has the trivial stabilizer.           gate takes only O (n) time to simulate.\nThis same observation yields an algorithm to compute                    Our experimental results, summarized in Figure 2,\nthe inner product: first transform the tableau of |ψi to             show that CHP makes practical the simulation of ar-\n                     ⊗n\nthat of U |ψi = |0i         using Theorem 8; then perform            bitrary stabilizer circuits on up to about 3000 qubits.\nGaussian elimination on the tableau of U |ϕi to obtain s.            Since the number of bits needed to represent n qubits\nUnfortunately, this algorithm takes order n3 steps.                  grows quadratically in n, the main limitation is available"
+    },
+    {
+      "aspects": [
+        "circuit"
+      ],
+      "id": "c004",
+      "locator": "Theorem 8",
+      "statement": "!                            Theorem 8 Any unitary stabilizer circuit has an equiv-\n                     A1 A2 B1 B2                              alent circuit in canonical form."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c005",
+      "locator": "Main result: faster tableau simulation with factor-2 space overhead",
+      "statement": "First, by removing the need for Gaussian elimination, we make the simulation algorithm much faster at the cost of a factor-2 increase in the number of bits needed to represent a state."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c006",
+      "locator": "Proposition 2",
+      "statement": "and Q = il Q1 · · · Qn , it is immediate that P commutes         Proposition 2 Let N be the number of pure stabilizer\nwith Q if and only if the number of indices j ∈ {1, . . . , n}   states on n qubits. Then\nsuch that Pj anticommutes with Qj is even; otherwise P                                 n−1\n                                                                                       Y                            2\nanticommutes with Q. Also, for all P ∈ Pn , if P has                               n\n                                                                                             2n−k + 1 = 2(1/2+o(1))n .\n                                                                                                     \u0001\n                                                                          N =2\na phase of ±1 then P + P = I · · · I, whereas if P has a                               k=0"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c007",
+      "locator": "Theorem 4",
+      "statement": "not necessarily vice-versa).                                              Theorem 4 Gottesman-Knill is in ⊕L."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c008",
+      "locator": "Corollary: Gottesman-Knill is ⊕L-complete",
+      "statement": "The hard part is to decide whether |0i or |1i is mea-                  For a problem to be ⊕L-complete simply means that\nsured in case the measurement outcome is determinate,                  it is ⊕L-hard and in ⊕L. Thus, a corollary of Theorem\nfor this problem involves the ri variables, which do not               4 is that Gottesman-Knill is ⊕L-complete."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c009",
+      "kind": "lemma",
+      "locator": "Lemma 5",
+      "statement": "Lemma 5 Let C1 , C2 be unitary stabilizer circuits, and\nlet T1 , T2 be their respective final tableaus when we run    whose X matrix has full rank.\nthem on the standard initial tableau. Then C1 and C2\nare equivalent if and only if T1 = T2 .                       Lemma 7 For any symmetric matrix A ∈ Z2n×n , there"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c010",
+      "kind": "lemma",
+      "locator": "Lemma 6",
+      "statement": "Lemma 6 Given an n-qubit stabilizer state, it is always\n                                                                                      X\n                                                                                Aij =    Mik Mjk                (3)\npossible to apply Hadamard gates to a subset of the qubits                                 k\nso as to make the X matrix have full rank (or equiva-\nlently, make all 2n basis states have nonzero amplitude).     for all pairs (i, j) with i > j. (We pick Λ appropriately"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c011",
+      "locator": "Lemma 7",
+      "statement": "are equivalent if and only if T1 = T2 .                       Lemma 7 For any symmetric matrix A ∈ Z2n×n , there\n                                                              exists a diagonal matrix Λ such that A+Λ = M M T , with\n   Proof. Clearly T1 = T2 if C1 and C2 are equivalent.        M some invertible binary matrix."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c012",
+      "locator": "Corollary 9",
+      "statement": "A B                                 Corollary 9 Any unitary stabilizer\u0001 circuit has an equiv-\n                                .\n                         M 0                                 alent circuit with only O n2 / log n gates."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c013",
+      "locator": "Main result: simulation of mixed stabilizer states",
+      "statement": "this form and general stabilizer circuits, including mea-            A more economical simulation is possible, however, by\nsurements and classical feedback based on measurement             just keeping track of the original r-generator stabilizer\noutcomes, universal quantum computation is again possi-           and destabilizer, plus the 2 (n − r) operators X i and Z i .\nble [34, 35]. However, we show that an efficient classical        Formally, this allows us to\nsimulation exists, provided only a few measurements are                                          \u0001 maintain a complete tableau\n                                                                  and generalize the O n2 tableau algorithm from Sec-\nallowed.                                                          tion III. We place the r generators of the stabilizer as"
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c014",
+      "locator": "Main result: non-stabilizer tensor-product initial states",
+      "statement": "where each trace can be computed in time O 22b . It\n                                                                                                                  \u0001\n   We can calculate the probability p (0) of obtaining out-\ncome 0 for the first measurement Z1 as follows:                follows that the probabilities of the two outcomes of the\n                                                               dth measurement can be computed in time O m22b+2d .\n                                                                                                                      \u0001"
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c015",
+      "locator": "Main result: simulation with d non-stabilizer gates",
+      "statement": "uniform distribution.) In the first case, we can rewrite                   renormalize to have unit trace. Overall, this\u0001simulation\nthe density matrix as                                                      therefore takes time and space O 42bd n + n2 ."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "已证为显式不等式而非大 O：gateClock n m=m(2n+2)、randomClock n m=(2m+1)(2n+2)、deterministicClock n=2n+2 均 ≤ stepPolynomial n=6(n+1)²（m≤n），liveSpace n m r=(m+2)(2n+2)+r ≤ spacePolynomial n+r=4(n+1)²+r，端到端 elapsed ≤ maxSteps·stepPolynomial n。未闭合：Corollary 9 的 n²/log n 门数与 Theorem 8 的 11 轮规范形、Proposition 2 的渐近计数都只有陈述；§VII B/C 只有 sectionVIIBProbCost、sectionVIICCost 的标量算术上界，没有对应的概率计算与模拟执行；源文 O(n³) 高斯消元只作对照，库内无消元复杂度定理。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.CliffordTheory.TableauSim.clocks_le_stepPolynomial",
+          "note": "gateClock、randomClock、deterministicClock 均不超过 stepPolynomial=6(n+1)²（m≤n），即源文单酉门 O(n) 与随机测量 O(n²) 的显式形式。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.faster_simulation_measurement_bound",
+          "note": "randomClock n m=(2m+1)(2n+2) ≤ stepPolynomial n，对应随机测量 O(n²)。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.faster_simulation_time_space_bound",
+          "note": "把 4n² 位空间与 O(n²) 测量时间合并为 liveSpace ≤ spacePolynomial n+recordCount 且 randomClock ≤ stepPolynomial n。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.tensor_product_initial_time",
+          "note": "(m b d) → sectionVIIBProbCost m b d ≤ m·2^(2b+2d)，对应 §VII B 的 O(m·2^{2b+2d}) 时间界标量部分。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.non_stabilizer_gate_simulation",
+          "note": "(b d n) → sectionVIICCost b d n ≤ 2·(4^(2bd)·(n+n²))，对应 §VII C 的 O(4^{2bd}(n+n²)) 项数预算。"
+        }
+      ],
+      "rank": "C+",
+      "target": "随 n 的代价增长：去掉高斯消元后单酉门 O(n)、随机测量 O(n²)（原为 O(n³) 高斯消元）、总时间不超过步数乘 Θ(n²)、峰值空间约 4n² 位；Corollary 9 的 O(n²/log n) 等价电路门数；Proposition 2 的 2^{(1/2+o(1))n²} 态数；§VII B 的 O(m·2^{2b+2d}) 与 §VII C 的 O(4^{2bd}(n+n²))。"
+    },
+    "circuit": {
+      "boundary": "已证：Program 归纳类型含 .halt/.gate/.random/.deterministic，execute 与 physicalExecute 给逐步语义；measureTableau_eq 证明逐行更新等于 measuredTableau；run_decode 给出任意合法 Clifford 词后每行等于 actionWord 的原像（Heisenberg 演化）；consistent_run 保持 tableau 一致性；physicalExecute_gateChain 同时演化量子态与分支质量；theorem1_measurement_closure 给 (i)⇒(ii)；MeasurementRowsum 相关引理给出 Case I 跳过配对行不改变结果、对易行 rowsum 保持 Hermitian，以及一/二比特奇相位实例。缺口：没有一般 rowsum 的 g(x₁,z₁,x₂,z₂) 函数与 mod 4 累加规则；确定性测量的结果预测未接到 Born 概率（physicalExecute 只记录 outcome 与 jointMass）；CHP 四条指令无语法层；§VI 规范形未构造编译过程。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.CliffordTheory.TableauSim.measureTableau_eq",
+          "note": "measureTableau 逐行显式更新等于 measuredTableau：支点行写入 encode(signedMeasuredPauli p b)，对易行不变，反对易行右乘支点，即随机测量更新的位规则。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.PauliClifford.PauliAlgebra.run_decode",
+          "note": "任意合法门词后 (run gs t a).decode = actionWord gs (t a).decode，即 CNOT/H/S 更新在 Pauli 元素层的共轭语义。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.PauliClifford.PauliAlgebra.consistent_run",
+          "note": "执行任意合法门词保持 ConsistentTableau，是 Proposition 3 在算法层的载体。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.physicalExecute_gateChain",
+          "note": "门链执行成功且末态为 (Uword gs).mulVec ψ、jointMass=1，给逐步量子态语义。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.theorem1_measurement_closure",
+          "note": "CliffordPrep ψ ⇒ MeasuredCliffordPrep ψ，即 Theorem 1 的 (i)⇒(ii) 测量闭包。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.measurement_rowsum_of_commuting",
+          "note": "Hermitian 且对易的 pivot 与 row 经 measurementRowsum 后仍为 Hermitian，给 rowsum 的良定义性。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.measurement_case_i_skip_partner",
+          "note": "Case I 中跳过随即被覆写的配对去稳定子行不改变最终 tableau，对应已记录 errata 的修正读法。"
+        }
+      ],
+      "rank": "B-",
+      "target": "tableau 算法的寄存器过程与门词语义：CNOT/Hadamard/Phase 对 x_ij、z_ij、r_i 的逐行位更新；rowsum 的相位记账与 mod 4 规则；随机测量与确定性测量两个分支；CHP 的 c/h/p/m 指令；以及 §VI 的 11 轮规范形 H-C-P-C-P-C-H-P-C-P-C。"
+    },
+    "math": {
+      "boundary": "已证 Lemma 7 的完整构造（存在对角 Λ 与可逆 M）、Proposition 3 的 (ii)–(iv) 对易/反交换不变量、Theorem 1 的 (i)⇒(ii) 测量闭包与 (iii)⇒(iv) tableau 唯一性一支，以及标准初态下 2^n 稳定子计数与稳定子生成群的双向刻画；确定性测量的 Born 质量有 deterministic_born。未闭合：Theorem 1 四条件等价、Proposition 2、内积公式、Lemma 5 的 T₁=T₂⇒等价方向、Theorem 8 与 Corollary 9 均无证明；Lemma 6 按现述 statement 已被反例证伪（缺 IndependentGenerators 前提）；Theorem 4 只有资源模型下的时钟/空间上界，未构造 parity-logspace 机器或 ⊕L-完全性归约。",
+      "covered_by": [
+        {
+          "coverage": "full",
+          "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.exists_invertible_decomposition",
+          "note": "对称 A 存在对角 Λ 与可逆 M 使 A+Λ=M·Mᵀ；配 exists_unit_lower_decomposition 即 Lemma 7 的完整构造。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.proposition3_commutation_invariants",
+          "note": "从标准 tableau 出发，经任意合法 Clifford 词后 destabilizer 行两两对易、R_h 与 R_{h+n} 反对易、i≠h 时 R_i 与 R_{h+n} 对易，即 Proposition 3 的 (ii)–(iv)。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.theorem1_determination_bridge",
+          "note": "一致且生成元独立的 tableau 下，被同一 Pauli 群固定的归一态至多差非零全局相位，即 (iii)⇒(iv) 的 tableau 版。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.stabilizerCount_ketZero",
+          "note": "固定 |0…0⟩ 的 Pauli 算子恰有 2^n 个，对应 Theorem 1 (iii) 的初态实例。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.standard_stabilizer_generates_ket_zero",
+          "note": "标准稳定子行 Z_1,…,Z_n 生成的群恰为固定 |0…0⟩ 的 Pauli 群，覆盖 Proposition 3 (i) 的初态载体。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.PauliClifford.PauliAlgebra.StabilizerDesign.unique_stabilizerState",
+          "note": "一致 tableau 的 n 个独立生成元确定唯一归一稳定子态（至多差非零全局相位）。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.CliffordTheory.TableauSim.deterministic_born",
+          "note": "signedMeasuredPauli p b 落在生成子群内时该分支质量为 1、相反分支为 0，即确定性测量的 Born 语义。"
+        }
+      ],
+      "rank": "C+",
+      "target": "stabilizer 形式的数学结论：Theorem 1 的四条件等价（Clifford 制备 ⇔ 含测量制备 ⇔ 恰好 2^n 个 Pauli 稳定子 ⇔ 由 S(|ψ⟩) 唯一确定）、Proposition 2 的态计数、Proposition 3 的 tableau 不变量、Lemma 5 的电路—tableau 对应、Lemma 6 的 Hadamard 满秩化、Lemma 7 的 A+Λ=MMᵀ 分解、两 stabilizer 态内积与 Theorem 4 的 ⊕L 成员性。"
+    },
+    "resource": {
+      "boundary": "已证：liveSpace n m r=(m+2)(2n+2)+r ≤ 4(n+1)²+r（m≤n）、randomClock n m=(2m+1)(2n+2) ≤ 6(n+1)²、deterministicClock n=2n+2、gateClock n m=m(2n+2)，每 tape 峰值空间 ≤ 4(n+1)²+maxMeasurements；这些是抽象时钟与位计数，不是指令级执行计数。未闭合：没有证明相对 n(2n+1) 的『恰好因子 2』（只给上界 4(n+1)²）；无 CHP 实现级常数（8 位/字节、32 位字等工程数字不在 Lean 模型内）；§VII B/C 只有 sectionVIIBProbCost 与 sectionVIICCost 的算术上界，费用未真正计到模拟本体。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.CliffordTheory.TableauSim.liveSpace_le",
+          "note": "liveSpace n m r=(m+2)(2n+2)+r ≤ spacePolynomial n+r=4(n+1)²+r，即源文约 4n² 位的显式上界。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.faster_simulation_space_bound",
+          "note": "论文层封装：liveSpace ≤ spacePolynomial n+recordCount。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.faster_simulation_gate_bound",
+          "note": "gateClock n m=m(2n+2) ≤ stepPolynomial n，对应单酉门 O(n)。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.faster_simulation_measurement_bound",
+          "note": "randomClock n m ≤ stepPolynomial n=6(n+1)²，对应随机测量 O(n²)。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.theorem4_gottesman_knill_in_xorL",
+          "note": "任意合法程序的 elapsed ≤ maxSteps·stepPolynomial n 且 peakSpace ≤ spacePolynomial n+maxMeasurements，给出总时钟与峰值空间。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.non_stabilizer_gate_simulation",
+          "note": "sectionVIICCost b d n ≤ 2·(4^(2bd)·(n+n²))，对应 §VII C 的项数预算，未连到真实模拟过程。"
+        }
+      ],
+      "rank": "B-",
+      "target": "按原文单位计费：状态表示约 4n² 位（相对 n(2n+1) 的因子 2 空间代价）；单酉门 O(n) 位操作、随机测量 O(n²)、确定性测量 O(n)；§VII B 的 m·2^{2b+2d} 项数与 §VII C 的 4^{2bd}(n+n²) 时间/空间。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "doi": "10.1103/PhysRevA.70.052328",
+  "errata": [
+    {
+      "assessment": {
+        "basis": "Recorded as known-mistake m001 with source_defect_confirmed after source-page reading, integer Pauli phase tables, exhaustive checks on one and two qubits, and a CHP replay; this review has no local transcription of the paper, so the assessment relies on that second-hand record and is marked documented. The version of record and both the v4 and v5 preprints retain the update, while the published CHP code skips the paired row.",
+        "status": "documented"
+      },
+      "claims": [
+        "c002",
+        "c005"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Concepts/CliffordTheory/TableauSim.lean",
+          "fqn": "Qatlib.Concepts.CliffordTheory.TableauSim.deterministic_born"
+        },
+        {
+          "file": "Qatlib/Concepts/CliffordTheory/TableauSim.lean",
+          "fqn": "Qatlib.Concepts.CliffordTheory.TableauSim.randomStep_born"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/quant-ph/0406196v5",
+          "https://www.scottaaronson.com/chp/chp.c",
+          "https://doi.org/10.1103/PhysRevA.70.052328"
+        ],
+        "locator": "Section III, page 4, rowsum and Z-measurement Case I; page 5, Proposition 3"
+      },
+      "summary": "The printed Case I random-measurement update feeds the paired destabilizer row into a rowsum routine that only accepts even phases. For H then S applied to |0>, the pair produces X times (-Y) = -iZ, an odd (mod 4) phase, so the printed intermediate row is outside the routine domain; skipping the paired row (which is overwritten immediately) restores the printed final tableau and the O(n^2) magnitude."
+    },
+    {
+      "assessment": {
+        "basis": "Recorded as known-mistake m002 (source_defect_confirmed) from the version-of-record text layer and a MinerU OCR cross-check; the v5 preprint used by this review prints 11 for Y. No local transcription exists here, so the assessment is documented rather than independently confirmed.",
+        "status": "documented"
+      },
+      "claims": [
+        "c002"
+      ],
+      "classification": "typo",
+      "id": "e002",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://doi.org/10.1103/PhysRevA.70.052328",
+          "https://arxiv.org/pdf/quant-ph/0406196v5"
+        ],
+        "locator": "Version of record, printed page 052328-4 (PDF page 4), Section III, left-column two-bit code table"
+      },
+      "summary": "The version of record prints the two-bit Pauli code as 00 means I, 01 means X, 01 means Y, 10 means Z, so the code 01 denotes both X and Y. The v5 preprint corrects the Y entry to 11, matching the x=z=1 branch already present in the same page rowsum."
+    }
+  ],
+  "id": "StabilizerSim04",
+  "relations": [],
+  "source": {
+    "kind": "paper",
+    "sha256": "52890f8e89cc74c0ba94400d18c5911f0a332b4dfc0848fc32fb2bd04d9ecb23",
+    "url": "https://arxiv.org/abs/quant-ph/0406196v5",
+    "version": "v5"
+  },
+  "summary": "Gottesman–Knill 定理指出，仅由 CNOT、Hadamard、相位与测量门构成的 stabilizer（Clifford）电路可在经典计算机上高效模拟。本文在四个方向改进该结论。第一，用 tableau 的逐行位更新取代高斯消元，使单酉门模拟为 O(n)、随机测量为 O(n²)，代价是状态表示位数约翻倍至 4n² 位，并实现可处理数千量子比特的 CHP 程序。第二，证明 stabilizer 电路模拟问题属于 ⊕L，从而是 ⊕L-完全，说明此类电路很可能不是经典计算的通用模型。第三，给出计算两个 stabilizer 态内积的算法，以及把任意 stabilizer 电路化为至多 O(n²/log n) 门的规范形（H-C-P-C-P-C-H-P-C-P-C）等工具。第四，把模拟推广到混合态、含少量非 stabilizer 门的电路，以及一般张量积初态但测量次数受限的电路；后两类算法的时间对量子比特数多项式、对非 stabilizer 门数或测量数指数。文中还给出 stabilizer 态计数 N=2^n∏_{k=0}^{n−1}(2^{n−k}+1)=2^{(1/2+o(1))n²} 与 Proposition 3 的 tableau 不变量，作为算法正确性的数学基础。",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "quant-ph/0406196v5, Proposition 3(i)",
+        "note": "The paper gives |0>^n as the initial state of the standard tableau; the two-directional characterisation is the exact initial-state instance of Proposition 3(i) used by the supplement."
+      },
+      "id": "s001",
+      "scope": "n qubits, standard stabilizer tableau with rows Z_1,...,Z_n, and the state |0>^{⊗n}; exact generated-group characterisation.",
+      "statement": "For every n, a Pauli element p fixes |0>^{⊗n} if and only if p lies in the group generated by the standard stabilizer rows Z_1,...,Z_n, that is GeneratesStabilizer (standardStabilizer n) (KetZero n)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "arXiv:quant-ph/0406196v5，p. 4，§III，rowsum 与 measurement Case I；p. 5，Proposition 3"
+      },
+      "id": "s002",
+      "scope": "一、二比特精确反例，任意规模的覆写等价与对易行闭包；四相位模型只用于检查中间写入。",
+      "statement": "标准表经 S、H（或 S†、H）后，Case I 的印刷 rowsum 在配对去稳定子行分别产生 −iZ 和 +iZ。两比特电路给出 −i Z⊗Z，并验证跳过该行后仍更新幸存稳定子。若以四相位 Pauli 行解释印刷循环，跳过随即覆写行在任意规模下保持最终表；与 Hermitian pivot 对易的行保持偶相位。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "statement": "For the standard n-qubit tableau: standardGenList n consists exactly of the elements XAt i and ZAt i for i : Fin n; XAt i has word X on qubit i and identity elsewhere with phase 0 and belongs to the generators of standardDestabilizer n; ZAt i has word Z on qubit i and identity elsewhere and belongs to the generators of standardStabilizer n; and decoding the i-th standard destabilizer row gives XAt i."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "statement": "For a list gs of legal Clifford gates: Uword [g] = cliffordGateOp n g and Uword (g :: gs) = Uword gs * cliffordGateOp n g; actionWord gs is a monoid homomorphism on Pauli elements, with actionWord gs 1 = 1 and actionWord gs (p * q) = actionWord gs p * actionWord gs q; and maskProduct of the image list under actionWord with a mask of matching length equals actionWord gs of the maskProduct."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s005",
+      "statement": "In the single-qubit Pauli group: pauliMul1 a a = I and pauliMulPhase a a = 0 for every a : Pauli1; pauliMul1 a b = I implies a = b; letter false b is Z when b = true and I otherwise; multiplying a Pauli element p by the phase-free element with the same word yields the identity word with phase p.phase; and the map sending a Pauli element to its operator is injective."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s006",
+      "statement": "For Boolean vectors on Fin n: the booleanDot of the indicator vectors of i and j is 1 if i = j and 0 otherwise; and booleanDot of the constant-zero vector with any vector, on either side, is 0."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s007",
+      "statement": "Over ZMod 2: a block-triangular square matrix all of whose diagonal entries are 1 has determinant 1; and the lowerBlock construction with unit pivot at (0,0), vector v in the first column and N in the trailing block satisfies lowerBlock v N (i+1) (j+1) = N i j, lowerBlock v N (i+1) 0 = v i, lowerBlock v N 0 (j+1) = 0 and lowerBlock v N 0 0 = 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s008",
+      "statement": "The identityRows n tableau of the standard n-qubit construction is a consistent tableau, and KetZero n lies in the code space of standardStabilizer n, i.e. |0>^{\\otimes n} is fixed by every standard stabilizer row."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s009",
+      "statement": "Every Pauli word that is identity outside a finite set S is the word of a product of elements of standardGenList n; every element of a generating list lies in the subgroup it generates; and folding letterList i a over Pauli element multiplication updates the word at coordinate i by pauliMul1 with a and leaves all other coordinates unchanged."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s010",
+      "statement": "For any legal gate list gs, machine state s and state vector ψ, executing the gate chain gateChain gs succeeds with some machine m' and state (Uword gs).mulVec ψ, with joint mass 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s011",
+      "statement": "For all n k : ℕ, Complex.I ^ k * 2 ^ n ≠ 0."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s012",
+      "statement": "The literal formal statement of Lemma 6, as encoded by lemma6_hadamard_full_rank_statement (applying Hadamard gates to a subset of qubits so as to make the X matrix have full rank), is false."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s013",
+      "statement": "For every n-qubit Pauli element p, the trace of the operator of p multiplied by itself with zero phase equals i^(phase p) · 2^n."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s014",
+      "statement": "For every n-qubit Clifford gate g and Pauli element p, the verified Clifford action on p has the same Pauli word as the specified Clifford action."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s015",
+      "statement": "For every x in ZMod 2, x + x = 0."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.CliffordTheory.TableauSim.deterministic_born"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.CliffordTheory.TableauSim.liveSpace_le"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.PauliClifford.PauliAlgebra.StabilizerDesign.unique_stabilizerState"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.Uword_cons",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.Uword_singleton",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.XAt_mem_standardGenList",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.XAt_mem_tableauDestabilizer",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.XAt_phase",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.XAt_word",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.ZAt_fixes_ketZero",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.ZAt_mem_standardGenList",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.ZAt_mem_tableauStabilizer",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.ZAt_word",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.actionWord_mul",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.actionWord_one",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.booleanDot_delta",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.booleanDot_zero_left",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.booleanDot_zero_right",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.commutation_preserved_run"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.complex_I_pow_mul_two_pow_ne_zero",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.consistentTableau_identityRows",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.det_one_of_unit_lower",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.eq_of_pauliMul1_eq_one",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.exists_invertible_decomposition"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.exists_unit_lower_decomposition"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.exists_word_gen",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.exists_zproduct",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.faster_simulation_gate_bound"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.faster_simulation_measurement_bound"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.faster_simulation_space_bound"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.faster_simulation_time_space_bound"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.fixes_ketZero_data",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.foldl_letterList_word",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.foldl_mul_fixes_ketZero",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.generatedSubgroup_map_actionWord"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.generatedSubgroup_run_standardStabilizer"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.ketZero_mem_codeSpace",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.kn_simulation_polynomial_space"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.lemma5_tableaus_eq_of_actionWord_eq"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.lemma7_symmetric_decomposition"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.letter_false",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.lowerBlock_succ_succ",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.lowerBlock_succ_zero",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.lowerBlock_zero_succ",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.lowerBlock_zero_zero",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.maskProduct_map_actionWord",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.measurement_case_i_skip_partner",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.measurement_case_i_two_qubit",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.measurement_rowsum_of_commuting",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.measurement_rowsum_one_qubit_odd_phase",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.mem_generatedGroup_of_mem",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.mem_standardGenList_iff",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.mixed_state_tableau_algorithm"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.mixed_state_unitary_step"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.mul_wordSelf",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c015"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.non_stabilizer_gate_simulation"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.not_lemma6_hadamard_full_rank_statement",
+      "supplemental": "s012"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.op_injective",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.pauliCommute_verifiedCliffordAction"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.pauliMul1_self",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.pauliMulPhase_self",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.physicalExecute_gateChain",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.proposition3_commutation_invariants"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.stabilizerCount_ketZero"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.standardAnticommute_DS"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.standardCommute_DD"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.standardCommute_DS'"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.standardDestabilizer_decode",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.standardGenList_mem_tableauGenerators"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.standardStabilizer_consistent"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.standardStabilizer_decode"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.standard_projective_pauli_generation"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.standard_stabilizer_generates_ket_zero",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.stdDestab_word"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.stdStab_word"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.sympX_stdDestabilizer"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.sympX_stdStabilizer"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.sympZ_stdDestabilizer"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.sympZ_stdStabilizer"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.tableauCommutation_preserved"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.tensor_product_initial_time"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.theorem1_determination_bridge"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.theorem1_measurement_closure"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.theorem4_gottesman_knill_in_xorL"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.trace_mul_wordSelf",
+      "supplemental": "s013"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.verifiedCliffordAction_word",
+      "supplemental": "s014"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.zMaskPauli_fixes"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.StabilizerSim04.MainResults.zmod2_add_self",
+      "supplemental": "s015"
+    }
+  ],
+  "title": "Improved Simulation of Stabilizer Circuits",
+  "venue": "Physical Review A 70, 052328 (2004); DOI 10.1103/PhysRevA.70.052328; fixed arXiv v5 (2008)",
+  "year": "2004"
+}

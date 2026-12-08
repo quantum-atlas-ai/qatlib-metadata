@@ -1,0 +1,252 @@
+{
+  "arxiv_id": "2307.12468",
+  "authors": [
+    "Yulong Dong",
+    "Lin Lin",
+    "Hongkang Ni",
+    "Jiasu Wang"
+  ],
+  "cite_key": "IterativeQSP23",
+  "claims": [
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "Section 3.2: Jacobian evaluation in O(d² log d) via the MPS/TT structure",
+      "statement": "By utilizing intermediate quantities, the computation of the derivatives, which are\nthe columns of the Jacobian matrix before FFT, can be performed simultaneously,\nresulting in a computational cost of O(d2 ) rather than O(d3 ) in the straightforward\nmethod. The overall complexity of computing the Jacobian matrix is O(d2 log d) due\nto the use of FFT. The detailed procedure is summarized in Algorithm 3.3."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c003",
+      "locator": "Section 3.3 / Eqs. (3.9)–(3.11): real-arithmetic symmetric QSP as SO(3) rotations",
+      "statement": "The core idea is that SU(2) is homeomorphic to S3 ⊂ R4 , which arises from the\nparametric form of general SU(2) matrices. By imposing the symmetric constraint,\nthe upper-right entry of the consequent SU(2) matrix is purely imaginary. Conse-\nquently, we can associate any symmetric QSP matrix with a vector in S2 ⊂ R3 . The\nidentification is\n                          \u0012                     √                \u0013\n                            p(x,\n                              √  Φ) + ig(x, Φ) i 1 − x2 q(x, Φ)\n               U (x, Φ) =                                          ∈ SU(2)\n(3.9)                        i 1 − x2 q(x, Φ) p(x, Φ) − ig(x, Φ)\n                                              √            \u0001⊤\n             ↔V (x, Φ) := p(x, Φ), g(x, Φ), 1 − x2 q(x, Φ) ∈ S2 .\n\n     Under the identification we introduced, the matrix multiplication in symmetric\nQSP is equivalent to interleaved rotations in SO(3). This relation is quantified by the\nfollowing recurrence equation:\n\n(3.10)       V (x, (ϕk , ϕk−1 , · · · )) = Rz (2ϕk )Rx (2 arccos(x))V (x, (ϕk−1 , · · · )),\n\nwhere the SO(3) rotations are\n                                                                                         \n                   cos 2ϕ − sin 2ϕ                          cos(2θ)                − sin(2θ)\n(3.11) Rz (2ϕ) =  sin 2ϕ cos 2ϕ            and Rx (2θ) =          1                      .\n                                          1                  sin(2θ)                cos(2θ)"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c004",
+      "locator": "Section 3.1, Eqs. (3.2)-(3.8) and Fig. 4: Jacobian columns and shared prefix/suffix decomposition",
+      "statement": "The i-th column of DF(Phi) is dF/dphi_i = F(dg/dphi_i) in R^d (3.2). Since differentiating U(x,Psi) inserts an extra iZ = e^{i pi Z/2}, symmetry gives dU/dphi_i = U(x, Psi + (pi/2) e_{d-1-i}) + U(x, Psi + (pi/2) e_{d-1+i}) (3.3), and because the second term is the transpose of the first, dg(x,Phi)/dphi_i = 2 g(x, Psi + (pi/2) e_{d-1-i}) (3.4). Each column is obtained by splitting the matrix product as <0|U(x,Psi)|0> = M_left^{(i)} e^{i phi_i Z} M_right^{(i)} (3.6), with M_left^{(i)} and M_right^{(i)} independent of phi_i (3.7), so that <0|d_{phi_i} U(x,Phi)|0> = 2 i M_left^{(i)} Z e^{i phi_i Z} M_right^{(i)} (3.8); the stored left and right intermediate quantities are updated by M_left^{(i+1)} <- M_left^{(i)} W^{-1}(x) e^{-i phi_{i+1} Z} and M_right^{(i+1)} <- W(x) e^{i phi_i Z} M_right^{(i)}."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "The O(d^2 log d) bound is proved for the defined cost function mpsTotalCost d = mpsJacobianSu2Mults d + fftLayerCost d, with components (d+1)^2 and (d+1)^2 log_2(d+1), and the naive/MPS exact counting ratio is available. These are defined cost functions, not a proof that the loops, FFT and Jacobian evaluation of Algorithm 3.3 execute exactly these operations; real-prefactor accounting and truncation costs of other applications are not covered.",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.MpsJacobian.mps_jacobian_complexity"
+        }
+      ],
+      "rank": "B",
+      "target": "Arithmetic cost of the symmetric-QSP Newton Jacobian: O(d^3) column-by-column, O(d^2) before the FFT with MPS/TT prefix-suffix reuse, and O(d^2 log d) with the FFT; the real SO(3) representation improves the constant prefactor, and the Hamiltonian-simulation truncation degree is d ~ e|tau|/2 + log(1/eps0)."
+    },
+    "circuit": {
+      "boundary": "Only the single-step equivalence between the gate word and the real SO(3) rotation is proved (PhaseRotation*SignalMatrix*symMat*SignalMatrix*PhaseRotation = symMat of the rotated symVec). There is no end-to-end connection from the full d+1 phase word to Algorithm 3.1/3.3, no proof that the Newton output satisfies F(Phi)=c or a target-polynomial error bound, and no larger QSVT/block-encoding circuit.",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.SymmetricQSPReal.symMat_rotation_step"
+        }
+      ],
+      "rank": "C",
+      "target": "The symmetric QSP SU(2) gate word U(x,Psi) = e^{i psi_0 Z} prod_{j=1}^d (W(x) e^{i psi_j Z}) with symmetric phases and normalized P/Q, and the real-arithmetic algorithm that reproduces the same matrix with interleaved Rz(2phi)Rx(2 arccos x) rotations, where Newton's phases should match the target Chebyshev polynomial."
+    },
+    "math": {
+      "boundary": "The single-step real rotation recurrence, the shared prefix/suffix algebra, the determinant/unit-vector identification of S^2, and the generic quadratic error recursion are proved. Not proved: the QSP derivative formula dg/dphi_i = 2 g(x, Psi + (pi/2)e_i) and DF(0)=2I, that Newton updates realize the assumed error recursion, or double-precision convergence in all parameter regimes; the paper itself lists the fully-coherent behavior as an open problem, so numerical observation is not turned into an unconditional theorem.",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.SymmetricQSPReal.symMat_rotation_step"
+        },
+        {
+          "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.MpsJacobian.qsp_column_shared_prefix"
+        },
+        {
+          "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.NewtonBounds.quadratic_bound"
+        }
+      ],
+      "rank": "B",
+      "target": "Mathematical and numerical correctness of symmetric QSP: solving F(Phi)=c for Chebyshev coefficients, Newton updates from the zero initial point (DF(0)=2I), symmetric phase derivatives and shared prefix/suffix for the Jacobian (3.2)-(3.8), and the equivalence between symmetric SU(2) matrices, vectors in S^2 and the SO(3) recurrence Rz(2phi)Rx(2 arccos x) (3.9)-(3.11)/(A.4)."
+    },
+    "resource": {
+      "boundary": "The exact separation naiveJacobianSu2Mults d = mpsJacobianSu2Mults d * (d+1) with naive count (d+1)^3 and MPS count (d+1)^2 is proved, together with the FFT-augmented budget. These are not execution counts derived from Algorithm 3.3, and real/complex prefactors, linear-solve cost of the Newton system, iteration counts and measured runtime are not covered.",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.MpsJacobian.mpsJacobian_su2_separation"
+        }
+      ],
+      "rank": "C",
+      "target": "Cost accounting in standard double-precision SU(2)/SO(3) arithmetic and FFT operations: SU(2) multiplications for the naive column-wise Jacobian, the MPS prefix/suffix sweep, FFT-layer operations and the total budget; the real representation lowers the constant prefactor, while measured runtime and iteration counts are empirical."
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "IterativeQSP23",
+  "relations": [],
+  "source": {
+    "kind": "paper",
+    "sha256": "abdfbf7186c94ba5ef01848d0aefc46bb5541d758731a19530ca7df075c5a3a5",
+    "url": "https://arxiv.org/abs/2307.12468v1",
+    "version": "v1"
+  },
+  "summary": "The paper proposes Newton's method for evaluating symmetric QSP phase factors, motivated by the failure of fixed-point iteration and the ill-conditioning of optimization in the fully-coherent regime. It shows the Jacobian columns are derivatives of QSP polynomials obtained by inserting iZ, so computing the Jacobian can be done in O(d^2) before the FFT and O(d^2 log d) overall by storing and updating MPS/TT prefix and suffix products (Algorithm 3.3), versus O(d^3) column-by-column. A real-arithmetic formalism identifies symmetric SU(2) matrices with vectors in S^2 and the recurrence with interleaved SO(3) rotations Rz(2phi)Rx(2 arccos x), reducing the constant prefactor (Algorithm A.1). Numerical experiments on Hamiltonian simulation, Gaussian filters, Heaviside filters and matrix inversion show fast, stable, quadratic convergence even near the fully-coherent regime; a theoretical explanation of that robustness is left open.",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "resource"
+      ],
+      "basis": {
+        "locator": "arXiv:2307.12468v1 (IterativeQSP23), MPS Jacobian cost",
+        "note": "The source states the MPS acceleration qualitatively; the exact separation identity is a supplemental fact derived from the cost accounting."
+      },
+      "id": "s001",
+      "scope": "Billed by SU(2) multiplication count for degree-d symmetric QSP; exact separation factor d+1.",
+      "statement": "The number of SU(2) matrix multiplications in the naive Jacobian evaluation equals (d+1) times that of the MPS-structured evaluation: naiveJacobianSu2Mults d = mpsJacobianSu2Mults d * (d+1), with the naive count given by an exact (d+1)^2 (d+2)/2-type expression."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "For real x the signal matrix has the explicit form W(x) = [[x, i sqrt(1 - x^2)],[i sqrt(1 - x^2), x]], and the phase factors obey e^{i phi Z} e^{i phi Z} = e^{i (2 phi) Z} and e^{i phi Z} e^{-i phi Z} = 1. These are the elementary matrix identities behind the SU(2) product defining U(x, Psi) in (2.1)/(2.12) and behind the real SO(3) recurrence (3.10)/(A.4); the paper only uses them implicitly."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "statement": "If a nonnegative error sequence (e_k) satisfies e_0 = e0 and e_{k+1} <= C (e_k)^2 with C > 0, then e_k <= (C e0)^{2^k} / C for all k. This isolates the quadratic-convergence recursion that the paper invokes for Newton's method in Section 2.2 and Figure 1 (super-exponential decrease of the residual); the recursion is an explicit hypothesis and is not derived there from the QSP map F, nor does the statement cover floating-point or all-regime convergence."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.Jacobian.cost_bigO"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.Jacobian.cost_bound"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.Jacobian.count_factor",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.Jacobian.qsp_entry"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.Jacobian.qsp_prefix"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.MpsJacobian.mpsJacobian_su2_separation",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.MpsJacobian.mps_jacobian_complexity"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.MpsJacobian.qsp_column_shared_prefix"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.MpsJacobian.qsp_entry_split"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.NewtonBounds.quadratic_bound",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.SymmetricQSPReal.SignalMatrix_eq",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.SymmetricQSPReal.exp_phase_mul_inv",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.SymmetricQSPReal.exp_phase_sq",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.SymmetricQSPReal.phase_sym_phase"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.SymmetricQSPReal.rx_arccos_components"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.SymmetricQSPReal.rz_rx_components"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.SymmetricQSPReal.signal_sym_signal"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.SymmetricQSPReal.symMat_det"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.SymmetricQSPReal.symMat_det_one_iff_vec_unit"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.SymmetricQSPReal.symMat_rotation_step"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.SymmetricQSPReal.symVec_normSq"
+    }
+  ],
+  "title": "Robust iterative method for symmetric quantum signal processing in all parameter regimes",
+  "venue": "arXiv v1，2023-07-24",
+  "year": "2023"
+}

@@ -1,0 +1,210 @@
+{
+  "authors": [
+    "Peter L. Walters",
+    "Fei Wang"
+  ],
+  "cite_key": "PathIntegral24",
+  "claims": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c001",
+      "locator": "Eqs. (2.5)–(2.6), (3.2)–(3.5) and §III.A",
+      "statement": "The endpoint-conditioned discrete path sum uses a triangular bath interaction with a finite-memory cutoff."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c002",
+      "locator": "Eq. (3.11), Sec. III B",
+      "statement": "The finite-memory propagator T^(N) is nonunitary, and if T is a contraction (largest singular value at most 1) it is dilated to the unitary U_T = [[T, D_{T^†}], [D_T, -T^†]] with D_T = sqrt(I - T^† T); this 1-dilation doubles the matrix dimension and costs one ancilla qubit, while a matrix that is not a contraction is first rescaled by its largest singular value so that the contraction condition holds."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c003",
+      "locator": "Eqs. (3.12)-(3.14), Sec. III B",
+      "statement": "Multiplying two nonunitary propagators uses the 2-dilation block matrices of Eqs. (3.12)-(3.13), and propagating T^(N) for n steps uses the general n-dilation of Eq. (3.14), built from T, T^†, D_T, D_{T^†}, identity and zero blocks; because the n-dilated matrix is sparse, its gate compilation scales polynomially rather than exponentially in the dilation degree."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c004",
+      "locator": "Sec. III D",
+      "statement": "For an m-level system with memory length N the propagator matrix has dimension m^{2N} x m^{2N}, so classical storage and each classical propagation step cost O(m^{4N}); the n-dilated propagator needs log2(n) + 2N log2(m) qubits, an exponential memory saving, and compiling T^(N) needs d ~ 2N log2(m) qubits and O(d 4^d) = O(N log2(m) m^{4N}) native gates, i.e., runtime scaling roughly the same as the classical algorithm, while constructing the dilation carries a classical O(d^3) singular-value-decomposition cost for a d x d matrix."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c005",
+      "locator": "Sec. III C, Figs. 1-2",
+      "statement": "Since the RDM is encoded in a dilated state vector, the RDM is recovered by projecting that state onto the original undilated subspace, i.e., by computing the overlap between the dilated state and basis vectors of the original space, and a modified Hadamard test yields the real and the imaginary parts of this overlap."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c006",
+      "locator": "Appendix, Eqs. (A1)-(A6)",
+      "statement": "The influence-functional coefficients satisfy explicit frequency-integral formulas: for 0 < k < k' < N, alpha_{k k'} = (2/pi) integral domega J(omega) exp(beta hbar omega/2) / (omega^2 sinh(beta hbar omega/2)) sin^2(omega Delta t/2) e^{-i omega Delta t (k-k')}; the diagonal coefficient alpha_{kk} (0 < k < N) and the endpoint coefficients alpha_{N0}, alpha_{00} = alpha_{NN}, alpha_{k0}, alpha_{Nk} have analogous sin(omega Delta t/2) or sin(omega Delta t/4) factors and phases e^{-i omega [t - k Delta t - Delta t/4]} etc., and the spectral density is extended to negative frequencies as J(-omega) = -J(omega) to avoid a singularity in the integration."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c007",
+      "locator": "Sec. IV D",
+      "statement": "For a symmetric two-level system the propagator T and its dilated counterpart are highly symmetric because simultaneous permutation of 0 and 1 leaves products such as <1|T|1><1|T^†|1> and <0|T|0><0|T^†|0>, or <0|T|1><1|T^†|0> and <1|T|0><0|T^†|1>, equal, and the dilated matrices are subblock sparse; exploiting these symmetries and sparseness is expected to reduce gate counts to polynomial scaling."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c008",
+      "locator": "Secs. III A and IV C, Fig. 7",
+      "statement": "Truncating the memory at N = 1 retains only the self-interaction factors I_0(s_k^±, s_k^±) and the nearest-timepoint couplings K(s_{k+1}^±, s_k^±) I_1(s_{k+1}^±, s_k^±) of the propagator; this scheme is operationally Markovian while physically representing non-Markovian dynamics of memory span Delta t, and extending to N >= 2 adds the I_2, ..., I_N non-nearest-timepoint couplings so that the iterative scheme can represent any finite memory length."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "式 (3.14) 的 n-扩张结构与由稀疏性推出多项式编译规模的论证尚未形式化。",
+      "rank": "D",
+      "target": "n-扩张传播子的量子位与门数估计（d ~ 2N log2 m，O(d 4^d) 门）及与经典 O(m^{4N}) 代价的对比。"
+    },
+    "circuit": {
+      "boundary": "扩张、重标与测量线路均未在库内形式化，仅有原文描述。",
+      "rank": "D",
+      "target": "Sz.-Nagy 1-/2-/n-扩张、按最大奇异值重标，以及改进 Hadamard 测试读取约化密度矩阵的线路。"
+    },
+    "math": {
+      "boundary": "已形式化指数分解、影响泛函尾积、裸权重伴随项与端点误差合成（受限范围）；浴关联衰减给出截断的依据、Sz.-Nagy 扩张的数学性质与扩张误差尚未形式化。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.PathIntegral24.exponent_eq_add_tail"
+        },
+        {
+          "fqn": "Qatlib.Papers.PathIntegral24.influence_eq_mul_tail"
+        },
+        {
+          "fqn": "Qatlib.Papers.PathIntegral24.bare_weight_adjoint_entries"
+        },
+        {
+          "fqn": "Qatlib.Papers.PathIntegral24.endpoint_error_le"
+        }
+      ],
+      "rank": "C",
+      "target": "端点条件化的离散前向与反向路径积分，以及基于三角浴耦合的有限记忆截断构造。"
+    },
+    "resource": {
+      "boundary": "误差合成定理把编码误差与尾项界作为前提，未给出达到目标精度所需的样本数与门数总量。",
+      "rank": "D",
+      "target": "Hadamard 测试采样次数、编译门数与经典奇异值分解 O(d^3) 成本的核算。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "doi": "10.1103/PhysRevResearch.6.013135",
+  "errata": [
+    {
+      "assessment": {
+        "basis": "For UρU†, a transition from s_j^- to s_(j+1)^- contributes ⟨s_j^-|U†|s_(j+1)^-⟩ = conjugate(⟨s_(j+1)^-|U|s_j^-⟩). The first printed factor uses s_N^+ and s_1^-. The terminal backward factor printed with indices N−1 and N already has the adjoint order.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c001"
+      ],
+      "classification": "typo",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/PathIntegral24/MemoryCutoff.lean",
+          "fqn": "Qatlib.Papers.PathIntegral24.bare_weight_adjoint_entries"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://harvest.aps.org/v2/journals/articles/10.1103/PhysRevResearch.6.013135/fulltext"
+        ],
+        "locator": "Equation (2.5), backward propagator line, p. 013135-2"
+      },
+      "summary": "The printed backward chain has a forward endpoint in its first displayed factor and misindexed backward entries."
+    }
+  ],
+  "id": "PathIntegral24",
+  "relations": [],
+  "source": {
+    "kind": "paper",
+    "sha256": "a8a688380adbff99b51f083530a9c84e259d6a7f64cd0772996ef43d986a2dec",
+    "url": "https://harvest.aps.org/v2/journals/articles/10.1103/PhysRevResearch.6.013135/fulltext"
+  },
+  "summary": "论文提出基于 Feynman 路径积分的门级量子算法，用 Makri 有限记忆传播子处理有限温度非马尔可夫开放系统动力学：以 Sz.-Nagy 1-/2-/n-扩张把非酉传播子块编码为酉算子，再用改进 Hadamard 测试从扩张态投影读出约化密度矩阵。复杂度分析给出量子内存的指数节省（log2 n + 2N log2 m 个量子位）而运行时间与经典算法同阶（O(N log2 m · m^{4N}) 门，构造扩张另有 O(d^3) 奇异值分解成本），并在 spin-boson 模型上以 QASM 模拟验证。库内已形式化离散前向与反向路径权重、指数分解为记忆项与尾项、影响泛函尾因子分解以及端点/编码误差合成（均为受限范围，误差合成以逐路径误差和编码误差为前提）；扩张酉化、测量线路与资源计数尚未形式化。",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Eqs. (2.5), (2.6) and (3.4)",
+        "note": "Library-internal error propagation for the truncated path sum."
+      },
+      "id": "s001",
+      "scope": "Finite path sums with endpoint conditioning; per-path influence-functional error and weight norms supplied as premises.",
+      "statement": "The endpoint error of the finite path sum is bounded by the sum over paths of the per-path influence-functional error times the path weight norms; the per-path error is an explicit hypothesis of the composition, not a derived quantity."
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "basis": {
+        "locator": "Eqs. (3.4)-(3.5) and Sec. III.C",
+        "note": "Library-internal error composition; tail term and encoding error are premises."
+      },
+      "id": "s002",
+      "scope": "Finite-memory model with known tail-factor bound and known encoding error; the exponential classical-to-quantum memory saving of the abstract is not formalized.",
+      "statement": "The endpoint error decomposes into the retained-influence-functional versus tail-factor memory error plus a separate encoding error, both supplied as hypotheses, matching the Eqs. (3.4)-(3.5) and Sec. III.C composition."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.PathIntegral24.bare_weight_adjoint_entries"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.PathIntegral24.encoded_endpoint_error_le",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.PathIntegral24.endpoint_error_le",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.PathIntegral24.exponent_eq_add_tail"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.PathIntegral24.influence_eq_mul_tail"
+    }
+  ],
+  "title": "Path integral quantum algorithm for simulating non-Markovian quantum dynamics in open quantum systems",
+  "venue": "Physical Review Research",
+  "year": "2024"
+}

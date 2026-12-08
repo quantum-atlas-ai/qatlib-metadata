@@ -1,0 +1,1220 @@
+{
+  "arxiv_id": "1307.0471",
+  "authors": [
+    "Patrick Rebentrost",
+    "Masoud Mohseni",
+    "Seth Lloyd"
+  ],
+  "cite_key": "QuantumSVM13",
+  "claims": [
+    {
+      "aspects": [
+        "asymptotic"
+      ],
+      "id": "c001",
+      "locator": "Main result: quantum SVM with O(log NM) training and classification time",
+      "statement": "In this paper, we show that a quantum support vector machine can be implemented with $O ( \\log N M )$ run time in both training and classification stages. The performance in $N$ arises due to a fast quantum evaluation of inner products, discussed in a general machine learning context by us in [14]. For the performance in $M$ , we re-express the SVM as an approximate least-squares problem [15] that allows for a quantum solution with the matrix inversion algorithm [16, 17]. We employ a technique for the exponentiation of non-sparse matrices recently developed in [18]. This allows us to reveal efficiently in quantum form the largest eigenvalues and corresponding eigenvectors of the training data overlap (kernel) and covariance matrices. We thus efficiently perform a low-rank approximation of these matrices (principal component analysis, PCA). PCA is a common task arising here and in other machine learning algorithms [19–21]. The error dependence in the training stage is $O ( \\mathrm { p o l y } ( \\epsilon _ { K } ^ { - 1 } , \\epsilon ^ { - 1 } ) )$ , where $\\epsilon _ { K }$ is the smallest eigenvalue considered and $\\epsilon$ is the accuracy. In cases when a low-rank approximation is appropriate, our quantum SVM operates on the full training set in logarithmic runtime."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c002",
+      "locator": "Kernel matrix as a quantum density matrix (partial trace)",
+      "statement": "The kernel matrix plays a crucial role in the dual formulation Eq. (1) and the least-squares reformulation discussed in the next section. At this point we can discuss an efficient quantum method for direct preparation and exponentiation of the normalized kernel matrix $\\hat { K } = K / \\mathrm { t r } K$ . For the preparation, first call the training data oracles with the state $\\textstyle \\dot { 1 } / \\dot { \\sqrt { M } } \\sum _ { i = 1 } ^ { M } | i \\rangle$ . This prepares in quantum parallel the state |χi = 1/pNχ PMi=1 | $\\begin{array} { r } { | \\chi \\rangle = 1 / \\sqrt { N _ { \\chi } } \\sum _ { i = 1 } ^ { M } | \\vec { x } _ { i } | | i \\rangle | \\vec { x } _ { i } \\rangle } \\end{array}$ , with $\\begin{array} { r } { N _ { \\chi } = \\sum _ { i = 1 } ^ { M } | \\vec { x } _ { i } | ^ { 2 } } \\end{array}$ , in $O ( \\log N M )$ run time. If we discard the training set register, we obtain the desired kernel matrix as a quantum density matrix. This can be seen from the partial trace $\\mathrm { t r } _ { 2 } \\{ | \\chi \\rangle \\langle \\chi | \\} =$ $\\begin{array} { r } { \\frac { 1 } { N _ { \\chi } } \\sum _ { i , j = 1 } ^ { M } \\langle \\vec { x } _ { j } | \\vec { x } _ { i } \\rangle | \\vec { x } _ { i } | | \\vec { x } _ { j } | | i \\rangle \\langle j | = \\frac { K } { { \\mathrm { t r } } K } } \\end{array}$ N χ PMi,j=1h~xj |~xii|~xi||~xj ||iihj| = KtrK . See the appendix A for an independent estimation of the trace of $K$ ."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c003",
+      "locator": "Non-sparse kernel exponentiation via swap (Eq. (3), O(Δt²) error)",
+      "statement": "For quantum mechanically computing a matrix inverse such as $\\hat { K } ^ { - 1 }$ one needs to be able to enact $e ^ { - i { \\hat { K } } \\Delta t }$ efficiently. However, the kernel matrix $\\hat { K }$ is not sparse for the application of the techniques in [25, 26]. For the exponentiation of non-sparse symmetric or Hermitian matrices a strategy was developed by us in [18]. We adapt it to the present problem. Adopting a density matrix description to extend the space of possible transformations gives, for some quantum state $\\rho$ , $e ^ { - \\dot { i } \\hat { K } \\Delta t } \\rho e ^ { i \\hat { K } \\Delta t } = e ^ { - i \\mathcal { L } _ { \\hat { K } } \\Delta \\bar { t } } ( \\rho )$ , The super-operator notation $\\mathcal { L } _ { K } ( \\rho ) = [ K , \\rho ]$ was defined. Applying the algorithm of [18] obtains:\n\n$$\n\\begin{array}{l} e ^ {- i \\mathcal {L} _ {\\hat {K}} \\Delta t} (\\rho) \\approx \\operatorname {t r} _ {1} \\left\\{e ^ {- i S \\Delta t} \\hat {K} \\otimes \\rho e ^ {i S \\Delta t} \\right\\} \\tag {3} \\\\ = \\rho - i \\Delta t [ \\hat {K}, \\rho ] + O (\\Delta t ^ {2}). \\\\ \\end{array}\n$$\n\nHere, $\\begin{array} { r } { S = \\sum _ { m , n = 1 } ^ { M } | m \\rangle \\langle n | \\otimes | n \\rangle \\langle m | } \\end{array}$ is the swap matrix of dimension $M ^ { 2 } \\times M ^ { 2 }$ . Eq. (3) is the operation that is implemented on the quantum computer performing the machine learning. For the time slice $\\Delta t$ , it consists of the preparation of an environment state $\\hat { K }$ (see above) and the application of the global swap operator to the combined system/environment state followed by discarding the environmental degrees of freedom. This shows that enacting $e ^ { - i { \\hat { K } } \\Delta t }$ is possible with error $O ( \\Delta t ^ { 2 } )$ . The efficient preparation and exponentiation of the training data kernel matrix, which appears in many machine learning problems [19, 21], potentially enables a wide range of supervised quantum machine learning algorithms. We now discuss a complete quantum big data algorithm."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c004",
+      "locator": "Classification by swap test with success probability P",
+      "statement": "with $N _ { \\tilde { x } } = M | \\vec { x } | ^ { 2 } + 1$ . For the classification, we perform a swap test. Using an ancilla, construct the state $| \\psi \\rangle ~ =$ $\\textstyle \\frac { 1 } { \\sqrt { 2 } } ( \\vert 0 \\rangle \\vert \\tilde { u } \\rangle + \\vert 1 \\rangle \\vert \\tilde { x } \\rangle )$ and measure the ancilla in the state $| \\phi \\rangle =$ $\\textstyle { \\frac { 1 } { \\sqrt { 2 } } } ( \\left| 0 \\right. - \\left| 1 \\right. )$ . The measurement has the success probability $\\begin{array} { r } { \\dot { P } = | \\langle \\psi | \\phi \\rangle | ^ { 2 } = \\frac { 1 } { 2 } ( 1 - \\langle \\tilde { u } | \\tilde { x } \\rangle ) } \\end{array}$ . The inner product is given by hu˜|x˜i = √ 1N˜N˜ $\\begin{array} { r } { \\langle \\tilde { u } | \\tilde { x } \\rangle = \\frac { 1 } { \\sqrt { N _ { \\tilde { x } } N _ { \\tilde { u } } } } \\left( b + \\sum _ { k = 1 } ^ { M } \\alpha _ { k } | \\vec { x } _ { k } | | \\vec { x } | \\langle \\vec { x } _ { k } | \\vec { x } \\rangle \\right) } \\end{array}$ , which is $O ( 1 )$ in the usual case when the $\\alpha$ are not sparse. $P$ can be obtained to accuracy $\\epsilon$ by iterating $O ( P ( 1 - P ) / \\epsilon ^ { 2 } )$ times. If $P < 1 / 2$ we classify $| \\vec { x } \\rangle$ as $+ 1$ , otherwise $- 1$ ."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c005",
+      "locator": "Run time O(κ_eff^3 ε^{−3} log MN) and PCA/low-rank error analysis",
+      "statement": "We continue with a discussion of the run time of the quantum algorithm. The interval $\\Delta t$ can be written as $\\Delta t = t _ { 0 } / T$ , where $T$ is the number of time steps in the phase estimation and $t _ { 0 }$ is the total evolution time determining the error of the phase estimation [16]. The swap matrix used in Eq. (3) is 1- sparse and $e ^ { - i S \\Delta t }$ is efficiently simulable in negligible time $\\bar { \\tilde { O } } ( \\log ( M ) \\Delta t )$ [26]. The $\\tilde { O }$ notation suppresses more slowly growing factors, such as a $\\log ^ { * } M$ factor [16, 26]. For the phase estimation, the propagator $e ^ { - i \\mathcal { L } _ { \\hat { F } } \\Delta t }$ is enacted with error $O ( \\Delta t ^ { 2 } | | \\hat { F } | | ^ { 2 } )$ , see Eq. (3). With the spectral norm for a matrix $A$ , $\\vert \\vert A \\vert \\vert = \\operatorname* { m a x } _ { \\vert \\vec { v } \\vert = 1 } \\left. A \\vec { v } \\right.$ , we have $| | \\hat { F } | | = O ( 1 )$ . Taking powers of this propagator, $e ^ { - i \\mathcal { L } _ { \\hat { F } } \\tau \\Delta t }$ for $\\tau = 0 , \\cdots , T { - } 1$ , leads to an error of maximally $\\epsilon = O ( T \\Delta t ^ { 2 } ) = O ( t _ { 0 } ^ { 2 } / T )$ . Thus, the run time is $T = O ( t _ { 0 } ^ { 2 } / \\epsilon )$ . Taking into account the preparation of the kernel matrix in $O ( \\log M N )$ , the run time is thus $O ( t _ { 0 } ^ { 2 } \\epsilon ^ { - 1 } \\log M N )$ . The relative error of $\\lambda ^ { - 1 }$ by phase estimation is given by $O ( 1 / ( t _ { 0 } \\lambda ) ) \\le O ( 1 / ( t _ { 0 } \\epsilon _ { K } ) )$ for $\\lambda \\geq \\epsilon _ { K }$ [16]. If $t _ { 0 }$ is taken $O ( \\kappa _ { \\mathrm { e f f } } / \\epsilon ) = O ( 1 / ( \\epsilon _ { K } \\epsilon ) )$ this error is $O ( \\epsilon )$ . The run time is thus $\\tilde { \\cal O } ( \\epsilon _ { K } ^ { - 2 } \\epsilon ^ { - 3 } \\log M N )$ . Repeating the algorithm for ${ \\cal O } ( \\kappa _ { \\mathrm { e f f } } )$ times to achieve a constant success probability of the post-selection step obtains a final run time of $O ( \\kappa _ { \\mathrm { e f f } } ^ { 3 } \\epsilon ^ { - 3 } \\log M N )$ . To summarize, we find a quantum support vector machine that scales as $O ( \\log M N )$ , which implies a quantum advantage in situations where classically $O ( \\mathrm { p o l y } M )$ training examples and $O ( N )$ samples for the inner product are required."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c006",
+      "locator": "Nonlinear polynomial kernel algorithm in O(d log N/ϵ)",
+      "statement": "The ability of quantum computers to manipulate highdimensional vectors affords a natural quantum algorithm for polynomial kernel machines. Simply map each vector $\\left| { \\vec { x } } _ { j } \\right.$ into the $d$ -times tensor product $| \\phi ( \\vec { x } _ { j } ) \\rangle \\equiv | \\vec { x } _ { j } \\rangle \\otimes . . . \\otimes | \\vec { x _ { j } } \\rangle$ and use the feature that $\\langle \\phi ( \\vec { x } _ { j } ) | \\phi ( \\vec { x } _ { k } ) \\rangle = \\langle \\vec { x } _ { j } | \\vec { x } _ { k } \\rangle ^ { d }$ . Arbitrary polynomial kernels can be constructed using this trick. The optimization using a nonlinear, polynomial kernel in the original space now becomes a linear hyperplane optimization in the $d$ -times tensor product space. Considering only the complexity in the vector space dimension, the nonlinear $d$ -level polynomial quantum kernel algorithm to accuracy $\\epsilon$ then runs in time $O ( d \\log N / \\epsilon )$ . Note that, in contrast to classical kernel machines, the exponential quantum advantage in evaluating inner products allows quantum kernel machines to perform the kernel evaluation directly in the higher dimensional space."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c007",
+      "locator": "Appendix A: estimating the trace of the kernel matrix",
+      "statement": "The trace of the kernel matrix can be efficiently evaluated, similar to [14]. Generate the Hamiltonian $\\begin{array} { r l } { H _ { \\mathrm { t r } } } & { { } = } \\end{array}$ $\\textstyle \\sum _ { j = 1 } ^ { M } | \\vec { x } _ { j } | | j \\rangle \\langle j | \\ \\otimes \\ \\sigma _ { x }$ from the quantum access to the norms due to the training-data oracle. Applying $e ^ { - i H _ { \\mathrm { t r } } t }$ to the state $| \\psi \\rangle ~ = ~ 1 / \\sqrt { \\overline { { M } } } \\sum _ { j = 1 } ^ { M } | j \\rangle | 0 \\rangle$ results in $| \\psi ( t ) \\rangle ~ =$ $\\begin{array} { r } { 1 / \\sqrt { M } \\sum _ { i = 1 } ^ { M } \\left( \\cos ( | \\vec { x } _ { j } | t ) | j \\rangle | 0 \\rangle - i \\sin ( | \\vec { x } _ { j } | t ) | j \\rangle | 1 \\rangle \\right) } \\end{array}$ . Choose $t$ such that $| \\vec { x } _ { j } | t \\ll 1$ , for all $j$ , and measure the ancilla in the $| 1 \\rangle$ state. This succeeds with probability $1 / M \\textstyle \\sum _ { j = 1 } ^ { M } | \\vec { x } _ { j } | ^ { 2 } t ^ { 2 }$ , which allows the estimation of the trace of K $\\textstyle , \\sum _ { j = 1 } ^ { M } | { \\vec { x } } _ { j } | ^ { 2 }$ ."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c008",
+      "locator": "Appendix C: low-rank approximation error E = O(1/√M)",
+      "statement": "Our quantum speed-up holds in the case when the data is in a low-rank situation, i.e. the kernel matrix has a few $O ( 1 )$ eigenvalues and many $O ( 1 / M )$ eigenvalues, all of them initially unknown. The quantum algorithm only takes into account the $O ( 1 )$ eigenvalues, which incurres an error E. This error is given by the norm of the difference between the low-rank matrix $K$ and its quantum approximation $K _ { q }$ , i.e. $E = | | K - K _ { q } | | _ { F }$ , using the Frobenius/Hilbert-Schmidt norm. This error is given by $\\begin{array} { r } { E = \\sqrt { \\sum _ { \\lambda _ { i } = O ( 1 / M ) } \\lambda _ { i } ^ { 2 } } } \\end{array}$ , where $\\lambda _ { i }$ are the eigenvalues of $K$ . Since by assumption we have $O ( M )$ small eigenvalues, this error is $\\dot { E } = O ( \\bar { 1 } / \\sqrt { M } )$ ."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c009",
+      "locator": "Weighted real-data Gram partial trace",
+      "statement": "For a finite real training table with M>0 and every row nonzero, the literal normalized weighted state has partial trace exactly K/tr(K), where Kij=sum_k x_i,k*x_j,k. The resulting native matrix is positive semidefinite and has trace1."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c010",
+      "locator": "Actual data-derived native copy step",
+      "statement": "For the native density K/trK derived from a real nonzero-row training table, append a fresh copy, apply the actual partial-SWAP unitary and discard the copy. Its native L2-operator deviation from rho-i theta[Khat,rho] has the explicit quadratic commutator bound."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c011",
+      "locator": "Appendix A: actual Hamiltonian evolution and Born mean",
+      "statement": "The literal block Hamiltonian with row norms times Pauli X is Hermitian and its native exp(-itH) evolves the normalized uniform input into the actual cosine/sine state. The actual ancilla-one Born mean equals mean_j sin²(norm(xj)*t). For t>=0 and norm(xj)*t<=1 its bias from t²*tr(K)/M is bounded by t⁴/M times the sum of fourth row norms."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c012",
+      "locator": "Polynomial feature inner-product identity",
+      "statement": "For literal finite real tensor-product amplitudes, the inner product of d-fold tensor features equals the dth power of the original inner product, and the finite feature dimension is N^d."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c013",
+      "locator": "Primal/dual support-vector optimization and classification",
+      "statement": "The maximum-margin constrained primal problem is related to Eq1 dual coefficients with sum alpha=0 and yj*alpha_j>=0, and its reconstructed normal vector gives Eq2 classification sign(sum alpha_j xj dot x+b)."
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "c014",
+      "locator": "Actual data access and storage model",
+      "statement": "The source assumes coherent indexed normalized training-vector preparation, norms, labels and query-vector access. Its logarithmic operations are relative to a quantum RAM/data oracle whose hardware storage is O(MN); preprocessing, control/inverse access and nonzero-normalization guards must be accounted for."
+    },
+    {
+      "aspects": [
+        "circuit"
+      ],
+      "id": "c015",
+      "locator": "Actual coherent norm-weighted kernel-state preparation",
+      "statement": "Efficiently prepare the literal chi state with amplitudes norm(xi)/sqrt(sum norm²), coherent normalized row states, cleanup and normalization. A uniform-label data query alone does not create the norm weights; an actual weighting/access implementation is required."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c016",
+      "locator": "Controlled density simulation and multi-step copy cost",
+      "statement": "The partial-swap density-copy channel must be composed with valid multi-step error and copy accounting and connected to the controlled coherent evolution required for phase estimation, with actual finite gates and supplied copies."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c017",
+      "locator": "Least-squares augmented system and ridge guards",
+      "statement": "Eqs4-5 least-squares constraints and stationary conditions yield the literal block matrix F with top row/column ones and lower block K+gamma^-1 I, right side(0,y). Positivity/invertibility of the ridge requires gamma>0 and actual Gram K, and bias recovery requires the actual augmented solve."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c018",
+      "locator": "Star generator and actual split simulation",
+      "statement": "The source star matrix J has the literal uniform star eigenvectors and eigenvalues plus/minus sqrt(M). Its sparse simulation, the kernel generator and the correctly scaled gamma^-1 identity generator must be assembled into an actual controlled propagator with a valid Lie-product error."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c019",
+      "locator": "Actual augmented spectrum, normalization and cutoff",
+      "statement": "Trace normalization of the indefinite augmented F does not alone imply operator norm<=1. A valid native spectral bound/rescaling and absolute-eigenvalue cutoff must support actual positive/negative phase handling, kappa_eff and the error of discarding small spectral components."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c020",
+      "locator": "Actual QPE inversion and normalized solution state",
+      "statement": "Eqs6-7 require actual phase estimation of the normalized augmented system, signed reciprocal rotation, uncomputation and postselection/amplification to produce normalized(b,alpha), with valid eigenvalue, success, finite-precision and paid access guards."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c021",
+      "locator": "Actual classifier states and interference readout",
+      "statement": "Prepare the normalized literal Eq8 weighted b/alpha/data state and Eq9 query state. Their coherent ancilla plus/minus interference has P=(1-Re overlap)/2 and transports the classifier numerator with its positive normalization factors."
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "c022",
+      "locator": "Actual classification sampling and margin",
+      "statement": "The actual measured Bernoulli outcomes must give a confidence guarantee for estimating P and deciding its side of1/2 with a nonzero decision margin; equality uses the source otherwise-negative tie convention."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c023",
+      "locator": "Actual covariance/kernel PCA transport",
+      "statement": "For X with columns the actual training vectors, XX^T and X^T X share nonzero eigenvalues and their eigenvectors transport with the appropriate positive square-root factor. Retaining large kernel components has the corresponding actual covariance interpretation."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c024",
+      "locator": "Cluster example, effective low rank and error scope",
+      "statement": "The literal two-block all-ones cluster kernel has O(1) normalized leading eigenvalues. Effective low-rank filtering and small-eigenvalue discard must be related to the actual labels, inverse solution, bias and classification decision with gap/regularization/margin guards."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c025",
+      "locator": "Complete paid simulation and QPE runtime",
+      "statement": "Derive the source T,t0,kappa_eff,epsilon copy/preparation/phase-estimation/postselection runtime and controlled-query resources from actual algorithms. Integer schedules, polylog factors and all precision/norm/success assumptions must be explicit."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c026",
+      "locator": "Polynomial kernel implementation and input norms",
+      "statement": "Preparing d literal copies requires d actual data-access uses and a valid combined feature preparation; no universal cloning transformation is supplied. For unnormalized real vectors the physical normalized-state overlap must be accompanied by norm factors to recover the intended polynomial kernel."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c027",
+      "locator": "Appendix A: efficient Hamiltonian synthesis and statistical trace estimation",
+      "statement": "The actual norm oracle must implement the diagonal-norm Pauli generator with paid finite precision and controlled time. Actual repeated Born sampling/amplitude readout, the small-time bias and scale t²/M must yield a confidence-qualified trace estimate with the stated access costs."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c028",
+      "locator": "Appendix B: rank-one ridge inverse and learned normal",
+      "statement": "For b=0 and actual rank-one K=lambda*u*u^T with normalized u and valid positive gamma, Sherman-Morrison yields gamma(I-c*u*u^T), c=gamma*lambda/(1+gamma*lambda). The actual learned w and its covariance principal-vector transport require literal source vectors and labels."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c029",
+      "locator": "Appendix C: actual spectral truncation Frobenius bound",
+      "statement": "For the actual Hermitian kernel and its native spectral cutoff, the Frobenius error equals the discarded eigenvalue-square mass; O(M) discarded O(1/M) eigenvalues imply O(1/sqrtM), with the normalization of K fixed consistently."
+    },
+    {
+      "aspects": [
+        "asymptotic"
+      ],
+      "id": "c030",
+      "locator": "Conditional classical comparison and application scope",
+      "statement": "The reported exponential advantage compares the specified state-access/output tasks under low-rank/conditioning/accuracy assumptions. Source discusses heuristic classical sampling/PCA and an information-theoretic low-rank recovery lower bound without prior knowledge, which is not automatically the same SVM classification task."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c031",
+      "locator": "Reported privacy interpretation and future neural-network use",
+      "statement": "The source says raw training features are not explicitly returned once their kernel is prepared and suggests privacy and larger quantum neural-network applications. A rigorous privacy statement needs an explicit adversary/observation model since norms and Gram relations reveal information."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "已证仅为标量模型代数：步数-累积误差恒等式、相对特征值误差界、runtime = κ²/ε³·log(MN) 与重复 runtime 的代数重排，以及 d·log N 的特征空间维数；这些恒等式把 log(MN) 与 κ 当作输入实数，并非由门、查询或样本计数推出，缺少 Trotter/相位估计的 polylog 因子、整数调度和最坏情形修正。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.QuantumSVM13.CostModels.modeledStepCount_achieves_epsilon"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumSVM13.CostModels.modeledRelativeEigenvalueError_le"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumSVM13.CostModels.modeledRunTime_eq"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumSVM13.CostModels.modeledRepeatedRunTime_kappa"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumSVM13.PolyKernel.log_featureSpace"
+        }
+      ],
+      "rank": "C",
+      "target": "论文的训练与分类复杂度：摘要与引言给出 O(log NM)；正文给出 Δt=t0/T、T=O(t0²/ε)、t0=O(κ_eff/ε)、单次 O~(εK⁻²ε⁻³ log MN)、重复 O(κ_eff) 次后 O(κ_eff³ε⁻³ log MN)，以及 d 次多项式核在只计向量维数时的 O(d log N/ε)。"
+    },
+    "circuit": {
+      "boundary": "已覆盖部分/约化/受限的矩阵-通道级语义：部分交换通道的实际完全正保迹性与精确约化输出、附录 A 块对角 Pauli-X 演化的显式矩阵与归一化作用、minus 分支到有限 Born 测量的桥接；但训练数据 oracle、受控 propagator 与相位估计、star 图模拟与 Lie 乘积误差、受控 1/λ 旋转与 uncompute、|ũ⟩/|x̃⟩ 分类态制备和 swap-test 干涉线路等门级构造尚未建立。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Concepts.CopyEvolution.Discriminate.partial_swap_actual_output_formula"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumSVM13.CopyStep.kernel_swap_exact"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.traceEvolution_matrix"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.traceEvolvedState_eq"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.traceHamiltonian_unitary"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumSVM13.MinusReadout.minusBranchWeight_eq_measureProb_univ"
+        }
+      ],
+      "rank": "C",
+      "target": "论文的线路与寄存器过程：Eq. (3) 的部分交换密度拷贝（制备环境态 K̂、施加 swap 后丢弃环境）、附录 A 的 H_tr=Σ_j |x_j||j⟩⟨j|⊗σ_x 演化与 ancilla 测量、训练数据 oracle 制备 |x_j⟩ 与 |χ⟩、受控 e^{-iF̂Δt} 的 star 图/Lie 乘积分解与相位估计、Eq. (8)(9) 的 |ũ⟩/|x̃⟩ 制备及 ancilla 干涉读出。"
+    },
+    "math": {
+      "boundary": "已覆盖有限维实数据下的 Gram 态归一、核密度恒等式、单步交换通道的精确约化输出与二次误差界、Born 权重与分类判据的等价性、截断误差 1/√M 等局部环节；但原二次规划到最小二乘的归约、增广矩阵谱界（原文关于 F̂ 最大绝对特征值不超过 1 的断言在一般参数下不成立）、相位估计求逆的完整正确性、PCA 谱运输与分类统计置信等核心环节尚未在 Lean 中闭合。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Concepts.CopyEvolution.GramReadout.gramFirstRegisterDensity"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumSVM13.GramDensity.kernelDensity_bridge"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumSVM13.GramDensity.gramMatrix_eq_kernelDensity"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumSVM13.CopyStep.kernel_swap_exact"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumSVM13.CopyStep.kernel_swap_quadratic_error_six"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.actual_dataset_copy_step"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.traceSuccessProb_eq"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.traceSuccessProb_error"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.actual_trace_bias_bound"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumSVM13.MinusReadout.minusBranchWeight_formula"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumSVM13.MinusReadout.swapTest_classification"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumSVM13.Truncation.truncationError_le"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumSVM13.PolyKernel.tensorPow_inner"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumSVM13.TrainSystem.exists_unique_ridge_training"
+        }
+      ],
+      "rank": "C+",
+      "target": "论文的核心数学链：核矩阵的密度矩阵表示（训练数据态对训练寄存器的偏迹）、非稀疏核的单步 swap 指数化及 O(Δt²) 截断误差、最小二乘 SVM 的岭正则化与增广矩阵求逆、swap test 分类判据，以及附录的迹估计与低秩截断误差。"
+    },
+    "resource": {
+      "boundary": "仅有标量预算：swap test 重复次数 O(P(1-P)/ε²) 及 P(1-P)≤1/4、步数与累积误差的对应、2×2 模型的具体参数值，以及一个名为 query 但实为基态分支方差预算的不等式；缺 qRAM 存储/访问计数、样本与门计数、工作空间和通信计数，附录 A 的统计估计量与分类的有限重复置信界也未构造。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.QuantumSVM13.MinusReadout.swapTest_repetitions"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumSVM13.CostModels.modeledStepCount_achieves_epsilon"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumSVM13.CostModels.classical_basis_query_budget_le"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumSVM13.CostModels.modeledQuantumSVM_two_by_two_consumer"
+        }
+      ],
+      "rank": "C-",
+      "target": "按原文计费口径核对资源：qRAM 的 O(MN) 存储与 O(log MN) 访问、相位估计步数 T=O(t0²/ε) 与总演化时间 t0=O(κ_eff/ε)、后选择重复 O(κ_eff) 次、swap test 估 P 到精度 ε 需 O(P(1-P)/ε²) 次、附录 A 的成功概率与 t 的选取，以及 d 次多项式核需 d 份数据访问。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [
+    {
+      "assessment": {
+        "basis": "Independent re-derivation. For M = 2 and K = k I the augmented matrix has eigenvalues k + gamma^{-1} (once) and the roots of lambda^2 - (k + gamma^{-1}) lambda - 2 = 0; dividing by tr F = 2(k + gamma^{-1}) gives a largest absolute value (b + sqrt(b^2 + 8)) / (4b) with b = k + gamma^{-1}, which exceeds 1 for every b < 1. The concrete choice k = 0.01, gamma = 2 gives b = 0.51, normalized maximum 1.659, while the paper's own formula predicts at most 1. The library contains no Lean declaration for this counterexample, so the assessment rests on the exact algebra rather than machine checking.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c019"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1307.0471v3",
+          "https://arxiv.org/abs/1307.0471"
+        ],
+        "locator": "110.md line 97, section 'Kernel matrix approximation and error analysis'"
+      },
+      "summary": "The paper asserts that the trace-normalized augmented matrix F hat = F / tr F has maximum absolute eigenvalue at most 1. This fails: with two orthogonal training vectors of squared norm 0.01 and ridge gamma = 2, the kernel is K = 0.01 I, F = [[0,1,1],[1,0.51,0],[1,0,0.51]], tr F = 1.02, and the eigenvalues of F are 0.51 and (0.51 plus/minus sqrt(8.2601))/2, namely 1.692 and -1.182; after division by tr F the largest absolute value is 1.659 > 1. The minimum absolute eigenvalue also exceeds the claimed O(1/M) scale. The error comes from applying a PSD-only inequality (trace bounds the operator norm) to the indefinite augmented matrix."
+    }
+  ],
+  "id": "QuantumSVM13",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] D. Mackay, Information Theory, Inference and Learning Algorithms (Cambridge University Press, 2003).",
+      "target": "ext:3364"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] E. Alpaydin, Introduction to Machine Learning (Adaptive Computation and Machine Learning) (MIT Press, 2004).",
+      "target": "ext:3365"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] C. M. Bishop, Pattern Recognition and Machine Learning (Springer, 2007).",
+      "target": "ext:3366"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] K. P. Murphy, Machine Learning: A Probabilistic Perspective (MIT Press, 2012).",
+      "target": "ext:3367"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] C. Cortes and V. Vapnik, Mach. Learn. 20, 273 (1995).",
+      "target": "ext:3368"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] S. Boyd and L. Vandenberghe, Convex Optimization (Cambridge University Press, 2004).",
+      "target": "ext:3369"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] D. Anguita, S. Ridella, F. Rivieccion, and R. Zunino, Neural Networks 16, 763 (2003).",
+      "target": "ext:3370"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] H. Neven, V. Denchev, G. Rose, and W. Macready, arXiv:quant-ph/0811.0416 (2008).",
+      "target": "AdiabClass08"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] H. Neven, V. Denchev, G. Rose, and W. Macready, arXiv:0912.0779 (2009).",
+      "target": "ext:3372"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] K. Pudenz and D. Lidar, Quant. Inf. Proc. 12, 2027 (2013).",
+      "target": "ext:3373"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] V. S. Denchev, N. Ding, S. V. N. Vishwanathan, and H. Neven, arXiv:1205.1148 (2012).",
+      "target": "ext:3374"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] M. Sasaki and A. Carlini, Phys. Rev. A 66, 022303 (2002).",
+      "target": "ext:3375"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] R. A. Servedio and S. J. Gortler, SIAM J. Comput. 33, 1067 (2004).",
+      "target": "ext:3376"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] S. Lloyd, M. Mohseni, and P. Rebentrost, arXiv:1307.0411 (2013).",
+      "target": "SupervisedML13"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] J. Suykens and J. Vandewalle, Neural Process. Lett. 9, 293 (1999).",
+      "target": "ext:3378"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] A. Harrow, A. Hassidim, and S. Lloyd, Phys. Rev. Lett. 103, 150502 (2009).",
+      "target": "ext:3379"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] N. Wiebe, D. Braun, and S. Lloyd, Phys. Rev. Lett. 109, 050505 (2012).",
+      "target": "ext:3380"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] S. Lloyd, M. Mohseni, and P. Rebentrost, arXiv:1307.0401 (2013).",
+      "target": "QuantumPCA14"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] K.-R. M¨uller, S. Mika, G. R¨atsch, K. Tsuda, and B. Sch¨olkopf, IEEE T. Neural Networ. 12, 181 (2001).",
+      "target": "ext:3382"
+    },
+    {
+      "kind": "cites",
+      "note": "[20] L. Hoegaerts, J. Suykens, J. Vandewalle, and B. D. Moor, in Proceedings of International Joint Conference on Neural Networks (2004).",
+      "target": "ext:3383"
+    },
+    {
+      "kind": "cites",
+      "note": "[21] T. Hofmann, B. Sch¨olkopf, and A. J. Smola, Ann. Stat. 36, 1171 (2008).",
+      "target": "ext:3384"
+    },
+    {
+      "kind": "cites",
+      "note": "[22] The exponent 3 can be improved considerably: D. Coppersmith and S. Winograd, J. Symb. Comp. 9, 251 (1990).",
+      "target": "ext:3385"
+    },
+    {
+      "kind": "cites",
+      "note": "[23] S. Aaronson, arXiv:0910.4698 (2009).",
+      "target": "ext:3386"
+    },
+    {
+      "kind": "cites",
+      "note": "[24] V. Giovannetti, S. Lloyd, and L. Maccone, Phys. Rev. Lett. 100, 160501 (2008).",
+      "target": "ext:3387"
+    },
+    {
+      "kind": "cites",
+      "note": "[25] A. Childs, Comm. Math. Phys. 294, 581 (2010).",
+      "target": "ext:3388"
+    },
+    {
+      "kind": "cites",
+      "note": "[26] D. Berry, G. Ahokas, R. Cleve, and B. Sanders, Comm. Math. Phys. 270, 359 (2007).",
+      "target": "ext:3389"
+    },
+    {
+      "kind": "cites",
+      "note": "[27] S. Shalev-Shwartz, Y. Singer, and N. Srebro, in Proceedings of the 24th International Conference on Machine Learning (2007).",
+      "target": "ext:3390"
+    },
+    {
+      "kind": "cites",
+      "note": "[28] E. Liberty, F. Woolfe, P.-G. Martinsson, V. Rokhlin, and M. Tygert, Proc. Natl. Acad. Sci. USA 104, 20167 (2007).",
+      "target": "ext:3391"
+    },
+    {
+      "kind": "cites",
+      "note": "[29] P. Drineas, R. Kannan, and M. W. Mahoney, SIAM J. Comput. 36, 158 (2006).",
+      "target": "ext:3392"
+    },
+    {
+      "kind": "cites",
+      "note": "[30] Z. Bar-Yossef, in Proc. 35th Annual ACM Symp. on Theory of Computing (2003).",
+      "target": "ext:3393"
+    },
+    {
+      "kind": "cites",
+      "note": "[31] N. Wiebe, A. Kapoor, and K. Svore, arXiv:1401.2142 (2014).",
+      "target": "NearestLearn14"
+    },
+    {
+      "kind": "cites",
+      "note": "[32] G. D. Paparo, V. Dunjko, A. Makmal, M. A. Martin-Delgado,\nand H. J. Briegel, arXiv:1401.4997 (2014).",
+      "target": "QActiveLearn14"
+    },
+    {
+      "kind": "cites",
+      "note": "[33] C. Ding and X. He, in Proceedings of the 21st International Conference on Machine learning (2004).",
+      "target": "ext:3396"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "80fe3dd96fa2b43de6a77702c44e34f621b7827cf1cc8dd1ec6e28b259a726ce",
+    "url": "https://arxiv.org/pdf/1307.0471v3",
+    "version": "v3"
+  },
+  "summary": "论文研究如何在大规模特征维数 N 与训练样本数 M 下加速支持向量机。作者把 SVM 的对偶二次规划改写为带岭正则项的最小二乘系统 F(b,α)^T=(0,y)^T，并把归一化核矩阵 K/trK 表示为训练数据态对训练寄存器的偏迹，从而以量子密度矩阵形式制备核；对非稀疏核矩阵采用交换算子的单步指数化（误差 O(Δt²)），配合相位估计与受控旋转实现矩阵求逆。在核矩阵有效低秩、谱截断 εK、精度 ε 的假设下，论文给出训练阶段 O~(εK⁻²ε⁻³ log MN) 的复杂度，重复 O(κ_eff) 次后为 O(κ_eff³ε⁻³ log MN)，分类阶段通过 |ũ⟩、|x̃⟩ 的 swap test 以 P<1/2 判定 +1；文中还讨论了 d 次多项式核的 d 重张量积特征映射（O(d log N/ε)）和基于 PCA 的低秩近似误差 O(1/√M)。这些加速依赖 qRAM 访问模型、核矩阵低秩与条件数假设以及相位估计的谱过滤。",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "resource"
+      ],
+      "basis": {
+        "locator": "110.md line 103, run-time discussion",
+        "note": "The source states eps = O(T dt^2) = O(t0^2/T) and T = O(t0^2/eps); the exact ledger is a supplementary explicit form."
+      },
+      "id": "s002",
+      "scope": "Real-valued scalar model of the step accounting; no integer schedule and no gate-level Trotter cost.",
+      "statement": "The modeled accumulated error T * (t0/T)^2 equals t0^2/T for every nonzero T, which is the algebraic content of the source relation eps = O(T dt^2) = O(t0^2/T)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "statement": "For the Euclidean Gram state prepared from a real training table with nonzero rows, the identity continuous linear map fixes that state and the identity matrix has unit operator norm, certifying that the prepared kernel-state normalization is preserved by the identity channel."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c002",
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.CopyEvolution.GramReadout.gramFirstRegisterDensity"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.CopyStep.kernel_swap_exact"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.CopyStep.kernel_swap_quadratic_error"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.CopyStep.kernel_swap_quadratic_error_six"
+    },
+    {
+      "claims": [
+        "c004",
+        "c022"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.CostModels.classical_basis_query_budget_le"
+    },
+    {
+      "claims": [
+        "c001",
+        "c005",
+        "c025"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.CostModels.modeledFiniteCost_profile"
+    },
+    {
+      "claims": [
+        "c001",
+        "c005",
+        "c025"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.CostModels.modeledFiniteRunTime_eq"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.CostModels.modeledQuantumSVM_logarithmic"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.CostModels.modeledQuantumSVM_main"
+    },
+    {
+      "claims": [
+        "c004",
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.CostModels.modeledQuantumSVM_two_by_two_consumer"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.CostModels.modeledRelativeEigenvalueError_le"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.CostModels.modeledRelativeEigenvalueError_mono"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.CostModels.modeledRepeatedRunTime_eq"
+    },
+    {
+      "claims": [
+        "c005",
+        "c025"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.CostModels.modeledRepeatedRunTime_kappa"
+    },
+    {
+      "claims": [
+        "c005",
+        "c025"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.CostModels.modeledRunTime_eq"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumSVM13.CostModels.modeledStepAccumulatedError_eq",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c005",
+        "c025"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.CostModels.modeledStepCount_achieves_epsilon"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.CostModels.modeledTotalEvolutionTime_eq"
+    },
+    {
+      "claims": [
+        "c002",
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.GramDensity.dataNormSq_pos"
+    },
+    {
+      "claims": [
+        "c002",
+        "c015"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.GramDensity.dataUnit_normalized"
+    },
+    {
+      "claims": [
+        "c002",
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.GramDensity.dataWeight_mem_Icc_one"
+    },
+    {
+      "claims": [
+        "c002",
+        "c015"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.GramDensity.dataWeight_ne_zero"
+    },
+    {
+      "claims": [
+        "c002",
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.GramDensity.dataWeight_nonneg"
+    },
+    {
+      "claims": [
+        "c002",
+        "c015"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.GramDensity.dataWeight_pos"
+    },
+    {
+      "claims": [
+        "c002",
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.GramDensity.dataWeight_sq_le_one"
+    },
+    {
+      "claims": [
+        "c002",
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.GramDensity.dataWeight_sq_sum"
+    },
+    {
+      "claims": [
+        "c004",
+        "c021"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.GramDensity.euclidean_swap_test_branch_formula"
+    },
+    {
+      "claims": [
+        "c002",
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.GramDensity.gramMatrix_eq_kernelDensity"
+    },
+    {
+      "claims": [
+        "c002",
+        "c015"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.GramDensity.gramState_euclidean_norm"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumSVM13.GramDensity.gramState_identity_operator_certificate",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c002",
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.GramDensity.kernelDensity_bridge"
+    },
+    {
+      "claims": [
+        "c004",
+        "c021"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.MinusReadout.bornProb_minusBranchState"
+    },
+    {
+      "claims": [
+        "c021"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.MinusReadout.bornProb_realQState"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.MinusReadout.classicalBasisMinus2_bornProb_one"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.MinusReadout.classicalBasisMinus2_bornProb_zero"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.MinusReadout.classicalBasisMinus2_measureProb_univ"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.MinusReadout.classicalOne2_norm"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.MinusReadout.classicalZero2_norm"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.MinusReadout.classical_basis_minusBranchWeight"
+    },
+    {
+      "claims": [
+        "c004",
+        "c021"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.MinusReadout.minusBranchWeight_eq_bornProb_sum"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.MinusReadout.minusBranchWeight_eq_measureProb_univ"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.MinusReadout.minusBranchWeight_formula"
+    },
+    {
+      "claims": [
+        "c004",
+        "c021"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.MinusReadout.normalized_minusBranchState_iff"
+    },
+    {
+      "claims": [
+        "c021"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.MinusReadout.normalized_realQState_iff"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.MinusReadout.not_normalized_classicalBasisMinus2"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.MinusReadout.swapTest_classification"
+    },
+    {
+      "claims": [
+        "c004",
+        "c022"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.MinusReadout.swapTest_repetitions"
+    },
+    {
+      "claims": [
+        "c004",
+        "c022"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.MinusReadout.swapTest_sampling_variance"
+    },
+    {
+      "claims": [
+        "c006",
+        "c012"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.PolyKernel.card_featureSpace"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.PolyKernel.log_featureSpace"
+    },
+    {
+      "claims": [
+        "c006",
+        "c012"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.PolyKernel.tensorPow_inner"
+    },
+    {
+      "claims": [
+        "c007",
+        "c011",
+        "c027"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.actualTraceWeight_eq"
+    },
+    {
+      "claims": [
+        "c011",
+        "c027"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.actualTraceWeight_le_min_one_quadratic"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.actualTraceWeight_le_one"
+    },
+    {
+      "claims": [
+        "c011",
+        "c027"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.actualTraceWeight_le_quadratic"
+    },
+    {
+      "claims": [
+        "c011",
+        "c027"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.actualTraceWeight_mem_Icc_min_one_quadratic"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.actualTraceWeight_mem_Icc_one"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.actualTraceWeight_nonneg"
+    },
+    {
+      "claims": [
+        "c011",
+        "c027"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.actualTraceWeight_zero_of_dataNormSq_zero"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.actualTraceWeight_zero_time"
+    },
+    {
+      "claims": [
+        "c003",
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.actual_dataset_copy_step"
+    },
+    {
+      "claims": [
+        "c007",
+        "c011",
+        "c027"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.actual_trace_bias_bound"
+    },
+    {
+      "claims": [
+        "c007",
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.actual_trace_output_normalized"
+    },
+    {
+      "claims": [
+        "c007",
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.blockDiagonal_mulVec_apply"
+    },
+    {
+      "claims": [
+        "c007",
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.dataVecNorm_sq_sum"
+    },
+    {
+      "claims": [
+        "c007",
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.exp_smul_pauliX"
+    },
+    {
+      "claims": [
+        "c007",
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.pauliX_hermitian"
+    },
+    {
+      "claims": [
+        "c007",
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.pauliX_mul_self"
+    },
+    {
+      "claims": [
+        "c011",
+        "c027"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.sin_sq_sub_sq_le"
+    },
+    {
+      "claims": [
+        "c007",
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.traceEvolution_matrix"
+    },
+    {
+      "claims": [
+        "c007",
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.traceEvolvedState_eq"
+    },
+    {
+      "claims": [
+        "c007",
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.traceEvolvedState_normalized"
+    },
+    {
+      "claims": [
+        "c007",
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.traceHamiltonian_hermitian"
+    },
+    {
+      "claims": [
+        "c007",
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.traceHamiltonian_unitary"
+    },
+    {
+      "claims": [
+        "c007",
+        "c011",
+        "c027"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.traceSuccessProb_eq"
+    },
+    {
+      "claims": [
+        "c007",
+        "c027"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.traceSuccessProb_error"
+    },
+    {
+      "claims": [
+        "c007",
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.traceToyData_output_normalized"
+    },
+    {
+      "claims": [
+        "c007",
+        "c011",
+        "c027"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.traceToyData_trace_bias"
+    },
+    {
+      "claims": [
+        "c007",
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.traceToyData_trace_weight"
+    },
+    {
+      "claims": [
+        "c007",
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.traceToyData_trainingKernel_trace"
+    },
+    {
+      "claims": [
+        "c007",
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.trainingKernel_trace"
+    },
+    {
+      "claims": [
+        "c007",
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TraceReadout.uniformTraceState_normalized"
+    },
+    {
+      "claims": [
+        "c017"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TrainSystem.exists_unique_ridge_training"
+    },
+    {
+      "claims": [
+        "c017"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.TrainSystem.ridge_saddle_bijective"
+    },
+    {
+      "claims": [
+        "c008",
+        "c029"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.Truncation.schattenTwo_diagonal"
+    },
+    {
+      "claims": [
+        "c008",
+        "c029"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.Truncation.schattenTwo_uniform_truncation"
+    },
+    {
+      "claims": [
+        "c008",
+        "c029"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.Truncation.sqrt_inv_eq"
+    },
+    {
+      "claims": [
+        "c008",
+        "c029"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.Truncation.truncationError_le"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.QuantumSVM13.Truncation.truncationError_uniform"
+    }
+  ],
+  "title": "Quantum support vector machine for big data classification",
+  "venue": "arxiv",
+  "year": "2013"
+}

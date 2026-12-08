@@ -1,0 +1,880 @@
+{
+  "arxiv_id": "1007.2648",
+  "authors": [
+    "Ivan Kassal",
+    "James D. Whitfield",
+    "Alejandro Perdomo-Ortiz",
+    "Man-Hong Yung",
+    "Alán Aspuru-Guzik"
+  ],
+  "cite_key": "QChemSim10",
+  "claims": [
+    {
+      "aspects": [
+        "asymptotic",
+        "circuit",
+        "math",
+        "resource"
+      ],
+      "id": "c001",
+      "locator": "§3.1, Eq. (6): implementing the indexed exponential factors",
+      "statement": "Section 3.1 presents the indexed second-quantised exponential factors in Eq. (6) as implementable quantum operations with a gate count linear in the number of spin orbitals."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "只形式化了 QFT 子程序的精确门数 n + n(n-1)/2 + n/2，从而蕴含该子程序的 O(n^2) 结论；O(M^5)、O(B^2)、O(1/epsilon) 与 Trotter 步数标度仍未形式化。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQft.aqLocalQFT_actual_matrix_and_cost"
+        }
+      ],
+      "rank": "C",
+      "target": "§2.2.1：n qubit 的 QFT 需 O(n^2) 个基本门；§3.1：二次量子化模拟 H 的总成本 O(M^5)；§3.2：一次量子化 B 个粒子需 O(B^2) 门与 3Bn qubit；§3.3：PEA 达精度 epsilon 需时间 O(1/epsilon)。"
+    },
+    "circuit": {
+      "boundary": "只验证了 QFT 子程序的显式 localProgram 线路及其矩阵语义；没有 Trotter、split-operator 或 PEA 的完整寄存器过程，也没有两轨道指数因子作为酉门的线路实现（其孤立形式已由反例证为非酉）。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQft.aqLocalQFT_actual_matrix_and_cost"
+        }
+      ],
+      "rank": "C",
+      "target": "§3.1：Trotter 分解 Eq.(3) 的乘积线路与 Eq.(6) 的指数因子；§3.2：split-operator Eq.(8) 的 QFT-对角相位-QFT^dagger 夹心；§3.3：PEA Eq.(10) 的受控 U 后接 QFT 的寄存器过程。"
+    },
+    "math": {
+      "boundary": "形式化只覆盖有限模式 CAR/JW 字典（g1）与两轨道 4 维 hopping 算子的矩阵结构、幂零性、指数闭式及酉性判定；未覆盖一般 M 的分子积分系数、Eq.(5) 的 Hamiltonian 表示、Trotter 误差界或 PEA 的测量概率与精度定理。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Concepts.FermionAlgebra.CarJordanWigner.g1"
+        },
+        {
+          "fqn": "Qatlib.Papers.QChemSim10.MainResults.exp_smul_hopping"
+        },
+        {
+          "fqn": "Qatlib.Papers.QChemSim10.MainResults.isolated_exp_not_unitary"
+        },
+        {
+          "fqn": "Qatlib.Papers.QChemSim10.MainResults.paired_hopping_exp_unitary"
+        }
+      ],
+      "rank": "C",
+      "target": "§3.1：M 个自旋轨道与 M 个 qubit 的 Fock 空间映射；Jordan-Wigner 映射 Eq.(4) 使 a_i^dagger、a_i 满足费米子反对易关系；二次量子化 Hamiltonian Eq.(5) 含 O(M^4) 项；Trotter 分解 Eq.(3)。"
+    },
+    "resource": {
+      "boundary": "只核定了 QFT 子程序的精确门数与两轨道 4 维算子的代数事实；O(M^5) 总量、3Bn qubit、PEA 时间预算与实验资源均未形式化。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQft.aqLocalQFT_actual_matrix_and_cost"
+        }
+      ],
+      "rank": "C",
+      "target": "二次量子化：每自旋轨道 1 qubit、Eq.(6) 每因子 O(M) 门、总 O(M^5)；一次量子化：3Bn qubit 与 O(B^2) 门；QFT：n + n(n-1)/2 + n/2 门；PEA：O(1/epsilon) 时间。计费单位为基本门与 qubit。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "doi": "10.1146/annurev-physchem-032210-103512",
+  "errata": [
+    {
+      "assessment": {
+        "basis": "m001 (source_defect_confirmed) 的独立复核：在 4 维两轨道占据基上直接计算 hopping = star annihilateFirst * annihilateSecond 仅含 (10,01) 单个非零元，star hopping ≠ hopping 且 hopping² = 0，于是 exp(−it·hopping) = 1 − it·hopping，把 |01⟩ 的平方范数变为 1 + t²；与库内 isolated_exp_not_unitary 的逐字核对一致。v3 树 errata e001 记录同一缺陷（其 claim 关联为空，本评审按内容关联到 c001）。",
+        "status": "documented"
+      },
+      "claims": [
+        "c001"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1007.2648v1",
+          "https://www.kassal.group/assets/papers/kassal008.pdf",
+          "https://doi.org/10.1146/annurev-physchem-032210-103512"
+        ],
+        "locator": "§3.1, Eqs. (4)-(6) (479.md lines 118-140)"
+      },
+      "summary": "两轨道 Jordan–Wigner 上 A = a₀†a₁ 非自伴且平方为零；孤立跃迁的实时间指数把单粒子态的平方范数从 1 变为 1 + t²，故 Eq. (6) 的孤立指数因子对 t ≠ 0 不是酉算子，'implementable quantum operations' 的每因子酉性不成立；含共轭反向跃迁的厄米生成元恢复酉性。"
+    },
+    {
+      "assessment": {
+        "basis": "本评审独立核验：Eq. (4a) 逐字为 a_i† ↔ 1^⊗(i−1) ⊗ σ⁻ ⊗ (σ^z)^⊗(2M−i−1)，其张量因子总数 2M−1 ≠ M（M ≥ 2），而正文明确'M 阶 Fock 空间与 M 个量子比特之间存在自然映射'；正确尾长 M−i 使总数恰为 M。VoR 修订（known-mistakes 的 author_revision 事件：'Z 尾长从 2M−i−1 改为 M−i'）与该核验一致。此为局部可恢复的印刷滑误，不影响 claim 的 extraction 判定；O(M) 门数标度对两种尾长同为线性。",
+        "status": "documented"
+      },
+      "claims": [
+        "c001"
+      ],
+      "classification": "typo",
+      "id": "e002",
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1007.2648v1",
+          "https://www.kassal.group/assets/papers/kassal008.pdf",
+          "https://doi.org/10.1146/annurev-physchem-032210-103512"
+        ],
+        "locator": "§3.1, Eqs. (4a)-(4b) (479.md lines 114-126)"
+      },
+      "summary": "v1 Eq. (4a)-(4b) 的 Jordan–Wigner Z 尾 (σ^z)^⊗(2M−i−1) 使总作用位数 (i−1)+1+(2M−i−1) = 2M−1，与同段'每自旋轨道一个量子比特、共 M 个'的映射矛盾；正确尾长为 M−i（作用于轨道 i+1..M），版本记录 (Annu. Rev. Phys. Chem. 62, 185) 已改为 M−i。"
+    }
+  ],
+  "id": "QChemSim10",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] S. Aaronson. The limits of quantum computers. Sci. Am., March:62, 2008.",
+      "target": "ext:18236"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] D. S. Abrams and S. Lloyd. Simulation of many-body Fermi systems on a universal quantum computer. Phys. Rev. Lett., 79(13):2586–2589, 1997.",
+      "target": "ManyBodyFermi97"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] D. S. Abrams and S. Lloyd. Quantum algorithm providing exponential speed increase for finding eigenvalues and eigenvectors. Phys. Rev. Lett., 83(24):5162–5165, 1999.",
+      "target": "ext:18238"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] D. Aharonov and T. Naveh. Quantum NP - A survey. arXiv:quantph/0210077, 2002.",
+      "target": "ext:18239"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] D. Aharonov and A. Ta-Shma. Adiabatic quantum state generation. SIAM J. Comput., 37(1):47–82, 2008.",
+      "target": "ext:18240"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] D. Aharonov, W. van Dam, J. Kempe, Z. Landau, S. Lloyd, and O. Regev. Adiabatic quantum computation is equivalent to standard quantum computation. SIAM J. Comput., 37(1):166–194, 2007.",
+      "target": "AdiabEquiv04"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] M. H. S. Amin. On the inconsistency of the adiabatic theorem. arXiv:0810.4335, 2008.",
+      "target": "ext:18242"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] M. H. S. Amin and V. Choi. First-order quantum phase transition in adiabatic quantum computation. Phys. Rev. A., 80(6):062326, 2009.",
+      "target": "ext:18243"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] S. Arora and B. Barak. Computational Complexity: A Modern Approach. Cambridge University Press, 2009.",
+      "target": "ext:18244"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] A. Aspuru-Guzik, A. D. Dutoi, P. J. Love, and M. Head-Gordon. Simulated quantum computation of molecular energies. Science, 309(5741):1704–1707, 2005.",
+      "target": "MolEnergySim06"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] D. Bacon, A. M. Childs, I. L. Chuang, J. Kempe, D. W. Leung, and X. Zhou. Universal simulation of Markovian quantum dynamics. Phys. Rev. A, 64(6):062302, 2001.",
+      "target": "ext:18246"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] W. S. Bakr, A. Peng, M. E. Tai, R. Ma, J. Simon, J. I. Gillen, S. Folling, L. Pollet, and M. Greiner. Probing the superfluid-to-Mott-insulator transition at the single-atom level. Science, page DOI:10.1126/science.1192368, 2010.",
+      "target": "ext:18247"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] A. Barenco, C. H. Bennett, R. Cleve, D. P. DiVincenzo, N. Margolus, P. Shor, T. Sleator, J. A. Smolin, and H. Weinfurter. Elementary gates for quantum computation. Phys. Rev. A, 52:3457, 1995.",
+      "target": "ElemGates95"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] J. Baugh, J. Chamilliard, C. M. Chandrashekar, M. Ditty, A. Hubbard, R. Laflamme, M. Laforest, D. Maslov, O. Moussa, C. Negrevergne, M. Silva, S. Simmons, C. A. Ryan, D. G. Cory, J. S. Hodges, and C. Ramanathan. Quantum information processing using nuclear and electron magnetic resonance: Review and prospects. Physics in Canada, Oct.-Dec., 2007.",
+      "target": "ext:18249"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] G. Benenti and G. Strini. Quantum simulation of the single-particle Schr¨odinger equation. Am. J. Phys., 76(7):657–662, 2008.",
+      "target": "ext:18250"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] B. Berger and T. Leighton. Protein folding in the hydrophobic-hydrophilic (HP) model is NP-complete. J. Comput. Biol., 5:27–40, SPR 1998.",
+      "target": "ext:18251"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] A. J. Berkley, M. W. Johnson, P. Bunyk, R. Harris, J. Johansson, T. Lanting, E. Ladizinsky, E. Tolkacheva, M. H. S. Amin, and G. Rose. A scalable readout system for a superconducting adiabatic quantum optimization system. arXiv:0905.0891, 2009.",
+      "target": "ext:18252"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] D. Berry, G. Ahokas, R. Cleve, and B. Sanders. Efficient quantum algorithms for simulating sparse Hamiltonians. Comm. Math. Phys., 270:359, 2007.",
+      "target": "SparseHam05"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] J. D. Biamonte, V. Bergholm, J. D. Whitfield, J. Fitzsimons, and A. Aspuru-Guzik. Adiabatic quantum simulators, 2010.",
+      "target": "ext:18254"
+    },
+    {
+      "kind": "cites",
+      "note": "[20] R. Blatt and D. Wineland. Entangled states of trapped atomic ions. Nature, 453(7198):1008–1015, 2008.",
+      "target": "ext:18255"
+    },
+    {
+      "kind": "cites",
+      "note": "[21] B. M. Boghosian and W. Taylor. Simulating quantum mechanics on a quantum computer. Physica D, 120(1-2):30 – 42, 1998.",
+      "target": "QMechSim97"
+    },
+    {
+      "kind": "cites",
+      "note": "[22] K. L. Brown, W. J. Munro, and V. M. Kendon. Using quantum computers for quantum simulation. arXiv:1004.5528, 2010.",
+      "target": "ext:18257"
+    },
+    {
+      "kind": "cites",
+      "note": "[23] K. R. Brown, R. J. Clark, and I. L. Chuang. Limitations of quantum simulation examined by simulating a pairing Hamiltonian using nuclear magnetic resonance. Phys. Rev. Lett., 97(5):050504, 2006.",
+      "target": "ext:18258"
+    },
+    {
+      "kind": "cites",
+      "note": "[24] I. Buluta and F. Nori. Quantum simulators. Science, 326:108 – 111, 2009.",
+      "target": "ext:18259"
+    },
+    {
+      "kind": "cites",
+      "note": "[25] G. K.-L. Chan, J. J. Dorando, D. Ghosh, J. Hachmann, E. Neuscamman, H. Wang, and T. Yanai. An introduction to the density matrix renormalization group ansatz in quantum chemistry. Prog. Theor. Chem. and Phys., 18:49, 2008.",
+      "target": "ext:18260"
+    },
+    {
+      "kind": "cites",
+      "note": "[26] C. Chiang and P. Wocjan. Quantum algorithm for preparing thermal Gibbs states-detailed analysis. arXiv:1001.1130, 2010.",
+      "target": "ext:18261"
+    },
+    {
+      "kind": "cites",
+      "note": "[27] A. M. Childs. Quantum information processing in continuous time. Ph.D., MIT, Cambridge, MA, 2004.",
+      "target": "ext:18262"
+    },
+    {
+      "kind": "cites",
+      "note": "[28] A. M. Childs. Universal computation by quantum walk. Phys. Rev. Lett., 102:180501, 2009.",
+      "target": "UniversalWalk08"
+    },
+    {
+      "kind": "cites",
+      "note": "[29] V. Choi. Adiabatic quantum algorithms for the NP-complete maximumweight independent set, exact cover and 3-SAT problems. arXiv:1004.2226, 2010.",
+      "target": "ext:18264"
+    },
+    {
+      "kind": "cites",
+      "note": "[30] J. I. Cirac and P. Zoller. Quantum computations with cold trapped ions. Phys. Rev. Lett., 74(20):4091, 1995.",
+      "target": "ext:18265"
+    },
+    {
+      "kind": "cites",
+      "note": "[31] C. R. Clark, T. S. Metodi, S. D. Gasster, and K. R. Brown. Resource requirements for fault-tolerant quantum simulation: The ground state of the transverse Ising model. Phys. Rev. A, 79:062314, 2009.",
+      "target": "ext:18266"
+    },
+    {
+      "kind": "cites",
+      "note": "[32] P. Crescenzi, D. Goldman, C. Papadimitriou, A. Piccolboni, and M. Yan-\nnakakis. On the complexity of protein folding. J. Comput. Biol., 5:597–603, 1998.",
+      "target": "ext:18267"
+    },
+    {
+      "kind": "cites",
+      "note": "[33] E. Davidson. Properties and uses of natural orbitals. Rev. Mod. Phys., 44(3):451–464, 1972.",
+      "target": "ext:18268"
+    },
+    {
+      "kind": "cites",
+      "note": "[34] M. J. Davis and E. J. Heller. Multidimensional wave functions from classical trajectories. J. Chem. Phys., 75(8):3916, 1981.",
+      "target": "ext:18269"
+    },
+    {
+      "kind": "cites",
+      "note": "[35] D. Deutsch. Quantum computational networks. Proc. R. Soc. Lond. A, 425:73, 1989.",
+      "target": "ext:18270"
+    },
+    {
+      "kind": "cites",
+      "note": "[36] L. DiCarlo, J. M. Chow, J. M. Gambetta, L. S. Bishop, B. R. Johnson, D. I. Schuster, J. Majer, A. Blais, L. Frunzio, S. M. Girvin, and R. J. Schoelkopf. Demonstration of two-qubit algorithms with a superconducting quantum processor. Nature, 460(7252):240–244, 2009.",
+      "target": "ext:18271"
+    },
+    {
+      "kind": "cites",
+      "note": "[37] K. A. Dill, S. B. Ozkan, M. S. Shell, and T. R. Weikl. The protein folding problem. Ann. Rev. Biophys., 37:289–316, 2008. PMID: 18573083.",
+      "target": "ext:18272"
+    },
+    {
+      "kind": "cites",
+      "note": "[38] J. Du, N. Xu, P. Wang, S. Wu, and D. Lu. NMR implementation of a molecular hydrogen quantum simulation with adiabatic state preparation. Phys. Rev. Lett., 104:030502, 2010.",
+      "target": "ext:18273"
+    },
+    {
+      "kind": "cites",
+      "note": "[39] C. J. Epstein, R. F. Goldberger, and C. B. Anfinsen. Genetic control of tertiary protein structure - studies with model systems. Cold. Spring. Harb. Sym., 28:439, 1963.",
+      "target": "ext:18274"
+    },
+    {
+      "kind": "cites",
+      "note": "[40] E. Farhi, J. Goldstone, D. Gosset, S. Gutmann, H. Meyer, and P. Shor. Quantum adiabatic algorithms, small gaps, and different paths. arXiv:0909.4766v2, 2009.",
+      "target": "AdiabGaps09"
+    },
+    {
+      "kind": "cites",
+      "note": "[41] E. Farhi, J. Goldstone, S. Gutmann, and M. Sipser. Quantum computation by adiabatic evolution. arXiv:quant-ph/0001106, 2000.",
+      "target": "AdiabaticEvol00"
+    },
+    {
+      "kind": "cites",
+      "note": "[42] M. Feit, J. Fleck Jr, and A. Steiger. Solution of the Schr¨odinger equation by a spectral method. J. Comput. Phys., 47(3):412–433, 1982.",
+      "target": "ext:18277"
+    },
+    {
+      "kind": "cites",
+      "note": "[43] R. Feynman. Simulating physics with computers. Int. J. Theor. Phys., 21(6):467–488, 1982.",
+      "target": "ext:18278"
+    },
+    {
+      "kind": "cites",
+      "note": "[44] C. A. Floudas and P. M. Pardalos. Optimization in Computational Chemistry and Molecular Biology - Local and Global Approaches. Springer, 1 edition, 2000.",
+      "target": "ext:18279"
+    },
+    {
+      "kind": "cites",
+      "note": "[45] A. Friedenauer, H. Schmitz, J. T. Glueckert, D. Porras, and T. Schaetz. Simulating a quantum magnet with trapped ions. Nature Phys., 4(10):757– 761, 2008.",
+      "target": "ext:18280"
+    },
+    {
+      "kind": "cites",
+      "note": "[46] R. Gerritsma, G. Kirchmair, F. Z¨ahringer, E. Solano, R. Blatt, and C. F. Roos. Quantum simulation of the Dirac equation. Nature, 463:68, 2010.",
+      "target": "ext:18281"
+    },
+    {
+      "kind": "cites",
+      "note": "[47] V. Giovannetti, S. Lloyd, and L. Maccone. Quantum-enhanced measurements: Beating the standard quantum limit. Science, 306:1330, 2004.",
+      "target": "ext:18282"
+    },
+    {
+      "kind": "cites",
+      "note": "[48] L. Grover and T. Rudolph. Creating superpositions that correspond to efficiently integrable probability distributions. arXiv:quant-ph/0208112, 2002.",
+      "target": "Superposition02"
+    },
+    {
+      "kind": "cites",
+      "note": "[49] R. Harris, J. Johansson, A. J. Berkley, M. W. Johnson, T. Lanting, S. Han, P. Bunyk, E. Ladizinsky, T. Oh, I. Perminov, E. Tolkacheva, S. Uchaikin, E. M. Chapple, C. Enderud, C. Rich, M. Thom, J. Wang, B. Wilson, and G. Rose. Experimental demonstration of a robust and scalable flux qubit. Phys. Rev. B., 81(13):134510, 2010.",
+      "target": "ext:18284"
+    },
+    {
+      "kind": "cites",
+      "note": "[50] R. Harris, M. W. Johnson, T. Lanting, A. J. Berkley, J. Johansson, P. Bunyk, E. Tolkacheva, E. Ladizinsky, N. Ladizinsky, T. Oh, F. Cioata, I. Perminov, P. Spear, C. Enderud, C. Rich, S. Uchaikin, M. C. Thom, E. M. Chapple, J. Wang, B. Wilson, M. H. S. Amin, N. Dickson, K. Karimi,\nB. Macready, C. J. S. Truncik, and G. Rose. Experimental investigation of an eight qubit unit cell in a superconducting optimization processor. arXiv:1004.1628, 2010.",
+      "target": "ext:18285"
+    },
+    {
+      "kind": "cites",
+      "note": "[51] R. Harris, T. Lanting, A. J. Berkley, J. Johansson, M. W. Johnson, P. Bunyk, E. Ladizinsky, N. Ladizinsky, T. Oh, and S. Han. Compound Josephson-junction coupler for flux qubits with minimal crosstalk. Phys. Rev. B., 80(5):052506, 2009.",
+      "target": "ext:18286"
+    },
+    {
+      "kind": "cites",
+      "note": "[52] W. E. Hart and S. Istrail. Robust proofs of NP-Hardness for protein folding: General lattices and energy potentials. J. Comput. Biol., 4(1):1–22, 1997.",
+      "target": "ext:18287"
+    },
+    {
+      "kind": "cites",
+      "note": "[53] A. K. Hartmann and H. Rieger. New Optimization Algorithms in Physics. Wiley-VCH, 2004.",
+      "target": "ext:18288"
+    },
+    {
+      "kind": "cites",
+      "note": "[54] N. Hatano and M. Suzuki. Finding exponential product formulas of higher orders. In A. Das and B. K. Chakrabarti, editors, Lecture Notes in Physics, volume 679, pages 37–68. Springer Berlin, 2005.",
+      "target": "ext:18289"
+    },
+    {
+      "kind": "cites",
+      "note": "[55] M. Hofheinz, H. Wang, M. Ansmann, R. C. Bialczak, E. Lucero, M. Neeley, A. D. O’Connell, D. Sank, J. Wenner, J. M. Martinis, and A. N. Cleland. Synthesizing arbitrary quantum states in a superconducting resonator. Nature, 459(7246):546–549, 2009.",
+      "target": "ext:18290"
+    },
+    {
+      "kind": "cites",
+      "note": "[56] T. Hogg. Adiabatic quantum computing for random satisfiability problems. Phys. Rev. A., 67(2):022314, 2003.",
+      "target": "ext:18291"
+    },
+    {
+      "kind": "cites",
+      "note": "[57] M. Johanning, A. F. Var´on, and C. Wunderlich. Quantum simulations with cold trapped ions. J. Phys. B., 42:154009, 2009.",
+      "target": "ext:18292"
+    },
+    {
+      "kind": "cites",
+      "note": "[58] M. W. Johnson, P. Bunyk, F. Maibaum, E. Tolkacheva, A. J. Berkley, E. M. Chapple, R. Harris, J. Johansson, T. Lanting, I. Perminov, E. Ladizinsky, T. Oh, and G. Rose. A scalable control system for a superconducting adiabatic quantum optimization processor. Supercond. Sci. Tech., 23(6):065004, 2010.",
+      "target": "ext:18293"
+    },
+    {
+      "kind": "cites",
+      "note": "[59] S. P. Jordan. Fast quantum algorithm for numerical gradient estimation. Phys. Rev. Lett., 95:050501, 2005.",
+      "target": "FastGradEst04"
+    },
+    {
+      "kind": "cites",
+      "note": "[60] W. M. Kaminsky, S. Lloyd, and T. P. Orlando. Scalable superconducting architecture for adiabatic quantum computation. arXiv:quant-ph/0403090, 2004.",
+      "target": "ext:18295"
+    },
+    {
+      "kind": "cites",
+      "note": "[61] I. Kassal and A. Aspuru-Guzik. Quantum algorithm for molecular properties and geometry optimization. J. Chem. Phys., 131(22):224102, 2009.",
+      "target": "MolGeometry09"
+    },
+    {
+      "kind": "cites",
+      "note": "[62] I. Kassal, S. P. Jordan, P. J. Love, M. Mohseni, and A. Aspuru-Guzik. Polynomial-time quantum algorithm for the simulation of chemical dynamics. Proc. Natl. Acad. Sci., 105(48):18681–6, 2008.",
+      "target": "ChemDynamics08"
+    },
+    {
+      "kind": "cites",
+      "note": "[63] P. Kaye, R. Laflamme, and M. Mosca. An Introduction to Quantum Computing. Oxford University Press, 2007.",
+      "target": "ext:18298"
+    },
+    {
+      "kind": "cites",
+      "note": "[64] P. Kaye and M. Mosca. Quantum networks for generating arbitrary quantum states. arXiv:quant-ph/0407102, 2004.",
+      "target": "ext:18299"
+    },
+    {
+      "kind": "cites",
+      "note": "[65] J. Kempe. Quantum random walks - an introductory overview. Contemporary Physics, 44:307, 2003.",
+      "target": "ext:18300"
+    },
+    {
+      "kind": "cites",
+      "note": "[66] J. Kempe, A. Kitaev, and O. Regev. The complexity of the local Hamiltonian problem. SIAM J. Comput., 35:1070–1097, 2006.",
+      "target": "ext:18301"
+    },
+    {
+      "kind": "cites",
+      "note": "[67] K. Kim, M.-S. Chang, S. Korenblit, R. Islam, E. E. Edwards, J. K. Freericks, G.-D. Lin, L.-M. Duan, , and C. Monroe. Quantum simulation of frustrated ising spins with trapped ions. Nature, 465:560, 2010.",
+      "target": "ext:18302"
+    },
+    {
+      "kind": "cites",
+      "note": "[68] A. Kitaev. Quantum measurements and the abelian stabilizer problem. arXiv:quant-ph/9511026, 1995.",
+      "target": "AbelianStabil95"
+    },
+    {
+      "kind": "cites",
+      "note": "[69] A. Kitaev. Fault-tolerant quantum computation by anyons. Ann. Phys., 303(1):2–30, 2003.",
+      "target": "ext:18304"
+    },
+    {
+      "kind": "cites",
+      "note": "[70] A. Kitaev, A. H. Shen, and M. N. Vyalyi. Classical and Quantum Computation. American Mathematical Society, 2002.",
+      "target": "ext:18305"
+    },
+    {
+      "kind": "cites",
+      "note": "[71] A. Kitaev and W. A. Webb. Wavefunction preparation and resampling using a quantum computer. arXiv:0801.0342, 2008.",
+      "target": "ext:18306"
+    },
+    {
+      "kind": "cites",
+      "note": "[72] E. Knill, G. Ortiz, and R. Somma. Optimal quantum measurements of expectation values of observables. Phys. Rev. A, 75:012328, 2007.",
+      "target": "ext:18307"
+    },
+    {
+      "kind": "cites",
+      "note": "[73] W. Kohn. Nobel lecture: Electronic structure of matter—wave functions and density functionals. Rev. Mod. Phys., 71(5):1253–1266, 1999.",
+      "target": "ext:18308"
+    },
+    {
+      "kind": "cites",
+      "note": "[74] P. Kok, W. J. Munro, K. Nemoto, T. C. Ralph, J. P. Dowling, and G. J. Milburn. Linear optical quantum computing with photonic qubits. Rev. Mod. Phys., 79(1):135–40, 2007.",
+      "target": "ext:18309"
+    },
+    {
+      "kind": "cites",
+      "note": "[75] A. Kolinski and J. Skolnick. Lattice Models of Protein Folding, Dynamics and Thermodynamics. Chapman & Hall, 1996.",
+      "target": "ext:18310"
+    },
+    {
+      "kind": "cites",
+      "note": "[76] D. Kosloff and R. Kosloff. A Fourier method solution for the time dependent Schr¨odinger equation as a tool in molecular dynamics. J. Comput. Phys., 51(1):35–53, 1983.",
+      "target": "ext:18311"
+    },
+    {
+      "kind": "cites",
+      "note": "[77] T. D. Ladd, F. Jelezko, R. Laflamme, Y. Nakamura, C. Monroe, and J. L. O’Brien. Quantum computers. Nature, 464(7285):45–53, 2010.",
+      "target": "ext:18312"
+    },
+    {
+      "kind": "cites",
+      "note": "[78] T. Lanting, R. Harris, J. Johansson, M. H. S. Amin, A. J. Berkley, S. Gildert, M. W. Johnson, P. Bunyk, E. Tolkacheva, E. Ladizinsky, N. Ladizinsky, T. Oh, I. Perminov, E. M. Chapple, C. Enderud, C. Rich, B. Wilson, M. C. Thom, S. Uchaikin, and G. Rose. Observation of co-tunneling in pairs of coupled flux qubits. arXiv:1006.0028, 2010.",
+      "target": "ext:18313"
+    },
+    {
+      "kind": "cites",
+      "note": "[79] B. P. Lanyon, J. D. Whitfield, G. G. Gillett, M. E. Goggin, M. P. Almeida, I. Kassal, J. D. Biamonte, M. Mohseni, B. J. Powell, M. Barbieri, A. Aspuru-Guzik, and A. G. White. Towards quantum chemistry on a quantum computer. Nature Chem., 2(2):106–111, 2010.",
+      "target": "ext:18314"
+    },
+    {
+      "kind": "cites",
+      "note": "[80] K. F. Lau and K. A. Dill. A lattice statistical-mechanics model of the conformational and sequence-spaces of proteins. Macromolecules., 22(10):3986– 3997, 1989.",
+      "target": "ext:18315"
+    },
+    {
+      "kind": "cites",
+      "note": "[81] B. L´evi, B. Georgeot, and D. L. Shepelyansky. Quantum computing of quantum chaos in the kicked rotator model. Phys. Rev. E, 67(4):046220, 2003.",
+      "target": "ext:18316"
+    },
+    {
+      "kind": "cites",
+      "note": "[82] B. G. Levi. Superconducting qubit systems come of age. Phys. Today., 62(7):14, 2009.",
+      "target": "ext:18317"
+    },
+    {
+      "kind": "cites",
+      "note": "[83] D. A. Lidar and H. Wang. Calculating the thermal rate constant with exponential speedup on a quantum computer. Phys. Rev. E, 59(2):2429– 2438, 1999.",
+      "target": "ext:18318"
+    },
+    {
+      "kind": "cites",
+      "note": "[84] S. Lloyd. Universal quantum simulators. Science, 273(5278):1073–1078, 1996.",
+      "target": "ext:18319"
+    },
+    {
+      "kind": "cites",
+      "note": "[85] N. B. Lovett, S. Cooper, M. Everitt, M. Trevers, and V. Kendon. Universal quantum computation using discrete time quantum walk. Phys. Rev. A, 81:042330, 2010.",
+      "target": "ext:18320"
+    },
+    {
+      "kind": "cites",
+      "note": "[86] A. Messiah. Quantum Mechanics. Dover Publications, 1999.",
+      "target": "ext:18321"
+    },
+    {
+      "kind": "cites",
+      "note": "[87] M. Mezard and A. Montanari. Information, Physics, and Computation. Oxford University Press, 2009.",
+      "target": "ext:18322"
+    },
+    {
+      "kind": "cites",
+      "note": "[88] L. Mirny and E. Shakhnovich. Protein folding theory: from lattice to allatom models. Annu. Rev. Biophys. Bio., 30:361–396, 2001.",
+      "target": "ext:18323"
+    },
+    {
+      "kind": "cites",
+      "note": "[89] A. Mizel, D. A. Lidar, and M. Mitchell. Simple proof of equivalence between adiabatic quantum computation and the circuit model. Phys. Rev. Lett., 99(7):070502, 2007.",
+      "target": "ext:18324"
+    },
+    {
+      "kind": "cites",
+      "note": "[90] C. Nayak, S. H. Simon, A. Stern, M. Freedman, and S. D. Sarma. Non-Abelian anyons and topological quantum computation. Rev. Mod. Phys., 80(3):1083, 2008.",
+      "target": "ext:18325"
+    },
+    {
+      "kind": "cites",
+      "note": "[91] C. Negrevergne, R. Somma, G. Ortiz, E. Knill, and R. Laflamme. Liquidstate NMR simulations of quantum many-body problems. Phys. Rev. A, 71(3):032344, 2005.",
+      "target": "ext:18326"
+    },
+    {
+      "kind": "cites",
+      "note": "[92] H. Neven, V. S. Denchev, G. Rose, and W. G. Macready. Training a large scale classifier with the quantum adiabatic algorithm. arXiv:0912.0779, 2009.",
+      "target": "ext:18327"
+    },
+    {
+      "kind": "cites",
+      "note": "[93] H. Neven, G. Rose, and W. G. Macready. Image recognition with an adiabatic quantum computer. I: Mapping to quadratic unconstrained binary optimization. arXiv:0804.4457, 2008.",
+      "target": "ext:18328"
+    },
+    {
+      "kind": "cites",
+      "note": "[94] M. A. Nielsen and I. L. Chuang. Quantum Computation and Quantum Information. Cambridge University Press, 2000.",
+      "target": "ext:18329"
+    },
+    {
+      "kind": "cites",
+      "note": "[95] L. Null and J. Lobur. The essentials of computer organization and architecture. Jones & Bartlett Pub, 2003.",
+      "target": "ext:18330"
+    },
+    {
+      "kind": "cites",
+      "note": "[96] J. L. O’Brien. Optical quantum computing. Science, 318(5856):1567–1570, 2007.",
+      "target": "ext:18331"
+    },
+    {
+      "kind": "cites",
+      "note": "[97] S. Oh. Quantum computational method of finding the ground-state energy and expectation values. Phys. Rev. A, 77(1):012326, 2008.",
+      "target": "ext:18332"
+    },
+    {
+      "kind": "cites",
+      "note": "[98] R. Oliveira and B. M. Terhal. The complexity of quantum spin systems on a two-dimensional square lattice. Quant. Inf. Comp., 8:900–924, 2008.",
+      "target": "ext:18333"
+    },
+    {
+      "kind": "cites",
+      "note": "[99] G. Ortiz, J. E. Gubernatis, E. Knill, and R. Laflamme. Quantum algorithms for fermionic simulations. Phys. Rev. A, 64(2):022319, 2001.",
+      "target": "FermionicSim00"
+    },
+    {
+      "kind": "cites",
+      "note": "[100] V. S. Pande, A. Y. Grosberg, and T. Tanaka. Heteropolymer freezing and design: Towards physical models of protein folding. Rev. Mod. Phys., 72(1):259, 2000.",
+      "target": "ext:18335"
+    },
+    {
+      "kind": "cites",
+      "note": "[101] X. Peng, J. Du, and D. Suter. Quantum phase transition of ground-state entanglement in a Heisenberg spin chain simulated in an NMR quantum computer. Phys. Rev. A, 71(1):012307, 2005.",
+      "target": "ext:18336"
+    },
+    {
+      "kind": "cites",
+      "note": "[102] A. Perdomo, C. Truncik, I. Tubert-Brohman, G. Rose, and A. Aspuru-Guzik. Construction of model hamiltonians for adiabatic quantum computation and its application to finding low-energy conformations of lattice protein models. Phys. Rev. A, 78(1):012320, 2008.",
+      "target": "ext:18337"
+    },
+    {
+      "kind": "cites",
+      "note": "[103] A. Perdomo-Ortiz, M. Drew-Brook, N. Dickson, G. Rose, and A. Aspuru-Guzik. Experimental realization of a 8-qubit quantum-adiabatic algorithm for a lattice protein model: Towards optimization on a quantum computer. In preparation, 2010.",
+      "target": "ext:18338"
+    },
+    {
+      "kind": "cites",
+      "note": "[104] A. Perdomo-Ortiz, B. O’Gorman, and A. Aspuru-Guzik. Construction of energy functions for self-avoiding walks and the lattice heteropolymer model: resource efficient encoding for quantum optimization. In preparation, 2010.",
+      "target": "ext:18339"
+    },
+    {
+      "kind": "cites",
+      "note": "[105] A. Perdomo-Ortiz, S. Venegas-Andraca, and A. Aspuru-Guzik. A study of heuristic guesses for adiabatic quantum computation. Quantum Inf. Process., 2010.",
+      "target": "ext:18340"
+    },
+    {
+      "kind": "cites",
+      "note": "[106] D. Poulin and P. Wocjan. Preparing ground states of quantum many-body systems on a quantum computer. Phys. Rev. Lett., 102(13):130503, 2009.",
+      "target": "GroundState08"
+    },
+    {
+      "kind": "cites",
+      "note": "[107] D. Poulin and P. Wocjan. Sampling from the thermal quantum Gibbs state\nand evaluating partition functions with a quantum computer. Phys. Rev. Lett., 103:220502, 2009.",
+      "target": "ThermalGibbs09"
+    },
+    {
+      "kind": "cites",
+      "note": "[108] R. Raussendorf and H. J. Briegel. A one-way quantum computer. Phys. Rev. Lett., 86(22):5188, 2001.",
+      "target": "ext:18343"
+    },
+    {
+      "kind": "cites",
+      "note": "[109] R. Raussendorf, D. E. Browne, and H. J. Briegel. Measurement-based quantum computation on cluster states. Phys. Rev. A, 68(2):022312, 2003.",
+      "target": "ext:18344"
+    },
+    {
+      "kind": "cites",
+      "note": "[110] R. Schack. Simulation on a quantum computer. Informatik - Forschung und Entwicklung, 21:21–27, 2006.",
+      "target": "ext:18345"
+    },
+    {
+      "kind": "cites",
+      "note": "[111] N. Schuch and F. Verstraete. Computational complexity of interacting electrons and fundamental limitations of density functional theory. Nature Phys., 5(10):732–735, 2009.",
+      "target": "ext:18346"
+    },
+    {
+      "kind": "cites",
+      "note": "[112] P. W. Shor. Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer. SIAM J. Comput., 26(5):1484–1509, 1997.",
+      "target": "ShorFactoring97"
+    },
+    {
+      "kind": "cites",
+      "note": "[113] A. Smirnov, S. Savel’ev, L. Mourokh, and F. Nori. Modelling chemical reactions using semiconductor quantum dots. Europhys. Lett., 80:67008, 2007.",
+      "target": "ext:18348"
+    },
+    {
+      "kind": "cites",
+      "note": "[114] A. N. Soklakov and R. Schack. Efficient state preparation for a register of quantum bits. Phys. Rev. A, 73(1):012307–13, 2006.",
+      "target": "ext:18349"
+    },
+    {
+      "kind": "cites",
+      "note": "[115] S. Somaroo, C. H. Tseng, T. F. Havel, R. Laflamme, and D. G. Cory. Quantum simulations on a quantum computer. Phys. Rev. Lett., 82:5381– 5384, 1999.",
+      "target": "ext:18350"
+    },
+    {
+      "kind": "cites",
+      "note": "[116] R. Somma, C. Batista, and G. Ortiz. Quantum approach to classical statistical mechanics. Phys. Rev. Lett., 99(3):1–4, 2007.",
+      "target": "ext:18351"
+    },
+    {
+      "kind": "cites",
+      "note": "[117] R. Somma, S. Boixo, H. Barnum, and E. Knill. Quantum simulations of classical annealing processes. Phys. Rev. Lett., 101(13):130504, 2008.",
+      "target": "QAnnealing08"
+    },
+    {
+      "kind": "cites",
+      "note": "[118] R. Somma, G. Ortiz, J. E. Gubernatis, E. Knill, and R. Laflamme. Simulating physical phenomena by quantum networks. Phys. Rev. A, 65(4), 2002.",
+      "target": "ext:18353"
+    },
+    {
+      "kind": "cites",
+      "note": "[119] R. Somma, G. Ortiz, E. Knill, and J. Gubernatis. Quantum simulations of physics problems. Int. J. Quantum Inf., 1:189, 2003.",
+      "target": "ext:18354"
+    },
+    {
+      "kind": "cites",
+      "note": "[120] G. Strini. Error sensitivity of a quantum simulator. I: a first example. Fortschritte der Physik, 50(2):171–183, 2002.",
+      "target": "ext:18355"
+    },
+    {
+      "kind": "cites",
+      "note": "[121] M. Szegedy. Quantum speed-up of Markov chain based algorithms. In FOCS ’04: Proc. 45th Ann. IEEE Symp. Found. Comput. Sci., pages 32– 41, Washington, DC, USA, 2004. IEEE Computer Society.",
+      "target": "ext:18356"
+    },
+    {
+      "kind": "cites",
+      "note": "[122] D. J. Tannor. Introduction to Quantum Mechanics: A Time-Dependent Perspective. University Science Books, 2006.",
+      "target": "ext:18357"
+    },
+    {
+      "kind": "cites",
+      "note": "[123] K. Temme, T. Osborne, K. Vollbrecht, D. Poulin, and F. Verstraete. Quantum Metropolis sampling. arXiv:quant-ph/0911.3635, 2009.",
+      "target": "QMetropolis11"
+    },
+    {
+      "kind": "cites",
+      "note": "[124] B. Terhal and D. DiVincenzo. Problem of equilibration and the computation of correlation functions on a quantum computer. Phys. Rev. A, 61(2):022301, 2000.",
+      "target": "ext:18359"
+    },
+    {
+      "kind": "cites",
+      "note": "[125] D. M. Tong. Quantitative condition is necessary in guaranteeing the validity of the adiabatic approximation. Phys. Rev. Lett., 104(12):120401, 2010.",
+      "target": "ext:18360"
+    },
+    {
+      "kind": "cites",
+      "note": "[126] D. M. Tong, K. Singh, L. C. Kwek, and C. H. Oh. Sufficiency criterion for the validity of the adiabatic approximation. Phys. Rev. Lett., 98(15):150402–4, 2007.",
+      "target": "ext:18361"
+    },
+    {
+      "kind": "cites",
+      "note": "[127] H. Wang, S. Ashhab, and F. Nori. Efficient quantum algorithm for preparing molecular-system-like states on a quantum computer. Phys. Rev. A,\n79(4):042335, 2009.",
+      "target": "ext:18362"
+    },
+    {
+      "kind": "cites",
+      "note": "[128] H. Wang, S. Kais, A. Aspuru-Guzik, and M. R. Hoffmann. Quantum algorithm for obtaining the energy spectrum of molecular systems. Phys. Chem. Chem. Phys., 10(35):5388–93, 2008.",
+      "target": "EnergySpec09"
+    },
+    {
+      "kind": "cites",
+      "note": "[129] N. J. Ward, I. Kassal, and A. Aspuru-Guzik. Preparation of many-body states for quantum simulation. J. Chem. Phys., 130(19):194105, 2009.",
+      "target": "ext:18364"
+    },
+    {
+      "kind": "cites",
+      "note": "[130] J. Watrous. Quantum computational complexity. In Encyclopedia of Complexity and System Science. Springer Berlin, 2009.",
+      "target": "ext:18365"
+    },
+    {
+      "kind": "cites",
+      "note": "[131] J. Whitfield, J. Biamonte, and A. Aspuru-Guzik. Quantum computing resource estimate of molecular energy simulation. arXiv:1001.3855, 2010.",
+      "target": "ElecStructure10"
+    },
+    {
+      "kind": "cites",
+      "note": "[132] S. Wiesner. Simulations of many-body quantum systems by a quantum computer. arXiv:quant-ph/9603028, 1996.",
+      "target": "ManyBodySim96"
+    },
+    {
+      "kind": "cites",
+      "note": "[133] P. Wocjan and A. Abeyesinghe. Speedup via quantum sampling. Phys. Rev. A, 78(4):042336, 2008.",
+      "target": "ext:18368"
+    },
+    {
+      "kind": "cites",
+      "note": "[134] L.-A. Wu, M. S. Byrd, and D. A. Lidar. Polynomial-time simulation of pairing models on a quantum computer. Phys. Rev. Lett., 89(5):057904, 2002.",
+      "target": "PairingModel01"
+    },
+    {
+      "kind": "cites",
+      "note": "[135] X. Yang, A. Wang, F. Xu, and J. Du. Experimental simulation of a pairing Hamiltonian on an NMR quantum computer. Chem. Phys. Lett., 422:20–24, 2006.",
+      "target": "ext:18370"
+    },
+    {
+      "kind": "cites",
+      "note": "[136] J. Q. You and F. Nori. Superconducting circuits and quantum information. Phys. Today., 58(11):42–47, 2005.",
+      "target": "ext:18371"
+    },
+    {
+      "kind": "cites",
+      "note": "[137] M.-H. Yung, D. Nagaj, J. D. Whitfield, and A. Aspuru-Guzik. Simulation of classical thermal states on a quantum computer: A renormalization group approach. arXiv:1005.0020, 2010.",
+      "target": "ext:18372"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "de7e49d500e099752348fc52acb026223cfbaad03396c89d409cb303fc8a3355",
+    "url": "https://arxiv.org/abs/1007.2648v1",
+    "version": "v1"
+  },
+  "summary": "Review of quantum simulation for chemistry. It covers the circuit and adiabatic models and quantum complexity classes, then surveys second-quantized electronic-structure simulation (Jordan-Wigner mapping of M spin-orbitals to M qubits, O(M^5) gate cost), first-quantized grid simulation (3Bn qubits and O(B^2) gates via the split-operator QFT scheme), measurement by phase estimation with O(1/epsilon) runtime, ground- and thermal-state preparation, adiabatic lattice protein folding, and early experimental demonstrations in quantum optics, NMR and superconducting devices.",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "§3.1, Eq. (6)"
+      },
+      "id": "s001",
+      "scope": "固定两轨道占据基；总 Hamiltonian、Trotter 误差与门资源另需证明。",
+      "statement": "二轨道后缀 Jordan–Wigner：孤立跃迁非自伴，非零实时间的指数非酉；共轭配对生成元自伴且指数酉。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "固定两轨道（4 维）Jordan-Wigner 表示中，跃迁算子 hopping = a_0^dagger a_1 的矩阵恰为 Matrix.single 2 1 1，即只有 (2,1) 元为 1；因此 hopping^2 = 0，且对任意 z in C，指数级数在二次项截断，exp(z * hopping) = 1 + z * hopping。"
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QChemSim10.MainResults.exp_smul_hopping",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QChemSim10.MainResults.hopping_eq_single",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QChemSim10.MainResults.hopping_not_hermitian",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QChemSim10.MainResults.hopping_sq",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QChemSim10.MainResults.isolated_exp_not_unitary",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QChemSim10.MainResults.paired_hopping_exp_unitary",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QChemSim10.MainResults.paired_hopping_hermitian",
+      "supplemental": "s001"
+    }
+  ],
+  "title": "Simulating chemistry using quantum computers",
+  "venue": "Annual Review of Physical Chemistry 62, 185–207 (2011)",
+  "year": "2010"
+}

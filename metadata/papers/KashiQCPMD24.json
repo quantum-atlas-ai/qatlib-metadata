@@ -1,0 +1,275 @@
+{
+  "arxiv_id": "2406.18797",
+  "authors": [
+    "Honomi Kashihara",
+    "Yudai Suzuki",
+    "Kenji Yasuoka"
+  ],
+  "cite_key": "KashiQCPMD24",
+  "claims": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c001",
+      "locator": "§II.A.2 pp.2–3 Eqs.(1)–(10)",
+      "statement": "The inherited QCPMD model treats nuclear coordinates and parametrized-circuit parameters as dynamical variables, with the staggered update indices displayed in Eqs.(5)–(8). The authors approximate the nuclear force using only the Hellmann–Feynman observable, with fixed electronic density and a symmetric finite difference of H at the two displaced nuclear positions. The omitted state-derivative force and the near-equilibrium conditions belong in the model boundary."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c002",
+      "locator": "§II.A.3 pp.3–4, Eq.(11); §II.B p.4",
+      "statement": "For each actual prepared circuit state, independently choose site-wise X,Y,Z axes through H, HS†, I, apply the conditional Born measurement, and use the product inverse snapshot with factors 3 U_i†|s_i⟩⟨s_i|U_i−I. Use one such dataset for all 3N force observables of the same state for that iteration. Mean or median-of-means is conditioning on the actual snapshot record; the source cites standard shadow expectation and sample facts."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c003",
+      "locator": "§II.B p.4, parameter-shift/measurement comparison",
+      "statement": "Track a fixed N_S shared snapshot preparations against the naive separate 3N×N_shot force runs in the stated counting model. A guarantee of fixed simultaneous accuracy as N changes additionally depends on the shadow norm, target count and confidence. The circuit parameter derivative uses plus/minus π/2 shifted circuit states under the parameter-shift rule; one common snapshot record cannot in general replace all shifted-state preparations."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "A fixed-accuracy guarantee as N grows would additionally need the shadow norm, target count and confidence inherited from the cited O(log M) sample bound, which is cited rather than derived; parameter-shift gradients still require separately prepared theta +/- (pi/2) e_i states, so no improvement is claimed in the number of parameters N_p.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.KashiQCPMD24.ForceRecords.shared_force_tape"
+        }
+      ],
+      "rank": "C+",
+      "reason": "Only a leading-order counting argument is given, resting on cited classical-shadow sample complexity.",
+      "target": "Per-iteration state-preparation count falls from O(3N N_shot) for separate force runs to O(N_S) shared snapshot preparations, because one snapshot set is reused for all 3N nuclear force observables of the same state."
+    },
+    "circuit": {
+      "boundary": "No gate-count, depth or noise-robustness theorem is given; the shadow construction is a measurement and classical post-processing primitive, the ansatz is only simulated numerically with Qiskit, and variance is larger than for ordinary Pauli-basis measurement (0.077/0.072 versus 0.016 in the four-qubit toy task).",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.KashiQCPMD24.ForceRecords.shared_force_tape"
+        }
+      ],
+      "rank": "C",
+      "reason": "Circuit content is descriptive (measurement ensemble, snapshot formula, ansatz), with no formalized circuit resource statement.",
+      "target": "Randomized Pauli-basis measurement with U drawn from {H, H S^dagger, I}^{tensor n} per site, conditional Born measurement giving bit-string s, and the classical product inverse snapshot of Eq.(11); the H2 testbed uses an RSP-type ansatz of depth D = 4."
+    },
+    "math": {
+      "boundary": "State-derivative (Pulay) force is dropped and near-equilibrium/adiabatic behaviour of the electronic state is assumed; no error or convergence theorem is given for the finite-difference force, and the snapshot inversion is stated only for the {H, H S^dagger, I} Pauli ensemble.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.KashiQCPMD24.ForceRecords.complete_group_count"
+        }
+      ],
+      "rank": "C",
+      "reason": "The paper reuses standard shadow inversion and Hellmann-Feynman approximations instead of proving new mathematical results; the only formalized arithmetic content is the group-count identity behind snapshot blocking.",
+      "target": "Nuclear force from the Hellmann-Feynman observable, evaluated as the symmetric finite difference of H at R + d e_{l,alpha} and R - d e_{l,alpha} on one prepared circuit state, together with the product inverse snapshot of Eq.(11) with factors 3 U_i^dagger |s_i><s_i| U_i - I."
+    },
+    "resource": {
+      "boundary": "No saving is claimed for parameter gradients F_theta; dissipation coefficients gamma = zeta = 0.8 are held fixed instead of recomputed from the force variance in Eqs.(9)-(10), so the reported runs correspond to an effective temperature rather than 70 K, and the extra variance-estimation cost is acknowledged as unaccounted for.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.KashiQCPMD24.ForceRecords.shared_force_tape"
+        }
+      ],
+      "rank": "C+",
+      "reason": "The efficiency claim is a counting-level statement supported by numerical H2 simulations; the formal evidence captures tape sharing only abstractly.",
+      "target": "Shared snapshot reuse removes the 3N factor in sampling cost, giving a QCPMD step cost independent of the number of molecules N and thereby targeting large-system AIMD."
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "KashiQCPMD24",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [1], author key tuckerman2002ab.",
+      "target": "ext:KashiQCPMD24:01"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [2], author key iftimie2005ab.",
+      "target": "ext:KashiQCPMD24:02"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [3], author key marx2009ab.",
+      "target": "ext:KashiQCPMD24:03"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [4], author key paquet2018computational.",
+      "target": "ext:KashiQCPMD24:04"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [5], author key mosconi2015ab.",
+      "target": "ext:KashiQCPMD24:05"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [6], author key yang2011li.",
+      "target": "ext:KashiQCPMD24:06"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [7], author key he2018statistical.",
+      "target": "ext:KashiQCPMD24:07"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [8], author key johari2011mixing.",
+      "target": "ext:KashiQCPMD24:08"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [9], author key thomas2013computing.",
+      "target": "ext:KashiQCPMD24:09"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [10], author key shor1994algorithms.",
+      "target": "ext:KashiQCPMD24:10"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [11], author key kitaev1995quantum.",
+      "target": "ext:KashiQCPMD24:11"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [12], author key grover1996fast.",
+      "target": "ext:KashiQCPMD24:12"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [13], author key harrow2009quantum.",
+      "target": "ext:KashiQCPMD24:13"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [14], author key preskill2018quantum.",
+      "target": "ext:KashiQCPMD24:14"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [15], author key arute2019quantum.",
+      "target": "ext:KashiQCPMD24:15"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [16], author key cerezo2021variational.",
+      "target": "ext:KashiQCPMD24:16"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [17], author key fedorov2021ab.",
+      "target": "ext:KashiQCPMD24:17"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [18], author key peruzzo2014variational.",
+      "target": "ext:KashiQCPMD24:18"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [19], author key kuroiwa2022quantum.",
+      "target": "ext:KashiQCPMD24:19"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [20], author key huang2020predicting.",
+      "target": "ext:KashiQCPMD24:20"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [21], author key ANDP:ANDP19273892002.",
+      "target": "ext:KashiQCPMD24:21"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [22], author key car1985unified.",
+      "target": "ext:KashiQCPMD24:22"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [23], author key sokolov2021microcanonical.",
+      "target": "ext:KashiQCPMD24:23"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [24], author key pulay1969ab.",
+      "target": "ext:KashiQCPMD24:24"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [25], author key mitarai2018quantum.",
+      "target": "ext:KashiQCPMD24:25"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [26], author key schuld2019evaluating.",
+      "target": "ext:KashiQCPMD24:26"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [27], author key yen2023deterministic.",
+      "target": "ext:KashiQCPMD24:27"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [28], author key huang2021efficient.",
+      "target": "ext:KashiQCPMD24:28"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [29], author key gresch2023guaranteed.",
+      "target": "ext:KashiQCPMD24:29"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [30], author key gard2020efficient.",
+      "target": "ext:KashiQCPMD24:30"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 7, printed reference [31], author key qiskit2024.",
+      "target": "ext:KashiQCPMD24:31"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "2f864b5102f6d824595bcfe5ff9464352e8b2493b539f87cbfd67d66840d87cb",
+    "url": "https://arxiv.org/pdf/2406.18797v1",
+    "version": "v1"
+  },
+  "summary": "Introduces classical shadows into the quantum Car-Parrinello molecular dynamics (QCPMD) scheme of Kuroiwa et al. so that one shared set of N_S snapshots estimates all 3N nuclear forces of the prepared state, reducing the per-step state-preparation count from O(3N N_shot) to O(N_S), independent of the number of nuclei N. A numerical H2 study at 70 K with an RSP-type ansatz shows that QCPMD with and without classical shadows both reproduce the equilibrium bond length (0.735/0.736 Angstrom, and 0.733/0.737 Angstrom from a random initial condition), at the price of larger variance from randomized measurement bases. Parameter gradients evaluated by the parameter-shift rule gain nothing, and exact temperature control would still require force-variance estimation, which is left for future work.",
+  "supplemental_results": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.KashiQCPMD24.ForceRecords.complete_group_count"
+    },
+    {
+      "claims": [
+        "c002",
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.KashiQCPMD24.ForceRecords.shared_force_tape"
+    }
+  ],
+  "title": "A Study on Quantum Car-Parrinello Molecular Dynamics with Classical Shadows for Resource Efficient Molecular Simulation",
+  "year": "2024"
+}

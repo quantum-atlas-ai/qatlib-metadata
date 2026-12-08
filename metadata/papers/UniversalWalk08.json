@@ -1,0 +1,1915 @@
+{
+  "arxiv_id": "0806.1972",
+  "authors": [
+    "Andrew M. Childs"
+  ],
+  "cite_key": "UniversalWalk08",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c001",
+      "locator": "Main result (abstract): quantum walk is a universal primitive",
+      "statement": "In some of the earliest work on quantum mechanical computers, Feynman showed how to implement universal quantum computation by the dynamics of a time-independent Hamiltonian. I show that this remains possible even if the Hamiltonian is restricted to be a sparse matrix with all entries equal to 0 or 1, i.e., the adjacency matrix of a low-degree graph. Thus quantum walk can be regarded as a universal computational primitive, with any desired quantum computation encoded entirely in some underlying graph. The main idea of the construction is to implement quantum gates by scattering processes."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "Universal computer construction (Sec. VII)",
+      "statement": "Overall, an arbitrary $m$ -gate quantum circuit describing a unitary transformation $U$ on $n$ qubits can be implemented by quantum walk as follows. On the input wire $0 _ { \\mathrm { i n } }$ , we place $m _ { \\mathrm { d } } = \\log \\Theta ( m ^ { 2 } )$ filter widgets, followed by a momentum separation widget. We then add widgets for the $m$ gates in the circuit, each with $2 ^ { n }$ inputs and $2 ^ { n }$ outputs. The $2 ^ { n }$ input wires, $2 ^ { n }$ output wires, and $m _ { \\mathrm { d } }$ filter wires are all truncated (as discussed at the end of Sec. II) at length greater than $2 t \\approx \\sqrt { 2 } ( x + \\ell )$ (say, length $2 ( x + \\ell ) )$ , where $\\ell$ is the total effective length of the filter, momentum separation, and gate widgets. Initially, the computer is prepared in the state $| x , 0 _ { \\mathrm { i n } } \\rangle$ corresponding to vertex $x$ on input line $0$ , where $x \\ : = \\ : \\Theta ( m ^ { 4 } )$ as discussed above. We evolve this state with the Hamiltonian given by the adjacency matrix of the graph for time $t = \\pi \\lfloor ( x + \\ell ) / \\sqrt { 2 } \\pi \\rfloor = O ( m ^ { 4 } )$ . Finally, we measure in the vertex basis. If the outcome is on some output wire $s \\in \\{ 0 , 1 \\} ^ { n }$ (which happens with probability $\\Omega ( 1 / m ^ { 4 } )$ ), we output that $s$ ; otherwise we discard the result and start over.\n\nConditioned on obtaining a valid output, the statistics of this simulation closely reproduce those of the original quantum circuit. According to (7), the amplitude to propagate to vertex 0 on output line $s$ is well approximated by\n\n$$\n\\langle 0, s _ {\\text {o u t}} | e ^ {- \\mathrm {i} H t} | x, 0 _ {\\text {i n}} \\rangle \\approx \\int_ {- \\pi} ^ {0} e ^ {\\mathrm {i} k x - 2 \\mathrm {i} t \\cos k} T _ {0 _ {\\text {i n}}, s _ {\\text {o u t}}} (k) \\mathrm {d} k, \\tag {40}\n$$\n\nwhich by (11) (and the construction of the graph) is approximately $\\langle s | U | 0 \\rangle \\times \\Omega ( 1 / m ^ { 2 } )$ ."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "已证 walkTime = π⌊(x+ℓ)/(√2π)⌋ 以及 x = m⁴、ℓ = m、m ≥ 1 时 t ≤ 2m⁴ 的显式实数上界，并有 filterCount 与 log(m²) 的加一夹逼。尚无统一的构造性渐近定理把 m、实际门数、widget 总有效长度与顶点数绑在一起，也未证明完整散射误差随 m 的规模界。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/UniversalWalk08/MainResults/Assembly.lean",
+          "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Assembly.walkTime_le_two_pow_four",
+          "note": "m ≥ 1 时 walkTime (m⁴) m ≤ 2m⁴，即 t = O(m⁴) 的显式常数形式；仅是时间参数上界，未连接实际线路门数。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/UniversalWalk08/MainResults/Parameters/RunParameters.lean",
+          "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Parameters.filterCount_bounds",
+          "note": "log(m²) ≤ filterCount m ≤ log(m²) + 1，给出 m_d = Θ(log m²) 的算术夹逼，但不含滤波器的散射误差。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/UniversalWalk08/MainResults/Parameters/RunParameters.lean",
+          "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Parameters.walkTime_eq_pi_mul_nat",
+          "note": "walkTime x l = π * ⌊(x+l)/(√2 π)⌋，与原文 t = π⌊(x+ℓ)/√2π⌋ 的取整定义一致。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/UniversalWalk08/MainResults/Assembly.lean",
+          "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Assembly.walkTime_bounds",
+          "note": "0 ≤ x+l 时 walkTime x l ≤ (x+l)/√2 且 (x+l)/√2 < walkTime x l + π，给出时间参数相对 (x+ℓ)/√2 的双侧夹逼。"
+        }
+      ],
+      "rank": "C",
+      "target": "Sec. VII 的规模结论：滤波器数 m_d = log Θ(m²)，初始距离 x = Θ(m⁴)，演化时间 t = O(m⁴)，成功概率 Ω(1/m⁴)；Sec. I 还称每条线可用 poly(n) 个顶点近似。"
+    },
+    "circuit": {
+      "boundary": "已证 2×2 门矩阵恒等式（工作动量处 basisBlock = U_basis）、U_b²U_cU_b² 与 Hadamard 的相位关系、完美散射块串联的乘性 T、CNOT 线置换与 widget 计数，以及 GateCircuit 的矩阵求值语义。未把具体有限图的散射态与这些矩阵连接，未构造完整 GateCircuit→Graph 编译器，也未证明含反射与截断时的端到端线路语义及误差。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/UniversalWalk08/MainResults/Gadgets/BasisBlock.lean",
+          "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.basisBlock_at_working_momentum",
+          "note": "basisBlock (−π/4) = Ubasis，对应 Eq. (20) 的基变换门矩阵；basisBlock 由公式直接定义，非从图邻接本征方程求出的散射矩阵。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/UniversalWalk08/MainResults/Gadgets/GateWidgets.lean",
+          "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.Uphase_sq_Ubasis_Uphase_sq",
+          "note": "U_phase² · U_basis · U_phase² = −i • hadamard2，对应 U_b²U_cU_b² 为 Hadamard（差全局相位），支撑门集生成稠密 SU(2)。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/UniversalWalk08/MainResults/Composition.lean",
+          "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Composition.ScatterBlock.composeList_T_of_perfect",
+          "note": "完美散射块有序组合后 T = gs.prod，抽象地表达“无反射时透射系数乘性串联”；未给出到具体 widget 图或 GateCircuit 的表示桥。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/UniversalWalk08/MainResults/CircuitDefs.lean",
+          "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.CircuitDefs.circuitEval_append",
+          "note": "线路串联的求值等于矩阵乘积，提供门序列的组合语义，但不含散射实现。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/UniversalWalk08/MainResults/Gadgets/CNOTWidget.lean",
+          "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.cnotMatrix_unitary",
+          "note": "cnotMatrix 双侧酉，保证 CNOT 门矩阵是合法量子门；未证其由图上散射实现。"
+        }
+      ],
+      "rank": "C+",
+      "target": "Secs. III/V 的门到图编译：CNOT、U_b、U_c widget 在 k = −π/4 处无反射并实现相应门，门 widget 按线路顺序串联，配合滤波器与动量分离器实现任意 m 门线路。"
+    },
+    "math": {
+      "boundary": "已形式化的主要是条件化版本：在预先给定图 A、输出映射、时间 t 与复数比例因子 scale，并假设行走振幅等于 scale 乘 circuitEval 振幅时，才得到成功概率下界与条件化统计。未构造具体图，也未从真实传播子导出该比例假设；驻相积分近似、有限线截断与束缚态误差尚未闭合，m 未与实际门数绑定。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/UniversalWalk08/MainResults/Universality.lean",
+          "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Universality.conditional_indexed_output_bounds",
+          "note": "给定 IsZeroOneHermitianAdjacency A、MaxDegreeLe A 3、输出映射与比例假设时，推出成功概率 ≥ 1/m⁴ 且条件化概率等于 circuitEval 的归一化模方；图构造与比例假设均为前提。"
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/UniversalWalk08/MainResults/AmplitudeStatistics.lean",
+          "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.AmplitudeStatistics.conditioned_statistics_of_proportional",
+          "note": "振幅成比例（a s = c * b s，c ≠ 0）时条件化分布等于 b 的归一化模方，正是“条件化统计复现线路 Born 分布”的抽象形式。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/UniversalWalk08/MainResults/Assembly.lean",
+          "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Assembly.bound_state_phases_equal",
+          "note": "walkTime 为 π 的整数倍时 exp(2i·walkTime) = exp(−2i·walkTime)，支撑 Sec. VI 忽视束缚态相位影响的论证。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/UniversalWalk08/MainResults/WalkModel/Basic.lean",
+          "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.WalkDefsCore.walkPropagator_unitary",
+          "note": "哈密顿量 Hermitian 时 walkPropagator 双侧酉，给出 e^{−iAt} 演化的良定义性，但未连接具体 gadget 图。"
+        }
+      ],
+      "rank": "C+",
+      "target": "对任意 n 比特、m 门量子线路，构造最大度 3 的 0/1 邻接哈密顿量，使单顶点初态经连续时间行走后以 Ω(1/m⁴) 的概率落到输出线，且条件化输出统计近似原线路的 Born 分布（Secs. II–VII 的完整普适性构造）。"
+    },
+    "resource": {
+      "boundary": "现有证据只给出时间参数与滤波器数的算术账本，以及条件化概率下界。没有由实际线路生成图后的顶点/边计数、截断长度、期望重复次数或端到端模拟成本；不把 t 上界当成已实现的门线路深度或 oracle 调用数。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/UniversalWalk08/MainResults/Assembly.lean",
+          "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Assembly.walkTime_le_two_pow_four",
+          "note": "t ≤ 2m⁴（x = m⁴、ℓ = m）；计量单位是连续演化时间参数，不是基本门数或 oracle 调用数。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/UniversalWalk08/MainResults/Parameters/RunParameters.lean",
+          "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Parameters.filterCount_bounds",
+          "note": "filterCount m 与 log(m²) 相差不超过 1，只计自然数个滤波器，未计整图资源。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/UniversalWalk08/MainResults/Assembly.lean",
+          "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Assembly.success_probability_ge_inv_pow_four",
+          "note": "在比例假设与 |scale|² ≥ 1/m⁴ 下输出概率和 ≥ 1/m⁴，对应 Ω(1/m⁴) 的成功率，从而期望重复 O(m⁴) 次；重复成本本身未形式化。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/UniversalWalk08/MainResults/Parameters/BoundStates.lean",
+          "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Parameters.boundDecay_m4_le",
+          "note": "1/m⁴ ≤ κ 且 m⁴ ≤ x 时 boundDecay κ x ≤ e^{−1}，给出束缚态贡献在相应参数尺度下的衰减常数。"
+        }
+      ],
+      "rank": "C",
+      "target": "按原文连续时间行走模型计量：最大度 3、m_d = log Θ(m²) 个滤波器、x = Θ(m⁴)、t = O(m⁴)、输出成功概率 Ω(1/m⁴) 且失败后重复；另含有限线截断长度与 widget 数目的构造费用。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "UniversalWalk08",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] P. W. Shor, Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer, SIAM J. Comput. 26, 1484 (1997), quant-ph/9508027.",
+      "target": "ShorFactoring97"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] E. Farhi and S. Gutmann, Quantum computation and decision trees, Phys. Rev. A 58, 915 (1998), quant-ph/9706062.",
+      "target": "DecisionTrees97"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] J. Watrous, Quantum simulations of classical random walks and undirected graph connectivity, J. Comput. System Sci. 62, 376 (2001), cs.CC/9812012.",
+      "target": "QWalkConnect98"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] A. M. Childs, R. Cleve, E. Deotto, E. Farhi, S. Gutmann, and D. A. Spielman, Exponential algorithmic speedup by quantum walk, in Proc. 35th ACM Symposium on Theory of Computing (2003), pp. 59–68, quant-ph/0209131.",
+      "target": "QWalkSpeedup02"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] A. M. Childs, L. J. Schulman, and U. V. Vazirani, Quantum algorithms for hidden nonlinear structures, in Proc. 48th IEEE Symposium on Foundations of Computer Science (2007), pp. 395–404, arXiv:0705.2784.",
+      "target": "HiddenNonlin07"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] N. Shenvi, J. Kempe, and K. B. Whaley, A quantum random walk search algorithm, Phys. Rev. A 67, 052307 (2003), quant-ph/0210064.",
+      "target": "QWalkSearch02"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] A. M. Childs and J. Goldstone, Spatial search by quantum walk, Phys. Rev. A 70, 022314 (2004), quant-ph/0306054.",
+      "target": "SpatialSearch03"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] A. Ambainis, Quantum walk algorithm for element distinctness, SIAM J. Comput. 37, 210 (2007), preliminary version in FOCS 2004, quant-ph/0311001.",
+      "target": "QWalkAmbainis03"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] F. Magniez, M. Santha, and M. Szegedy, Quantum algorithms for the triangle problem, in Proc. 16th ACM-SIAM Symposium on Discrete Algorithms (2005), pp. 1109–1117, quant-ph/0310134.",
+      "target": "QTriangle03"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] A. Ambainis, J. Kempe, and A. Rivosh, Coins make quantum walks faster, in Proc. 16th ACM-SIAM Symposium on Discrete Algorithms (2005), pp. 1099–1108,\nquant-ph/0402107.",
+      "target": "QWalkAmbainis04"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] A. M. Childs and J. Goldstone, Spatial search and the Dirac equation, Phys. Rev. A 70, 042312 (2004), quant-ph/0405120.",
+      "target": "DiracSearch04"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] H. Buhrman and R. Spalek, ˇ Quantum verification of matrix products, in Proc. 17th ACM-SIAM Symposium on Discrete Algorithms (2006), pp. 880–889, quant-ph/0409035.",
+      "target": "MatProdVerify04"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] F. Magniez and A. Nayak, Quantum complexity of testing group commutativity, in Proc. 32nd International Colloquium on Automata, Languages and Programming (2005), vol. 3580 of Lecture Notes in Computer Science, pp. 1312–1324, quant-ph/0506265.",
+      "target": "GrpCommTest05"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] E. Farhi, J. Goldstone, and S. Gutmann, A quantum algorithm for the Hamiltonian NAND tree, quant-ph/0702144.",
+      "target": "HamNANDTree07"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] A. Ambainis, A. M. Childs, B. W. Reichardt, R. Spalek, ˇ and S. Zhang, Any AND-OR formula of size N can be evaluated in time $N ^ { 1 / 2 + o ( 1 ) }$ on a quantum computer, in Proc. 48th IEEE Symposium on Foundations of Computer Science (2007), pp. 363–372, quant-ph/0703015, arXiv:0704.3628.",
+      "target": "ext:17916"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] B. W. Reichardt and R. Spalek, ˇ Span-program-based quantum algorithm for evaluating formulas, in Proc. 40th ACM Symposium on Theory of Computing (2008), pp. 103–112, arXiv:0710.2630.",
+      "target": "SpanProgram07"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] D. Aharonov, W. van Dam, J. Kempe, Z. Landau, S. Lloyd, and O. Regev, Adiabatic quantum computation is equivalent to standard quantum computation, in Proc. 45th IEEE Symposium on Foundations of Computer Science (2004), pp. 42–51, quant-ph/0405098.",
+      "target": "AdiabEquiv04"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] J. Kempe and O. Regev, 3-local Hamiltonian is QMAcomplete, Quantum Information and Computation 3, 258\n(2003), quant-ph/0302079.",
+      "target": "ext:17919"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] J. Kempe, A. Kitaev, and O. Regev, The complexity of the local Hamiltonian problem, SIAM Journal on Computing 35, 1070 (2006), quant-ph/0406180.",
+      "target": "LocalHam06"
+    },
+    {
+      "kind": "cites",
+      "note": "[20] D. Aharonov, D. Gottesman, S. Irani, and J. Kempe, The power of quantum systems on a line, in Proc. 48th IEEE Symposium on Foundations of Computer Science (2007), pp. 373–383, arXiv:0705.4067, arXiv:0705.4077.",
+      "target": "ext:17921"
+    },
+    {
+      "kind": "cites",
+      "note": "[21] D. Aharonov and A. Ta-Shma, Adiabatic quantum state generation and statistical zero knowledge, in Proc. 35th ACM Symposium on Theory of Computing (2003), pp. 20–29, quant-ph/0301023.",
+      "target": "AdiabStateGen03"
+    },
+    {
+      "kind": "cites",
+      "note": "[22] A. M. Childs, Quantum information processing in continuous time, Ph.D. thesis, Massachusetts Institute of Technology, Cambridge, MA (2004).",
+      "target": "ext:17923"
+    },
+    {
+      "kind": "cites",
+      "note": "[23] D. W. Berry, G. Ahokas, R. Cleve, and B. C. Sanders, Efficient quantum algorithms for simulating sparse Hamiltonians, Commun. Math. Phys. 270, 359 (2007), quant-ph/0508139.",
+      "target": "SparseHam05"
+    },
+    {
+      "kind": "cites",
+      "note": "[24] R. P. Feynman, Quantum mechanical computers, Optics News 11, 11 (1985).",
+      "target": "ext:17925"
+    },
+    {
+      "kind": "cites",
+      "note": "[25] R. Wong, Asymptotic Expansions of Integrals (SIAM, 2001).",
+      "target": "ext:17926"
+    },
+    {
+      "kind": "cites",
+      "note": "[26] P. O. Boykin, T. Mor, M. Pulver, V. Roychowdhury, and F. Vatan, On universal and fault-tolerant quantum computing, Inform. Process. Lett. 75, 101 (2000), quant-ph/9906054.",
+      "target": "ext:17927"
+    },
+    {
+      "kind": "cites",
+      "note": "[27] A. Y. Kitaev, A. H. Shen, and M. N. Vyalyi, Classical and Quantum Computation (AMS, 2002).",
+      "target": "ext:17928"
+    },
+    {
+      "kind": "cites",
+      "note": "[28] P. Wocjan and S. Zhang, Several natural BQP-complete\nproblems, quant-ph/0606179.",
+      "target": "ext:17929"
+    },
+    {
+      "kind": "cites",
+      "note": "[29] D. Janzing and P. Wocjan, A simple PromiseBQPcomplete matrix problem, Theory of Computing 3, 61 (2007), quant-ph/0606229.",
+      "target": "DiagPowerBQP06"
+    },
+    {
+      "kind": "cites",
+      "note": "[30] P. Benioff, The computer as a physical system: A microscopic quantum mechanical Hamiltonian model of computers as represented by Turing machines, J. Stat. Phys. 22, 563 (1980).",
+      "target": "ext:17931"
+    },
+    {
+      "kind": "cites",
+      "note": "[31] N. Margolus, Parallel quantum computation, in Complexity, Entropy, and the Physics of Information, edited by W. H. Zurek (Addison-Wesley, 1990), pp. 273–287.",
+      "target": "ext:17932"
+    },
+    {
+      "kind": "cites",
+      "note": "[32] D. Janzing and P. Wocjan, Ergodic quantum computing, Quantum Information and Computation 2, 129 (2005), quant-ph/0406235.",
+      "target": "ext:17933"
+    },
+    {
+      "kind": "cites",
+      "note": "[33] D. Janzing, Spin-1/2 particles moving on a twodimensional lattice with nearest-neighbor interactions can realize an autonomous quantum computer, Phys. Rev. A 75, 012307 (2007), quant-ph/0506270.",
+      "target": "ext:17934"
+    },
+    {
+      "kind": "cites",
+      "note": "[34] K. G. H. Vollbrecht and J. I. Cirac, Quantum simulators, continuous-time automata, and translationally invariant systems, Phys. Rev. Lett. 100, 010501 (2008), arXiv:0704.3432.",
+      "target": "ext:17935"
+    },
+    {
+      "kind": "cites",
+      "note": "[35] A. Kay, The computational power of symmetric Hamiltonians, arXiv:0801.3228.",
+      "target": "ext:17936"
+    },
+    {
+      "kind": "cites",
+      "note": "[36] D. Nagaj and P. Wocjan, Hamiltonian quantum cellular automata in 1D, arXiv:0802.0886.",
+      "target": "ext:17937"
+    },
+    {
+      "kind": "cites",
+      "note": "[37] B. A. Chase and A. J. Landahl, Universal quantum walks and adiabatic algorithms by 1D Hamiltonians, arXiv:0802.1207.",
+      "target": "ext:17938"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "770a851783929621c62056521f95b9952dd090b7165aff3784e84baed7535d75",
+    "url": "https://arxiv.org/abs/0806.1972"
+  },
+  "summary": "本文研究连续时间量子行走作为计算模型的普适性：把哈密顿量限制为所有元素为 0 或 1 的稀疏矩阵，即低度图的邻接矩阵，是否仍能实现任意量子计算。作者给出肯定回答：任意 n 比特、m 门量子线路均可编码为最大度为 3 的无权图的邻接矩阵上的 Schrödinger 演化，量子行走因此是一个普适计算原语，且该构造在最大度意义上最优（最大度 2 显然不普适）。\n\n方法以图上散射理论为核心（Sec. II）：在半无限线上参数化动量本征态，用透射/反射系数描述附加 gadget 的作用。在固定工作动量 k = −π/4 处，作者设计了相位门 U_b 与基变换门 U_c 的 widget，使输入振幅无反射地变成所需的门作用；CNOT 通过交换两条线并复制 2^{n−2} 个 widget 实现，单比特门复制 2^{n−1} 个。由于在 k = −π/4 无反射，透射系数按串联顺序相乘，故门 widget 的拼接可实现任意线路（Secs. III、V）。为去掉初态中非工作动量的分量，作者用传递矩阵分析 m_d 个串联的滤波 widget，使其他动量指数衰减，再用动量分离 widget 分开同样几乎无损耗的 k = −3π/4 分量，并论证束缚态可忽略（Secs. IV、VI）。\n\n最终构造（Sec. VII）：在输入线单顶点制备初态，初始距离 x = Θ(m⁴)，放入 m_d = log Θ(m²) 个滤波器、动量分离器与各门 widget，把各线截断到 poly(n) 顶点，演化时间 t = π⌊(x+ℓ)/√2π⌋ = O(m⁴) 后在顶点基测量；以 Ω(1/m⁴) 的概率得到有效输出，失败则重复。条件化于有效输出时，其统计以可控制的误差复现原线路的 Born 分布。",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "statement": "Real.cos (-(Real.pi / 2)) = 0."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "Real.cos (-(3 * Real.pi / 2)) = 0."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "statement": "Real.sin (-(Real.pi / 4)) = -(√2 / 2)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "statement": "Real.sin (-(3 * Real.pi / 2)) = 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s005",
+      "statement": "Real.sin (-(Real.pi / 4)) ≠ 0."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s006",
+      "statement": "Complex.normSq (1 + Complex.I) = 2."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s007",
+      "statement": "Complex.normSq (1 - Complex.I) = 2."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s008",
+      "statement": "Complex.normSq ↑(√2 / 2) = 1 / 2."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s009",
+      "statement": "↑(√2 / 2) = ↑√2 / 2."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s010",
+      "statement": "↑√2 ^ 2 = 2."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s011",
+      "statement": "↑√2 * workingEigenPlus = 1 + Complex.I."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s012",
+      "statement": "↑√2 * workingEigenMinus = 1 - Complex.I."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s013",
+      "statement": "workingEigenMinus ^ 2 - ↑√2 * workingEigenMinus + 1 = 0."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s014",
+      "statement": "Complex.normSq workingEigenMinus = 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s015",
+      "statement": "For 2 < a: realEigenPlus a ^ 2 - a * realEigenPlus a + 1 = 0."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s016",
+      "statement": "For 2 < a: 1 < realEigenPlus a."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s017",
+      "statement": "For 2 < a and all n: (transferReal a ^ n).mulVec ![realEigenPlus a, 1] = realEigenPlus a ^ n • ![realEigenPlus a, 1]."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s018",
+      "statement": "For reals u ≤ v with v < 1: u * (1 - u)⁻¹ ≤ v * (1 - v)⁻¹."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s019",
+      "statement": "For ‖x‖ < 1 in a normed ring with summable geometric series: ‖Ring.inverse (1 - x)‖ ≤ (1 - ‖x‖)⁻¹."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s020",
+      "statement": "For ‖x‖ < 1: ‖Ring.inverse (1 - x) - 1‖ ≤ ‖x‖ * (1 - ‖x‖)⁻¹."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s021",
+      "statement": "(transferMatrix a y).det = 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s022",
+      "statement": "transferMatrix a y 0 0 + transferMatrix a y 1 1 = ↑a - y."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s023",
+      "statement": "transferMatrix a y * transferMatrix a y = (↑a - y) • transferMatrix a y - 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s024",
+      "statement": "The filter's minus working eigenvalue w_minus satisfies w_minus^2 = -i."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s025",
+      "statement": "The filter's plus working eigenvalue w_plus satisfies w_plus^2 - sqrt(2)*w_plus + 1 = 0."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s026",
+      "statement": "The filter's plus working eigenvalue has complex norm square 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s027",
+      "statement": "The filter's plus working eigenvalue satisfies w_plus^2 = i."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s028",
+      "statement": "The two working eigenvalues of the filter are reciprocal: w_plus * w_minus = 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s029",
+      "statement": "cos(-9*pi/4) = sqrt(2)/2."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s030",
+      "statement": "cos(-pi/4) = sqrt(2)/2."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s031",
+      "statement": "cos(-3*pi/4) = -sqrt(2)/2."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s032",
+      "statement": "The momentum-separator widget has unit transmission at momentum k = -3*pi/4."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s033",
+      "statement": "The momentum-separator widget has unit transmission at momentum k = -pi/2."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s034",
+      "statement": "The momentum-separator widget has unit transmission at the working momentum k = -pi/4."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s035",
+      "statement": "i^3 = -i."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s036",
+      "statement": "The basis-change gate matrix Ubasis is unitary: U*U^dagger = U^dagger*U = 1."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s037",
+      "statement": "The phase gate matrix satisfies Uphase^2 = diag(1, i)."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s038",
+      "statement": "Uphase^2 * Ubasis * Uphase^2 = -i*had: the squared phase gate, the basis-change gate and the squared phase gate compose to the Hadamard gate up to the global phase -i."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s039",
+      "statement": "The phase gate matrix Uphase is unitary: U*U^dagger = U^dagger*U = 1."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s040",
+      "statement": "At the working momentum k = -pi/4 the transmission block of the basis-changing widget equals Ubasis."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s041",
+      "statement": "The transmission block basisBlock(-pi/4) of the basis-changing widget is unitary."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s042",
+      "statement": "At k = -pi/4 the denominator basisDenom of the basis-changing widget equals sqrt(2)."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s043",
+      "statement": "At k = -pi/4 the basis-changing widget has zero reflection."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s044",
+      "statement": "At k = -pi/4 the 0in->0out transmission coefficient of the basis-changing widget equals -i/sqrt(2)."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s045",
+      "statement": "At k = -pi/4 the 0in->1out transmission coefficient of the basis-changing widget equals -1/sqrt(2)."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s046",
+      "statement": "The CNOT matrix fixes the computational basis state |01>."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s047",
+      "statement": "The CNOT matrix fixes the computational basis state |00>."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s048",
+      "statement": "For every computational basis vector e_p, the CNOT matrix maps e_p to e_{cnotPerm^{-1}(p)}."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s049",
+      "statement": "The CNOT matrix is its own inverse: C*C = 1."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s050",
+      "statement": "The CNOT matrix maps |11> to |10>."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s051",
+      "statement": "The CNOT matrix maps |10> to |11>."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s052",
+      "statement": "The CNOT matrix is unitary."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s053",
+      "statement": "The CNOT wire permutation is an involution."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s054",
+      "statement": "The CNOT permutation maps (1,1) to (1,0)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s055",
+      "statement": "The CNOT permutation maps (1,0) to (1,1)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s056",
+      "statement": "The inverse of the CNOT permutation equals the CNOT permutation itself."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s057",
+      "statement": "The inverse CNOT permutation maps (1,1) to (1,0)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s058",
+      "statement": "The inverse CNOT permutation maps (1,0) to (1,1)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s059",
+      "statement": "The inverse CNOT permutation fixes (0,1)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s060",
+      "statement": "The inverse CNOT permutation fixes (0,0)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s061",
+      "statement": "The CNOT permutation fixes (0,1)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s062",
+      "statement": "The CNOT permutation fixes (0,0)."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "s063",
+      "statement": "An n-qubit CNOT widget is instantiated once for each setting of the n-2 uninvolved qubits, giving 2^(n-2) copies."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s064",
+      "statement": "cos(2*(-pi/4)) = cos(-pi/2) = 0."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s065",
+      "statement": "exp(i*(-pi/4)) = (sqrt(2)/2)*(1 - i)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s066",
+      "statement": "invSqrt2 * invSqrt2 = 1/2."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s067",
+      "statement": "The phase-shift widget has unit transmission at the working momentum k = -pi/4."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s068",
+      "statement": "sin(-pi/4) = -sqrt(2)/2."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s069",
+      "statement": "sin(3*(-pi/4)) = sin(-3*pi/4) = -sqrt(2)/2."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "s070",
+      "statement": "An n-qubit single-qubit gate widget is instantiated once for each setting of the n-1 other qubits, giving 2^(n-1) copies."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s071",
+      "statement": "sqrt(2) * invSqrt2 = 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s072",
+      "statement": "conj(zeta) * zeta = 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s073",
+      "statement": "zeta * conj(zeta) = 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s074",
+      "statement": "zeta * zeta = i."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s075",
+      "statement": "The adjacency matrix of the swap graph is Hermitian, i.e. equal to its conjugate transpose."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s076",
+      "statement": "The swap-graph adjacency matrix is a Hermitian adjacency with all entries 0 or 1."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "s077",
+      "statement": "The swap-graph adjacency matrix has maximum degree at most 3."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s078",
+      "statement": "For every time t, the continuous-time walk propagator exp(-i*swapAdjacency*t) associated with the swap graph is unitary."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s079",
+      "statement": "Every entry of the swap-graph adjacency matrix is 0 or 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s080",
+      "statement": "The zero matrix is a Hermitian adjacency with all entries 0 or 1."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "s081",
+      "statement": "The zero matrix has maximum degree at most 3."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s082",
+      "statement": "For real kappa and x with kappa*x >= 1, the bound-state decay factor boundDecay(kappa,x) is at most exp(-1)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s083",
+      "statement": "For a Hermitian matrix A (in particular a 0/1 Hermitian adjacency), the walk propagator U(t)=exp(-iAt) satisfies U(0)=1, U(s)U(t)=U(s+t), U(t)^dagger=U(-t), U(t)^dagger U(t)=U(t)U(t)^dagger=1, and the walk probabilities over all destination vertices sum to one; a 0/1 Hermitian adjacency matrix is Hermitian."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s084",
+      "statement": "On the integer line the plane wave x |-> exp(ikx) is a unit-modulus eigenvector of the line adjacency operator with eigenvalue 2 cos k, the mode phase exp(-2it cos k) has unit modulus, and the line operator is complex-linear."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s085",
+      "statement": "The walk eigenvalue k |-> 2 cos k has derivative -2 sin k (the group velocity), the group velocity at k=-pi/4 equals sqrt(2), the stationary time at that momentum is L/sqrt(2), 2t cos(pi/4)=sqrt(2)t, exp(ik)+exp(-ik)=2 cos k, and exp(i(a+b))=exp(ia)exp(ib)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s086",
+      "statement": "The scattering phase exp(i(kx-2t cos k)) has modulus one and squared modulus one, equals one at x=t=0, and for the identically zero adjacency the scattering amplitude vanishes and the scattering phase at x=t=0 equals one."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s087",
+      "statement": "For 0<=kappa<=1, 2 cosh(kappa)-2 <= kappa^2 exp(1/2); for every integer n, exp(2*pi*i*n)=1, exp(-2*pi*i*n)=1, and exp(2*pi*i*n)=exp(-2*pi*i*n)."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.AmplitudeStatistics.conditioned_statistics_of_proportional"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Assembly.bound_state_phases_equal"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Assembly.circuitEval_conjTranspose_mul"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Assembly.circuitEval_mem_unitaryGroup"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Assembly.conditioned_output_statistics"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Assembly.list_prod_mem_unitaryGroup"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Assembly.output_probability_ge_inv_pow_four"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Assembly.success_probability_ge_inv_pow_four"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Assembly.sum_normSq_circuitEval_eq_one"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Assembly.sum_normSq_of_proportional"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Assembly.walkTime_bounds"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Assembly.walkTime_le_two_pow_four"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.CircuitDefs.GateCircuit.gates_unitary"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.CircuitDefs.circuitEval_append"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.CircuitDefs.circuitEval_empty"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.CircuitDefs.circuitGateCount_append"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.CircuitDefs.zeroBasis_val"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.CircuitModel.GateCircuit.gates_unitary"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.CircuitModel.circuitEval_append"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.CircuitModel.circuitEval_empty"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.CircuitModel.circuitGateCount_append"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.CircuitModel.zeroBasis_val"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Composition.ScatterBlock.composeList_R_of_perfect"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Composition.ScatterBlock.composeList_T_of_perfect"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Composition.ScatterBlock.composeList_perfect"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Composition.ScatterBlock.compose_perfect_R"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Composition.ScatterBlock.compose_perfect_T"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Composition.ScatterBlock.perfect_compose_T"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Composition.matrix_norm_compose_T_sub_le"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Composition.mul_inv_le_of_le",
+      "supplemental": "s018"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Composition.norm_compose_R_le"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Composition.norm_compose_T_sub_le"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Composition.norm_inverse_one_sub_le",
+      "supplemental": "s019"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Composition.norm_inverse_one_sub_sub_one_le",
+      "supplemental": "s020"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.cos_neg_pi_div_two",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.cos_neg_three_pi_div_two",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.filterY_second_momentum"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.filterY_working_momentum"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.normSq_one_add_I",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.normSq_one_sub_I",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.normSq_sqrt_two_div_two",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.ofReal_sqrt_two_div_two",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.one_lt_realEigenPlus",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.realEigenPlus_charpoly",
+      "supplemental": "s015"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.sin_neg_pi_div_four",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.sin_neg_three_pi_div_two",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.sin_working_momentum_ne_zero",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.sqrt_two_mul_workingEigenMinus",
+      "supplemental": "s012"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.sqrt_two_mul_workingEigenPlus",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.sqrt_two_sq_complex",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.transferMatrix_det",
+      "supplemental": "s021"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.transferMatrix_eigenvector"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.transferMatrix_mulVec"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.transferMatrix_pow_eigenvector"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.transferMatrix_pow_mulVec"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.transferMatrix_sq",
+      "supplemental": "s023"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.transferMatrix_trace",
+      "supplemental": "s022"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.transferReal_growth",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.workingEigenMinus_charpoly",
+      "supplemental": "s013"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.workingEigenMinus_normSq",
+      "supplemental": "s014"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.workingEigenMinus_sq",
+      "supplemental": "s024"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.workingEigenPlus_charpoly",
+      "supplemental": "s025"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.workingEigenPlus_normSq",
+      "supplemental": "s026"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.workingEigenPlus_sq",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Filter.workingEigen_mul",
+      "supplemental": "s028"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gadgets.cos_neg_nine_pi_div_four",
+      "supplemental": "s029"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gadgets.cos_neg_pi_div_four",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gadgets.cos_neg_three_pi_div_four",
+      "supplemental": "s031"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gadgets.separatorTrans_second_momentum",
+      "supplemental": "s032"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gadgets.separatorTrans_third_momentum",
+      "supplemental": "s033"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gadgets.separatorTrans_working_momentum",
+      "supplemental": "s034"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.I_cube",
+      "supplemental": "s035"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.Ubasis_unitary",
+      "supplemental": "s036"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.Uphase_mul_self",
+      "supplemental": "s037"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.Uphase_sq_Ubasis_Uphase_sq",
+      "supplemental": "s038"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.Uphase_unitary",
+      "supplemental": "s039"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.basisBlock_at_working_momentum",
+      "supplemental": "s040"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.basisBlock_unitary",
+      "supplemental": "s041"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.basisDenom_at_working_momentum",
+      "supplemental": "s042"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.basisRefl_at_working_momentum",
+      "supplemental": "s043"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.basisT00_at_working_momentum",
+      "supplemental": "s044"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.basisT01_at_working_momentum",
+      "supplemental": "s045"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.cnotMatrix_fixes_zero_one",
+      "supplemental": "s046"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.cnotMatrix_fixes_zero_zero",
+      "supplemental": "s047"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.cnotMatrix_mulVec_single",
+      "supplemental": "s048"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.cnotMatrix_mul_self",
+      "supplemental": "s049"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.cnotMatrix_sends_one_one",
+      "supplemental": "s050"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.cnotMatrix_sends_one_zero",
+      "supplemental": "s051"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.cnotMatrix_unitary",
+      "supplemental": "s052"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.cnotPerm_involutive",
+      "supplemental": "s053"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.cnotPerm_one_one",
+      "supplemental": "s054"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.cnotPerm_one_zero",
+      "supplemental": "s055"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.cnotPerm_symm",
+      "supplemental": "s056"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.cnotPerm_symm_one_one",
+      "supplemental": "s057"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.cnotPerm_symm_one_zero",
+      "supplemental": "s058"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.cnotPerm_symm_zero_one",
+      "supplemental": "s059"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.cnotPerm_symm_zero_zero",
+      "supplemental": "s060"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.cnotPerm_zero_one",
+      "supplemental": "s061"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.cnotPerm_zero_zero",
+      "supplemental": "s062"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.cnotWidgetCount",
+      "supplemental": "s063"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.cos_neg_pi_div_four",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.cos_two_neg_pi_div_four",
+      "supplemental": "s064"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.exp_neg_pi_div_four",
+      "supplemental": "s065"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.invSqrt2_mul_self",
+      "supplemental": "s066"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.phaseTrans_at_working_momentum",
+      "supplemental": "s067"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.sin_neg_pi_div_four",
+      "supplemental": "s068"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.sin_three_neg_pi_div_four",
+      "supplemental": "s069"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.singleQubitWidgetCount",
+      "supplemental": "s070"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.sqrt_two_mul_invSqrt2",
+      "supplemental": "s071"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.zeta_conj_mul",
+      "supplemental": "s072"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.zeta_mul_conj",
+      "supplemental": "s073"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Gates.zeta_mul_self",
+      "supplemental": "s074"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.GraphExamples.swapAdjacency_hermitian",
+      "supplemental": "s075"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.GraphExamples.swapAdjacency_isZeroOne",
+      "supplemental": "s076"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.GraphExamples.swapAdjacency_maxDegreeLe",
+      "supplemental": "s077"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.GraphExamples.swapAdjacency_walkPropagator_unitary",
+      "supplemental": "s078"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.GraphExamples.swapAdjacency_zero_or_one",
+      "supplemental": "s079"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.GraphExamples.zero_isZeroOneHermitianAdjacency",
+      "supplemental": "s080"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.GraphExamples.zero_maxDegreeLe",
+      "supplemental": "s081"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Parameters.boundDecay_le_exp_neg_one",
+      "supplemental": "s082"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Parameters.boundDecay_m4_le"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Parameters.boundEnergy_gap"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Parameters.boundPhase_pi_multiple",
+      "supplemental": "s087"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Parameters.boundPhase_two_signs",
+      "supplemental": "s087"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Parameters.bound_state_phases_equal"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Parameters.exp_neg_two_mul_pi_mul_nat_mul_I",
+      "supplemental": "s087"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Parameters.exp_two_mul_pi_mul_nat_mul_I",
+      "supplemental": "s087"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Parameters.filterCount_bounds"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Parameters.lt_walkTime_add_pi"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Parameters.two_cosh_sub_two_le_sq",
+      "supplemental": "s087"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Parameters.walkTime_eq_pi_mul_nat"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Parameters.walkTime_le"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Parameters.walkTime_le_two_pow_four"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.ScatteringDefs.normSq_scatteringPhase",
+      "supplemental": "s086"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.ScatteringDefs.norm_scatteringPhase",
+      "supplemental": "s086"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.ScatteringDefs.scatteringAmplitude_zero",
+      "supplemental": "s086"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.ScatteringDefs.scatteringPhase_eq_exp_ofReal_mul_I",
+      "supplemental": "s086"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.ScatteringDefs.scatteringPhase_zero_zero",
+      "supplemental": "s086"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.ScatteringModel.scatteringAmplitude_zero",
+      "supplemental": "s086"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.ScatteringModel.scatteringPhase_zero_zero",
+      "supplemental": "s086"
+    },
+    {
+      "claims": [
+        "c001",
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.UniversalComputer.conditional_time_and_output_bounds"
+    },
+    {
+      "claims": [
+        "c001",
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.Universality.conditional_indexed_output_bounds"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.WalkDefsCore.curvature_working_momentum",
+      "supplemental": "s085"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.WalkDefsCore.exp_I_add_exp_neg_I",
+      "supplemental": "s085"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.WalkDefsCore.exp_ofReal_add_mul_I",
+      "supplemental": "s085"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.WalkDefsCore.groupVelocity_working_momentum",
+      "supplemental": "s085"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.WalkDefsCore.hasDerivAt_eigenvalue_groupVelocity",
+      "supplemental": "s085"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.WalkDefsCore.hasDerivAt_two_mul_sin",
+      "supplemental": "s085"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.WalkDefsCore.hasDerivAt_walkEigenvalue",
+      "supplemental": "s085"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.WalkDefsCore.hermitian_of_isZeroOneHermitianAdjacency",
+      "supplemental": "s083"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.WalkDefsCore.lineOperator_modeEigen",
+      "supplemental": "s084"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.WalkDefsCore.lineOperator_planeWave",
+      "supplemental": "s084"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.WalkDefsCore.lineOperator_smul",
+      "supplemental": "s084"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.WalkDefsCore.modePhase_norm",
+      "supplemental": "s084"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.WalkDefsCore.modePhase_normSq",
+      "supplemental": "s084"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.WalkDefsCore.planeWave_norm",
+      "supplemental": "s084"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.WalkDefsCore.planeWave_normSq",
+      "supplemental": "s084"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.WalkDefsCore.stationaryTime_working_momentum",
+      "supplemental": "s085"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.WalkDefsCore.sum_walkProbability_eq_one",
+      "supplemental": "s083"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.WalkDefsCore.walkPropagator_conjTranspose",
+      "supplemental": "s083"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.WalkDefsCore.walkPropagator_mul",
+      "supplemental": "s083"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.WalkDefsCore.walkPropagator_unitary",
+      "supplemental": "s083"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.WalkDefsCore.walkPropagator_unitary_of_adjacency",
+      "supplemental": "s083"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.WalkDefsCore.walkPropagator_zero",
+      "supplemental": "s083"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.WalkModel.hermitian_of_isZeroOneHermitianAdjacency",
+      "supplemental": "s083"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.WalkModel.sum_walkProbability_eq_one",
+      "supplemental": "s083"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.WalkModel.walkPropagator_conjTranspose",
+      "supplemental": "s083"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.WalkModel.walkPropagator_mul",
+      "supplemental": "s083"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.WalkModel.walkPropagator_unitary",
+      "supplemental": "s083"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.WalkModel.walkPropagator_unitary_of_adjacency",
+      "supplemental": "s083"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.WalkModel.walkPropagator_zero",
+      "supplemental": "s083"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.UniversalWalk08.MainResults.filter_rate"
+    }
+  ],
+  "title": "Universal computation by quantum walk",
+  "venue": "arxiv",
+  "year": "2008"
+}

@@ -1,0 +1,602 @@
+{
+  "arxiv_id": "0710.5794",
+  "authors": [
+    "Richard Cleve",
+    "Dmitry Gavinsky",
+    "David L. Yonge-Mallo"
+  ],
+  "cite_key": "MinMaxTree07",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c001",
+      "locator": "Main comparison-query complexity result",
+      "statement": "Main result (stated in the introduction). Let W(N) be the bounded-error quantum query complexity of evaluating And-Or trees of size N. Then Min-Max trees of size N can be evaluated by a bounded-error quantum algorithm with O(W(N) log N) queries in both the input value model and the comparison model. Combined with the known W(N) = N^{1/2 + o(1)} for And-Or trees, this gives an N^{1/2 + o(1)}-query quantum algorithm for Min-Max trees; this is close to tight, since the Barnum-Saks lower bound Omega(N^{1/2}) for And-Or trees applies to Min-Max trees."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c004",
+      "locator": "Lemma 1",
+      "statement": "For a Min-Max tree T with ordered leaves x₁,…,x_N, replace Min/Max gates by And/Or and its kth input by 1[x_k≥v], producing T^v. Then value(T^v)=1 if and only if value(T)≥v."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c005",
+      "locator": "Theorem 1",
+      "statement": "For sufficiently large constant c and sufficiently small constant subroutine failure probability, the paper’s quantum Min-Max algorithm returns an input index γ with x_γ=value(T) with probability at least 2/3 after c logN iterations. Each iteration finds a uniformly random interior pivot by quantum search, compares value(T) with that pivot by the threshold And-Or subroutine, and either pushes the valid interval onto a stack or pops after an interval-consistency check."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c006",
+      "locator": "Noiseless random-pivot progress (Eq1)",
+      "statement": "Let C(m) be the expected number of remaining pivot iterations when m leaf values lie in the current interval, with exact threshold and search subroutines and a pivot uniform among those values. For m>1, C(m)≤1+(2/m)Σ_{k=floor(m/2)}^{m−1}C(k), and hence C(m)=O(log m). Markov’s inequality then gives convergence in O(logN) iterations with any desired fixed constant failure bound."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c007",
+      "locator": "Constant-error backtracking progress",
+      "statement": "With each iteration correct with probability at least 1−ε and incorrect with probability at most ε for a sufficiently small fixed ε, a correct iteration narrows a valid interval, backtracks from an invalid interval, or pushes a copy of a converged interval; an incorrect iteration moves backward. After c logN iterations, correct minus incorrect iterations is at least (c/2)logN except with exponentially small probability in c logN. This avoids amplifying every subroutine to error O(1/logN)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c008",
+      "locator": "Introduction (comparison query model); algorithm Step 3",
+      "statement": "In the comparison query model the algorithm must output an index j in {1,...,N} such that x_j equals the value of the tree; such an index always exists because the value of a Min-Max tree is attained at one of its leaves, so a valid output index is well defined whenever the internal comparisons are answered correctly."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "总费用代数、对数因子吸收与条件下界传递已证；W(N) 与具体 And-Or 算法实例、两种查询模型的端到端复合及常数因子仍未接通。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.MinMaxTree07.TreeEvaluator.total_cost_le",
+          "note": "对任意迭代数给出 iterations*(qSearch+2*qAndOr) ≤ 3*iterations*qAndOr 的精确预算。"
+        },
+        {
+          "coverage": "equivalent",
+          "fqn": "Qatlib.Papers.MinMaxTree07.TreeEvaluator.minmax_cost_isBigO_rpow",
+          "note": "证明 W(N) log N = O(N^{1/2+ε})，即对数因子可被任意正指数余量吸收。"
+        },
+        {
+          "coverage": "equivalent",
+          "fqn": "Qatlib.Papers.MinMaxTree07.TreeEvaluator.log_isBigO_rpow",
+          "note": "对数函数被任意 N^ε 控制，是上述吸收的渐近工具。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.MinMaxTree07.TreeEvaluator.lower_bound_transfers",
+          "note": "由 QAndOr ≤ QMinMax 逐点传递最终的 c*N^{1/2} 下界；Barnum–Saks 本身作为前提。"
+        }
+      ],
+      "rank": "B-",
+      "target": "在主结果层面核对 O(W(N) log N) 查询界、W(N)=N^{1/2+o(1)} 时对数因子的吸收，以及 And-Or 的 Ω(√N) 下界向 Min-Max 的传递。"
+    },
+    "circuit": {
+      "boundary": "Boolean 域上 Min/Max 门等于 And/Or、阈值语义与单步收缩已有形式证据；量子搜索、And-Or 子程序调用、显式栈操作与带错输出的完整线路/状态机尚未形式化。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.MinMaxTree07.TreeEvaluator.bool_gate_minmax_eq_andor",
+          "note": "逐门核对 Boolean 域上 min=max 对应 and/or；不涉及比较 oracle 的量子实现。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.le_eval_node_min_iff",
+          "note": "给出阈值谓词在 Min 结点上的合取展开，是阈值 And-Or 子程序的数学接口。"
+        }
+      ],
+      "rank": "C",
+      "target": "核对 Min/Max→And/Or 的逐门对应、阈值子程序接口，以及随机主元搜索—比较—栈回退的 oracle 流程。"
+    },
+    "math": {
+      "boundary": "阈值等价、树值叶可达、中位半区几何收缩迭代、错误计数与 2/3 组合均有 Lean 证据；均匀随机主元下的期望递推 C(m)、带错栈状态机的历史相关过程及其与最终输出事件的完整组合尚未形式化。",
+      "covered_by": [
+        {
+          "coverage": "equivalent",
+          "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.le_eval_node_max_iff",
+          "note": "给出阈值谓词 v ≤ eval 在 Max 结点上的析取展开，是 Lemma 1 归纳步骤的核心。"
+        },
+        {
+          "coverage": "equivalent",
+          "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.exists_leaf_eq_eval",
+          "note": "树值必在某叶子处取得，对应比较模型输出索引的存在性。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.MinMaxTree07.NoisyPivot.rangeAfter_le_shrink_iterate",
+          "note": "逐轮中位半区收缩推出区间按 (3/4)^t 几何下降；前提是确定性的逐轮收缩界，而非均匀随机主元的期望递推。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.MinMaxTree07.NoisyPivot.success_two_thirds_of_error_total",
+          "note": "总错误预算推出至少 2/3 结果错误数低于阈值；不含子程序分布与栈收敛。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.MinMaxTree07.NoisyPivot.net_progress",
+          "note": "错误轮数不超过总轮数三分之一时给出整数净进展下界，对应有噪回退分析的计数部分。"
+        }
+      ],
+      "rank": "B-",
+      "target": "核对阈值化 Lemma 1、比较模型下有效叶索引的存在性、无噪声随机主元收缩（Eq. 1）以及带常数错误子程序的净进展与 2/3 成功界。"
+    },
+    "resource": {
+      "boundary": "单轮 qSearch+2*qAndOr≤3*qAndOr 与迭代后的总上界已证；实际算法的条件分支调用记录、搜索成本相对 W(N) 的规模以及常数错误放大口径尚未与执行账本联通。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.MinMaxTree07.TreeEvaluator.iteration_cost_le_three",
+          "note": "在 qSearch ≤ qAndOr 下给出单轮费用至多 3*qAndOr。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.MinMaxTree07.TreeEvaluator.total_cost_le",
+          "note": "把单轮界乘以迭代数，得到 c log N 轮的总查询预算上界。"
+        }
+      ],
+      "rank": "B-",
+      "target": "以比较或输入值查询为单位核对每轮一次内点搜索加两次 And-Or、c log N 轮，以及最终 O(W(N) log N) 预算。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [
+    {
+      "assessment": {
+        "basis": "固定源定位 PDF pp. 1–4, Lemma 1, Theorem 1, Eq. (1)。源算法先用阈值把 MIN–MAX 树化为 AND–OR，再用带错随机主元与显式栈回退。已有形式证据是阈值等价和单步主元概率，完整量子比较状态机未装配属于工具覆盖范围。",
+        "status": "documented"
+      },
+      "claims": [
+        "c001",
+        "c004",
+        "c005",
+        "c006",
+        "c007"
+      ],
+      "classification": "boundary",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/MinMaxTree07/TreeEvaluator.lean",
+          "fqn": "Qatlib.Papers.MinMaxTree07.TreeEvaluator.iteration_cost_le_three"
+        },
+        {
+          "file": "Qatlib/Papers/MinMaxTree07/TreeEvaluator.lean",
+          "fqn": "Qatlib.Papers.MinMaxTree07.TreeEvaluator.total_cost_le"
+        },
+        {
+          "file": "Qatlib/Papers/MinMaxTree07/TreeEvaluator.lean",
+          "fqn": "Qatlib.Papers.MinMaxTree07.TreeEvaluator.minmax_cost_isBigO_rpow"
+        },
+        {
+          "file": "Qatlib/Papers/MinMaxTree07/TreeEvaluator.lean",
+          "fqn": "Qatlib.Papers.MinMaxTree07.TreeEvaluator.exists_index_output"
+        },
+        {
+          "file": "Qatlib/Papers/MinMaxTree07/TreeEvaluator.lean",
+          "fqn": "Qatlib.Papers.MinMaxTree07.TreeEvaluator.lower_bound_transfers"
+        },
+        {
+          "file": "Qatlib/Papers/MinMaxTree07/TreeEvaluator.lean",
+          "fqn": "Qatlib.Papers.MinMaxTree07.TreeEvaluator.bool_gate_minmax_eq_andor"
+        },
+        {
+          "file": "Qatlib/Papers/MinMaxTree07/ThresholdTree.lean",
+          "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.threshold_eval_iff"
+        },
+        {
+          "file": "Qatlib/Papers/MinMaxTree07/NoisyPivot.lean",
+          "fqn": "Qatlib.Papers.MinMaxTree07.NoisyPivot.pivot_middle_half"
+        },
+        {
+          "file": "Qatlib/Papers/MinMaxTree07/NoisyPivot.lean",
+          "fqn": "Qatlib.Papers.MinMaxTree07.NoisyPivot.net_progress"
+        }
+      ],
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/0710.5794v2",
+          "https://arxiv.org/abs/0710.5794v2"
+        ],
+        "locator": "c001: Main comparison-query complexity result；c004: Lemma 1；c005: Theorem 1；c006: Noiseless random-pivot progress (Eq1)；c007: Constant-error backtracking progress"
+      },
+      "summary": "阈值语义和随机主元标量进展有证，完整有噪量子比较状态机未装配。"
+    },
+    {
+      "assessment": {
+        "basis": "每轮最多使净正确步数增加 1。所以做完 k 轮后正确轮数减错误轮数至多为 k，即使子程序从不出错也达不到 2k。对任何 k>0 这件事的概率都是 0。",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c005",
+        "c007"
+      ],
+      "classification": "counterexample",
+      "id": "e002",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/0710.5794v2"
+        ],
+        "locator": "p. 3, noisy backtracking analysis following Theorem 1"
+      },
+      "summary": "有噪回退论证把 c log N 轮后的净正确步数下界印成了 2c log N。"
+    }
+  ],
+  "id": "MinMaxTree07",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] A. Ambainis. A nearly optimal discrete query quantum algorithm for evaluating NAND formulas. arXiv:quant-ph/0704.3628.",
+      "target": "NANDAmbainis07"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] H. Barnum and M. Saks. A lower bound on the query complexity of read-once functions. Journal of Computer and System Science, 69(2):244–258, 2004.",
+      "target": "ext:299"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] C.H. Bennett, E. Bernstein, G. Brassard, and U. Vazirani. Strengths and weaknesses of quantum computing. SIAM Journal on Computing, 26(5):1510–1523, 1997.",
+      "target": "QWeakness97"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] M. Boyer, G. Brassard, P. Høyer and A. Tapp. Tight bounds on quantum searching. Fortschritte Der Physik, 46(4–5):493–505, 1998.",
+      "target": "QSearchBoyer96"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] A.M. Childs, R. Cleve, S.P. Jordan and D.L. Yeung. Discrete-query quantum algorithm for NAND trees. arXiv:quant-ph/0702160.",
+      "target": "NANDTreeQuery07"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] A.M. Childs, B.W. Reichardt, R. Spalek and S. Zhang. Every NAND formula on ˇ $N$ variables can be evaluated in time $O ( N ^ { \\frac { 1 } { 2 } + \\varepsilon } )$ . arXiv:quant-ph/0703015.",
+      "target": "NANDFormula07"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] C. D¨urr and P. Høyer. A quantum algorithm for finding the minimum. arXiv:quant-ph/9607014.",
+      "target": "QMinimum99"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] E. Farhi, J. Goldstone and S. Gutmann. A Quantum Algorithm for the Hamiltonian NAND Tree. arXiv:quant-ph/0702144.",
+      "target": "HamNANDTree07"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] L.K. Grover. A fast quantum mechanical algorithm for database search. In Proceedings of the 28th Annual ACM Symposium on Theory of Computing (STOC 1996), pages 212–219, 1996.",
+      "target": "GroverSearch96"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] M. Saks and A. Wigderson. Probabilistic Boolean Decision Trees and the Complexity of Evaluating Game Trees. In Proceedings of the 27th Annual IEEE Symposium on Foundations of Computer Science (FOCS 1986), pages 29–38, 1986.",
+      "target": "ext:307"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "081d44f8e97054f6076240ad52bd7641cb7919cbb9c7638be35e910d8f163c16",
+    "url": "https://arxiv.org/pdf/0710.5794v2",
+    "version": "v2"
+  },
+  "summary": "The paper studies the quantum query complexity of evaluating Min-Max trees, whose internal nodes alternate minimum and maximum gates and whose leaves hold values from an ordered set, in both the input-value and the comparison query model. Its main technique reduces Min-Max evaluation to And-Or evaluation by thresholding the leaves: replacing Min/Max gates by And/Or and each input by the predicate [x_k >= v] preserves the comparison with v (Lemma 1). Because a comparison model cannot compute interval midpoints, the algorithm instead uses Grover search to sample a uniformly random pivot inside the current interval, compares the tree value with that pivot through the threshold And-Or subroutine, and maintains an explicit stack that backtracks when a step moves outside a valid range. With subroutines that each fail with small constant probability, c log N iterations suffice, yielding a bounded-error algorithm with O(W(N) log N) queries, where W(N) is the And-Or query complexity; since W(N)=N^{1/2+o(1)}, Min-Max trees are evaluable with N^{1/2+o(1)} queries, close to the Omega(N^{1/2}) lower bound inherited from And-Or trees. A noiseless analysis of the random-pivot contraction gives C(m) <= 1 + (2/m) * sum_{k=floor(m/2)}^{m-1} C(k), hence O(log N) expected iterations before convergence.",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s001",
+      "statement": "Tree syntax and evaluation infrastructure for the Min-Max/And-Or formalism: a leaf evaluates to its indexed input, an internal node evaluates by folding the binary min or max gate over the node's evaluated children, the children and size accessors satisfy the expected structural equations, and well-founded induction over immediate children is available for recursive arguments."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "Order-theoretic infrastructure used in the threshold induction: on Bool the max and min of two values coincide with Boolean or and and; the max (respectively min) of two elements is attained by one of them; folding a monotone map with max or min preserves pointwise monotonicity; and a tree evaluation is monotone in the leaf assignment."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.NoisyPivot.amplified_success_two_thirds"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.NoisyPivot.bad_count_mul_le"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.NoisyPivot.card_biUnion_le_sum"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.NoisyPivot.card_ge_le_sum"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.NoisyPivot.net_progress"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.NoisyPivot.pivotStep_le_shrink"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.NoisyPivot.pivot_middle_half"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.NoisyPivot.rangeAfter_eq_zero_of_small"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.NoisyPivot.rangeAfter_le_shrink_iterate"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.NoisyPivot.shrink_half_pivots"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.NoisyPivot.shrink_iterate_cast_le"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.NoisyPivot.shrink_mono"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.NoisyPivot.shrink_of_middle_pivot"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.NoisyPivot.success_two_thirds_of_error_total"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.bool_eval_node_max"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.bool_eval_node_min"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.bool_max_eq_or"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.bool_min_eq_and"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.children_leaf",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.children_node",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.eval_leaf",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.eval_mono",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.eval_node",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.exists_leaf_eq_eval"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.fold_attained",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.foldr_max_map_mono",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.foldr_min_map_mono",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.inductionOnSize",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.le_eval_node_max_iff"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.le_eval_node_min_iff"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.le_foldr_max_map_iff"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.le_foldr_min_map_iff"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.max_eq_left_or_right",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.merge_max",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.merge_min",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.min_eq_left_or_right",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.size_le_sum_map",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.threshold_eval_false_iff"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.threshold_eval_iff"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.true_le_bool_iff"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.TreeEvaluator.bool_gate_minmax_eq_andor"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.TreeEvaluator.exists_index_output"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.TreeEvaluator.exists_value_output"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.TreeEvaluator.iteration_cost_le_three"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.TreeEvaluator.log_isBigO_rpow"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.TreeEvaluator.lower_bound_transfers"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.TreeEvaluator.minmax_cost_isBigO_rpow"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.MinMaxTree07.TreeEvaluator.total_cost_le"
+    }
+  ],
+  "title": "Quantum Algorithms for Evaluating MIN-MAX Trees",
+  "venue": "fixed arXiv:0710.5794v2 (21 January 2019); first submitted 2007",
+  "year": "2007"
+}

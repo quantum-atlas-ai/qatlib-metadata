@@ -1,0 +1,942 @@
+{
+  "arxiv_id": "quant-ph/0406151",
+  "authors": [
+    "Oded Regev"
+  ],
+  "cite_key": "DihedralHSP04",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c001",
+      "locator": "Main result: subexponential-time, polynomial-space dihedral HSP algorithm",
+      "statement": "Our main result in this paper is an algorithm that requires only polynomial space, i.e., poly(log N ). The running time of our algorithm is still subexponential and only slightly higher than Kuperberg’s algorithm, namely, $2 ^ { O ( { \\sqrt { \\log N \\log \\log N } } ) }$"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c002",
+      "locator": "§3, statistical analysis of the combination operation: definition and pairwise independence of the indicator variables X_b",
+      "statement": "Fix z ∈ {0, …, 2^l − 1}. For each b ∈ {0,1}^{l+4} \\ {0^{l+4}}, let X_b be the indicator that ⟨b, y⟩ mod 2^l = z. Each X_b has expected value 2^{−l} and variance 2^{−l} − 2^{−2l}, and these random variables are pairwise independent."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c003",
+      "locator": "§3, statistical analysis of the combination operation: first and second moments of Y = Σ X_b",
+      "statement": "Let Y = Σ X_b over all b ∈ {0,1}^{l+4} \\ {0^{l+4}}. Its expected value is 16 − 2^{−l} ≈ 16 and its variance is 16 − 17·2^{−l} + 2^{−2l} ≈ 16."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "对全部 n≥2 已证显式整数调度的时间账本 ≤2^{64√(n log n)}，参数约束（k 的上界与 k·log(l+4) 的界）也已建立。缺口在于该时间是 (l+4)^k 个对象乘以 2^{l+4}(l+4) 组合代价的抽象账本，尚未接入真实量子过程，也未证原 pipeline 的 Chernoff 高概率输出衔接。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.time_bound"
+        },
+        {
+          "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.dihedralHSPSubexponentialPolySpace"
+        },
+        {
+          "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.k_log_bound"
+        },
+        {
+          "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.l4_le_sixB"
+        }
+      ],
+      "rank": "B-",
+      "target": "主渐近目标：n=log₂N 时运行时间 2^{O(√(n log n))}=2^{O(√(log N log log N))}，对象数 l^{O(k)} 经 Chernoff 以很高概率使末级输出至少一个对象；取 k=O(√(n/log n))、l=O(√(n log n))，且 n=1+k·l。"
+    },
+    "circuit": {
+      "boundary": "现有声明只操作 Mask、SampleSpace、ZMod 标签和数值资源模型，没有量子态、门词、测量算子、寄存器组合顺序或最终 d 输出；该维直接线路语义建设尚未开始。",
+      "rank": "D",
+      "target": "§2.2 的均匀群态制备、隐藏函数 oracle 调用、Abelian QFT、奇偶测量，以及 §3 的模子集和寄存器计算、测量 z、投影到两个已知掩码张成的子空间、重命名与最终 Hadamard 基读出。"
+    },
+    "math": {
+      "boundary": "已证 ZMod(2^l) 标签模型的匹配计数、两两独立、精确一阶/二阶矩、Chebyshev 界、每个 z 的组合成功率≥1/2，以及两个同 z 掩码之差的低 l 位为零。未形式化余弦态制备、投影测量、两项态输出、pipeline 逐级高概率成功与 d 的恢复语义，也未连接到原始 N=2ⁿ 标签的联合分布。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.combination_success_probability"
+        },
+        {
+          "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.combinedLabel_hasLowBitsZero"
+        },
+        {
+          "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.uniformProb_pair_match"
+        },
+        {
+          "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.variance_eq"
+        },
+        {
+          "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.chebyshev_matchStat"
+        }
+      ],
+      "rank": "C",
+      "target": "D_N（N=2ⁿ）反射隐藏子群的 d 恢复：由 oracle/QFT 产生均匀标签的单 qubit 相位对象 |0⟩+e^{2πidy/N}|1⟩，经 §3 的 (l+4)-mask 组合以常数概率得到低 l 位为零的新对象，pipeline 最终以高概率取出最低位并递归恢复 d；组合事件要求匹配数 2≤m≤32。"
+    },
+    "resource": {
+      "boundary": "已证显式 schedule 的 time≤2^{64√(n log n)}、space≤(n+1)^3（space_bound 再乘 n+1），且每步组合成功概率≥1/2。剩余缺口是抽象 queries/combineCost/space 与实际 oracle、门、qubit 及经典标签账的对应，以及失败重试/Chernoff 对期望或最坏费用的影响；未给基本门计数。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.dihedralHSPSubexponentialPolySpace"
+        },
+        {
+          "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.space_bound"
+        },
+        {
+          "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.time_bound"
+        }
+      ],
+      "rank": "B-",
+      "target": "按原文对象/操作时间与 qubit/标签工作空间口径：每次组合读 l+4 个对象并 brute-force O(2^l)，pipeline 总时间 2^{O(√(n log n))}，空间 poly(n)=poly(log N)，不保留 Kuperberg 的大 pile。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "DihedralHSP04",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] A. Blum, A. Kalai, and H. Wasserman. Noise-tolerant learning, the parity problem, and the statistical query model. J. ACM, 50(4):506–519, 2003. Preliminary version in STOC’00.",
+      "target": "ext:16363"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] M. Ettinger and P. Høyer. On quantum algorithms for noncommutative hidden subgroups. Adv. in Appl. Math., 25(3):239–251, 2000.",
+      "target": "NoncommHSP98"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] K. Friedl, G. Ivanyos, F. Magniez, M. Santha, and P. Sen. Hidden translation and orbit coset in quantum computing. In Proc. 35th ACM Symp. on Theory of Computing, 2003.",
+      "target": "ext:16365"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] M. Grigni, L. J. Schulman, M. Vazirani, and U. V. Vazirani. Quantum mechanical algorithms for the nonabelian hidden subgroup problem. In Proc. 33rd ACM Symp. on Theory of Computing, pages 68–74, 2001.",
+      "target": "ext:16366"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] S. Hallgren, A. Russell, and A. Ta-Shma. Normal subgroup reconstruction and quantum computation using group representations. In Proc. 32nd ACM Symp. on Theory of Computing, pages 627–635, 2000.",
+      "target": "ext:16367"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] K. Johannes, S. Uwe, and T. Jacobo. The graph isomorphism problem: its structural complexity. Birkh ¨auser Boston Inc., 1993.",
+      "target": "ext:16368"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] G. Kuperberg. A subexponential-time quantum algorithm for the dihedral hidden subgroup problem. In quant-ph/0302112, http://xxx.lanl.gov, 2003.",
+      "target": "DihHSPSieve03"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] O. Regev. New lattice based cryptographic constructions. In Proc. 35th ACM Symp. on Theory of Computing (STOC), pages 407–416, 2003.",
+      "target": "ext:16370"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] O. Regev. Quantum computation and lattice problems. SIAM Journal on Computing, 33(3):738– 760, 2004. Preliminary version in FOCS’02.",
+      "target": "QLattice03"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] M. R ¨otteler and T. Beth. Polynomial-time solution to the hidden subgroup problem for a class of non-abelian groups. In quant-ph/9812070, http://xxx.lanl.gov, 1998.",
+      "target": "NonabelianHSP98"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "c6f98731ed0769353fa221fb2db0ab00300b5ea098cfd8681ee1a11e25ec33c0",
+    "url": "https://arxiv.org/abs/quant-ph/0406151"
+  },
+  "summary": "Following Kuperberg's subexponential-time algorithm for the dihedral hidden subgroup problem, whose space requirement is superpolynomial, this paper gives a modified algorithm that keeps the running time subexponential, 2^{O(√(log N log log N))} for a group of order 2N, while using only poly(log N) space. The construction replaces Kuperberg's growing pile of qubits by a pipeline of k routines. Each routine takes l+4 one-qubit phase states |0>+exp(2πi d y_j/N)|1>, computes the modular subset sum <b,y> mod 2^l in an extra register, measures it to obtain z, and counts the matching bit strings b; when the count m lies in {2,...,32} it projects onto two matching masks b^1,b^2 and renames the result, yielding an object whose label is <b^2-b^1,y> with l additional low bits zero. A first- and second-moment analysis of pairwise-independent indicator variables plus Chebyshev's inequality shows that this combination succeeds with constant probability, so the pipeline needs only l^{O(k)}=2^{O(√(n log n))} objects with n=log_2 N, k=O(√(n/log n)) and l=O(√(n log n)). The final object carries the least significant bit of the hidden shift d, and applying the procedure recursively to the reduced dihedral group recovers all bits of d.",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s001",
+      "statement": "For every integer n ≥ 2, 1 ≤ √(n log n)."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "s002",
+      "statement": "Every pipeline schedule has positive block length l > 0."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "s003",
+      "statement": "Every pipeline schedule satisfies n ≤ 1 + k·l: its k routines cover the n bits of the label."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "s004",
+      "statement": "Every pipeline schedule has a positive number of routines, k > 0."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s005",
+      "statement": "For every n ≥ 2, log n ≤ (⌊log₂ n⌋ + 1)·log 2."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s006",
+      "statement": "For every n ≥ 2, ⌊log₂ n⌋ + 1 ≤ 4·log n."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s007",
+      "statement": "For a finite type α, a predicate p and an element a with p a, the number of elements satisfying p equals the number satisfying p after erasing a, plus one."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s008",
+      "statement": "For a finite type α, a predicate p and an element a with ¬ p a, the number of elements satisfying p equals the number satisfying p after erasing a."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s009",
+      "statement": "For every l, the set of nonzero masks of length l has cardinality 2^(l+4) − 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s010",
+      "statement": "For every l and z ∈ Z/2^l, the uniform probability over label samples y that |matchStat(l,y,z) − (16 − 2^(−l))| ≥ 14 is at most (16 − 17·2^(−l) + 2^(−2l))/196."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s011",
+      "statement": "For every l > 0 and every z ∈ Z/2^l, the uniform probability over y that the l-bit combination operation succeeds is at least 1/2."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s012",
+      "statement": "If two masks b₁, b₂ of length l both satisfy dotMod(b₁,y) = dotMod(b₂,y) = z, then the combined label dotCoeff of their mask difference is 0."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s013",
+      "statement": "If two masks b₁, b₂ of length l both satisfy dotMod(b₁,y) = dotMod(b₂,y) = z, then the label obtained from their mask difference has its l least significant bits zero."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s014",
+      "statement": "For every n ≥ 2, writing s(n) = ⌊√(n(⌊log₂ n⌋+1))⌋, one has n ≤ 1 + (⌊(n−1)/s(n)⌋ + 1)·s(n)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s015",
+      "statement": "For masks b₁, b₂ and sample y, dotCoeff of the mask difference b₁ − b₂ equals dotMod(b₂,y) − dotMod(b₁,y)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s016",
+      "statement": "For a mask b, a coordinate j and a ∈ Z/2^l, dotMod of b with the unit label at j equals a when b_j = true and 0 otherwise."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s017",
+      "statement": "The zero mask has dot product 0 with every sample y."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s018",
+      "statement": "Every nonzero mask of length l has at least one true coordinate."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s019",
+      "statement": "If the combination operation succeeds at (l,y,z), then there exist two distinct masks b₁ ≠ b₂ with dotMod(b₁,y) = dotMod(b₂,y) = z."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s020",
+      "statement": "If the combination operation fails at (l,y,z), then |matchStat(l,y,z) − (16 − 2^(−l))| ≥ 14."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s021",
+      "statement": "For a finite nonempty type Ω, a function f : Ω → ℝ with mean μ and t > 0, the uniform probability that |f x − μ| ≥ t is at most (E[f²] − μ²)/t²."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s022",
+      "statement": "For every l and z, the average of matchStat(l,·,z) over the sample space is 16 − 2^(−l)."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s023",
+      "statement": "For every n ≥ 2, ⌊(n−1)/⌊√(n(⌊log₂ n⌋+1))⌋⌋ + 1 ≤ 4n/√(n log n)."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s024",
+      "statement": "For every n ≥ 2, k(n)·log(⌊√(n(⌊log₂ n⌋+1))⌋ + 4) ≤ 16√(n log n), where k(n) = ⌊(n−1)/⌊√(n(⌊log₂ n⌋+1))⌋⌋ + 1."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s025",
+      "statement": "For every n ≥ 2, ⌊√(n(⌊log₂ n⌋+1))⌋ + 4 ≤ 6√(n log n)."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s026",
+      "statement": "For every n ≥ 2, √(n(⌊log₂ n⌋+1))/2 ≤ ⌊√(n(⌊log₂ n⌋+1))⌋."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s027",
+      "statement": "For every n ≥ 2, ⌊√(n(⌊log₂ n⌋+1))⌋ ≤ n."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s028",
+      "statement": "For every n ≥ 2, ⌊√(n(⌊log₂ n⌋+1))⌋ ≤ √(n(⌊log₂ n⌋+1))."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s029",
+      "statement": "For every mask b and sample y, the linear form linForm(b) evaluated at y equals dotMod(b,y)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s030",
+      "statement": "For every nonzero mask b and every z ∈ Z/2^l, the fiber {y : dotMod(b,y) = z} has cardinality (2^l)^(l+3)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s031",
+      "statement": "For every nonzero mask b, the linear form linForm(b) is surjective onto Z/2^l."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s032",
+      "statement": "For every n ≥ 2, log n ≤ √(n log n)."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s033",
+      "statement": "For every n ≥ 2, log(⌊√(n(⌊log₂ n⌋+1))⌋ + 4) ≤ 4 log n."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s034",
+      "statement": "For every n ≥ 2, log(⌊√(n(⌊log₂ n⌋+1))⌋ + 4) ≤ 4√(n log n)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s035",
+      "statement": "For z ≠ 0, matchCount(l,y,z) equals the number of nonzero masks b with dotMod(b,y) = z."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s036",
+      "statement": "matchCount(l,y,0) equals one plus the number of nonzero masks b with dotMod(b,y) = 0."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s037",
+      "statement": "matchStat(l,y,z) equals the cardinality of the set of nonzero masks b with dotMod(b,y) = z."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s038",
+      "statement": "For every l, the cardinality of Z/2^l is 2^l."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s039",
+      "statement": "For every l, the cardinality of Z/2^l × Z/2^l is 2^l·2^l."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s040",
+      "statement": "For every l, the sample space of l-bit labels has cardinality (2^l)^(l+4)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s041",
+      "statement": "For masks b₁, b₂ and sample y, pairForm(b₁,b₂) evaluated at y equals (dotMod(b₁,y), dotMod(b₂,y))."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s042",
+      "statement": "For distinct nonzero masks b₁ ≠ b₂ and any z₁,z₂, the fiber {y : dotMod(b₁,y) = z₁ and dotMod(b₂,y) = z₂} has cardinality (2^l)^(l+2)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s043",
+      "statement": "For distinct nonzero masks b₁ ≠ b₂, pairForm(b₁,b₂) is surjective onto (Z/2^l)²."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s044",
+      "statement": "For distinct coordinates j ≠ k and a,c ∈ Z/2^l, pairForm(b₁,b₂) of the sum of the unit labels at j and k equals ((b₁(j) ? a : 0) + (b₁(k) ? c : 0), (b₂(j) ? a : 0) + (b₂(k) ? c : 0)): each coordinate adds a or c according to the corresponding mask bit."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s045",
+      "statement": "For every n ≥ 2, 0 < n log n."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s046",
+      "statement": "For every l and z, the average of matchStat(l,·,z)² over the sample space is 272 − 49·2^(−l) + 2·2^(−2l)."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s047",
+      "statement": "For every n ≥ 2, 2 ≤ ⌊√(n(⌊log₂ n⌋+1))⌋."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s048",
+      "statement": "For every n ≥ 2, ⌊√(n(⌊log₂ n⌋+1))⌋ ≤ n."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s049",
+      "statement": "For every n ≥ 2, √(n log n) ≤ √(n(⌊log₂ n⌋+1))."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s050",
+      "statement": "For every n ≥ 2, 0 < ⌊√(n(⌊log₂ n⌋+1))⌋."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s051",
+      "statement": "For a finite type Ω and a predicate p, the sum over Ω of the indicator of p equals the cardinality of the filtered set {x : p x}."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s052",
+      "statement": "For masks b, b' and z, the sum over y of the product of the match indicators for b and b' equals the cardinality of the set of y satisfying both dotMod(b,y) = z and dotMod(b',y) = z."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s053",
+      "statement": "For every y, the sum over z ∈ Z/2^l of matchCount(l,y,z) equals 2^(l+4)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s054",
+      "statement": "For a finite type Ω, f : Ω → ℝ and μ, ∑ₓ (f x − μ)² = ∑ₓ f x² − 2μ∑ₓ f x + |Ω|·μ²."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s055",
+      "statement": "If the combination operation succeeds at (l,y,z), then 1/16 ≤ 2/matchCount(l,y,z) ≤ 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s056",
+      "statement": "For a finite type Ω and a predicate p, uniformProb(p) equals |{x : p x}|/|Ω|."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s057",
+      "statement": "For every nonzero mask b and z ∈ Z/2^l, the uniform probability over y that dotMod(b,y) = z equals 2^(−l)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s058",
+      "statement": "For a finite type Ω and predicates p, q : Ω → Prop, if p x implies q x for every x, then the uniform probability of p is at most the uniform probability of q: uniformProb p ≤ uniformProb q."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s059",
+      "statement": "For a nonempty finite type Ω and a predicate p : Ω → Prop, the uniform probability of the complement of p equals one minus the uniform probability of p: uniformProb (fun x => ¬p x) = 1 − uniformProb p."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s060",
+      "statement": "For every l and every j : Fin (l+4), the zero mask of length l+4 is false at position j: zeroMask l j = false."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.B_ge_one",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.PipelineSchedule.block_pos",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.PipelineSchedule.covers",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.PipelineSchedule.routine_pos",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.b_lower",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.b_upper",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.card_filter_erase_add",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.card_filter_erase_eq",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.card_nonzeroMasks",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.chebyshev_matchStat",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.combination_success_probability",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.combinedLabel_eq_zero",
+      "supplemental": "s012"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.combinedLabel_hasLowBitsZero",
+      "supplemental": "s013"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.covers_two_le",
+      "supplemental": "s014"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.dihedralHSPSubexponentialPolySpace"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.dotCoeff_maskSub",
+      "supplemental": "s015"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.dotMod_unitLabel",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.dotMod_zero_mask",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.exists_true_of_ne_zero",
+      "supplemental": "s018"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.exists_two_distinct_matching_masks",
+      "supplemental": "s019"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.failure_imp_cheb",
+      "supplemental": "s020"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.finite_chebyshev",
+      "supplemental": "s021"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.first_moment",
+      "supplemental": "s022"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.k_le",
+      "supplemental": "s023"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.k_log_bound",
+      "supplemental": "s024"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.l4_le_sixB",
+      "supplemental": "s025"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.l_ge_half",
+      "supplemental": "s026"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.l_le_n",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.l_le_sqrt",
+      "supplemental": "s028"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.linForm_apply",
+      "supplemental": "s029"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.linForm_fiber_card",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.linForm_surjective",
+      "supplemental": "s031"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.ln_le_B",
+      "supplemental": "s032"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.log_l4_le",
+      "supplemental": "s033"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.log_l4_le_B",
+      "supplemental": "s034"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.matchCount_ne_zero",
+      "supplemental": "s035"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.matchCount_zero",
+      "supplemental": "s036"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.matchStat_eq_card",
+      "supplemental": "s037"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.natCard_outcome",
+      "supplemental": "s038"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.natCard_outcome_pair",
+      "supplemental": "s039"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.natCard_sampleSpace",
+      "supplemental": "s040"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.pairForm_apply",
+      "supplemental": "s041"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.pairForm_fiber_card",
+      "supplemental": "s042"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.pairForm_surjective",
+      "supplemental": "s043"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.pairForm_unitLabels",
+      "supplemental": "s044"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.pos_of_two_le",
+      "supplemental": "s045"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.second_moment",
+      "supplemental": "s046"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.space_bound"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.sqrt_ge_two",
+      "supplemental": "s047"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.sqrt_le_n_nat",
+      "supplemental": "s048"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.sqrt_nb_ge_B",
+      "supplemental": "s049"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.sqrt_pos_two_le",
+      "supplemental": "s050"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.sum_indicator_gen",
+      "supplemental": "s051"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.sum_indicator_mul",
+      "supplemental": "s052"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.sum_matchCount",
+      "supplemental": "s053"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.sum_sq_sub",
+      "supplemental": "s054"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.time_bound"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.two_term_projection_rate_bounds",
+      "supplemental": "s055"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.uniformProb_eq_filter",
+      "supplemental": "s056"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.uniformProb_match",
+      "supplemental": "s057"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.uniformProb_mono",
+      "supplemental": "s058"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.uniformProb_not",
+      "supplemental": "s059"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.uniformProb_pair_match"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.variance_eq"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DihedralHSP04.MainResults.zeroMask_apply",
+      "supplemental": "s060"
+    }
+  ],
+  "title": "A Subexponential Time Algorithm for the Dihedral Hidden Subgroup Problem with Polynomial Space",
+  "venue": "arxiv",
+  "year": "2004"
+}

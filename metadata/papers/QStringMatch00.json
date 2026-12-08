@@ -1,0 +1,469 @@
+{
+  "arxiv_id": "quant-ph/0011049",
+  "authors": [
+    "H. Ramesh",
+    "V. Vinay"
+  ],
+  "cite_key": "QStringMatch00",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c001",
+      "kind": "corollary",
+      "locator": "Corollary 1",
+      "statement": "Corollary 1 Given a probabilistic oracle and a database with $t \\geq 1$ good elements, there is a quantum algorithm which returns the index of a random good element with probability at least $\\mathcal { 3 / 4 }$ in $O ( { \\sqrt { \\frac { n } { t } } } \\log { \\sqrt { \\frac { n } { t } } } )$ time and oracle calls. Similarly, given a probabilistic comparison oracle, there is a quantum algorithm which finds the index of the minimum element with probability at least $\\ 3 / 4$ , in $O ( { \\sqrt { n } } \\log { \\sqrt { n } } )$ time."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "Main result: quantum string matching in Õ(√n + √m) time",
+      "statement": "In this paper, we show how this complexity can be improved to O(√n log $\\sqrt { \\frac { n } { m } }$ log m + ${ \\sqrt { m } } \\log ^ { 2 } m )$ , by combining the above quantum search paradigm with a standard technique from parallel string matching, called Deterministic Sampling, due to Vishkin[Vi]. Our algorithm will work with constant failure probability. Thus, if the pattern occurs in the text, it will return some occurrence of the pattern in the text (or the leftmost occurrence, if needed) in $\\begin{array} { r } { O ( \\sqrt { n } \\log \\sqrt { \\frac { n } { m } } \\log m + \\sqrt { m } \\log ^ { 2 } m ) } \\end{array}$ time, with probability which is a constant strictly more than 1/2. And if the pattern does not occur in the text then the algorithm will say so with probability which is also a constant strictly more than $1 / 2$ . The failure probability can be decreased to inverse polynomial at the expense of further logarithmic factors. Finally, note that the second component of the running time above will be due to pattern preprocessing."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c003",
+      "locator": "Section 5: deterministic sample in O(√m log² m) time",
+      "statement": "We show how to determine the deterministic sample in $O ( { \\sqrt { m } } \\log ^ { 2 } m )$ time."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "mainCost 的显式 shapeBound 与抽象 stageCount×stageCost 上界是真实标量估计，Corollary 1 也给出重复次数的成本界；但 A、P 是外部成本参数，未由字符串 oracle 的实际运行时间实例化，周期分支、最左出现、逆多项式失败放大和 §7 计数扩展没有统一渐近证明。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QStringMatch00/MainResults/MainResult.lean",
+          "fqn": "Qatlib.Papers.QStringMatch00.MainResults.MainResult.main_result_cost",
+          "note": "mainCost 的标量上界 (4800·29·1856·2·A+4·P+1)·shapeBound；未证明该模型等于实际算法时间。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QStringMatch00/MainResults/DeterministicSample.lean",
+          "fqn": "Qatlib.Papers.QStringMatch00.MainResults.DeterministicSample.deterministic_sample_cost",
+          "note": "采样阶段总成本 ≤ C(2log(m+2)+2)√m(log m+1)，即 O(√m log²m)。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QStringMatch00/MainResults/MainResult.lean",
+          "fqn": "Qatlib.Papers.QStringMatch00.MainResults.MainResult.blockOracleCost_le",
+          "note": "块 oracle 成本 ≤ 2A√m log(m+2)，对应 h(i) 的 O(√m log m) 估计。"
+        }
+      ],
+      "rank": "C",
+      "target": "按 n、m 与 O(1) 字符比较模型验证 Corollary 1 的对数放大、主算法 O(√n log√(n/m) log m + √m log²m) 时间以及预处理 O(√m log²m)。"
+    },
+    "circuit": {
+      "boundary": "通用 BBHT terminal trace 和 amplifiedMinimumPMF 提供了关键搜索子程序的执行语义，抽象 runK 实现经典有限集筛选；但没有字符串专用 g/k/h oracle、门词、概率多数票组合器或完整串匹配线路，抽象 runK 也不是量子预处理线路。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QStringMatch00/MainResults/Corollary1.lean",
+          "fqn": "Qatlib.Papers.QStringMatch00.MainResults.Corollary1.bbht_uniform_contract",
+          "note": "BBHT 终止轨迹的均匀输出与期望查询界，给出外层搜索子程序的语义。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QStringMatch00/MainResults/Corollary1.lean",
+          "fqn": "Qatlib.Papers.QStringMatch00.MainResults.Corollary1.corollary1_search",
+          "note": "放大搜索的终止分布与成本界，未包含概率 oracle 的多数票线路。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QStringMatch00/MainResults/Corollary1.lean",
+          "fqn": "Qatlib.Papers.QStringMatch00.MainResults.Corollary1.corollary1_minimum",
+          "note": "放大最小化 PMF 的执行语义与成功界。"
+        }
+      ],
+      "rank": "C",
+      "target": "构造并组合原文 g(i,j)、k(i,j)、h(i) 等 oracle、Grover/最小化搜索、确定性采样预处理、直接验证及周期模式处理过程，并验证指定输入上的输出语义。"
+    },
+    "math": {
+      "boundary": "已证明 BBHT 的均匀好元素输出律、Dürr–Høyer 放大最小化的 15/16 成功界、抽象有限分离集的筛选存在性和标量多数票不等式；但概率 oracle 未接入同一组合执行语义，抽象候选集未实例化为移位字符串，主定理的联合输出分布、周期分支、最左出现及 §7 计数扩展均未证明。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QStringMatch00/MainResults/Corollary1.lean",
+          "fqn": "Qatlib.Papers.QStringMatch00.MainResults.Corollary1.corollary1_search",
+          "note": "对固定 t 个良好元素的抽象有限集 A 证均匀输出律与失败/成本标量界；未接入概率 oracle 的实际执行。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QStringMatch00/MainResults/Corollary1.lean",
+          "fqn": "Qatlib.Papers.QStringMatch00.MainResults.Corollary1.corollary1_minimum",
+          "note": "对任意有限线性序证放大最小化 PMF 的 15/16 成功界；未涉及概率比较 oracle 的多数票组合。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QStringMatch00/MainResults/DeterministicSample.lean",
+          "fqn": "Qatlib.Papers.QStringMatch00.MainResults.DeterministicSample.deterministic_sample_exists_auto",
+          "note": "证抽象两两可区分候选集存在区分样本；未实例化非周期移位模式。"
+        }
+      ],
+      "rank": "C",
+      "target": "对照原文验证 Corollary 1 中概率 oracle 搜索与最小化在 3/4 成功率下的均匀输出与成功界、Theorem 3 的确定性采样存在性，以及非周期与周期模式匹配、最左出现和计数结论的双侧常数成功概率。"
+    },
+    "resource": {
+      "boundary": "通用 BBHT 期望查询与最小化放大预算、多数票标量上界、mainCost 及预处理成本桥已覆盖部分计费算术；但没有把预算归属到同一字符串算法的真实执行轨迹，也未完成周期/计数扩展的资源分析。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QStringMatch00/MainResults/MainResult.lean",
+          "fqn": "Qatlib.Papers.QStringMatch00.MainResults.MainResult.main_result_cost",
+          "note": "outerOracleCalls×blockOracleCost+preprocessCost 的标量上界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QStringMatch00/MainResults/MainResult/PreprocessingBridge.lean",
+          "fqn": "Qatlib.Papers.QStringMatch00.MainResults.MainResult.deterministic_sample_cost_le_preprocessCost",
+          "note": "把采样阶段预算嵌入 preprocessCost，未证明阶段费用等于实际 oracle 成本。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QStringMatch00/MainResults/Corollary1.lean",
+          "fqn": "Qatlib.Papers.QStringMatch00.MainResults.Corollary1.dh_minimum_budget",
+          "note": "Dürr–Høyer 最小化查询预算的常数倍 √N 上界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QStringMatch00/MainResults/MainResult.lean",
+          "fqn": "Qatlib.Papers.QStringMatch00.MainResults.MainResult.outer_calls_via_corollary1",
+          "note": "外层搜索经 Corollary 1 的重复次数与调用下界/预算关系。"
+        }
+      ],
+      "rank": "C",
+      "target": "按 O(1) 字符比较 oracle、概率 oracle 调用与搜索/最小化时间计费，核对多数票重复、外层 h-oracle 调用、块内验证及预处理成本。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "QStringMatch00",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[BBHT96] M. Boyer, G. Brassard, P. Hoyer, A. Tapp. Tight bounds on quantum searching. Proceedings of 4th Workshop on Physics and Computation-PhysComp, 1996, pp. 36– 43.",
+      "target": "QSearchBoyer96"
+    },
+    {
+      "kind": "cites",
+      "note": "[BHT] G. Brassard, P. Hoyer, A. Tapp. Quantum Counting. Proceedings of 25th International Colloquium on Automata, Languages and Programming, 1998, pp. 820–831.",
+      "target": "ext:15714"
+    },
+    {
+      "kind": "cites",
+      "note": "[Gr] L. Grover. A fast quantum mechanical algorithm for database search. Proceedings of 28th ACM Symposium on Theory of Computing, 1996, pp. 212–219.",
+      "target": "GroverSearch96"
+    },
+    {
+      "kind": "cites",
+      "note": "[DH] C. D¨urr, P. Hoyer, A quantum algorithm for finding the minimum. Quantum Physics E-Print Archive, http://xxx.lanl.gov/quant-ph/9607014, 1996.",
+      "target": "QMinimum99"
+    },
+    {
+      "kind": "cites",
+      "note": "[Vi] U. Vishkin. Deterministic Sampling: A new technique for fast pattern matching. SIAM Journal of Computing, 20, 1991, pp. 22–40.",
+      "target": "ext:15717"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "daadb6a80e2a709c2d42cb04781f0386b269c6c5416cf7d3dc5260dd1463920e",
+    "url": "https://arxiv.org/abs/quant-ph/0011049v1",
+    "version": "v1"
+  },
+  "summary": "论文研究量子串匹配：给定长度 n 的文本与长度 m 的模式，判定模式是否出现、返回一次出现或最左出现，并把失败概率压到逆多项式。方法上把 Grover/BBHT 无序搜索与 Dürr–Høyer 最小化经多数票放大为可调用概率 oracle 的 Corollary 1，再结合 Vishkin 确定性采样把每个块内候选实例筛到至多一个并用 g(i,j) 直接验证；周期模式用两次最小化查询确定周期并改造 h(i)。主结果为 O(√n log√(n/m) log m + √m log²m) 时间、常数双侧成功概率，预处理 O(√m log²m)；§7 另讨论近似计数与 Õ(√(nt)+√m) 的总出现次数计数。形式化只覆盖搜索/最小化的概率与成本界、确定性采样的抽象有限集筛选及标量成本桥，不构成对完整串匹配线路的端到端验证。",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "s001",
+      "statement": "设 N>0 且 A⊆Fin N 非空。BBHT 终止轨迹的 TerminalMass 总和为 1；对每个好元素 i∈A，输出 i 的质量恰为 1/|A|，坏元素质量为 0；期望布尔查询数 q 满足 0≤q≤(29/2)·√(N/|A|)。"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "s002",
+      "statement": "对 N>0，Dürr–Høyer 最小化放大过程的计费预算满足 4·chargedBudget(N) ≤ 4·(4·(45/2+(112/5)/(log 2)^2)+1)·√N。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "statement": "对任意有限线性序 α 与 T:Fin N→α（N>0），四轮放大的最小化 PMF 返回全局最小下标的概率至少为 15/16。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "statement": "Real.log (8/9) ≤ -1/9。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s005",
+      "statement": "对任意实数 S≥1，majorityReps(S) 次多数票重复的指数错误界满足 (8/9)^majorityReps(S) ≤ 1/(8S)。"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s006",
+      "statement": "对任意实数 S≥1，多数票重复次数满足 2·majorityReps(S)+1 ≤ 21·(Real.log (8S)+1)，即重复次数为 O(log S)。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s007",
+      "statement": "设 S0 为非空有限候选集，stage 给出每阶段选择的（列,字符）。若前 n 个阶段的保留集 runK 均非空且规模至少减半，且 |S0|≤2^n，则存在 f∈S0，使得任意 g∈S0 若在所有已选列上与 f 一致则 g=f，并且已选列去重后至多 n 个。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s008",
+      "statement": "设 val:ι→ℕ→ℕ 给出候选在各列的字符，S0 非空、两两可由某列区分且 |S0|≤2^n。则存在阶段列选择 stage 与 f∈S0，使所有在 n 个已选列上与 f 一致的 g∈S0 都等于 f，且已选列去重后不超过 n 个；这是 Vishkin 确定性采样存在性的抽象有限集形式。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s009",
+      "statement": "若 i,j∈S 在某列 c 的字符不同，则存在字符 χ，使 StageKeep(val,c,χ,S) 非空且 2·|StageKeep|≤|S|，即选非多数派字符可使保留集至少减半。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s010",
+      "statement": "若有限集 S 中任意两个不同候选都可由某一列区分且 |S|≥2，则存在列 c 与字符 χ，使 StageKeep(val,c,χ,S) 非空且 2·|StageKeep|≤|S|。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s011",
+      "statement": "runK 对一致候选封闭：若 f∈runK_n(S0)，g∈S0 且 g 在所有前 n 个已选列上与 f 字符一致，则 g∈runK_n(S0)。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s012",
+      "statement": "若每阶段保留集规模至少减半，则 n 阶段后 |runK_n(S0)|·2^n ≤ |S0|。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s013",
+      "statement": "对任意列选择 stage 与阶段数 n，runK_n(S0) ⊆ S0。"
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "s014",
+      "statement": "对 m≥2、C≥0，抽象阶段预算满足 stageCount(m)·stageCost(m,C) ≤ preprocessCost(m, C·(2·Real.log(m+2)+2)/(Real.log m+1))，即采样阶段预算可嵌入预处理成本模型。"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s015",
+      "statement": "对 n 与 m>0，Real.log (64·(29/2·√blockCount(n,m)))+1 ≤ 1856·(Real.log (n/m+2)+1)。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s016",
+      "statement": "对 m≥1，Real.log m+1 ≤ 2·Real.log(m+2)。"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s017",
+      "statement": "对 m>0，√blockCount(n,m) ≤ 2·(√(n/m)+1)。"
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QStringMatch00.MainResults.Corollary1.bbht_uniform_contract",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QStringMatch00.MainResults.Corollary1.corollary1_minimum"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QStringMatch00.MainResults.Corollary1.corollary1_search"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QStringMatch00.MainResults.Corollary1.dh_minimum_budget",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QStringMatch00.MainResults.Corollary1.dh_minimum_success",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QStringMatch00.MainResults.Corollary1.log_eight_ninths_le",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QStringMatch00.MainResults.Corollary1.majorityReps_linear",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QStringMatch00.MainResults.Corollary1.majorityReps_pow_bound",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QStringMatch00.MainResults.DeterministicSample.deterministic_sample_cost"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QStringMatch00.MainResults.DeterministicSample.deterministic_sample_exists",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QStringMatch00.MainResults.DeterministicSample.deterministic_sample_exists_auto",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QStringMatch00.MainResults.DeterministicSample.exists_nonmajority_char",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QStringMatch00.MainResults.DeterministicSample.exists_split_column",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QStringMatch00.MainResults.DeterministicSample.mem_runK_of_agree",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QStringMatch00.MainResults.DeterministicSample.runK_card",
+      "supplemental": "s012"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QStringMatch00.MainResults.DeterministicSample.runK_subset",
+      "supplemental": "s013"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QStringMatch00.MainResults.DeterministicSample.stageCount_le_log"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QStringMatch00.MainResults.MainResult.blockOracleCost_le"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QStringMatch00.MainResults.MainResult.deterministic_sample_cost_le_preprocessCost",
+      "supplemental": "s014"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QStringMatch00.MainResults.MainResult.log_outer_le",
+      "supplemental": "s015"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QStringMatch00.MainResults.MainResult.log_succ_le",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QStringMatch00.MainResults.MainResult.main_cost_success_bounds"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QStringMatch00.MainResults.MainResult.main_result_cost"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QStringMatch00.MainResults.MainResult.main_result_success"
+    },
+    {
+      "claims": [
+        "c001",
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QStringMatch00.MainResults.MainResult.outer_calls_via_corollary1"
+    },
+    {
+      "claims": [
+        "c002",
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QStringMatch00.MainResults.MainResult.preprocessCost_le"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QStringMatch00.MainResults.MainResult.sqrt_blockCount_le",
+      "supplemental": "s017"
+    }
+  ],
+  "title": "String Matching in ${\\tilde O}(\\sqrt{n}+\\sqrt{m})$ Quantum Time",
+  "venue": "arxiv",
+  "year": "2000"
+}

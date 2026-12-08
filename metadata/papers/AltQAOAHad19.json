@@ -1,0 +1,1343 @@
+{
+  "arxiv_id": "1709.03489",
+  "authors": [
+    "Stuart Hadfield",
+    "Zhihui Wang",
+    "Bryan O'Gorman",
+    "Eleanor G. Rieffel",
+    "Davide Venturelli",
+    "Rupak Biswas"
+  ],
+  "cite_key": "AltQAOAHad19",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c001",
+      "locator": "§3 pp.6–7 Eqs.1–2",
+      "statement": "3 The Quantum Alternating Operator Ansatz (QAOA)\nHere, we formally describe the quantum alternating operator ansatz, extending the ap-\nproach of Farhi et al. [1]. QAOA, in our sense, encompasses a more general class of\nquantum states that may be algorithmically accessible and useful. We focus here on the\napplication of QAOA to approximate optimization, though it may also be used in exact\noptimization [19, 20] and sampling [17].\n    An instance of an optimization problem is a pair (F, f ), where F is the domain (set\nof feasible points) and f : F → R is the objective function to be optimized (minimized or\nmaximized). Let F be the Hilbert space of dimension |F |, whose standard basis we take\nto be {|xi : x ∈ F }. Generalizing Reference [1], a QAOA circuit is characterized by two\nparameterized families of operators on F:\n\n    • A family of phase-separation operators UP (γ) that depends on the objective function\n      f , and;\n\n    • A family of mixing operators UM (β) that depends on the domain and its structure,\n\nwhere β and γ are real parameters. Specifically, a QAOAp circuit consists of p alternating\napplications of operators from these two families:\n\n                         Qp (β, γ) = UM (βp )UP (γp ) · · · UM (β1 )UP (γ1 ).                      (1)\n\n    This quantum alternating operator ansatz (QAOA) consists of the states representable\nas the application of such a circuit to a suitably simple initial state |si:\n\n                                       |β, γi = Qp (β, γ) |si .                                    (2)\n\n    We show an overall quantum circuit schematic for a QAOA mapping in Figure 1 below.\nFor a given optimization problem, a QAOA mapping of a problem consists of a family of\nphase-separation operators, a family of mixing operators, and a starting state. The circuits\nfor the original quantum approximate optimization algorithm fit within this paradigm, with\nunitaries of the form e−iγHP and e−iβHM , with parameters γ and β indicating the time for\nwhich a fixed Hamiltonian is applied.\n\n\n\n\n                                                  6\n\nFigure 1: The quantum alternating operator ansatz (QAOAp ) quantum circuit schematic. Here, an\nencoding to qubits for a given problem domain is assumed. The box shows an example decomposition\nof a QAOA mixing operator family UM (β) into a sequence of partial mixers UM,α (β). In this ansatz,\na one-parameter family of mixing operators does not in general correspond to time evolution under\na fixed mixing Hamiltonian HM . The construction of this paper includes different orderings of the\npartial mixers, resulting in a variety of inequivalent mixing operators with different implementation\ncosts. Though not shown in the figure, phase and mixing operators will often include ancilla qubits to\nfacilitate computation and simple compilation to one- and two-qubit gates. The circuit shown indicates\nmeasurement at the end of the algorithm; in general, a quantum alternating operator ansatz circuit may\nbe instead embedded as part of a larger quantum algorithm. Likewise, different initial states may be\nused which may be constructed by design or the output of another quantum subroutine."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c002",
+      "locator": "§3 pp.7–8 Eqs.3–4",
+      "statement": "The domain will usually be expressed as the feasible subset of a larger configuration\nspace, specified by a set of problem constraints. For implementation on expected near-term\nquantum hardware, each configuration space will need to be encoded into a subspace of a\nHilbert space of a multiqubit system, with the domain corresponding to a feasible subspace\nof the configuration space. For each domain, there are many possible mixing operators. As\nwe will see, using more general one-parameter families of unitaries enables more efficiently\nimplementable mixers that preserve the feasible subspace. Given a domain, an encoding of\nits configuration space, a phase separator, and a mixer, there are a variety of compilations\nof the phase separator and mixer to circuits that act on qubits.\n    For any function f , not just an objective (cost) function, we define Hf to be the\nquantum Hamiltonian that acts as f on basis states as:\n\n                                        Hf |xi = f (x) |xi .                                      (3)\n\n     In prior work, the domain F was the set of all n-bit strings, UP (γ) = e−iγHf , and\nUM (β) = e−iβHB . Furthermore, with just one exception, the mixing Hamiltonian was\nHB = nj=1 Xj . We used the notation Xj , Yj , Zj to indicate the Pauli matrices X, Y ,\n        P\n\nand Z acting on the jth qubit. The corresponding parameterized unitaries are denoted by\nXj (θ) = e−iθXj and similarly for Yj and Zj . The one exception is Section VIII of Reference\n[1], which discusses a variant for the maximum independent set problem, in which F is\nthe set of bitstrings corresponding to the independent sets of a graph, the phase separator\ndepends on the cost function as above, and the mixing operator is UM (β) = e−iβHB , where\n\n\n                                                  7\n\nHB is such that:\n                                    (\n                                     1, x, y ∈ F and Ham(x, y) = 1,\n                      hx|HB |yi =                                                          (4)\n                                     0, otherwise,\n\nwhich connects feasible qubit computational basis states with unit Hamming distance\n(Ham). Section VIII of Reference [1] does not discuss the implementability of UM (β).\nA closely related generalization of QAOA for problems with hard constraints based on\nquantum walks has recently been proposed [31]. However, row-computable feasibility or-\nacles are required to enable mixing between feasible states, which are likely to be more\nexpensive to implement in practice than the approach of this paper.\n    We extended and formalized the approach of Section VIII of Reference [1] with an\neye to implementability, both in the short and long term. We also built on a theory\ndeveloped for adiabatic quantum optimization (AQO) by Hen and Spedalieri [6] and Hen\nand Sarandy [7], though the gate-model setting of QAOA leads to different implementation\nconsiderations than those for AQO. For example, Hen et al. identified driver Hamiltonians\n                      P\nof the form HM = j,k Hj,k , where Hj,k = Xj Xk + Yj Yk , as useful in the AQO setting for\na variety of optimization problems with hard and soft constraints; such mixers restrict the\nmixing to the feasible subspace defined by the hard constraints. Analogously, the unitary\nUM = e−iβHM meets our criteria, discussed in Section 3.1, for good mixing for a variety of\noptimization problems, including those considered in References [6, 7]. Since Hj,k and Hi,l\ndo not commute when |{j, k} ∩ {i, l}| = 1, compiling UM to two-qubit gates is nontrivial.\nOne could Trotterize, but it may be more efficient and just as effective to use an alternative\nmixing operator, such as UM = e−iβHSr · · · e−iβHS2 e−iβHS1 , where the pairs of qubits have\nbeen partitioned into r subsets {Si }i containing only disjoint pairs, motivating in part our\nmore general ansatz.\n    We define as “Hamiltonian-based QAOA” (H-QAOA) the class of QAOA circuits in\nwhich both the phase separator family UP (γ) = e−iγHP and the mixing operator fam-\nily UM (β) = e−iβHM correspond to time evolution under some Hamiltonians HP and\nHM , respectively. (In the example mappings to follow, we consider only phase separators\nUP (γ) = x e−iγg(x) |xihx| that correspond to classical functions and thus also correspond\n          P\n\nto time evolution under some (potentially nonlocal) Hamiltonians, though more general\ntypes of phase separators may be considered). We further define “local Hamiltonian-based\nQAOA” (LH-QAOA) as the subclass of H-QAOA in which the Hamiltonian HM is a sum\nof (polynomially many) local terms.\n    Before discussing design criteria, we briefly mention that there are obvious generaliza-\ntions in which UP and UM are taken from families parameterized by more than a single\nparameter. For example, in Reference [26], a different parameter for every term in the\nHamiltonian is considered. In this paper, we only consider the case of one-dimensional\nfamilies, given that it is a sufficiently rich area of study, with the task of finding good\nparameters γ1 , . . . , γp , and β1 , . . . , βp already challenging enough due to the curse of di-\nmensionality [21]. A larger parameter space may support more effective circuits but in-\ncreases the difficulty of finding such circuits by opening up the design space and making\nthe parameter setting more difficult.\n    We remark that the quantum gate-model setting offers several advantages over Hamiltonian-\nbased algorithms such as AQO and quantum annealing. Higher order (k-local) interactions\nmay be compiled down to two-local gates, and compilations using SWAP gates [22, 35] en-\nable the implementation of quantum operations between qubits that are non-neighboring\nin the physical hardware; indeed, locality and connectivity are both well-known bottle-\nnecks for physical quantum annealing devices. In the longer term, once mature quantum\n\n                                              8\n\nhardware has been built, quantum error correction can be applied to robustly implement\nQAOA."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c003",
+      "locator": "§3.1 pp.9–10",
+      "statement": "3.1 Design Criteria\nHere, we briefly specify design criteria for the three components of a QAOA mapping of\na problem. We expect that as exploration of QAOA proceeds, these design criteria will\nbe strengthened and will depend on the context in which the ansatz is used. For example,\nwhen the aim is a polynomial-time quantum circuit, the components should have more\nstringent bounds on their complexity; without such bounds, the ansatz is not useful as\na model for a strict subset of states producible via polynomially-sized quantum circuits.\nOn the other hand, when the computation is expected to grow exponentially, a simple\npolynomial bound on the depth of these operators might be reasonable. One example\nmight be for exact optimization of the problems considered here; for these problems, the\nworst case algorithmic complexity is exponential, but it is worth exploring whether QAOA\nmight outperform classical heuristics in expanding the tractable range for some problems.\n\nInitial state. We require that the initial state |si be trivial to implement, by which we\nmean that it can be created by a constant-depth (in the size of the problem) quantum circuit\nfrom the |0 . . . 0i state. Here, we often take as our initial state a single feasible solution,\nusually implementable by a depth-1 circuit consisting of single-qubit bit-flip operations X.\nBecause in such a case the initial phase operator only applies a global phase, we may want\nto consider the algorithm as starting with a single-mixing operator UM (β0 ) to the initial\nstate as a first step. In the quantum approximate optimization algorithm, the standard\nstarting state |+ · · · +i is obtained by a depth-1 circuit that applies a Hadamard H gate\nto each of the qubits in the |0 . . . 0i state.\n    This criterion could be relaxed to logarithmic depth if needed. It should not be relaxed\ntoo much: Relaxing the criterion to polynomial depth would obviate the usefulness of the\nansatz as a model for a strict subset of states producible via polynomially-sized quantum\ncircuits. Algorithms with more complex initial states should be considered hybrid algo-\nrithms, with an initialization part and a QAOA part. Such algorithms are of interest in\ncases when one expects the computation to grow exponentially, such as is the case for exact\noptimization for many of the problems here, but might still outperform classical heuristics\nin expanding the tractable range.\n\nPhase-separation unitaries. We require the family of phase-separation operators to\nbe diagonal in the computational basis. In almost all cases, we take UP (γ) = e−iγHf , where\nf is the objective function.\n\nMixing unitaries (or “mixers”).           We require the family of mixing operators UM (β)\nto:\n   • Preserve the feasible subspace: For all values of the parameter β, the resulting unitary\n     takes feasible states to feasible states, and;\n   • Provide transitions between all pairs of states corresponding to feasible points. More\n     concretely, for any pair of feasible computational-basis states x, y ∈ F , there is some\n     parameter value β ∗ and some positive integer r such that the corresponding mixer\n     connects those two states: |hx | UM r (β ∗ ) | yi| > 0.\n\n    In some cases, we may want to relax some of these criteria. For example, if a QAOA\ncircuit is being used as a subroutine within a hybrid quantum-classical algorithm, or in\n\n                                               9\n\na broader quantum algorithm, we may use starting states informed by previous runs and\nthus allow mixing operators that mix less.\n    This framework can be used in many different contexts. Depending on the context, different\nmeasures of success are appropriate. As indicated by the name, the original motivation for\nFarhi et al.’s work was to develop a quantum approximation algorithm, one for which rigorous\nbounds on the approximation ratio can be proven [1, 16]. The same style of algorithm was\nthen applied to exact optimization [20] and sampling [17], which have different measures of\nsuccess. In certain cases, rigorous performance guarantees can be provided in these contexts,\ne.g., for the Grover problem in Reference [19]. Alternatively, it can be applied as a heuristic\napproach for any of exact optimization, approximate optimization, or sampling. In these cases,\nthe measure of success is not in terms of rigorous analytical bounds, but rather empirical\ntypical time-to-solution or approximation ratio or sample quality within a given time. Our\napproach facilitates low-resource constructions that support empirical evaluation of QAOA as\na heuristic for a variety of combinatorial optimization problems, and is agnostic as to which\nsuccess criterion is being used for evaluation."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c004",
+      "locator": "§4.1 p.10 Eq.5",
+      "statement": "4.1 Example: Max-κ-ColorableSubgraph\nProblem.           Given a graph G = (V, E) with n vertices and m edges, and κ colors,\nmaximize the size (number of edges) of a properly vertex-κ-colorable subgraph.\n   The domain F is the set of colorings x of G, an assignment of a color to each vertex.\n(Note that here and throughout, the term “colorings” includes improper colorings.) The do-\nmain F can be represented as the set of length n strings over an alphabet of κ characters,\nx = x1 x2 . . . xn , where xi ∈ [κ]. The objective function f : [κ]n → N counts the number of\nproperly colored edges in a coloring:\n                                            X\n                                 f (x) =             NEQ(xu , xv ).                           (5)\n                                           {u,v}∈E\n\n     We then built up machinery to define mixing operators for a QAOA approach to this\nproblem. Since some mixing operators are more naturally expressed in one encoding rather\nthan another, we found it useful to describe different mixing operators in different encod-\nings, though we emphasize that doing so is merely for convenience; all mixing operators\nare encoding-independent, so the descriptions may be translated from one encoding to an-\nother. The domain F is naturally expressed as strings of d-dits, a d-valued generalization\nof bits. For the present problem, d = κ. In addition to discussing colorings as strings of\ndits, we used a “one-hot” encoding into nκ bits, with xi,c indicating whether or not vertex\ni is assigned color c.\n     Figure 2 below shows a mapping to qubits in the one-hot encoding for Max-κ-ColorableSubgraph.\nWe explain this and other possible mappings generally over the remainder of the section.\n\n                                                10\n\nFigure 2: Example: Quantum alternating operator ansatz mapping for Max-κ-ColorableSubgraph with\nκ = 3 in the one-hot encoding. The 4-node graph on the left is mapped to 12 qubits on the right, one\nvertical layer for each color. The solid lines show pairs of qubits acted on by the phase operator, which\nchecks if adjacent vertices have the same color. The dashed lines show the qubits acted on by the\nmixing operator, which mixes the possible colors of each vertex independently."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c005",
+      "locator": "§4.1.1 p.11",
+      "statement": "r-nearby-values      single-qudit mixer.      Let Ur-NV (β) = e−iβHr-NV , where Hr-NV =\nPr  i           † i                                         Pd−1\n   i=1 X̆ + (X̆ ) , which acts on a single qudit, with X̆ =    a=0 |a + 1i ha|. We identified\ntwo special cases by name: The “single-qudit ring mixer” for r = 1, Hring = H1-NV and\nthe “fully-connected” mixer for r = d − 1, HFC = H(d−1)-NV . Whenever we introduced a\nHamiltonian, we also implicitly introduced its corresponding family of unitaries, as with\nHr-NV and Ur-NV (β).\n     The single-qudit ring mixer is a cornerstone of many of the mixing constructions that\nwe discuss. We concentrated on qubit encodings thereof, given the various projections of\nhardware with at least 40 qubits that will be available in the next year or two [11, 12],\nthough it could alternatively be implemented directly using a qudit-based architecture.\nWe explored two natural encodings of a qudit into qubits: (1) The one-hot encoding\nusing d qubits, in which each qudit basis state |ai, a = 0, 1, . . . , d − 1, is encoded as\n|0i⊗a ⊗ |1i ⊗ |0i⊗d−1−a ; and (2) the binary encoding using dlog2 de qubits, in which each\nqudit state |ai is encoded as the qubit computational basis state labeled by the binary\nrepresentation of the integer a. The one-hot encoding uses more qubits but supports\na simpler compilation of the single-qudit ring mixer for general d, both in the sense of\nit being much easier to write down a compilation, and in the sense that it uses many\nfewer two-qubit gates; in the one-hot encoding, 2-local mixing interactions suffice, whereas\nbinary encoding requires dlog2 de-local Hamiltonian terms, with the corresponding unitary\nrequiring further compilation to two-qubit gates.\n\n\n\n                                                   11"
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c006",
+      "locator": "§4.1.1 p.12 Eq.6",
+      "statement": "(enc)\n    In the one-hot encoding, the single-qudit ring mixer is encoded as a qubit unitary Uring\ncorresponding to the qubit Hamiltonian:\n                                                d−1\n                                       (enc)    X\n                                    Hring =           (Xa Xa+1 + Ya Ya+1 ) ,                                        (6)\n                                                a=0\n\nwhich acts on the qubit Hilbert space in a way that preserves the Hamming weight of\ncomputational basis states and acts as Uring on the encoded subspace spanned by unit\nHamming weight computational basis states.\n               (enc)\n   Although Hring is 2-local, its terms do not mutually commute. There are several im-\n                                                                                                                   (enc)\nplementation options. First, hardware that natively implements the multiqubit gate Uring\ndirectly may be plausible (much as quantum annealers already support the simultaneous\napplication of a Hamiltonian to a large set of qubits), but most proposals for universal\nquantum processors are based on two-qubit gates, so a compilation to such gates is de-\nsirable both for applicability to hardware likely to be available in the near term and for\nerror-correction and fault tolerance in the longer term. Second, we could use constructions\n                                                      (enc)\nused in quantum many-body physics to compile Uring into a circuit of 2-local gates [38].\n                                      (enc)\nThird, the multiqubit gate Uring could be implemented approximately via Trotterization\nor other Hamiltonian simulation algorithms. A different approach, and the alternative we\nexplore most extensively here, is to implement a different unitary rather than Ur-NV , one\nrelated to Ur-NV , and sharing its desirable mixing properties, as encapsulated in the design\ncriteria of Section 3.1, which is easier to implement. The form of the circuit obtained by\nTrotterization is suggestive. We considered sequentially applying unitaries corresponding\nto subsets of terms in the Hamiltonian, each subset chosen in such a way that the corre-\nsponding unitary is readily implementable. This reasoning mirrors the relation of H-QAOA\ncircuits to Trotterized AQO. We give a few examples of mixers obtained in this way."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c007",
+      "locator": "§4.1.1 pp.12–13 Eqs.7–10",
+      "statement": "Parity single-qudit ring mixer.           Still in the one-hot encoding, we partitioned the d\nterms e−iβ(Xa Xa+1 +Ya Ya+1 ) by the parity of their indices. Let:\n\n                                  Uparity (β) = Ulast (β)Ueven (β)Uodd (β),                                         (7)\n\nwhere:\n\n                               e−iβ(Xa Xa+1 +Ya Ya+1 ) ,                               e−iβ(Xa Xa+1 +Ya Ya+1 ) ,\n                      Y                                                        Y\n   Uodd (β) =                                                   Ueven (β) =                                         (8)\n                 a odd, a6=n                                                  a even\n                 (\n                     e−iβ(Xd X1 +Yd Y1 ) , d odd,\n   Ulast (β) =                                                                                                      (9)\n                     I,                    d even.\n\n    Such “XY” gates are natively implemented on certain superconducting processors [39].\n    It is easy to see that the parity single-qudit ring mixer preserves the Hamming weight\nand hence meets the first criterion of keeping the evolution within the feasible single-qudit\nsubspace. To see that it also meets the second, providing transitions between all feasible\ncomputational basis states, it is useful to consider the quantum swap gate, which behaves\nin exactly the same way as the XY gate on the subspace spanned by {|0i 1j i , |1i 0j i}. The\nswap gate SWAPi,j = 12 (I + Xi Xj + Yi Yj + Zi Zj ) is both unitary and Hermitian, and thus:\n\n                                 eiθSWAPi,j = cos(θ)I + i sin(θ)SWAPi,j .                                          (10)\n\n   For 0 < β < π/2, each term in the parity single-qudit ring mixer is a superposition of a\nswap gate and the identity. A single application of Uparity (β) will have nonzero transition\n\n                                                           12\n\namplitudes only between pairs of colors with indices no more than two apart. Nevertheless,\nthis mixer meets the second criteria because all possible orderings of d swap gates appear in\nd d2 e repeats of the parity operator for any 0 < β < π/2, thus providing nonzero amplitude\ntransitions between all feasible computational basis states for a single-vertex graph.\n      When d is an integer power of two, there is also a straightforward, though more resource-\nintensive, compilation of the parity single-qudit ring mixer using the binary encoding.\nApplying a Pauli X gate to the least-significant qubit acts as Heven on the encoded subspace.\nIncrementing the register by one, applying the Pauli gate to the least-significant qubit,\nand finally decrementing the register by one overall acts as Hodd . Therefore, we can\nimplement Uparity by incrementing the register by one, applying an X(β) = e−iβX to\nthe least-significant qubit, decrementing the register by one, and then again applying an\nX(β) gate to the least-significant qubit. For an l-bit register, each incrementing and\ndecrementing operation can be written as a series of l multiply-controlled X gates, with\nthe numbers of control ranging from 0 to l − 1.\n\nRepeated parity single-qudit ring mixers. As we mentioned above, a single appli-\ncation of Uparity (β) will have nonzero transition amplitudes only between pairs of colors\nwith indices no more than two apart, which suggests that it may be useful to repeat the\nparity mixer within one mixing step."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c008",
+      "locator": "§4.1.1 p.13 Eqs.11–12",
+      "statement": "Partition single-qudit ring mixers.              We now generalize the above construction for\nthe parity single-qudit ring mixer to more general partition mixers. For a given ordered\npartition P = (P1 , . . . , Pp ) of the terms of Hr-NV such that all pairs of terms within a Pi\nact on disjoint states of the qudit, let:\n\n                           UP-r-NV (β) = UPp -XY (β) · · · UP1 -XY (β),                      (11)\n\nwhere:\n                                                       e−iβ(|aihb|+|biha|) .\n                                              Y\n                             UP -XY (β) =                                                    (12)\n                                            {a,b}∈P\n\n    By construction, in the one-hot encoding, the terms of UP -XY commute (because they\nact on disjoint pairs of qubits), and so the ordering does not matter; all can be implemented\nin parallel. We call UP-r-NV the “partition P” r-nearby-values single-qudit ring mixer, and\nUr-NV the “simultaneous” r-nearby-values single-qudit ring mixer to distinguish the latter\nfrom the former. The latter is member of H-QAOA, while the former is not.\n    Even more generally, for a set of single-qudit ring mixers {Hα } indexed by some α and\nan ordered partition P = (P1 , . . . , Pp ) thereof, in which the single-qudit\n                                                                       P        mixers within each\n                                                                   −iβ     H\npart mutually hcommute, we defined\n                                i       a simultaneous version, e        α   α\n                                                                               and a P-partitioned\n         QP     Q        −iβH\nversion, i=1      α∈Pi e          , where the order of the product over the elements of each\n                              α\n\npart does not matter because they commute, and the order of the product over the parts\nof the partition is given by their ordering within the ordered partition P."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c009",
+      "locator": "§4.1.1 pp.13–14 Eq.13",
+      "statement": "Binary single-qudit mixer for d = 2l . We now return briefly to the binary encoding,\nand describe a different single-qudit mixer. An alternative to the r-nearby values single-\nqudit mixer, which is easily implementable using the binary encoding when d = 2l is a\npower of two, is the “simple binary” single-qudit mixer:\n                                                       l\n                                          (enc)        X\n                                       Hbinary =             Xi ,                            (13)\n                                                       i=1\n\n\n\n                                                  13\n\nwhere Xi acts on the ith qubit in the binary encoding of the qudit. Since the ordering of\nthe colors was arbitrary to begin with, it does not much matter whether the Hamiltonian\nmixes nearby values in the ordering or mixes the colors in a different way, in this case to\ncolors with indices whose binary representations have Hamming distance 1.\n    When d is not a power of 2, a straightforward generalization of the binary single-qudit\nmixer experiences difficulty in meeting the first of the design criteria, since swapping one\nof the bit values in the binary representation may take the evolution out of the feasible\nsubspace. While requiring d to be a power of 2 restricts its general applicability, the binary\nsingle-qudit mixer could be useful in some interesting cases, such as 4-coloring. For 2-\ncoloring (a problem equivalent to MaxCut), the full binary single-qudit mixer is simply\nthe standard mixer X. We use this encoding in Section 5.2 to handle slack variables in a\nsingle-machine scheduling problem, a case in which there is flexibility in the upper range\nof the integer to be encoded, allowing us to round up to the nearest power of two when\nneeded."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c010",
+      "locator": "§4.1.2 pp.14–15 Eqs.14–17",
+      "statement": "4.1.2   Full QAOA Mapping\nHaving introduced several partial mixers for single qudits, we now show a complete QAOA\ncircuit for MaxColorableSubgraph with n vertices, m edges, and κ colors, compiled to\n2-local gates on qubits. Using the one-hot encoding, we require nκ qubits.\n\nMixing operator.        We used as the full mixer a parity ring mixer made up of parity\nsingle-qudit ring mixers, one for each of the qudits corresponding to each vertex:\n                                            n\n                                            Y       (enc)\n                                     UM =         Uv,parity .                            (14)\n                                            v=1\n\n    The single qubit mixers act on different qubits and can be applied in parallel. The\noverall parity mixing operator required a depth-2 or depth-3 circuit (for even and odd κ,\nrespectively) of nκ gates. Other single-qudit mixers we defined above, including r repeats\nof the parity ring mixer, other partitioned mixers, or the binary mixer, could be used in\nplace of the parity single-qudit mixer in this construction. All of these unitary mixers\nby construction meet our first criterion for a mixer: Keeping the evolution in the feasible\nsubspace. Further, each of these mixers, after at most d κ2 e repeats, provides nonzero\namplitude transitions between all colors at a given vertex, with the product providing\ntransitions between any two feasible states.\n\nPhase-separation operator.         The objective function can be written in classical one-hot\nencoding as:\n                                         X      k\n                                                X\n                                  m−                 xu,a xv,a ,                         (15)\n                                       {u,v}∈E a=1\n\nwhere xv,a = 1, indicating that vertex v has been assigned color a. To obtain a phase-\nseparation Hamiltonian, we substituted (I − Z)/2 for each binary variable to obtain:\n                                             κ\n                         4−κ      1 X X\n                 HP0 =       mI +               (Zu,a + Zv,a − Zu,a Zv,a ) .             (16)\n                          4       4 {u,v}∈E a=1\n\n   The constant term affects only a physically-irrelevant global phase, and since we are only\nconcerned about the feasible subspace, we can disregard each sum κa=1 Zu,a of all κ single\n                                                                    P\n\nZ operators corresponding to a single qudit, since they multiply each of the d Hamming\n\n                                             14\n\nweight 1 elements corresponding to the d single qudit values by the same constant, resulting\nin a global phase. Removing those terms and rescaling, the phase separator now has the\nsimpler form:\n                                                        κ\n                                   (enc)         X      X\n                                 HP        =                 Zu,a Zv,a ,                      (17)\n                                               {u,v}∈E a=1\n\nwhere Zv,a acts on the ath qubit in the one-hot encoding of the vth qudit, corresponding\nto coloring vertex v with color a. The phase separator requires a circuit containing mκ\ntwo-qubit gates with depth at most DG + 1, where DG is the maximum degree over all\nvertices in the instance graph G.\n    Translated back to acting on qudits, Equation (17) acts as HP = Hg (as defined in\nEquation (3)), where g(x) = κm − 4f (x). We refer to this function g as the “phase\nfunction”, which will typically be an affine transformation of the objective function, which\ncorresponds simply to a physically irrelevant global phase and a rescaling of the parameter.\nDefining HP using such a phase function allows us to write a simpler encoded version\n  (enc)\nHP      that corresponds exactly to HP , without qualification, on the encoded subspace.\n\nInitial state.     Any encoded coloring can be generated by a depth-1 circuit of at most\nn single-qubit X gates. A reasonable initial state is one in which all vertices are assigned\nthe same color. Alternatively, we could start with any other feasible state, or the initial\nstate could be obtained by applying one or more rounds of the mixer to a single feasible\nstate, so that the algorithm begins with a superposition of feasible states.\n    The circuit depth and gate count for the full algorithm will increase when compiling to\nrealistic near-term hardware with architectures that have nearest neighbor topological con-\nstraints limiting between which pairs of physical qubits two-qubit gates can be applied. See\nReference [22] for one approach for compiling to realistic hardware with such constraints.\n    Further investigation is needed to understand which mixers and initial states, for a\ngiven resource budget, result in more or less effective algorithms, and whether some have\nan advantage with respect to finding good parameters γ1 , . . . , γp , and β1 , . . . , βp or being\nrobust to error."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c011",
+      "locator": "§4.2 pp.15–16 Eqs.18–22",
+      "statement": "4.2 Example: MaxIndependentSet\nProblem. Given a graph G = (V, E), with |V | = n and |E| = m, find the largest subset\nV 0 ⊂ V of mutually non-adjacent vertices.\n    This problem was discussed in Section VII of Reference [1] as a “variant” of the quan-\ntum approximate optimization algorithm introduced in that paper. To handle this problem,\nFarhi et al. suggested restricting the evolution to what we are calling the feasible subspace\nof the overall Hilbert space, the subspace spanned by computational basis elements cor-\nresponding to independent sets, through modification of what we are calling the mixing\noperator. We made the construction of the H-QAOA mixer Farhi et al. defined more ex-\nplicit, and introduced partitioned mixers that have implementation advantages over the\nH-QAOA, or simultaneous, mixer defined in Farhi et al.\n    The configuration space is the set of n-bit strings, representing subsets V 0 ⊂ V of\nvertices, where i ∈ V 0 if and only if xi = 1. The domain F is represented by the subset\nof all n-bit strings corresponding to independent sets of G. In contrast to the domain\nfor MaxColorableSubgraph, this domain is dependent on the problem instance, not just\non the size of the problem. Because the configuration is already bit-based, some aspects\nof mapping this problem to QAOA are simpler, but the partitioned mixing operators are\nmore complicated in that they require controlled operation.\n\n\n                                                   15\n\n    To support the discussion of controlled operators, we used the notation Λy (Q) to indi-\ncate a unitary target operator Q applied to a set of target qubits controlled by the state y\nof a set of control qubits:\n\n                                              |y0 i hy0 | ⊗ I + |yi hy| ⊗ Q.\n                                      X\n                          Λy (Q) =                                                         (18)\n                                     y0 6=y\n\n   More generally, we used Λχ (Q) when the operation was controlled on a predicate χ:\n                                   X                         X\n                       Λχ (Q) =             |yi hy| ⊗ I +            |yi hy| ⊗ Q.          (19)\n                                  y:¬χ(y)                   y:χ(y)\n\n    Whether the subscript of Λ is a string or predicate will be clear from context. For a\nHamiltonian HQ such that Q = e−iHQ , we can write the controlled unitary Equation (19)\nas:\n                                  Λχ (Q) = e−iHχ ⊗HQ .                               (20)\n    We refer to Hχ ⊗ HQ as the controlled Hamiltonian, χ-controlled-HQ . Note that the\nHamiltonian Hχ that acts as the predicate χ on computational basis states, in the sense\nof Equation (3), is precisely the projector Hχ = x:χ(x)=1 |xihx| that projects onto the\n                                                  P\n\nsubspace on which the predicate is 1. We used this relation to connect corresponding\ncontrolled Hamiltonians and controlled unitaries. In particular, when we want to apply a\nphase only on the part of the Hilbert space picked out by a predicate χ, we can write:\n                                                  \n                                      Λχ e−iθ = e−iθHχ ,                                   (21)\n\nwhere we have adapted the control notation of Equation (20) to mean applying the oper-\nator Q = e−iθ to zero target qubits. We often compile controlled unitaries (both phase\nseparators and mixers) by using ancilla qubits to intermediate the control, e.g., for a single\nancilla qubit (initialized at |0i and returned thereto):\n\n                      (Λχ (Q))(comp) = Λχ (Xanc ) Λxanc (Q) Λχ (Xanc ) .                   (22)\n\n   We explore in detail the construction of such controlled Hamiltonians and unitaries in\nReference [5]."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c012",
+      "locator": "§4.2.1 p.16, prose before Eq.23",
+      "statement": "Given an independent set V 0 , we can add a vertex w ∈/ V 0 to V 0 while maintaining feasibility\nonly if none of its neighboring vertices nbhd(w) are already in V 0 . On the other hand,\nwe can always remove any vertex w ∈ V 0 without affecting feasibility."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c013",
+      "locator": "§4.2.1 pp.16–17 Eqs.23–24",
+      "statement": "operation at a vertex, controlled by its neighbors (adjacent vertices), suffices both to remove\nand add vertices while maintaining the independence property. These classical moves\ninspire the controlled-bit-flip partial mixing operators.\n                                                                        |V |\n    In general, for a string y and a set of indices V , let yV = (yvi )i=1 be the substring of\ny in lexicographical order of the indices. In particular, let xnbhd(v) = (xw )w∈nbhd(v) . (The\nordering of the characters within the substring is arbitrary, because we only use this as\nthe argument to predicates that are symmetric under permutation of the arguments.) For\neach vertex, we defined the partial mixer as a multiply-controlled X operator:\n                            HCX,v = Xv HNOR(xnbhd(v) )\n                                    = 2−Dv Xv                                              (23)\n                                                        Y\n                                                              (I + Zw ),\n                                                    w∈nbhd(v)\n\n\n\n                                                   16\n\nwith corresponding partial mixing unitary, a multiply-controlled-X(β) single-qubit rota-\ntion:\n                            UCX,v (β) = e−iβHCX,v\n                                                                    \n                                      = ΛNOR(xnbhd(v) ) e−iβXv                                 (24)\n                                      = ΛNOR(xnbhd(v) ) (Xv (β)) ,\n\nwhere Xv (β) is the single-qubit operator Xv (β) = e−iβXv . Since Xv is both Hermitian and\nunitary, e−iβXv is a linear combination of the identity and Xv for 0 < β < π/2."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c014",
+      "locator": "§4.2.2 p.17 Eq.25",
+      "statement": "4.2.2   Full QAOA Mapping\n                                     Pn\nMixing operators.       Let HCX =      i=1 HCX,vi . We defined two distinct types of mixers:\n\n   • The simultaneous controlled-X mixer, Usim-CX (β) = e−iβHCX , and;\n                                                                         Q|P| Q\n   • A class of partitioned controlled-X(β) mixers, UP-CX (β) =           i=1   v∈Pi UCX,v ,\n\nwhere P is an ordered partition of the partial mixers, in which each part contains mutu-\nally commuting partial mixers. Since the partial mixers often do not commute, different\nordered partitions often result in different mixers. By design, both the simultaneous and\npartitioned mixers restrict evolution to the feasible subspace. With respect to the second\ndesign criterion, there is nonzero transition amplitude from the |0i⊗n state corresponding\nto the empty set to all other independent sets; for 0 < β < π/2, we got terms corre-\nsponding to products of the individual control-bit-flip operators for all subsets of vertices,\nincluding those corresponding to independent sets. (For those subsets S not corresponding\nto independent sets, the product will result in a independent set V 0 ∈ S that does not\ninclude vertices in S which have neighbors whose controlled-bit-flip preceded them in the\npartition order; thus, different ordered partition affects the amount of nonzero amplitude\nin the states corresponding to independent sets.) Two applications of any such partitioned\nmixer result in nonzero amplitude between any two feasible states. An interesting question\nis how different ordered partitions affect the ease with which good parameters can be found\nand the quality of the solutions obtained.\n    Partitioned mixers are generally easier to compile than the simultaneous mixer, since\nthe partitioned mixer is a product of multiqubit-controlled-n o t operators (generalized\nToffoli gates) on at most DG + 1 qubits. Altogether, this construction uses n partial\nmixers, which can then be compiled into single- and two-qubit gates. For many graphs,\npartitions in which each set contains multiple commuting partial mixers exist, reducing\nthe depth.\n\nPhase-separation operator.          The objective function is the size of the independent\nset, or f (x) = ni=1 xi , which we could translate into a phase-separating Hamiltonian via\n                P\n\nsubstitution of (I −Z)/2 for each binary variable. Instead, we used affine transformation of\nthe objective function g(x) = n − 2f (x), which, when translated, yields a phase separation\noperator of a simpler form:\n                                                    n\n                               UP (γ) = e−iγHg =          e−iγZi ,\n                                                    Y\n                                                                                               (25)\n                                                    i=1\n\nwhich is simply a depth-1 circuit of n single-qubit Z-rotations.\n\nInitial state.    A reasonable initial state is the trivial state |si = |0i⊗n corresponding to\nthe empty set.\n\n                                             17"
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c015",
+      "locator": "§4.3.1 p.18 Eqs.26–29",
+      "statement": "4.3 Example: MaxColorableInducedSubgraph\nProblem.       Given κ colors, and a graph G = (V, E) with n vertices and m edges, find\nthe largest induced subgraph that can be properly κ-colored.\n    The induced subgraph of a graph G = (V, E) for a subset of vertices W ⊂ V is the\ngraph H = (W, EW ), where EW = {{v, w} ∈ E : v, w ∈ W }. The configuration space is\nthe set [κ + 1]n of (κ + 1)-dit strings of length n, corresponding to partial κ-colorings of\nthe graph: xv = 0 indicates that vertex v is uncolored and xv = c > 0 indicates that the\nvertex has color c. The induced subgraph is defined by the colored vertices. The domain is\nthe set of proper partial colorings, those in which two colored vertices that are adjacent in\nG have different colors. The objective function f : [κ + 1]n → N is the number of vertices\nthat are colored:                           X\n                                   f (x) =     NEQ(xv , 0).                              (26)\n                                                v\n\n\n4.3.1    Controlled Null-Swap Mixer at a Vertex\nThe controlled null-swap partial mixer we defined has elements of the mixers we saw for\nthe previous two problems, combining the control by vertex neighbors from MaxIndepen-\ndentSet and the color swap from MaxColorableSubgraph. Here, however, we made sub-\nstantial use of the uncolored state, and at each vertex only considered swapping a color\nwith uncolored status. An uncolored vertex can be assigned color c, maintaining feasibility,\nas long as none of its neighbors are colored c, whereas uncoloring a vertex always preserves\nfeasibility. This suggests a mixer may be obtained by swaps between each color and the\nuncolored state, controlled for each vertex by the colors of its neighboring vertices to en-\nsure feasibility. This reasoning in terms of classical moves inspires, for problems containing\nNEQ constraints, the controlled null-swap partial mixing Hamiltonian:\n                    HNS,v,a = (|ai h0|v + |0i ha|v ) HNONE(xnbhd(v) ,a)\n                                                                                                      (27)\n                                                            Y\n                             = (|ai h0|v + |0i ha|v )                 (Iw − |ai ha|w ) ,\n                                                         w∈nbhd(v)\n\nwith corresponding controlled null-swap-rotation mixing unitary:\n                                                                                              \n\n            UNS,v,a (β) = ΛNONE(xnbhd(v) ,a) e−iβ (|aih0|v +|0iha|v ) +\n                                                                                X\n                                                                                       |bi hb|v  ,   (28)\n                                                                             b∈{0,a}\n                                                                              /\n\nwhere:\n                                                  |y|\n                            ^                   ^ ^                         ^     ^\n           NONE(y, A) =          NEQ(y, a) =              NEQ(y, a) =                     NEQ(y, a)   (29)\n                           y∈y                 a∈A i=1                      a∈A i∈[|y|]\n                           a∈A\n\nis shorthand for none of the variables in y having value any of the values in A; when\nA = {a} is a singleton set, we write simply NONE(y, a) = NONE(y, {a})."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c016",
+      "locator": "§4.3.2 pp.18–19 Eqs.30–33",
+      "statement": "4.3.2    Full QAOA Mapping\nMixing operators.          Define:\n                                               n X\n                                               X κ\n                                      HNS =               HNS,i,a .                                   (30)\n                                               i=1 a=1\n\n   We defined two distinct types of mixers:\n\n                                                    18\n\n    • The simultaneous controlled null-swap mixer, Usim-NS (β) = e−iβHNS , and;\n                                                                                 Qκ        Q|P| Q\n    • A family of partitioned controlled null-swap mixers, UP-NS (β) =               a=1    i=1   v∈Pi UNS,v,a .\n\n    Again, we have a variety of partitioned mixers, each specified by an ordered partition\nP of the vertices such that for each color the terms corresponding to the vertices in the\npartition commute. We segregated the colors into separate stages, but other orderings are\npossible.\n    We used the one-hot encoding of Section 4.1, but with additional variables xv,0 for\nthe uncolored states: The binary variables for each vertex v are xv,0 , xv,1 , . . . , xv,k . This\nencoding uses n(κ + 1) computational qubits. In this encoding, a single partial mixer has\nthe form:\n                                                                                \n                       (comp)\n                     UNS,v,a (β) = ΛNOR(x̄nbhd(v),a ) e−iβ(Xv,0 Xv,a +Yv,a Yv,0 ) ,                   (31)\n\nwhere x̄nbhd(v),a = (xw,a )w∈nbhd(v) . Reasoning similar to that we used for the mixers\ndiscussed for the MaxIndependentSet and MaxColorableSubgraph problems shows that this\nmixer has nonzero transition amplitude between any feasible computational-basis state and\nthe trivial state corresponding to the empty set as the induced subgraph. Two applications\nof this mixer give nonzero transition amplitudes between any two feasible computational-\nbasis states.\n    To ease compilation, each partial mixer can be implemented as:\n                                                                         \n   (comp)\n UNS,v,a (β) = ΛNOR(x̄nbhd(v),a ) (Xanc ) Λxanc e−iβ(Xv,0 Xv,a +Yv,a Yv,0 ) ΛNOR(x̄nbhd(v),a ) (Xanc ) ,\n                                                                                                   (32)\nwhere the control is intermediated by an ancilla qubit, which is initialized and returns to\nthe zero state. Altogether, this construction uses κn partial mixers, which can then be\ncompiled into single- and two-qubit gates. For many graphs, partitions in which each set\ncontains multiple commuting partial mixers exist, reducing the depth.\n\nPhase-separation operator. We can translate the objective function to a Hamiltonian\nas usual, or translate a linear modification of the objective function to obtain a simpler\nform. The phase separator function g(x) = n − 2f (x) yields the simple phase separator\nHamiltonian:\n                                      (comp)   X\n                                   HP        =    Zv,0 ,                              (33)\n                                                         v\nfor which the corresponding unitary operator can be implemented using a depth-1 circuit\nof n single-qubit Z-rotations.\n                                                                          ⊗n\nInitial state.      A reasonable initial state is |si = |1i ⊗ |0i⊗κ              , corresponding to all\nvertices uncolored."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c017",
+      "locator": "§4.4 pp.19–20",
+      "statement": "4.4 Example: MinGraphColoring\nProblem. Given a graph G = (V, E), find the minimal number of colors k ∗ required to\nproperly color it.\n   A graph that can be κ-colored but not (κ−1)-colored is said to have chromatic number κ.\nWe took as our configuration space the set of κ-dit strings of length n, where κ = DG + 2.\nThe domain F is the set of proper colorings, many of which will use fewer than κ colors.\nWith DG + 2 colors, as we explain next, it is possible to get from any proper coloring to\nany other by local moves while staying in the feasible subspace, a property we made use\n\n                                                    19\n\nof in designing mixing operators. We comment that it may be advantageous to take use\na larger number of colors since that may promote mixing, but the tradeoffs there would\nneed to be determined in a future investigation.\n    It is easy to see that any graph can be colored with DG + 1 colors. To see that\nκ = DG + 2 suffices to get between any two DG + 1 colorings, first recognize that given a\nDG + 2 coloring, one can always obtain a DG + 1 coloring by simply choosing a color and\nrecoloring each vertex currently colored in that color with one of the other colors, since\nat least one of those colors will not be used by its neighbors. This move is local, in that\nit depends only on the neighborhood of the vertex. Now, given two DG + 1 colorings C\nand C 0 , we iterated through colors c to tranform between the two colorings via local moves\nwhile staying in the feasible space. Let S 0 ⊂ V be the set of vertices colored c in C 0 , and\nlet S ⊂ S 0 be the set of vertices in S 0 that are not colored c in C. Consider all neighbors\nof vertices in S. For any neighbor colored c, color it with the unused color. We are now\nfree to color all vertices in S with color c. Iterating through the κ colors provides a means\nof getting from one DG + 1 coloring to another by local moves that remain in the feasible\nspace."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c018",
+      "locator": "§4.4.1 p.20 Eqs.34–35",
+      "statement": "4.4.1   Partial Mixer at a Vertex\nWe used a controlled version of the mixer in Section 4.1 that allows a vertex to change colors\nonly when doing so would not result in an improper coloring; we may swap colors a and b\nat vertex v only if none of its neighbors are colored a or b. The partial mixer we defined has\na similar form to the controlled null-swap partial mixer defined in Equations (27) and (28)\nbut supports color changes between any two colors at a vertex, rather than only between\ncolored and uncolored. Define the controlled-swap partial mixing Hamiltonian:\n\n             HCS,v,{a,b} = (|aihb|v + |biha|v ) HNONE(xnbhd(v) ,{a,b})\n                                                                                                      (34)\n                                                        Y\n                         = (|aihb|v + |biha|v )               (Iw − |ai ha|w − |bi hb|w ) ,\n                                                  w∈nbhd(v)\n\nwith corresponding controled-swap-rotation mixing unitary:\n                                                                                              \n\n          UCS,v,{a,b} = ΛNONE(xnbhd(v) ,{a,b}) e−iβ (|aihb|v +|biha|v ) +\n                                                                              X\n                                                                                       |ci hc|v  ,   (35)\n                                                                             c∈{a,b}\n                                                                              /\n\nwhere NONE(x, A) was defined in Equation (29). These mixers are controlled versions\nof the single qudit fully-connected mixer of Section 4.1, rather than the single qudit ring\nmixer, which makes sure that every possible state is reachable."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c019",
+      "locator": "§4.4.2 pp.20–21 Eqs.36–40",
+      "statement": "4.4.2   Full QAOA Mapping\nMixing Operator.          Let:\n                                             XX\n                                    HCS =               HCS,v,{a,b} .                                 (36)\n                                              v   a,b\n\nWe defined two types of mixers:\n\n   • The simultaneous controlled-swap mixer:\n\n                                      Usim-NS (β) = e−iβHCS , and;                                    (37)\n\n\n                                                  20\n\n   • A family of partitioned controlled-swap mixers:\n                                                    |P|\n                                                   YY   Y\n                                 UP-NS (β) =                      UCS,v,{a,b} (β) .                     (38)\n                                                   a,b i=1 v∈Pi\n\n\n    As before, each partitioned mixer is specified by an ordered partition P of the vertices\nsuch that, for each color, the partial mixers for vertices in one set of the partition all\ncommute with each other. Altogether, this construction uses (κ − 1)κn/2 partial mixers,\nFor many graphs, partitions in which each set contains multiple commuting partial mixers\nexist, allowing different partial mixers to be carried out in parallel, reducing the depth.\n\nPhase-separation operator.              The objective function, f : [κ]n → Z+ , is:\n                                      κ\n                                      X\n                            f (x) =         OR(EQ(x1 , a), . . . , EQ(xn , a)),                         (39)\n                                      a=1\n\nwhich counts the numbers of colors used. Let g(x) = κ − f (x) be the phase operator that\ncounts the number of colors not used. Let HNONE(x,a) be the projector onto the subspace of\nH spanned by the states corresponding to strings in [κ]n that do not contain the character\n                 P\na. We have Hg = a HNONE(x,a) , so:\n                                                        κ\n                              UP (γ) = e−iγHg =               e−iγHNONE(x,a) .\n                                                        Y\n                                                                                                        (40)\n                                                        a=1\n\n\n\nInitial state.     For the initial state, we used an easily found DG + 1 (or DG + 2) coloring."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c020",
+      "locator": "§4.4.3 pp.21–22 Eqs.41–44",
+      "statement": "4.4.3   Compilation in One-Hot Encoding\nWe now give partial compilations of the elements of the mapping to qubits using the one-\nhot encoding.\n\nMixer.     In the one-hot encoding, the controlled-swap mixing Hamiltonian can be written\nas:\n            (comp)\n          HCS,v,{a,b} = (Xv,a Xv,b + Yv,a Yv,b ) HNOR(xnbhd(v),{a,b} )\n                       = 2−Dv −1 (Xv,a Xv,b + Yv,a Yv,b )\n                                                                     Y        Y\n                                                                                      (Iw,c + Zw,c )    (41)\n                                                                  w∈nbhd(v) c∈{a,b}\n\nwith the corresponding unitary written as:\n                                                                                          \n                 UCS,v,{a,b} (β) = ΛNOR(xnbhd(v),{a,b} ) e−iβ (Xv,a Xv,b +Yv,a Yv,b ) ,\n                   (comp)\n                                                                                                        (42)\n                                                                                 \nwhere, for a string doubly indexed y = (yi,j )i,j , yA,B = (yi,j )i∈A                   denotes the substring\n                                                                                  j∈B\nconsisting the characters yi,j for which i ∈ A and j ∈ B, in lexicographical ordering of the two\nindices. In particular, xnbhd(v),{a,b} indicates the bits corresponding to coloring the neighbors\nof v either color a or color b. The ΛNOR(xnbhd(v),{a,b} ) dictates that none of the neighbors of\n                                                                         (comp)\nv take value a or b for the swap to be performed. Each UCS,v,{a,b} is a controlled gate with\n2Dv control qubits and two target qubits. Altogether, the full mixing Hamiltonian can be\nimplemented using κ(κ − 1)n/2 controlled gates on no more than DG + 2 qubits.\n\n                                                     21\n\nPhase separator.        Let UP,a (γ) = e−iγHNONE(x,a) , so that the phase separator Equa-\ntion (40) can be written as UP (γ) = κa=1 UP,a (γ). Each partial phase separator can\n                                       Q\n\nalternatively be written as:                            \n                               UP,a = ΛNONE(x,a) e−iγ .                              (43)\nInitial state.     Any coloring can be prepared in depth 1 using n single-qubit X gates:\n                                              n\n                                                           !\n                                                   Xi,xi |0i⊗nκ .\n                                              Y\n                                     |xi =                                                       (44)\n                                             i=1"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c021",
+      "locator": "§5.1.1 p.22 Eq.45",
+      "statement": "5.1 Example: Traveling Salesperson Problem (TSP)\nProblem. Given a set of n cities, and distances d : [n]2 → R+ , find an ordering of the\ncities that minimizes the total distance traveled for the corresponding tour. A tour visits\neach city exactly once and returns from the last city to the first. Note that we defined\n[n] = {1, 2, . . . , n} and [0, n] = {0, 1, . . . , n}.\n    While for expository purposes, we call these numbers distances, the mapping works for\nany cost function on pairs of cities, whether or not it forms a metric or not; the distances\nare not required to be symmetric, or to satisfy the triangle inequality.\n\n5.1.1   Mapping\nThe configuration space here is the set of all orderings of the cities. Labeling the cities by\n[n], the ordering ι = (ι1 , ι2 , . . . , ιn−1 , ιn ) indicates traveling from city ι1 to city ι2 , then\non to city ι3 and so on until finally returning from city ιn back to city ι1 . The config-\nuration space includes some degeneracy in solutions with respect to cyclic permutations;\nspecifically, for any ordering ι, the configuration space includes both (ι1 , ι2 , . . . , ιn−1 , ιn )\nand (ι2 , ι3 , . . . , ιn , ι1 ), even though they are essentially the same solution to the TSP. We\nleave in this degeneracy in the constructions of this section in order to preserve symmetries\nwhich make it simpler to construct and present our mixers. Note that, in practice, this\ndegeneracy may be removed by fixing a particular city as the starting point, resulting in\nan n − 1 city problem wit slightly simpler cost functions that yields the same solutions, for\nwhich it is straightforward to adapt the constructions below.\n    As there are no problem constraints, the domain is the same as the configuration space.\nThe objective function is:\n                                                   n\n                                                   X\n                                         f (ι) =         dιj ,ιj+1 ,                             (45)\n                                                   j=1\n\nwhere we again and throughout employed the convention ιn+1 := ι1 ."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c022",
+      "locator": "§5.1.1 pp.22–23 Eqs.46–49",
+      "statement": "Ordering swap partial mixing Hamiltonians.                 Our mixers for orderings will be\nbuilt from partial mixer Hamiltonians we call “value-selective ordering swap mixing Hamil-\ntonians.” Consider {ιi , ιj } = {u, v}, indicating that city u (resp. v) is visited at the ith\n                                                            2\n(resp. jth) stop on the tour, or vice versa. There are n2 value-selective ordering swap\n\n                                                   22\n\nmixing Hamiltonians, HPS,{i,j},{u,v} , which swap the ith and jth elements in the ordering\nif and only if those elements are the cities u and v:\n\n HPS,{i,j},{u,v}\n                          |(ι1 , . . . , ιi−1 , v, . . . ιj−1 , u, . . . ιn )ih(ι1 , . . . , ιi−1 , u, . . . ιj−1 , v, . . . ιn )| . (46)\n            X\n  =\n      ι:{ιi ,ιj }={u,v}\n\n   We made extensive use of a special case, the adjacent ordering swap mixing Hamilto-\nnians:\n                            HPS,i,{u,v} = HPS,{i,i+1},{u,v} .                    (47)\n   To swap the ith and jth elements of the ordering regardless of which cities those are,\nwe used the value-independent ordering swap partial mixing Hamiltonian:\n                                                                  X\n                                           HPS,{i,j} =                      HPS,{i,j},{u,v} .                                     (48)\n                                                             {u,v}∈([n]\n                                                                     2 )\n\n\n   Of these n2 partial mixing Hamiltonians, n are adjacent value-independent ordering\n                    \n\nswap partial mixing Hamiltonians:\n                                     X\n                      HPS,i =              |(ι1 , . . . ιi−1 , ιi+1 , ιi , ιi+2 , . . . , ιn )i h(ι1 , . . . , ιn )| ,            (49)\n                                       ι\n\nwhich swap the ith element with the subsequent one regardless of which cities those are.\n   These partial mixers can be combined in several ways to form full mixers, of which we\nexplore two types.\n                                                                                                      Pn"
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c023",
+      "locator": "§5.1.1 pp.23–24 Eqs.50–52",
+      "statement": "Simultaneous ordering swap mixer.                                        Defining HPS =                   i=1 HPS,i ,    we have the\n“simultaneous ordering swap mixer”:\n\n                                                     Usim-PS (β) = e−iβHPS .                                                      (50)\n\n    Different subsets and partitions of the partial mixers UPS,{i,j},{u,v} = e−iHPS,{i,j},{u,v}\nand different orderings of a partition yield different partitioned ordering swap mixers. The\ncolor parity mixers\n                2\n                     we now defined use the adjacent partial mixer. Other mixers, using\nmore of the n2 partial mixers, are possible, as are repeated versions of the following\ncolor-parity ordering swap mixer.\n\nColor-parity ordering swap mixer.                      Simultaneous ordering swap mixer. To define\nthe ordered partition, we first defined an ordered partition on the set of adjacent partial\nmixers UPS,i,{u,v} for a fixed tour position i, where the parts of this partition contains\nmutually commuting partial mixers. We then partitioned the i to obtain a full ordered\npartition. Two partial mixers U      PS,i,{u,v}\n                                                      and UPS,i,{u0 ,v0 } commute as long as {u, v} ∩\n{u0 , v 0 } = ∅. Partitioning the n2 pairs of cities into κ parts such that each part contains\nonly mutually disjoint pairs is equivalent to considering a κ-edge-coloring of the complete\ngraph Kn and assigning an ordering to the colors. For odd n, κ = n suffices, and for\neven n, κ = n − 1 suffices [40]. (Using the geometrical construction based on regular\npolygons, we can define the canonical partition by placing the vertices at the vertices of\nthe polygon in order, with the last one in the center for even n; the parts of the partition\nare then ordered by their lowest element under the lexicographical ordering of the pairs\nof cities {u, v}.) Let Pcol = (P1 , . . . , Pc , . . . , Pκ ) be the resulting ordered partition, which\nwe call a “color partition” of the pairs of cities. For example, for n = 4, the partition\n\n                                                                    23\n\nis Pcol = ({{1, 2}, {3, 4}} , {{1, 3}, {2, 4}} , {{1, 4}, {2, 3}}). For different tour positions i,\ntwo partial unitaries UPS,i,{u,v} and UPS,i0 ,{u0 ,v0 } commute if i and i0 are not consecutive\n(|i − i0 mod n| > 1). Thus, for partitioning the positions, we may use the parity partition\nPpar , as defined in Section 4.1. We can thus define the “color-parity” ordered partition\nPCP = Pcol × Ppar , with the induced lexicographical ordering of the parts. The part Pc,odd\ncontains all UPS,i,{u,v} such that i is odd and edge {u, v} is colored c, i.e., in Pc , and defines\nthe unitary:                                     Y\n                            Uc,odd (β) =                  UPS,i,{u,v} (β),                     (51)\n                                             (i,{u,v})∈Pc,odd\n\nwhere the ordering of the products does not matter because each term commutes. It is a\nsimilar case for Pc,even and Uc,even , and Pc,last and Uc,last . Thus, we have the full color-parity\nmixer:                                                      Y\n                            UCP (β) = UPCP -PS (β) =               Uc,π ,                      (52)\n                                                                Pc,π ∈PCP\n\nwhere the unitaries {Uc,π } are applied in the order they appear in PCP . The color-parity\npartition is optimal with respect to the number of parts in the partition (exactly so for even\nn and up to an additive factor of 2 for odd n). By construction, application of this mixer to\nany feasible state results in a feasible state, thus satisfying the first design criterion. With\nregard to the second criterion, while a single application of this mixer will have nonzero\ntransitions only between orderings that swap cities in tour positions no more than two\napart, repeating the mixer sufficiently many times results in nonzero transitions between\nany two states representing orderings. More precisely, since any ordering can be obtained\nfrom any other with no more than n(n−1)    2    adjacent swaps, alternating between odd and\n              n(n−1)\neven swaps,      2   repeats suffice for any 0 < β < π/2."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c024",
+      "locator": "§5.1.2 pp.24–25 Eqs.53–58",
+      "statement": "5.1.2   Compilation\nEncoding orderings. We encoded orderings in two stages: First into strings, and then\ninto bits making use of the encodings from Section 4. Here, we focus on a “direct encoding”\nas opposed to the “absolute encoding” that is introduced in Section 5.3. Other encodings\nof orderings are possible, such as the Lehmer code and inversion tables. In direct encoding,\nan ordering ι = (ι1 , . . . , ιn ) is encoded directly as a string [n]n of integers. Once in the\nform of strings, any of the string encodings introduced in Section 4 can be applied. We\napplied the one-hot encoding with n2 binary variables; the binary variable xj,u indicates\nwhether or not ιj = u in the ordering, in other words, whether city u is visited at the j-th\nstop of the tour.\n                                                                                Pn     Pn\nPhase separator. We used the phase function g(ι) = 4f (ι)−(n−2)                  u=1    v=1 d(u, v),\nwhich translates to a phase separator encoded as:\n                                           n X\n                                             n X\n                                               n\n                               (enc)       X\n                             HP        =                 d(u, v)Zu,i Zv,i+1 .                  (53)\n                                           i=1 u=1 v=1\n\nThe phase separating unitary corresponding to Equation (53) imparts a phase determined\nby the sum of the distances between successive cities to a state corresponding to a tour.\nThis unitary can be implemented using n2 (n−1) two-qubit gates, which mutually commute.\nUsing the same color-parity partition of the terms as for the color-parity ordering swap\nmixer, this can be done in depth 2κ ≤ 2n.\n\n\n\n                                                    24\n\nMixer.     The individual value-selective ordering swap partial mixer, which swaps cities\nu, v between tour positions i and j, is expressed in the one-hot encoding as:\n                        (enc)\n                     UPS,{i,j},{u,v} (β) = e−iβHPS,{i,j},{u,v} ,                                     (54)\n                                (enc)        + + − −               − − + +\n                          HPS,{i,j},{u,v} = Su,i Sv,j Su,j Sv,i + Su,i Sv,j Su,j Sv,i ,              (55)\n\nwhere:\n\n                                          S + = X + iY = |1i h0| ,                                   (56)\n                                            −\n                                          S = X − iY = |0i h1| .                                     (57)\n\n   The ith adjacent value-selective swap partial mixer (Equation (47)) is the special case:\n                      (enc)       + +         −      −      − −         +      +\n                   HPS,i,{u,v} = Su,i Sv,i+1 Su,i+1 Sv,i + Su,i Sv,i+1 Su,i+1 Sv,i .                 (58)\n\n    Each of the two terms of the form S + S + S − S − in Equation (58), can be written as a\nsum of eight terms, each a product of 4 Pauli operators (e.g., XXY Y ). The color-parity\npartitioned ordering swap mixer of Equation (52) can be implemented using (n − 1) n2 of\n                                                                                       \n\nthese 4-qubit gates, implementable in depth 2κ ≤ 2n in these gates. The two-qubit gate\ncircuit depth is at most 2κ times the depth of a compilation for such 4-qubit gates.\n\nInitial state.        The initial state, an arbitrary ordering, can be prepared from the zero\nstate |00 . . . 0i using at most n single-qubit X gates."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c025",
+      "locator": "§5.2 pp.25–26 Eqs.59–62",
+      "statement": "5.2 Example: Single Machine Scheduling (SMS), Minimizing Total Squared Tardiness\n               (1|dj | wj Tj2 ). Given a set of n jobs with processing times p, deadlines d,\n                       P\nProblem.\nand weights w, find a schedule minimizing the total weighted squared tardiness nj=1 wj Tj2 .\n                                                                                  P\n\nThe tardiness of job j with completion time Cj is defined as Tj = max{0, Cj − dj }. Here,\nwe took all quantities to be integers.\n    The configuration space and domain are the set of all orderings of the jobs. Given an\nordering ι of the jobs in which job i is the σi -th job to start, the corresponding schedule\n                                                                                  Pσj −1\ns(ι) is that in which each job starts as soon as the earlier jobs finish: sj (ι) = i=1   pιi .\n    For a job i starting at time si , consider the expression:\n\n                                                                 (si + pi − di )2 , si + pi > di ,\n                                                             (\n                                                        2\n                  min           (si + pi − di + yi ) =                                               (59)\n              yi ∈[0,di −pi ]                                    0,                 otherwise.\n\n   When the “slack” variable yi ∈ [0, di − pi ] is minimized, this expression is equal to the\nsquare of the tardiness of job i. Therefore, we recast SMS as the minimization of:\n                                                n\n                                                      wi (si (ι) + pi − di + yi )2\n                                                X\n                                   f (ι, y) =                                                        (60)\n                                                i=1\n\nover the configuration space of orderings ι and slack variables y.\n    Using the direct one-hot encoding defined in Section 5.1.2, in which xj,α indicates that\njob j is the α-th to start, this is equivalent to :\n                                                n\n                                                      wi (si (x) + pi − di + yi )2 ,\n                                                X\n                                  f (x, y) =                                                         (61)\n                                                i=1\n\n\n\n                                                            25\n\nwhere:\n                                            n\n                                            X            X           α−1\n                                                                     X\n                                 si (x) =         xi,α          pj         xj,β .              (62)\n                                            α=2          j6=i        β=1\n                                                                                         P\n   Note Equation (61) may seem to be quartic; however, the encoding constraints i xi,α =\nP\n  α xi,α = 1 that come with the direct one-hot encoding imply that the quartic terms disap-\npear in the full expansion. The objective function is thus a cubic pseudo-Boolean function,\nwhich corresponds to a 3-local diagonal Hamiltonian for the phase separator.\n\nMixer and initial state.          We used the same initial state preparation, and the same\nmixer as in TSP for mixing the ordering, in addition to any of the single-qudit mixers from\nSection 4.1.1 for each of the slack variables. Because the ordering and slack mixers act on\nseparate sets of qubits (x and y), they can be implemented in parallel. Note that the only\nrequirement for the upper bound of the range of the slack variable yi is that it be at least\ndi − pi + 1. In particular, it could be 2dlog2 (di −pi +1)e , allowing us to use the binary encoding\nwithout modification."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c026",
+      "locator": "§5.3.1 pp.26–27 Eqs.63–67",
+      "statement": "5.3 SMS, Minimizing Total Tardiness\nProblem. (1|dj | wj Tj ). Given a set of jobs with integer processing times p, deadlines\n                     P\n\nd, and weights w, find a schedule minimizing the total weighted tardiness nj=1 wj Tj .\n                                                                         P\n\n\n5.3.1    Encoding and Mixer\nThe configuration space is the set of orderings of the jobs; the domain is the same.\n\nAbsolute and positional encodings.                 In the “absolute” encoding of the ordering\nι = (ι1 , . . . , ιn ), we assigned each item i a value si ∈ [0, h], where the “horizon” h is a\nparameter of the encodings, such that for all i < j, sιi < sιj . In certain cases, there will\nbe an item-specific horizon hi such that si ∈ [0, hi ]. Note that in general, the relationship\nbetween encoded states and the orderings they encode is not injective, but it will be in the\ndomains to which we apply it. Once the ordering ι is encoded as a string s(ι) ∈ ×ni=1 [0, hi ],\nthe resulting string can be encoded using any of the string encodings previously introduced.\nWe call the special case of the “absolute” encoding with h = n the “positional” encoding;\nusing the one-hot encoding of the resulting strings, the “direct” and “positional” encodings\nare the same.\n\nTime-swap mixer. We now introduce a mixer that is specific to the absolute encoding\nin which there is a single horizon h and each job i has a processing time pi . Let the horizon\nbe h = ni=1 pi . Each job can start between time 0 and hi = h − pi . (Other optimizations\n        P\n\nmay be made on an instance-specific basis, though we neglect elaborating on these for\nease of exposition.) We used a “time-swap” partial mixer that acts on absolutely encoded\norderings:\n                 HTS,t,{i,j} = |t + pj , ti ht, t + pi |i,j + |t, t + pi i ht + pj , t|i,j , (63)\nwhich swaps jobs i and j when they are scheduled immediately after one another, with the\nearlier one starting at time t. To swap them regardless of the time at which the earlier one\nstarts, we used:\n                                                  h−pi −pj\n                                                    X\n                                 HTS,{i,j} =                    HTS,t,{i,j} .                  (64)\n                                                    t=0\n\n\n\n                                                    26\n\n   The simultaneous time-swap mixer is constructed as usual:\n                                          UP-TS (β) = e−iβHTS ,                               (65)\n              P\nwhere HTS = {i,j}∈([n]) HTS,{i,j} . Note that while the simultaneous versions of the total\n                     2\ntime-swap and adjacent permutation mixers are exactly the same, and in particular:\n                                                      n−1\n                                                      X\n                                     HTS,{i,i0 } =           HPS,j,{i,i0 } ,                  (66)\n                                                      j=1\n\nthe individual partial mixer HTS,t,{i,j} has no equivalent that acts on the unencoded order-\ning, because it acts depending on the total processing times of the preceding jobs rather\nthan their number.\n    Now consider the “time–color” ordered partition PTC = [0, h] × [κ], where, as in Sec-\ntion 5.1.1, we used a particular κ-edge-coloring of the complete graph. (Again, further\noptimizations may be made on an instance-specific basis.) The partition Pt,c contains\nthe partial time-swap mixers UTS,t,{i,j} for which the edge {i, j} is colored c. The full\n“time–color” mixer is:\n                                                   h Y\n                                                   Y κ\n                                   UTS (β) =                 U(t,c)-TS (β),                   (67)\n                                                   t=0 c=1\nwhere U(t,c)-TS is the product of the (mutually commuting) partial mixers in the part Pt,c ."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c027",
+      "locator": "§5.3.2 p.27 Eqs.68–72",
+      "statement": "5.3.2   Mapping and Compilation\nWe used absolute one-hot encoding, in which the ordering is encoded as a string using ab-\nsolute encoding and then the string is further encoded using one-hot encoding. Specifically,\nwe encoded an ordering ι into i (hi − 1) ≤ nh qubits, where qubit (i, t) indicates if job i\n                               Q\n\nstarts at time t:                  n     Oh                                    i\n                                |ιi 7→         |0i⊗(si −1) |1i |0i⊗(hi −si ) .                (68)\n                                         i=1\n\n\nPhase separator.         The objective function is the weighted total tardiness:\n                                         n\n                                         X\n                               f (ι) =         wi max{0, di − si (ι) − pi }.                  (69)\n                                         i=1\n\n   This yields the encoded phase Hamiltonian:\n                                       n          hi\n                              (enc)   X         X\n                             HP     =     wi            (t + pi − di )Zi,t .                  (70)\n                                      i=1    t=di −pi +1\n\n\nMixer.     The partial time-swap mixer:\n                  HTS,t,{i,j} = |t + pj , ti ht, t + pi |i,j + |t, t + pi i ht + pj , t|i,j   (71)\nin absolute one-hot encoding is equivalent to:\n                     (enc)       +\n                  HTS,t,{i,j} = Si,t+p  S+ S− S−\n                                       j j,t i,t j,t+pi\n                                                           + +\n                                                        + Si,t          −\n                                                               Sj,t+pi Si,t+p  S− .\n                                                                              j j,t\n                                                                                              (72)\n\n   Using the time–color partitioned time-swap mixer, this corresponds to a circuit of h n2\n                                                                                                 \n\n4-qubit gates in depth hκ.\n\nInitial state.    We used an arbitrary ordering of the jobs as the initial state.\n\n                                                      27"
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c028",
+      "locator": "§5.4.1 p.28 Eqs.73–75",
+      "statement": "5.4 SMS, with Release Dates\nProblem. (1|dj , rj |∗). Given a set of jobs with integer processing times p, deadlines d,\nrelease times r, and weights w, find a schedule that minimizes some function of the tardi-\nness, such that each job starts no earlier than its release time.\n      We considered SMS problems with release times rj . We do not specify the objective\nfunction here, as any of those used in previous sections are still applicable. Our focus in\nthis section is to introduce a modification of the time-swap mixer that preserves feasibility\nwith release times.\n      Let the horizon h be some upper bound on the maximum completion time, e.g.,\nmaxj dj + j pj . Let bj = h + j−1\n              P                    P\n                                      i=1 pi be a special “buffer” time for job j. Let Wj =\n[rj , h − pj ] be the window of times in which job j can start.\n      Consider the configuration space ×nj=1 [Wj ∪ {bj }], i.e., schedules {s} in which a job is\nscheduled either between its release time and the horizon or at its buffer time slot. The\ndomain is the subset of the configuration space that satisfies the problem constraint that\nno two jobs overlap.\n\n5.4.1    Partial Mixer: Controlled Null-Swap Mixer\nWe now introduce a mixer, specifically a controlled null-swap mixer as used for graph\ncoloring in Section 4.3, that preserves feasibility and avoids getting “stuck”:\n                                                                                                       \n\n                                                                                              t0   t0 j  ,\n                                                          Y                  X\n                 HNS,i,t = (|bi i ht|i + |ti |bi i)              Ij −                                                 (73)\n                                                          j6=i           t0 ∈nbhd   i,t (j)\n\n\nwhich corresponds to the unitary:\n                                                                                                           \n\n                UNS,i,t (β) = Λs̄nbhdi,t (j) e−iβ (|bi iht|i +|tihbi |) +                         t0   t0 \n                                                                                       X\n                                                                                                                       (74)\n                                                                                t0 ∈Wi \\{t}\n\nwhere:\n                            nbhdi,t (j) = [max{t − pj + 1, rj }, t + pi − 1]                                           (75)\nis the temporal “neighborhood” of job i at time t with respect to job j, i.e., the set  of times\n                                                                        \nat which starting job j would conflict with job i, and snbhdi,t = sj,t0 t0 ∈nbhdi,t (j)      . The\n                                                                                                                j6=i\nrole of the buffer site is similar to the “uncolored” option in finding the maximal colorable\ninduced subgraph in Section 4.3. Such mixing terms enables jobs to move freely in and\nout [0, T0 ] without inducing job overlap, hence enabling exploration of the whole feasible\nsubspace. Recall the controlled unitary notation Λy (Q) is defined in Equation (18) in\nSection 4.2."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c029",
+      "locator": "§5.4.2 pp.28–29 Eqs.76–77",
+      "statement": "5.4.2    Encoding and Compilation\nGiven the ni=1 |Wi | partial mixers, one for each job i and time t ∈ Wi , we can define\n            P\n\nsimultaneous and sequential mixers as above. Using one-hot encoding, the partial mixer\nHamiltonian is:\n                                                                    \n                    (enc)         Y         Y            I + Zj,t0 \n                  HNS,i,t =                                         (Xi,t Xi,bi + Yi,t Yi,bi ) .                      (76)\n                                  j6=i t0 ∈nbhdi,t   (j)\n                                                            2\n\n  The controlled null-swap can be further compiled using ancilla qubits, as in Section 4.2.\nWhile the cost of compilation could be bounded based on the degree of the graph, the\n\n                                                           28\n\noverlap of the various partial mixers may be more complicated (with respect to partitioning\ninto disjoint sets) and expensive (with respect to number of gates and ancilla qubits)\ndepending on the SMS instance.\n\nObjective function. As an example objective function, we again considered minimizing\nthe weighted total tardiness, Equation (69). The one-hot encoded phase Hamiltonian takes\nthe form of Equation (70), with bj included in the summation range of t:\n                                                                                         \n                              n                                hi\n                  (enc)       X                                X\n                HP        =         wi (bi − di )Zi,bi +             (t + pi − di )Zi,t ,        (77)\n                              i=1                           t=di −pi +1\n\n\n                                                                            j (hj − dj + 1) single qubit\n                                                                          P\nand the corresponding unitary can be implemented with\nZ-rotation gates.\n\nInitial state.     Any feasible schedule can be used as the initial state. In particular, we\nused a greedy earliest-release-date schedule. Assume without loss of generality that the\njobs are ordered by their release times, i.e., r1 ≤ r2 ≤ · · · ≤ rn . Then set s1 = r1 and\nrecursively set si = max{ri , si−1 + pi−1 }, which is feasible though likely suboptimal."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c030",
+      "locator": "§5.4.3 p.29",
+      "statement": "5.4.3   Mapping Variants\nIn the construction above, each job j is assigned a “buffer” time bj , and a phase bj − dj\napplied whenever that job is scheduled at its buffer time. The factor bj − dj is arbitrary.\nRather than considering schedules in which some jobs are at their buffer time, one could\nconsider “partial schedules”, in which a job is either scheduled at a time between 0 and h\nor is in its buffer. The phase applied when a job is in its buffer need not be bj − dj but\nin fact can be arbitrary, e.g., some common “buffer phase factor” B. In this case, we must\ndefine a scheme for associating each partial schedule with a canonical complete schedule,\ne.g., greedily starting the buffered jobs after those that are already scheduled. In this way,\nthe states corresponding to partial schedules can still be considered as part of the domain."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c033",
+      "locator": "Appendix A.1 p.33",
+      "statement": "A.1 Bit-Flip (X) Mixers\nIn this section, we consider problems where all states of the configuration space are feasible,\nand hence the original QAOA construction may be used. Specifically, for all problems we\ncan use the following:\nVariables: n binary variables.\nInitial state: |0i⊗n or |+i⊗n .\nMixer: The standard mixer UM     H (β) = e−iβB ,\n             Pm\nwhere B = j=1 Xj , which can be implemented with depth 1. (Since all terms commute\nand act on separate qubits, we do not need to consider partitioned variants of the standard\nmixer.)\nPhase separator: UP (γ) = exp[−iγHP ], where we specify HP for each problem.\nAll problems in this section can be trivially extended to their weighted version by multi-\nplying the terms of the phase Hamiltonian by the corresponding weights."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c034",
+      "locator": "Appendix A.1.1 pp.33–34",
+      "statement": "A.1.1   Maximum Cut\nProblem: Given a graph G = (V, E), find a subset S ⊂ V such that the number of edges\nbetween S and V \\ S is the largest.\nPrior QAOA work: Numerical [1] and analytical [21] results obtained for p = 1.\nApproximability: APX-complete [51, 52]. NP-hard to approximate better than 16/17 [53].\nSemidefinite programming achieves 0.8785 [54], which is optimal under the unique games\nconjecture [55]. On bounded degree graphs with DG ≥ 3, it can be approximated to within\n0.8785 + O(DG ) [56], in particular to 0.921 for DG = 3, but remains APX-complete [51].\nConfiguration space, Domain, and Encoding: {0, 1}n , indicating whether each ver-\ntex is in S or not.\nObjective: max |{{u, v} ∈ E : u ∈ S, v ∈  / S}|.\n                           P\nPhase separator: HP = {u,v}∈E Zu Zv .\n\n\n                                              33\n\nResource count for phase separator: m gates with depth at most DG + 1.\nVariant: Directed-MaxCut (Max-Directed-Cut), where we seek to maximize the number\nof the directed edges leaving S. The phase separator is replaced by HP = (u,v)∈E (Zu −\n                                                                        P\n\nZv + Zu Zv )."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c035",
+      "locator": "Appendix A.1.2 p.34",
+      "statement": "A.1.2   Max-`-SAT\nProblem: Given m disjunctive clauses over n Boolean variables x, where each clause\ncontains at most ` ≥ 2 literals, find a variable assignment that maximizes the number of\nsatisfied clauses. Let xα be the variables involved in clause α and Cα (xα ) = 1 (0) if the\nstate of xα (resp., does not) satisfies the clause.\nPrior QAOA work: Considered in Reference [20].\nApproximability: APX-complete [51]. The best classical approximation ratio for Max-\n2-Sat is 0.940 [57], which cannot be improved beyond 0.943 under the unique games\nconjecture [55], or beyond 0.954 unless P = N P [53]. For Max-3-Sat, an efficient 7/8-\napproximation [58] is known, which is optimal unless P = N P [53]. Remains APX-\ncomplete when any literal appears in at most 3 clauses [50].\nObjective: max m\n                    P\n                      j=α Cα (x\n                              Pα\n                                     ).\nPhase separator: HP = m            α=1 HCα (xα ).\nResource count for phase separator: Can be implemented with k` many k-local\n                                                                                 \n\nZZ · · · Z gates, for k = 1, . . . , `, overall requiring at most O(m2` ) two-qubit gates."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c036",
+      "locator": "Appendix A.1.3 p.34",
+      "statement": "A.1.3   Min-`-SAT\nProblem: The same as Max-`-SAT, except with minimization instead of maximization of\nthe number of satisfied clauses.\nApproximability: APX-complete [59]. Unless P = N P , no classical algorithm can do\nbetter than 1.3606 for MinSAT [60], or, for Min-`-SAT, better than 15/14 ≃ 1.0714 for\nk = 2 or 7/6 ≃ 1.1667 for arbitrary ` [61]. On the other hand, constructive algorithms are\nknown which achieve approximation ratios of 1.1037, 1.2136, and 1 − 21−` for Min-2-SAT,\nMin-3-SAT, and Min-`-SAT, respectively [61, 62].\nMapping: The same as Max-`-SAT."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c037",
+      "locator": "Appendix A.1.4 p.34",
+      "statement": "A.1.4   Max-Not-All-Equal-`-SAT (NAE-`-SAT)\nProblem: The same as in Max-`-SAT, except that in NAE-`-SAT, each clause is satisfied\nonly if all ` ≥ 3 variables do not all have the same value.\nApproximability: APX-complete [51]. A classical 1.38-approximation algorithm is known [63].\nFor ` = 3 approximable to 1.138 but no better than 1.090 [50, 64].\nMapping: Same as Max-`-SAT but with a slight modification of the phase operator; see,\ne.g., [5].\nVariant: Similar considerations apply to Max-1-in-`-Sat, in which a clause is satisfied\nwhen exactly one of its variables is true."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c038",
+      "locator": "Appendix A.1.5 pp.34–35",
+      "statement": "A.1.5   Set Splitting\nProblem: Given a set S and a collection of subsets {Sj }m     j=1 , seek a partition S = S1 ∪\n(S \\ S1 ) that maximizes the number of split sets, i.e., subsets Sj with elements in both S1\nand S \\ S1 .\nApproximability: APX-complete [65]. Can be approximated to 0.7499 [66]. Remains\nAPX-complete if each Sj is restricted to having at most or exactly k ≥ 2 elements [67].\n\n                                             34\n\nFor each Sj having exactly k ≥ 4 elements, unless P = N P , there is no efficient classical\nalgorithm that does essentially better than a random partition [53, 68]. The generalization\nMaxHypergraphCut, in which each subset is given a weight and we seek to maximize the\ntotal weight of the split sets, can be approximated to 0.7499 [66].\nReduction to Not-All-Equal-`-SAT: This problem is a special case of NAE-`-SAT,\nwhere none of the variables are negated."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c039",
+      "locator": "Appendix A.1.6 p.35",
+      "statement": "A.1.6   E3Lin2\nProblem: Given a set of m three-variable equations A = {Aj }, over n binary variables\nx ∈ {0, 1}n , where each equation Aj is of the form xa1,j + xa2,j + xa3,j = bj mod 2 where\na1,j , a2,j , a3,j ∈ [n] and bj ∈ {0, 1}, find an assignment x ∈ {0, 1}n that maximizes the\nnumber of satisfied equations.\nPrior QAOA work: Considered in Reference [16].\nApproximability: No efficient 1 +  classical approximation algorithm unless P = N P\n[53]. For the case where each variable appears in at most D equations, an efficient classical\nalgorithm satisfies a 1/2 + Ω(D−1/2 ) fraction of the equations [23]. Shown in Reference\n[16] that QAOA with p = 1 achieves the same result up to a factor logarithmic in D for\nthis case.\nObjective: Maximize the number of satisfied equations.\n                                                         bj\nPhase Separator: HP = m\n                              P\n                                j=1 Hj where Hj = (−1) Za1,j Za2,j Za3,j .\nResource count for phase separator: Can be implemented with m many 3-qubit gates."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c040",
+      "locator": "Appendix A.2 p.35",
+      "statement": "A.2 Controlled-Bit-Flip (Λf (X)) Mixers\nAll problems in this section are graph or subset problems with QAOA mappings that\nuse controlled-bit-flip mixers on bit strings. (See Section 4.2.) Note that MaxSetPacking\n(Section A.2.4) reduces to MaxIndependentSet (Section A.2.1) on the constraint graph;\nMinVertexCover (Section A.2.3) is a special case of MinSetCover (Section A.2.5), in which\nthe universe is the set of edges, and each subset in the collection corresponds to the edges\nadjacent to a single vertex; and MaxClique (Section A.2.2) is simply MaxIndependentSet\non the complement graph.\nConfiguration space: The configuration space of each problem is the subsets V 0 of some\nset V (resp., S 0 ⊂ S), represented by bitstrings x ∈ {0, 1}n , with xv = 1 indicating v ∈ V 0 .\nConstraint graph: An instance of each problem is either specified by a graph or has\na natural corresponding constraint graph whose vertices correspond to the variables and\nwith respect to which each variable v is graph-adjacent to nbhd(v).\nDomain: Elements of the configuration space that satisfy some CNF formula (whose\nclauses correspond to the edges of the problem or the constraint graph, except for MinSet-\nCover) that specifies a required property.\nObjective: Maximize or minimize the subset cardinality.\nMixing rule: Swap an element v in or out of V 0 if some predicate χ(xnbhd(v) ) is satisfied\nby the partial state of its neighbors. (The predicate χ will depend on the problem.)\nPartial mixing Hamiltonian: HCX,v = Xv HPv , which can be used to define both a\nsimultaneous controlled bit-flip mixer and a class of partitioned controlled bit-flip mix-\ners. (See Section 4.2.)"
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c041",
+      "locator": "Appendix A.2.1 pp.35–36",
+      "statement": "A.2.1   MaxIndependentSet [Section 4.2]\nProblem: Given G = (V, E), maximize the size of a subset V 0 ⊂ V of mutually non-\nadjacent vertices.\n\n                                              35\n\nPrior QAOA work: [1]. See Section 4.2 for a detailed discussion of the mapping and\ngeneralization.\nApproximability: Poly-APX-complete [69], and has no constant factor approximation\nunless P = N P . On bounded degree graphs with maximum degree DG ≥ 3 can be approx-\nimated to (DG + 2)/3 [69], but n remains    APX-complete\n                                                   o     [51].\nDomain: Independent sets, x : {u,v}∈E x̄u ∨ x̄v .\n                                     V\n\nObjective: max |V 0 | = v∈V xv .\n                          P\n\nMixing rule: Swap v in or out of V 0 if none of its neighbors are in V 0 .\nPartial mixing Hamiltonian: HCX,v = Xv HNOR(xnbhd(v) ) .\n                                          P\nPhase separator: UP (γ) = exp(−iγ u∈V Zu ).\nInitial state: |si = |0i⊗n , i.e., V 0 = ∅.\nResource count:\n   • Controlled-bit-flip mixers: n multiqubit-controlled-X(β) gates, each with at most\n      DG controls (exactly Dv controls for each vertex). Depth at most n but will be much\n      less for sparsely connected graphs.\n   • Phase separator: n single-qubit Z-rotations. Depth 1.\nVariants: Extends easily to weighted-MaxIndependentSet with objective function f =\nPn\n i=1 wi xi ."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c042",
+      "locator": "Appendix A.2.2 p.36",
+      "statement": "A.2.2   MaxClique\nProblem: Given G = (V, E), maximize the size of a clique in G (a subset V 0 ⊂ V that\ninduces a subgraph in which all pairs of vertices are adjacent).\nApproximability: A O(n/ log2 n)-approximation is known [70], but cannot be efficiently\napproximated classically\n                    n     better than O(n1−o) for any  > 0 unless P = N P [71].\nDomain: Cliques, x : {u,v}∈E(G) x̄u ∨ x̄v .\n                         V\n\nObjective: max |V 0 | = v∈V xv .\n                          P\n\nReduction to MaxIndependentSet: Every clique on G = (V, E) gives on independent\nset on the complement graph G = (V, E(G)) where E(G) = V2 \\ E. Therefore, a mapping\nfor MaxClique is given by the mapping for MaxIndependentSet applied to the complement\ngraph G.\nResource count: The same resources as for MaxIndependentSet, except that the con-\ntrolled bit-flip mixers are now multiqubit-controlled-X gates with at most n − DG − 1\ncontrols (exactly n − Dv − 1 controls for each vertex v)."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c043",
+      "locator": "Appendix A.2.3 pp.36–37",
+      "statement": "A.2.3   MinVertexCover\nProblem: Given G = (V, E), minimize the size of a subset V 0 ⊂ V that covers V , i.e., for\nevery (u, v) ∈ E, u ∈ V 0 or v ∈ V 0 .\nPrior QAOA work: A quantum walk generalization of QAOA is proposed for this\nproblem in Reference [31].                                  √\nApproximability: APX-complete [51]. Has a (2 − Θ(1/ log n))-approximation [72] but\ncannot be approximated better\n                           n       than 1.3606 unlesso P = N P [73].\nDomain: Vertex covers, x : {u,v}∈E(G) xu ∨ xv .\n                                 V\n\nObjective: min |V 0 |.\nInitial state: |si = |1i⊗n , i.e., V 0 = V .\nMixing rule: Swap v in or out of V 0 if all of the edges incident to v are covered by\nV 0 ∩ nbhd(v).\n                                          P\nPhase Separator: UP (γ) = exp(−iγ u∈V Zu ).\n\n\n                                           36\n\nReduction to MaxIndependentSet: A subset V 0 ⊂ V is a vertex cover if and only if\nV \\V 0 is an independent set, so the problem of finding a minimum vertex cover is equivalent\nto that of finding a maximum independent set. While as approximation problems they are\nnot equivalent [49], we can use the same mapping as for MaxIndependentSet with each x̄v\nreplaced by xv . The resource counts are the same as for MaxIndependentSet.\nReduction to MinSat: Maranthe et al. [74] give an approximation-preserving reduction\nto Min-DG -SAT enabling us to use the QAOA constuction given above for MinSat. The\nresource counts are the same as for MinSat with m variables and n clauses."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c044",
+      "locator": "Appendix A.2.4 p.37",
+      "statement": "A.2.4   MaxSetPacking\nProblem: Given a universe [n] and m subsets S = (Sj )m     j=1 , Sj ⊂ [n], find the maximum\ncardinality subcollection S 0 ⊂ S of pairwise disjoint subsets.\nApproximability: As difficult as MaxClique [50]. Cannot be efficiently approximated\n                                                                                        √\nwithin any constant factor unless P = N P [75]. The best known algorithm gives an O( n)-\napproximation [76]. APX-complete with the restriction |Sj | ≤ k (Max-k-Set-Packing).\nConstraint graph: Vertices V = [m] corresponding to elements of S, edges E corre-\nsponding to pairs of intersecting subsets.                        n                   o\nDomain: Subcollections containing mutually disjoint subsets, x : {i,j}∈E x̄i ∨ x̄j .\n                                                                       V\n\nObjective: max |S 0 | = m\n                         P\n                           j=1 xj\n                        ⊗m\nInitial state: |si = |0i , i.e., S 0 = ∅.\nMixing rule: Swap Sj in or out of S 0 if Sj is disjoint from the other subsets in S 0 , i.e.,\nxnbhd(j) = 0.\nPartial mixing Hamiltonian: HCX,j = 2−Dj Xj i∈nbhd(j) (I + Zi ) = Xj HNOR(xnbhd(j) ) .\n                                                     Q\n\nPhase separator: UP (γ) = exp(−iγ m\n                                        P\n                                          j=1 Zj ).\nResource count:\n   • Controlled-bit-flip mixers: Each partial mixer HCX,j is implemented as a controlled-\n      RX gate with Dj control qubits. Partial mixer depth at most m.\n   • Phase separator: m single-qubit Z-rotations. Depth 1.\n   • Initial state: Depth 0.\nVariants: Also called MaxHypergraphMatching. Equivalent to MaxClique under a PTAS-\nreduction [50]."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c045",
+      "locator": "Appendix A.2.5 pp.37–38 Eq.78",
+      "statement": "A.2.5   MinSetCover\nProblem: Given a universe [n] and m subsets S = (Sj )nj=1 , Sj ⊂ [n], find the minimum\ncardinality subcollection S 0 ⊂ S of the Sj such that their union recovers [n].\nApproximability: There exists a 1 + ln n algorithm [77]. Cannot be efficiently approxi-\nmated to (1 − o(1)) ln n unless P = N P [78]. APX-complete with the restriction |Sj | ≤ k\n(Max-k-Set-Cover) [50].\nConstraint graph: Vertices [m] corresponding to subcollections in S; two vertices {i, j}\nare adjacent if and only\n                       n if their corresponding osets intersect, Si ∩ Sj 6= ∅.\n                            S\nDomain: Set covers, x : j∈[m]:xj =1 Sj = [n] .\nObjective: min |S 0 | = m\n                         P\n                           j=1 xj .\n                        ⊗m\nInitial state: |si = |1i , i.e., S 0 = S.\nMixing rule: Swap set Sj in or out of S 0 if S 0 \\ Sj covers [n].\n\n\n\n\n                                            37\n\nPartial mixing Hamiltonian:\n                                                       \n                             n\n                             Y              YI + Zl  \n               HCX,j =  I −                           Xj = Xj HχMSC,j ,            (78)\n                        i=1   `∈[m]:`6=j,i∈S\n                                               2\n                                                     `\n\n                             V          W\nwhere χMSC,j (xnbhd(j) ) =   `∈nbhd(j):i∈S` x` .\n                                 i∈Sj\nPhase separator: UP (γ) = exp(−iγ m\n                                  P\n                                     j=1 Zj ).\nResource count:\n  • Controlled-bit-flip mixers: For each HCX,j , use |Sj | ancilla qubits. Use each\n    ancilla qubit i to compute `∈nbhd(j):i∈S` x` using a controlled NOT gate with |{` ∈\n                               W\n\n    nbhd(j) : i ∈ S` }| ≤ |nbhd(j)| = Dj control qubits. Then implement HCX,j using\n    a controlled X gate on qubit j with the |Sj | ancilla qubits as the control. Finally,\n    uncompute the ancilla qubits using the same |Sj | controlled NOT gates as in the first\n    step. Depth at most 2Dj + 1 per partial mixer.\n   • Phase separator: m single-qubit Z-rotations. Depth 1.\n   • Initial state: Depth 0.\nVariants: Equivalent to minimum hitting set [50] and under L-reductions equivalent to\nminimum dominating set (which is a special case of minimum set cover)."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c046",
+      "locator": "Appendix A.3.1 pp.38–39",
+      "statement": "A.3 XY Mixers\nIn this section, we consider problems where the domain is strings of d-dits, d ≥ 3, with\nQAOA mappings that use XY mixers.\n\nA.3.1   Max-κ-ColorableSubgraph [Section 4.1]\nProblem: Given a graph G and κ colors, maximize the size (number of edges) of a properly\ncolored subgraph.\nApproximability: A random coloring properly colors a fraction 1 − 1/κ of edges in\nexpectation. Equivalent to MaxCut for κ = 2. For κ > 2, semidefinite programming gives\na (1 − 1/κ + (2 + o(κ)) lnκ2κ )−approximation [79], which is optimal up to the o(κ) factor\nunder the unique games conjecture [55]. APX-complete for κ ≥ 2 [51] and no PTAS exists\nunless P = N P [65].\nConfiguration space and domain: The set of all colorings with at most κ colors,\nx ∈ [κ]n .\n                  P\nObjective: max {u,v}∈E NEQ(xu , xv ).\n                                                     n\nInitial state: All vertices colored with color 1, |1i  .\n                                                              a\n                                            Pr                 \nPartial Mixing Hamiltonian: Hr-NV = a=1 X̆ a + (X̆ † ) .\nEncoding: One-hot.\n    • Phase Separator: UP (γ) = {u,v}∈E κj=1 exp (−iγZv,j Zv,j )\n                                     Q        Q\n\n   • Resource count:\n      – Number of qubits: nκ.\n        – Parity ring mixer: nκ two-qubit (XY ) gates, with depth at most 2 (κ even)\n          or 3 (κ odd).\n        – Phase separator: nκ two-qubit (ZZ) gates. Depth at most DG + 1.\n       – Initial state: n single-qubit X gates. Depth 1.\nAlternative encoding (for κ = 2l ): Binary\n   • Phase separator: UP (γ) = {u,v}∈E ΛEQxu ,v e−iγ\n                                 Q                     \n\n\n                                                38\n\n   • Mixer: UM (β) = ni=1 e−iβXi,0 ADDi (1)† e−iβXi,0 ADDi (1). where ADDi (z) adds z to\n                        Q\n\n     the register i encoding an integer in binary.\n   • Resource count:\n      – Parity ring mixer: 2n ADDs, 2n single-qubit rotations; completely paralleliz-\n         able.\n        – Phase separator: m controlled-phase gates with 2l controls; depth O(DG ).\n        – Initial state: n single-qubit X gates in depth 1.\nVariants: Also known as Max-κ-Cut [55, 79], sometimes with weighted edges. For the\nweighted case, the same approximability results apply."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c047",
+      "locator": "Appendix A.3.2 p.39",
+      "statement": "A.3.2   Graph Partitioning (Minimum Bisection)\nProblem: Given a graph G such that n is even, find a subset V0 ⊂ V satisfying |V0 | = n/2\nsuch that the number of edges between V0 and V \\ V0 is minimized.\nPrior AQO work: Studied in the context of AQO for constrained optimization [6].\nApproximability: An efficient O(log1.5 n)-approximate algorithm is known [80].\nConfiguration space, domain, and encoding: Bit strings x of Hamming weight n/2.\n                P\nObjective: min {uv}∈E NEQ(xu , xv ).\nInitial state: Any x of Hamming weight n/2.\n                                    P\nPhase separator: UP (γ) = exp(−iγ {uv}∈E Zu Zv ).\n                                                         (enc)   Pn\nPartial mixing Hamiltonian: Qubit ring XY mixer Hring =           u=1 (Xu Xu+1 + Yu Yu+1 ).\nResource count:\n  • Number of qubits: n.\n   • Parity ring mixer: n two-qubit (XX+YY) gates, with depth at most 2 (n even)\n     or 3 (n odd).\n   • Phase separator: m two-qubit (ZZ) gates. Depth at most DG + 1.\n   • Initial state: n/2 single-qubit X gates. Depth 1."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c048",
+      "locator": "Appendix A.3.3 p.39",
+      "statement": "A.3.3   Maximum Bisection\nProblem: Given a graph G such that n is even, and edge weights wj , find a subset V0 ⊂ V\nsatisfying |V0 | = n/2 such that the total weight of edges crossing between V0 and V \\ V0 is\nmaximized.\nApproximability: A random bisection gives an 0.5-approximation in expectation, im-\nproved to 0.65 [79].\nMapping: Same as graph partitioning (Section A.3.2) with weights included in the phase\nseparator."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c049",
+      "locator": "Appendix A.3.4 p.39",
+      "statement": "A.3.4   Maximum Vertex κ-Cover\nProblem: Variant of vertex cover optimization problem. Given a graph G and an integer\nκ ≤ n, find a subset V0 ⊂ V of size |V0 | = κ such that the number of edges covered by V0\nis maximized.\nApproximability: It is NP-hard to decide whether or not a fraction (1 − ) of the edges\ncan be κ-covered [65].\nMapping: Same as graph partitioning (Section A.3.2) with the Hamming weight n/2\nreplaced by κ.\n\n\n\n                                            39"
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c050",
+      "locator": "Appendix A.4.1 p.40",
+      "statement": "A.4 Controlled-XY Mixers\nIn this section, we consider problems with QAOA mappings that use controlled-XY mixers.\n\nA.4.1   Max-κ-ColorableInducedSubgraph [Section 4.3]\nProblem: Given a graph G and κ colors, maximize the size of a subset of vertices V 0 ⊂ V\nwhose induced subgraph is κ-colorable.\nApproximability: Equivalent to MaxIndependentSet for k = 1. Both as easy and as\nhard to approximate as MaxIndependentSet for k ≥ 1 [50, 81]. On bounded degree graphs,\ncan be approximated to (DG /k + 1)/2, but remains APX-complete [82].\nConfiguration space: [κ + 1]n . (0-th color                                  / V 0 .)\n                                           n isV“uncolored” and represents v ∈              o\nDomain: κ-colorable induced subgraphs, x : {i,j}∈E (EQ(xi , 0) ∨ EQ(xj , 0) ∨ NEQ(xi , xj )) .\nObjective: min ni=1 NEQ(xi , 0).\n                  P\n\nInitial state: All vertices uncolored, |10 . . . 0i⊗n .\nMixing rule: A vertex can switch between being uncolored and colored j only if none of\nits neighbours are colored j.\nPartial mixing Hamiltonian: Controlled null-swap mixer at a vertex.\nEncoding: One-hot.\nPhase separator: UP (γ) = exp( 2i γ u∈V κj=1 Zu,j ).\n                                     P        P\n\nResource count:\n    • Partitioned controlled null-swap mixers: nκ partial mixers, each acting on at\n      most DG + 1 qubits. Depth at most nκ but will be much less for sparsely connected\n      graphs.\n   • Phase separator: n single-qubit Z-rotations. Depth 1.\n                                        ⊗n\n   • Initial state: |si = |1i ⊗ |0i⊗κ          , implemented in depth 1 with n X gates."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c051",
+      "locator": "Appendix A.4.2 pp.40–41",
+      "statement": "A.4.2   MinGraphColoring [Section 4.4]\nProblem: Given a graph G, minimize the number of colors required to properly color it.\n                                                                                               n)2\nApproximability: The best classical algorithm [83] achieves approximation ratio O(n (logloglog\n                                                                                             3\n                                                                                               n\n                                                                                                   ),\nand we cannot do better than n1− for any  > 0 unless P = N P [71]. For edge-colorings\nof multigraphs, there is a (1.1 + 0.8/κ∗ )-approximate algorithm [84].\nConfiguration space: [κ]n , κ = DG + 2.                                  n                        o\n                                                                               V\nDomain: Proper κ-colorings of G (many of which use fewer than κ colors), x : {i,j}∈E NEQ(xi , xj ) .\nObjective: Minimize number of used colors: κa=1 OR(EQ(x1 , a), . . . , EQ(xn , a)).\n                                                P\n\nMixing rule: The color of vertex u may be swapped between colors c and c0 if none of\nits neighbours are already colored c or c0 .\nPartial mixing Hamiltonian: Controlled-swap partial mixing Hamiltonian.\nEncoding: One-hot.\nPhase separator: κa=1 ΛOR(x[n],a ) e−iγ .\n                     Q                       \n\nResource count:\n    • Partitioned controlled-swap mixers: κ(κ − 1)n/2 controlled gates on no more\n      than DG + 2 qubits.\n   • Phase separator: κ partial phase separators acting on n + 1 qubits, one target\n     qubit and n control qubits. Depth 2 in partial phase separators, or depth 1 with the\n     addition of κ ancilla qubits.\n\n\n\n                                                40\n\n   • Initial state: Any valid κ coloring (can be efficiently computed classically). Can\n     be implemented in depth 1 using n single-qubit X gates.\nReduction from MinEdgeColoring: In MinEdgeColoring, the objective is to minimize\nthe number of colors needed to color the edges so that no two adjacent edges have the\nsame color. This is equivalent to MinGraphColoring on the line graph."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c052",
+      "locator": "Appendix A.4.3 p.41",
+      "statement": "A.4.3   MinCliqueCover\nProblem: Given a graph G, we seek the smallest collection of cliques S1 , . . . , Sk ⊂ V ,\nsuch that every vertex belongs to at least one clique.\nApproximability: If MaxClique is approximable within f (n) for a given instance, then\nMinCliqueCover approximable to O(f (n)) [50]. Not approximable within n for any  >\n0 [85].\nReduction to MinGraphColoring: A partition of the vertices of G is a k-clique cover\nif and only if it is a proper k-coloring of the complement graph G0 = (V, E c ), and moreover,\nthe smallest clique cover corresponds to the chromatic number of the complement graph.\nThus the previous construction suffices."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c053",
+      "locator": "Appendix A.5.1 p.41",
+      "statement": "A.5 Permutation Mixers\nIn this section, we consider problems with QAOA mappings that use the mixers of Section 5\nfor domains consisting of ordering, permutations, or schedules. In the SMS problems below,\nfor simplicity, we take all time parameters to be nonnegative integers.\n\nA.5.1   TravelingSalespersonProblem (TSP) [Section 5.1]\nProblem: Given a set of n cities and distances d : [n]2 → R+ , find an ordering of the\ncities that minimizes the total distance traveled on the corresponding tour.\nApproximability: NPO-complete [86]. MetricTSP is APX-complete [87] and has a 3/2-\napproximation [88]. The corresponding MaxTSP problem is approximable within 7/5 for\nsymmetric distance, and 63/38 if asymmetric.\nConfiguration space and domain: Orderings of the cities {ι}.\nObjective: min f (ι) = nj=1 dιj ,ιj+1 .\n                         P\n\nPartial mixer: Partial permutation swap mixer.\nEncoding: Direct one-hot.\nCompilation:\n                             (enc)\n    • Phase separator: HP          = ni=1 nu=1 nv=1 d(u, v)Zu,i Zv,i+1 .\n                                     P    P     P\n\n                          (enc)                                          (enc)\n   • Partial mixer: UPS,{i,j},{u,v} (β) = e−iβHPS,{i,j},{u,v} , where HPS,{i,j},{u,v} is given in\n      Equation (55).\nInitial state: Arbitrary ordering.\nResource count:\n   • Color-parity permutation swap mixer (Section 5.1): At most (n − 1) n2 4-\n                                                                                             \n\n      qubit partial mixers, in depth at most 2n.\n   • Phase separator: n2 (n − 1) mutually commuting two-qubit gates. Depth no more\n     than DG + 1.\n   • Initial state: n single-qubit X gates. Depth 1.\n\n\n\n\n                                               41"
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c054",
+      "locator": "Appendix A.5.2 p.42",
+      "statement": "A.5.2   SMS, Minimizing Total Weighted Squared Tardiness [Section 5.2]\nProblem: (1|dj | wj Tj2 ). Given a set of jobs with processing times p, deadlines d ∈\n                   P\n\nZ , and weights w, find a schedule that minimizes the total weighted squared tardiness\nP+n        2\n  j=1 wj Tj .\nApproximability: Considered in Reference [89].\nConfiguration space and domain: Orderings of the jobs {i}, and an integer slack\nvariable yj ∈ [0, dj − pj ] for each job.\nObjective: min f (ι, y) = nj=1 wj (sj (ι) + pj − dj + yj )2 .\n                               P\n\nPartial mixer: Partial permutation swap mixer for computational qubits; binary mixer\nmixer for the slack qubits.\nEncoding: Direct one-hot for the ordering variables; binary for the slack variables.\nCompilation:\n    • Phase separator: The encoded phase separator is a 3-local Hamiltonian containing\n         – all 1-local terms;\n        – all 2-local terms of two computational qubits corresponding to different jobs\n          at different places in the ordering, all 2-local terms of two ancilla qubits cor-\n          responding to the same job, and all 2-local terms of one computational qubit\n          and one ancilla qubit except when they correspond to different jobs and the\n          computational qubit corresponds to that job being last in the ordering;\n        – all 3-local terms of three computational qubits corresponding to different jobs\n          at different places in the ordering and all 3-local terms containing two computa-\n          tional qubits corresponding to different jobs at different places in the ordering\n          and one ancilla qubit corresponding to the later job.\n                            (enc)      + + − −               − − + +\n   • Partial mixer: HPS,{i,j},{u,v} = Su,i Sv,j Su,j Sv,i + Su,i Sv,j Su,j Sv,i .\n  • Initial state Arbitrary ordering.\nResource count:\n  • Color-parity permutation swap mixer (Section 5.1): At most (n − 1) n2 4-\n                                                                                 \n\n    qubit partial mixers, in depth at most 2n. Single-qubit X mixer for slack binary\n    variables can be done in parallel with the permutation swap mixer.\n   • Phase separator: Let µi = dlog2 (di − pi + 1)e be the number of bits needed for\n     the slack variable yi , and µ = ni=1 µi .\n                                    P\n\n       – Number of 1-local gates: n2 + µ.\n                                           2\n        – Number of 2-local gates: 2 n2           µi \n                                                    Pn 2\n                                            i=1 2 + µ(n − n + 1).\n                                                +\n                                       2      2\n        – Number of 3-local gates: 6 n3 + 2µ n2 .\n   • Initial state: n single-qubit X gates. Depth 1."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c055",
+      "locator": "Appendix A.5.3 pp.42–43",
+      "statement": "A.5.3   SMS, Minimizing Total Weighted Tardiness [Section 5.3]\nProblem: (1|dj | wj Tj ). Given a set of n jobs with processing times p, deadlines d ∈ Z+ ,\n                  P\n\nand weights w, find a schedule that minimizes the total weighted tardiness nj=1 wj Tj .\n                                                                            P\n\nApproximability: There exists an (n − 1)-approximation [90]. The decision version is\nstrongly NP-hard [91].\nConfiguration space and domain: Orderings of the jobs {i}.\nObjective: f (ι) = ni=1 wi max{0, di − si (ι) − pi }.\n                   P\n\nEncoding: Absolute one-hot.\nMixing rule: Swap two jobs only if they are scheduled in consecutive order.\n\n\n                                                42\n\nPartial mixer: Partial time-swap mixer (specific to the absolute encoding).\nInitial state: Arbitrary ordering.\nCompilation:\n                           (enc)\n   • Phase separator: HP         = ni=1 wi ht=d         (t + pi − di )Zi,t .\n                                   P      P i\n                                               i −pi +1\n                              (enc)\n                                  +\n  • Partial mixer: HTS,t,{i,j} = Si,t+p  S+ S− S−\n                                        j j,t i,t j,t+pi\n                                                            −\n                                                         + Si,t+p  S − .Si,t\n                                                                  j j,t\n                                                                         + +\n                                                                             Sj,t+pi .\nResource count:\n  • Color–time partitioned time-swap mixer: h n2 4-qubit gates in depth hκ.\n                                                          \n\n    • Phase separator: At most nh single-qubit gates, depth 1.\n    • Initial state: n single-qubit X gates, depth 1."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c056",
+      "locator": "Appendix A.5.4 p.43",
+      "statement": "A.5.4   SMS, with Release Dates [Section 5.4]\nProblem: (1|dj , rj |f ). Given a set of jobs with processing times p, deadlines d, release\ntimes r ∈ Z+ and weights w, find a schedule that minimizes some (given) function f of the\nschedule, e.g., weighted total tardiness such that each job starts no earlier than its release\ntime.\nApproximability: For all deadlines being zero, the minimal weighted total tardiness\n(completion times in this special case) is 1.685-approximable [92].\nConfiguration space: {s} = ×nj=1 [Wj ∪ {bj }], where Wj = [rj , h − pj ] is the window of\ntimes in which job j can start and bj is the job’s “buffer” slot.\nDomain: Schedules in the configuration space such that no two jobs overlap.\nObjective: Maximize (or minimize) a given cost function f (s), e.g., weighted total tardi-\nness f (s) = nj=1 wj Tj , where Tj = max{0, di − si − pi } is the tardiness of job j.\n             P\n\nMixing rule: Swap a job between time t ∈ h and its buffer slot if no other job is running\nat time t.\nPartial mixer: Controlled null-swap mixer; see Section 5.4.\nInitial state: Greedy earliest-release-date schedule.\nEncoding: One-hot encoding.\nCompilation:                      Q                                     \n                           (enc)                         1\n    • Partial mixer: HNS,i,t =\n                                         Q\n                                            0\n                                     j6=i t ∈nbhdi,t (j) 2 (I + Z j,t0 )   (Xi,t Xi,bi + Yi,t Yi,bi ) .\n  • Phase separator (for min weighted total tardiness): See Equation (77).\nResource count:\n  • Controlled null-swap mixer: SMS-instance dependent, see discussion in Sec-\n    tion 5.4.\n    • Phase separator (for min weighted total tardiness): At most                       j (h − dj + 1)\n                                                                                     P\n\n      single-qubit Z gates. Depth 1.\n    • Initial state: n single-qubit X gates. Depth 1.\n\n\nB Glossary of Mapping Terms\nHere, we provide a summary the mapping terminology that appears throughout the paper."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c057",
+      "locator": "Appendix B.1.1 pp.43–44",
+      "statement": "B.1 Mixers\nWe list partial mixers by mixing mechanism in Appendix B.1.1, and by different ways to\npartition, used for partitioned mixers, in Appendix B.1.2\n\n\n\n                                                  43\n\nB.1.1   Partial Mixing Hamiltonians\nFor strings and subsets thereof, we focus on mixing operators that are composed of opera-\ntors acting independently on each of the variables. Specifically, we consider the following\nsingle-qudit mixing operators in the absence of constraints:\n                                                           a\n                                                              \n   • r-nearby-values mixer: Hr-NV = ra=1 X̆ a + (X̆ † ) . The special cases of r = 1 and\n                                        P\n\n     r = d − 1 are called the “ring mixer” and “fully-connected mixer”, respectively.\n                                                                   (enc)   Pl\n   • simple binary mixer: When d = 2l is a power of two: Hbinary =          i=1 Xi .\n\n   • null-swap mixer: For cases when one of the d values corresponds to a “null” value\n     (e.g., black or uncolored in graph coloring), HNS = d−1\n                                                         a=1 (|0i ha| + |ai h0|).\n                                                        P\n\n\n   For problems in the ordering/schedules family, we considered swapping-based mixers.\n\n   • Value-selective permutation swap mixer: Swaps the ith and jth elements in the\n     ordering if those elements are u and v, see Equation (46) in Section 5.1.\n\n   • Value-independent permutation swap mixer: Swaps the ith and jth elements of the\n     ordering regardless of which items those are, see Equation (48) in Section 5.1.\n\n   When there are constraints, we considered modifications of the above mixers that are\ncontrolled on not violating the constraints. A few examples:\n\n   • Controlled null-swap mixer:\n         – Section 4.3 for MaxColorableInducedSubgraph, Equation (27).\n         – Section 5.4 for SMS with release dates, Equation (73).\n\n   • Controlled-SWAP mixer: Section 4.4 for MinGraphColoring, Equation (34)."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c058",
+      "locator": "Appendix B.1.2 pp.44–45",
+      "statement": "B.1.2   Partitions\nThe two elementary partitions we use for generating the family of partitioned mixing\nunitaries are:\n\n   • Parity-mixer: For Hamiltonian terms of type u Au Bu+1 , where u ∈ [n] and Au and\n                                                       P\n\n     Bu+1 are operators acting on qubit u and u + 1, respectively. Partition the index set\n     {u} into even and odd subsets. See Section 4.1 for details.\n\n   • Color-mixer: For index pairs (u, v) ∈ [n]\n                                                   \n                                                 2 , let Pcol = (P1 , . . . , Pκ ) be an ordered\n                                [n]\n     partition of the indices 2 into κ parts such that each part contains only mutually\n     disjoint pairs of indices from [n]. This is equivalent to considering a κ-edge-coloring\n     of the complete graph Kn , and assigning an ordering to the colors, so we call Pcol the\n     “color partition”. For even n, κ = n − 1 suffices, and for odd n, κ = n. See Section 5.1\n     for its use.\n\n    For mixing Hamiltonians of different coupling connectivity, these partitions can be\ncombined and tailored as desired. For example, the color-parity permutation swap mixer\nfor TSP in Section 5.1 and the time–color partition for SMS (1|dj | wj Tj ) in Section 5.3.\n                                                                   P\n\n\n\n\n                                              44"
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c059",
+      "locator": "Appendix B.2 p.45",
+      "statement": "B.2 Encodings\nWe considered two types of encodings of strings into qubit space. One-hot encoding enables\nmore concise circuits at the expense of requiring more qubits, whereas binary encoding\nmakes the opposite trade-off.\n   • One-hot encoding: The qudit basis states |ai, a = 0, . . . , d − 1, are encoded as the\n     d-qubit states |0i⊗a ⊗ |1i ⊗ |1i⊗d−1−a . See Section 4.1.1\n   • Binary encoding: Each qudit basis state |ai is encoded as the `-qubit basis state |a2 i,\n     where a2 denotes the binary representation of a, and ` = dlog2 de. See Section 4.1.1.\n     A generalization of the binary encoding is radix encoding, which represents a in base-\n     r, with positive integer r. While the binary encoding is convenient for qubits, and is\n     hence appealing in terms of implementability, it is plausible that for some problems,\n     a more general radix encoding could be a natural choice.\n    For problems in the ordering/scheduling family, the encoding is composed of two-steps:\nFirst encoding into strings, and then applying the above encodings into qubit space. The\nfollowing encodings are considered for step one:\n   • Direct encoding: An ordering ι = (ι1 , . . . , ιn ) is encoded directly as a string [n]n of\n     integers. It is demonstrated for TSP and SMS (1|dj | j wj Tj2 ) in Sections 5.1 and 5.2,\n                                                               P\n\n     respectively.\n   • Absolute encoding: To encode the ordering ι = (ι1 , . . . , ιn ), we assigned each item i\n     a value si ∈ [0, h], where the “horizon” h is a parameter of the encodings, such that\n     for all i < j, sιi < sιj . It is demonstrated for SMS (1|dj | j wj Tj ) in Section 5.3.\n                                                                  P\n\n   The name of the overall encoding indicates both steps. For example:\n   • Direct one-hot encoding, see Section 5.1.\n   • Absolute one-hot encoding, see Section 5.3.\n\n\nC Elementary Operators\nHere, we elaborate on some of the basic quantum operators used in the text and their\nproperties. Appendix C.1 explains the relationship between the SWAP gate and the XY-\nmodel Hamiltonian, which were each used as building blocks for encoded mixers in many\nmappings. Appendix C.2 contains a brief review of generalized Pauli operators for qudits\nof arbitrary dimension."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c060",
+      "locator": "Appendix C.1 pp.45–46 Eq.79",
+      "statement": "C.1 SWAP and XY Opertors\nWe examined the relationship between the quantum SWAP operator SWAPi,j , which swaps\nthe state of qubit i and j, and the XY operator, 12 (Xi Xj + Yi Yj ). In many of our mapping\nconstructions, these operators can be used interchangeably; an exception is given in the\nlast item below.\n    Recall Equation (10) and the discussion of SWAP preceeding it. The XY operator\nacting on qubits i, j can be similarly expressed as:\n                          1\n                  XYi,j := (Xi Xj + Yi Yj ) = |1i 0j ih0i 1j | + |0i 1j ih1i 0j | .        (79)\n                          2\n   We observed the following connections between the two operators:\n\n                                                 45\n\n   • In the subspace spanned by {|01i , |10i}, XYi,j and SWAPi,j behave identically.\n\n   • In the subspace {|11i , |00i}, XYi,j acts as null while SWAPi,j acts as an identity.\n\n   • The operators XYi,j and SWAPi,j are both Hermitian. SWAPi,j is unitary.\n\n   • Applied to a multiqubit system, Hamiltonians of the form HSWAP = i,j SWAPi,j\n                                                                              P\n                  P\n     or HXY =       i,j XYi,j , where either sum may be taken over arbitrary subsets of\n     indices, each preserve the Hamming weight of computational basis states; hence, so\n     do the corresponding unitaries exp[−iβHXY ] and exp[−iβHSWAP ]. Although the two\n     operators do not behave identically on the full Hilbert space, they can both serve as\n     mixers in situations in which Hamming weight is the relevant constraint.\n\n   • To enforce simultaneous swaps of multiple qubit pairs, in Hamiltonians such as H =\n     Q\n       {i,j} SWAPi,j , each SWAPi,j cannot in general be directly replaced by XYi,j due\n     to the second item above. See the TSP problem in Section 5.1 as an example."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c061",
+      "locator": "Appendix C.2 p.46 Eq.80",
+      "statement": "C.2 Generalized Pauli Gates for Qudits\nConsider d-dimensional qudits. Let ω = e2πi/d . Define the operators:\n                    d−1\n                    X                               d−1\n                                                    X\n             Z̆ =         ωda |ai ha| ,      X̆ =         |a + 1i ha| ,                 (80)\n                    a=0                             a=0\n\nwhere all arithmetic is modulo d. As in the main text, we used operator notations “ Z̆” and\n“ X̆” for qudits of arbitrary dimension, and reserved “X” and “Z” specifically for the qubit\ncase. For d = 2, they are the same. Note that for d > 2, the generalized Pauli operators,\nwhile unitary, are not Hermitian. In many cases, we used the sum of a generalized Pauli\noperator and its conjugate to generalize its qubit analog, e.g., X̆ + X̆ † to generalize X.\n     Because X̆ r = d−1                                                   r      † r\n                        a=0 |a + riha|, it and its Hermitian conjugate X̆ + (X̆ ) together\n                      P\n\ngenerate transitions between |ai and |a + ri for any a. Section 4.1.1 uses this operator in\nthe coloring of a single vertex."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "rank": "not_applicable",
+      "reason": "逐页核对后确认本文没有端到端时间复杂度、查询复杂度或空间复杂度的上界/下界/紧界目标。附录 A 前言（p.32）明确声明 resource counts 是任意两比特门数、计算与辅助量子位数以及深度的上界，“rather than only giving the complexity”，且未寻求最优编译、未全部编译到硬件原生门集；§6（pp.29–32）把 QAOA 的可近似性与计算效率优势列为公开问题。全文仅有的 O(·) 写法都是固定计费模型下的单项费用：Max-ℓ-SAT 相位分离器至多 O(m2^ℓ) 个两比特门（附录 A.1.2 p.34）、Max-κ-Cut 的 binary 编码相位分离器深度 O(D_G)（附录 A.3.1 p.38）、§2.1 复述原 QAOA 时由 Chebyshev 不等式给出的 O(m²) 次重复（p.5）。这些门/深度/样本费用归属 resource 维；它们各自依附单个编译构造，没有统一的规模函数与适用前提，也不构成算法运行或查询复杂度的渐近定理。故整维不适用，而非未评估。"
+    },
+    "circuit": {
+      "boundary": "已把式(24) 的受控单顶点翻转写成按配置逐行的实际矩阵，并证明该局部混合器保持独立集可行子空间；谓词受控指数化与 XY 交换在 one-hot 基上的矩阵元也已有局部结果。原 NOR 控制的具体门序列、辅助位与反计算关系、其余七个映射、分区整词及附录多比特宏门均未在 Lean 中给出线路级语义。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AltQAOAHad19/IndepMixer.lean",
+          "fqn": "Qatlib.Papers.AltQAOAHad19.IndepMixer.independent_mixer_mul_vec",
+          "note": "式(24) 的受控 X 旋转在配置基上的实际矩阵作用，是该线路块的核心语义。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AltQAOAHad19/IndepMixer.lean",
+          "fqn": "Qatlib.Papers.AltQAOAHad19.IndepMixer.independent_mixer_flip_amplitude",
+          "note": "单步受控翻转的 −i sin β 振幅，对应该线路块的打开分支。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AltQAOAHad19/IndepMixer.lean",
+          "fqn": "Qatlib.Papers.AltQAOAHad19.IndepMixer.independent_mixer_preserves_support",
+          "note": "该混合器保持独立集可行子空间，是门级映射应满足的语义不变量。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/AltOperator/ControlledMix.lean",
+          "fqn": "Qatlib.Concepts.AltOperator.exp_predicate_generator",
+          "note": "谓词受控算符的指数化被写成块对角形式，对应式(18)–(22) 的控制/投影结构。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AltQAOAHad19/QuditMix/WeightPreservation.lean",
+          "fqn": "Qatlib.Papers.AltQAOAHad19.QuditMix.xy_exchange_one_hot",
+          "note": "XY 交换在 one-hot 基上的矩阵元，支撑环混合器的局部线路语义。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AltQAOAHad19/QuditMix/WeightPreservation.lean",
+          "fqn": "Qatlib.Papers.AltQAOAHad19.QuditMix.xy_mixer_preserves_weight",
+          "note": "XY 混合器保持 Hamming 重量，对应 XY 环混合器的可行性保持。"
+        }
+      ],
+      "rank": "C-",
+      "target": "按 §3 图1 与 §4–§5 的门级映射核验“原文构造的门词、oracle 线路、寄存器过程或编译及其语义”：one-hot 下的 XY 环混合器（式(6)、式(41) 的 X_{v,a}X_{v,b}+Y_{v,a}Y_{v,b} 与邻域 NOR 控制）、parity 分区与 U_last 的偶/奇处理（式(7)–(9)）、谓词控制算符 Λ_χ(Q) 与投影 H_χ（式(18)–(22)）、MIS 的多控 X(β) 与 U_CX,v（式(23)–(24)）、MaxColorableInducedSubgraph 的受控 null-swap 与 ancilla 反计算编译（式(27)–(32)）、最小着色的受控交换（式(34)–(42)）、初态常数深度制备（式(44)），以及 §5.1.2 的 S^± 四比特交换编译与 color-parity 分区（式(54)–(58)）。要求核对实际寄存器、控制位、组合顺序，并在指定输入上验证语义或原文给出的误差保证。"
+    },
+    "math": {
+      "boundary": "Lean 侧已覆盖 MaxIndependentSet 的插入／删除可行性、式(23)–(24) 的单顶点受控翻转矩阵行、独立集可行子空间保持与配置图连通性，以及 one-hot 编码的单射性、XY/SWAP 交换在 one-hot 基上的矩阵元、XY 型混合器及其指数化保持 Hamming 重量、谓词受控算符的块对角指数化。尚未覆盖整条分区混合器在共享 β 下的非零振幅、相位分离器的计数恒等式、八个问题映射的目标改写，以及附录 C 中 SWAP 与 XY 在 {|00>,|11>} 上的逐项差异；近似比与量子优势不在本文证明范围。",
+      "covered_by": [
+        {
+          "coverage": "generalization",
+          "file": "Qatlib/Papers/AltQAOAHad19/IndepMoves.lean",
+          "fqn": "Qatlib.Papers.AltQAOAHad19.IndepMoves.insertion_feasibility",
+          "note": "把原文“仅当 w 的邻点都不在 S 中才可插入”的必要性推广为充要条件，并覆盖无限顶点集与重复插入。"
+        },
+        {
+          "coverage": "generalization",
+          "file": "Qatlib/Papers/AltQAOAHad19/IndepMoves.lean",
+          "fqn": "Qatlib.Papers.AltQAOAHad19.IndepMoves.removal_feasibility",
+          "note": "删除顶点保持独立集，包含 w ∉ S 的 no-op；只支撑经典可行步，不是式(23)–(25) 的算符语义。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AltQAOAHad19/IndepMixer.lean",
+          "fqn": "Qatlib.Papers.AltQAOAHad19.IndepMixer.independent_mixer_mul_vec",
+          "note": "给出式(24) 单顶点受控 X 旋转在配置基上的精确矩阵作用：关闭时保持振幅，打开时用 cos β 自项与 −i sin β 翻转项。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AltQAOAHad19/IndepMixer.lean",
+          "fqn": "Qatlib.Papers.AltQAOAHad19.IndepMixer.independent_mixer_preserves_support",
+          "note": "独立集混合器把支撑限制在可行子空间内，对应设计准则中的可行性保持。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AltQAOAHad19/IndepMixer.lean",
+          "fqn": "Qatlib.Papers.AltQAOAHad19.IndepMixer.independent_path_between",
+          "note": "任意两个独立集经逐顶点允许翻转的配置图相连，对应混合器的连通性要求；未直接证明整条分区混合器的非零振幅。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AltQAOAHad19/IndepMixer.lean",
+          "fqn": "Qatlib.Papers.AltQAOAHad19.IndepMixer.independent_mixer_flip_amplitude",
+          "note": "在无已选邻点时，单步翻转振幅恰为 −i sin β，是式(24) 振幅主张的局部版本。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AltQAOAHad19/QuditMix/WeightPreservation.lean",
+          "fqn": "Qatlib.Papers.AltQAOAHad19.QuditMix.one_hot_injective",
+          "note": "one-hot 编码单射，支撑 §4.1.1 与附录 B.2 的编码语义。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AltQAOAHad19/QuditMix/WeightPreservation.lean",
+          "fqn": "Qatlib.Papers.AltQAOAHad19.QuditMix.xy_exchange_one_hot",
+          "note": "给出 XY 交换在 one-hot 基上的精确矩阵元，对应式(79) 的交换作用。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AltQAOAHad19/QuditMix/WeightPreservation.lean",
+          "fqn": "Qatlib.Papers.AltQAOAHad19.QuditMix.xy_mixer_preserves_weight",
+          "note": "XY 型混合器保持 Hamming 重量，支撑附录 C.1 的可行性保持主张。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AltQAOAHad19/QuditMix/WeightPreservation.lean",
+          "fqn": "Qatlib.Papers.AltQAOAHad19.QuditMix.exp_xy_mixer_preserves_weight",
+          "note": "XY 混合器的指数化仍保持 Hamming 重量，对应 exp[−iβH_XY] 的可行性保持。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/AltOperator/ControlledMix.lean",
+          "fqn": "Qatlib.Concepts.AltOperator.exp_predicate_generator",
+          "note": "谓词受控生成元的指数化等于按谓词真值选择的块对角算子，支撑式(18)–(22) 的受控算符语言。"
+        }
+      ],
+      "rank": "C",
+      "target": "按 §3.1 的设计准则与 §4–§5、附录 C 的算符恒等式，核验 QAOAp 的数学骨架：式(1)–(2) 的交替算子族与状态族；混合器保持可行子空间并对任意两个可行基态提供非零跃迁；one-hot/binary 编码下的计数恒等式与目标函数改写（式(15)–(17)、式(25)、式(33)、式(40)、式(59)–(62)）；以及 SWAP、XY、广义 Pauli 算符的关系（式(79)–(80)）。"
+    },
+    "resource": {
+      "boundary": "Lean 侧目前只有独立集经典可行性、混合器矩阵作用、XY/SWAP 保持 Hamming 重量等局部代数结果，没有任何关于量子位计数、两比特门计数或深度的定理；附录的资源数字仍是人类可读声明。原文明确这些是上界而非最优编译，未做硬件原生门集与连通性约束下的端到端计数，深度只对理想门模型成立，ancilla 只在部分映射中计数。",
+      "rank": "D",
+      "target": "按附录 A 前言（p.32）的计费口径核验各映射的资源上界：把单比特操作并入相邻两比特门后计任意两比特门数、计 computational 与 ancilla 量子位数，并给出该门模型下的深度（原文说明这只是近邻硬件深度的下界）。具体目标：Max-κ-ColorableSubgraph 用 nκ 个量子位，parity 环混合器 nκ 个 XY 门、深度 2（κ 偶）或 3（κ 奇），相位分离器 mκ 个两比特 ZZ 门、深度 ≤ D_G+1（§4.1.2 pp.14–15；附录 A.3.1 p.38）；MIS 用 n 个 partial mixer，每个至多 D_G+1 个控制位，相位分离器为深度 1 的 n 个单比特 Z 旋转（§4.2.2 p.17，式(25)）；部分着色用 κn 个 partial mixer、单个受控门至多 D_G+2 个控制位（§4.3.2 p.19）；最小着色用 κ(κ−1)n/2 个受控门、至多 D_G+2 个控制位（§4.4.3 p.21）；TSP 相位分离器 n²(n−1) 个互相对易的两比特门、深度 2κ≤2n，color-parity 混合器 (n−1)·C(n,2) 个四比特门、深度 2κ≤2n（§5.1.2 p.24）。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "AltQAOAHad19",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "Original reference [1]: E. Farhi, J. Goldstone, and S. Gutmann, “A Quantum Approximate Optimization Algorithm,” arXiv:1411.4028, Nov. 2014.",
+      "target": "QAOAOrig14"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [2]: R. Biswas, Z. Jiang, K. Kechezhi, S. Knysh, S. Mandrà, B. O’Gorman, A. Perdomo- Ortiz, A. Petukhov, J. Realpe-Gómez, E. Rieffel et al., “A NASA perspective on quantum computing: Opportunities and challenges,” Parallel Computing, vol. 64, pp. 81–98, 2017.",
+      "target": "extHad19Ref002"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [3]: E. G. Rieffel, D. Venturelli, B. O’Gorman, M. B. Do, E. M. Prystay, and V. N. Smelyanskiy, “A case study in programming a quantum annealer for hard operational planning problems,” Quantum Information Processing, vol. 14, no. 1, pp. 1–36, 2015.",
+      "target": "extHad19Ref003"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [4]: A. Lucas, “Ising formulations of many NP problems,” Frontiers in Physics, vol. 2, no. 5, pp. 1–15, 2014.",
+      "target": "extHad19Ref004"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [5]: S. Hadfield, “On the representation of Boolean and real functions as Hamiltonians for quantum computing,” arXiv:1804.09130, 2018.",
+      "target": "extHad19Ref005"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [6]: I. Hen and F. M. Spedalieri, “Quantum Annealing for Constrained Optimization,” Physical Review Applied, vol. 5, no. 3, p. 034007, 2016.",
+      "target": "extHad19Ref006"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [7]: I. Hen and M. S. Sarandy, “Driver Hamiltonians for constrained optimization in quan- tum annealing,” Physical Review A, vol. 93, no. 6, p. 062312, 2016.",
+      "target": "extHad19Ref007"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [8]: E. G. Rieffel and W. Polak, Quantum Computing: A Gentle Introduction. Cam- bridge, MA: MIT Press, 2011.",
+      "target": "extHad19Ref008"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [9]: IBM, “IBM Q and Quantum Computing,” https://www.research.ibm.com/ibm-q/, 2017, accessed: 2017-09-01.",
+      "target": "extHad19Ref009"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [10]: S. Boixo, V. N. Smelyanskiy, A. Shabani, S. V. Isakov, M. Dykman, V. S. Denchev, M. H. Amin, A. Y. Smirnov, M. Mohseni, and H. Neven, “Computational multiqubit tunnelling in programmable quantum annealers,” Nature Communications, vol. 7, 01 2016.",
+      "target": "extHad19Ref010"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [11]: E.     A.    Sete,     W.    J.    Zeng,     and     C.   T.   Rigetti,    “A     func- tional      architecture      for      scalable     quantum      computing,”          in 2016 IEEE International Conference on Rebooting Computing (ICRC), Oct 2016, pp. 1–6.",
+      "target": "extHad19Ref011"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [12]: M. Mohseni, P. Read, H. Neven, S. Boixo, V. Denchev, R. Babbush, A. Fowler, V. Smelyanskiy, and J. Martinis, “Commercialize Quantum Technologies in Five Years,” Nature, vol. 543, pp. 171–174, 2017.",
+      "target": "extHad19Ref012"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [13]: S. Debnath, N. Linke, C. Figgatt, K. Landsman, K. Wright, and C. Monroe, “Demon- stration of a small programmable quantum computer with atomic qubits,” Nature, vol. 536, no. 7614, pp. 63–66, 2016.",
+      "target": "extHad19Ref013"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [14]: M. Saffman, “Quantum computing with atomic qubits and rydberg interactions: progress and challenges,” Journal of Physics B: Atomic, Molecular and Optical Physics, vol. 49, no. 20, p. 202001, 2016.",
+      "target": "extHad19Ref014"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [15]: E. Zahedinejad and A. Zaribafiyan, “Combinatorial optimization on gate model quan- tum computers: A survey,” arXiv:1708.05294, 2017.",
+      "target": "extHad19Ref015"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [16]: E. Farhi, J. Goldstone, and S. Gutmann, “A Quantum Approximate Optimization Algorithm Applied to a Bounded Occurrence Constraint Problem,” arXiv:1412.6062, Dec. 2014.",
+      "target": "QAOABddOcc14"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [17]: E. Farhi and A. W. Harrow, “Quantum supremacy through the Quantum Approximate Optimization Algorithm,” arXiv:1602.07674, Feb. 2016.",
+      "target": "QAOASupremacy16"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [18]: Z.-C. Yang, A. Rahmani, A. Shabani, H. Neven, and C. Chamon, “Optimizing varia- tional quantum algorithms using Pontryagin’s minimum principle,” Physical Review X, vol. 7, no. 2, p. 021027, 2017.",
+      "target": "extHad19Ref018"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [19]: Z. Jiang, E. G. Rieffel, and Z. Wang, “Near-optimal quantum circuit for Grover’s unstructured search using a transverse field,” Physical Review A, vol. 95, no. 6, p. 062317, 2017.",
+      "target": "extHad19Ref019"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [20]: D. Wecker, M. B. Hastings, and M. Troyer, “Training a quantum optimizer,” Physical Review A, vol. 94, no. 2, p. 022309, 2016.",
+      "target": "TrainQOptim16"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [21]: Z. Wang, S. Hadfield, Z. Jiang, and E. G. Rieffel, “Quantum approximate optimization algorithm for MaxCut: A fermionic view,” Physical Review A, vol. 97, no. 2, p. 022304, 2018.",
+      "target": "extHad19Ref021"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [22]: D. Venturelli, M. Do, E. Rieffel, and J. Frank, “Compiling quantum circuits to realistic hardware architectures using temporal planners,” Quantum Science and Technology, vol. 3, no. 2, p. 025004, 2018.",
+      "target": "extHad19Ref022"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [23]: B. Barak, A. Moitra, R. O’Donnell, P. Raghavendra, O. Regev, D. Steurer, L. Trevisan, A. Vijayaraghavan, D. Witmer, and J. Wright, “Beating the random assignment on constraint satisfaction problems of bounded degree,” arXiv:1505.03424, 2015.",
+      "target": "BddDegreeCSP15"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [24]: S. Hadfield, Z. Wang, E. G. Rieffel, B. O’Gorman, D. Venturelli, and R. Biswas, “Quantum approximate optimization with hard and soft constraints,” in Proceedings of the Second International Workshop on Post Moores Era Supercomputing. ACM, 2017, pp. 15–21.",
+      "target": "extHad19Ref024"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [25]: M. Fingerhuth, T. Babej et al., “A quantum alternating operator ansatz with hard and soft constraints for lattice protein folding,” arXiv preprint arXiv:1810.13411, 2018.",
+      "target": "extHad19Ref025"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [26]: E. Farhi, J. Goldstone, S. Gutmann, and H. Neven, “Quantum algorithms for fixed qubit architectures,” arXiv:1703.06199, 2017.",
+      "target": "extHad19Ref026"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [27]: W. Lechner, “Quantum approximate optimization with parallelizable gates,” arXiv preprint arXiv:1802.01157, 2018.",
+      "target": "extHad19Ref027"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [28]: W. W. Ho and T. H. Hsieh, “Efficient preparation of non-trivial quantum states using the quantum approximate optimization algorithm,” arXiv preprint arXiv:1803.00026, 2018.",
+      "target": "extHad19Ref028"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [29]: G. Verdon, M. Broughton, and J. Biamonte, “A quantum algorithm to train neural networks using low-depth circuits,” arXiv preprint arXiv:1712.05304, 2017.",
+      "target": "extHad19Ref029"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [30]: J. Otterbach, R. Manenti, N. Alidoust, A. Bestwick, M. Block, B. Bloom, S. Caldwell, N. Didier, E. S. Fried, S. Hong et al., “Unsupervised machine learning on a hybrid quantum computer,” arXiv preprint arXiv:1712.05771, 2017.",
+      "target": "extHad19Ref030"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [31]: S. Marsh and J. Wang, “A quantum walk-assisted approximate algorithm for bounded np optimisation problems,” Quantum Information Processing, vol. 18, no. 3, p. 61, 2019.",
+      "target": "extHad19Ref031"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [32]: S. Lloyd, “Quantum approximate optimization is computationally universal,” arXiv preprint arXiv:1812.11075, 2018.",
+      "target": "extHad19Ref032"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [33]: G. G. Guerreschi and M. Smelyanskiy, “Practical optimization for hybrid quantum- classical algorithms,” arXiv:1701.01450, 2017.",
+      "target": "extHad19Ref033"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [34]: J. R. McClean, S. Boixo, V. N. Smelyanskiy, R. Babbush, and H. Neven, “Bar- ren plateaus in quantum neural network training landscapes,” arXiv preprint arXiv:1803.11173, 2018.",
+      "target": "BarrenPlateau18"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [35]: K. E. C. Booth, M. Do, J. C. Beck, E. Rieffel, D. Venturelli, and J. Frank, “Comparing and Integrating Constraint Programming and Temporal Planning for Quantum Circuit Compilation,” arXiv:1803.06775, Mar. 2018.",
+      "target": "extHad19Ref035"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [36]: D. Gottesman, A. Kitaev, and J. Preskill, “Encoding a qubit in an oscillator,” Physical Review A, vol. 64, no. 1, p. 012310, 2001.",
+      "target": "extHad19Ref036"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [37]: S. D. Bartlett, H. de Guise, and B. C. Sanders, “Quantum encodings in spin systems and harmonic oscillators,” Physical Review A, vol. 65, no. 5, p. 052316, 2002.",
+      "target": "extHad19Ref037"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [38]: F. Verstraete, J. I. Cirac, and J. I. Latorre, “Quantum circuits for strongly correlated quantum systems,” Physical Review A, vol. 79, no. 3, p. 032316, 2009.",
+      "target": "extHad19Ref038"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [39]: J. M. Chow, Quantum information processing with superconducting qubits.             Yale University, 2010.",
+      "target": "extHad19Ref039"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [40]: A. Soifer, The mathematical coloring book: Mathematics of coloring and the colorful life of its creators. Springer Science & Business Media, 2008.",
+      "target": "extHad19Ref040"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [41]: D. Zuckerman, “On unapproximable versions of NP-complete problems,” SIAM Journal on Computing, vol. 25, no. 6, pp. 1293–1304, 1996.",
+      "target": "extHad19Ref041"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [42]: C. H. Papadimitriou, “Computational Complexity,” 1994.",
+      "target": "extHad19Ref042"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [43]: T. Yato and T. Seta, “Complexity and completeness of finding another solution and its application to puzzles,” IEICE transactions on fundamentals of electronics, communications and computer sciences, vol. 86, no. 5, pp. 1052–1060, 2003.",
+      "target": "extHad19Ref043"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [44]: N. Ueda and T. Nagao, “NP-completeness Results for NONOGRAM via Parsimonious Reductions,” Tokyo Institute of Technology, Tech. Rep., 1996.",
+      "target": "extHad19Ref044"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [45]: M. J. Bremner, R. Jozsa, and D. J. Shepherd, “Classical simulation of com- muting quantum computations implies collapse of the polynomial hierarchy,” in Proceedings of the Royal Society of London A: Mathematical, Physical and Engineering Sciences. The Royal Society, 2010, p. rspa20100301.",
+      "target": "extHad19Ref045"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [46]: G. Li, Y. Ding, and Y. Xie, “Tackling the qubit mapping problem for nisq-era quantum devices,” arXiv:1809.02573, 2018.",
+      "target": "extHad19Ref046"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [47]: M. J. Bremner, A. Montanaro, and D. J. Shepherd, “Average-case complexity ver- sus approximate simulation of commuting quantum computations,” Physical review letters, vol. 117, no. 8, p. 080501, 2016.",
+      "target": "extHad19Ref047"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [48]: ——, “Achieving quantum supremacy with sparse and noisy commuting quantum computations,” Quantum, vol. 1, p. 8, 2017.",
+      "target": "extHad19Ref048"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [49]: L. Trevisan, “Inapproximability of combinatorial optimization problems,” Paradigms of Combinatorial Optimization, 2nd Edition, pp. 381–434, 2014.",
+      "target": "extHad19Ref049"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [50]: G. Ausiello, P. Crescenzi, G. Gambosi, V. Kann, A. Marchetti-Spaccamela, and M. Protasi, Complexity and approximation: Combinatorial optimization problems and their approxima Springer Science & Business Media, 2012.",
+      "target": "extHad19Ref050"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [51]: C. Papadimitriou and M. Yannakakis, “Optimization, approximation, and complexity classes,” Journal of Computer and System Sciences, vol. 43, pp. 425–440, 1991.",
+      "target": "extHad19Ref051"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [52]: S. Khanna, R. Motwani, M. Sudan, and U. Vazirani, “On syntactic versus compu- tational views of approximability,” SIAM Journal on Computing, vol. 28, no. 1, pp. 164–191, 1998.",
+      "target": "extHad19Ref052"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [53]: J. Håstad, “Some optimal inapproximability results,” J. ACM, vol. 48, no. 4, pp. 798– 859, Jul. 2001.",
+      "target": "extHad19Ref053"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [54]: M. X. Goemans and D. P. Williamson, “Improved approximation algorithms for max- imum cut and satisfiability problems using semidefinite programming,” Journal of the ACM (JACM), vol. 42, no. 6, pp. 1115–1145, 1995.",
+      "target": "extHad19Ref054"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [55]: S. Khot, G. Kindler, E. Mossel, and R. O’Donnell, “Optimal inapproximability results for MAX-CUT and other 2-variable CSPs?” SIAM Journal on Computing, vol. 37, no. 1, pp. 319–357, 2007.",
+      "target": "extHad19Ref055"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [56]: U. Feige, M. Karpinski, and M. Langberg, “Improved approximation of max-cut on graphs of bounded degree,” Journal of Algorithms, vol. 43, no. 2, pp. 201–219, 2002.",
+      "target": "extHad19Ref056"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [57]: M. Lewin,         D. Livnat,       and U. Zwick,       “Improved rounding tech- niques for the MAX 2-SAT and MAX DI-CUT problems,”                                 in International Conference on Integer Programming and Combinatorial Optimization. Springer, 2002, pp. 67–82.",
+      "target": "extHad19Ref057"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [58]: H. Karloff and U. Zwick, “A 7/8-approximation algorithm for MAX 3SAT?” in Foundations of Computer Science, 1997. Proceedings., 38th Annual Symposium on. IEEE, 1997, pp. 406–415.",
+      "target": "extHad19Ref058"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [59]: R. Kohli, R. Krishnamurti, and P. Mirchandani, “The minimum satisfiability problem,” SIAM Journal on Discrete Mathematics, vol. 7, no. 2, pp. 275–283, 1994.",
+      "target": "extHad19Ref059"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [60]: I. Dinur and S. Safra, “The importance of being biased,” in Proceedings of the thiry-fourth annual ACM symposium on Theory of computing. ACM, 2002, pp. 33–42.",
+      "target": "extHad19Ref060"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [61]: A. Avidor and U. Zwick, “Approximating MIN 2-SAT and MIN 3-SAT,” Theory of Computing Systems, vol. 38, no. 3, pp. 329–345, 2005.",
+      "target": "extHad19Ref061"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [62]: D. Bertsimas, C. Teo, and R. Vohra, “On dependent randomized rounding algorithms,” Operations Research Letters, vol. 24, no. 3, pp. 105–114, 1999.",
+      "target": "extHad19Ref062"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [63]: G. Andersson and L. Engebretsen, “Better approximation algorithms for Set splitting and Not-All-Equal SAT,” Information Processing Letters, vol. 65, no. 6, pp. 305–311, 1998.",
+      "target": "extHad19Ref063"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [64]: U. Zwick, “Approximation algorithms for constraint satisfaction problems involving at most three variables per constraint.” in SODA, vol. 98, 1998, pp. 201–210.",
+      "target": "extHad19Ref064"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [65]: E. Petrank, “The hardness of approximation: Gap location,” Computational Complexity, vol. 4, no. 2, pp. 133–157, 1994.",
+      "target": "extHad19Ref065"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [66]: J. Zhang, Y. Ye, and Q. Han, “Improved approximations for max set splitting and max NAE SAT,” Discrete Applied Mathematics, vol. 142, no. 1, pp. 133–149, 2004.",
+      "target": "extHad19Ref066"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [67]: L. Lovász, “Coverings and colorings of hypergraphs,” in Proc. 4th Southeastern Conference on Combinatorics, Graph Theory, and Computing. Utilitas Mathematica Publishing, Winnipeg, 1973, pp. 3–12.",
+      "target": "extHad19Ref067"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [68]: V. Guruswami, “Inapproximability results for set splitting and satisfiability problems with no mixed clauses,” Algorithmica, vol. 38, no. 3, pp. 451–469, 2004.",
+      "target": "extHad19Ref068"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [69]: C. Bazgan, B. Escoffier, and V. T. Paschos, “Completeness in standard and differen- tial approximation classes: Poly-(D) APX-and (D) PTAS-completeness,” Theoretical Computer Science, vol. 339, no. 2-3, pp. 272–292, 2005.",
+      "target": "extHad19Ref069"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [70]: R. Boppana and M. M. Halldórsson, “Approximating maximum independent sets by excluding subgraphs,” BIT Numerical Mathematics, vol. 32, no. 2, pp. 180–196, 1992.",
+      "target": "extHad19Ref070"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [71]: D.      Zuckerman,        “Linear      degree     extractors     and     the      inap- proximability      of     max      clique     and      chromatic      number,”       in Proceedings of the thirty-eighth annual ACM symposium on Theory of computing. ACM, 2006, pp. 681–690.",
+      "target": "extHad19Ref071"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [72]: G. Karakostas, “A better approximation ratio for the vertex cover problem,” ACM Transactions on Algorithms (TALG), vol. 5, no. 4, p. 41, 2009.",
+      "target": "extHad19Ref072"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [73]: I. Dinur and S. Safra, “On the hardness of approximating minimum vertex cover,” Annals of mathematics, pp. 439–485, 2005.",
+      "target": "extHad19Ref073"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [74]: M. V. Marathe and S. Ravi, “On approximation algorithms for the minimum satisfia- bility problem,” Information Processing Letters, vol. 58, no. 1, pp. 23–29, 1996.",
+      "target": "extHad19Ref074"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [75]: E. Hazan, S. Safra, and O. Schwartz, “On the complexity of approximating k-set packing,” computational complexity, vol. 15, no. 1, pp. 20–39, 2006.",
+      "target": "extHad19Ref075"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [76]: M. M. Halldórsson, J. Kratochvıl, and J. A. Telle, “Independent sets with domination constraints,” Discrete Applied Mathematics, vol. 99, no. 1, pp. 39–54, 2000.",
+      "target": "extHad19Ref076"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [77]: D. S. Johnson, “Approximation algorithms for combinatorial problems,” in Proceedings of the fifth annual ACM symposium on Theory of computing.            ACM, 1973, pp. 38–49.",
+      "target": "extHad19Ref077"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [78]: I. Dinur and D. Steurer, “Analytical approach to parallel repetition,” in Proceedings of the forty-sixth annual ACM symposium on Theory of computing. ACM, 2014, pp. 624–633.",
+      "target": "extHad19Ref078"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [79]: A. Frieze and M. Jerrum, “Improved approximation algorithms for MAXk-CUT and MAX BISECTION,” Algorithmica, vol. 18, no. 1, pp. 67–81, 1997.",
+      "target": "extHad19Ref079"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [80]: R. Krauthgamer and U. Feige, “A polylogarithmic approximation of the minimum bisection,” SIAM review, vol. 48, no. 1, pp. 99–130, 2006.",
+      "target": "extHad19Ref080"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [81]: A. Panconesi and D. Ranjan,                “Quantifiers and approximation,”          in Proceedings of the twenty-second annual ACM symposium on Theory of computing. ACM, 1990, pp. 446–456.",
+      "target": "extHad19Ref081"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [82]: M. M. Halldórsson, “Approximating discrete collections via local improvements.” in SODA, vol. 95, 1995, pp. 160–169.",
+      "target": "extHad19Ref082"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [83]: ——, “A still better performance guarantee for approximate graph coloring,” Information Processing Letters, vol. 45, no. 1, pp. 19–23, 1993.",
+      "target": "extHad19Ref083"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [84]: T. Nishizeki and K. Kashiwagi, “On the 1.1 edge-coloring of multigraphs,” SIAM Journal on Discrete Mathematics, vol. 3, no. 3, pp. 391–410, 1990.",
+      "target": "extHad19Ref084"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [85]: C. Lund and M. Yannakakis, “On the hardness of approximating minimization prob- lems,” Journal of the ACM (JACM), vol. 41, no. 5, pp. 960–981, 1994.",
+      "target": "extHad19Ref085"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [86]: P. Orponen and H. Mannila, “On approximation preserving reductions: Complete problems and robust measures (revised version),” Department of Computer Science, University of Helsinki, 1990.",
+      "target": "extHad19Ref086"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [87]: C. H. Papadimitriou and M. Yannakakis, “The traveling salesman problem with dis- tances one and two,” Mathematics of Operations Research, vol. 18, no. 1, pp. 1–11, 1993.",
+      "target": "extHad19Ref087"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [88]: N. Christofides, “Worst-case analysis of a new heuristic for the travelling salesman problem,” Carnegie-Mellon Univ Pittsburgh Pa Management Sciences Research Group, Tech. Rep., 1976.",
+      "target": "extHad19Ref088"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [89]: J. Schaller and J. M. Valente, “Minimizing the weighted sum of squared tardiness on a single machine,” Computers & Operations Research, vol. 39, no. 5, pp. 919–928, 2012.",
+      "target": "extHad19Ref089"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [90]: T. E. Cheng, C. Ng, J. Yuan, and Z. Liu, “Single machine scheduling to minimize total weighted tardiness,” European Journal of Operational Research, vol. 165, no. 2, pp. 423–443, 2005.",
+      "target": "extHad19Ref090"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [91]: J. K. Lenstra, A. R. Kan, and P. Brucker, “Complexity of machine scheduling prob- lems,” Annals of discrete mathematics, vol. 1, pp. 343–362, 1977.",
+      "target": "extHad19Ref091"
+    },
+    {
+      "kind": "cites",
+      "note": "Original reference [92]: M. X. Goemans, M. Queyranne, A. S. Schulz, M. Skutella, and Y. Wang, “Single ma- chine scheduling with release dates,” SIAM Journal on Discrete Mathematics, vol. 15, no. 2, pp. 165–192, 2002.",
+      "target": "extHad19Ref092"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "6c80eaf37f472f4ab5da19b5427de6e1606314cfbff227b19d0907b449a5b450",
+    "url": "https://arxiv.org/pdf/1709.03489v2",
+    "version": "v2"
+  },
+  "summary": "Extends the quantum approximate optimization algorithm (QAOA) into the quantum alternating operator ansatz. Instead of alternating fixed cost and mixing Hamiltonians, a QAOA circuit alternates two parameterized families of unitaries: a phase-separation family U_P(gamma) tied to the objective and a mixing family U_M(beta) tied to the problem domain, applied to a simple initial state. The paper states design criteria for these families—constant-depth initial-state preparation, mixing that preserves the feasible subspace, and mixing that connects all feasible basis states—and uses them to construct explicit mappings for hard-constrained optimization problems: Max-kappa-ColorableSubgraph, MaxIndependentSet, MaxColorableInducedSubgraph, MinGraphColoring, TSP, and three single-machine scheduling variants. It develops one-hot and binary encodings, ring/parity/partition XY mixers, controlled-bit-flip and controlled-swap mixers, and permutation mixers; the appendices collect mappings for over twenty problems together with resource upper bounds (qubit counts, two-qubit gate counts, circuit depth) and operator identities relating SWAP, XY, and generalized Pauli gates. Approximability, quantum advantage, parameter setting, and hardware-native compilation are left as open problems.",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "statement": "For any n and any complex matrix M indexed by n-bit strings, M commutes with the Hamming-weight diagonal operator hammingDiagonal n if and only if M preserves Hamming weight, i.e. maps every fixed-weight subspace into itself."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "For any n and colors a i j : Fin n, applying the coordinate-swap operation cubeSwap, which exchanges entries i and j of a distribution over colors, to the one-hot distribution concentrated at a yields the one-hot distribution concentrated at (Equiv.swap i j) a."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "statement": "For any type C and predicate p : C → Bool, the operation toggleFlag p that negates the Boolean value of p at each input is an involution: toggleFlag p (toggleFlag p p') = p' for every predicate p' : C → Bool."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "statement": "For a type V with decidable equality, a vertex v and a finite set s : Finset V, toggling the membership of v changes only the membership of v: for every w ≠ v, w ∈ toggleVertex v s if and only if w ∈ s."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s005",
+      "statement": "For a simple graph G on V, a vertex v and a finite set s : Finset V, the property that v has no selected neighbor in s is invariant under toggling the membership of v, i.e. NoSelectedNeighbor G v (toggleVertex v s) if and only if NoSelectedNeighbor G v s."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s006",
+      "statement": "For a type V with decidable equality, any vertex v and any finite set s : Finset V, toggling the membership of v always produces a different set: toggleVertex v s ≠ s."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Concepts.AltOperator.exp_predicate_generator"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Concepts.AltOperator.toggle_flag_involutive",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.IndepMixer.enabled_step_symmetric"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.IndepMixer.independent_mixer_flip_amplitude"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.IndepMixer.independent_mixer_mul_vec"
+    },
+    {
+      "claims": [
+        "c003",
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.IndepMixer.independent_mixer_preserves_support"
+    },
+    {
+      "claims": [
+        "c003",
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.IndepMixer.independent_mixer_zero_outside"
+    },
+    {
+      "claims": [
+        "c003",
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.IndepMixer.independent_path_between"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.IndepMixer.independent_path_from_empty"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.IndepMixer.independent_toggle"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.IndepMixer.mem_toggle_vertex_of_ne",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.IndepMixer.no_neighbor_toggle_iff",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.IndepMixer.toggle_vertex_involutive"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.IndepMixer.toggle_vertex_ne",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.IndepMoves.insertion_feasibility"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.IndepMoves.removal_feasibility"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.QuditMix.commute_hamming_diagonal_iff",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.QuditMix.cube_swap_one_hot",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c060"
+      ],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.QuditMix.exp_xy_mixer_preserves_weight"
+    },
+    {
+      "claims": [
+        "c059"
+      ],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.QuditMix.one_hot_injective"
+    },
+    {
+      "claims": [
+        "c060"
+      ],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.QuditMix.xy_exchange_one_hot"
+    },
+    {
+      "claims": [
+        "c060"
+      ],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.QuditMix.xy_exchange_preserves_weight"
+    },
+    {
+      "claims": [
+        "c006",
+        "c060"
+      ],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.QuditMix.xy_mixer_preserves_weight"
+    }
+  ],
+  "title": "From the Quantum Approximate Optimization Algorithm to a Quantum Alternating Operator Ansatz",
+  "venue": "arXiv v2 (2019-02-28; title page 2019-03-01)",
+  "year": "2019"
+}

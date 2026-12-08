@@ -1,0 +1,562 @@
+{
+  "arxiv_id": "1409.3097",
+  "authors": [
+    "Maria Schuld",
+    "Ilya Sinayskiy",
+    "Francesco Petruccione"
+  ],
+  "cite_key": "QMachineLearn14",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c001",
+      "locator": "Hamming-distance phase readout",
+      "statement": "Section 3.1 describes a reversible data-register update followed by a signed Hamming phase and Hadamard readout of the ancilla."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "这些均为对他文结果的转述，原文未给出本方证明、常数或统一前提；库内无对应参数化复杂度声明，被转述结果（如 k-means 分配步、qSVM 的 log(MN)κ³ε⁻³）即使存在也非同一边界，故本维不评级覆盖。",
+      "rank": "D",
+      "target": "核对原文转述的规模口径：§3.1 Lloyd 等称距离求值连同态制备仍优于经典多项式时间，Wiebe 等称内积求值与维数 n 无关并有二次加速；§3.2 称核二次规划复杂度 O((Nn)³)，变量数为 Nn。规模变量为数据量 N/M 与维数 n。"
+    },
+    "circuit": {
+      "boundary": "已证门词在寄存器级矩阵等价（circuit = hadFirst * controlledSwap * hadFirst）与 Hamming 子程序的对角相位、Hadamard 读出；未编译到固定有限通用门集，亦无数据加载与基础门综合。",
+      "covered_by": [
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Foundations/TensorRegisters/SwapReadout.lean",
+          "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.circuit_output",
+          "note": "输出幅度 1/2(u_i v_j ± u_j v_i)，与 H–cSWAP–H 输出态逐项一致。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/TensorRegisters/SwapReadout.lean",
+          "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.circuit_unitary",
+          "note": "circuit ∈ U[Bool × I × I]，保证该门词是合法量子过程，不含编译。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QMachineLearn14/MainResults/HammingReadout.lean",
+          "fqn": "Qatlib.Papers.QMachineLearn14.MainResults.HammingReadout.rephased_readout_one",
+          "note": "源文 XOR 后接 NOT 使相等位为 1，(Z+I)/2 投影到不等位；原指数约定下 |1⟩ 分支为 −i·sin，加 S 相位后才等于源文印刷的实 sin。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QMachineLearn14/MainResults/HammingReadout.lean",
+          "fqn": "Qatlib.Papers.QMachineLearn14.MainResults.HammingReadout.diagonal_phase_action",
+          "note": "把 d_H 写成 ancilla 相位 ±π d_H/(2n) 的基对角作用，对应 U=exp(−iπH/2n) 的相位部分。"
+        }
+      ],
+      "rank": "C",
+      "target": "核对原文 §3.1 明确给出的两条门序列：swap test 的 ancilla-Hadamard → 受控 SWAP → ancilla-Hadamard，输出 1/2|0⟩(|a,b⟩+|b,a⟩)+1/2|1⟩(|a,b⟩−|b,a⟩)；Trugenberger 的 XOR 改写 → NOT → U=exp(−iπH/2n)（H=1⊗Σ_k((σ_z+1)/2)_{d_k}⊗σ_z）→ ancilla-Hadamard 读出。"
+    },
+    "math": {
+      "boundary": "只覆盖 §3.1 swap test 权重差与 Hamming 子程序的掩码定义、对角相位作用、|0⟩/|1⟩ 读出幅度与 Born 权重；训练集叠加加载、端到端 kNN/最近质心分类程序、§3.2 完整 SVM 推导及其余综述方法未形式化，swap test 归一化桥亦缺。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Foundations/TensorRegisters/SwapReadout.lean",
+          "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.actual_born_overlap",
+          "note": "outcomeWeight u v false − outcomeWeight u v true = ‖⟨u,v⟩‖²，即式 (2) 的差式；缺权重和为 1 的归一化桥。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QMachineLearn14/MainResults/HammingReadout.lean",
+          "fqn": "Qatlib.Papers.QMachineLearn14.MainResults.HammingReadout.hamming_zero_weight",
+          "note": "任意基数据对幅度 w 的 ancilla-zero Born 权重为 |w|² cos²(distanceAngle)，对应 cos²[π d_H/(2n)]。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QMachineLearn14/MainResults/HammingReadout.lean",
+          "fqn": "Qatlib.Papers.QMachineLearn14.MainResults.HammingReadout.diagonal_phase_action",
+          "note": "相位作用给出 r·exp(±i·π/(2n)·#不等位)，即把 d_H 写入±相位的显式公式。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QMachineLearn14/MainResults/HammingReadout.lean",
+          "fqn": "Qatlib.Papers.QMachineLearn14.MainResults.HammingReadout.readout_zero",
+          "note": "readout θ false = cos θ，对应 |0⟩ 分支的余弦幅度。"
+        }
+      ],
+      "rank": "C",
+      "target": "核对 §3.1 的两条概率/幅度结论：swap test 的基态概率 P(|0_anc⟩)=1/2+1/2|⟨a|b⟩|²（式 (2)），以及 Trugenberger Hamming 子程序把 d̄_H 先写入相位再写入振幅，测量 |0⟩ 时幅度为 cos[π d̄_H/(2n)]；另核对 §3.2 核矩阵由偏迹 tr_x[|χ⟩⟨χ|]=K̂/tr[K] 表示。"
+    },
+    "resource": {
+      "rank": "not_applicable",
+      "reason": "全文未按任何单位给出费用账本：§3.1–§3.2 只描述 swap test 与态制备的门序列，无门数、查询数、qubit 数或测量重复次数计数；O((Nn)³) 是经典二次规划复杂度，已计入渐近维；§1 仅泛称量子算法通常需重复若干次而无计数口径。核对 §1–§4 未发现可按原文单位核验的费用目标，故整维不适用。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [
+    {
+      "assessment": {
+        "basis": "对固定原文独立复核：分段定义 d̄_k = 0 (a_k = b_k) / 1 (else) 与「XOR 把 b_k 覆写为 0 若相等、否则 1」完全一致，再作用 NOT 后寄存器为 1−d̄_k，故 |ψ′⟩ 的 d̄ 标注与门序矛盾；相位投影到 0 位选择的是不等位，数量为 d_H，与后文 cos[π d_H/(2n)] 一致。属可局部修正的标注/门序滑误；未发现已发布勘误。",
+        "status": "documented"
+      },
+      "claims": [
+        "c001"
+      ],
+      "classification": "typo",
+      "id": "e001",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/abs/1409.3097",
+          "https://arxiv.org/pdf/1409.3097v1"
+        ],
+        "locator": "§3.1, the XOR/NOT paragraph and the displayed |ψ′⟩ (139.md lines 149-159)"
+      },
+      "summary": "文中 d̄_k 的分段定义是「相等取 0，否则取 1」，XOR 门单独就能写入这个值；紧接着的 NOT 门把寄存器变成其补（相等位为 1）。因此展示的 |ψ′⟩ = |a₁…aₙ, d̄₁…d̄ₙ⟩ 与所列门序不一致，寄存器实际保存的是 1−d̄_k。后续相位算符 (1/2(σ_z+1)) 投影到 0（不等位）恰好计数 d_H，所以最终 cos/sin 的宗量仍为 π d_H/(2n)，属局部标注滑误，不影响主结论。"
+    },
+    {
+      "assessment": {
+        "basis": "对固定原文独立复核：exp(−iθσ_z) 把 (|0⟩+|1⟩)/√2 变为 (e^{−iθ}|0⟩+e^{iθ}|1⟩)/√2，Hadamard 后为 cosθ|0⟩−i sinθ|1⟩，θ = π d_H/(2n)；文中的 \"adds a negative sign in case the ancilla qubit is in |1⟩\" 也确认了 ±θ 的相位约定，故 |1⟩ 分支缺相对因子 −i。等价的 S 相位重述（对 ancilla 加 diag(1,i)）才给出文中印刷的实正弦，已作为第二个 circuit target 记录。测量 |0⟩ 的概率与 Born 权重不受该相对相位影响，故为排版层面的滑误。",
+        "status": "documented"
+      },
+      "claims": [
+        "c001"
+      ],
+      "classification": "typo",
+      "id": "e002",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/abs/1409.3097",
+          "https://arxiv.org/pdf/1409.3097v1"
+        ],
+        "locator": "§3.1, the displayed |ψ″⟩ after the ancilla Hadamard (139.md lines 159-163)"
+      },
+      "summary": "按文中门序列 U = exp(−i π H/(2n))（H = 1⊗Σ_k (1/2(σ_z+1))_{d_k}⊗σ_z，作用在 (|0⟩+|1⟩)/√2 上）再作 ancilla Hadamard，|1⟩ 分支的幅度应为 −i sin[π d_H/(2n)]，而文中印为实系数 +sin[π d_H/(2n)]；cos 分支与 |0⟩ 的 Born 权重 |w|² cos² 不受影响。"
+    }
+  ],
+  "id": "QMachineLearn14",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] Martin Hilbert and Priscila L´opez. The world’s technological capacity to store, communicate, and compute information. Science, 332(6025):60–65, 2011.",
+      "target": "ext:4214"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] Michael A Nielsen and Isaac L Chuang. Quantum computation and quantum information. Cambridge University Press, 2010.",
+      "target": "ext:4215"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] I. M. Georgescu, S. Ashhab, and Franco Nori. Quantum simulation. Review of Modern Physics, 86:153–185, 2014.",
+      "target": "ext:4216"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] Gerasimos G Rigatos and Spyros G Tzafestas. Neurodynamics and attractors in quantum associative memories. Integrated Computer-Aided Engineering, 14(3):225–242, 2007.",
+      "target": "ext:4217"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] Elizabeth C Behrman and James E Steck. A quantum neural network computes its own relative phase. arXiv preprint arXiv:1301.2808, 2013.",
+      "target": "ext:4218"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] Sanjay Gupta and RKP Zia. Quantum neural networks. Journal of Computer and System Sciences, 63(3):355–383, 2001.",
+      "target": "ext:4219"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] Maria Schuld, Ilya Sinayskiy, and Francesco Petruccione. The quest for a quantum neural network. Quantum Information Processing, DOI 10.1007/s11128-014-0809-8, 2014.",
+      "target": "ext:4220"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] Dan Ventura and Tony Martinez. Quantum associative memory. Information Sciences, 124(1):273–296, 2000.",
+      "target": "ext:4221"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] Carlo A Trugenberger. Quantum pattern recognition. Quantum Information Processing, 1(6):471–493, 2002.",
+      "target": "ext:4222"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] Ralf Sch¨utzhold. Pattern recognition on a quantum computer. Physical Review A, 67:062311, 2003.",
+      "target": "ext:4223"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] Seth Lloyd, Masoud Mohseni, and Patrick Rebentrost. Quantum algorithms for supervised and unsupervised machine learning. arXiv preprint arXiv:1307.0411, 2013.",
+      "target": "SupervisedML13"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] Patrick Rebentrost, Masoud Mohseni, and Seth Lloyd. Quantum support vector machine for big feature and big data classification. arXiv preprint arXiv:1307.0471, 2013.",
+      "target": "QuantumSVM13"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] Nathan Wiebe, Ashish Kapoor, and Krysta Svore. Quantum nearest-neighbor algorithms for machine learning. arXiv preprint arXiv:1401.2142, 2014.",
+      "target": "NearestLearn14"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] Hartmut Neven, Vasil S Denchev, Geordie Rose, and William G Macready. Training a large scale classifier with the quantum adiabatic algorithm. arXiv preprint arXiv:0912.0779, 2009.",
+      "target": "ext:4227"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] Kristen L Pudenz and Daniel A Lidar. Quantum adiabatic machine learning. Quantum Information Processing, 12(5):2027–2070, 2013.",
+      "target": "AdiabLearn11"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] Rodion Neigovzen, Jorge L Neves, Rudolf Sollacher, and Steffen J Glaser. Quantum pattern recognition with liquid-state nuclear magnetic resonance. Physical Review A, 79(4):042321, 2009.",
+      "target": "ext:4229"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] G Sent´ıs, J Calsamiglia, Ram´on Mu˜noz-Tapia, and E Bagan. Quantum learning without quantum memory. Scientific Reports, 2(708):1–8, 2012.",
+      "target": "ext:4230"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] Lewis A Clark, Wei Huang, Thomas M Barlow, and Almut Beige. Hidden quantum markov models and open quantum systems with instantaneous feedback. arXiv preprint arXiv:1406.5847, 2014.",
+      "target": "ext:4231"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] Stuart Jonathan Russell, Peter Norvig, John F Canny, Jitendra M Malik, and Douglas D Edwards. Artificial intelligence: A modern approach, volume 3. Prentice Hall Englewood Cliffs, 2010.",
+      "target": "ext:4232"
+    },
+    {
+      "kind": "cites",
+      "note": "[20] Frank Rosenblatt. The perceptron: a probabilistic model for information storage and organization in the brain. Psychological Review, 65(6):386, 1958.",
+      "target": "ext:4233"
+    },
+    {
+      "kind": "cites",
+      "note": "[21] Arthur L Samuel. Some studies in machine learning using the game of checkers. IBM Journal of research and development, 44(1.2):206– 226, 2000.",
+      "target": "ext:4234"
+    },
+    {
+      "kind": "cites",
+      "note": "[22] Ethem Alpaydin. Introduction to machine learning. MIT press, 2004.",
+      "target": "ext:4235"
+    },
+    {
+      "kind": "cites",
+      "note": "[23] Richard O Duda, Peter E Hart, and David G Stork. Pattern classification. John Wiley & Sons, 2012.",
+      "target": "ext:4236"
+    },
+    {
+      "kind": "cites",
+      "note": "[24] Steven E Landsburg. Quantum game theory. Wiley Encyclopedia of Operations Research and Management Science, 2011.",
+      "target": "ext:4237"
+    },
+    {
+      "kind": "cites",
+      "note": "[25] Jens Eisert, Martin Wilkens, and Maciej Lewenstein. Quantum games and quantum strategies. Physical Review Letters, 83(15):3077, 1999.",
+      "target": "ext:4238"
+    },
+    {
+      "kind": "cites",
+      "note": "[26] Hans J Briegel and Gemma De las Cuevas. Projective simulation for artificial intelligence. Scientific Reports, 2, 2012.",
+      "target": "ext:4239"
+    },
+    {
+      "kind": "cites",
+      "note": "[27] Jiangfeng Du, Hui Li, Xiaodong Xu, Mingjun Shi, Jihui Wu, Xianyi Zhou, and Rongdian Han. Experimental realization of quantum games on a quantum computer. Physical Review Letters, 88(13):137902, 2002.",
+      "target": "ext:4240"
+    },
+    {
+      "kind": "cites",
+      "note": "[28] Edward W Piotrowski and Jan S ladkowski. An invitation to quantum game theory. International Journal of Theoretical Physics, 42(5):1089–1099, 2003.",
+      "target": "ext:4241"
+    },
+    {
+      "kind": "cites",
+      "note": "[29] Christopher M Bishop et al. Pattern recognition and machine learning, volume 1. springer New York, 2006.",
+      "target": "ext:4242"
+    },
+    {
+      "kind": "cites",
+      "note": "[30] Geoffrey Hinton, Simon Osindero, and Yee-Whye Teh. A fast learning algorithm for deep belief nets. Neural Computation, 18(7):1527–1554, 2006.",
+      "target": "ext:4243"
+    },
+    {
+      "kind": "cites",
+      "note": "[31] David E Rumelhart, Geoffrey E Hinton, and Ronald J Williams. Learning representations by back-propagating errors. Cognitive Modeling, 1988.",
+      "target": "ext:4244"
+    },
+    {
+      "kind": "cites",
+      "note": "[32] Masahide Sasaki and Alberto Carlini. Quantum learning and universal quantum matching machine. Physical Review A, 66(2):022303, 2002.",
+      "target": "QMatching02"
+    },
+    {
+      "kind": "cites",
+      "note": "[33] Esma A¨ımeur, Gilles Brassard, and S´ebastien Gambs. Quantum speed-up for unsupervised learning. Machine Learning, 90(2):261–287, 2013.",
+      "target": "ext:4246"
+    },
+    {
+      "kind": "cites",
+      "note": "[34] Markus Hunziker, David A Meyer, Jihun Park, James Pommersheim, and Mitch Rothstein. The geometry of quantum learning. arXiv preprint quant-ph/0309059, 2003.",
+      "target": "QLearningGeom03"
+    },
+    {
+      "kind": "cites",
+      "note": "[35] Alessandro Bisio, Giulio Chiribella, Giacomo Mauro DAriano, Stefano Facchini, and Paolo Perinotti. Optimal quantum learning of a unitary transformation. Physical Review A, 81(3):032324, 2010.",
+      "target": "UnitaryLearn09"
+    },
+    {
+      "kind": "cites",
+      "note": "[36] Richard W Hamming. Error detecting and error correcting codes. Bell System Technical Journal, 29(2):147–160, 1950.",
+      "target": "ext:4249"
+    },
+    {
+      "kind": "cites",
+      "note": "[37] Klaus Hechenbichler and Klaus Schliep. Weighted k-nearest-neighbor techniques and ordinal classification. 2004.",
+      "target": "ext:4250"
+    },
+    {
+      "kind": "cites",
+      "note": "[38] Esma A¨ımeur, Gilles Brassard, and S´ebastien Gambs. Machine learning in a quantum world. In Advances in Artificial Intelligence, pages 431– 442. Springer, 2006.",
+      "target": "ext:4251"
+    },
+    {
+      "kind": "cites",
+      "note": "[39] Harry Buhrman, Richard Cleve, John Watrous, and Ronald De Wolf. Quantum fingerprinting. Physical Review Letters, 87(16):167902, 2001.",
+      "target": "ext:4252"
+    },
+    {
+      "kind": "cites",
+      "note": "[40] Gilles Brassard, Peter Høyer, Michele Mosca, and Alain Tapp. Quantum amplitude amplification and estimation. arXiv preprint quantph/0005055, 2000.",
+      "target": "AmpEstBrass00"
+    },
+    {
+      "kind": "cites",
+      "note": "[41] Christoph D¨urr and Peter Høyer. A quantum algorithm for finding the minimum. arXiv preprint quant-ph/9607014, 1996.",
+      "target": "QMinimum99"
+    },
+    {
+      "kind": "cites",
+      "note": "[42] Carlo A Trugenberger. Probabilistic quantum memories. Physical Review Letters, 87:067901, Jul 2001.",
+      "target": "ext:4255"
+    },
+    {
+      "kind": "cites",
+      "note": "[43] Bernhard E Boser, Isabelle M Guyon, and Vladimir N Vapnik. A training algorithm for optimal margin classifiers. Proceedings of the fifth annual workshop on Computational learning theory, pages 144–152, 1992.",
+      "target": "ext:4256"
+    },
+    {
+      "kind": "cites",
+      "note": "[44] Vittorio Giovannetti, Seth Lloyd, and Lorenzo Maccone. Quantum random access memory. Physical Review Letters, 100(16):160501, 2008.",
+      "target": "ext:4257"
+    },
+    {
+      "kind": "cites",
+      "note": "[45] Aram W Harrow, Avinatan Hassidim, and Seth Lloyd. Quantum algorithm for linear systems of equations. Physical Review Letters, 103(15):150502, 2009.",
+      "target": "ext:4258"
+    },
+    {
+      "kind": "cites",
+      "note": "[46] Simon Rogers and Mark Girolami. A first course in machine learning. CRC Press, 2012.",
+      "target": "ext:4259"
+    },
+    {
+      "kind": "cites",
+      "note": "[47] David Horn and Assaf Gottlieb. Algorithm for data clustering in pattern recognition problems based on quantum mechanics. Physical Review Letters, 88(1):018702, 2002.",
+      "target": "ext:4260"
+    },
+    {
+      "kind": "cites",
+      "note": "[48] Esma A¨ımeur, Gilles Brassard, and S´ebastien Gambs. Quantum clustering algorithms. Proceedings of the 24th international conference on machine learning, pages 1–8, 2007.",
+      "target": "ext:4261"
+    },
+    {
+      "kind": "cites",
+      "note": "[49] Peter Dayan and Laurence F Abbott. Theoretical neuroscience, volume 31. MIT press Cambridge, MA, 2001.",
+      "target": "ext:4262"
+    },
+    {
+      "kind": "cites",
+      "note": "[50] John A Hertz, Anders S Krogh, and Richard G Palmer. Introduction to the theory of neural computation, volume 1. Westview Press, 1991.",
+      "target": "ext:4263"
+    },
+    {
+      "kind": "cites",
+      "note": "[51] W Oliveira, Adenilton J Silva, Teresa B Ludermir, Amanda Leonel, Wilson R Galindo, and Jefferson CC Pereira. Quantum logical neural networks. 10th Brazilian Symposium on Neural Networks, 2008. SBRN’08., pages 147–152, 2008.",
+      "target": "ext:4264"
+    },
+    {
+      "kind": "cites",
+      "note": "[52] Adenilton J da Silva, Wilson R de Oliveira, and Teresa B Ludermir. Classical and superposed learning for quantum weightless neural networks. Neurocomputing, 75(1):52 – 60, 2012.",
+      "target": "ext:4265"
+    },
+    {
+      "kind": "cites",
+      "note": "[53] Massimo Panella and Giuseppe Martinelli. Neural networks with quantum architecture and quantum learning. International Journal of Circuit Theory and Applications, 39(1):61–77, 2011.",
+      "target": "ext:4266"
+    },
+    {
+      "kind": "cites",
+      "note": "[54] Elizabeth C Behrman, James E Steck, and Steven R Skinner. A spatial quantum neural computer. International Joint Conference on Neural Networks, 1999. IJCNN’99., 2:874–877, 1999.",
+      "target": "ext:4267"
+    },
+    {
+      "kind": "cites",
+      "note": "[55] G´eza T´oth, Craig S Lent, P Douglas Tougaw, Yuriy Brazhnik, Weiwen Weng, Wolfgang Porod, Ruey-Wen Liu, and Yih-Fang Huang. Quantum cellular neural networks. arXiv preprint condmat/0005038, 2000.",
+      "target": "ext:4268"
+    },
+    {
+      "kind": "cites",
+      "note": "[56] Jean Faber and Gilson A Giraldi. Quantum models for artificial neural networks. Electronically available: http://arquivosweb. lncc. br/pdfs/QNN-Review. pdf, 2002.",
+      "target": "ext:4269"
+    },
+    {
+      "kind": "cites",
+      "note": "[57] G. Purushothaman and N.B. Karayiannis. Quantum neural networks (qnns): inherently fuzzy feedforward neural networks. Neural Networks, IEEE Transactions on, 8(3):679–693, 1997.",
+      "target": "ext:4270"
+    },
+    {
+      "kind": "cites",
+      "note": "[58] Songfeng Lu and Samuel L Braunstein. Quantum decision tree classifier. Quantum Information Processing, 13(3):757–770, 2014.",
+      "target": "ext:4271"
+    },
+    {
+      "kind": "cites",
+      "note": "[59] M˘ad˘alin Gut¸˘a and Wojciech Kot lowski. Quantum learning: asymptotically optimal classification of qubit states. New Journal of Physics, 12(12):123032, 2010.",
+      "target": "ext:4272"
+    },
+    {
+      "kind": "cites",
+      "note": "[60] Masahide Sasaki, Alberto Carlini, and Richard Jozsa. Quantum template matching. Physical Review A, 64(2):022317, 2001.",
+      "target": "ext:4273"
+    },
+    {
+      "kind": "cites",
+      "note": "[61] Alex Monras, Almut Beige, and Karoline Wiesner. Hidden quantum markov models and nonadaptive read-out of many-body states. Applied Mathematical and Computational Sciences, 3:93, 2010.",
+      "target": "ext:4274"
+    },
+    {
+      "kind": "cites",
+      "note": "[62] Lawrence R Rabbiner. A tutorial on hidden markov models and selected applications in speech recognition. Proceedings of the IEEE, 77(2):257–286, 1989.",
+      "target": "ext:4275"
+    },
+    {
+      "kind": "cites",
+      "note": "[63] Karoline Wiesner and James P Crutchfield. Computation in finitary stochastic and quantum processes. Physica D: Nonlinear Phenomena, 237(9):1173–1195, 2008.",
+      "target": "ext:4276"
+    },
+    {
+      "kind": "cites",
+      "note": "[64] Heinz Peter Breuer and Francesco Petruccione. The theory of open quantum systems. Oxford University Press, 2002.",
+      "target": "ext:4277"
+    },
+    {
+      "kind": "cites",
+      "note": "[65] Jennifer Barry, Daniel T Barry, and Scott Aaronson. Quantum pomdps. arXiv preprint arXiv:1406.2858, 2014.",
+      "target": "ext:4278"
+    },
+    {
+      "kind": "cites",
+      "note": "[66] Søren Gammelmark and Klaus Mølmer. Quantum learning by measurement and feedback. New Journal of Physics, 11(3):033017, 2009.",
+      "target": "ext:4279"
+    },
+    {
+      "kind": "cites",
+      "note": "[67] Søren Gammelmark and Klaus Mølmer. Bayesian parameter inference from continuously monitored quantum systems. Physical Review A, 87(3):032115, 2013.",
+      "target": "ext:4280"
+    },
+    {
+      "kind": "cites",
+      "note": "[68] Alexander Hentschel and Barry C Sanders. Machine learning for precise quantum measurement. Physical Review Letters, 104(6):063603, 2010.",
+      "target": "ext:4281"
+    },
+    {
+      "kind": "cites",
+      "note": "[69] Nathan Wiebe, Christopher Granade, Christopher Ferrie, and David Cory. Quantum hamiltonian learning using imperfect quantum resources. Physical Review A, 89(4):042314, 2014.",
+      "target": "ext:4282"
+    },
+    {
+      "kind": "cites",
+      "note": "[70] Frank Verstraete, Michael M Wolf, and J Ignacio Cirac. Quantum computation and quantumstate engineering driven by dissipation. Nature Physics, 5(9):633–636, 2009.",
+      "target": "ext:4283"
+    },
+    {
+      "kind": "cites",
+      "note": "[71] HJ Briegel, DE Browne, W D¨ur, R Raussendorf, and M Van den Nest. Measurement-based quantum computation. Nature Physics, 5(1):19–26, 2009.",
+      "target": "ext:4284"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "cb866a269d3e9f41ca4e61bd1b96e1de048547dd4209e953e453f33b72fa7dbf",
+    "url": "https://arxiv.org/abs/1409.3097v1",
+    "version": "v1"
+  },
+  "summary": "综述量子机器学习：§2 建立经典与量子学习的形式框架（特征向量、训练集、监督/无监督任务），§3 按 kNN、SVM、聚类、神经网络、决策树、贝叶斯方法与隐量子马尔可夫模型分类介绍代表性量子方案。可形式化核心在 §3.1：swap test 以 ancilla-Hadamard→受控 SWAP→Hadamard 读出两态重叠，P(|0_anc⟩)=1/2+1/2|⟨a|b⟩|²；Trugenberger 的二进制 Hamming 读出用 XOR/NOT 把逐位不匹配写入第二寄存器，再以 exp(−iπH/2n) 相位与 ancilla Hadamard 使 |0⟩ 分支幅度为 cos[π d_H/(2n)]。§3.2 讨论核矩阵的偏迹表示 tr_x[|χ⟩⟨χ|]=K̂/tr[K] 及 SVM 二次规划 O((Nn)³) 的经典复杂度。库内已形式化 swap test 权重差、Hamming 掩码的可逆性与对角相位作用及 |0⟩/|1⟩ 读出幅度，其余多为综述性转述。",
+  "supplemental_results": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QMachineLearn14.MainResults.HammingReadout.diagonal_energy_eq_hamming"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QMachineLearn14.MainResults.HammingReadout.diagonal_phase_action"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QMachineLearn14.MainResults.HammingReadout.equality_mask_involutive"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QMachineLearn14.MainResults.HammingReadout.equality_mask_zero_iff"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QMachineLearn14.MainResults.HammingReadout.hamming_zero_weight"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QMachineLearn14.MainResults.HammingReadout.readout_one"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QMachineLearn14.MainResults.HammingReadout.readout_zero"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QMachineLearn14.MainResults.HammingReadout.rephased_readout_one"
+    }
+  ],
+  "title": "An introduction to quantum machine learning",
+  "venue": "arxiv",
+  "year": "2014"
+}

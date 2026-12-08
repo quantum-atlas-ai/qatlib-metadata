@@ -1,0 +1,1511 @@
+{
+  "arxiv_id": "1307.0401",
+  "authors": [
+    "Seth Lloyd",
+    "Masoud Mohseni",
+    "Patrick Rebentrost"
+  ],
+  "cite_key": "QuantumPCA14",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c001",
+      "locator": "Eq. (1) (partial-swap density matrix exponentiation identity)",
+      "statement": "$$\n\\begin{array} { c } { { \\mathrm { t r } _ { P } ~ e ^ { - i S \\Delta t } \\rho \\otimes \\sigma ~ e ^ { i S \\Delta t } = ( \\cos ^ { 2 } \\Delta t ) \\sigma + ( \\sin ^ { 2 } \\Delta t ) \\rho - i \\sin \\Delta t [ \\rho , \\sigma ] } } \\\\ { { { } } } \\\\ { { = \\sigma - i \\Delta t [ \\rho , \\sigma ] + O ( \\Delta t ^ { 2 } ) . } } \\end{array}\\tag{1}\n$$"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "Copy complexity: n = O(t^2 epsilon^-1) for simulating e^{-i rho t}",
+      "statement": "Repeated application of (1) with n copies of $\\rho$ allows one to construct $e ^ { - i \\rho n \\Delta t } \\sigma e ^ { i \\rho n \\Delta t }$ . Comparison with the Suzuki-Trotter theory of quantum simulation [8-11] shows that to simulate $e ^ { - i \\rho t }$ to accuracy ǫ requires $n = O ( t ^ { 2 } \\epsilon ^ { - 1 } | \\rho - \\sigma | ^ { 2 } ) \\le O ( t ^ { 2 } \\epsilon ^ { - 1 } )$ steps, where $t = n \\Delta t$ and | | is the sup norm. So simply performing repeated infinitesimal swap operations on $\\rho \\otimes \\sigma$ allows us to construct the unitary operator $e ^ { - i \\rho t }$ ."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c003",
+      "locator": "Main application: low-rank non-sparse Hamiltonian exponentiation in O(log d)",
+      "statement": "As a first application of density matrix exponentiation, we show how to exponentiate low-rank positive non-sparse d-dimensional Hamiltonians in time $O ( \\log d )$ . Existing methods using the higher order Suzuki-Trotter expansion [8-11] require time $O ( d \\log d )$ to exponentiate non-sparse Hamiltonians. We want to construct $e ^ { - i X t }$ for non-sparse positive $X$ where the sum of the eigenvalues of $X = 1$ . Write $X = A ^ { \\dagger } A$ , where A has columns $\\vec { a } _ { j }$ , not necessarily normalized to 1. In quantum-mechanical form, $\\begin{array} { r } { A = \\sum _ { i } | \\vec { a } _ { i } | | a _ { i } \\rangle \\langle e _ { i } | } \\end{array}$ , where $\\left| e _ { i } \\right.$ i s an orthonormal basis, and the $\\left| a _ { i } \\right.$ are normalized to 1. Assume that we have quantum access to the columns $\\left| a _ { i } \\right.$ of A and to their norms $| \\vec { a } _ { i } |$ . That is, we have a quantum computer or quantum random access memory (qRAM) [13-15] that takes $| i \\rangle | 0 \\rangle | 0 \\rangle  | i \\rangle | a _ { i } \\rangle | | \\vec { a } _ { i } | \\rangle$ Quantum access to vectors and norms allows us to construct the state $\\textstyle \\sum _ { i } | { \\vec { a } } _ { i } | | e _ { i } \\rangle | a _ { i } \\rangle$ [19]: the density matrix for the first register is exactly X. Using $n = O ( t ^ { 2 } \\epsilon ^ { - 1 } )$ copies of X allows us to implement $e ^ { - i X t }$ to accuracy $\\epsilon$ in time O(n log d)."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c004",
+      "locator": "Quantum self-tomography: O(1/epsilon^3) copies yield eigenvectors/eigenvalues (Eq. 2)",
+      "statement": "Density matrix exponentiation now allows us to apply the quantum phase algorithm to find the eigenvectors and eigenvalues of an unknown density matrix. If we have n copies of $\\rho ,$ use the ability to apply $e ^ { - i \\rho t }$ to perform the quantum phase algorithm [1]. In particular, the quantum phase algorithm uses conditional applications of $e ^ { - i \\rho t }$ for varying times t to take any initial state $| \\psi \\rangle | 0 \\rangle$ to $\\textstyle \\sum _ { i } \\psi _ { i } | \\chi _ { i } \\rangle | \\tilde { r } _ { i } \\rangle$ , where $| \\chi _ { i } \\rangle$ are the eigenvectors of $\\rho$ and $\\tilde { r } _ { i }$ are estimates of the corresponding eigenvalues. Using the improved phase-estimation techniques of [12] yields the eigenvectors and eigenvalues to accuracy ǫ by applying the quantum phase algorithm for time $t = O ( \\epsilon ^ { - 1 } )$ , and so requires $n = O ( 1 / \\epsilon ^ { 3 } )$ copies of the state $\\rho .$ . Using $\\rho$ itself as the initial state, the quantum phase algorithm yields the state\n\n$$\n\\sum _ { i } r _ { i } | \\chi _ { i } \\rangle \\langle \\chi _ { i } | \\otimes | \\tilde { r } _ { i } \\rangle \\langle \\tilde { r } _ { i } | .\\tag{2}\n$$"
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c005",
+      "locator": "State discrimination and cluster assignment via qPCA (Eq. 3)",
+      "statement": "Quantum principal component analysis can also be useful in state discrimination and assignment. For example, suppose that we can sample from two sets of m states, the first set $\\{ | \\phi _ { i } \\rangle \\}$ characterized by a density matrix $\\rho = ( 1 / m ) \\sum _ { i } | \\phi _ { i } \\rangle \\langle \\phi _ { i } |$ , and the second set $\\{ | \\psi _ { i } \\rangle \\}$ characterized by a density matrix $\\sigma = ( 1 / m ) \\textstyle \\sum _ { i } | \\psi _ { i } \\rangle \\langle \\psi _ { i } |$ . Now we are given a new state $| \\chi \\rangle$ . Our job is to assign the state to one set or the other. Density matrix exponentiation and quantum phase estimation then allow us to decompose $| \\chi \\rangle$ in terms of the eigenvectors and eigenvalues of the $\\rho - \\sigma$ :\n\n$$\n| \\chi \\rangle | 0 \\rangle  \\sum _ { j } \\chi _ { j } | \\xi _ { j } \\rangle | x _ { j } \\rangle ,\\tag{3}\n$$\n\nwhere $| \\xi _ { j } \\rangle$ are the eigenvectors of $\\rho - \\sigma$ and $x _ { j }$ are the corresponding eigenvalues. Measure the eigenvalue register, and assign $| \\chi \\rangle$ to the first set if the eigenvalue is positive and to the second set if it is negative. $\\operatorname { I f } \\left| \\chi \\right.$ is selected from one of the two sets, this procedure is simply minimum error state discrimination [1], but with a bonus. The magnitude of the measured eigenvalue is a measure of the confidence of the set assignment measurement: larger magnitude eigenvalues correspond to higher confidence in the assignment, and magnitude 1 correponds to certainty – in this case |ξi is orthogonal to all the members of one of the sets. $\\operatorname { I f } \\left| \\chi \\right.$ is some other vector, then the method provides a method for supervised learning and cluster assignment [6-7, 19]: the two sets are training sets and the vector is assigned to the set of vectors to which it is more similar."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c006",
+      "locator": "p. 3, paragraph on effectiveness of density matrix exponentiation (low-rank truncation, ||rho - PrhoP||_1 <= eps)",
+      "statement": "Density matrix exponentiation is most effective when some eigenvalues of $\\rho$ are large. If all eigenvalues are of size $O(1/d)$, time $t = O(d)$ is required to rotate the input state $\\sigma$ to an orthogonal state. If instead the density matrix is dominated by a few large eigenvalues, there exists a subspace of dimension $R \\ll d$ whose projector $P$ satisfies $\\|\\rho - P\\rho P\\|_1 \\le \\epsilon$ (the projection is exact when $\\rho$ is of low rank). Current matrix exponentiation techniques are efficient only for sparse matrices, whereas this construction shows that non-sparse but low-rank matrices can also be exponentiated efficiently."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c007",
+      "locator": "p. 4, paragraph starting 'As above, quantum self-tomography is particularly useful ...' (repeated sampling of decomposition (2))",
+      "statement": "If the rank $R$ of $\\rho$ is small, only $R$ eigenvectors and eigenvalues are represented in the eigenvector/eigenvalue decomposition (2) and the average size of $r_i$ is $1/R$. Using $mn$ copies of $\\rho$ yields $m$ copies of the decomposition (2), in which the $i$-th eigenvector/eigenvalue appears $r_i m$ times; measuring the expectation value $\\langle \\chi_i | M | \\chi_i \\rangle$ for arbitrary Hermitian $M$ then determines features of the $i$-th eigenstate, with no restriction to sparse $M$. As long as the trace of $\\rho$ is dominated by a few large eigenvalues, quantum self-tomography performs principal component analysis on the unknown $\\rho$; e.g. for the covariance matrix of data vectors $|a_i\\rangle$ generated in quantum parallel by the oracle, qPCA finds and works with the directions of largest variance."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c008",
+      "locator": "p. 4, paragraph 'State self-tomography can be extended to quantum process self-tomography' (Choi-Jamiolkowski state)",
+      "statement": "State self-tomography extends to quantum process self-tomography by using the Choi-Jamiolkowski state $(1/d) \\sum_{ij} |i\\rangle\\langle j| \\otimes S(|i\\rangle\\langle j|)$ of a completely positive map $S$ [16]. For quantum channel tomography the Choi-Jamiolkowski state is obtained by sending half of a fully entangled state down the channel; quantum principal component analysis then constructs the eigenvectors corresponding to the dominant eigenvalues of this state, and the resulting spectral decomposition encapsulates many of the most important properties of the channel [17]."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c009",
+      "locator": "p. 5, paragraph 'Quantum self-tomography shows that the density matrix exponentiation presented here is time-optimal'",
+      "statement": "If density matrix exponentiation to accuracy $\\epsilon$ over time $t$ could be performed with $O(t/\\epsilon)$ copies (as higher-order Suzuki-Trotter terms might suggest), the self-tomography algorithm would determine the eigenvalues of an unknown density matrix to accuracy $\\epsilon = O(1/n)$ using $n$ copies. However, even when the eigenbasis is known, sampling $n$ copies of the density matrix only determines its eigenvalues to accuracy $O(1/\\sqrt{n})$ [17]. Hence the $O(t^2 \\epsilon^{-1})$ copy scaling of density matrix exponentiation is time-optimal."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c010",
+      "locator": "p. 5, paragraph comparing self-tomography with quantum compressive sensing and group-representation spectrum estimation",
+      "statement": "Compared with quantum compressive sensing/tomography [3-5], self-tomography is not confined to sparse matrices and reveals eigenvectors and eigenvalues in time $O(R \\log d)$ instead of $O(R d \\log d)$. It cannot reveal all $d^2$ entries of $\\rho$ in time $R \\log d$, but it presents the eigenvectors of $\\rho$ in quantum form so that their properties can be tested. Self-tomography can also be compared to group-representation based methods for estimating the spectrum of a density matrix [18], except that it additionally reveals the eigenvectors."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c011",
+      "locator": "p. 3, paragraph following Eq. (1): implementation of e^{-i g(rho)} via quantum matrix inversion [12]",
+      "statement": "The quantum matrix inversion techniques of [12] allow multiple copies of a density matrix $\\rho$ to be used to implement $e^{-i g(\\rho)}$ efficiently for any simply computable function $g(x)$."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "已有 16t²/ε+1 的副本上界和 O(ε⁻³) 的实际相位程序预算。原文的 sup 范数因子、qRAM 与实际 swap 步的 O(n log d) 衔接、讨论中 O(R log d) 的全参数解释待补。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Concepts.CopyEvolution.CopyExponent.copyComplexityUpper"
+        },
+        {
+          "fqn": "Qatlib.Concepts.CopyEvolution.SelfTomography.epsilonCubedSelfTomography"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.qpca_evolution_eigenvectors_sampling_and_learning"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.copyProtocolGateCount_budget"
+        }
+      ],
+      "rank": "B",
+      "target": "§§2–4 随演化时间、精度、维数变化的复制数、矩阵演化运行量与 qPCA 尺度。"
+    },
+    "circuit": {
+      "boundary": "已有参数化寄存器程序、实际 fresh-copy 运行和误差。一般复列在原文约定下与目标矩阵有转置问题，当前衔接使用共轭列访问。qRAM 与具体 swap 步的组合待补。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Concepts.FreshCopyExec.QpeConsumers.copy_qpe_actual_program_state_error"
+        },
+        {
+          "fqn": "Qatlib.Concepts.FreshCopyExec.QpeConsumers.two_species_qpe_actual_spectral_label_event"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.conjugateAccess_copyExponentiates_paperMatrix"
+        }
+      ],
+      "rank": "B",
+      "target": "按原文组合 partial-swap、受控相位估计、谱符号读出与按输入列访问制备密度矩阵。"
+    },
+    "math": {
+      "boundary": "Eq.(1) 的精确交叉项应含 sin(Δt)cos(Δt)，一阶结果仍成立。Eq.(2) 的非网格条件本征向量界依赖分支质量与污染率；精确网格上独占标签已具备可选精度和置信目标的重复读出。Eq.(3) 的有限符号界依赖谱隙。更紧的 sup 范数因子与部分置信解释待补。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.grid_isolated_readout"
+        },
+        {
+          "fqn": "Qatlib.Concepts.CopyEvolution.Discriminate.partial_swap_actual_output_formula"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.offgrid_full_output"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.conditional_eigenvector_error"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.qpca_evolution_eigenvectors_sampling_and_learning"
+        },
+        {
+          "fqn": "Qatlib.Concepts.CopyEvolution.Discriminate.finiteTwoSpeciesSignReadout"
+        }
+      ],
+      "rank": "B",
+      "target": "§§2–5 的密度矩阵一阶演化、有限精度谱读出、qPCA 谱分解以及两类训练态的谱符号判别。"
+    },
+    "resource": {
+      "boundary": "已证明实际运行的副本、宏步骤、丢弃次数和精度预算。精确网格的独占标签批量包括每次输入副本及指数化使用，给出接受质量、条件误差与明确失败率。一般非网格标签的自适应隔离仍待补。列访问及 swap 的 log(d) 时间按给定模型计算。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.grid_isolated_readout"
+        },
+        {
+          "fqn": "Qatlib.Concepts.CopyEvolution.Discriminate.copy_computed_finite_precision_budget"
+        },
+        {
+          "fqn": "Qatlib.Concepts.FreshCopyExec.QpeConsumers.copy_qpe_same_path_fresh_resource_counts"
+        },
+        {
+          "fqn": "Qatlib.Concepts.CopyEvolution.SelfTomography.epsilonCubedSelfTomography"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.copyProtocolGateCount_budget"
+        }
+      ],
+      "rank": "B",
+      "target": "原文的副本消耗、相位估计与重复读出的样本成本，以及列访问和 swap 的时间口径。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "doi": "10.1038/nphys3029",
+  "errata": [
+    {
+      "assessment": {
+        "basis": "Metadata known-mistakes m001 records the v2/vor comparison verbatim and quotes the version of record as -i sin Delta t cos Delta t. The Lean declaration partial_swap_actual_output_formula proves the corrected exact formula, which specialises to the cos-weighted cross term for density inputs.",
+        "status": "documented"
+      },
+      "claims": [
+        "c001",
+        "c002",
+        "c003"
+      ],
+      "classification": "typo",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Concepts/CopyEvolution/Discriminate/PartialSwapEvolution.lean",
+          "fqn": "Qatlib.Concepts.CopyEvolution.Discriminate.partial_swap_actual_output_formula"
+        }
+      ],
+      "repair": {
+        "locator": "VoR printed p. 631 (PDF p. 1), right column first equality",
+        "status": "corrected_in_vor",
+        "target": "Nature Physics 10, 631 (2014), Eq. (1)"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1307.0401v2",
+          "https://doi.org/10.1038/nphys3029"
+        ],
+        "locator": "arXiv:1307.0401v2 p. 2, Eq. (1); Nature Physics 10, 631 (2014) printed p. 631, Eq. (1)"
+      },
+      "summary": "v2 Eq. (1) prints the commutator coefficient as -i sin(Delta t) [rho,sigma], but expanding e^{-i S Delta t} with S^2 = 1 gives -i sin(Delta t) cos(Delta t) [rho,sigma]; the printed finite-step identity is therefore false and the version of record restores the cos factor."
+    },
+    {
+      "assessment": {
+        "basis": "Metadata known-mistakes m001 derives the same commuting counterexample and notes that the version of record still prints the squared factor. The Lean theorem commutingCopyExactTightness gives the exact commuting-family error (1 - cos^{2n}(t/n)) * 2s with s = delta, confirming the linear small-s behaviour independently.",
+        "status": "documented"
+      },
+      "claims": [
+        "c002"
+      ],
+      "classification": "boundary",
+      "id": "e002",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Concepts/CopyEvolution/CopyExponent/CommutingCopyExactTightnessQuan.lean",
+          "fqn": "Qatlib.Concepts.CopyEvolution.CopyExponent.commutingCopyExactTightness"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1307.0401v2",
+          "https://doi.org/10.1038/nphys3029"
+        ],
+        "locator": "arXiv:1307.0401v2 p. 2, copy-complexity paragraph after Eq. (1)"
+      },
+      "summary": "The state-dependent copy budget n = O(t^2 epsilon^-1 |rho - sigma|^2) is not a uniform improvement over O(t^2 epsilon^-1): for commuting rho = I/2 and sigma = I/2 + delta Z the exact channel error after n steps is |delta| (1 - cos^{2n}(t/n)), which is linear in delta for small delta, so a squared state-distance factor cannot hold uniformly."
+    }
+  ],
+  "id": "QuantumPCA14",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] M.A. Nielsen, I.L. Chuang, Quantum computation and quantum information, Cambridge University Press, Cambridge (2000).",
+      "target": "ext:3321"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] M. Mohseni, A.T. Rezakhani, D.A. Lidar, Phys. Rev. A 77(3), 032322 (2008).",
+      "target": "ext:3322"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] D. Gross, Y.-K. Liu, S.T. Flammia, S. Becker, J. Eisert, Phys. Rev. Lett. 105, 150401 (2010); arXiv: 0909.3304.",
+      "target": "ext:3323"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] A. Shabani, R. L. Kosut, M. Mohseni, H. Rabitz, M. A. Broome, M.P. Almeida, A. Fedrizzi, A. G. White, Phys. Rev. Lett. 106, 100401 (2011); arXiv: 0910.5498.",
+      "target": "ext:3324"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] A. Shabani, M. Mohseni, S. Lloyd, R.L. Kosut, H. Rabitz, Phys. Rev. A 84, 012107 (2011); arXiv: 1002.1330.",
+      "target": "ext:3325"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] Christopher M. Bishop, Pattern Recognition and Machine Learning, Springer, New York, 2006.",
+      "target": "ext:3326"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] Kevin Patrick Murphy, Machine Learning: a Probabilistic Perspective, MIT Press, Cambridge, 2012.",
+      "target": "ext:3327"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] S. Lloyd, Science 273, 1073-1078 (1996).",
+      "target": "ext:3328"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] D. Aharonov, A. Ta-Shma, Proc. 35th Annual ACM Symp. on Theory of Computing, 20-29 (2003).",
+      "target": "ext:3329"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] D.W. Berry, G. Ahokas, R. Cleve, and B. C. Sanders, Comm. Math. Phys. 270, 359-371 (2007); arXiv: quant-ph/0508139.",
+      "target": "SparseHam05"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] N. Wiebe, D.W. Berry, P. Hoyer, B.C. Sanders, J. Phys. A: Math. Theor. 43, 065203 (2010); arXiv: 0812.0562.",
+      "target": "OrderedOpExp08"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] A.W. Harrow, A. Hassidim, S. Lloyd, Phys. Rev. Lett. 103, 150502 (2009); arXiv: 0811.3171.",
+      "target": "LinearSystems09"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] V. Giovannetti, S. Lloyd, L. Maccone, Phys.Rev.Lett. 100, 160501 (2008); arXiv: 0708.1879.",
+      "target": "ext:3333"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] V. Giovannetti, S. Lloyd, L. Maccone, Phys.Rev.A 78, 052310 (2008); arXiv: 0807.4994.",
+      "target": "ext:3334"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] F. De Martini, V. Giovannetti, S. Lloyd, L. Maccone, E. Nagali, L. Sansoni, F. Sciarrino, Phys. Rev. A 80, 010302(R) (2009); arXiv: 0902.0222.",
+      "target": "ext:3335"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] M.-D. Choi, Lin. Alg. Appl. 10, 285-290 (1975).",
+      "target": "ext:3336"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] V. Giovannetti, S. Lloyd, L. Maccone, Phys. Rev. Lett. 96, 010401 (2006); arxiv: 0509179.",
+      "target": "ext:3337"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] M. Keyl, R.F. Werner, Phys. Rev. A 64, 052311 (2001).",
+      "target": "ext:3338"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] S. Lloyd, M. Mohseni, P. Rebentrost, ‘Quantum algorithms for supervised and unsupervised machine learning,’ arXiv: 1307.0411; P. Rebentrost, S. Lloyd, M. Mohseni, ‘Quantum support vector machine for big feature and big data classification,’ arXiv: 1307.0471.",
+      "target": "ext:3339"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "4679872bc9d08fa40af19fe39c99d71be42f213aaf226d2156227fef698acbc0",
+    "url": "https://arxiv.org/pdf/1307.0401v2",
+    "version": "v2"
+  },
+  "summary": "本文提出量子主成分分析：让未知密度矩阵 ρ 的多个副本充当哈密顿量，通过偏迹下的 swap 演化实现密度矩阵指数化 e^{-iρt}，从而在 O(log d) 时间指数化非稀疏低秩矩阵，快于既有 O(d log d) 方法。把密度矩阵指数化接入量子相位估计后，可用 O(ε^{-3}) 个副本以精度 ε 读出 ρ 的本征值与本征矢量（量子自层析），在秩 R 较小时总代价 O(R log d)；自层析同时给出密度矩阵指数化在副本数上的时间最优性论证。该方法进一步用于基于 ρ−σ 谱符号的最小误差态判别、有监督学习与聚类分配，以及借助 Choi–Jamiołkowski 态的量子过程自层析。限制在于指数化只在 ρ 的大本征值主导时有效，小本征值需要 t=O(d)；且 n 个副本仅能将本征值确定到 O(1/√n)。",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "statement": "For D a finite dimension, V a unitary operator and w : Fin D -> R real weights, spectralState V w = sum_i w_i |v_i><v_i|; it is positive semidefinite when all w_i >= 0, has trace sum_i w_i and trace norm at most sum_i |w_i|, is additive in w, and satisfies V^dagger (spectralState V w) V = diag(w). When all w_i >= 0 and sum_i w_i = 1 it is a density operator."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "For a unitary U and pure state psi, conjugation maps the rank-one projector |psi><psi| to |U psi><U psi|. For c >= 0 and weights eig_i >= 0, the spectral factor F with columns sqrt(c eig_i) v_i satisfies F F^dagger = c * spectralState V eig."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "statement": "If a Hermitian operator A is expanded as A = sum_o f(o) Lambda_o for a POVM (Lambda_o) and real f, then the POVM expectation of f on any density operator rho equals tr(A rho); in particular the spectral POVM of a Hermitian A with eigenvalues lambda_i resolves A = sum_i lambda_i P_i."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "statement": "For a positive semidefinite operator X with strictly positive real trace, the normalized positive branch X / tr(X) is a density operator."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s005",
+      "statement": "For a finite clock subset E, the clock-selection map X |-> selectClock E X is positive, is trace non-increasing on positive semidefinite X (tr(selectClock E X) <= tr X), and is a trace-norm contraction on positive semidefinite matrices of equal trace: traceNorm(selectClock E X - selectClock E Y) <= traceNorm(X - Y)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s006",
+      "statement": "For a finite score index type S with Fin m nonempty, and any score function score : S -> Fin m -> R and x : S, the set of indices maximizing score x is nonempty."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s007",
+      "statement": "With two equal weights a/(a+a) = 1/2 on a one-dimensional space, the spectral state is the maximally mixed state (1/2) * 1, which is not the pure projector |0><0|; hence repeated equal eigenvalues do not single out a unique eigenvector."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s008",
+      "statement": "For any finite index type I, unitary W and matrices A, B: tr((W A W†)(W B W†)) = tr(A B)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s009",
+      "statement": "For a unitary V, its conjugate transpose is a left inverse: V† * V = 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s010",
+      "statement": "The address bit width satisfies addressBits m ≤ m for every m."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s011",
+      "statement": "For 0 < m, the address bit width satisfies addressBits m < m."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s012",
+      "statement": "For 1 < m, the address bit width satisfies 0 < addressBits m."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s013",
+      "statement": "The copy-load schedule copyLoad n m has length n * m."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s014",
+      "statement": "The address bit width dominates the index range: m ≤ 2 ^ addressBits m."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s015",
+      "statement": "The load pass loadPass m has length m."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s016",
+      "statement": "The load pass loadPass m contains no duplicate indices."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s017",
+      "statement": "Every index i : Fin m occurs in the load pass loadPass m."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s018",
+      "statement": "The load state depends only on the column and norm data: oracles with pointwise equal columns and norms have equal loadState."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s019",
+      "statement": "If two column oracles have equal diagonal entries of the marginal on index i, then their norms at i are equal."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s020",
+      "statement": "The paper matrix of the conjugate oracle is the transpose of the paper matrix of the original oracle."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "s021",
+      "statement": "For 0 < d, one partial-swap step uses fewer than 3d + 1 elementary gates."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c002",
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.CopyEvolution.CopyExponent.commutingCopyExactTightness"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.CopyEvolution.CopyExponent.commutingFamilyCopyLower"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.CopyEvolution.CopyExponent.copyComplexityLower"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.CopyEvolution.CopyExponent.copyComplexityUpper"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.CopyEvolution.CopyExponent.lowRankExponentiationRestricted"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.CopyEvolution.CopyExponent.stateDependentCopyPrecision"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.CopyEvolution.CopyExponent.supNormTightCopyBudget"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.CopyEvolution.Discriminate.controlled_copy_actual_cptp_and_false_block"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.CopyEvolution.Discriminate.controlled_copy_fresh_global_error"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.CopyEvolution.Discriminate.controlled_copy_one_step_reference_error"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.CopyEvolution.Discriminate.copy_actual_first_order_reference_trace_remainder"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.CopyEvolution.Discriminate.copy_actual_step_to_exponential_reference_error"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.CopyEvolution.Discriminate.copy_computed_finite_precision_budget"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.CopyEvolution.Discriminate.copy_fresh_actual_global_exponential_error"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.CopyEvolution.Discriminate.copy_precision_same_protocol_and_four_resource_counts"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.CopyEvolution.Discriminate.finiteCopyHelstromDiscrimination"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.CopyEvolution.Discriminate.finiteTwoSpeciesSignReadout"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.CopyEvolution.Discriminate.partial_swap_actual_output_formula"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.CopyEvolution.Discriminate.timedTwoSpeciesSpectralReadout"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.CopyEvolution.Discriminate.trainingSetFiniteDiscrimination"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.CopyEvolution.Discriminate.twoSpeciesDiscriminationSubgoal"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.CopyEvolution.Discriminate.two_species_controlled_fresh_global_error"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.CopyEvolution.GramReadout.gramFirstRegisterDensity"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.CopyEvolution.SelfTomography.epsilonCubedSelfTomography"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.CopyEvolution.SelfTomography.gramFirstRegisterDensity"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.CopyEvolution.SelfTomography.gramSpectralReadoutSubgoal"
+    },
+    {
+      "claims": [
+        "c003",
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.CopyEvolution.SelfTomography.gramStatePreparationSubgoal"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.CopyEvolution.SelfTomography.selfTomographyOnGridOutput"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.FreshCopyExec.QpeConsumers.copy_qpe_actual_program_state_error"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.FreshCopyExec.QpeConsumers.copy_qpe_actual_spectral_label_event"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.FreshCopyExec.QpeConsumers.copy_qpe_rank_one_actual_readout_consumer"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.FreshCopyExec.QpeConsumers.copy_qpe_same_path_fresh_resource_counts"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.FreshCopyExec.QpeConsumers.two_species_qpe_actual_spectral_label_event"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.actual_conditional_state"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.basisPOVM_effect"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.batchSourceUses_eq"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.block_stability"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.branchTotal_eq_mass"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.clause16_endpoint"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.clause17_endpoint"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.clause19_endpoint"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.clusterAssignment_maximizes"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.conditional_coordinate"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.conditional_density"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.conditional_eigenvector_error"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.conditional_posterior"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.dataBlock_mass"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.dataBlock_pos"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.dataBlock_tni"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.discardClock_ideal"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.discardClock_pos"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.discardClock_trace"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.effect_error"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.eigenBasis_kernel"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.eigenBasis_unitary"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.eigenphase"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.eigenvalue_decode_lipschitz"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.eventEffect_norm"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.first_matching_branch_spec"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.fresh_mean_variance_tail"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.grid_isolated_readout"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.idealMap_apply"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.idealProgram_outer"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.idealProgram_positive_trace"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.ideal_dataBlock"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.input_spectral"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.isolated_grid_branch"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.kernelBranch_spectral"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.kernel_dataBlock"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.kernel_event_mass"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.label_frequency_statistics"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.learnedData_density"
+    },
+    {
+      "claims": [
+        "c004",
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.learnedData_error"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.learned_observable_bias"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.maximalScoreIndices_nonempty",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.normalize_density",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.normalized_offgrid_posterior"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.observable_bias"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.observable_mean"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.observable_resolution",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.offgridBranch_spectral"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.offgrid_full_output"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.outer_conj",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.posterior_accuracy"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.posterior_eigenvector_error"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.povm_expect_resolution",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.principal_normalized"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.principal_pos"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.principal_rank"
+    },
+    {
+      "claims": [
+        "c004",
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.principal_singleton"
+    },
+    {
+      "claims": [
+        "c004",
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.principal_singleton_normalized"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.principal_tail"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.principal_trace"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.process_density"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.process_one_use"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.process_qpca_consumer"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.process_source_input"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.process_spectral_kraus"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.process_trace"
+    },
+    {
+      "claims": [
+        "c004",
+        "c007",
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.qpca_evolution_eigenvectors_sampling_and_learning"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.repeated_weight_posterior",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.selectClock_error",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.selectClock_pos",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.selectClock_tni",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.select_kernel_spectral"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.selected_principal_error"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.sineSchedule_valid"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.sine_actual_error"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.sine_batch_source_uses"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.sine_classification_risk"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.sine_counts"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.sine_event_mass"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.sine_high_confidence"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.sine_ideal_density"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.sine_phase_tail"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.sine_selected_principal"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.sine_selected_spectral"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.sine_spectral_output"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.sine_success_probability"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.spectralFactor_product",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.spectralState_coordinates",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.spectralState_density",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.spectralState_norm_bound",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.spectralState_pos",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.spectralState_sub",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.spectralState_sum",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.spectralState_trace",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.spectrum_le_one"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.spectrum_nonneg"
+    },
+    {
+      "claims": [
+        "c003",
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.spectrum_sum"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.standard_ideal_density"
+    },
+    {
+      "claims": [
+        "c004",
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.threshold_agreement"
+    },
+    {
+      "claims": [
+        "c004",
+        "c006",
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.threshold_principal_correctness"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.trace_conj_pair",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.FeatureReadout.unitary_adjoint_mul",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.ColumnOracle.norm_nonneg"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.ColumnOracle.norm_sq_sum"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.ColumnOracle.normalized"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.addressBits_le_self",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.addressBits_lt_self",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.addressBits_pos",
+      "supplemental": "s012"
+    },
+    {
+      "claims": [
+        "c002",
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.conjugateAccess_copyExponentiates_paperMatrix"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.conjugateAccess_isDensity"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.conjugateAccess_marginal"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.copyLoad_length",
+      "supplemental": "s013"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.copyProtocolGateCount_budget"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.copyProtocolGateCount_le_dlogd"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.indexedLoad_copyExponentiation"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.le_pow_addressBits",
+      "supplemental": "s014"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.loadPass_length",
+      "supplemental": "s015"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.loadPass_nodup",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.loadState_congr",
+      "supplemental": "s018"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.loadState_normalized"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.marginal_diagonal"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.marginal_eq_gramMatrix"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.marginal_eq_paperMatrix_of_real"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.marginal_eq_paperMatrix_transpose"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.marginal_isDensity"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.mem_loadPass",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.norm_eq_of_marginal_diagonal",
+      "supplemental": "s019"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.paperMatrix_conjugateOracle",
+      "supplemental": "s020"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.paperMatrix_isDensity_of_real"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.paperMatrix_rank_le"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.paperMatrix_rank_le_min"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.paperMatrix_real_eq"
+    },
+    {
+      "claims": [
+        "c002",
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.realColumns_copyExponentiates_paperMatrix"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumPCA14.InputAccess.stepGateCount_lt_naive",
+      "supplemental": "s021"
+    }
+  ],
+  "title": "Quantum principal component analysis",
+  "venue": "Nature Physics 10, 631 (2014), DOI:10.1038/nphys3029; arXiv:1307.0401v2 (2013 preprint, used)",
+  "year": "2014"
+}

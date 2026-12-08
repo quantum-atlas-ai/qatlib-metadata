@@ -1,0 +1,514 @@
+{
+  "arxiv_id": "1601.07823",
+  "authors": [
+    "Maria Schuld",
+    "Ilya Sinayskiy",
+    "Francesco Petruccione"
+  ],
+  "cite_key": "QRegression16",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "circuit"
+      ],
+      "id": "c001",
+      "locator": "Main result: quantum linear-regression prediction (abstract)",
+      "statement": "We give an algorithm for prediction on a quantum computer which is based on a linear regression model with least squares optimisation. Opposed to related previous contributions suffering from the problem of reading out the optimal parameters of the fit, our scheme focuses on the machine learning task of guessing the output corresponding to a new input given examples of data points. Furthermore, we adapt the scheme to non-sparse data matrices that can be represented by low-rank approximations, and significantly improve the dependency on its condition number. The prediction result can be accessed through a single qubit measurement or used for further quantum information processing routines. The algorithm’s runtime is logarithmic in the dimension of the input space as well as the size of the dataset size provided the data is given as quantum information as an input to the routine."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "Runtime bound: O(log N κ² ε⁻³) with κ⁻⁴ post-selection probability",
+      "statement": "The singular value inversion procedure in Step 3 determines the runtime’s dependency on the condition number of X, $\\kappa = \\sigma ^ { \\mathrm { m a x } } ( \\sigma ^ { \\mathrm { m i n } } ) ^ { - 1 }$ . The probability to measure the ancilla in the excited state is\n\n$$\np (1) = \\sum_ {r} \\left| \\frac {c}{\\lambda^ {r}} \\right| ^ {2} \\leq R \\left| \\frac {\\lambda^ {\\mathrm{min}}}{\\lambda^ {\\mathrm{max}}} \\right| ^ {2} = R \\kappa^ {- 4},\n$$\n\nwhich means one needs on average less than $\\kappa ^ { 4 }$ tries to accept the conditional measurement. Amplitude amplification as in [9, 12] reduces this to a factor of $\\mathcal { O } ( \\bar { \\kappa } ^ { 2 } )$ in the runtime, which can become significant for matrices that are close to being singular. The condition number is a measure for how easy it is to invert a matrix, and it is no surprise that the runtime of the quantum algorithm also depends on it. The amended SWAP routine in Step D is also linear in the number of qubits, and the final measurement only accounts for a constant factor. The upper bound for the runtime can thus be roughly estimated as $\\mathcal { O } ( \\log N \\kappa ^ { 2 } \\epsilon ^ { - 3 } )$ if we have sufficient copies of $\\rho _ { \\mathbf { X } ^ { \\dagger } \\mathbf { X } }$ available which is required to be close to a low-rank matrix. Remember that this does not include the costs of quantum state preparation in case the algorithm processes classical information. Compared to the previous result in WBL, this is an improvement of a factor $\\kappa ^ { - 4 }$ whereas the dependence on the accuracy is worse by a factor $\\epsilon ^ { - 2 }$ . However, opposed to other proposals our algorithm tackles the problem of pattern recognition or prediction. Furthermore, we can apply our algorithm efficiently to non-sparse, but low rank approximations of the matrix X†X."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c003",
+      "locator": "Section III.D: prediction readout from ancilla off-diagonal",
+      "statement": "The last step has the goal to write the desired result $\\begin{array} { r l } { \\sum _ { r = 1 } ^ { R } ( \\sigma ^ { r } ) ^ { - 1 }  \\psi _ { \\tilde { \\mathbf { x } } } | v ^ { r }   \\psi _ { \\mathbf { y } } | u ^ { r }  } & { { } } \\end{array}$ into selected entries of an ancilla’s single qubit density matrix, from which it can be accessed by a simple measurement. Consider the result (9) of the previous step, as well as $| \\psi _ { 2 } \\rangle = | \\psi _ { \\mathbf { y } } \\rangle$ |ψx˜i from (5,6). The inner product cannot be extracted by a direct SWAP test between $\\left| \\psi _ { 1 } \\right.$ and ψ2 if we want the output domain to extend into the negative numbers, since this would lead to an acceptance probability of $\\textstyle { \\frac { 1 } { 2 } } + { \\frac { 1 } { 2 } } | \\left. \\psi _ { 1 } | \\psi _ { 2 } \\right. | ^ { 2 }$ , which is ambiguous in the sign of the desired result $\\langle \\psi _ { 1 } | \\psi _ { 2 } \\rangle$ . The follwing ‘prediction routine’ circumvents these problems: Conditionally prepare the two states so that they are entangled with an ancilla qubit,\n\n$$\n{ } ^ { 1 } / \\sqrt { 2 } ( | \\psi _ { 1 } \\rangle | 0 \\rangle + | \\psi _ { 2 } \\rangle | 1 \\rangle ) , \\tag {10}\n$$\n\nand trace out all registers except from the ancilla, the offdiagonal elements $\\rho _ { 1 2 } , \\rho _ { 2 1 }$ of the ancilla’s density matrix read\n\n$$\n\\frac {c}{2 \\sqrt {p (1)}} \\sum_ {r} (\\sigma^ {r}) ^ {- 1} \\sum_ {j} v _ {j} ^ {r} \\tilde {x} _ {j} \\sum_ {m} u _ {m} ^ {r} y ^ {(m ^ {\\prime})},\n$$\n\nand contain the desired result (3) up to a known normalisation factor. Conditionally preparing (10) requires us to execute the entire algorithm including state preparation conditioned on the state of the ancilla qubit and might not be easy to implement. In that case one can adapt the algorithm so that the 0...0 basis state in $| \\psi _ { 1 } \\rangle$ and $| \\psi _ { 2 } \\rangle$ is ‘excluded’ from all operations and remains with a constant amplitude $\\scriptstyle { \\frac { 1 } { \\sqrt { 2 } } }$ throughout the algorithm (while the other $2 ^ { n } - 1$ amplitudes are renormalised accordingly). This prepares states of the general form $| a \\rangle =$ $\\begin{array} { r } { \\frac { 1 } { \\sqrt { 2 } } ( | 0 . . . 0 \\rangle + \\sum _ { i = 1 } ^ { N } a _ { i } | i \\rangle ) , | b \\rangle = \\frac { 1 } { \\sqrt { 2 } } ( | 0 . . . 0 \\rangle + \\sum _ { j = 0 } ^ { N } b _ { j } | j \\rangle ) } \\end{array}$ $\\mathrm { A }$ common swap test effectively shifts the inner product by $1 / 2$ and thus reveals $\\begin{array} { r } { \\vert  a  \\bar { b }  \\vert ^ { 2 } = \\vert \\frac { 1 } { 2 } + \\frac { 1 } { 2 } \\sum _ { i = 1 } ^ { \\tilde { N } } a _ { i } b _ { i } \\vert ^ { 2 } } \\end{array}$ N from which the sign of $\\sum _ { i = 1 } ^ { N } a _ { i } b _ { i }$ can be extracted."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "只形式化了条件数因子：1/p≤κ⁴/R 与 √(1/p)≤κ²/√R（c=λ_min、λ_min≤λ_r≤λ_max）；log N、ε⁻³、近似谱反演精度与态制备成本未形式化，端到端渐近界未闭合。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QRegression16/MainResults/Postselection/SourcePostselection.lean",
+          "fqn": "Qatlib.Papers.QRegression16.MainResults.Postselection.retry_bound",
+          "note": "平均尝试次数的 κ⁴ 上界 1/p≤κ⁴/R，不含 log N 与 ε 因子。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QRegression16/MainResults/Postselection/SourcePostselection.lean",
+          "fqn": "Qatlib.Papers.QRegression16.MainResults.Postselection.amplification_bound",
+          "note": "幅度放大后的平方根因子 ≤κ²/√R，未建模放大的查询模型与线路。"
+        }
+      ],
+      "rank": "C",
+      "target": "§IV 运行时间 O(log N κ² ε⁻³)：log N 与 ε⁻³ 来自 [14] 的密度矩阵指数化，κ 依赖来自 Step 3 的奇异值反演（后选平均 κ⁴ 次重试），幅度放大把 κ⁴ 降为 κ²。"
+    },
+    "circuit": {
+      "boundary": "仅有实振幅态定义、2×2 ancilla 密度矩阵与 Hadamard/测量权重的代数量；寄存器加载、受控旋转、QPE、态制备费用与线路深度均未实现。",
+      "rank": "D",
+      "target": "§III 算法线路：幅度编码 |ψ_X⟩、|ψ_y⟩、|ψ_x̃⟩（Eqs. (4)–(7)），Step B 的密度矩阵指数化与 QPE，Step C 的条件旋转与奇异值反演（Eq. (8)），Step D 的条件纠缠 ancilla 与单量子比特测量读出（Eq. (10)）。"
+    },
+    "math": {
+      "boundary": "已在实矩阵、精确 rank-R、σ_r≠0、态归一化与 c=λ_min 条件下证明预测恒等、正规方程、残差正交、四条 Moore–Penrose 恒等式、后选上下界、|ψ₁⟩/|ψ₂⟩ 归一化、ancilla 读出与符号敏感性，以及舍弃谱模式的误差界；数据访问、态制备、近似谱反演与测量统计未形式化。原文 §IV 的 p(1)≤Rκ⁻⁴ 方向被 Lean 修正为下界（见 e001）。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QRegression16/MainResults/Prediction/SourcePrediction.lean",
+          "fqn": "Qatlib.Papers.QRegression16.MainResults.Prediction.source_linear_regression_prediction",
+          "note": "预测恒等、正规方程、残差正交与四条 Moore–Penrose 恒等式的合取，限精确 rank-R 与正交奇异向量。"
+        },
+        {
+          "coverage": "full",
+          "file": "Qatlib/Papers/QRegression16/MainResults/Prediction/SourcePrediction.lean",
+          "fqn": "Qatlib.Papers.QRegression16.MainResults.Prediction.predictionFromSVD_eq_source_formula",
+          "note": "预测值定义与原文 Eq. (3) 的逐项形式一致。"
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/QRegression16/MainResults/Readout/SourceReadout.lean",
+          "fqn": "Qatlib.Papers.QRegression16.MainResults.Readout.ancilla_offdiagonal_eq_prediction",
+          "note": "ρ₀₁=(c/(2√p))·预测，对应原文 Eq. (10) 后非对角元的表达式。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QRegression16/MainResults/Readout/SourceReadout.lean",
+          "fqn": "Qatlib.Papers.QRegression16.MainResults.Readout.source_readout_from_offdiagonal",
+          "note": "归一化态下 ancilla 对角为 ½ 且非对角给出预测；实振幅 2×2 模型。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QRegression16/MainResults/Postselection/SourcePostselection.lean",
+          "fqn": "Qatlib.Papers.QRegression16.MainResults.Postselection.postselection_lower_bound",
+          "note": "c=λ_min 时 R(λ_min/λ_max)²≤p(1)，是原文错误方向经修正后的下界（e001）。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QRegression16/MainResults/TruncatedReadout.lean",
+          "fqn": "Qatlib.Papers.QRegression16.MainResults.TruncatedReadout.measured_truncated_prediction_error",
+          "note": "给定 SVD 时谱尾误差与 ancilla/概率估计误差的合成界。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QRegression16/MainResults/TruncatedReadout.lean",
+          "fqn": "Qatlib.Papers.QRegression16.MainResults.TruncatedReadout.abs_prediction_difference_le",
+          "note": "舍弃谱模式的预测差 Cauchy–Schwarz 界。"
+        }
+      ],
+      "rank": "B",
+      "target": "固定 v2 §II–§IV 的数学内容：rank-R 约化 SVD X=UΣVᵀ、Moore–Penrose 伪逆 X⁺=VΣ⁻¹Uᵀ、最小二乘解 w=X⁺y 与正规方程、预测公式 ỹ=x̃ᵀw=Σ_r σ_r⁻¹(v_rᵀx̃)(u_rᵀy)；后选概率 p(1)=Σ_r(c/λ_r)²（λ_r=σ_r²）及 κ=σ_max/σ_min 的换算；ancilla 2×2 密度矩阵 ρ₀₀=½‖ψ₁‖²、ρ₀₁=½⟨ψ₁|ψ₂⟩、ρ₁₁=½‖ψ₂‖² 与 ρ₀₁=(c/(2√p))·预测；SWAP 测试接受概率 ½+½|⟨ψ₁|ψ₂⟩|² 的符号盲性。"
+    },
+    "resource": {
+      "boundary": "已证 1/p≤κ⁴/R 与 √(1/p)≤κ²/√R（c=λ_min、λ_min≤λ_r≤λ_max）；未证端到端门/查询计数、ρ_{X†X} 拷贝数的显式界、SWAP 深度与线路宽度；原文 p(1)≤Rκ⁻⁴ 的方向错误使计数推导需按修正前提重述（e001）。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QRegression16/MainResults/Postselection/SourcePostselection.lean",
+          "fqn": "Qatlib.Papers.QRegression16.MainResults.Postselection.retry_bound",
+          "note": "平均重试次数的 κ⁴ 上界；不含每次尝试内的门/查询计数。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QRegression16/MainResults/Postselection/SourcePostselection.lean",
+          "fqn": "Qatlib.Papers.QRegression16.MainResults.Postselection.amplification_bound",
+          "note": "幅度放大的资源因子 ≤κ²/√R；放大线路与查询预算未建模。"
+        }
+      ],
+      "rank": "C",
+      "target": "§IV 的资源口径：后选成功概率 p(1)、平均尝试次数 <κ⁴、幅度放大后的 O(κ²) 因子、SWAP 读出对量子比特数线性、末测量为常数因子，以及总运行时间 O(log N κ² ε⁻³) 与所需 ρ_{X†X} 拷贝数。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [
+    {
+      "assessment": {
+        "basis": "Independent check from the fixed transcription: p(1) = sum_r (c/lambda_r)^2 with lambda_r in [lambda_min, lambda_max] and c = lambda_min yields p(1) >= R (lambda_min/lambda_max)^2 = R kappa^-4, and with R = 1, lambda_min = 1, lambda_max = 2 the single-term probability is 1 while kappa^-4 = 1/16. The Lean theorem postselection_lower_bound proves the corrected direction and retry_bound derives 1/p <= kappa^4/R from it.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c002"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/QRegression16/MainResults/Postselection/SourcePostselection.lean",
+          "fqn": "Qatlib.Papers.QRegression16.MainResults.Postselection.postselection_lower_bound"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/abs/1601.07823",
+          "https://arxiv.org/pdf/1601.07823v2"
+        ],
+        "locator": "Section IV, Eq. (IV), p.5 (179.md lines 249-255)"
+      },
+      "summary": "Section IV displays p(1) = sum_r (c/lambda_r)^2 <= R (lambda_min/lambda_max)^2 = R kappa^-4, but the inequality points the wrong way: with c = lambda_min every summand is (lambda_min/lambda_r)^2 >= (lambda_min/lambda_max)^2, so p(1) >= R kappa^-4. The inequality is false as printed (for R = 1 and kappa > 1 a single term already gives p(1) = 1 > kappa^-4), while the retry conclusion needs the lower bound."
+    }
+  ],
+  "id": "QRegression16",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] Christopher M Bishop. Pattern recognition and machine learning, volume 1. Springer, 2006.",
+      "target": "ext:5689"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] See for example Yann LeCun’s list of the performance of different machine learning methods on the MNIST handwritten digits database: yann.lecun.com/exdb/mnist.",
+      "target": "ext:5690"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] Sanjeev Arora and Boaz Barak. Computational complexity: A modern approach. Cambridge University Press, 2009.",
+      "target": "ext:5691"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] Nathan Wiebe, Ashish Kapoor, and Krysta Svore. Quantum nearest-neighbor algorithms for machine learning. Quantum Information & Computation, 15(3&4):0318– 0358, 2014.",
+      "target": "ext:5692"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] Nathan Wiebe, Ashish Kapoor, and Krysta Svore. Quantum deep learning, 2014. arXiv preprint 1412.3489v1.",
+      "target": "QDeepLearn14"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] Bryan OGorman, R Babbush, A Perdomo-Ortiz, Alan Aspuru-Guzik, and Vadim Smelyanskiy. Bayesian network structure learning using quantum annealing. Eur. Phys. J. Spec. Top., 224(1):163–188, 2015.",
+      "target": "ext:5694"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] Seth Lloyd, Masoud Mohseni, and Patrick Rebentrost. Quantum algorithms for supervised and unsupervised machine learning. arXiv preprint arXiv:1307.0411, 2013.",
+      "target": "SupervisedML13"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] Maria Schuld, Ilya Sinayskiy, and Francesco Petruccione. How to simulate a perceptron using quantum circuits. In Phys Lett A, volume 379, pages 660–663, 2015.",
+      "target": "ext:5696"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] Patrick Rebentrost, Masoud Mohseni, and Seth Lloyd. Quantum support vector machine for big data classification. Phys. Rev. Lett., 113:130503, Sep 2014.",
+      "target": "QuantumSVM13"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] Zhikuan Zhao, Jack K Fitzsimons, and Joseph F Fitzsimons. Quantum assisted gaussian process regression. arXiv preprint arXiv:1512.03929, 2015.",
+      "target": "QGaussProc15"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] Nathan Wiebe, Daniel Braun, and Seth Lloyd. Quantum algorithm for data fitting. Phys. Rev. Lett., 109(5):050505, 2012.",
+      "target": "ext:5699"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] Aram W Harrow, Avinatan Hassidim, and Seth Lloyd. Quantum algorithm for linear systems of equations. Phys. Rev. Lett., 103(15):150502, 2009.",
+      "target": "ext:5700"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] Guoming Wang. Quantum algorithms for curve fitting. arXiv preprint arXiv:1402.0660, 2014.",
+      "target": "ext:5701"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] Seth Lloyd, Masoud Mohseni, and Patrick Rebentrost. Quantum principal component analysis. Nature Physics, 10:631–633, 2014.",
+      "target": "QuantumPCA14"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] In machine learning applications, a regularisation term favouring small parameters is usually added to avoid overfitting. It is an interesting question for further research whether the normalisation condition for quantum states (i.e., containing the parameters as in WBL) can be harvested to introduce an effective regularisation.",
+      "target": "ext:5703"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] Gene H Golub and Christian Reinsch. Singular value decomposition and least squares solutions. Numer Math, 14(5):403–420, 1970.",
+      "target": "ext:5704"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] Leslie Hogben. Handbook of linear algebra. CRC Press, 2006.",
+      "target": "ext:5705"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] Lloyd N Trefethen and David Bau III. Numerical linear algebra, volume 50. Siam, 1997.",
+      "target": "ext:5706"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] Scott Aaronson. Read the fine print. Nature Physics, 11(4):291–293, 2015.",
+      "target": "ext:5707"
+    },
+    {
+      "kind": "cites",
+      "note": "[20] Lov Grover and Terry Rudolph. Creating superpositions that correspond to efficiently integrable probability distributions, 2002. arXiv preprint quant-ph/0208112v1.",
+      "target": "Superposition02"
+    },
+    {
+      "kind": "cites",
+      "note": "[21] Vittorio Giovannetti, Seth Lloyd, and Lorenzo Maccone. Quantum random access memory. Phys Rev Lett, 100(16):160501, 2008.",
+      "target": "ext:5709"
+    },
+    {
+      "kind": "cites",
+      "note": "[22] B David Clader, Bryan C Jacobs, and Chad R Sprouse. Preconditioned quantum linear system algorithm. Physical review letters, 110(25):250504, 2013.",
+      "target": "PrecondQLSA13"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "7a1fe1a42b893d60d20f6366eafdcb33a389d0a452aa8d6669aa82bf3f9195e8",
+    "url": "https://arxiv.org/abs/1601.07823"
+  },
+  "summary": "论文研究量子线性回归预测：给定数据矩阵 X（训练输入为行）与标签向量 y，经典最小二乘解为 w=X⁺y，新输入 x̃ 的预测为 ỹ=Σ_r σ_r⁻¹(v_rᵀx̃)(u_rᵀy)。算法先以幅度编码制备 |ψ_X⟩、|ψ_y⟩、|ψ_x̃⟩，从 X†X 的密度矩阵经量子相位估计提取奇异值 λ_r=σ_r²，再用条件旋转完成奇异值反演并以 ancilla 后选，最后把预测写入 ancilla 的非对角元 ρ₀₁=(c/(2√p))·预测供单量子比特测量读出；对可取负值的输出用偏置 ½ 的 SWAP 测试恢复符号。复杂度约为 O(log N κ² ε⁻³)，只要求 X†X 可由低秩近似表示而不要求 X 稀疏，但态制备仍是开放问题。原文 §IV 的 p(1)≤Rκ⁻⁴ 不等式方向有误，正确方向为 Rκ⁻⁴≤p(1)，已记为 e001。",
+  "supplemental_results": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Postselection.amplification_bound"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Postselection.kappa_pow_four"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Postselection.kappa_sq"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Postselection.postselection_lower_bound"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Postselection.postselection_upper_bound"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Postselection.retry_bound"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Prediction.dataMatrix_mul_pseudoinverse"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Prediction.dataMatrix_mul_pseudoinverse_symm"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Prediction.fittedWeights_normal_equations"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Prediction.fittedWeights_residual_orthogonal"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Prediction.predictionByWeights_eq_predictionFromSVD"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Prediction.predictionFromSVD_eq_source_formula"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Prediction.pseudoinverse_mul_dataMatrix"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Prediction.pseudoinverse_mul_dataMatrix_symm"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Prediction.source_linear_regression_prediction"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Readout.ancillaDensity_00"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Readout.ancillaDensity_01"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Readout.ancillaDensity_11"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Readout.ancilla_diagonal_of_normalized"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Readout.ancilla_offdiagonal_eq_prediction"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Readout.ancilla_offdiagonal_neg_right"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Readout.entry_sum_eq_dotProduct"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Readout.inner_neg_right"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Readout.inner_psiOne_psiTwo"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Readout.inner_psiOne_self"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Readout.inner_psiTwo_normalized"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Readout.inner_psiTwo_self"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Readout.psiOne_apply"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Readout.psiOne_normalized"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Readout.source_readout_from_offdiagonal"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Readout.sum_sq_mul_eq"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.Readout.swapTestAcceptance_neg_right"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.TruncatedReadout.abs_prediction_difference_le"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.TruncatedReadout.measured_truncated_prediction_error"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.TruncatedReadout.plus_weight_eq"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.TruncatedReadout.plus_weight_prediction"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.MainResults.TruncatedReadout.prediction_difference"
+    }
+  ],
+  "title": "Prediction by linear regression on a quantum computer",
+  "venue": "arxiv",
+  "year": "2016"
+}

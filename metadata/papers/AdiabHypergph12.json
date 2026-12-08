@@ -1,0 +1,487 @@
+{
+  "arxiv_id": "1208.3757",
+  "authors": [
+    "Edward Farhi",
+    "David Gosset",
+    "Itay Hen",
+    "A. W. Sandvik",
+    "Peter Shor",
+    "A. P. Young",
+    "Francesco Zamponi"
+  ],
+  "cite_key": "AdiabHypergph12",
+  "claims": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c004",
+      "locator": "Appendix B: symmetry-projected QMC",
+      "statement": "If a finite-dimensional Hamiltonian H commutes with a discrete symmetry and an initial vector φ lies in a chosen invariant symmetry sector with nonzero overlap with its lowest-energy eigenspace, normalized e^{−βH/2}φ converges as β→∞ to the normalized projection onto that sector’s lowest occupied eigenspace. In the paper φ=2^{−N/2}∑z|z> is bit-flip even, so the projected QMC scheme excludes odd-sector contributions and extracts even-sector ground properties and gaps."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c005",
+      "kind": "theorem",
+      "locator": "92.md L160-L214",
+      "statement": "Section II.A.3 (Duality Transformation), Eqs. (5)-(12): The duality that we construct shows that the spectrum of H(s) is the same as the spectrum of H_DUAL(1−s), where H_DUAL is obtained by replacing the problem Hamiltonian hypergraph by its dual — that is to say, the instance corresponding to a matrix M is mapped to the instance associated with M^T. [Construction: for the Hamiltonian H(s) = (1−s)∑_{i=1}^N (1−σ_x^i)/2 + s∑_{c=1}^N (1−σ_z^{i_1,c} σ_z^{i_2,c} σ_z^{i_3,c})/2 (Eq. 5) of a 3-regular 3-XORSAT instance with a unique satisfying assignment (equivalent to the clause matrix M being invertible over F_2^N), define X_c = σ_z^{i_1,c} σ_z^{i_2,c} σ_z^{i_3,c} (Eq. 6) and Z_c = ∏_{i=1}^N [σ_x^i]^{y_i^c} (Eq. 7) where y⃗^c = M^{−1}ê_c is the unique bit string which violates clause c and satisfies all other clauses; then {Z_c, X_c} = 0 and [Z_c, X_{c'}] = 0 for c ≠ c'; σ_x^i = Z_{c_1(i)} Z_{c_2(i)} Z_{c_3(i)} (Eq. 8); and H(s) = (1−s)∑_{i=1}^N (1−Z_{c_1(i)} Z_{c_2(i)} Z_{c_3(i)})/2 + s∑_{c=1}^N (1−X_c)/2 (Eqs. (9)-(12)). The X and Z operators satisfy the same commutation relations as the operators σ_x and σ_z, so comparing Eq. (12) with Eq. (5) gives the spectral equality.] Consequently, the ground state energy per spin (averaged over all 3-regular instances with a unique satisfying assignment) is symmetric about s = 1/2."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c006",
+      "kind": "lemma",
+      "locator": "92.md L697-L709",
+      "statement": "Appendix B.5 (Binomial distribution of the level weights and the large β limit): Since the weights assigned to the levels, w(n, n₁) given in Eq. (B7) (w(n, n₁) = 2^{−n} (n choose n₁)), correspond to a binomial distribution with p = q = 1/2, the weights are sharply peaked around n₁ = n/2, i.e., the mid-point of the sequence; the standard deviation of the distribution is σ = (1/2)√n, meaning that in the limit of very large n, most of the weight is sharply peaked around n/2 and there is no need to perform measurements over the entire sequence, as most of the weight is concentrated in the region within of order √n of n/2. In the case of large β, the ground state can in fact be obtained by sampling anywhere far from the boundaries: ⟨A⟩ = (1/Z)⟨φ|e^{−(1−λ)βĤ} Â e^{−λβĤ}|φ⟩ (Eq. B24), where λ can take any value between 0 and 1 for which both e^{−λβĤ}|φ⟩ and e^{−(1−λ)βĤ}|φ⟩ project out the ground state; repeating the analysis, the weights are now sharply peaked around n₁ = λn, and since different values of λ give the same result, ground state properties can be obtained by omitting the weights w(n, n₁) and averaging uniformly over a range of levels around the middle (in practice the middle n/4 levels), improving the signal to noise."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "原文的尺寸标度结论全部来自 QMC 数据拟合与腔法 N→∞ 外推，尚无对应的 Lean 形式化；已证的 groundWeight_tendsto 只是固定维数下 β→∞ 的虚时间过滤极限，不给出 N-标度或运行时间界。",
+      "rank": "D",
+      "target": "核验两类随机实例中位最小能隙随 N 的标度及其外推的 QAA 运行时间：3-XORSAT 在 s_c=1/2 附近的指数小能隙，Max-Cut 在二阶相变点和 s>s_c 自旋玻璃区的极小能隙。"
+    },
+    "circuit": {
+      "rank": "not_applicable",
+      "reason": "全文以 Hamiltonian 绝热插值、经典 QMC/SSE 投影采样和量子腔方法为工具，不给出数字量子门序列、oracle 线路、寄存器编译或线路语义；Appendix B 的对称性投影方案是经典蒙特卡洛更新，不按数字线路计费。"
+    },
+    "math": {
+      "boundary": "已证均匀初态的位翻转偶性、与置换线性作用可交换算子的任意自然数幂保持偶子空间、严格主峰下有限实对角过滤坐标的归一化权重趋 1，以及二项切割权重非负且归一。GF(2) 转置对偶谱、一般哈密顿量指数与退化扇区的投影收敛、SSE 期望估计器、腔法自洽方程和数值拟合并未核验；Appendix B 的公共归一化因子见 e001。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.AdiabHypergph12.SymmetrySector.uniformVec_bitFlip_even"
+        },
+        {
+          "fqn": "Qatlib.Papers.AdiabHypergph12.SymmetrySector.maps_even_pow"
+        },
+        {
+          "fqn": "Qatlib.Papers.AdiabHypergph12.SymmetrySector.groundWeight_tendsto"
+        },
+        {
+          "fqn": "Qatlib.Papers.AdiabHypergph12.SymmetrySector.sum_cutWeight"
+        }
+      ],
+      "rank": "C",
+      "target": "核验 3-XORSAT 子句矩阵 M 与其转置 M^T 的对偶谱等价所给出的 s_c=1/2，两类实例的有限尺寸基态与能隙判断，以及 Max-Cut 偶扇区投影的 QMC/SSE 采样、切割权重与有限观测量。"
+    },
+    "resource": {
+      "rank": "not_applicable",
+      "reason": "原文的资源性讨论仅为最小能隙所决定的绝热运行时间 T，已归入 asymptotic；全文没有精确 oracle 调用、逻辑门、样本、工作空间或通信的计数与预算，每尺寸约 50 个实例及 β、N 取值属于数值实验参数而非端到端算法资源合同。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [
+    {
+      "assessment": {
+        "basis": "式 (B1) 的每个边界系数为 2^(−N/2)，展开左右两个边界应乘 2⁻ᴺ。取 H=0、N>0，式 (B3) 的内积为 1，实印的展开和为 ∑z₁,z₂ δ(z₁,z₂)=2ᴺ。",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c004"
+      ],
+      "classification": "typo",
+      "id": "e001",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1208.3757v2"
+        ],
+        "locator": "Appendix B, Eqs. (B1), (B3), (B5), (B6), (B9), pp. 15–16"
+      },
+      "summary": "按式 (B1) 的归一化均匀态，Appendix B 的基展开漏了公共因子 2⁻ᴺ。"
+    }
+  ],
+  "id": "AdiabHypergph12",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] E. Farhi, J. Goldstone, S. Gutmann, J. Lapan, A. Lundgren, and D. Preda, Science 292, 472 (2001), a longer version of the paper appeared in arXiv:quant-ph/0104129.",
+      "target": "AdiabaticNP01"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] T. Kato, J. Phys. Soc. Jap. 5, 435 (1951).",
+      "target": "ext:2888"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] A. Messiah, Quantum Mechanics (North-Holland, Amsterdam, 1962).",
+      "target": "ext:2889"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] M. Amin, Phys. Rev. Lett 102, 220401 (2009), (arXiv:0810.4335).",
+      "target": "ext:2890"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] S. Jansen, M.-B. Ruskai, and R. Seiler, J. Math. Phys 48, 102111 (2007).",
+      "target": "ext:2891"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] G. H. Wannier, Physics 1, 251 (1965).",
+      "target": "ext:2892"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] E. Farhi, J. Goldstone, and S. Gutmann (2002), (arXiv:quant-ph/0201031).",
+      "target": "AdiabVsAnn02"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] S. Bravyi, D. P. Divincenzo, R. Oliveira, and B. M. Terhal, Quantum Info. Comput. 8, 361 (2008), ISSN 1533-7146, URL http://dl.acm.org/citation.cfm?id=2011772.2011773",
+      "target": "ext:2894"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] S. Bravyi and B. Terhal, SIAM J. Comput. 39, 1462 (2009), ISSN 0097-5397, URL http://dx.doi.org/10.1137/08072689X.",
+      "target": "ext:2895"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] T. Hogg, Phys. Rev. A 67, 022314 (2003).",
+      "target": "ext:2896"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] E. Farhi, J. Goldstone, S. Gutmann, and D. Nagaj, International Journal of Quantum Information 6, 503 (2008), (arXiv:quant-ph/0512159).",
+      "target": "AdiabaticFail05"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] B. Altshuler, H. Krovi, and J. Roland, Proc. Nat. Acad. Sci. 107, 12446 (2010), (arXiv:0912.0746).",
+      "target": "AndersonLoc09"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] M. Amin and V. Choi, Phys. Rev. A 80, 062326 (2009), (arXiv:0904.1387).",
+      "target": "ext:2899"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] E. Farhi, J. Goldstone, D. Gosset, S. Gutmann, H. B. Meyer, and P. Shor, Quantum Information and Computation 11, 0181 (2011).",
+      "target": "ext:2900"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] B. Altshuler, H. Krovi, and J. Roland (2009), (arXiv:0908.2782v2).",
+      "target": "ext:2901"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] L. Foini, G. Semerjian, and F. Zamponi, Phys. Rev. Lett. 105, 167204 (2010).",
+      "target": "ext:2902"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] S. Knysh and V. N. Smelyanskiy (2011), (arXiv:1005.3011).",
+      "target": "ext:2903"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] V. Bapst, L. Foini, F. Krzakala, G. Semerjian, and F. Zamponi (2012), (arXiv:1210.8011).",
+      "target": "ext:2904"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] A. P. Young, S. Knysh, and V. N. Smelyanskiy, Phys. Rev. Lett. 101, 170503 (2008), (arXiv:0803.3971).",
+      "target": "ext:2905"
+    },
+    {
+      "kind": "cites",
+      "note": "[20] A. P. Young, S. Knysh, and V. N. Smelyanskiy, Phys.\nRev. Lett. 104, 020502 (2010), (arXiv:0910.1378).",
+      "target": "ext:2906"
+    },
+    {
+      "kind": "cites",
+      "note": "[21] T. Jörg, F. Krzakala, J. Kurchan, and A. C. Maggs, Phys. Rev. Lett. 101, 147204 (2008), (arXiv:0806.4144).",
+      "target": "ext:2907"
+    },
+    {
+      "kind": "cites",
+      "note": "[22] T. Jörg, F. Krzakala, G. Semerjian, and F. Zamponi, Phys. Rev. Lett. 104, 207206 (2010), (arXiv:0911.3438).",
+      "target": "ext:2908"
+    },
+    {
+      "kind": "cites",
+      "note": "[23] T. Jörg, F. Krzakala, J. Kurchan, A. C. Maggs, and J. Pujos, Europhys. Lett. 89, 40004 (2010), (arXiv:0912.4865).",
+      "target": "ext:2909"
+    },
+    {
+      "kind": "cites",
+      "note": "[24] I. Hen and A. P. Young, Phys. Rev. E. 84, 061152 (2011), arXiv:1109.6872v2.",
+      "target": "ext:2910"
+    },
+    {
+      "kind": "cites",
+      "note": "[25] S. Franz, M. Mézard, F. Ricci-Tersenghi, M. Weigt, and R. Zecchina, Europhys. Lett. 55, 465 (2001).",
+      "target": "ext:2911"
+    },
+    {
+      "kind": "cites",
+      "note": "[26] H. Haanpää, M. Järvisalo, P. Kaski, and I. Niemelä, Journal on Satisfiability, Boolean Modeling and Computation 2, 27 (2006).",
+      "target": "ext:2912"
+    },
+    {
+      "kind": "cites",
+      "note": "[27] F. Ricci-Tersenghi, Science 330, 1639 (2011).",
+      "target": "ext:2913"
+    },
+    {
+      "kind": "cites",
+      "note": "[28] M. Guidetti and A. P. Young, Phys. Rev. E 84, 011102 (2011), (arXiv:1102.5152).",
+      "target": "ext:2914"
+    },
+    {
+      "kind": "cites",
+      "note": "[29] M. Mézard and G. Parisi, Eur. Phys. J. B 20, 217 (2001).",
+      "target": "ext:2915"
+    },
+    {
+      "kind": "cites",
+      "note": "[30] M. Mézard and G. Parisi, Journal of Statistical Physics 111, 1 (2003), (arXiv:cond-mat/0207121).",
+      "target": "ext:2916"
+    },
+    {
+      "kind": "cites",
+      "note": "[31] C. Laumann, A. Scardicchio, and S. L. Sondhi, Physical Review B 78, 134424 (2008), arXiv:0706.4391.",
+      "target": "ext:2917"
+    },
+    {
+      "kind": "cites",
+      "note": "[32] F. Krzakala, A. Rosso, G. Semerjian, and F. Zamponi, Phys. Rev. B 78, 134428 (2008), (arXiv:0807.2553).",
+      "target": "ext:2918"
+    },
+    {
+      "kind": "cites",
+      "note": "[33] M. Mézard and A. Montanari, Information, Physics and Computation (Oxford University Press, 2009).",
+      "target": "ext:2919"
+    },
+    {
+      "kind": "cites",
+      "note": "[34] D. Gosset, Ph.D. thesis, Massachusetts Institute of Technology (2011).",
+      "target": "ext:2920"
+    },
+    {
+      "kind": "cites",
+      "note": "[35] D. S. Fisher, Phys. Rev. B 51, 6411 (1995).",
+      "target": "ext:2921"
+    },
+    {
+      "kind": "cites",
+      "note": "[36] P. Berman and M. Karpinski, in Proceedings of the 26th International Colloquium on Automata, Languages and Programming (Springer-Verlag, London, UK, 1999), ICAL ’99, pp. 200–209, ISBN 3-540-66224-3, URL http://portal.acm.org/citation.cfm?id=646229.681551.",
+      "target": "ext:2922"
+    },
+    {
+      "kind": "cites",
+      "note": "[37] E. Halperin, D. Livnat, and U. Zwick, Journal of Algorithms 53, 169 (2004), ISSN 0196-6774, URL http://www.sciencedirect.com/science/article/B6WH3-4CXMSCJ-",
+      "target": "ext:2923"
+    },
+    {
+      "kind": "cites",
+      "note": "[38] L. Zdeborová and S. Boettcher, Journal of Statistical Mechanics: Theory and Experiment 2, 20 (2010), 0912.4861.",
+      "target": "ext:2924"
+    },
+    {
+      "kind": "cites",
+      "note": "[39] A. W. Sandvik, Phys. Rev. B 59, R14157 (1999).",
+      "target": "ext:2925"
+    },
+    {
+      "kind": "cites",
+      "note": "[40] A. W. Sandvik, J. Phys, A 25, 3667 (1992).",
+      "target": "ext:2926"
+    },
+    {
+      "kind": "cites",
+      "note": "[41] K. Hukushima and K. Nemoto, J. Phys. Soc. Japan 65, 1604 (1996), (arXiv:cond-mat/9512035).",
+      "target": "ext:2927"
+    },
+    {
+      "kind": "cites",
+      "note": "[42] P. Sengupta, A. W. Sandvik, and D. K. Campbell, Phys. Rev. B 65, 155113 (2002).",
+      "target": "ext:2928"
+    },
+    {
+      "kind": "cites",
+      "note": "[43] I. Hen, Phys. Rev. E. 85, 036705 (2012), arXiv:1112.2269v2.",
+      "target": "ext:2929"
+    },
+    {
+      "kind": "cites",
+      "note": "[44] O. Dimitrova and M. Mezard, Journal of Statistical Mechanics: Theory and Experiment 2011, P01020 (2011).",
+      "target": "ext:2930"
+    },
+    {
+      "kind": "cites",
+      "note": "[45] L. Foini, G. Semerjian, and F. Zamponi, Phys. Rev. B 83, 094513 (2011), 1011.6320.",
+      "target": "ext:2931"
+    },
+    {
+      "kind": "cites",
+      "note": "[46] M. Mézard, G. Parisi, and M. A. Virasoro, Spin Glass Theory and Beyond (World-Scientific, 1987).",
+      "target": "ext:2932"
+    },
+    {
+      "kind": "cites",
+      "note": "[47] M. Mézard, F. Ricci-Tersenghi, and R. Zecchina, J. Stat. Phys. 111, 505 (2003).",
+      "target": "ext:2933"
+    },
+    {
+      "kind": "cites",
+      "note": "[48] S. Cocco, O. Dubois, J. Mandler, and R. Monasson, Phys. Rev. Lett. 90, 047205 (2003).",
+      "target": "ext:2934"
+    },
+    {
+      "kind": "cites",
+      "note": "[49] W. H. Press, S. A. Teukolsky, W. T. Vetterling, and B. P. Flannery, Numerical Recipes in C, 2nd Ed. (Cambridge University Press, Cambridge, 1992).",
+      "target": "ext:2935"
+    },
+    {
+      "kind": "cites",
+      "note": "[50] A. W. Sandvik, Phys. Rev. E 68, 056701 (2003).",
+      "target": "ext:2936"
+    },
+    {
+      "kind": "cites",
+      "note": "[51] F. Zamponi (2010), arXiv:1008.4844.",
+      "target": "ext:2937"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "e5a99caf503c9d4950f3a87df5d834289b1b0f9441d8d3ad0c55d79413ead527",
+    "url": "https://arxiv.org/pdf/1208.3757v2",
+    "version": "v2"
+  },
+  "summary": "研究量子绝热算法（QAA）在 3-正则 3-XORSAT 与 3-正则 Max-Cut 随机实例上的性能。利用 stoquastic 插值哈密顿量的无符号问题量子蒙特卡洛与量子腔方法，提取基态能量与最低能隙并外推其尺寸标度。结论是 QAA 对两类问题都不能高效求解：3-XORSAT 在 s_c=1/2 附近由一阶量子相变产生指数小能隙；Max-Cut 在 s_c≈0.36 处为二阶连续相变、临界点能隙仅多项式减小，但 s>s_c 的自旋玻璃区存在极小能隙，整体运行时间仍呈指数或超越指数增长。文中还构造了 M↔M^T 的谱对偶变换，用以解释并确定 3-XORSAT 的临界点 s_c=1/2。",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "arXiv:1208.3757v2，Appendix B，式 (B2)–(B3) 的投影与归一化",
+        "note": "Natural-number powers of finite real diagonal operators; the finite-step result needs no strict separation of the top eigenvalue modulus; application to e^(-H/2) of the paper assumes the given diagonal representation."
+      },
+      "id": "s001",
+      "scope": "有限实对角算子的自然数幂。有限步结果无需主本征值模严格分离。应用到原文的 e^(−H/2) 时，以所给对角表示为前提。",
+      "statement": "After m steps the finite real diagonal filter coordinates are exactly lambda_i^m v_i; if lambda_0>0 and v_0!=0, each step normalized zero-coordinate weight is strictly positive and exactly expressible as a weighted sum of (lambda_i/lambda_0)^(2m)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "For configurations indexed by a finite type, the bit-flip map on N-bit strings flipping every coordinate is an involution: bitFlip N (bitFlip N z) = z for every z. The permutation operator induced by an equivalence sigma acts on configuration vectors by permOp sigma v i = v (sigma i), and the linear operator permLin sigma agrees with permOp sigma on every vector. Consequently, if sigma is an involution (sigma (sigma i) = i for all i), then permOp sigma is involutive on vectors: permOp sigma (permOp sigma v) = v."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AdiabHypergph12.SymmetrySector.bitFlip_bitFlip",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.AdiabHypergph12.SymmetrySector.cutWeight_nonneg"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AdiabHypergph12.SymmetrySector.diagFilter_eigen",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AdiabHypergph12.SymmetrySector.diagFilter_iterate",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AdiabHypergph12.SymmetrySector.groundWeight_eq",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AdiabHypergph12.SymmetrySector.groundWeight_pos",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.AdiabHypergph12.SymmetrySector.groundWeight_tendsto"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.AdiabHypergph12.SymmetrySector.maps_even"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.AdiabHypergph12.SymmetrySector.maps_even_pow"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.AdiabHypergph12.SymmetrySector.mem_evenSubspace"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AdiabHypergph12.SymmetrySector.permLin_apply",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AdiabHypergph12.SymmetrySector.permOp_apply",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AdiabHypergph12.SymmetrySector.permOp_involutive",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.AdiabHypergph12.SymmetrySector.sum_cutWeight"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.AdiabHypergph12.SymmetrySector.uniformVec_bitFlip_even"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.AdiabHypergph12.SymmetrySector.uniformVec_isEven"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.AdiabHypergph12.SymmetrySector.uniformVec_mem_evenSubspace"
+    }
+  ],
+  "title": "The performance of the quantum adiabatic algorithm on random instances of two optimization problems on regular hypergraphs",
+  "venue": "arxiv",
+  "year": "2012"
+}

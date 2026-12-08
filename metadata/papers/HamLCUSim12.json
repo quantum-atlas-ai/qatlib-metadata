@@ -1,0 +1,2200 @@
+{
+  "arxiv_id": "1202.5822",
+  "authors": [
+    "Andrew M. Childs",
+    "Nathan Wiebe"
+  ],
+  "cite_key": "HamLCUSim12",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c001",
+      "locator": "Theorem 1",
+      "statement": "Let the system Hamiltonian be $\\begin{array} { r } { H = \\sum _ { j = 1 } ^ { m } H _ { j } } \\end{array}$ where each $H _ { j } \\in \\mathbb { C } ^ { 2 ^ { n } \\times 2 ^ { n } }$ is Hermitian and satisfies $\\| H _ { j } \\| \\leq h$ for a given constant h. Then the Hamiltonian evolution $e ^ { - i H t }$ can be simulated on a quantum computer with failure probability and error at most \u000f as a product of linear combinations of unitary operators. In the limit of large $m , h t , 1 / \\epsilon$ , this simulation uses\r\n\r\n$$\r\n\\tilde {O} \\left(m ^ {2} h t e ^ {1. 6 \\sqrt {\\log (m h t / \\epsilon)}}\\right) \\tag {1}\r\n$$\r\n\r\nelementary operations and exponentials of the $H _ { j } s$ .\r\n\r\nAlthough we have not specified the method used to simulate the exponential of each $H _ { j }$ , there are well-known techniques to simulate simple Hamiltonians. In particular, if $H _ { j }$ is 1-sparse (i.e., has at most one non-zero matrix element in each row and column), then it can be simulated using $O ( 1 )$ elementary operations [4, 9], so (1) gives an upper bound on the complexity of simulating sparse Hamiltonians.\r\n\r\nOur simulation is superior to the previous best known simulation algorithms based on product formulas. Previous methods have scaling of the same form, but with the coefficient 1.6 replaced by 2.54 [11, Theorem 1] or 2.06 [20, Theorem 1]. Also note that Theorem 1 of [12] gives a similar scaling as in [20], except the term in the exponential depends on the second-largest $\\| H _ { j } \\|$ rather than $h$ .\r\n\r\nPerhaps more significant than the quantitative improvement to the complexity of Hamiltonian simulation is that our approach demonstrates a new class of simulation protocols going beyond the Lie–Trotter–Suzuki paradigm, the approach used in most previous simulation algorithms. It remains unknown how efficiently one can perform quantum simulation as a function of the allowed error $\\epsilon$ , and we hope our work will lead to a better understanding of this question.\r\n\r\nThe remainder of this article is organized as follows. In Section II, we provide a general method for implementing linear combinations of unitary operators using quantum computers and lower bound its success probability. This method is optimal among a large class of such protocols, as shown in the appendix. In Section III, we provide a brief review of Lie–Trotter–Suzuki formulas and multi-product formulas and then show how to implement multi-product formulas on quantum computers. Error bounds and overall success probabilities of our simulations are derived in Section IV. We then bound the number of quantum operations used in our simulation in Lemma 12, from which Theorem 1 follows. We conclude in Section V with a summary of our results and a discussion of directions for future work."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c002",
+      "kind": "lemma",
+      "locator": "Lemma 2",
+      "statement": "Lemma 2. Let $U _ { a } , U _ { b } \\in \\mathbb { C } ^ { 2 ^ { n } \\times 2 ^ { n } }$ be unitary operations and let $\\Delta = \\| U _ { a } - U _ { b } \\|$ . Then for any $\\kappa \\geq 0$ , there exists $a$ quantum algorithm that can implement an operator proportional to $\\kappa U _ { a } + U _ { b }$ with failure probability at most $\\Delta ^ { 2 } \\kappa / ( \\kappa +$ $1 ) ^ { 2 } \\leq 4 \\kappa / ( \\kappa + 1 ) ^ { 2 }$ ."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c003",
+      "kind": "theorem",
+      "locator": "Theorem 3",
+      "statement": "Theorem 3. Let $\\begin{array} { r } { V : = \\sum _ { q = 1 } ^ { k + 1 } C _ { q } U _ { q } } \\end{array}$ for $k \\geq 1$ where $C _ { q } \\neq 0$ , $\\| U _ { q } \\| = 1$ , and $l \\operatorname* { m a x } _ { q \\neq q ^ { \\prime } } \\| U _ { q } - U _ { q ^ { \\prime } } \\| \\leq \\Delta$ . Let $\\kappa : =$ $( \\sum _ { q : \\ C _ { q } > 0 } C _ { q } ) / ( \\sum _ { q : \\ C _ { q } < 0 } | \\hat { C } _ { q } | )$ . Then there exists a quantum algorithm that implements an operator proportional to $V$ with probability of failure $P _ { + } + P _ { - }$ with\r\n\r\n$$\r\nP _ {+} \\leq \\frac {k \\Delta^ {2}}{4}, \\tag {5}\r\n$$\r\n\r\n$$\r\nP _ {-} \\leq \\frac {4 \\kappa}{(\\kappa + 1) ^ {2}}, \\tag {6}\r\n$$\r\n\r\nwhere $P _ { + }$ is the probability of failing to add some pair of operators and $P _ { - }$ is the probability of failing to perform the subtraction."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c004",
+      "kind": "lemma",
+      "locator": "Lemma 4",
+      "statement": "Lemma 4. Let $M _ { k , \\chi }$ be a multi-product formula constructed according to Definition 1. Then for $\\lambda \\ll 1$ we have\r\n\r\n$$\r\n\\left\\| M _ {k, \\chi} (\\lambda) - U (\\lambda) \\right\\| \\in O \\left(\\lambda^ {2 (k + \\chi) + 1}\\right). \\tag {18}\r\n$$"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c005",
+      "kind": "lemma",
+      "locator": "Lemma 5",
+      "statement": "Lemma 5. If $e ^ { 2 \\gamma ( k + 1 ) } \\geq 2 k ^ { 2 }$ , then for all $1 \\leq q < k + 1$ , the coefficients $C _ { q }$ from Definition 1 satisfy\r\n\r\n$$\r\n\\left| C _ {q} \\right| \\leq \\sqrt {2} k ^ {3 / 2} e ^ {2 k (1 + \\log (\\eta) / 2 - \\gamma)} \\tag {20}\r\n$$\r\n\r\nwhere\r\n\r\n$$\r\n\\eta := \\max  _ {\\lambda \\in [ 0, 1)} \\frac {\\lambda^ {2}}{(1 + \\lambda) ^ {1 + \\lambda} (1 - \\lambda) ^ {1 - \\lambda}} \\approx 0. 3 0 8 1. \\tag {21}\r\n$$"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c006",
+      "kind": "lemma",
+      "locator": "Lemma 6",
+      "statement": "Lemma 6. Let $M _ { k , \\chi }$ be a multi-product formula as in Definition 1 and let κ be defined for $M _ { k , \\chi }$ as in Theorem 3. Then if $2 k ^ { 2 } \\leq e ^ { 2 \\gamma ( k + 1 ) }$ and $k > 0$ , we have\r\n\r\n$$\r\n\\kappa \\geq 2 ^ {- 1 / 2} e ^ {- 2 k (1 + \\log (\\eta) / 2 - \\gamma) - \\log \\left(k ^ {5 / 2}\\right)} \\tag {30}\r\n$$\r\n\r\nwhere $\\eta$ is defined in (21)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c007",
+      "kind": "corollary",
+      "locator": "Corollary 7",
+      "statement": "Corollary 7. Let $M _ { k , \\chi }$ be a multi-product formula as in Definition 1, let $\\kappa$ be defined for $M _ { k , \\chi }$ as in Theorem 3, and let $\\delta \\leq 1$ . Furthermore, suppose $k > 0$ and\r\n\r\n$$\r\n\\gamma \\geq 1 + \\frac {\\log (\\eta)}{2} + \\frac {1}{2 k} \\log \\left(\\frac {(2 k) ^ {\\frac {5}{2}}}{\\delta}\\right).\r\n$$\r\n\r\nThen $P _ { - } \\leq \\delta$ and $k ^ { 2 } e ^ { - 2 \\gamma ( k + 1 ) } \\leq 1 / 2$ ."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c008",
+      "locator": "Lemma 8",
+      "statement": "Let $M _ { k , k } ( \\lambda )$ satisfy Definition 1 for evolution time $\\lambda \\geq 0$ , let $| C _ { q } | \\le 2$ for all $q = 1 , \\ldots , k + 1$ , and let $\\begin{array} { r } { h \\lambda \\le \\frac { 3 \\log ( 2 ) } { 4 m k ( 5 / 3 ) ^ { k - 1 } } } \\end{array}$ . Then\r\n\r\n$$\r\n\\left\\| U (\\lambda) - M _ {k, k} (\\lambda) \\right\\| \\leq \\left(2 m \\left(5 / 3\\right) ^ {k - 1} h \\lambda\\right) ^ {4 k + 1}. \\tag {39}\r\n$$\r\n\r\nThe proof of Lemma 8 requires upper bounds on the remainder terms of Taylor series expansions. Let ${ \\bf R } _ { \\ell } ( f )$ denote the remainder term of the Taylor series of a function $f$ truncated at order $\\ell$ . The following lemma bounds the remainder term for an operator exponential.\r\n\r\n![](images/dca436923693e8720c1fce22a4bd45eab9745a1ac14567e58e2c6cd455cdcfcf.jpg)  \r\nFIG. 2: Scaling of $\\kappa$ with $k$ for three values of $\\gamma$ centered around $\\gamma _ { c } : = 1 + \\log ( \\eta ) / 2$ . The data show that $\\kappa$ approaches 1 polynomially quickly if $\\gamma = \\gamma _ { c }$ , whereas a slight increase in $\\gamma$ causes $\\kappa$ to grow exponentially and a slight decrease causes $\\kappa$ to converge to 1 exponentially with $k$ ."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c009",
+      "kind": "lemma",
+      "locator": "Lemma 9",
+      "statement": "Lemma 9. Let $a _ { j } \\in \\mathbb { R }$ for $j = 1 , \\dots , M$ and suppose $\\| H _ { j } \\| \\leq h$ . Then\r\n\r\n$$\r\n\\left\\| \\mathbf {R} _ {\\ell} \\left(\\prod_ {j = 1} ^ {M} e ^ {- i a _ {j} H _ {j} t}\\right) \\right\\| \\leq \\frac {\\left(\\sum_ {j = 1} ^ {M} | a _ {j} | h t\\right) ^ {\\ell + 1}}{(\\ell + 1) !} \\exp \\left(\\sum_ {q = 1} ^ {M} | a _ {q} | h t\\right). \\tag {40}\r\n$$"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c010",
+      "kind": "lemma",
+      "locator": "Lemma 10",
+      "statement": "Lemma 10. Let $E _ { k } ( \\lambda )$ act as in (53), where $C _ { q }$ and $\\ell _ { q }$ are given in Definition 1. If $2 m k ( 5 / 3 ) ^ { k - 1 } h \\lambda \\leq 1 / 2$ , then\r\n\r\n$$\r\n\\max  _ {| \\psi \\rangle} \\| \\left(\\mathbb {1} - E _ {k} (- \\lambda) E _ {k} (\\lambda)\\right) | \\psi \\rangle \\| \\leq \\left(2 m k (5 / 3) ^ {k - 1} h \\lambda\\right) ^ {4 k + 2}. \\tag {55}\r\n$$"
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c011",
+      "kind": "lemma",
+      "locator": "Lemma 11",
+      "statement": "Lemma 11. Let $M _ { k , k }$ be a multi-product formula given by Definition 1 with $| C _ { q } | \\le 2$ for all $q \\leq k + 1$ . Let $\\gamma$ be chosen as in Corollary 7 with $\\delta = 1 / 2$ and let the integer r satisfy\r\n\r\n$$\r\nr \\geq \\frac {\\left(2 m \\left(5 / 3\\right) ^ {k - 1} h t\\right) ^ {1 + 1 / 4 k}}{\\left(\\epsilon / 5\\right) ^ {1 / 4 k}} \\tag {64}\r\n$$\r\n\r\nfor $\\epsilon \\leq m h t k ^ { - 4 k }$ . Then a quantum computer can approximately implement $U ( t )$ as $M _ { k , k } ( t / r ) ^ { r }$ with error at most $\\epsilon$ and with probability at least $1 - e ^ { - r / 1 3 }$ , assuming that no addition errors occur during the simulation, while utilizing no more than 5r subtraction attempts and approximate inversions."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c012",
+      "kind": "lemma",
+      "locator": "Lemma 12",
+      "statement": "Lemma 12. Let $M _ { k , k }$ be a multi-product formula for $\\begin{array} { r } { H = \\sum _ { j = 1 } ^ { m } H _ { j } } \\end{array}$ as in Definition 1, with $k \\geq 1$ . Let $\\tilde { M } _ { k , k }$ be the implementation of $M _ { k , k }$ described above. Let \u000f be a desired error tolerance and let $\\beta$ be a desired upper bound on the failure probability of the algorithm. Then there is a simulation of $U ( t ) = e ^ { - i H t }$ that has error at most \u000f with probability at least $1 - \\beta$ using\r\n\r\n$$\r\nN _ {\\exp} \\leq 1 0 0 0 m 5 ^ {k - 1} k ^ {9 / 4} e ^ {(1 + \\log (\\eta) / 2) k} r \\tag {67}\r\n$$\r\n\r\nexponentials of the form $e ^ { - i H _ { j } t }$ , where\r\n\r\n1. $\\begin{array} { r } { \\gamma = \\frac { 1 } { k } \\log \\lceil \\exp \\bigl ( [ 1 + \\log ( \\eta ) / 2 + \\frac { 1 } { 2 k } \\log ( 2 ( 2 k ) ^ { 5 / 2 } ) ] k \\bigr ) \\rceil , } \\end{array}$   \r\n2. $\\tilde { \\epsilon } = \\operatorname* { m i n } ( 1 , \\epsilon , \\beta , m h t k ^ { - 4 k } )$ ,   \r\n3. $\\begin{array} { r } { r = \\left\\lceil \\operatorname* { m a x } \\left\\{ \\frac { ( 4 m ( 5 / 3 ) ^ { k - 1 } h t ) ^ { 1 + 1 / 4 k } } { ( \\tilde { \\epsilon } / 5 ) ^ { 1 / 4 k } } , 1 3 \\log ( 2 / \\beta ) \\right\\} \\right\\rceil . } \\end{array}$\r\n\r\nProof. We approximate $U ( t )$ as a product of $r$ multi-product formulas, each implemented using the operation $\\ddot { M } _ { k , k }$ . We can suppose that the sequence of $r$ multi-product formulas is implemented using at most $5 r$ subtraction and inversion steps according to Lemma 11. As $k$ unitary operations are combined in each step, we must implement a total of $5 r k$ unitary operations. Definition 1 implies that each of these unitaries is composed of at most $e ^ { \\gamma ( k + 1 ) }$ Suzuki integrators $U _ { q }$ . Each $U _ { q }$ is a product of $2 m 5 ^ { k - 1 }$ exponentials of elements from $\\{ H _ { j } \\}$ . Thus, if the algorithm succeeds after performing this maximum number of subtractions and inversions, we have\r\n\r\n$$\r\n\\begin{array}{l} N _ {\\exp} \\leq 1 0 m 5 ^ {k - 1} k e ^ {\\gamma (k + 1)} r \\\\ \\leq 1 0 m 5 ^ {k - 1} k \\left(2 ^ {1 1 / 4} e ^ {2} k ^ {5 / 4} e ^ {\\left(1 + \\log (\\eta) / 2\\right) k} + 1\\right) r \\\\ <   1 0 0 0 m 5 ^ {k - 1} k ^ {9 / 4} e ^ {(1 + \\log (\\eta) / 2) k} r \\tag {68} \\\\ \\end{array}\r\n$$\r\n\r\nwhere we have used $\\gamma \\leq 2$ and $e ^ { \\gamma k } \\leq 2 \\bigl ( 2 ^ { 7 / 4 } k ^ { 5 / 4 } e ^ { k ( 1 + \\log ( \\eta ) / 2 ) } \\bigr )$ . Equation (67) then follows by substituting the value of $r$ assumed by the lemma, which guarantees that the simulation error is less than $\\epsilon$ when the simulation is successful because it exceeds the value of $r$ from Lemma 11. We choose $r$ to be larger because it simplifies our results and guarantees that the probability of an addition error is at most $\\tilde { \\epsilon } / 2$ ."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c013",
+      "kind": "theorem",
+      "locator": "Theorem 13",
+      "statement": "Theorem 13. Any protocol for implementing $\\begin{array} { r } { V = \\sum _ { q = 0 } ^ { k } C _ { q } U _ { q } } \\end{array}$ using a circuit of the form of Figure 3 must fail with probability at least $4 \\kappa / ( \\kappa + 1 ) ^ { 2 }$ ."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c014",
+      "locator": "Definition 1",
+      "statement": "M_{k,χ}(t) := Σ_{q=1}^{k+1} C_q S_χ(t/ℓ_q)^{ℓ_q}; ℓ_q = q (q ≤ k), e^{γ(k+1)} (q = k+1); explicit C_q (Eq. (17)). PDF p.5."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c015",
+      "locator": "Eq. (76)-(77), consequence of Lemma 12",
+      "statement": "For the simulation built from $k$ multi-product steps, apart from factors bounded by constants in $k$, the number of exponentials satisfies $N_{\\exp} \\in O\\!\\left(m^{2} k^{9/4} e^{(1+\\log(\\eta)/2+\\log(2^{5/3}))k}\\,[mht/\\tilde{\\epsilon}]^{1/4k}\\right)$, and hence $N_{\\exp} \\in O\\!\\left(m^{2} k^{9/4} e^{2.54k}\\,[mht/\\min(\\epsilon,\\beta)]^{1/4k}\\right)$, where $\\eta \\approx 0.3081$ and $\\tilde{\\epsilon} = \\min(1,\\epsilon,\\beta,mhtk^{-4k})$; the $O(\\log(1/\\beta))$ factor from $r$ is absorbed because $\\log(1/\\beta) \\in O(1/\\beta)^{1/4k}$."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c016",
+      "locator": "Eq. (81)-(82), proof of Theorem 1",
+      "statement": "Neglecting polynomially large factors, the dominant cost $e^{(1+\\log(\\eta)/2+\\log(2^{5/3}))k + \\frac{1}{4k}\\log(mht/\\tilde{\\epsilon})}$ is minimized by $k = k_{\\mathrm{opt}} = \\left\\lceil \\frac{1}{2}\\sqrt{\\frac{\\log(mht/\\tilde{\\epsilon})}{1+\\log(\\eta)/2+\\log(2^{5/3})}} \\right\\rceil \\approx 0.3142\\sqrt{\\log(mht/\\tilde{\\epsilon})}$, giving $N_{\\exp} \\in O\\!\\left(k_{\\mathrm{opt}}^{9/4} m^{2} h t\\, e^{1.6\\sqrt{\\log(mht/\\tilde{\\epsilon})}}\\right)$; in the limit of large $mht/\\tilde{\\epsilon}$ one has $mht k_{\\mathrm{opt}}^{-4k_{\\mathrm{opt}}} \\in \\omega(\\tilde{\\epsilon})$, so $\\tilde{\\epsilon} \\in \\Omega(\\epsilon)$ and $\\tilde{\\epsilon}$ may be replaced by $\\epsilon$ asymptotically."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c017",
+      "locator": "Section III.B discussion following Corollary 7 (Fig. 2)",
+      "statement": "The value of $\\gamma$ required by Corollary 7 is tight up to $O(k^{-1}\\log k)$: with $\\gamma_{c} := 1+\\log(\\eta)/2$ ($\\eta \\approx 0.3081$), $\\kappa$ approaches $1$ only polynomially in $k$ when $\\gamma = \\gamma_{c}$, a slight increase of $\\gamma$ makes $\\kappa$ grow exponentially, and a slight decrease makes $\\kappa$ converge to $1$ exponentially in $k$; consequently the success probability of the protocol decays exponentially in $k$ whenever $\\gamma < 1+\\log(\\eta)/2$."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c018",
+      "locator": "Section III.A, Eq. (14) (Richardson extrapolation as simplest multi-product formula)",
+      "statement": "With nodes l_1 = 1, l_2 = 2 and coefficients C_1 = -1/3, C_2 = 4/3, the two-term multi-product (Richardson extrapolation) formula M_{1,1}(t) = (4 S_1(t/2)^2 - S_1(t))/3 approximates the evolution: U(t) = (4 S_1(t/2)^2 - S_1(t))/3 + O(t^5), where S_1 is the symmetric Lie-Trotter-Suzuki formula; equivalently |M_{1,1}(t) - e^{-iHt}| = O(t^5)."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "已证：Lemma 12 的指数计数不等式（10·m·5^{k−1}·k·N·r ≤ 1000·m·5^{k−1}·k^{9/4}·e^{(1+log η/2)k}·r）与 r 的整数化下界（r ≥ (4m(5/3)^{k−1}ht)^{1+1/4k}/(ε̃/5)^{1/4k}、r ≥ 13log(2/β)），k 与 r 仍为任意参数。未证：式 (80) 的最小化恒等式与 √A≤1.6 的数值常数、[mht/ε̃]^{1/4k} 因子在大极限下的处理（式 (83)）、ε̃ 依赖 k 的消去、以及 elementary operations 侧的渐近计数。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/HamLCUSim12/FullSimulation/Lemma12Cost/Lemma12.lean",
+          "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.Lemma12Cost.lemma12_exponential_count",
+          "note": "式 (67) 的计数不等式；未对 k 取极值、未导出 1.6 指数。"
+        }
+      ],
+      "rank": "C",
+      "target": "Theorem 1 与式 (76)–(82)：N_exp ∈ O(m² k^{9/4} e^{(1+log η/2+log(2^{5/3}))k} [mht/ε̃]^{1/4k})，取 k_opt = ⌈(1/(2√(1+log η/2+log(2^{5/3}))))√log(mht/ε̃)⌉ ≈ 0.3142√log(mht/ε̃) 得 Õ(m²ht·e^{1.6√log(mht/ε̃)})；变量 m, h, t, 1/ε, 1/β，极限为 m、ht、1/ε 大而 β 固定。"
+    },
+    "circuit": {
+      "boundary": "已证：Fig.1 线路被实现为具体矩阵并证酉性，成功/失败纤维与失败概率精确给出；k+1 项带号延迟链线路酉、保持与独立未用 ancilla 位，成功纤维为 (Σc_q·U_q)ψ/Σ|c_q|、总非零 ancilla 质量等于 1−‖success‖²；实际 Suzuki 指数词已接入带号线路并导出段距离界。未证：M_{k,k}(t/r)^r 的整段线路装配（含近似求逆、5r 次尝试与后选择重试）、Fig.3 通用族的语义（Theorem 13 的 A6）、门数/T-count 等基本门口径的线路代价。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/HamLCUSim12/Multiproduct/Lemma2CircuitUnitaryCorrectedHami.lean",
+          "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.lemma2CircuitUnitaryCorrected",
+          "note": "Fig.1 具体线路矩阵在任意有限寄存器上的酉性。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/HamLCUSim12/LCUDeferred/DeferredLCUCorrectedAlgebra.lean",
+          "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.chainCircuitCorrected_unitary",
+          "note": "k 层级加权链线路的酉性，同文件给出控制位保持/独立。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/HamLCUSim12/LCUDeferred/Theorem3LCUFiberCorrectedHami.lean",
+          "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.theorem3LCUFiberCorrected",
+          "note": "全零控制位成功纤维的延迟测量语义。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/HamLCUSim12/LCUDeferred/Theorem3LCUFailureCorrectedHami.lean",
+          "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.theorem3LCUFailureCorrected",
+          "note": "总非零 ancilla 质量 = 1−‖success‖² 及总失败界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/HamLCUSim12/FullSimulation/SignedSuzukiSegment.lean",
+          "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.signed_suzuki_segment",
+          "note": "带实际 recursive Suzuki 节点的带号段线路，导出算符误差、成功纤维与 Born 失败界。"
+        }
+      ],
+      "rank": "C+",
+      "target": "原文线路：Fig.1 的两算符 LCU（先对 ancilla 作 V_κ，再作零控 U_a 与受控 U_b，再作 V_κ†，最后测量 ancilla 取 |0⟩）；Theorem 3 的递归加/减线路（k−1 次加法、1 次减法，全部控制位延迟到末尾一起测量）；Fig.3 的通用 LCU 线路族（A、受控 U_q、B）；Definition 1 的 M_{k,χ} 在量子计算机上的实现（至多 5r 次减法/近似求逆、r 次重复、全零控制位后选择）。"
+    },
+    "math": {
+      "boundary": "已证：Fig.1 校正纤维与失败界、Theorem 3 延迟测量总失败界、Lemma 9 有限指数乘积 Taylor 余项、Lemma 5 认证系数区间、Lemma 6/Corollary 7 的门槛算术；给定矩条件的 Suzuki 多乘积单段误差与具体双节点第四阶（Richardson）公式已有端到端连接。未证：Lemma 10 的分子界、Lemma 12 的端到端误差与成功保证、Theorem 1；Theorem 13 的式 (A7)–(A8) 失败界推导依赖式 (A6) 的 Figure 3 成功率界。",
+      "covered_by": [
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/HamLCUSim12/Multiproduct/Lemma2NearbyFailureCorrectedHami.lean",
+          "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.lemma2NearbyFailureCorrected",
+          "note": "与 Lemma 2 式 (4) 同形的失败概率界，Δ 取一致态作用界（算符范数口径）。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/HamLCUSim12/Multiproduct/Lemma2FiberCorrectedHami.lean",
+          "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.lemma2FiberCorrected",
+          "note": "式 (3) 的两条精确纤维，任意有限 I、含 κ=0；概率结论由相邻失败界单独给出。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/HamLCUSim12/Multiproduct/Theorem3Signed/Theorem3.lean",
+          "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.Theorem3Signed.theorem3_signed_lcu",
+          "note": "成功纤维精确、总失败界；给总失败而非 P+/P− 分列。"
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/HamLCUSim12/TaylorBounds/ProductExponentialTaylorRemainderHami.lean",
+          "fqn": "Qatlib.Papers.HamLCUSim12.TaylorBounds.productExponentialTaylorRemainder",
+          "note": "与式 (40) 同形的非交换乘积 Taylor 余项，任意有限 M。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/HamLCUSim12/Multiproduct/MultiproductCoeffBoundCertifiedHami.lean",
+          "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproductCoeffBoundCertified",
+          "note": "Lemma 5 式 (20)–(21) 的存在形式，η 取认证区间 0.305<η<0.312。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/HamLCUSim12/FullSimulation/SignedSuzukiSegment.lean",
+          "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.fourth_order_signed_segment",
+          "note": "具体双节点系数 -1/3、4/3 的第四阶公式与显式五阶范数误差。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/HamLCUSim12/FullSimulation/SignedSuzukiSegment.lean",
+          "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.signed_suzuki_segment",
+          "note": "带号段线路的算符误差、全零成功纤维与 Born 失败界，均由实际 recursive Suzuki 节点词导出。"
+        }
+      ],
+      "rank": "B-",
+      "target": "固定 arXiv:1202.5822v1 的数学结果：Lemma 2（两算符 LCU 输出纤维 (κU_a+U_b)/(κ+1)、失败纤维 √κ(U_b−U_a)/(κ+1)、失败概率 ≤κΔ²/(κ+1)²）；Theorem 3（k+1 项带号 LCU 成功纤维 V/Σ|C_q|、总失败 ≤kΔ²/4+4κ/(κ+1)²，κ=Σ⁺/Σ⁻）；Definition 1 与 Lemma 4（阶 2(k+χ)+1）；Lemma 5（系数界 √2k^{3/2}e^{2k(1+log η/2−γ)}）、Lemma 6（κ 下界）、Corollary 7（γ 门槛 ⇒ P−≤δ）；Lemma 8（式 (39)）、Lemma 9（式 (40) 的 Taylor 尾）；Lemma 10（式 (55) 的近似逆缺陷）；Lemma 11（误差 ε、成功 ≥1−e^{−r/13}）；Lemma 12（误差/成功结论与指数计数）；Theorem 13（任意 Fig.3 类协议失败 ≥4κ/(κ+1)²）。"
+    },
+    "resource": {
+      "boundary": "已证：Lemma 12 的算术合同（integerNode 与 γ 的整性/分离、e^{γk} 界、系数质量与 κ 后果、r 的两个下界与式 (67) 指数计数）、3r 次独立 Bernoulli(≤1/2) 尝试中 ≥2r+1 次失败的 Born 质量 ≤e^{−r/14}、正负两条链的实际指数 payload 精确计数。未证/不一致：5r 次实际尝试预算、印刷常数 e^{−r/13}（Lean 仅证较弱的 e^{−r/14}）、仿真误差 ε 的合成、辅助门 elementary operations 计数与全程费用。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/HamLCUSim12/FullSimulation/Lemma12Cost/Lemma12.lean",
+          "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.Lemma12Cost.lemma12_cost_bound_and_nodes",
+          "note": "整数节点、γ 界、系数质量、r 下界与式 (67) 计数的纯算术合同；不含仿真误差或成功率。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/HamLCUSim12/LCUDeferred/SubtractionRetryTailHami.lean",
+          "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.subtractionRetryTail",
+          "note": "重试耗尽界 e^{−r/14}，弱于原文 Eq. (65) 的 e^{−r/13}；不涉及 5r 操作预算。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/HamLCUSim12/FullSimulation/SignedSuzukiSegment.lean",
+          "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.segment_exponential_count",
+          "note": "按 (Σ nodes)·2·terms·5^s 精确计费正负链指数 payload；ancilla 开销与重试费用不在计数内。"
+        }
+      ],
+      "rank": "C",
+      "target": "按原文计费口径（以 H_j 指数为基本单位）核对：Lemma 11 的至多 5r 次减法/近似求逆尝试与成功概率 ≥1−e^{−r/13}（r ≥ 13log(2/β)、ε ≤ mhtk^{−4k}）；Lemma 12 的 N_exp ≤ 1000·m·5^{k−1}·k^{9/4}·e^{(1+log η/2)k}·r 与 r = ⌈max{(4m(5/3)^{k−1}ht)^{1+1/4k}/(ε̃/5)^{1/4k}, 13log(2/β)}⌉；Theorem 1 的 elementary operations + exponentials 计数（1-sparse H_j 情形另按 O(1) 基本门换算）。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "doi": "10.26421/QIC12.11-12-1",
+  "errata": [
+    {
+      "assessment": {
+        "basis": "原式指数比较逐项复算。对称二项尾和指数矩界分别核对原印结论。Lean 固定声明公开的 exp(−r/14) 合同较弱，另有更强的有理中间界。",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c011"
+      ],
+      "classification": "typo",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/HamLCUSim12/LCUDeferred/SubtractionRetryTailHami.lean",
+          "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.subtractionRetryTail"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1202.5822v1",
+          "https://doi.org/10.26421/QIC12.11-12-1"
+        ],
+        "locator": "Lemma 11, Eqs. (64)–(65), PDF p. 12"
+      },
+      "summary": "式 (65) 以 μ=3r/2、1+α=4/3 代入所列 Chernoff 界，指数系数为 c=2 log(4/3)−1/2≈0.0753641449，即 1/13.2689093，低于印刷推导所需的 1/13。对至多 3r 次、失败率至多 1/2 的独立 Bernoulli 试验，在底数 2 作指数矩估计，得到 Pr(X>2r)≤(1/2)(27/32)^r。ln(32/27)≈0.169899>1/13，因此 Lemma 11 原印结论成立。"
+    }
+  ],
+  "id": "HamLCUSim12",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] D. Aharonov, W. van Dam, J. Kempe, Z. Landau, S. Lloyd, and O. Regev, Adiabatic quantum computation is equivalent to standard quantum computation, SIAM Journal on Computing 37, 166 (2007), preliminary version in FOCS 2004, arXiv:quant-ph/0405098.",
+      "target": "AdiabEquiv04"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] A. M. Childs, Universal computation by quantum walk, Physical Review Letters 102, 180501 (2009), arXiv:0806.1972.",
+      "target": "UniversalWalk08"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] E. Farhi, J. Goldstone, S. Gutmann, and M. Sipser, Quantum computation by adiabatic evolution, arXiv:quant-ph/0001106.",
+      "target": "AdiabaticEvol00"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] A. M. Childs, R. Cleve, E. Deotto, E. Farhi, S. Gutmann, and D. A. Spielman, Exponential algorithmic speedup by quantum walk, in Proceedings of the 35th ACM Symposium on Theory of Computing (2003), pp. 59–68, arXiv:quant-ph/0209131.",
+      "target": "QWalkSpeedup02"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] E. Farhi, J. Goldstone, and S. Gutmann, A quantum algorithm for the Hamiltonian NAND tree, Theory of Computing 4, 169 (2008), arXiv:quant-ph/0702144.",
+      "target": "HamNANDTree07"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] A. W. Harrow, A. Hassidim, and S. Lloyd, Quantum algorithm for linear systems of equations, Physical Review Letters 103, 150502 (2009), arXiv:0811.3171.",
+      "target": "LinearSystems09"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] D. W. Berry, Quantum algorithms for solving linear differential equations (2010), arXiv:1010.2745.",
+      "target": "HighOrderODE10"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] S. Lloyd, Universal quantum simulators, Science 273, 1073 (1996).",
+      "target": "ext:2677"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] D. Aharonov and A. Ta-Shma, Adiabatic quantum state generation and statistical zero knowledge, in Proceedings of the 35th ACM Symposium on Theory of Computing (2003), pp. 20–29, arXiv:quant-ph/0301023.",
+      "target": "AdiabStateGen03"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] A. M. Childs, Quantum information processing in continuous time, Ph.D. thesis, Massachusetts Institute of Technology (2004).",
+      "target": "ext:2679"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] D. W. Berry, G. Ahokas, R. Cleve, and B. C. Sanders, Efficient quantum algorithms for simulating sparse Hamiltonians, Communications in Mathematical Physics 270, 359 (2007), arXiv:quant-ph/0508139.",
+      "target": "SparseHam05"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] A. Papageorgiou and C. Zhang, On the efficiency of quantum algorithms for Hamiltonian simulation, to appear in Quantum Information Processing (2012), arXiv:1005.1318.",
+      "target": "HamEfficiency10"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] A. M. Childs and R. Kothari, Simulating sparse Hamiltonians with star decompositions, in Theory of Quantum Computation, Communication, and Cryptography (Springer, 2011), vol. 6519 of Lecture Notes in Computer Science, pp. 94–103, arXiv:1003.3683.",
+      "target": "StarDecompSim10"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] N. Wiebe, D. W. Berry, P. Høyer, and B. C. Sanders, Simulating quantum dynamics on a quantum computer, Journal of Physics A 44, 445308 (2011), arXiv:1011.3489.",
+      "target": "QDynamics10"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] D. Poulin, A. Qarry, R. Somma, and F. Verstraete, Quantum simulation of time-dependent Hamiltonians and the convenient illusion of Hilbert space, Physical Review Letters 106, 170501 (2011), arXiv:1102.1360.",
+      "target": "TimeDepSim11"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] A. M. Childs, On the relationship between continuous- and discrete-time quantum walk, Communications in Mathematical Physics 294, 581 (2009), arXiv:0810.0312.",
+      "target": "ContDiscWalk08"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] D. W. Berry and A. M. Childs, Black-box Hamiltonian simulation and unitary implementation, Quantum Information and Computation 12, 29 (2012), arXiv:0910.4157.",
+      "target": "BlackBoxHam09"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] M. Suzuki, General theory of fractal path integrals with applications to many-body theories and statistical physics, Journal of Mathematical Physics 32, 400 (1991).",
+      "target": "ext:2687"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] S. Blanes, F. Casas, and J. Ros, Extrapolation of symplectic integrators, Celestial Mechanics and Dynamical Astronomy 75, 149 (1999).",
+      "target": "ext:2688"
+    },
+    {
+      "kind": "cites",
+      "note": "[20] N. Wiebe, D. W. Berry, P. Høyer, and B. C. Sanders, Higher order decompositions of ordered operator exponentials, Journal of Physics A 43, 065203 (2010), arXiv:0812.0562.",
+      "target": "OrderedOpExp08"
+    },
+    {
+      "kind": "cites",
+      "note": "[21] R. Cleve, D. Gottesman, M. Mosca, R. D. Somma, and D. Yonge-Mallo, Efficient discrete-time simulations of continuoustime quantum query algorithms, in Proceedings of the 41st ACM Symposium on Theory of Computing (2009), pp. 409–416, arXiv:0811.4428.",
+      "target": "DiscreteSim08"
+    },
+    {
+      "kind": "cites",
+      "note": "[22] S. Chin, Multi-product splitting and Runge-Kutta-Nystr¨om integrators, Celestial Mechanics and Dynamical Astronomy 106, 391 (2010).",
+      "target": "ext:2691"
+    },
+    {
+      "kind": "cites",
+      "note": "[23] L. F. Richardson, The approximate arithmetical solution by finite differences of physical problems including differential equations, with an application to the stresses in a masonry dam, Philosophical Transactions of the Royal Society of London Series A 210, 307 (1911).",
+      "target": "ext:2692"
+    },
+    {
+      "kind": "cites",
+      "note": "[24] Q. Sheng, Solving linear partial differential equations by exponential splitting, IMA Journal of Numerical Analysis 9, 199 (1989).",
+      "target": "ext:2693"
+    },
+    {
+      "kind": "cites",
+      "note": "[25] M. E. A. El-Mikkawy, Explicit inverse of a generalized Vandermonde matrix, Applied Mathematics and Computation 146, 643 (2003).",
+      "target": "ext:2694"
+    },
+    {
+      "kind": "cites",
+      "note": "[26] M. Abramowitz and I. Stegun, Handbook of mathematical functions with formulas, graphs, and mathematical tables, vol. 55 of Applied Mathematics Series (U.S. Government Printing Office, 1964).",
+      "target": "ext:2695"
+    },
+    {
+      "kind": "cites",
+      "note": "[27] S. A. Chin and J. Geiser, Multi-product operator splitting as a general method of solving autonomous and nonautonomous equations, IMA Journal of Numerical Analysis 31, 1552 (2011).",
+      "target": "ext:2696"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "e6c4306b7cb32d481bf4fda053b29ec3aecb7b448a4996c56edc7bd34f8b1d84",
+    "url": "https://arxiv.org/pdf/1202.5822v1",
+    "version": "v1"
+  },
+  "summary": "Childs and Wiebe replace products of unitary operators by linear combinations for Hamiltonian simulation. The core primitive is a non-deterministic circuit: a two-operator weighted average (Lemma 2, Fig. 1) has failure probability at most κΔ²/(κ+1)², and a recursive delayed-measurement add/subtract circuit (Theorem 3, Fig. 3) implements V = Σ_q C_q U_q with success fiber Vψ/Σ|C_q| and total failure at most kΔ²/4 + 4κ/(κ+1)², where κ = Σ⁺/Σ⁻; Appendix A shows this failure is optimal among Figure 3 protocols (Theorem 13). Multi-product formulas M_{k,χ}(t) = Σ_q C_q S_χ(t/ℓ_q)^{ℓ_q} (Definition 1, coefficients Eq. (17)) raise the Suzuki approximation order from 2χ+1 to 2(k+χ)+1 (Lemma 4) while controlling coefficient size (Lemma 5) and the success ratio κ (Lemma 6, Corollary 7). Section IV bounds approximation and approximate-inversion errors (Lemmas 8–10), the retry budget (Lemma 11: at most 5r subtractions, success at least 1−e^{−r/13}) and the exponential count N_exp ≤ 1000 m 5^{k−1} k^{9/4} e^{(1+log η/2)k} r (Lemma 12). Optimizing k gives Theorem 1: Õ(m² h t e^{1.6√(log(mht/ε))}) elementary operations and exponentials, improving the previous coefficients 2.54 and 2.06, and establishing a simulation paradigm beyond Lie–Trotter–Suzuki formulas.",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "arXiv:1202.5822v1, §III Lemma 5 Eqs. (20)-(21)",
+        "note": "The source prints eta as the maximum of the lambda-ratio; the Lean work substitutes a certified dominating interval."
+      },
+      "id": "s001",
+      "scope": "Multi-product coefficients mCoeff k e^{gamma(k+1)} q with 1 <= k and 2k^2 <= e^{2gamma(k+1)}.",
+      "statement": "The constant eta in |C_q| <= sqrt(2) k^{3/2} e^{2k(1+log eta/2-gamma)} is certified by the interval 305/1000 < eta < 312/1000 (the printed eta ~ 0.3081 is the maximum); the certified interval is the supplemental fact."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "arXiv:1202.5822v1, §II Fig. 1 and Lemma 2",
+        "note": "The library retains an erratum for the printed fiber; the corrected statement is a supplemental fact."
+      },
+      "id": "s002",
+      "scope": "Two-operator LCU circuit, arbitrary finite register, k >= 0 including k = 0.",
+      "statement": "The Fig. 1 circuit outputs the success fiber ((k/(k+1))U_a + (1/(k+1))U_b)psi and the failure fiber (sqrt(k)/(k+1))(U_b - U_a)psi with failure probability at most k*Delta^2/(k+1)^2; the printed Fig. 1 fibers are erroneous and the corrected forms are derived from the same circuit."
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "basis": {
+        "locator": "arXiv:1202.5822v1, §V Lemma 11 Eq. (65) retry-exhaustion bound",
+        "note": "Registered as a counterexample/divergence boundary between the Lean constant and the printed constant."
+      },
+      "id": "s003",
+      "scope": "Retry model of 3r independent Bernoulli(<= 1/2) attempts.",
+      "statement": "The proved retry-exhaustion bound is e^{-r/14}, which is weaker than and inconsistent with the printed e^{-r/13}, and does not involve the paper's 5r operation budget; the divergence is registered to prevent reading the proved constant as the printed one."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "statement": "For bounded linear endomorphisms A, B, U, W of a real normed space and 0 ≤ ε, if ‖A − U‖ ≤ ε, ‖B − W‖ ≤ ε, ‖U‖ ≤ 1, ‖W‖ ≤ 1 and W(Uψ) = ψ for a vector ψ with ‖ψ‖ = 1, then ‖B(Aψ) − ψ‖ ≤ 2ε + ε²."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s005",
+      "statement": "For a map V : ℝ → (E →L[ℝ] E) and the normalized error map ekMap, ekMap V (−λ) (ekMap V λ ψ) = ‖(V(−λ))((V λ)ψ)‖⁻¹ • (V(−λ))((V λ)ψ); the version with the side condition ‖(V λ)ψ‖ ≠ 0 is stated separately."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s006",
+      "statement": "If ‖ψ‖ = 1, ‖z − ψ‖ ≤ ν and ν < 1, then ‖ψ − ‖z‖⁻¹ • z‖ ≤ 2ν."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s007",
+      "statement": "If 0 ≤ ε ≤ 1/4, ‖V λ − U‖ ≤ ε, ‖V(−λ) − W‖ ≤ ε, ‖U‖ ≤ 1, ‖W‖ ≤ 1 and W(Uψ) = ψ for ‖ψ‖ = 1, then ‖ψ − ekMap V (−λ)(ekMap V λ ψ)‖ ≤ 5ε."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s008",
+      "statement": "For every integer k ≥ 1, 2(k+1)(61/60)(2/3)^(4k+1) ≤ 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s009",
+      "statement": "For real Sp, Sm with 0 < Sm, ((Sp − Sm)/(Sp + Sm))² = ((Sp/Sm − 1)/(Sp/Sm + 1))²."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "s010",
+      "statement": "With m = h = 1 and t/ε = e⁻² (so log(t/ε) + 2 = 0), the factor (log(t/ε) + 2)^p vanishes for every p > 0; consequently for all N, C, p with N > 0 and p > 0 the inequality N ≤ C·m²ht·exp(1.6√(log(mht/ε)))·(log(mht/ε) + 2)^p does not hold."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s011",
+      "statement": "For every real p > 0, (log(1/e²) + 2)^p = 0."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "s012",
+      "statement": "For q ∈ Fin 2 with node parameter exp(log 2 / 2 · 2) = 2, the integer node count mNode 1 2 q equals q + 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s013",
+      "statement": "For q ∈ Fin 2 and real μ, the (q+1)-st power of the zero integrator step vanishes: (fun _ ↦ 0)(μ/(q+1))^(q+1) = 0."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s014",
+      "statement": "The normalized defect of the zero-integrator inverse, √(∑_x ‖(1 − 0·0)·1 x‖²), equals 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s015",
+      "statement": "It is not the case that √(∑_x ‖(1 − 0·0)·1 x‖²) ≤ 0^(4·1+2): the zero-integrator defect equals 1 and therefore exceeds the bound 0^⁶."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s016",
+      "statement": "For a finite system register I, k >= 0 LCU control bits indexed by Fin k, and bits i j : Fin k, the properties PreservesLCUBit i A (A acts as the identity on control coordinate i) and IndependentLCUBit i A (A does not act on, or depend on, coordinate i) are closed under negation, matrix multiplication and adjoint; both hold for the identity matrix, for liftSys k U, and for a gate controlled on bit i at bit i; ctrlGateCorrected k i Cx Cy, lcuLevelGateCorrected k i V Cx Cy and rotGateCorrected k i V preserve (resp. are independent of) every other bit j != i whenever Cx and Cy do, and rotGateCorrected k i V preserves bit i as well."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s017",
+      "statement": "For a finite system register I and k control bits, liftSys k U is unitary whenever U is unitary and reproduces U on the all-false control word, (liftSys k U)(|0..0> (x) psi)(0..0,x) = (U psi)(x); more generally a masked operator A acts on the all-false fiber by the matrix elements A(0..0,x)(0..0,y), so that fiber is a faithful copy of the system register; and rotGateCorrected k i V has entry V(p_i, q_i) on pairs of control words agreeing outside coordinate i and with equal system register, and entry 0 otherwise, hence is unitary for unitary V."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s018",
+      "statement": "For a finite system register I and k control bits, the fiber-splitting isometry splitLCUBit i satisfies (splitLCUBit i)^-1 (0,0..0,x) = (0..0,x) and (splitLCUBit i)^-1 (1,0..0,x) = flipLCUBit i (0..0,x); consequently the branch gate splitLCUBranch i Cx Cy b sends the all-false fiber of psi to the b-th branch operator on the same fiber, i.e. ((splitLCUBranch i Cx Cy b)(|0..0> (x) psi))(0..0,x) = sum_y (if b = 0 then Cx else Cy)(0..0,x)(0..0,y) psi(y), and the all-false fiber embedding is the relabeling of the split state along (splitLCUBit i)^-1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s019",
+      "statement": "For integers k >= 1 and real N with k < N, the total negative mass sum_- of the multi-product coefficient family (negMass k N) is strictly positive."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s020",
+      "statement": "For integers k >= 1 and real N with k < N, the total positive mass sum_+ of the multi-product coefficient family (posMass k N) is strictly positive."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s021",
+      "statement": "For integers k >= 1 and real N with k < N, the ratio kappa = sum_+/sum_- of the multi-product coefficients (kappa k N) is strictly positive, so it can serve as the kappa of Theorem 3."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s022",
+      "statement": "An operator on a mask register times a target register that never couples distinct mask values is block diagonal in the mask: its matrix elements between distinct masks vanish (as for cwProtocol and lcuLevelGate), and applying it to |z> tensor psi leaves zero amplitude in every sector z' != z (maskPreserving_output_zero)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s023",
+      "statement": "In the library's legacy LCU formalization the failure-probability functionals are identically zero: cwFailureProb k c U psi = 0 and lemma2FailureProb kappa Ua Ub psi = 0 for all inputs, so that legacy model cannot represent the paper's nonzero failure probability P_+ + P_-."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s024",
+      "statement": "In the library's legacy LCU formalization every output amplitude on a nonzero (failure) mask vanishes: cwOutput k c U psi (z, x) = 0 whenever z != cwZero k, and lemma2Output kappa Ua Ub psi (true, x) = 0, in contrast with the paper's nonzero failure fiber sqrt(kappa)/(kappa+1) (Ub - Ua) psi."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "math"
+      ],
+      "id": "s025",
+      "statement": "In the library's legacy two-term LCU circuit the degenerate weight kappa = 0 yields the zero matrix (lemma2Circuit 0 Ua Ub = 0), whereas the paper's kappa = 0 instance of the V_kappa ancilla rotation is not the zero matrix."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s026",
+      "statement": "A recorded legacy two-term LCU instance (unit coefficients, trivial gates, unit target state) has success-branch output cwOutput 1 c U (cwZero 1, ()) = 1/2 rather than the paper's normalized fiber (kappa Ua + Ub)/(kappa+1) psi, exhibiting the divergence of the legacy template from Lemma 2."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s027",
+      "statement": "The library retains the named legacy statements Lemma2NearbyFailure and Lemma2NearbyFailureCrude for the two-term LCU only as un-corrected legacy propositions; the paper's content is carried by the corrected nearby-failure theorems and these legacy forms have no separate paper statement."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s028",
+      "statement": "The legacy formal statement MultiproductCoeffClosedFormLegacy is false: the multi-product coefficients of Definition 1 do not satisfy that legacy closed form, and the library proves its negation."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s029",
+      "statement": "The legacy formal statement MultiproductMomentLegacy is false (its negation is proved); the correct conditions are those of Definition 1, namely sum_q C_q = 1 and sum_q C_q / ell_q^(2m) = 0 for 1 <= m <= k."
+    },
+    {
+      "aspects": [
+        "circuit"
+      ],
+      "id": "s030",
+      "statement": "The library records the named subgoal ObliviousAmplificationSubgoal as a cross-reference for boosting the success probability of the two-term LCU by oblivious amplitude amplification; it is an internal reference obligation with no separate statement in the paper."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s031",
+      "statement": "For any finite index type I, M n : Nat, a : Fin M -> Real, H : Fin M -> Matrix I I Complex, t G : Real with 0 <= t and sum_j |a_j| * ||H_j|| <= G, the ordered product of exponentials differs from its degree-n Taylor polynomial in norm by at most (G * t * exp 1 / (n + 1))^(n + 1) / sqrt(2 * pi * (n + 1)) * exp (G * t); this Stirling-sharpened form of the Lemma 9 remainder bound is not printed in the paper."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.Lemma10Inverse.composition_defect_of_approx",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.Lemma10Inverse.ek_composition",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.Lemma10Inverse.ek_composition_all",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.Lemma10Inverse.lemma10_inverse_defect"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.Lemma10Inverse.norm_div_two",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.Lemma10Inverse.normalized_inverse_of_approx",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.Lemma12Cost.lemma12_cost_bound_and_nodes"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.Lemma12Cost.lemma12_exponential_count"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.Lemma8Bound.lemma8_multiproduct_bound"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.Lemma8Bound.mass_decay",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.Theorem13Optimality.theorem13_failure_lower_bound"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.Theorem13Optimality.theorem13_optimal_failure"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.Theorem13Optimality.theorem13_success_mass_identity",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.budget_domain_refuted",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.budget_factor_zero",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.figure3_success_outcome_unique"
+    },
+    {
+      "claims": [
+        "c018"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.fourth_order_signed_segment"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.inverse_nodes",
+      "supplemental": "s012"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.lemma11_failure_prob_of_retry"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.lemma11_full_statement"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.lemma11_retry_tail",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.retry_error_budget"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.retry_error_budget_rpow"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.segment_exponential_count"
+    },
+    {
+      "claims": [
+        "c003",
+        "c008",
+        "c012"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.signed_suzuki_segment"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.uniform_nqubit_lcu_failure_opNorm"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.uniform_nqubit_lcu_failure_stateAction"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.zero_integrator_power",
+      "supplemental": "s013"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.zero_inverse_defect",
+      "supplemental": "s014"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.FullSimulation.zero_inverse_refuted",
+      "supplemental": "s015"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.chainCircuitCorrected_independent"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.chainCircuitCorrected_preserves"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.chainCircuitCorrected_unitary"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.chainCircuitCorrected_zero_corner"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.chainFoldCorrected_independent"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.chainFoldCorrected_preserves"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.chainFoldCorrected_unitary"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.chainFoldCorrected_zero_corner"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.chainGateCorrected_zero_corner"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.ctrlGateCorrected_split"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.ctrlGateCorrected_unitary"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cwChainList_bit_range"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cwChainList_bits_pairwise"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cwChainList_head_bit"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cwChainList_map_payload"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cwChainList_nonempty"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cwChainList_positive"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cwChainList_tail_fresh"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cwChainList_unitaries"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cwChainList_weight"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cwChainList_weighted"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cwFailureProbCorrected_complement"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cwProtocolCorrected_decompose"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cwProtocolCorrected_unitary"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cw_failure_signed_mix"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cw_negative_coeff_normalized"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cw_negative_mean_coordinate"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cw_negative_mean_singleton_norm"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cw_negative_nonempty"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cw_negative_tail_fresh"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cw_negative_weight_pos"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cw_positive_coeff_normalized"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cw_positive_mean_coordinate"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cw_positive_mean_singleton_norm"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cw_positive_nonempty"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cw_positive_tail_fresh"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cw_positive_weight_pos"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cw_prefixes_unitary"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cw_prefixes_zero_corner"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cw_sign_cards"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cw_signed_weighted"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cw_state_means_bounds"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cw_success_vector_signed_mix"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.cw_weight_sum"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.independentLCUBit_ctrl_other",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.independentLCUBit_level_other",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.independentLCUBit_liftSys",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.independentLCUBit_mul",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.independentLCUBit_neg",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.independentLCUBit_one",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.independentLCUBit_rot_other",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.lcuLevelGateCorrected_fig3"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.lcuLevelGateCorrected_unitary"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.lcuLevelGateCorrected_zero_branches"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.lcuLevelGateCorrected_zero_corner"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.lcuListWeight_nonneg"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.lemma2CircuitCorrected_fig3"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.lemma2FailureProbCorrected_formula"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.lemma2OutputCorrected_branches"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.lemma2OutputCorrected_formula"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.liftSys_unitary_corrected",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.liftSys_zero_corner",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.mask_zero_corner",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.nearbyLCUMean_loss_le"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.nearbyLCUMean_norm_le_one"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.nearbyLCUMean_norm_sq"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.nearby_signed_mix_norm_sq"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.nearby_unitary_difference_sq"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.preservesLCUBit_adjoint",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.preservesLCUBit_ctrl",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.preservesLCUBit_ctrl_other",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.preservesLCUBit_level_other",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.preservesLCUBit_liftSys",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.preservesLCUBit_mul",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.preservesLCUBit_neg",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.preservesLCUBit_one",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.preservesLCUBit_rot_other",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.rotGateCorrected_apply",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.rotGateCorrected_unitary",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.splitLCUBit_one_inv",
+      "supplemental": "s018"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.splitLCUBit_zero_inv",
+      "supplemental": "s018"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.splitLCUBranch_corner",
+      "supplemental": "s018"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.splitLCU_zero_input",
+      "supplemental": "s018"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.subtractionRetryTail"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.theorem3LCUFailureCorrected"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.theorem3LCUFiberCorrected"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.vKappaSource_one_coeff"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.vKappaSource_unitary"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.LCUDeferred.vKappaSource_zero_coeff"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.Corollary7Delta.corollary7_delta"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.Corollary7Delta.kappa_pos"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.Corollary7Delta.lt_node_of_retry_bound"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.Corollary7Delta.negMass_pos"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.Corollary7Delta.posMass_pos"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.Definition1Formula.definition1_coeff_closed_form"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.Definition1Formula.definition1_moments"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.Definition1Formula.definition1_nodes"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.Lemma2LCU.lemma2_crude_failure"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.Lemma2LCU.lemma2_crude_of_sharp"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.Lemma2LCU.lemma2_two_term_lcu"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.Lemma5CoeffBound.lemma5_coeff_bound"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.Lemma5CoeffBound.lemma5_eta_record",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.Lemma6Kappa.lemma6_kappa_bound"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.Lemma6Kappa.lemma6_kappa_bound_printed"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.Lemma6Kappa.negMass_pos",
+      "supplemental": "s019"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.ObliviousAmplification.oblivious_amplification_subgoal_crossref",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.PaperModel.kappa_pos",
+      "supplemental": "s021"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.PaperModel.lt_node_of_retry_bound"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.PaperModel.negMass_pos",
+      "supplemental": "s019"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.PaperModel.posMass_pos",
+      "supplemental": "s020"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.Theorem3Signed.theorem3_addition_failure_budget"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.Theorem3Signed.theorem3_signed_lcu"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.abs_multiproduct_coeff_le_stirling"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.add_failure_le"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.cwFailureProb_zero",
+      "supplemental": "s023"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.cwOutput_failure_zero",
+      "supplemental": "s024"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.cwProtocol_preserves_mask",
+      "supplemental": "s022"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.deferredCounterexample_output",
+      "supplemental": "s026"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.failure_le"
+    },
+    {
+      "claims": [
+        "c002",
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.lcuContractionSubgoal"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.lcuLevelGate_preserves_mask",
+      "supplemental": "s022"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.lemma12IntegerNodesCorrected"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.lemma2CircuitUnitaryCorrected"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.lemma2Circuit_kappa_zero",
+      "supplemental": "s025"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.lemma2FailureProb_zero",
+      "supplemental": "s023"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.lemma2FiberCorrected"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.lemma2NearbyFailure",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.lemma2NearbyFailureCorrected"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.lemma2NearbyFailureCrude",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.lemma2NearbyFailureCrudeCorrected"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.lemma2Output_failure_zero",
+      "supplemental": "s024"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.maskPreserving_output_zero",
+      "supplemental": "s022"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproductCoeffBound"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproductCoeffBoundCertified"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproductCoeffClosedForm"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproductCoeffClosedForm_obstruction",
+      "supplemental": "s028"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproductEtaRecord",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproductFactorialLowerBound"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproductGammaThreshold"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproductKappaBound"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproductMassStructure"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproductMoment"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproductMoment_obstruction",
+      "supplemental": "s029"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproductMoment_zero_obstruction",
+      "supplemental": "s029"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproduct_bound_scale"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproduct_closed_form_k_two"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproduct_coefficient_log"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproduct_endpoint_log_constant",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproduct_entropy_lower",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproduct_eta_log_lower",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproduct_eta_log_ratio",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproduct_eta_max_311",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproduct_exp_node_gt"
+    },
+    {
+      "claims": [
+        "c005",
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproduct_factorial_log_lower"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproduct_gamma_numerical"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproduct_interior_log_constant",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproduct_kappa_of_coefficient_bound"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproduct_lagrange_basis"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproduct_last_coefficient_ge_one"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproduct_moment_of_squared_distinct"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproduct_moments_of_squared_distinct"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproduct_negative_mass_le"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproduct_node_pos"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproduct_penultimate_negative"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproduct_positive_mass_ge_one"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproduct_squared_collision_distinct"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.multiproduct_squared_nodes_injective"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.not_lemma2CircuitUnitary",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.not_lemma2Fiber",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.not_theorem3LCUFiber",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.obliviousAmplificationSubgoal"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.pow_div_factorial_le_stirling"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.rotGate_kappa_zero",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.stirling_lower_le_factorial"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.stirling_lower_pos"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.theorem3LCUFailure"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.correctedGamma_cond"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.correctedGamma_large"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.correctedGamma_large_of_k_le_91"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.correctedGamma_node_facts"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.correctedGamma_pos"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.defectTail_nonneg"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.integerNode_rounding_bridge"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.mCoeff_abs_le_two"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.mCoeff_abs_le_two_of_lemma12"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.multiproductOp_eq_def1"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.multiproductOp_eq_word_prod"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.multiproduct_order_family"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.nodeGenerators_defect_family_expansion"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.nodeGenerators_first_defect_expansion"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.nodeGenerators_series_coeff_eq_subdivision_sum"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.nodeGenerators_series_coeff_first_defect"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.nodeGenerators_series_coeff_matched"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.nodeGenerators_taylor_defect_family"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.subdivisionCoefficient_zero"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.subdivisionTailScale_nonneg"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.subdivisionTail_eq_scale"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.suzukiNode_defect_family_expansion"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.suzukiNode_eq_scaled_word"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.suzukiNode_eq_word_prod"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.suzukiNode_first_defect_expansion"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.suzukiNode_neg_time"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.suzukiStep_neg_time"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.suzukiStep_zero_eq_strang"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.suzuki_multiproduct_defect_order"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.suzuki_multiproduct_first_defect_boost"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.suzuki_multiproduct_full_defect_order"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.suzuki_multiproduct_lemma12_boost"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.suzuki_multiproduct_mCoeff_boost"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.MultiproductFormula.suzuki_multiproduct_mCoeff_integerNode_boost"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.TaylorBounds.DefectOrder.multiproduct_order"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.TaylorBounds.DefectOrder.multiproduct_order_at"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.TaylorBounds.Lemma9Remainder.lemma9_taylor_remainder"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.TaylorBounds.Lemma9Remainder.lemma9_uniform_h"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.TaylorBounds.actual_word_multiproduct_operator_bound"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.TaylorBounds.expProductTaylor_empty"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.TaylorBounds.expProductTaylor_order_zero"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.TaylorBounds.expProductTaylor_time_zero"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.TaylorBounds.exponential_product_generator_bridge"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.TaylorBounds.exponential_product_taylor_eq"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.TaylorBounds.lemma4_moment_condition_chi_one"
+    },
+    {
+      "claims": [
+        "c016"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.TaylorBounds.log_min_le"
+    },
+    {
+      "claims": [
+        "c016"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.TaylorBounds.log_optimal"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.TaylorBounds.ordered_word_remainder_of_generator_bound"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HamLCUSim12.TaylorBounds.ordered_word_remainder_stirling",
+      "supplemental": "s031"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.TaylorBounds.productExponentialTaylorRemainder"
+    }
+  ],
+  "title": "Hamiltonian Simulation Using Linear Combinations of Unitary Operations",
+  "venue": "Quantum Information and Computation 12, 901-924 (2012)",
+  "year": "2012"
+}

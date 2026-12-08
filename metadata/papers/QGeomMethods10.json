@@ -1,0 +1,255 @@
+{
+  "authors": [
+    "Marco Lanzagorta",
+    "Jeffrey Uhlmann"
+  ],
+  "cite_key": "QGeomMethods10",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c001",
+      "locator": "Convex hull output",
+      "statement": "Section 4.1 and Table 2 propose an output-sensitive Jarvis march and an Akl–Toussaint candidate filter followed by classical hull extraction."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "Sections 2–3, pp. 1118–1121",
+      "statement": "Starting from an indexed register padded with dummy keys, count the marked items and enumerate them. Repeated independent draws with replacement have a coupon-collector cost; the removal algorithm marks, swaps and finally restores entries. Equations (1)–(2) give the successful-round sum and the paper claims soft expected optimal time O(√(kN))."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c003",
+      "locator": "Section 4 and Table 1, pp. 1121–1122",
+      "statement": "Report all k objects satisfying a constant-time intersection or range predicate after linear preprocessing in linear storage. Compare soft expected O(√(kN)) quantum search with linear-space classical orthogonal range search in dimension d, particularly for bounded k and d>2."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c004",
+      "locator": "Section 4.1, pp. 1122–1124",
+      "statement": "Disjoint bounding volumes or disjoint projected hulls on any coordinate plane exclude an intersection. Quantum minimum finding in a Jarvis march costs O(h√N), and QMOS pruning costs O(√(Nh)) under a distributional candidate-size premise, followed by O(h log h) hull extraction."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c005",
+      "locator": "Section 4.2, Eq. (3), p. 1124",
+      "statement": "Run one intersection query per object, or search a product register over N² ordered pairs. Equation (3) prints O(N^(3/2) k_avg) for the online expression; the batch scale is O(N√m) with m=N k_avg."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "circuit"
+      ],
+      "id": "c006",
+      "locator": "Section 2, Grover's algorithm, pp. 1118-1119",
+      "statement": "Grover's algorithm runs on a ceil(log2 N)-qubit index register padded with dummy keys when N is not a power of two, with O(1) initialisation and readout and O(N^(1/2)) oracle applications, so a measurement yields the index of the unique solution with high probability, and the error probability is made arbitrarily small by repetition."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c007",
+      "locator": "Section 3, quantum counting, p. 1119",
+      "statement": "The provably optimal quantum counting algorithm determines the number k of solutions in O([(k+1)(N-k+1)]^(1/2)) = O((kN)^(1/2)) time, and Grover's algorithm applied with known k samples one of the k solutions in O((N/k)^(1/2)) time."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c008",
+      "locator": "Section 3, optimality argument, p. 1121",
+      "statement": "Retrieving all k solutions yields the value of k, so no retrieval algorithm has complexity better than the optimal quantum counting bound, that is, retrieval is Omega((kN)^(1/2)); in the worst case k = N the repeated-sampling multi-object search costs O(N log N) while classical exhaustive search is optimal at Omega(N)."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c009",
+      "locator": "Section 4, closing paragraph, p. 1122",
+      "statement": "The O((kN)^(1/2)) QMOS complexity for retrieving all intersecting objects holds when a single pairwise intersection test costs O(1); otherwise the bound must be multiplied by the cost of the pairwise intersection test."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "Verified the positive successful-round sum, the row-to-batch Cauchy-Schwarz inequality and the separation of the two printed Eq. (3) scales at k_avg = 2/N. Empty rows require separate detection cost, the counting lower-bound argument near k = N needs care, and classical comparisons, success/error overheads and the assumed O(h) candidate distribution await an end-to-end bound.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/BoolMatMult11/MainResults/SearchCore.lean",
+          "fqn": "Qatlib.Papers.BoolMatMult11.MainResults.SearchCore.success_phase_cost",
+          "note": "With a strictly decreasing positive number of remaining marked items, the sum of successful search scales is bounded by twice the square root of database size times the number of rounds."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QGeomMethods10/SearchCost/Enumeration.lean",
+          "fqn": "Qatlib.Papers.QGeomMethods10.online_sum_le_batch_scale",
+          "note": "Cauchy-Schwarz bounds the sum of per-row retrieval scales by the batch scale over the N^2 pairs."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QGeomMethods10/SearchCost/Enumeration.lean",
+          "fqn": "Qatlib.Papers.QGeomMethods10.sparse_pair_cost_separation",
+          "note": "Witness that at k_avg = 2/N the printed online scale falls asymptotically below the batch scale, exposing the lost square root in Eq. (3)."
+        }
+      ],
+      "rank": "C",
+      "target": "Equations (1)-(3) and Tables 1-2 compare expected soft query/time bounds: exact counting, coupon collection, removal search, spatial range queries, both hull algorithms and N online searches versus one N^2-pair search. The soft convention is stated in the p. 1117 footnote."
+    },
+    "circuit": {
+      "boundary": "The black-box register procedure is described with individual gates abstracted. No gate-level or coherent-query formalization is present, and a Lean implementation with masking, pair predicates and the stated readout semantics remains open.",
+      "covered_by": [],
+      "rank": "D",
+      "target": "Sections 2-3 specify a padded index register, preparation, oracle amplification and readout, coupled to counting and mark/swap/unmark bookkeeping; Section 4.2 doubles the register for a product search."
+    },
+    "math": {
+      "boundary": "The seed filter preserves the hull, an accepted planar output certificate is sound, and the k!-history count behind the fixed-length sampling loop is formalized. Retrieval confidence, ties in Jarvis marching, projected-volume gating, and generation of the final intersection or hull outputs remain open.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QGeomMethods10/HullOutput/Pruning.lean",
+          "fqn": "Qatlib.Papers.QGeomMethods10.pruning_preserves_hull",
+          "note": "Keeping seeds and all input points outside their hull preserves the entire hull, the correctness step of Akl-Toussaint pruning."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/GraphGeometry/GeometricQueryOutput.lean",
+          "fqn": "Qatlib.Concepts.GraphGeometry.GeometricQueryOutput.verifyHull_sound",
+          "note": "Soundness of an independently supplied output hull certificate against the plane oracle."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QGeomMethods10/SearchCost/Enumeration.lean",
+          "fqn": "Qatlib.Papers.QGeomMethods10.complete_sampling_histories",
+          "note": "Counts the surjective k-tuples that give the k! complete sampling histories among k^k draws."
+        }
+      ],
+      "rank": "C",
+      "target": "Sections 2-4 require success of randomized all-mark retrieval, clockwise hull construction, safe pruning/gating and correct online or batch intersection reporting."
+    },
+    "resource": {
+      "boundary": "The successful-round scale is bounded in the ideal unit-cost oracle ledger. Counting, unsuccessful rounds, amplification for joint success, hash/swap costs, input access and actual storage for the proposed algorithms remain open.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/BoolMatMult11/MainResults/SearchCore.lean",
+          "fqn": "Qatlib.Papers.BoolMatMult11.MainResults.SearchCore.success_phase_cost",
+          "note": "Bounds the total successful-round oracle cost by 2 sqrt(N s) when the marked count strictly decreases."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QGeomMethods10/SearchCost/Enumeration.lean",
+          "fqn": "Qatlib.Papers.QGeomMethods10.online_sum_le_batch_scale",
+          "note": "Relates the cost of N online queries to a single batch search over all degree entries."
+        }
+      ],
+      "rank": "C",
+      "target": "Count constant-cost predicate calls, register preparation and measurement, the O(k) unmark pass, Theta(log N) index width, doubled batch index width, and O(N) preprocessing/storage in Tables 1-2."
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "doi": "10.1017/S0960129510000411",
+  "errata": [],
+  "id": "QGeomMethods10",
+  "relations": [],
+  "source": {
+    "kind": "paper",
+    "sha256": "7458ab5a74c7a5c8d3389b50ca22b8a9c6048090b349db08d4749c92d912f3ec",
+    "url": "https://doi.org/10.1017/S0960129510000411"
+  },
+  "summary": "The paper develops quantum algorithms for computational geometry from black-box primitives, chiefly Grover search and Quantum Multi-Object Search (QMOS). After reviewing Grover's O(sqrt(N)) search on a padded index register and optimal quantum counting in O(sqrt(kN)), it presents the QMOS procedure that counts k marked items, samples them one at a time, marks and swaps each sampled item out, and finally unmarks in O(k) time, giving an O(sqrt(kN)) retrieval cost and matching the counting lower bound. Section 4 applies QMOS to multidimensional spatial search, comparing soft expected query time O(sqrt(kN)) in O(N) space with classical multidimensional BST bounds O(N^(1-1/d)+k) and discussing when quantum search is preferable (bounded k, dimension greater than two). For object-object intersection identification, Section 4.1 proposes coarse gating by disjoint bounding volumes or disjoint projected 2D convex hulls, an O(sqrt(N) h) Grover-based Jarvis march, and an O(sqrt(Nh)) Akl-Toussaint pruning variant followed by O(h log h) hull extraction. Section 4.2 treats batch intersection reporting, either by N sequential queries at O(N^(3/2) k_avg) or by a doubled register over the N^2 ordered pairs at O(N sqrt(m)) for m = N k_avg. All complexities are stated as expected-case and soft up to polylogarithmic register-size factors.",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Section 3, suboptimal search, step 2, pp. 1119–1120"
+      },
+      "id": "s001",
+      "scope": "k ideal independent uniform draws from k distinct marked indices, conditional on correct counting and successful marked draws. Each history has the same probability.",
+      "statement": "The fixed-length with-replacement loop has exactly k! complete histories out of k^k possible histories."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s002",
+      "statement": "For every constant c >= 0 there is an n >= 2 with c * (n * sqrt(n) * (2/n)) < n * sqrt((2/n) * n). Thus with one intersecting unordered pair and all other objects isolated (k_avg = 2/N) the printed online expression N^(3/2) k_avg = 2 sqrt(N) is asymptotically smaller than the batch scale N sqrt(m) = N sqrt(2), so the two printed Eq. (3) expressions are separated and the square root on k_avg is the missing factor."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s003",
+      "statement": "For every n and real c, c * sqrt(0 * n) = 0 < sqrt((0 + 1) * (n - 0 + 1)) = sqrt(n + 1). Hence at k = 0 the simplified counting scale sqrt(kN) vanishes while the unsimplified scale sqrt((k+1)(N-k+1)) stays positive, so the replacement by O(sqrt(kN)) requires a positive number of marked items."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.GraphGeometry.GeometricQueryOutput.verifyHull_sound"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.BoolMatMult11.MainResults.SearchCore.success_phase_cost"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QGeomMethods10.complete_sampling_histories",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.QGeomMethods10.online_sum_le_batch_scale"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QGeomMethods10.pruning_preserves_hull"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QGeomMethods10.sparse_pair_cost_separation",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QGeomMethods10.zero_mark_counting_scale",
+      "supplemental": "s003"
+    }
+  ],
+  "title": "Quantum algorithmic methods for computational geometry",
+  "venue": "Mathematical Structures in Computer Science 20, 1117–1125 (2010)",
+  "year": "2010"
+}

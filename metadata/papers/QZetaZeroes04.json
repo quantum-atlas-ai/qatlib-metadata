@@ -1,0 +1,508 @@
+{
+  "arxiv_id": "quant-ph/0405081",
+  "authors": [
+    "Wim van Dam"
+  ],
+  "cite_key": "QZetaZeroes04",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c001",
+      "kind": "theorem",
+      "locator": "Theorem 3",
+      "statement": "Theorem 3. Let f be a homogeneous polynomial in $\\mathbb { F } _ { q } [ X _ { 0 } , \\ldots , X _ { n } ]$\n\n$$\n\\begin{array} { l l l } { { f ( X _ { 0 } , \\ldots , X _ { n } ) } } & { { = } } & { { { c _ { 0 } } X _ { 0 } ^ { m } + c _ { 1 } X _ { 1 } ^ { m } + \\cdot \\cdot \\cdot + c _ { n } X _ { n } ^ { m } , } } \\end{array}\n$$\n\nwith $q = 1$ mod $m _ { \\mathit { \\Pi } }$ , and let H be the corresponding $( n - 1 )$ -dimensional projective hypersurface $H : = \\{ x : x \\in \\mathbb { P } ^ { n } ( \\bar { \\mathbb { F } } _ { q } )$ and $f ( x ) = 0 \\}$ . For every such H there exists an efficient quantum circuit whose eigenvalues are the roots of the Zeta function $\\mathrm { Z } _ { H }$"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "Main result: approximate point counting from eigenvalue estimation (unnumbered)",
+      "statement": "Assume that we can efficiently implement the unitary transformation $U _ { H }$ of the previous subsection. Here, “efficiently” means that the time/space complexity of the implementation is poly(log q, log(dim(UH))) = poly(log q, n log(deg(f ))). Using standard phase estimation techniques and $1 / \\varepsilon$ repetitions, this enables us to estimate $- 1 \\le \\mathrm { T r } ( U _ { H } ) / \\dim ( U _ { H } ) \\le 1$ with precision ε. Overall, this gives an estimate $\\tilde { N _ { 1 } }$ with expected error\n\n$$\n\\begin{array} { r l r } { \\Big | N _ { 1 } - \\tilde { N _ { 1 } } \\Big | } & { \\sim } & { \\sqrt { q ^ { n - 1 } } \\deg ( f ) ^ { n } \\cdot \\varepsilon , } \\end{array}\n$$\n\nwith time/space complexity poly(1/ε, log q, n log(deg(f )))."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c003",
+      "locator": "Algorithm 1 (§5.2), steps 1-4 and the overall evolution displayed after step 4",
+      "statement": "Algorithm 1 acts on the basis states |b_0,...,b_n> with b_i != 0 and sum_i b_i = 0 mod m: it attaches the chi states |chi^0, chi~>, and for each 0 <= i <= n applies the reversible division |x,y> -> |x, y/x^{b_i}> to |chi^0, chi~>, a Fourier transform over F_q on the chi^{b_i} register (multiplying by g(chi^{b_i})/sqrt(q)) and the inverse division, then applies |y> -> |y * c_i^{b_i}> to the chi~ register and a global phase (-1)^{n-1}. The composite evolution is |b_0,...,b_n, chi^0, chi~> -> ((-1)^{n-1}/sqrt(q^{n+1})) * (g(chi_0)...g(chi_n))/(chi_0(c_0)...chi_n(c_n)) |b_0,...,b_n, chi^0, chi~>, which realizes the normalized roots of Equation (2)."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c004",
+      "locator": "Algorithm 1, closing complexity remark (§5.2)",
+      "statement": "The time and space complexity of Algorithm 1, on input f described by about n log q bits, is O(n * poly(log q))."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "成本是人为赋给抽象 Step 的多项式上界，近似计数只有 1/ε 附近的自然数预算和 hEff 接口；没有门级或工作空间语义，也未把相位估计、重复采样与 U_H 实现接成统一的时间/空间定理。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.FermatCircuitCost.algorithm1Cost_poly",
+          "note": "stepCost 总和的三次多项式上界，计费单位是自定义 stepCost 而非已验证的门或时间。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.ApproxPointCounting.main_approximate_point_counting",
+          "note": "hEff 与 hest 均为前提，结论不含重复相位估计的实际复杂度。"
+        }
+      ],
+      "rank": "C",
+      "target": "验证 Algorithm 1 的 O(n·poly(log q)) 时间/空间规模，以及 §6.2 在可高效实现 U_H 与 1/ε 重复下的 poly(1/ε, log q, n log deg f) 复杂度声明。"
+    },
+    "circuit": {
+      "boundary": "algorithm1Word 只保留抽象步骤顺序（长度 4n+6），zetaCircuit 是由预存根直接定义的对角矩阵及其坐标本征对；没有 primitive word 作用于量子态的语义，也没有 algorithm1Word = zetaCircuit 的实现桥，chi 态、Fourier 与 Gauss 相位仍属外部引用接口。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.FermatCircuitCost.algorithm1Word_length",
+          "note": "仅验证抽象步骤词的组合与长度，不验证任何步骤的酉作用。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.ZetaSpectrumCircuit.fermat_zeta_spectrum",
+          "note": "抽象对角矩阵谱，不是 Algorithm 1 门词的执行语义。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.ZetaSpectrumCircuit.fermat_zeta_annotated_unitary",
+          "note": "存在带多项式成本注释的对角酉矩阵，但不含步骤实现。"
+        }
+      ],
+      "rank": "C",
+      "target": "构造 Algorithm 1 的 chi 态制备、逐坐标可逆幂除法、F_q 上 Fourier 变换、字符相位与最终相位翻转，并证明其在 b_0,…,b_n 本征基上实现 Eq.(2) 的归一化根相位。"
+    },
+    "math": {
+      "boundary": "已证抽象有限域上 Gauss 和的模长、由抽象 ZetaHypersurface 预存根数据定义的对角酉谱，以及 traceMean 估计误差到仿射 firstPointCount 的确定性传播；但未建立真实射影超曲面到这些根数据的对应，未证明 Eq.(2) 的完整根枚举，firstPointCount 按目标公式定义，根数据与 traceMean 精度都是接口输入。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.GaussSumRoots.gaussProductRoot_norm_eq_radius_inv",
+          "note": "仅证 Gauss 乘积根的模长为 q^{-(n-1)/2}，不证其为具体 Fermat 超曲面的 Zeta 根。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.ZetaSpectrumCircuit.fermat_zeta_spectrum",
+          "note": "对角酉矩阵的谱正确性相对于 H 预存的根数据成立，而非由超曲面推出根数据。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.ApproxPointCounting.point_count_estimate_error",
+          "note": "确定性误差传播；不把 firstPointCount 认证为真实点数 N_1。"
+        }
+      ],
+      "rank": "C",
+      "target": "对 q ≡ 1 mod m 的对角齐次 Fermat 超曲面，建立 Eq.(2) 的 Gauss 乘积根公式、Theorem 3 的归一化 Zeta 根谱，以及 §6.1–6.2 的点数—迹恒等式与误差传播。"
+    },
+    "resource": {
+      "boundary": "只有抽象 stepCost 总和的多项式界和 1/ε 附近的自然数预算；未证明这些数字对应实际门数或时间，未计工作空间，亦未证重复相位估计的总调用成本；ZetaUnitaryCostAnnotation.size 与 unitary 之间没有执行成本联系。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.FermatCircuitCost.algorithm1Cost_poly",
+          "note": "抽象步骤成本总和的多项式界，不含空间或实际线路运行成本。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.ApproxPointCounting.repetition_budget",
+          "note": "仅提供重复次数的取整界，未证采样事件或总资源。"
+        }
+      ],
+      "rank": "C",
+      "target": "按原文抽象基本操作与 O(n·poly(log q)) 口径核算 Algorithm 1，并按 §6.2 的 1/ε 重复策略核算相位估计与 U_H 调用成本。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "QZetaZeroes04",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] Michael Berry and Jon Keating, “H = xp and the Riemann zeros”, Supersymmetry and Trace Formulae: Chaos and Disorder, pp. 355–367, Plenum Press (1999)",
+      "target": "ext:16290"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] Richard Cleve, Artur Ekert, Chiara Macchiavello, and Michele Mosca, “Quantum algorithms revisited”, Proceedings of the Royal Society of London A, Volume 454, pages 339–354 (1998); arXiv:quant-ph/9708016",
+      "target": "QAlgorithms97"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] David Cox, John Little and Donal O’Shea, Ideals, Varieties, and Algorithms: An Introduction to Computational Algebraic Geometry and Commutative Algebra, second Edition, Undergraduate texts in mathematics, Springer-Verlag (1997)",
+      "target": "ext:16292"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] Wim van Dam, “Quantum Computing Discrete Logarithms with the Help of a Preprocessed State”, arXiv:quant-ph/0311134 (2003)",
+      "target": "ext:16293"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] Wim van Dam and Gadiel Seroussi, “Efficient Quantum Algorithms for Estimating Gauss Sums”, arXiv:quant-ph/0207131 (2002)",
+      "target": "GaussSumEst02"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] Wim van Dam and Gadiel Seroussi, “Quantum Algorithms for Estimating Gauss Sums and Calculating Discrete Logarithms”, in submission (2003).",
+      "target": "ext:16295"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] Jean Dieudonn´e, “On the History of the Weil Conjectures”, The Mathematical Intelligencer, Volume 10, Spinger (1975); also in Eberhard Freitag and Rinhardt Kiehl, Etale Cohomology and the Weil Conjectures, Ergenisseder Mathematik Und Ihre Grenzgebiete, Volume 13, Springer Verlag (1988)",
+      "target": "ext:16296"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] Lance Fortnow and John Rogers, “Complexity limitations on quantum computation”, Proceedings of the 13th IEEE Conference on Computational Complexity, pp. 202–209 (1998); arXiv:cc.CC/9811023",
+      "target": "ext:16297"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] Robin Hartshorne, Algebraic Geometry, Graduate Texts in Mathematics, Volume 52, Springer-Verlag (1977)",
+      "target": "ext:16298"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] Ming-Deh Huang and Doug Ierardi, “Counting Points on Curves over Finite Fields”, Journal of Symbolic Computation, Volume 25, pp. 1–21 (1998)",
+      "target": "ext:16299"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] Kenneth Ireland and Michael Rosen, A Classical Introduction to Modern Number Theory, Second Edition, Springer, Graduate Texts in Mathematics 84 (1990)",
+      "target": "ext:16300"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] Nicholas M. Katz and Peter Sarnak, “Zeroes of Zeta Functions and Symmetry”, Bulletin of the American Mathematical Society, Volume 36, Number 1, pp. 1–26 (1999)",
+      "target": "ext:16301"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] Nicholas M. Katz and Peter Sarnak, Random matrices, Frobenius eigenvalues, and monodromy, American Mathematical Society Colloquium Publications, Volume 45 (1999)",
+      "target": "ext:16302"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] Jon Keating, Noah Linden, and Zeev Rudnick, “Random matrix theory, the exceptional Lie groups and L-functions”, Journal of Physics A: Mathematical and General, Volume 36, pp. 2944–2944 (2003)",
+      "target": "ext:16303"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] Alexei Yu. Kitaev, Alexander Shen, and Mikhail N. Vyalyi, Classical and Quantum Computation, Graduate Studies in Mathemetics, Volume 47, American Mathematical Society (2002)",
+      "target": "ext:16304"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] Neal Koblitz, “The Number of Points on Certain Families of Hypersurfaces over Finite Fields”, Compositio Mathematica, Volume. 48, No. 1, pp. 3–23 (1983)",
+      "target": "ext:16305"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] Dino Lorenzini, An Invitation to Arithmetic Geometry, Graduate Studies in Mathematics, Volume 9, American Mathematical Society (1996)",
+      "target": "ext:16306"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] Michael A. Nielsen and Isaac L. Chuang, Quantum Computation and Quantum Information, Cambridge University Press (2000)",
+      "target": "ext:16307"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] Andrew M. Odlyzko, “The 1022-nd zero of the Riemann zeta function”, Contemporary Mathematics, Volume 290, pp. 139–144 American Mathematical Society (2001)",
+      "target": "ext:16308"
+    },
+    {
+      "kind": "cites",
+      "note": "[20] Miles Reid, Undergraduate Algebraic Geometry, London Mathematical Society Student Texts, Volume 12, Cambridge University Press (1988)",
+      "target": "ext:16309"
+    },
+    {
+      "kind": "cites",
+      "note": "[21] Miles Reid, Undergraduate Commutative Algebra, London Mathematical Society Student Texts, Volume 29, Cambridge University Press (1995)",
+      "target": "ext:16310"
+    },
+    {
+      "kind": "cites",
+      "note": "[22] Michael Rosen, Number Theory in Function Fields, Graduate Texts in Mathematics, Volume 210, Springer-Verlag (2002)",
+      "target": "ext:16311"
+    },
+    {
+      "kind": "cites",
+      "note": "[23] Peter W. Shor, “Algorithms for Quantum Computation: Discrete Logarithms and Factoring”, SIAM Journal on Computing, Volume 26:5, pp. 1484–1509 (1997); arXiv:quant-ph/9508027",
+      "target": "ShorFactoring97"
+    },
+    {
+      "kind": "cites",
+      "note": "[24] Ren´e Schoof, “Elliptic curves over finite fields and the computation of square roots mod $p ^ { \\dag } ,$ Mathematics of Computation, Volume 44, No. 170, pp. 483–494 (1985)",
+      "target": "ext:16313"
+    },
+    {
+      "kind": "cites",
+      "note": "[25] Alan David Thomas, Zeta-functions: An introduction to algebraic geometry, Research Notes in Mathematics, Volume 12, Pitman Publishing (1977)",
+      "target": "ext:16314"
+    },
+    {
+      "kind": "cites",
+      "note": "[26] John Watrous, “Quantum algorithms for solvable groups”, Proceedings of the 33rd ACM Symposium on Theory of Computing, pp. 60–67 (2001)",
+      "target": "QSolvableGrp00"
+    },
+    {
+      "kind": "cites",
+      "note": "[27] Andr´e Weil, “Numbers of solutions of equations in finite fields”, Bulletin of the American Mathematical Society, Volume 55, pp. 497–508 (1949)",
+      "target": "ext:16316"
+    },
+    {
+      "kind": "cites",
+      "note": "[28] “Zeta functions”, Encyclopedic Dictionary of Mathematics, edited by S. Iyanaga and Y. Kawada, Volume 2, pp. 1372–1393, Mathematical Society of Japan, MIT Press (1977)",
+      "target": "ext:16317"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "1fefc33046531c35c0c38a66cb0d8bb73394bf192ebf3a4aa1c4855cadec0f38",
+    "url": "https://arxiv.org/abs/quant-ph/0405081"
+  },
+  "summary": "本文提出把有限域方程 Zeta 函数的零点解释为有限维酉算子的特征值，并以“能否由高效量子算法实现”作为判断量子系统是否自然的准则。作者先回顾有限域射影超曲面的 Zeta 函数与 Weil 猜想（Weil 的 Riemann 假设），说明零点位于半径 q^{-(n-1)/2} 的圆上；对 Fermat 型对角超曲面 f = c_0X_0^m + … + c_nX_n^m（q ≡ 1 mod m），非平凡零点可写成 (−1)^{n−1} q^{−n} 乘 Gauss 乘积 g(χ_0)⋯g(χ_n) 与 χ_0(c_0)⋯χ_n(c_n) 之商的形式（Eq.(2)）。在此基础上给出 Algorithm 1：在本征基 b_0,…,b_n（b_i ≠ 0，Σb_i ≡ 0 mod m）上组合 chi 态、逐坐标可逆幂除法、F_q 上 Fourier 变换、字符相位与全局相位翻转，实现以归一化零点 e^{iθ_j} 为特征值的演化，时间与空间复杂度为 O(n·poly(log q))。第 6 节给出点数—迹恒等式 N_s − (q^{sn}−1)/(q^s−1) = −(−1)^n √(q^{s(n−1)}) Tr(U_H^s)，并指出若 U_H 可高效实现，则用标准相位估计与 1/ε 次重复可将 N_1 估计到约 √(q^{n−1}) deg(f)^n·ε 的误差，总复杂度 poly(1/ε, log q, n log deg f)。形式化只覆盖这些陈述的抽象版本：Gauss 和模长、由预存根数据定义的对角酉谱、以及 traceMean 估计误差到 firstPointCount 的传播；从真实射影超曲面到根数据的对应、Algorithm 1 的门级实现及其与抽象步骤词的等价均未形式化，故四维覆盖评级均为 C。",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "statement": "For a nontrivial multiplicative character chi of the finite field F_q and a primitive additive character psi, the Gauss sum g(chi,psi) = sum_{x in F_q} chi(x) psi(Tr x) satisfies |g(chi,psi)| = sqrt(q), hence |g(chi,psi)|^2 = q; moreover star(g(chi,psi)) = g(chi^{-1}, psi^{-1}) and |chi(a)| = 1 for every a != 0. Consequently any Gauss product root formed from nontrivial characters and nonzero coefficients is nonzero, with norm (sqrt(q))^{-(n-1)} = q^{-(n-1)/2}."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "Interface facts of the abstract ZetaHypersurface data: q >= 2, m >= 2, n >= 1, 0 < rootCount <= m^n; rootRadius q n > 0; each stored root alpha_j is nonzero with |alpha_j| = rootRadius q n = q^{(n-1)/2}; and the normalized trace mean satisfies |traceMean| <= 1. These are definitional record-field facts encoding the Weil circle |T| = q^{-(n-1)/2} and a nontrivial root count of order deg(f)^n; alpha_j is supplied data, not derived from a concrete hypersurface."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "s003",
+      "statement": "The cost-annotation structure ZetaUnitaryCostAnnotation bundles a matrix with a declared cost; its unitary field is by construction an element of the unitary group U(Fin H.rootCount). The annotation supplies no gate count, execution time or workspace semantics linking the declared cost to the matrix action."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.ApproxPointCounting.main_approximate_point_counting"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.ApproxPointCounting.point_count_deviation"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.ApproxPointCounting.point_count_estimate_error"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.ApproxPointCounting.repetition_budget"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.FermatCircuitCost.algorithm1Cost_le"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.FermatCircuitCost.algorithm1Cost_poly"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.FermatCircuitCost.algorithm1Word_length"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.FermatCircuitCost.stepCost_le"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.FermatCircuitCost.sum_cost_le_length_mul"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.GaussSumRoots.gaussProductRoot_ne_zero"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.GaussSumRoots.gaussProductRoot_norm"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.GaussSumRoots.gaussProductRoot_norm_eq_radius_inv"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.GaussSumRoots.gaussSum_conj",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.GaussSumRoots.gaussSum_norm",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.GaussSumRoots.gaussSum_norm_sq",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.GaussSumRoots.mulChar_norm_apply",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.ZetaHypersurfaceDefs.ZetaHypersurface.alpha_ne_zero",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.ZetaHypersurfaceDefs.ZetaHypersurface.alpha_norm",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.ZetaHypersurfaceDefs.ZetaHypersurface.m_ge_two",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.ZetaHypersurfaceDefs.ZetaHypersurface.n_ge_one",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.ZetaHypersurfaceDefs.ZetaHypersurface.q_ge_two",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.ZetaHypersurfaceDefs.ZetaHypersurface.rootCount_le",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.ZetaHypersurfaceDefs.ZetaHypersurface.rootCount_pos",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.ZetaHypersurfaceDefs.ZetaHypersurface.traceMean_bound",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.ZetaHypersurfaceDefs.ZetaUnitaryCostAnnotation.isUnitary",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.ZetaHypersurfaceDefs.rootRadius_pos",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.ZetaSpectrumCircuit.eigenPhase_eq_normalized"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.ZetaSpectrumCircuit.eigenPhase_norm"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.ZetaSpectrumCircuit.fermat_zeta_annotated_unitary"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.ZetaSpectrumCircuit.fermat_zeta_cost_annotation"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.ZetaSpectrumCircuit.fermat_zeta_spectrum"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.ZetaSpectrumCircuit.zetaCircuit_eigenpair"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.ZetaSpectrumCircuit.zetaCircuit_mem_unitaryGroup"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.ZetaSpectrumCircuit.zetaCircuit_mulVec_single"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QZetaZeroes04.MainResults.ZetaSpectrumCircuit.zetaRoot_norm"
+    }
+  ],
+  "title": "Quantum Computing and Zeroes of Zeta Functions",
+  "venue": "arxiv",
+  "year": "2004"
+}

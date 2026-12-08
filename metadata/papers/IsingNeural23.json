@@ -1,0 +1,650 @@
+{
+  "arxiv_id": "2311.03408",
+  "authors": [
+    "Xujie Song",
+    "Tong Liu",
+    "Shengbo Eben Li",
+    "Jingliang Duan",
+    "Wenxuan Wang",
+    "Keqiang Li"
+  ],
+  "cite_key": "IsingNeural23",
+  "claims": [
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "Table II original QCBO coordinates; Eqs. (9)–(10)",
+      "statement": "$$\n\\begin{array} { r l } & { \\mathcal { O } ( n H + m N \\log H + H N \\log n + H ^ { 2 } L } \\\\ & { ~ + B H N + m H \\log H + H L N \\log H ) . } \\end{array}\\tag{9}\n$$\n\nAs shown in (9), the space complexity relates with network depth L, network width H, dataset size N, dimension of input features $n ,$ dimension of output features $m ,$ and bit width of input features B. Because $n , m$ and B are properties of data sample, which are always predefined values in general training tasks, they can be assumed as constants. As a result, the space complexity can be simplified to be\n\n$$\n\\mathcal { O } ( H ^ { 2 } L + H L N \\log H ) .\\tag{10}\n$$"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c003",
+      "locator": "QCBO sign-network constraints, Eqs.(3)-(7)",
+      "statement": "For an integer preactivation s and a in{-1,+1}, a=sign_+(s) (sign_+(0)=+1) iff there exist nonnegative integers r,t such that a*s=r and a+2*r=1+t. Applied coordinatewise to the affine layer equations, these constraints force the specified sign-feedforward values for every sample. In the reverse direction, the exact network values provide r=abs(s) and t=a+2abs(s)-1 whenever the chosen binary ranges can represent them."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c004",
+      "locator": "Rosenberg primitive and exact local substitution",
+      "statement": "For u1,u2,v in{0,1}, h=3v+u1*u2-2u1*v-2u2*v is nonnegative and h=0 iff v=u1*u2; if v differs then h>=1. For any remainder q(x), factor coefficient p(x), and lambda>|p(x)| uniformly on the finite Boolean input domain, replacing p(x)u1u2 by p(x)v+lambda*h preserves the pointwise minimum over v and uniquely forces v=u1u2."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c005",
+      "locator": "Finite-domain squared penalty exactness",
+      "statement": "Let a finite encoded decision domain have at least one feasible point, objectivef, and constraint residualsphi_j. Suppose infeasible points satisfy sum_j phi_j^2>=gap>0 and rho*gap>max f-min f. Then every global minimizer off+rho sum_j phi_j^2 is feasible, and its projection minimizesf over feasible points; each feasible minimizer attains the penalized minimum."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c006",
+      "locator": "AppendixE selector formulations for absolute/ReLU/leaky/PReLU/hinge",
+      "statement": "If t in{-1,+1}, s is a signed real/integer value, and r=t*s>=0, then r=abs(s). Consequently(r+s)/2=max(0,s), ((1-alpha)t+(1+alpha))*s/2 equals s for s>=0 and alpha*s for s<0, and r itself represents absolute value. Setting s=1-y*yhat yields hinge loss max(0,1-y*yhat)=(r+1-y*yhat)/2. Alpha can be fixed or a bounded encoded trainable parameter."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c007",
+      "locator": "AppendixE max-pooling formulation",
+      "statement": "For a nonempty finite window of real values a_i, take M >= max_i a_i. One-hot Boolean selectors omega_i with sum_i omega_i=1 and omega_i*a_i+(1-omega_i)*M>=a_j for all i,j force the selected value sum_i omega_i*a_i to equal max_i a_i. Conversely, selecting any maximizer satisfies all these inequalities. The source unselected term is M itself, so the safe condition is that M dominates the values, not merely their range diameter."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c008",
+      "kind": "algorithm",
+      "locator": "Algorithm 2: complete HUBO-to-QUBO conversion and auxiliary overhead",
+      "statement": "Algorithm 2 repeatedly replaces a selected binary product by a fresh auxiliary variable with a Rosenberg penalty until the objective is quadratic, preserving optimizing assignments under sufficiently large coefficients. The auxiliary variables introduced during this conversion must be counted separately from Table II."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "已给出 12 类 tagged coordinates 与 spinCount 的精确相等，以及 n,m,B,N≥1、H,L≥2 时 Eq.(9) 的 40 倍与 Eq.(10) 的 40(2n+2m+B+2) 倍显式上界，覆盖核心空间渐近目标。缺口是 Algorithm 2 新增 Rosenberg 辅助变量的渐近计数与最终 QUBO/硬件 embedding；原文没有对应的渐近时间复杂度目标。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/IsingNeural23/MainResults/QcboCoordinates.lean",
+          "fqn": "Qatlib.Papers.IsingNeural23.MainResults.qcboBit_card",
+          "note": "归约前 QCBO 的 12 类逻辑坐标基数精确等于 spinCount n m B H L N；不是 Algorithm 2 后 QUBO 的总变量数。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/IsingNeural23/MainResults/SpaceComplexity.lean",
+          "fqn": "Qatlib.Papers.IsingNeural23.MainResults.space_complexity_eq9",
+          "note": "在 n,m,B,N≥1、H,L≥2 时 spinCount ≤ 40·eq9Poly，对应原文 Eq.(9) 的显式常数上界。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/IsingNeural23/MainResults/SpaceComplexity.lean",
+          "fqn": "Qatlib.Papers.IsingNeural23.MainResults.space_complexity_simplified",
+          "note": "spinCount ≤ 40(2n+2m+B+2)·eq10Poly，对应 n,m,B 固定时的 Eq.(10)；eq10Poly=H²L+HLN·log2 H，不覆盖辅助自旋或硬件嵌入开销。"
+        }
+      ],
+      "rank": "B",
+      "target": "按 §II.D、Table II 与 Eqs.(9)-(10) 核定 QCBO 自旋数 O(nH+mN log H+HN log n+H²L+BHN+mH log H+HLN log H)，并在 n,m,B 固定时化简为 O(H²L+HLN log H)。"
+    },
+    "circuit": {
+      "boundary": "整数网络约束语义、有限域全局惩罚、单次 Rosenberg 替换和若干局部模块约束已证，属于关键编译部件。尚无多项式语法上的最频繁因子选择、每步新鲜变量生成、degree 下降与 while 终止、完整 QCBO/QUBO 全局 argmin 投影及 decode，因此尚不构成完整编译器证明。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/IsingNeural23/MainResults/NetworkEncoding.lean",
+          "fqn": "Qatlib.Papers.IsingNeural23.MainResults.encoded_network_unique",
+          "note": "验证编译输入侧的网络约束语义，不构造 Algorithm 1/2 的可执行程序。"
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/IsingNeural23/MainResults/NetworkEncoding.lean",
+          "fqn": "Qatlib.Papers.IsingNeural23.MainResults.layer_constraints_iff",
+          "note": "逐层给出符号输出与松弛变量约束存在性等价于输出为 ±1 的符号激活值，是 QCBO 层约束的局部语义。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/BinaryOptEncode/ExactGadgets/LocalGadgets.lean",
+          "fqn": "Qatlib.Concepts.BinaryOptEncode.ExactGadgets.rosenberg_substitution",
+          "note": "只证明 Algorithm 2 的一次局部替换语义，未实现循环、输出二次多项式或统计新变量。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/BinaryOptEncode/ExactGadgets/FinitePenalty.lean",
+          "fqn": "Qatlib.Concepts.BinaryOptEncode.ExactGadgets.safePenalty_argmin_iff",
+          "note": "提供 QCBO→HUBO 的全局极小点语义桥，但还需把原文全部约束实例化并接入后续 Rosenberg 循环。"
+        }
+      ],
+      "rank": "C+",
+      "target": "按 Algorithm 1/2 评估“经典编译流程及其语义”：QNN→带等式约束的 QCBO→平方惩罚 HUBO→反复选取二因子并引入 Rosenberg 辅助位的 QUBO，以及 decode 的投影语义；这里按编译及语义评估，不要求虚构量子门线路。"
+    },
+    "math": {
+      "boundary": "核心 sign-feedforward 正反方向、有限域惩罚 argmin、单次 Rosenberg 精确替换、selector 与 max-pooling 均有实质证明。完整位打包、所有取值范围的自动可表示性、Algorithm 2 迭代编译及全局投影仍缺；数学结论也不覆盖模拟 Ising 机的 98.3% 准确率与 72% 成功率等实验观察。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/IsingNeural23/MainResults/NetworkEncoding.lean",
+          "fqn": "Qatlib.Papers.IsingNeural23.MainResults.encoded_network_unique",
+          "note": "固定整数权重、输入和有限深度下，逐层符号与 slack 约束唯一确定网络激活轨迹，等价于实际网络值；不含完整二进制打包、样本批处理或硬件求解。"
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Concepts/BinaryOptEncode/ExactGadgets/LocalGadgets.lean",
+          "fqn": "Qatlib.Concepts.BinaryOptEncode.ExactGadgets.rosenberg_substitution",
+          "note": "对固定局部余项 q、单项系数 p 与 penalty>|p|，精确刻画一次 p·u·w 换成 p·v+penalty·rosenberg 的极小点保持与 v=u∧w 的唯一性；不含 Algorithm 2 的循环、选对策略或辅助变量总数。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/BinaryOptEncode/ExactGadgets/FinitePenalty.lean",
+          "fqn": "Qatlib.Concepts.BinaryOptEncode.ExactGadgets.safePenalty_argmin_iff",
+          "note": "有限搜索域、整数残差且存在可行点时，显式安全惩罚下全局极小点恰为可行域上的极小点；原文 Eq.(8) 的具体网络残差与位宽实例化仍需桥接。"
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Concepts/BinaryOptEncode/ExactGadgets/MaxPooling.lean",
+          "fqn": "Qatlib.Concepts.BinaryOptEncode.ExactGadgets.maxpool_correct",
+          "note": "one-hot 选择器与 big-M 不等式强制所选池化值为窗口最大值；条件要求 M 支配全部 a_j，而不只是值域直径。"
+        }
+      ],
+      "rank": "B",
+      "target": "验证 Problem 1→QCBO 的整数符号网络约束（Eqs.(3)-(7)）、有限域平方惩罚的精确极小点（Eq.(8)）、Algorithm 2 的 Rosenberg 局部替换，以及附录 E 的绝对值/ReLU/Leaky-ReLU/PReLU/hinge 与 max-pooling 表示；保留整数范围、有限决策域与 big-M 条件。"
+    },
+    "resource": {
+      "boundary": "归约前 QCBO 逻辑自旋集合及精确 spinCount 已构造，Eq.(9)/(10) 的显式上界已证，覆盖主要理论资源目标。最终 QUBO=QCBO+辅助变量的精确/渐近账本、硬件 embedding 与实验资源观察未形式化，故不记 A。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/IsingNeural23/MainResults/QcboCoordinates.lean",
+          "fqn": "Qatlib.Papers.IsingNeural23.MainResults.qcboBit_card",
+          "note": "精确给出归约前 QCBO 的逻辑 spin 数；Table III 表明最终 QUBO 另有辅助变量，不能外推为完整实现资源。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/IsingNeural23/MainResults/SpaceComplexity.lean",
+          "fqn": "Qatlib.Papers.IsingNeural23.MainResults.space_complexity_simplified",
+          "note": "验证原 QCBO 的空间预算上界，未计 Rosenberg 辅助 spin、硬件耦合嵌入或退火时间。"
+        }
+      ],
+      "rank": "B",
+      "target": "按原文“每个二进制变量对应一个 Ising spin”的单位核定 Table II 的 QCBO 变量数与 Eqs.(9)-(10) 的空间预算，并区分 Table III 最终 QUBO 的额外 Rosenberg 变量；实验中的 108 spins、700 ms、100 runs 与 TTS=2.53 s 是具体观察而非通用预算。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "IsingNeural23",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] Alex Krizhevsky, Ilya Sutskever, and Geoffrey E Hinton. Imagenet classification with deep convolutional neural networks. Advances in neural information processing systems, 25, 2012.",
+      "target": "ext:13699"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun. Deep residual learning for image recognition. In Proceedings of the IEEE conference on computer vision and pattern recognition, pages 770–778, 2016.",
+      "target": "ext:13700"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] Gao Huang, Zhuang Liu, Laurens Van Der Maaten, and Kilian Q Weinberger. Densely connected convolutional networks. In Proceedings of the IEEE conference on computer vision and pattern recognition, pages 4700–4708, July 2017.",
+      "target": "ext:13701"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N Gomez, Lukasz Kaiser, and Illia Polosukhin. Attention is all you need. Advances in neural information processing systems, 30, 2017.",
+      "target": "ext:13702"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] Alireza Marandi, Zhe Wang, Kenta Takata, Robert L Byer, and Yoshihisa Yamamoto. Network of timemultiplexed optical parametric oscillators as a coherent ising machine. Nature Photonics, 8(12):937–942, 2014.",
+      "target": "ext:13703"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] Takahiro Inagaki, Kensuke Inaba, Ryan Hamerly, Kyo Inoue, Yoshihisa Yamamoto, and Hiroki Takesue. Largescale ising spin network based on degenerate optical parametric oscillators. Nature Photonics, 10(6):415–419, 2016.",
+      "target": "ext:13704"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] Florian Neukart, Gabriele Compostella, Christian Seidel, David Von Dollen, Sheir Yarkoni, and Bob Parney. Traffic flow optimization using a quantum annealer. Frontiers in ICT, 4:29, 2017.",
+      "target": "ext:13705"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] Andrew D King, Jack Raymond, Trevor Lanting, Sergei V Isakov, Masoud Mohseni, Gabriel Poulin-Lamarre, Sara Ejtemaee, William Bernoudy, Isil Ozfidan, Anatoly Yu Smirnov, et al. Scaling advantage over path-integral monte carlo in quantum simulation of geometrically frustrated magnets. Nature communications, 12(1):1113, 2021.",
+      "target": "ext:13706"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] Francisco Barahona. On the computational complexity of ising spin glass models. Journal of Physics A: Mathematical and General, 15(10):3241, 1982.",
+      "target": "ext:13707"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] Andrew Lucas. Ising formulations of many np problems. Frontiers in physics, 2:5, 2014.",
+      "target": "ext:13708"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] Qizhuang Cen, Hao Ding, Tengfei Hao, Shanhong Guan, Zhiqiang Qin, Jiaming Lyu, Wei Li, Ninghua Zhu, Kun Xu, Yitang Dai, et al. Large-scale coherent ising machine based on optoelectronic parametric oscillator. Light: Science & Applications, 11(1):333, 2022.",
+      "target": "ext:13709"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] Toshimori Honjo, Tomohiro Sonobe, Kensuke Inaba, Takahiro Inagaki, Takuya Ikuta, Yasuhiro Yamada, Takushi Kazama, Koji Enbutsu, Takeshi Umeki, Ryoichi Kasahara, et al. 100,000-spin coherent ising machine. Science advances, 7(40):eabh0952, 2021.",
+      "target": "ext:13710"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] Dennis Willsch, Madita Willsch, Hans De Raedt, and Kristel Michielsen. Support vector machines on the d-wave quantum annealer. Computer physics communications, 248:107006, 2020.",
+      "target": "ext:13711"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] Hartmut Neven, Vasil S Denchev, Geordie Rose, and William G Macready. Qboost: Large scale classifier training withadiabatic quantum optimization. In Asian Conference on Machine Learning, pages 333–348. PMLR, 2012.",
+      "target": "ext:13712"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] Vaibhaw Kumar, Gideon Bass, Casey Tomlin, and Joseph Dulny. Quantum annealing for combinatorial clustering. Quantum Information Processing, 17:1–14, 2018.",
+      "target": "ext:13713"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] Dmytro Korenkevych, Yanbo Xue, Zhengbing Bian, Fabian Chudak, William G Macready, Jason Rolfe, and Evgeny Andriyash. Benchmarking quantum hardware for training of fully visible boltzmann machines. arXiv preprint arXiv:1611.04528, 2016.",
+      "target": "ext:13714"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] Fabian Böhm, Diego Alonso-Urquijo, Guy Verschaffelt, and Guy Van der Sande. Noise-injected analog ising machines enable ultrafast statistical sampling and machine learning. Nature Communications, 13(1):5847, 2022.",
+      "target": "ext:13715"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] Steven H Adachi and Maxwell P Henderson. Application of quantum annealing to training of deep neural networks. arXiv preprint arXiv:1510.06356, 2015.",
+      "target": "AnnealingDNN15"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] Shaila Niazi, Navid Anjum Aadit, Masoud Mohseni, Shuvro Chowdhury, Yao Qin, and Kerem Y Camsari. Training deep boltzmann networks with sparse ising machines. arXiv preprint arXiv:2303.10728, 2023.",
+      "target": "ext:13717"
+    },
+    {
+      "kind": "cites",
+      "note": "[20] Jérémie Laydevant, Danijela Markovic, and Julie Grollier. Training an ising machine with equilibrium propagation. arXiv preprint arXiv:2305.18321, 2023.",
+      "target": "ext:13718"
+    },
+    {
+      "kind": "cites",
+      "note": "[21] Jérémie Laydevant, Maxence Ernoult, Damien Querlioz, and Julie Grollier. Training dynamical binary neural networks with equilibrium propagation. In Proceedings of the IEEE/CVF conference on computer vision and pattern recognition, pages 4640–4649, 2021.",
+      "target": "ext:13719"
+    },
+    {
+      "kind": "cites",
+      "note": "[22] Ruslan Salakhutdinov and Hugo Larochelle. Efficient learning of deep boltzmann machines. In Proceedings of the thirteenth international conference on artificial intelligence and statistics, pages 693–700. JMLR Workshop and Conference Proceedings, 2010.",
+      "target": "ext:13720"
+    },
+    {
+      "kind": "cites",
+      "note": "[23] Prasanna Date, Davis Arthur, and Lauren Pusey-Nazzaro. Qubo formulations for training machine learning models. Scientific reports, 11(1):10029, 2021.",
+      "target": "ext:13721"
+    },
+    {
+      "kind": "cites",
+      "note": "[24] Shengbo Eben Li. Reinforcement learning for sequential decision and optimal control. Springer Verlag, Singapore, 2023.",
+      "target": "ext:13722"
+    },
+    {
+      "kind": "cites",
+      "note": "[25] Jingliang Duan, Yang Guan, Shengbo Eben Li, Yangang Ren, Qi Sun, and Bo Cheng. Distributional soft actorcritic: Off-policy reinforcement learning for addressing value estimation errors. IEEE transactions on neural networks and learning systems, 33(11):6584–6598, 2021.",
+      "target": "ext:13723"
+    },
+    {
+      "kind": "cites",
+      "note": "[26] Yang Guan, Shengbo Eben Li, Jingliang Duan, Jie Li, Yangang Ren, Qi Sun, and Bo Cheng. Direct and indirect reinforcement learning. International Journal of Intelligent Systems, 36(8):4439–4467, 2021.",
+      "target": "ext:13724"
+    },
+    {
+      "kind": "cites",
+      "note": "[27] Shengbo Eben Li. Miscellaneous topics. In Reinforcement Learning for Sequential Decision and Optimal Control, pages 403–449. Springer, 2023.",
+      "target": "ext:13725"
+    },
+    {
+      "kind": "cites",
+      "note": "[28] Itay Hubara, Matthieu Courbariaux, Daniel Soudry, Ran El-Yaniv, and Yoshua Bengio. Binarized neural networks. Advances in neural information processing systems, 29, 2016.",
+      "target": "ext:13726"
+    },
+    {
+      "kind": "cites",
+      "note": "[29] Mokhtar S Bazaraa, Hanif D Sherali, and Chitharanjan M Shetty. Nonlinear programming: theory and algorithms. John wiley & sons, 2013.",
+      "target": "ext:13727"
+    },
+    {
+      "kind": "cites",
+      "note": "[30] Mashiyat Zaman, Kotaro Tanahashi, and Shu Tanaka. Pyqubo: Python library for mapping combinatorial optimization problems to qubo form. IEEE Transactions on Computers, 71(4):838–850, 2021.",
+      "target": "ext:13728"
+    },
+    {
+      "kind": "cites",
+      "note": "[31] Avradip Mandal, Arnab Roy, Sarvagya Upadhyay, and Hayato Ushijima-Mwesigwa. Compressed quadratization of higher order binary optimization problems. In Proceedings of the 17th ACM International Conference on Computing Frontiers, pages 126–131, 2020.",
+      "target": "ext:13729"
+    },
+    {
+      "kind": "cites",
+      "note": "[32] Joost Van Amersfoort, Lewis Smith, Yee Whye Teh, and Yarin Gal. Uncertainty estimation using a single deep deterministic neural network. In Hal Daumé III and Aarti Singh, editors, Proceedings of the 37th International Conference on Machine Learning, volume 119 of Proceedings of Machine Learning Research, pages 9690–9700. PMLR, 13–18 Jul 2020.",
+      "target": "ext:13730"
+    },
+    {
+      "kind": "cites",
+      "note": "[33] Gurobi Optimization. Gurobi optimizer, 2008. https: //www.gurobi.com/.",
+      "target": "ext:13731"
+    },
+    {
+      "kind": "cites",
+      "note": "[34] D-Wave Systems. Tree decomposition solver, 2019. https://docs.ocean.dwavesys.com/en/stable/ docs_samplers/README.html?highlight=tree% 20decomposition#tree-decomposition/.",
+      "target": "ext:13732"
+    },
+    {
+      "kind": "cites",
+      "note": "[35] Yann LeCun. The mnist database of handwritten digits, 1998. http://yann.lecun.com/exdb/mnist/.",
+      "target": "ext:13733"
+    },
+    {
+      "kind": "cites",
+      "note": "[36] Weiwen Jiang, Jinjun Xiong, and Yiyu Shi. A co-design framework of neural networks and quantum circuits towards quantum advantage. Nature communications, 12 (1):579, 2021.",
+      "target": "ext:13734"
+    },
+    {
+      "kind": "cites",
+      "note": "[37] Juan Carrasquilla, Mohamed Hibat-Allah, Estelle Inack, Alireza Makhzani, Kirill Neklyudov, Graham W Taylor, and Giacomo Torlai. Quantum hypernetworks: Training binary neural networks in quantum superposition. arXiv preprint arXiv:2301.08292, 2023.",
+      "target": "ext:13735"
+    },
+    {
+      "kind": "cites",
+      "note": "[38] Fixstars Group. Fixstars amplify annealing engine, 2021. https://amplify.fixstars.com/en/.",
+      "target": "ext:13736"
+    },
+    {
+      "kind": "cites",
+      "note": "[39] Ryan Hamerly, Takahiro Inagaki, Peter L McMahon, Davide Venturelli, Alireza Marandi, Tatsuhiro Onodera, Edwin Ng, Carsten Langrock, Kensuke Inaba, Toshimori Honjo, et al. Experimental investigation of performance differences between coherent ising machines and a quantum annealer. Science advances, 5(5):eaau0823, 2019.",
+      "target": "ext:13737"
+    },
+    {
+      "kind": "cites",
+      "note": "[40] Maliheh Aramon, Gili Rosenberg, Elisabetta Valiante, Toshiyuki Miyazawa, Hirotaka Tamura, and Helmut G Katzgraber. Physics-inspired optimization for quadratic unconstrained problems using a digital annealer. Frontiers in Physics, 7:48, 2019.",
+      "target": "ext:13738"
+    },
+    {
+      "kind": "cites",
+      "note": "[41] Haotong Qin, Ruihao Gong, Xianglong Liu, Xiao Bai, Jingkuan Song, and Nicu Sebe. Binary neural networks: A survey. Pattern Recognition, 105:107281, 2020.",
+      "target": "ext:13739"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "665497ca2b5103873c8b7bf73aa91961cee8ba8db6406319aa9ec0630cc76717",
+    "url": "https://arxiv.org/pdf/2311.03408v1",
+    "version": "v1"
+  },
+  "summary": "研究问题：如何在 Ising 机上训练多层前馈量化神经网络（QNN），突破已有方法只能训练单层网络、难以处理非线性网络拓扑的限制。方法：把 QNN 训练表述为二次约束二进制优化（QCBO），按二进制编码协议将量化权重、偏置和激活编码为自旋变量，并把神经元连接与激活函数写成等式约束；再利用惩罚函数法与 Rosenberg 降阶，将 QCBO 转换为 Ising 机可求解的 QUBO，并通过投影解码恢复网络参数。主要结果：在输入/输出特征维数与位宽视为常数时，导出空间复杂度 O(H²L + HLN log H)（H 为网络宽度、L 为深度、N 为样本数），即所需 spin 数的量级；用模拟 Ising 机在 MNIST 上验证，退火 700 ms 后分类准确率达到 98.3%，100 次运行中找到最优解的成功率为 72%。作者称这是首个可在 Ising 机上训练多层前馈网络的算法，但实验为模拟退火验证，且 Algorithm 2 引入的辅助变量与硬件嵌入开销不在上述复杂度账本内。",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "arXiv:2311.03408v1 (IsingNeural23), Ising-machine encoding of the quantized sign network",
+        "note": "The source gives the encoding scheme; the uniqueness of the encoded trajectory is a supplemental fact derived from the constraints, not a stated theorem of the paper."
+      },
+      "id": "s001",
+      "scope": "Arbitrary layer widths with integer weights, biases and finite depth; encoding uniqueness of the activation trajectory only.",
+      "statement": "For fixed integer weights, biases, input and finite depth, the layer-wise sign/slack constraints determine the network activation trajectory uniquely, coinciding with the actual network values layer by layer."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "For a sign feedforward network with integer weights, biases, finite depth and input, the output prediction is obtained by applying the final affine layer to the last-layer activation vector. Hence any activation vector that equals the network activation at the last layer yields exactly the same encoded prediction as the original network."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "statement": "For natural numbers m and n, log2 is monotone: m ≤ n implies log2 m ≤ log2 n. For m ≠ 0 and any natural k, log2(2m) = log2 m + 1 and log2(m * 2^k) = log2 m + k; consequently log2(3m * 2^k) ≤ log2 m + k + 2."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "statement": "For real numbers a and b, if 0 ≤ a and 1 ≤ b then a ≤ a * b."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Concepts.BinaryOptEncode.ExactGadgets.maxpool_correct"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Concepts.BinaryOptEncode.ExactGadgets.maxpool_feasible_exists"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Concepts.BinaryOptEncode.ExactGadgets.maxpool_with_explicit_ceiling"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.BinaryOptEncode.ExactGadgets.penalty_argmin_iff"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.BinaryOptEncode.ExactGadgets.rosenberg_exact"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.BinaryOptEncode.ExactGadgets.rosenberg_substitution"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.BinaryOptEncode.ExactGadgets.safePenalty_argmin_iff"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.BinaryOptEncode.ExactGadgets.selector_abs"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.BinaryOptEncode.ExactGadgets.selector_hinge"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.BinaryOptEncode.ExactGadgets.selector_prelu"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.BinaryOptEncode.ExactGadgets.selector_relu"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.IsingNeural23.MainResults.HN_le_eq10Poly"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.IsingNeural23.MainResults.H_le_eq10Poly"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.IsingNeural23.MainResults.H_log2_le_eq10Poly"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.IsingNeural23.MainResults.N_log2_le_eq10Poly"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.IsingNeural23.MainResults.coordinateDomain_finite"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.IsingNeural23.MainResults.encoded_network_unique",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.IsingNeural23.MainResults.encoded_prediction",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.IsingNeural23.MainResults.eq9Real_eq_cast"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.IsingNeural23.MainResults.evaluateLayer_binary"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.IsingNeural23.MainResults.layer_constraints_iff"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.IsingNeural23.MainResults.le_mul_of_one_le_right",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.IsingNeural23.MainResults.log2_le_eq10Poly"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.IsingNeural23.MainResults.log2_mono",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.IsingNeural23.MainResults.log2_mul_two",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.IsingNeural23.MainResults.log2_mul_two_pow",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.IsingNeural23.MainResults.log2_three_mul_two_pow_le",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.IsingNeural23.MainResults.masterR"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.IsingNeural23.MainResults.network_constraints_witness"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.IsingNeural23.MainResults.qcboBit_bound"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.IsingNeural23.MainResults.qcboBit_card"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.IsingNeural23.MainResults.qcboSpinAssignment_card"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.IsingNeural23.MainResults.space_complexity_eq10"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.IsingNeural23.MainResults.space_complexity_eq10_explicit"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.IsingNeural23.MainResults.space_complexity_eq9"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.IsingNeural23.MainResults.space_complexity_simplified"
+    }
+  ],
+  "title": "Training Multi-layer Neural Networks on Ising Machine",
+  "venue": "arxiv",
+  "year": "2023"
+}

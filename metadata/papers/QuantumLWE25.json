@@ -1,0 +1,462 @@
+{
+  "arxiv_id": "2310.00644",
+  "authors": [
+    "Yilei Chen",
+    "Zihan Hu",
+    "Qipeng Liu",
+    "Han Luo",
+    "Yaxin Tu"
+  ],
+  "cite_key": "QuantumLWE25",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c001",
+      "locator": "Abstract: main results",
+      "statement": "In this paper, we show new algorithms, hardness results and applications for S|LWE⟩ and\n                                                 C|LWE⟩ with real Gaussian, Gaussian with linear or quadratic phase terms, and other related\n                                                 amplitudes. Let n be the dimension of LWE samples. Our main results are\n                                                                   e √\n                                                   1. There is a 2O( n) -time algorithm for S|LWE⟩ with Gaussian amplitude with known phase,\n                                                             e √\n                                                      given 2O( n) many quantum samples. The algorithm is modified from Kuperberg’s sieve,\n                                                      and in fact works for more general amplitudes as long as the amplitudes and phases are\n                                                      completely known.\n                                                   2. There is a polynomial time quantum algorithm for solving S|LWE⟩ and C|LWE⟩ for Gaus-\n                                                      sian with quadratic phase amplitudes, where the sample complexity is as small as Õ(n).\n                                                      As an application, we give a quantum oblivious LWE sampler where the core quantum\n                                                      sampler requires only quasi-linear sample complexity. This improves upon the previous\n                                                      oblivious LWE sampler given by Debris-Alazard, Fallahpour, Stehlé [STOC 2024], whose\n                                                      core quantum sampler requires Õ(nr) sample complexity, where r is the standard deviation\n                                                      of the error.\n                                                   3. There exist polynomial time quantum reductions from standard LWE or worst-case GapSVP\n                                                      to S|LWE⟩ with Gaussian amplitude with small unknown phase, and arbitrarily many sam-\n                                                      ples. Compared to the first two items, the appearance of the unknown phase term places\n                                                      a barrier in designing efficient quantum algorithm for solving standard LWE via S|LWE⟩."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c002",
+      "kind": "lemma",
+      "locator": "Lemma 10 (Poisson Summation Formula)",
+      "statement": "Lemma 10 (Poisson Summation Formula). For any lattice L and any Schwartz function f : Rn →\nC, we have f (L) = det(L∗ )fˆ(L∗ )."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c003",
+      "kind": "lemma",
+      "locator": "Lemma 18",
+      "statement": "Lemma 18. Let q ≥ 2, m ≥ 2n log2 q, then for all but at most q −0.16n fraction of A ∈ Zqn×m , we\nhave\n                                                     q\n                                     λ∞\n                                      1 (Lq (A)) ≥ .\n                                                    4"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c004",
+      "kind": "lemma",
+      "locator": "Lemma 26",
+      "statement": "Lemma 26. Let |ϕ⟩, |ψ⟩ be un-normalized vectors s.t. ∥|ϕ⟩∥ ≥ µ and ∥|ϕ⟩ − |ψ⟩∥ ≤ ϵ. Then\n                 \u0012                     \u0013 s     \u0012             \u00132     \u0012r \u0013\n                     1          1                   |⟨ϕ|ψ⟩|              ϵ\n               δ         |ϕ⟩,       |ψ⟩ = 1 −                   ≤O          .\n                   ∥|ϕ⟩∥      ∥|ψ⟩∥               ∥|ϕ⟩∥∥|ψ⟩∥            µ"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c005",
+      "kind": "lemma",
+      "locator": "Lemma 28",
+      "statement": "Lemma 28. When q > 2 n max(β1 , β2 ) and R ≥ min(β 1 ,β2 )\n                                                           , the trace distance between\n                        X                                       X\n              |ϕ1 ⟩ =     ρβ1 (e)|e⟩      and     |ϕ2 ⟩ =             ρβ2 (e)|e⟩\n                                  e∈ZqR /R                                          e∈ZqR /R\n             q\n                 (β1 −β2 )2\nis at most        β12 +β22\n                            (1 + 2−Ω(n) )."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c006",
+      "kind": "lemma",
+      "locator": "Lemma 31 (Gaussian state preparation)",
+      "statement": "Lemma 31 (Gaussian state preparation). Let n, R ∈ N such that 1 ≤ R ≤ 2n for some constant\nc ≥ 0. Then we can create a poly(n) size unitary U that maps |0⟩ to a state within trace distance\n2−Ω(n) from |σn,R ⟩ with 2n ⌈nc · log n⌉ qubits."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c007",
+      "kind": "theorem",
+      "locator": "Theorem 32 (Main theorem)",
+      "statement": "Theorem 32 (Main theorem). For any efficiently computable normalized amplitude function f :\nZ → C such that there exists two distinct points j1 and j√2 from Zq with gcd(j1 − j2 , q) = 1 and\n|DFTq (f )(j1 )| and |DFTq (f )(j2 )| are both greater than 2− n log q (DFTq (f ) is the discrete Fourier\ntransform of f , defined as DFTq (f )(j) = √1q e∈Z f (e)ωqje for j ∈ Zq ), there exists a quantum\n                                                   P\n                                 √\nalgorithm that, given ℓ = 2Θ( n log q) samples of vector a ← U(Znq ) and S|LWE⟩ state of form\n                                                 X\n                                     S|LWE⟩ =          f (e)| ⟨a, s⟩ + e mod q⟩,\n                                                 e∈Z\n                                                                         √\nfinds the secret vector s ∈ Znq within a time complexity of 2Θ( n log q) ."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "circuit"
+      ],
+      "id": "c008",
+      "kind": "corollary",
+      "locator": "Corollary 34",
+      "statement": "Corollary\n   √         34. Suppose m, n, q are LWE parameters. There exists a quantum algorithm that, given\n2Θ( n log q) samples of vector a ← U(Znq ) and S|LWE⟩ state of form\n                                  X\n                         S|LWE⟩ =     ρσ (e) exp(2πi · ce/q)| ⟨a, s⟩ + e mod q⟩,\n                                    e∈Z\n                                              √\nwhere the Gaussian width σ satisfies σ = Ω( n), σ ≤ q, and c is an arbitrary known number that\ncan be different for different samples, solves the secret vector s ∈ Znq within a time complexity of\n   √\n2Θ( n log q) ."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c009",
+      "kind": "theorem",
+      "locator": "Theorem 36 (Center finding)",
+      "statement": "Theorem 36 (Center finding). Let n, t be positive integers, r be a positive real with r ≥ 30tn log n.\nThen there exists a polynomial time quantum algorithm that, given a complex Gaussian state\n                                          X         πix2\n                                  |ϕc ⟩ =   ρr (x)e− t |x + c⟩\n                                            x∈Z\n\nwith unknown center c ∈ Z, finds c mod t with probability 1 − 1/n."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c010",
+      "kind": "lemma",
+      "locator": "Lemma 37",
+      "statement": "Lemma\nP         37. There is a poly(log t) size quantum circuit that implements the unitary transformation\n  d∈Zt |d⟩⟨ψd |."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c011",
+      "kind": "theorem",
+      "locator": "Theorem 38",
+      "statement": "Theorem 38. Let n, m, q, ℓ be positive integers and r be a real number. Suppose that m = 2ℓn ·\nω(log n), q is a composite number satisfying q = q1 q2 · · · qℓ where q1 , q2 , · · · , qℓ are coprime, r\nsatisfies √qn > r > 30n log n · max {q1 , q2 , · · · , qℓ }.\n      There exists a quantum algorithm running in time poly(n, ℓ, log q) that, takes input A ←\nU(Zn×m\n   q   ), outputs a state ρ such that the trace distance between ρ and ϕ := |ϕ⟩⟨ϕ| is negligible,\nwhere                                                  Pℓ\n                              X X                                2\n                      |ϕ⟩ =               ρr (x)e−πi    j=1 ∥xj ∥ /qj   |(AT s + x) mod q⟩\n                              s∈Zn\n                                 q x∈Z\n                                      m\n\n\nis a quantum LWE state with Gaussian amplitude and quadratic phase terms, with probability\n1 − negl(n) over the randomness of A. Here we write x into ℓ blocks x = (x1 , x2 , · · · , xℓ ) with\nxj ∈ Zm/ℓ , j = 1, 2, · · · , ℓ."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c012",
+      "kind": "lemma",
+      "locator": "Lemma 39",
+      "statement": "Lemma 39. For any j = 1, 2, · · · , ℓ, given Aj ← U(Zq            ) and the state\n                                                        2\n                               X\n                  |ψs,j ⟩ =            ρr (xj )e−πi∥xj ∥ /qj |(ATj s + xj ) mod q⟩,\n                                   xj ∈Zm/ℓ\n\none can recover s mod qj in time poly(n) with probability 1 − negl(n) over the randomness of Aj\nand measurements."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c013",
+      "kind": "corollary",
+      "locator": "Corollary 42",
+      "statement": "Corollary 42. Let n, m, q, ℓ be positive integers and r be a real number. Suppose that m ≥ 2ℓn ·\nω(log n), q is a composite number satisfying q = q1 q2 · · · qℓ where q1 , q2 , · · · , qℓ are coprime, r sat-\nisfies √qn > r > 30n log n · max {q1 , q2 , · · · , qℓ }. Assume the quantum hardness of LWEn,m,q,r/(√2q) ,\nthere exists a witness-oblivious quantum sampler for LWEn,m,q,r/(√2q) ."
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "c014",
+      "kind": "corollary",
+      "locator": "Corollary 44",
+      "statement": "Corollary 44. Let n, m, q, ℓ be positive integers and r be a real number. Suppose that m ≥ 2ℓn ·\nω(log n), q is a composite number satisfying q = q1 q2 · · · qℓ where q1 , q2 , · · · , qℓ are coprime, r\nsatisfies √qn > r > 30n log n · max {q1 , q2 , · · · , qℓ }. Suppose positive integers m′ ≤ m, q ′ ≤ q and real\nnumbers s, r′ > 0 satisfies\n                                           \u00132                  \u00132     \u0012 √ \u00132\n                                   r′\n                              \u0012                     \u0012\n                                                         r             s n\n                                  √             ≥       √           +        · ω(log n),\n                                    2q ′                  2q            q′\n\nand assume the quantum hardness of LWEn,m,q,r/(√2q) (DZn ,s ), there exists a witness-oblivious quan-\ntum sampler for LWEn,m′ ,q′ ,r′ /(√2q′ ) (DZn ,s )."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c015",
+      "kind": "theorem",
+      "locator": "Theorem 45",
+      "statement": "Theorem 45. Let n, m, q ∈ N+ , α = Ω( n), β, γ ∈ (0, 1) satisfy m ≥ n log q, αγ m <\n       β < √ 1           . There exists a poly(n) time quantum algorithm that, given a classical\n               16   m log(βq)\n       LWE instance LWEn,m,q,γ = (A, AT s + e), generates, with probability 1 − 2−Ω(n) , a vector\n       y ∈ Zm\n            q ∩ BLq (A) and an Extrapolated DCP state of form\n                                           X\n                                |EDCP⟩ =          ρσ (j − c)|j⟩|(v + j · s) mod q⟩,               (7)\n                                           j∈Zq\n\n       where\n\n         1. the vector v is chosen uniformly at random from Znq and is unknown,\n         2. the Gaussian width σ = √ 2 αβq2             ,\n                                       α ∥e∥ +β 2 q 2\n\n         3. the vector y is sampled by first sampling x ∈ Zm ∩ B m (λ1 (Lq (A))/2) with probability\n                                                                     2\n            proportional to Pr(x) ∝ ρβq√Σ/2 (x) where Σ = Im + βα2 q2 eeT , then outputting y =\n            (AT v + x) mod q,\n                                  2\n                                α ⟨x,e⟩\n         4. the center c = − α2 ∥e∥2 +β 2 q 2 (we don’t know how to efficiently compute c with success\n\n            probability 1 − 2−Ω(n) since we don’t know x and e; we can guess c correctly with non-\n            negligible probability, but the event of guessing correctly is not efficiently checkable)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c016",
+      "kind": "theorem",
+      "locator": "Theorem 46",
+      "statement": "Theorem 46. There exists an efficient quantum algorithm that, given an Extrapolated DCP\n       state of form as Equation (7), generates an S|LWE⟩phase state of form\n                               X\n                                  ρq/σ (e) exp(2πi · ce/q)|(⟨a, s⟩ + e) mod q⟩              (8)\n                                e∈Z\n\n       along with a known vector a ← U(Znq ). Here the parameters σ, c correspond to those mentioned\n       in Theorem 45."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c017",
+      "kind": "theorem",
+      "locator": "Theorem 48 (Main theorem, from LWE to S|LWE⟩phase)",
+      "statement": "Theorem 48 (Main theorem, from LWE to S|LWE⟩phase ). Following the parameters defined in Defi-\nnition 47. Assume for any E ∈ [mγ 2 q 2 ], there exists a quantum algorithm that takes A ← U(Zn×m  q   )\n                    −Ω(n)                                                        phase\nas input, with 1 − 2      probability over A, solves (see Definition 7) S|LWE⟩n,ℓ,q,fE ,θe,A ,Dθ,e,A for\nevery e ∈ Zm such that ∥e∥22 = E, with ℓ = 2o(n) and time complexity T = 2o(n) , then there exists a\nquantum algorithm that takes a classical LWE sample (A, AT s + e) as input, and outputs the secret\nvector s ∈ Znq with success probability 1 − 2−Ω(n) and time complexity O((T + ℓ · poly(n, q)) · mγ 2 q 2 )."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c018",
+      "kind": "theorem",
+      "locator": "Theorem 53",
+      "statement": "Theorem 53. The distribution of c in Equation (7) of Theorem 45 approximately follows the\n                                                          2\ndiscrete Gaussian distribution D α2       where σc = √ 2α ∥e∥\n                                                            2  2 2\n                                                                   .\n                                      Z,σ\n                                  α2 ∥e∥2 +β 2 q 2\n                                                     c          2(α ∥e∥ +β q )"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c019",
+      "kind": "theorem",
+      "locator": "Theorem 56 (Main theorem, from |DGS⟩ to S|LWE⟩phase)",
+      "statement": "Theorem 56 (Main theorem, from |DGS⟩ to S|LWE⟩phase ). Let L be an n-dimensional integer\nlattice. Let ϵ = ϵ(n) be a negligible function such that ϵ(n) < 2−n , q = q(n) > 10n be an integer of\n                                                        √\nat most poly(n) bits, α ∈ (0, 5√1 n ) such that αq > 2 n, R = R(n) be an exponentially large integer\n                                             √\n                                         4n+1 2nλ (L∗ )λ (L)                            √\nsuch that R > max{22n+2 nλn (L)2 , 2             n\n                                                αq\n                                                        n\n                                                             , 23n λn (L∗ )}. Let r0 > 4 nηϵ (L)/α be the\nwidth parameter of the |DGS⟩ problem.\n    Assume there exists quantum algorithms that can solve S|LWE⟩phase (r,x) (r,x) for any choice\n                                                                    n,m,q,f,θ   ,Dθ\n                               √                √\nof pair (r, x) such that αqr0 / n < r < 2    2n   2λn (L), x ∈ L /R and dist(x, L∗ ) ≤ αq/r, with\n                                                                ∗\n\nm = 2  o(n)  samples and in time complexity T . Then there exists a quantum algorithm     that can\n                          −Ω(n)\n                                                                                  P\ngenerate a state that is 2      -close to the discrete Gaussian state |DL,r0 ⟩ = v∈L ρr0 (v)|v⟩ in\ntime complexity O((m4 + m3 T )poly(n))."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c020",
+      "kind": "corollary",
+      "locator": "Corollary 57",
+      "statement": "Corollary 57. Under the same assumption used in Theorem 56, there exists quantum algorithms\n for solving GapSVPγ and SIVPγ for γ ∈ Õ(n/α) in time complexity poly(n, m, T )."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c021",
+      "kind": "theorem",
+      "locator": "Theorem 60 (The iterative step)",
+      "statement": "Theorem 60 (The iterative step). Let L be an n-dimensional integer lattice, q > 2 be an integer.\n Define the parameters ϵ ∈ (0, 2−n ), α ∈ (0, 5√1 n ), r > 4qηϵ (L), and a precision parameter R >\n       √ √         √      2n+1 nrλ (L∗ )\n max{2 nr log r, 2αqn , 2      αq\n                                  n\n                                         , 23n λn (L∗ )} as an integer.\n\n            Assume that there exists a quantum algorithm that solves S|LWE⟩phase                     (r,x)   for any x ∈\n                                                                                    n,m,q,f,θ(r,x) ,Dθ\n L∗ /R with dist(x, L∗ ) < αq/r in time complexity   P T . Then there exists a quantum algorithm that,\n given 3m2 n2 discrete Gaussian states |DL,r ⟩ = v∈L ρr (v)|v⟩, produces 3m2 n2 discrete Gaussian\n states that are 2−Ω(n) -close to |DL,r√n/αq ⟩, in time complexity O((m4 + m3 T )poly(n))."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c022",
+      "kind": "theorem",
+      "locator": "Theorem 61",
+      "statement": "Theorem 61. Let L be an n-dimensional integer lattice, define the parameters  √\n                                                                                               ϵ ∈ (0, 2−n ),\n                                                                                √  √             2n+1 nrλ (L∗ )\n              α ∈ (0, 5√1 n ), r > 4qηϵ (L), and a precision parameter R > max{2 nr log r, αq , 2\n                                                                                          2  n\n                                                                                                      αq\n                                                                                                         n\n                                                                                                                }\n              as an integer.\n              Assume that there exists an quantum algorithm that solves S|LWE⟩phase                          (r,x)   for any\n                                                                                         n,m,q,f,θ(r,x) ,Dθ\n              x ∈ L∗ /R with dist(x, L∗ ) < αq/r in time complexity T . Then\n                                                                          P there exists a quantum algo-\n                                    2 2\n              rithm that, given 3m n discrete Gaussian states |DL,r ⟩ = v∈L ρr (v)|v⟩, answers quantum\n              query to CVPL∗ ,αq/r on the support L∗ /R (denoted by |x, y⟩ → |x, y + κL∗ (x)⟩ with x ∈ L∗ /R\n              such that dist(x, L∗ ) ≤ αq/r) up to exponentially small error, with exponentially small dis-\n              turbance to the states |DL,r ⟩, and in time O((m2 + mT )poly(n))."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c023",
+      "kind": "theorem",
+      "locator": "Theorem 63",
+      "statement": "Theorem 63. Let√L be an n-dimensional integer lattice, define the parameters         ϵ ∈ (0, 2−n ), α ∈\n     1                                                                      √ √\n(0, 5√n ), σ ∈ [αq, 2αq], r > 4qηϵ (L), and a precision parameter R > 2 nr log r as an integer.\nGiven a CVPL∗ ,αq/r instance x ∈ L∗ /R and a state |DL,r ⟩ as input, there exists an efficient quantum\nalgorithm that generates a random vector a ← U(Znq ) and a state 2−Ω(n) -close to the following state\n\n                                          ρ√Σ/2 (z(y))|y⟩⟨y| ⊗ |ψta,y ⟩⟨ψta,y |\n                                 X\n                        γta =\n                                     y∈Zn\n                                        R ∩R·B(qL)∗\n\n\n                 σ 2 + r2 ∥x′ ∥2 , s = (L∗ )−1 κL∗ (x) mod q, x′ = x − κL∗ (x), z(y) = y/R − κ(qL)∗ (y/R),\n             p\nwhere t =\n             x′ x′T\nΣ = Irn2 +    σ2\n                      , and the state |ψta,y ⟩ is an S|LWE⟩phase state\n\n                                                            r2 ⟨x′ , z(y)⟩\n                                                    \u0012                      \u0013\n                         a,y\n                                   X\n                       |ψt ⟩ :=          ρt (u) exp 2πi · u                  | ⟨s, a⟩ + u mod q⟩.             (13)\n                                                                 t2\n                                 u∈ZqR /R"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c024",
+      "kind": "lemma",
+      "locator": "Lemma 50",
+      "statement": "Lemma 50. Assume that (βq m + αγqm) log(βq) < λ1 (Lq (A))/2 and βq > m, then\n      the state in Equation (10) is 2−Ω(n) -close to the state\n         X             X                            X\n             ρα (j)|j⟩    |(v + j · s) mod q⟩                 ρβq (x + j · e)|(AT v + x) mod q⟩. (11)\n        j∈Zq          v∈Zn\n                         q                          x∈Zm ,\n                                                ∥x∥<λ1 (Lq (A))/2"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c025",
+      "kind": "lemma",
+      "locator": "Lemma 64",
+      "statement": "Lemma 64. Suppose that q/2 > αq n + σ n, R > 2 nr log r and r > 2qηϵ (L) for\n       ϵ < 2−n , then the state in Equation (14) is 2−Ω(n) -close to the state\n                       X                           X\n                             ρr (v)|v mod R⟩ ⊗          ρσ (u − x′ , v )| ⟨s, a⟩ + u mod q⟩.    (15)\n                     v∈qL+La                          u∈ZqR /R"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c026",
+      "kind": "lemma",
+      "locator": "Lemma 66",
+      "statement": "Lemma 66. Suppose that ϵ < 2−n , R > 2 nr log r, r > 4qηϵ (L) and σ ≥ αq, then the state\n       in Equation (16) is 2−Ω(n) -close to the state\n                         X                                         \u0001\n                                  ρ√Σ (z) exp 2πi La, κ(qL)∗ (y/R) |y⟩\n                      y∈Zn\n                         R ∩R·B(qL)∗\n                                                                                                               (17)\n                                                                   r2 ⟨x′ , z⟩\n                                       X                  \u0012                    \u0013\n                                 ⊗              ρt (u) exp 2πi · u               | ⟨s, a⟩ + u mod q⟩,\n                                                                       t2\n                                     u∈ZqR /R\n\n       where t, s, z, Σ are specified in Theorem 63."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c027",
+      "kind": "theorem",
+      "locator": "Theorem 68",
+      "statement": "Theorem 68. Let L be an n-dimensional integer lattice, define the parameters\n                                                                          √\n                                                                                   ϵ ∈ (0, 2−n ), α ∈\n                                                              √  √\n(0, 5√1 n ), r > 4qηϵ (L), and a precision parameter R > max{2 nr log r, 2αqn } as an integer.\n    Assume that there exists a quantum algorithm A that, given m samples of independently uni-\nformly random vector a ∈ Znq and state γ√ a\n                                            2αq\n                                                , solves the secret vector s in time complexity T\nwith probability 1 − 2−Ω(n) . Then there exists a quantum algorithm that, given a CVPL∗ ,αq/r in-\nstance x ∈ L∗ /R and 3m2 n states |DL,r ⟩ as input, outputs s = (L∗ )−1 κL∗ (x) mod q with probability\n1 − 2−Ω(n) in time O((m2 + mT )poly(n))."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c028",
+      "kind": "corollary",
+      "locator": "Corollary 71",
+      "statement": "Corollary 71. Let L be an n-dimensional integer lattice, define the parameters      √\n                                                                                           ϵ ∈ (0, 2−n ),\n         1                                                             √ √        2   n 22n+1 nrλn (L∗ )\nα ∈ (0, 5√n ), r > 4qηϵ (L), and a precision parameter R > max{2 nr log r, αq ,               αq         } as\nan integer. Assume that there exists a quantum algorithm A that, given m samples of uniformly\nrandom vector a ∈ Znq and state γ√  a\n                                      2αq\n                                          , solves the secret vector s in time complexity T . Then there\nexists an algorithm that given a CVPL∗ ,αq/r instance x ∈ L∗ /R and 3m2 n2 states |DL,r ⟩ as input,\noutputs κL∗ (x) with probability 1 − 2−Ω(n) in time O((m2 + mT )poly(n))."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c029",
+      "kind": "lemma",
+      "locator": "Lemma 72",
+      "statement": "Lemma 72. Let L ⊆ Rn be a lattice, u ∈ Rn be a fixed vector, ϵ ∈ (0, 1) be a small error parameter,\nσ be a positive real number with σ > 2ηϵ (L). Then we have\n                             X\n                                  ρ1/σ (x − u) < ρ1/σ (u − κL∗ (u)) + ϵ.\n                                 x∈L∗\n\nIf u’s closest vectors in L∗ are not unique, then κL∗ (u) can be an arbitrary one of the closest\nvectors."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c030",
+      "kind": "lemma",
+      "locator": "Lemma 73",
+      "statement": "Lemma 73. Let L ⊆ Rn be a lattice, u√∈ Rn be a fixed vector, ϵ ∈ (0, 1) be a small error parameter,\nσ be a positive real number with σ > 2 2ηϵ (L). Then we have\n                     X\n                        ρ1/σ (x − u) < ρ1/σ (κL∗ (u) − u) + ϵ · ρ√2/σ (κL∗ (u) − u).\n                    x∈L∗\n\nIf u’s closest vectors in L∗ are not unique, then κL∗ (u) can be an arbitrary one of the closest\nvectors."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "目前只有渐近词汇与语句形状（subExpProfile、PolyBounded、RunsInTime、Negligible 等）以及若干把上界写进结论的语句，没有任何定理真正建立上述界。现有算法模型的时间与样本计数只以单个 n 索引，无法表达同时依赖 n、q、m、ℓ、T 的界；且只记录 O 方向，原文 2^{Θ(·)} 的下界方向没有对应字段。故本维直接成果未开始，保持 D。",
+      "rank": "D",
+      "target": "论文对时间与样本随规模变化给出的界：Theorem 32 / Corollary 34 的 2^{Θ(√(n log q))} 时间与 ℓ=2^{Θ(√(n log q))} 样本；Theorem 38 的 poly(n,ℓ,log q) 时间（概率 1−negl(n) over A）；Theorem 48 的 O((T+ℓ·poly(n,q))·mγ²q²)，其中 T=2^{o(n)}、ℓ=2^{o(n)}；Theorem 56 / 60 的 O((m⁴+m³T)poly(n))；Theorem 61 / 68 / Corollary 71 的 O((m²+mT)poly(n))；Corollary 57 的 poly(n,m,T)；以及 Table 2 中 C|LWE⟩ 的 Õ(n) 相对 [DFS24] 的 Õ(nr) 与样本前提 m ≥ 2ℓn·ω(log n)。"
+    },
+    "circuit": {
+      "boundary": "没有线路语义，只有两条 Prop 桩：高斯基线路与 gaussian_state_preparation 都只断言存在某个酉矩阵及外挂的门数/维数谓词，不含门序列、寄存器过程或组合顺序，无法核验指令语义或原文的误差保证。可复用的已证线路事实只有局部 QFT 的矩阵与门数等式，其维数为 2^n，覆盖不到原文对任意整数 q 的 QFT_q。故本维仍为 D。",
+      "rank": "D",
+      "target": "论文的线路/程序构造目标：Lemma 29 用 poly(log q) 个基本门实现 QFT_q；Lemma 30 用量子拒绝采样把 |φ_f⟩ 变为 ∑ γ(x)f(x)/√M 的态，成功概率 M；Lemma 31 在 2n⌈n^c log n⌉ qubit 上用 poly(n) 规模酉把 |0⟩ 送到与 |σ_{n,R}⟩ 迹距离 2^{−Ω(n)} 的态；Lemma 37 用 poly(log t) 线路实现 ∑_{d∈Z_t}|d⟩⟨ψ_d| 及其三步相位回踢分解；Theorem 38 的相干 Aᵀs+x 与二次相位层；Theorem 45 第 2 步的相干映射 (j,v,x)↦Aᵀv−j(Aᵀs+e)+x；§5.2 的 QFT_{Z_q^n} 与 QFT_{Z_q}；Theorem 63 第 4 步的 QFT_R；Theorem 61 证明中由延迟测量得到的酉 U 与 U†。"
+    },
+    "math": {
+      "boundary": "已形式化的是局部数学片段：有限维归一化纯态迹距离界（Lemma 26 的定量 2ε/μ 上界）、条件高斯振幅配方、有限寄存器 Fourier 读出的均匀性与包络平移、欧氏尾域包含，以及一维整数格上的 Poisson 求和特例。短向量代表元的唯一性、态制备成功率、整数高斯延拓与 Poisson 求和的误差、高斯尾质量界仍未证明；Theorem 32/38/48/56 等端到端结论尚未闭合，故只给 C。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QuantumLWE25/MainResults/StateDistance/NormalizedTraceBound.lean",
+          "fqn": "Qatlib.Papers.QuantumLWE25.MainResults.trace_distance_normalize_le",
+          "note": "对非零有限维复向量，证明 Lemma 26 的归一化外积迹距离上界 2ε/μ；精确重叠公式与其余条件未覆盖。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QuantumLWE25/MainResults/LweToPhase/EdcpGaussianAmplitude.lean",
+          "fqn": "Qatlib.Papers.QuantumLWE25.MainResults.edcp_gaussian_amplitude_factorization",
+          "note": "在短代表元 x 与误差 e 固定时，把高斯权重按源宽度与中心因子化为与寄存器标签无关的正因子；高效制备、唯一性与成功率仍缺。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QuantumLWE25/MainResults/LweToPhase/EdcpFourierReadout.lean",
+          "fqn": "Qatlib.Papers.QuantumLWE25.MainResults.edcp_fourier_uniform_readout",
+          "note": "有限向量寄存器上的第一次正号 Fourier 变换对任意归一化包络给出带偏移与秘密相位的均匀读出。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QuantumLWE25/MainResults/LweToPhase/EdcpFourierReadout.lean",
+          "fqn": "Qatlib.Papers.QuantumLWE25.MainResults.edcp_fourier_translates_envelope",
+          "note": "第二次 Fourier 变换把有限包络平移负的秘密内积并保留分支前因子；整数高斯延拓、Poisson 求和与运行时间界仍缺。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QuantumLWE25/MainResults/LweToPhase/EdcpGaussianAmplitude.lean",
+          "fqn": "Qatlib.Papers.QuantumLWE25.MainResults.edcp_shifted_norm_ge_tail_radius",
+          "note": "在截断分离条件下，平移后的向量对所有短标签都留在欧氏尾半径之外；离散高斯尾和与指数迹距离结论仍缺。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumLWE25/MainResults/PoissonSummation/SourcePoissonSummation.lean",
+          "fqn": "Qatlib.Papers.QuantumLWE25.MainResults.poisson_summation_integer",
+          "note": "只覆盖一维整数格与 Schwartz 函数的 Poisson 求和特例，不是 Lemma 10 的一般格形式。"
+        }
+      ],
+      "rank": "C",
+      "target": "论文的数学主张：Theorem 32 对可高效计算且 DFT_q(f) 在两个互素差分点 j1,j2 上均大于 2^{−√(n log q)} 的归一化振幅 f，以 ℓ=2^{Θ(√(n log q))} 个 S|LWE⟩ 样本、2^{Θ(√(n log q))} 时间恢复 s∈Z_q^n；Corollary 34 的高斯振幅加已知线性相位 exp(2πice/q)；Theorem 36 的 center finding；Theorem 38 与 Lemma 39 的复高斯二次相位态制备及求解；§5 的 EDCP 归约（Theorem 45/46/48/53）；§6 的 |D_{L,r}⟩ 归约（Theorem 56/60/61/63/68 与 Corollary 71）；以及支撑上述结果的 Lemma 10/18/26/28/50/64/66/72/73。"
+    },
+    "resource": {
+      "boundary": "没有任何费用被计数证明。样本计数 sampleCount 只作为算法模型的字段存在，并被个别语句直接钉住；qubit 数与门数只作为语句内部等式或谓词出现，没有可核验的计费对象。Theorem 48 的 mγ²q² 重数只出现在 timeCost 的上界因子中，同样未证。故本维直接成果未开始，保持 D。",
+      "rank": "D",
+      "target": "论文给出的费用口径：样本数（Theorem 32 的 ℓ=2^{Θ(√(n log q))} 个 S|LWE⟩ 样本；Theorem 38 的 m=2ℓn·ω(log n)、Table 2 的 Õ(n)；Theorem 68 的 3m²n 个 |D_{L,r}⟩；Theorem 60 / 61 / Corollary 71 的 3m²n²；Theorem 68 第 1 步的 n 个经典 LWE 样本）、qubit 数（Lemma 31 的 2n⌈n^c log n⌉）、门数（Lemma 29 的 poly(log q)、Lemma 37 的 poly(log t)、Lemma 31 的 poly(n)），以及 Theorem 48 对 E∈[mγ²q²] 的枚举重数。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "QuantumLWE25",
+  "relations": [],
+  "source": {
+    "kind": "paper",
+    "sha256": "d6ae2b4a9c14319e76df52631c466159086bb4f2d24b840b1f984bfddd9649cf",
+    "url": "https://arxiv.org/abs/2310.00644v2",
+    "version": "v2"
+  },
+  "summary": "本文研究带量子振幅的 LWE 变体 S|LWE⟩ 与 C|LWE⟩：误差 e 被编码进量子态振幅 ∑_e f(e)|⟨a,s⟩+e mod q⟩。论文围绕实高斯、复高斯以及带线性或二次相位的振幅，给出三类结果：(1) 对完全已知的归一化振幅，将 Kuperberg sieve 与量子拒绝采样结合，在 ℓ=2^{Θ(√(n log q))} 个 S|LWE⟩ 样本、2^{Θ(√(n log q))} 时间内恢复秘密 s（Theorem 32 / Corollary 34）；(2) 对复高斯（含二次虚相位）振幅，利用虚部测量与中国剩余定理在 poly(n) 时间、Õ(n) 样本内求解 S|LWE⟩/C|LWE⟩（Theorem 38 / Lemma 39），并据此构造 witness-oblivious LWE sampler（Corollary 42 / 44），把核心量子采样器的样本复杂度从 [DFS24] 的 Õ(nr) 降到 Õ(n)；(3) 对带小未知相位的实高斯振幅，分别经 extrapolated DCP 和量子化 Regev 迭代归约，给出从标准 LWE 或最坏情形 GapSVP/SIVP 到 S|LWE⟩_phase 的多项式时间量子归约（Theorem 48 / 56），并指出未知相位是进一步设计高效量子算法的障碍。",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "statement": "For every quantum algorithm model QuantumAlgo with input and output types indexed by n, every n, every input x and every output y, the transition probability prob n x y is nonnegative."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "For every quantum algorithm model QuantumAlgo, every n and every input x, the probabilities prob n x y over all outputs y sum to 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "statement": "For every n, lattice instance L, vector x and proof h that some vector y is a closest vector to x in L, the chosen vector closestVector L x h is itself a closest vector to x in L."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumLWE25.MainResults.QuantumAlgo.prob_nonneg",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumLWE25.MainResults.QuantumAlgo.prob_sum",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QuantumLWE25.MainResults.closestVector_spec",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c016"
+      ],
+      "fqn": "Qatlib.Papers.QuantumLWE25.MainResults.edcp_fourier_translates_envelope"
+    },
+    {
+      "claims": [
+        "c016"
+      ],
+      "fqn": "Qatlib.Papers.QuantumLWE25.MainResults.edcp_fourier_uniform_readout"
+    },
+    {
+      "claims": [
+        "c015"
+      ],
+      "fqn": "Qatlib.Papers.QuantumLWE25.MainResults.edcp_gaussian_amplitude_factorization"
+    },
+    {
+      "claims": [
+        "c024"
+      ],
+      "fqn": "Qatlib.Papers.QuantumLWE25.MainResults.edcp_shifted_norm_ge_tail_radius"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QuantumLWE25.MainResults.poisson_summation_integer"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumLWE25.MainResults.trace_distance_normalize_le"
+    }
+  ],
+  "title": "LWE with Quantum Amplitudes: Algorithm, Hardness, and Oblivious Sampling",
+  "venue": "CRYPTO 2025 的修订稿；ePrint 最后更新 2025-06-22",
+  "year": "2025"
+}

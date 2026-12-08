@@ -1,0 +1,590 @@
+{
+  "arxiv_id": "1308.5424",
+  "authors": [
+    "Dominic W. Berry",
+    "Richard Cleve",
+    "Rolando D. Somma"
+  ],
+  "cite_key": "HamEvoPrec13",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c003",
+      "kind": "theorem",
+      "locator": "Theorem 1",
+      "statement": "Theorem 1. A Hamiltonian $H$ acting on n qubits with sparseness d (at most d nonzero entries in each row/column) and an oracle for the values and positions of the nonzero elements can be simulated with accuracy $\\varepsilon$ for time t with\r\n\r\n$$\r\nO \\left(\\left[ d ^ {2} \\tau + \\log (1 / \\varepsilon) \\right] \\log^ {3} \\left[ d \\left(\\tau + \\tau^ {\\prime}\\right) / \\varepsilon \\right] n ^ {c}\\right) \\tag {1}\r\n$$\r\n\r\ncalls to the oracle and additional (one- and two-qubit) gates, where $\\tau : = \\| H \\| t$ , $\\tau ^ { \\prime } : = \\| H ^ { \\prime } \\| t$ , and c is a constant."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c004",
+      "kind": "lemma",
+      "locator": "Lemma 1",
+      "statement": "Lemma 1. A 1-sparse real or imaginary Hamiltonian $G$ can be approximated within max-norm distance $\\gamma$ via an equally weighted sum of $O ( \\| G \\| _ { \\operatorname* { m a x } } / \\gamma )$ commuting selfinverse Hamiltonians."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c005",
+      "locator": "Supplemental high-probability oracle-query cap, Eq.(12)",
+      "statement": "For the sparse Hamiltonian simulation model of Theorem1, write tau=||H||t and tau_prime=||H_prime||t with interval-maximum norms. In the asymptotic regime with logarithms bounded below by constants, the source algorithm can cap oracle queries at O([d^2 tau log(d tau/epsilon)/loglog(d tau/epsilon)+log(1/epsilon)log(d tau/epsilon)] log_star n), while extra gates are capped at O([d^2 tau+log(1/epsilon)] log^3[d(tau+tau_prime)/epsilon] n^c). The probability of exceeding these caps is O(epsilon); aborting on cap exceedance adds only O(epsilon) error. The log_star n factor comes from the sparse decomposition oracle overhead."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "已有取整误差与 ℓ 的显式关系（g/(2ℓ)≤γ 且 4ℓγ≤2g+4γ）以及 Chernoff 指数与线性封顶算术；尚未在 Lean 中把 r=Θ((Mt)²(‖H‖²+‖H′‖)/ε)、k1 与 Eq. (1)/(12) 的渐近组合闭合。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/HamEvoPrec13/MainResults/SparseDecomposition.lean",
+          "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.lemma_one_decomposition",
+          "note": "显式给出 ℓ 与误差、项数之间的定量关系，单点支撑 Lemma 1 的 O(‖G‖max/γ)，不组合 Theorem 1 的渐近。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/HamEvoPrec13/QueryCap/CapArithmetic.lean",
+          "fqn": "Qatlib.Papers.HamEvoPrec13.QueryCap.cap_failure_prob_le",
+          "note": "Chernoff 失败概率 ≤e^{-L} 的指数比较，对应 Eq. (14)-(17) 的封顶论证；不含段尝试随机游走模型。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/HamEvoPrec13/QueryCap/CapArithmetic.lean",
+          "fqn": "Qatlib.Papers.HamEvoPrec13.QueryCap.cap_linear_bound",
+          "note": "N=2T+λ 的线性化 50(T+L)，仅为 Eq. (14) 的标量算术。"
+        }
+      ],
+      "rank": "C",
+      "target": "核定 Eq. (1) 随 d、τ、τ′、ε、n 的 oracle 与额外门联合上界，Appendix Eq. (12)-(13) 的高概率查询/门封顶，以及 Lemma 1 的 O(‖G‖max/γ) 项数。"
+    },
+    "circuit": {
+      "boundary": "现有 Lean 只有矩阵层分解、块自逆与投影恒等式；没有寄存器/ancilla 词、oracle 接口实例化、测量结果语义或失败概率的实际线路模型，故线路维直接证明尚未开始。",
+      "covered_by": [],
+      "rank": "D",
+      "target": "实现并验证原文步骤 1-6：稀疏分解、Lie-Trotter 词、Eq. (5)-(6) 的 R/P 单控制位与 controlled-U_l、段内 Hamming 权截断/压缩，以及失败段的递归撤销与重做。"
+    },
+    "math": {
+      "boundary": "已证对称实 1-sparse 矩阵的完整分解：配对结构、按 (±1,0) 舍入、取整误差 g/(2ℓ)、项数界与显式自逆交换矩阵族；另证投影恒等式与 Chernoff 封顶算术。未覆盖纯虚 σ_y 情形、时间相关 Lie-Trotter 误差、R/P 测量成功概率的端到端传递及封顶中止的 O(ε) 总误差。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/HamEvoPrec13/MainResults/SparseDecomposition.lean",
+          "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.lemma_one_decomposition",
+          "note": "完整类型给出 ∃ℓ 与 ±1 系数、自逆、两两交换的 1-sparse 矩阵族，entrywise 误差 ≤γ；仅限实对称 1-sparse，不含纯虚或整段模拟。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/HamEvoPrec13/MainResults/MatchedBlocks.lean",
+          "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.matchedBlock_mul_self",
+          "note": "MatchedUnit 下 matchedBlock 自乘为单位阵，支撑分解项的自逆性；不含 Trotter 或测量误差。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/HamEvoPrec13/MainResults/TheoremCore.lean",
+          "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.proj_orthogonal",
+          "note": "自逆 U 的 (1±U)/2 正交投影恒等式，仅支撑步骤 4 测量代数，非线路语义。"
+        }
+      ],
+      "rank": "C",
+      "target": "覆盖 Lemma 1 的实或纯虚 1-sparse Hamiltonian 等权自逆分解，以及 Theorem 1 的时间相关 Lie-Trotter 稀疏模拟精度、分段测量/压缩与递归纠错形成的端到端 O(ε) 误差。"
+    },
+    "resource": {
+      "boundary": "已有段尝试上界 N=O(T+log(1/ε)) 的线性化 50(T+L)、Chernoff 指数界与分解族规模 4ℓ；但没有 oracle 调用计数模型、受控 U_l 门数、log* n 分解开销与递归纠错查询的统一执行账本。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/HamEvoPrec13/QueryCap/CapArithmetic.lean",
+          "fqn": "Qatlib.Papers.HamEvoPrec13.QueryCap.cap_linear_bound",
+          "note": "段尝试数的标量上界；不是 oracle 或门计数。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/HamEvoPrec13/MainResults/SparseDecomposition.lean",
+          "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.lemma_one_decomposition",
+          "note": "分解族规模为 4ℓ（含对角/非对角与符号）的显式上界，仅为矩阵项数。"
+        }
+      ],
+      "rank": "C",
+      "target": "按原文分别计量 H 的位置/取值 oracle 调用与额外一、二量子位门；Theorem 1 给联合上界，Appendix 给以 O(ε) 概率超出的查询 Eq. (12) 与门 Eq. (13) 封顶及中止误差。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "HamEvoPrec13",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] R. P. Feynman, International Journal of Theoretical Physics 21, 467 (1982).",
+      "target": "ext:3430"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] S. Lloyd, Science 273, 1073 (1996).",
+      "target": "ext:3431"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] D. Aharonov and A. Ta-Shma, in Proceedings of the 35th ACM Symposium on Theory of Computing, 2003 (ACM, New York, 2003), pp. 20–29.",
+      "target": "ext:3432"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] A. M. Childs, R. Cleve, S. P. Jordan, and D. Yonge-Mallo, Theory of Computing 5, 119 (2009).",
+      "target": "ext:3433"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] A. W. Harrow, A. Hassidim, and S. Lloyd, Phys. Rev. Lett. 103, 150502 (2009).",
+      "target": "ext:3434"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] A. M. Childs, Ph.D. thesis, Massachusetts Institute of Technology, 2004.",
+      "target": "ext:3435"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] D. W. Berry, G. Ahokas, R. Cleve, and B. C. Sanders, Commun. Math. Phys. 270, 359 (2007).",
+      "target": "ext:3436"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] A. M. Childs and R. Kothari, Theory of Quantum Computation, Communication, and Cryptography (TQC 2010), Lecture Notes in Computer Science 6519, 94 (2011).",
+      "target": "ext:3437"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] N. Wiebe, D. W. Berry, P. Høyer, and B. C. Sanders, J. Phys. A: Math. Theor. 44, 445308 (2011).",
+      "target": "ext:3438"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] N. Wiebe, D. W. Berry, P. Høyer, and B. C. Sanders, J. Phys. A: Math. Theor. 43, 065203 (2010).",
+      "target": "ext:3439"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] A. M. Childs, Commun. Math. Phys. 294, 581 (2009).",
+      "target": "ext:3440"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] D. W. Berry and A. M. Childs, Quantum Information and Computation 12, 29 (2012).",
+      "target": "ext:3441"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] K. R. Brown, R. J. Clark, and I. L. Chuang, Phys. Rev. Lett. 97, 050504 (2006).",
+      "target": "ext:3442"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] K. L. Brown, W. J. Munro, and V. M. Kendon, Entropy 12, 2268 (2010).",
+      "target": "ext:3443"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] D. Poulin, A. Qarry, R. D. Somma, and F. Verstraete, Phys. Rev. Lett. 106, 170501 (2011).",
+      "target": "ext:3444"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] R. Cleve, D. Gottesman, M. Mosca, R. Somma, and D. Yonge-Mallo, In Proc. 41st ACM Symposium on Theory of Computing, pp. 409–416 (2009).",
+      "target": "ext:3445"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] D. W. Berry, R. Cleve, and S. Gharibian, Quantum Information and Computation (accepted May 2013); arXiv:1211.4637.",
+      "target": "GateEffSim12"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] H. Chernoff, Annals of Mathematical Statistics 23, 493 (1952).",
+      "target": "ext:3447"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "9d2e71a589ea590c2fef1bde5859998260737e380ffb92dae56bbff95bb972b3",
+    "url": "https://arxiv.org/pdf/1308.5424v3",
+    "version": "v3"
+  },
+  "summary": "Berry, Cleve and Somma give a quantum algorithm for sparse Hamiltonian simulation whose cost in oracle calls and additional one- and two-qubit gates is polynomial in log(1/epsilon), an exponential improvement in precision over earlier methods, with near-linear scaling in time and only logarithmic dependence on the norm of the time derivative of H. The algorithm decomposes a d-sparse, time-dependent H into O(d^2) 1-sparse real or imaginary pieces, approximates the time-ordered exponential by a low-order Lie-Trotter product over r = Theta((M t)^2 (||H||^2 + ||H'||)/epsilon) intervals, and replaces each 1-sparse piece by an equally weighted sum of O(||G||max/gamma) commuting self-inverse Hamiltonians (Lemma 1), each simulated with a single ancilla qubit, a controlled operation and a measurement. Segment-wise concentration bounds, Hamming-weight truncation and compression, and a recursive fault-correction procedure cap the oracle queries at Eq. (12) and the additional gates at Eq. (13) with probability O(epsilon) of exceeding the caps. Theorem 1 states the combined bound O([d^2 tau + log(1/epsilon)] log^3[d(tau + tau')/epsilon] n^c) with tau = ||H|| t and tau' = ||H'|| t.",
+  "supplemental_results": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.IsOneSparse.column_unique"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.MatchedUnit.diag_pair"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.MatchedUnit.inv"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.MatchedUnit.off_fixed"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.MatchedUnit.off_pair"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.MatchedUnit.orthogonal"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.MatchedUnit.unit"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.abs_diagRound_le"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.abs_offRound_le"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.abs_round_le_of_abs_le"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.abs_sub_round_granularity"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.diagCoeff_pair"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.diagPiece_matchedUnit"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.diagPiece_sum_apply"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.diagRound_eq_round"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.diagRound_eq_zero"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.diagRound_pair"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.eq_self_or_eq_mateZero"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.exp_sum_of_pairwise_commute"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.gamma_sqrt_d"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.indicator_mul_zero"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.indicator_unit"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.lemma_one_decomposition"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.matchedBlock_diag"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.matchedBlock_isOneSparse"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.matchedBlock_isSymm"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.matchedBlock_mul_comm"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.matchedBlock_mul_self"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.matchedBlock_off"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.matchedBlock_off'"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.matchedBlock_other"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.mateZero_diag_eq_zero"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.mateZero_eq_of_ne"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.mateZero_eq_self_iff"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.mateZero_eq_self_of_not_exists"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.mateZero_involutive"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.mateZero_mateZero"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.mateZero_spec_of_exists"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.mateZero_value_comm"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.mateZero_zero_of_ne"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.offCoeff_pair"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.offPiece_matchedUnit"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.offPiece_sum_apply"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.offRound_eq_round"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.offRound_eq_zero"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.offRound_pair"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.projQ_idempotent"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.proj_add"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.proj_idempotent"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.proj_orthogonal"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.signed_one_unit"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.sum_paperPiece_apply"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.sum_paperPiece_eq"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.sum_unitCoeff"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.unitCoeff_eq_one_or_zero_or_neg"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.MainResults.unitCoeff_zero"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.QueryCap.cap_exponent_ge"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.QueryCap.cap_failure_prob_le"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.QueryCap.cap_linear_bound"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.QueryCap.chernoff_exponent_identity"
+    }
+  ],
+  "title": "Exponential improvement in precision for Hamiltonian-evolution simulation",
+  "venue": "arxiv",
+  "year": "2013"
+}

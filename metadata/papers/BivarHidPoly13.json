@@ -1,0 +1,336 @@
+{
+  "arxiv_id": "1305.1543",
+  "authors": [
+    "Thomas Decker",
+    "Peter Høyer",
+    "Gábor Ivanyos",
+    "Miklos Santha"
+  ],
+  "cite_key": "BivarHidPoly13",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c001",
+      "locator": "Theorem 1",
+      "statement": "Let F be a finite field and D a fixed constant. For f(x)=sum_(s=1)^D nu_s x^s in F[x], in the identifiable polynomial-function regime of the source (in particular fixed degree below the field size), there is a quantum algorithm which, given O(1) normalized level-set states |F|^(-1/2) sum_(x in F)|w+f(x)>|x> for various unknown offsets w in F, recovers the coefficients nu_1,...,nu_D in time polynomial in log|F|, with the error-reduction convention of the paper."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "Theorem 2",
+      "statement": "Let D and D_prime be fixed constants, and let g(y)=sum_(s=0)^D_prime mu_s y^s be a fixed known nonconstant polynomial over the finite field F. Let f(x)=sum_(s=1)^D nu_s x^s have unknown coefficients and zero constant term, in the identifiable polynomial-function regime of the source. Given a quantum oracle mapping |y>|x>|0> to |y>|x>|E(g(y)-f(x))>, where E is an unknown injective encoding of F, the coefficients nu_1,...,nu_D can be found in time polynomial in log|F|. The algorithm verifies coefficient guesses with the oracle."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c003",
+      "locator": "Theorem 3",
+      "statement": "Fix constants m,r,D. Let f:F->F^m have f_i(x)=sum_(s=1)^D a_is(v)x^s, where a_is(v)=sum_(j=1)^r a_isj v_j are known homogeneous linear functions of the unknown parameter vector v in F^r. In the identifiable setting of the source phase-linearization algorithm (coefficient map injective and polynomial-function representation unambiguous), O(1) normalized states |F|^(-1/2) sum_(x in F)|w+f(x)>|x> with unknown offsets w in F^m suffice to recover v in time polynomial in log|F|. Without injectivity one can at most recover the induced polynomial coefficient vector, not all coordinates of v."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c004",
+      "locator": "Corollary 4",
+      "statement": "For fixed m,D and f(x)=(sum_(s=1)^D nu_1s x^s,...,sum_(s=1)^D nu_ms x^s) over F in the source identifiable polynomial-function regime, a quantum algorithm given O(1) normalized states |F|^(-1/2) sum_(x in F)|w+f(x)>|x> with various unknown w in F^m recovers all nu_is in time polynomial in log|F|."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "No time, query or space bound is proved. The existing recovery map is a classical choice construction reading the whole F -> F amplitude table (theorem1_recovery, recoverFromLevelSet_spec assume the full amplitude function as input), so there is no executable complexity account; the constant-copy recursion, the bit complexity of field arithmetic and the original failure budget are still to be unified.",
+      "rank": "D",
+      "target": "Prove, in the paper's accounting, that for constant D, m, r the algorithms use O(1) input states and time polynomial in log|F|, with each oracle query counted as one time step, and with delta solving, the finite-field QFT, Berlekamp root finding, the D+1-point verification and the constant-probability repetition all charged into the total polylogarithmic cost."
+    },
+    "circuit": {
+      "boundary": "No gate words, register machine process or quantum-state semantics exist: levelSetAmplitude : (F -> F) -> F -> (F -> F) only records the amplitude-labelling function, and phaseLinearization_linear_in_x is a scalar algebra identity on exponents. Normalization, measurement post-selection, the abort branches and the order of oracle composition are all unmodelled.",
+      "rank": "D",
+      "target": "Construct and verify the paper's normalized level-set states |F|^(-1/2) sum_x |w+f(x)>|x>, the finite-field QFT with measurement, the auxiliary uniform register in superposition, the delta_i x shifts, the inverse QFT, the recursive elimination of high-degree phase terms (with the power-of-characteristic case of Subsection 2.6), and the Section 3 fibre map U_g together with the oracle verification."
+    },
+    "math": {
+      "boundary": "Present: identifiability from the full level-set amplitude function when D < |F| (hiddenPoly_determined_by_levelSetAmplitude), uniqueness of two independent linear constraints (twoConstraints_determine), uniqueness of coefficients from D+1 verified distinct points (theorem2_verification_determines), uniqueness for an invertible linear system supplied as a hypothesis (theorem3_parameters_determined, corollary4_coefficients_determined) and the one-step quadratic elimination identity (phaseLinearization_linear_in_x). Missing: the QFT, measurement, phase-linearization experiment itself, its success probability and error reduction, and the invertibility/injectivity of the coefficient map is an input assumption rather than a consequence (theorem3_parameters_determined takes IsUnit A externally); the non-injective case is a confirmed counterexample recorded as erratum e001, so the printed Theorem 3 needs an identifiability caveat.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BivarHidPoly13/MainResults/SourceTheorem1.lean",
+          "fqn": "Qatlib.Papers.BivarHidPoly13.MainResults.theorem1_recovery",
+          "note": "Classical all-table recovery: for D < |F| there is a map from the amplitude function to coefficients that inverts levelSetAmplitude (hiddenPoly D nu) w. This is the correctness core of Theorem 1, not a polynomial-time quantum algorithm."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BivarHidPoly13/MainResults/HiddenPolyModel.lean",
+          "fqn": "Qatlib.Papers.BivarHidPoly13.MainResults.hiddenPoly_determined_by_levelSetAmplitude",
+          "note": "Identifiability: if two offsets w, w' and coefficient vectors nu, nu' (D < |F|) give the same level-set amplitude function on all of F, then nu = nu'. Supplies the uniqueness behind the level-set input model, without state preparation or measurement."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/BivarHidPoly13/MainResults/SourceTheorem1.lean",
+          "fqn": "Qatlib.Papers.BivarHidPoly13.MainResults.twoConstraints_determine",
+          "note": "Two linear equations with nonzero determinant determine the two unknowns. Does not cover how the quantum algorithm obtains the constraints or the probability that they are independent."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/BivarHidPoly13/MainResults/SourceTheorem2.lean",
+          "fqn": "Qatlib.Papers.BivarHidPoly13.MainResults.theorem2_verification_determines",
+          "note": "Given D+1 points with distinct x-coordinates where hiddenPoly D nu and hiddenPoly D nu' agree up to one additive constant c, nu = nu'. Only the uniqueness step of the Theorem 2 verification; the oracle sampling, fibre map U_g and Berlekamp root finding are not formalized."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/BivarHidPoly13/MainResults/SourceTheorem3.lean",
+          "fqn": "Qatlib.Papers.BivarHidPoly13.MainResults.theorem3_parameters_determined",
+          "note": "An invertible matrix equation A v = beta has at most one solution. The invertible system is an external hypothesis; the recursion that produces it from level-set states is not proved, and the r = mD bridge for Corollary 4 is not constructed."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/BivarHidPoly13/MainResults/ParameterIdentifiability.lean",
+          "fqn": "Qatlib.Papers.BivarHidPoly13.MainResults.source_parameter_collision",
+          "note": "Counterexample direction: with m = D = r = 1, zero coefficient data and v = 0, v' = 1, both parameter vectors give identical labels w + f(x) for every offset and every x. So Eq. (6) admits non-injective coefficient maps and the printed Theorem 3 cannot determine v in general (erratum e001)."
+        }
+      ],
+      "rank": "C",
+      "target": "Cover Theorem 1 (constant-degree hidden polynomial recovery from level-set states), Theorem 2 (oracle version with guess verification), Theorem 3 (linearly parametrized vector-valued recovery) and Corollary 4; keep the fixed constants, the zero constant term, the unknown offsets and the identifiability premises."
+    },
+    "resource": {
+      "boundary": "No bound is proved on the number of state copies, oracle calls, gates, samples or the time budget; the quadratic algebraic identity of one elimination step provides no resource count, and the constant-probability outer loop of Theorem 2 is not given an explicit repetition budget.",
+      "rank": "D",
+      "target": "Account for the O(1) level-set input states, unit-cost oracle queries, the six input states used in the quadratic case and the 36 in the cubic illustration, the constant state count of the general recursion by r = mD, the delta-solving and root-finding overhead, and the D+1-point verification with its repetition strategy in Section 3."
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "BivarHidPoly13",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] A. Childs, L. Schulman and U. Vazirani (2007), Quantum Algorithms for Hidden Nonlinear Structures, In: Proc. 48th IEEE Symposium on Foundations of Computer Science (FOCS), pp. 39-404. arxiv:0705.2784, doi:10.1109/FOCS.2007.18.",
+      "target": "HiddenNonlin07"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] T. Decker, G. Ivanyos, M. Santha and P. Wocjan (2011), Hidden symmetry subgroup problems, Technical report arxiv:1107.2189 [quant-ph]; SIAM J. Comput, to appear. Technical report, 2011. arxiv:1107.2189.",
+      "target": "ext:3268"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] T. Decker, J. Draisma and P. Wocjan (2009), Quantum algorithm for identifying hidden polynomial function graphs, Quantum Inform. Comput., Vol. 9, pp. 0215 - 0230. arxiv:0706.1219.",
+      "target": "HiddenPoly07"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] D. Bacon, A. Childs and W. van Dam (2005), From optimal measurement to efficient quantum algorithms for the hidden subgroup problem over semidirect product groups, In: Proc. 46th IEEE Symposium on Foundations of Computer Science (FOCS), pp. 469-478. arxiv:0504083, doi:10.1109/SFCS.2005.38.",
+      "target": "ext:3270"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] W. van Dam, S. Hallgren and L. Ip (2006), Quantum algorithms for some hidden shift problems, SIAM J. Comput., Vol. 36, p. 763-778. arxiv:0211140, doi:10.1137/S009753970343141X.",
+      "target": "ext:3271"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] G. Ivanyos, L. Sanselme and M. Santha (2007), An efficient quantum algorithm for the hidden subgroup problem in extraspecial groups, In: Proc. STACS 2007 (LNCS Vol. 4393), pp. 586-597. arxiv:0701235, doi:10.1007/978-3-540-70918-3_50.",
+      "target": "ext:3272"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] C. E. van de Woestijne (2006), Deterministic equation solving over finite fields. PhD thesis, Universiteit Leiden, 2006. hdl:1887/4392.",
+      "target": "ext:3273"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] E. R. Berlekamp (1968), Algebraic Coding Theory, McGraw-Hill, (New York).",
+      "target": "ext:3274"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "2e6396fb7117bdcfd6aa9431dc5694d747b170e9d8960c495fb9b5ef495119da",
+    "url": "https://arxiv.org/pdf/1305.1543v2",
+    "version": "v2"
+  },
+  "summary": "The paper studies the hidden polynomial problem (HPP) and its graph variant (HPGP) over finite fields: given level-set data of an unknown low-degree polynomial, recover its coefficients. It introduces a phase-linearization method: Fourier-transform the level-set superpositions, combine several copies with an auxiliary uniform register, and shift the registers by delta_i*x chosen so that the leading phase terms cancel; iterating this elimination leaves a phase linear in x, whose inverse Fourier transform yields a linear equation in the unknown coefficients. For constant degree D this gives a quantum algorithm using O(1) level-set states that recovers f(x)=sum_{s=1}^D nu_s x^s in time polylogarithmic in |F| (Theorem 1). A parameter-linear generalization (Theorem 3) treats vector-valued f whose coefficients are known homogeneous linear functions of an unknown vector v, with the multidimensional case r=mD as Corollary 4. For the oracle version with F(x,y)=g(y)-f(x) and fixed known g, level-set states are prepared from the oracle through a Berlekamp-based fibre map U_g, and the resulting constant-probability guess is checked with D+1 oracle queries (Theorem 2). The treatment separates degrees that are powers of the characteristic from the others, and the family covered includes diagonal quadratic forms and elliptic/hyperelliptic curves.",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "statement": "For any field F, D : N, coefficient vector nu : Fin D -> F and m : N, the encoded polynomial hiddenPolyPoly D nu (the source polynomial sum_{s=1}^D nu_s x^s written as a Lean polynomial) has m-th coefficient equal to the sum over i : Fin D with i+1 = m of nu i (and 0 when no such i exists)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "For any field F, D : N, nu : Fin D -> F and i : Fin D, the coefficient of x^{i+1} in hiddenPolyPoly D nu equals nu i."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "statement": "For any field F, D : N, nu : Fin D -> F and x : F, evaluating the polynomial hiddenPolyPoly D nu at x agrees with the function hiddenPoly D nu, i.e. with sum_{s=1}^D nu_s x^s."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "statement": "For any field F, D : N and nu : Fin D -> F, the natural degree of hiddenPolyPoly D nu is at most D, matching the paper's fixed degree bound."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s005",
+      "statement": "For any field F, D : N and nu : Fin D -> F, hiddenPoly D nu vanishes at 0; the source polynomial is normalized to have zero constant term."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s006",
+      "statement": "Let F be a finite field and D < |F|. If coefficient vectors nu, nu' : Fin D -> F and offsets w, w' : F yield the same level-set amplitude function x |-> levelSetAmplitude (hiddenPoly D nu) w x, then nu = nu'. Thus the level-set data determine the hidden polynomial's coefficients once the constant term is fixed to zero, consistent with the paper's statement that the polynomial is determined up to an additive constant."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s007",
+      "statement": "For every field F there exist coefficient data a for the linear parametrization of Eq. (6) with m = D = r = 1 and parameter vectors v, v' with v != v' such that w + f_v(x) = w + f_v'(x) for every offset w : Fin 1 -> F and every x : F (take a = 0, v = 0, v' = 1). Hence the level-set states of Theorem 3 are identical for the two parameter vectors, so no number of copies of the input state determines v: the coefficient map v |-> (a_is(v)) must be injective for the printed recovery conclusion to hold."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.BivarHidPoly13.MainResults.coeff_hiddenPolyPoly",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.BivarHidPoly13.MainResults.coeff_hiddenPolyPoly_self",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.BivarHidPoly13.MainResults.corollary4_coefficients_determined"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.BivarHidPoly13.MainResults.corollary4_hiddenFunction_eq"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.BivarHidPoly13.MainResults.corollaryCoeffs_apply"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.BivarHidPoly13.MainResults.hiddenPolyPoly_eval",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.BivarHidPoly13.MainResults.hiddenPoly_determined_by_levelSetAmplitude",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.BivarHidPoly13.MainResults.hiddenPoly_zero",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.BivarHidPoly13.MainResults.natDegree_hiddenPolyPoly_le",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.BivarHidPoly13.MainResults.phaseLinearization_expansion"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.BivarHidPoly13.MainResults.phaseLinearization_linear_in_x"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.BivarHidPoly13.MainResults.recoverFromLevelSet_spec"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.BivarHidPoly13.MainResults.source_parameter_collision",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.BivarHidPoly13.MainResults.theorem1_recovery"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.BivarHidPoly13.MainResults.theorem2_guessVerification_correct"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.BivarHidPoly13.MainResults.theorem2_levelSetCount_identity"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.BivarHidPoly13.MainResults.theorem2_verification_determines"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.BivarHidPoly13.MainResults.theorem3_parameters_determined"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.BivarHidPoly13.MainResults.theorem3_recursion_step"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.BivarHidPoly13.MainResults.twoConstraints_determine"
+    }
+  ],
+  "title": "Polynomial time quantum algorithms for certain bivariate hidden polynomial problems",
+  "venue": "arxiv",
+  "year": "2013"
+}

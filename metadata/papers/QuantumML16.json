@@ -1,0 +1,808 @@
+{
+  "arxiv_id": "1611.09347",
+  "authors": [
+    "Jacob Biamonte",
+    "Peter Wittek",
+    "Nicola Pancotti",
+    "Patrick Rebentrost",
+    "Nathan Wiebe",
+    "Seth Lloyd"
+  ],
+  "cite_key": "QuantumML16",
+  "claims": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c001",
+      "locator": "Box 2 'HHL Algorithm', p. 7",
+      "statement": "设 A 为 N×N 稀疏且良态的矩阵，$b\\in\\mathbb{C}^N$。HHL 算法把 b 编码为 $\\log_2 N$ 个量子比特上的态 $|b\\rangle$，将 x 编码为 $|x\\rangle$，并在 $O((\\log_2 N)^2)$ 个量子步内输出与 $A^{-1}|b\\rangle$ 成比例的态；而经典计算机上已知最优方法求 x 需 $O(N\\log_2 N)$ 步。经振幅放大后，态制备电路需重复 $O(\\|A\\|/\\Lambda)$ 次方能成功，该量即矩阵的条件数，其中 $\\Lambda$ 为特征值下界（$\\lambda_n\\ge\\Lambda$）。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c002",
+      "locator": "Box 2 'HHL Algorithm', p. 7",
+      "statement": "从 $|x\\rangle$ 读出完整解需 $O(N)$ 次重复以重构 x 的 N 个分量，这是 HHL 的输出问题；一般而言 HHL 只能给出解的特征量，例如解向量的矩，或其关于其他稀疏矩阵 B 的期望值 $x^\\dagger B x$；输出维数远小于输入的最小二乘类推广可绕过该问题。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c003",
+      "locator": "Box 2 'HHL Algorithm', p. 7",
+      "statement": "矩阵 A 可不妨设为 Hermitian（通过扩展空间总可使该假设成立）；当 A 非方阵或含零特征值时，HHL 推广为求使 $\\big\\|A|x\\rangle-|b\\rangle\\big\\|$ 最小的态 $|x\\rangle$。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c004",
+      "locator": "Box 1 'Quantum Speedups', pp. 4-5",
+      "statement": "对 N 个条目的未排序数据库，量子搜索耗时为 $O(\\sqrt{N})$，而具黑箱访问的经典计算机耗时为 $O(N)$，即平方根加速；对 N 个数据点做 Fourier 变换、求稀疏 N×N 矩阵的逆及求其特征值与特征向量，量子算法耗时关于 $\\log_2 N$ 为多项式，而已知最优经典算法耗时为 $O(N\\log_2 N)$，即指数加速。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c005",
+      "locator": "Box 1 speedup table, p. 5",
+      "statement": "Box 1 的表格汇总量子增强机器学习子程序相对经典对应算法的加速与所需资源：Bayesian inference 为 $O(\\sqrt{N})$（振幅放大、HHL），online perceptron 为 $O(\\sqrt{N})$（振幅放大，QRAM 可选），least squares fitting 为 $O(\\log N)$（振幅放大、HHL、QRAM，带适用性限制注记），classical BM 为 $O(\\sqrt{N})$，quantum BM 为 $O(\\log N)$，quantum PCA 为 $O(\\log N)$，quantum SVM 为 $O(\\log N)$，quantum reinforcement learning 为 $O(\\sqrt{N})$；其中 $O(\\sqrt{N})$ 相对经典为二次加速，$O(\\log N)$ 相对经典为指数加速。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c006",
+      "locator": "Quantum principal component analysis, pp. 5-6",
+      "statement": "对 d 维经典数据向量 $\\vec v_j$，qPCA 随机选取 $\\vec v_j$ 并经 qRAM 映射为量子态 $|v_j\\rangle$（该态只需 $\\log d$ 个量子比特；qRAM 操作需 $O(d)$ 次运算，分布在 $O(\\log d)$ 个可并行步骤中）。因 $\\vec v_j$ 随机选取，所得密度矩阵为 $\\rho=(1/N)\\sum_j|v_j\\rangle\\langle v_j|$（N 为数据向量数），它与经典协方差矩阵 $C=\\sum_j \\vec v_j\\vec v_j^{T}$ 在相差整体因子的意义下相同；C 对称，故其特征向量 $\\vec c_k$ 构成正交归一集。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c007",
+      "locator": "Quantum principal component analysis, pp. 5-6",
+      "statement": "借助密度矩阵指数化与量子相位估计，可将任意数据向量的量子态按主成分分解：$|v\\rangle\\to\\sum_k v_k|c_k\\rangle|\\tilde e_k\\rangle$，同时给出 C 的相应特征值；该量子算法的计算复杂度与查询复杂度均为 $O((\\log d)^2)$，而经典 PCA 的计算与查询复杂度为 $O(d^2)$，故量子 PCA 相对经典 PCA 为指数级更高效。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c008",
+      "locator": "Quantum support vector machines and kernel methods, pp. 6-7",
+      "statement": "最小二乘量子 SVM 在数据已载入量子设备后，以量子相位估计与矩阵求逆（HHL）处理，构造最优分离超平面并判定向量位于哪一侧的全部操作可在 $\\mathrm{poly}(\\log N)$ 时间内完成，其中 N 为制备超平面向量之量子版本所需矩阵的维数；该框架涵盖多项式核与径向基函数核。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c009",
+      "locator": "Quantum support vector machines and kernel methods, p. 6",
+      "statement": "早期基于 Grover 函数最小化搜索的量子 SVM，从 N 个向量中找出 s 个支持向量需 $\\sqrt{N/s}$ 次迭代。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c010",
+      "locator": "Quantum machine learning for quantum data, pp. 11-12",
+      "statement": "给定描述 N×N 密度矩阵的系统的多个副本，量子 PCA 可在 $O((\\log_2 N)^2)$ 时间内求出其特征值并揭示对应特征向量；作为对比，经典设备对密度矩阵做层析需 $O(N^2)$ 次测量，经典 PCA 需 $O(N^2)$ 次运算。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c011",
+      "locator": "Box 3 'Training Quantum Boltzmann Machines', p. 11",
+      "statement": "量子 Boltzmann 机训练要学习一组 Hamiltonian 参数 $w_j$，使固定 $H_j$ 下的 $\\sigma=e^{-\\sum_j w_j H_j}/\\mathrm{Tr}(e^{-\\sum_j w_j H_j})$ 良好逼近输入态 $\\rho_{\\mathrm{train}}$。对所有可见 Boltzmann 机，量子相对熵 $S(\\rho_{\\mathrm{train}}\\|\\sigma)=\\mathrm{Tr}(\\rho_{\\mathrm{train}}\\log\\rho_{\\mathrm{train}}-\\rho_{\\mathrm{train}}\\log\\sigma)$ 是度量近似质量最自然的方式；在 $\\rho$ 与 $\\sigma$ 的核（kernel）相同的假设下，量子相对熵给出两态间距离的上界，因此最小化它即最小化逼近误差。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c012",
+      "locator": "Box 3 'Training Quantum Boltzmann Machines', p. 11",
+      "statement": "量子相对熵关于参数 $w_j$ 的梯度易于估计，可借助 $\\mathrm{Tr}(\\sigma H_j)$ 与 $\\mathrm{Tr}(\\rho H_j)$ 这两个期望值得到；给定 $\\rho_{\\mathrm{train}}$ 期望值的实验数据与计算 $\\mathrm{Tr}(\\sigma H_j)$ 的量子模拟器，即可确定量子相对熵改进最大的方向，再以 $\\vec w\\to\\vec w-\\eta\\nabla S(\\rho_{\\mathrm{train}}\\|\\sigma)$（$\\eta>0$）作梯度下降更新。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c013",
+      "locator": "Box 3 figure, p. 11",
+      "statement": "对由 4 个关于 Haar 测度唯一且酉不变的随机态所构成的均匀混合态，在使用完整 Hamiltonian 项集合时，少于 10 个梯度步（epoch）即可训练到近似生成 $\\rho_{\\mathrm{train}}$。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c014",
+      "locator": "qBLAS-based optimization, p. 8",
+      "statement": "带等式约束的二次函数优化（二次规划问题的一个子集）可表述为单个线性系统的求解；若所涉矩阵稀疏或低秩，则可用 HHL 矩阵求逆在 $\\mathrm{poly}(\\log d)$ 时间内求解（d 为系统维数），相对经典算法的 $\\mathrm{poly}(d)$ 时间为指数加速。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c015",
+      "locator": "qBLAS-based optimization, p. 8",
+      "statement": "量子 PCA 方法的变体以当前解的多个量子态副本在每步改进解，实现多项式优化的迭代梯度下降与 Newton 法，相对经典方法提供指数加速；Brandão 与 Svore 的量子半定规划给出获得超多项式加速的可能性；QAOA（量子近似优化算法）以量子比特旋转与问题罚函数的交替应用构造优化方案。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c016",
+      "locator": "Reading classical data into quantum machines, pp. 8-9",
+      "statement": "把经典数据载入量子系统（输入问题）时，HHL、最小二乘拟合、qPCA、量子 SVM 等方法原则上需先装入大量数据，某些情形需指数时间；该开销原则上可用 qRAM 处理，但对大数据问题其代价可能过高。除组合优化类方法外，唯一不依赖大规模 qRAM 的线性代数型量子机器学习算法是数据拓扑分析（持久同调）的量子算法；除最小二乘拟合与量子 SVM 等显著例外，线性代数型算法还受输出问题制约，因为所求经典量（HHL 的解向量、PCA 的主成分）难以指数级精确估计。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c017",
+      "locator": "Reading classical data into quantum machines, p. 9",
+      "statement": "尽管理论上可实现指数级量子加速，若缺乏显著优化，电路规模与深度开销会膨胀，例如某一已提出的 HHL 实现方案中达约 $10^{25}$。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c018",
+      "locator": "Deep quantum learning, pp. 9-10",
+      "statement": "量子方法可使系统热化比其经典对应快二次，从而使全连接 Boltzmann 机的精确训练变得可行；训练量子 Boltzmann 机时，量子相干性可将学习性能所需样本数二次减少；借助对训练数据的量子访问（qRAM 或量子黑箱子程序），可在只读取极少量训练向量的情况下训练深度神经网络，即所需训练数据访问次数比经典方法二次减少。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c019",
+      "locator": "Quantum machine learning for quantum data, p. 12",
+      "statement": "将可信量子模拟器与未知系统连接并调节模拟器模型以抵消未知动力学，可用近似 Bayesian 推断高效学习该未知系统的动力学，从而指数减少模拟所需测量次数；通用量子仿真器（universal quantum emulator）算法可在关于 Hilbert 空间维数对数的时间内重构量子动力学，量子 Boltzmann 训练算法同样可在该时间内重构量子态，二者均比经典层析指数更快。"
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "qSVM 侧 log(MN)·κ³ε⁻³ 与原文 poly(log N)（含 κ、ε）形状一致。HHL 侧只有有限参数账本（预算 420/(dη) ≤ M、迭代 ≤4κ），未给以 log N 为变量的统一上界；qPCA 的 (log d)^2 只有端点规格与 QPE 资源式，未证该尺度上界；qRAM 的 d 次操作/log d 步与量子 Boltzmann 训练的二次样本缩减（行 485–488）无形式化。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumSVM13/CostModels/MainResult.lean",
+          "fqn": "Qatlib.Papers.QuantumSVM13.CostModels.modeledQuantumSVM_logarithmic",
+          "note": "类型：∀ (εK ε M N : ℝ), 0 < εK → 0 < ε → modeledRepeatedRunTime (modeledEffectiveConditionNumber εK) ε M N = Real.log (M*N) * ((1/εK)^3 * (1/ε)^3)。对应行 193/316 的 qSVM log N 加速（含 κ、ε 多项式因子）。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LinearSystems09/Runtime.lean",
+          "fqn": "Qatlib.Papers.LinearSystems09.Runtime.source_sectionII_runtime_ledger",
+          "note": "同一账本把 HHL 的运行表述为 κ 次放大 × 单次求解项，覆盖行 357–359 的 κ 依赖与 log N 语境的接口，但常数与前提是本开发修正版（420/(dη) ≤ M、η ≤ 1、谱窗 [2d,1/4]）。"
+        }
+      ],
+      "rank": "C",
+      "target": "按 Box 1 的表（行 180–196）与正文的查询/门复杂度口径核对：qPCA O((log d)^2) 对经典 O(d^2)（行 281–286、601–605）、qSVM 时间 poly(log N)（行 316）、HHL O((log N)^2) 步对经典 O(N log N)（行 358–359）、qRAM O(d) 操作分 O(log d) 并行步（行 266–268）。"
+    },
+    "circuit": {
+      "boundary": "库内 sinEnvelopeAmplifiedWord 是同一“相位估计 + 受控旋转 + 反计算 + 放大”结构的酉门词，定义在 Fin M × (Bool × (Fin 3 × Fin D)) 上并附成功质量与迭代账本，但使用修正正弦包络而非 arcsin(Λ/λ_n) 的角度编码；qRAM 取数线路与密度矩阵指数化线路未实现，故只到部分。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/LinearSystems09/Runtime.lean",
+          "fqn": "Qatlib.Papers.LinearSystems09.Runtime.source_sectionII_runtime_ledger",
+          "note": "同一类型断言中的第一个合取项 sinEnvelopeAmplifiedWord … ∈ Matrix.unitaryGroup (Fin M × (Bool × (Fin 3 × Fin D))) ℂ 即实际线路对象；放大过程为 preparedAACircuit 对 preparedMark 的迭代运行，附 MeasureProb ≥ 1/4。"
+        }
+      ],
+      "rank": "C",
+      "target": "核对 Box 2 的过程级描述：对 A 做相位估计求 λ_n、把 ancilla 旋转 arcsin(Λ/λ_n)、逆相位估计、测量 ancilla 取 1、再按条件数做振幅放大（行 335–357）；以及 qPCA 中 qRAM 取数后重复采样并做密度矩阵指数化（行 263–280）。"
+    },
+    "math": {
+      "boundary": "Gram 态归一、其偏迹等于加权 Gram 矩阵（qPCA 的协方差密度陈述）与 qSVM 核密度恒等式已证。HHL 侧库内是修正正弦包络滤波的有限账本（成功 ≥1/4、迭代 ≤4κ），与原文 arcsin(Λ/λ_n) 的旋转角度–幅度对应及常数不同；量子 Boltzmann 训练的梯度恒等式 ∂w_j S = Tr(σH_j)Tr(ρH_j)（行 534）未见形式化。故整维只到部分。",
+      "covered_by": [
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Concepts/CopyEvolution/GramReadout.lean",
+          "fqn": "Qatlib.Concepts.CopyEvolution.GramReadout.gramFirstRegisterDensity",
+          "note": "类型：∀ (r d : ℕ) (ψ : Fin r → QState (Fin d)), (∀ i, Normalized (ψ i)) → ∀ (w : Fin r → ℝ), (∀ i, 0 ≤ w i) → (∑ i, (w i)^2 = 1) → Normalized (gramState ψ w) ∧ PartialTrace (outerProduct (gramState ψ w)) = gramMatrix ψ w ∧ IsDensityOperator (gramMatrix ψ w)。权重 w i = 1/√N、ψ i = |v_i⟩ 即行 269–270 的 qPCA 密度矩阵。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LinearSystems09/Runtime.lean",
+          "fqn": "Qatlib.Papers.LinearSystems09.Runtime.source_sectionII_runtime_ledger",
+          "note": "同一类型断言给出目标态为好的事件质量 ≥1/4 与迭代 k ≤ 4κ，支撑 Box 2 的后选择–放大成功结构；输出态的具体 arcsin(Λ/λ_n) 幅度未逐项对应。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QuantumSVM13/GramDensity.lean",
+          "fqn": "Qatlib.Papers.QuantumSVM13.GramDensity.kernelDensity_bridge",
+          "note": "类型：∀ (x : Fin M → Fin N → ℝ), 0 < M → (∀ i, 0 < ∑ k, (x i k)^2) → Normalized (gramState (dataUnit x) (dataWeight x)) ∧ PartialTrace (outerProduct …) = kernelDensity x ∧ IsDensityOperator (kernelDensity x)。支撑原文 qSVM 的核/密度算子陈述，但原文只作转述，未给该段自己的推导。"
+        }
+      ],
+      "rank": "C",
+      "target": "核对 Box 2 的 HHL 输出结构 Σ_n b_n|E_n⟩(Λ/λ_n|1⟩+√(1−Λ²/λ_n²)|0⟩)、放大后成功与条件数重复（行 335–357），qPCA 的数据密度矩阵 ρ=(1/N)Σ_j|v_j⟩⟨v_j|（行 269–270），以及 qSVM 的核/密度算子陈述（§Quantum support vector machines and kernel methods，行 287–320）。"
+    },
+    "resource": {
+      "boundary": "库内只证放大重复数 k ≤ 4κ、k·2(M−1) ≤ 8κM 与成功 ≥1/4，属同一线路的查询/酉字账本。O(N) 读出重复、qRAM 的 d 次操作与 log d 步、二次样本缩减、10^25 线路规模估算均未形式化；其中 10^25 为原文引用 [54] 的估算，非本文推导。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/LinearSystems09/Runtime.lean",
+          "fqn": "Qatlib.Papers.LinearSystems09.Runtime.source_sectionII_runtime_ledger",
+          "note": "同一类型的最后合取项 ∃ k, (k : ℝ) ≤ 4*κ ∧ MeasureProb … ≥ 1/4 ∧ (k:ℝ) * (2*((M:ℝ)-1)) ≤ 8*κ*(M:ℝ)，即按迭代次数与一次求解价计费的显式预算，对应行 357 的条件数重复口径。"
+        }
+      ],
+      "rank": "C",
+      "target": "按原文给出的费用口径核对：HHL 放大需 O(‖A‖/Λ)=O(κ) 次重复（行 357）、完整读出需 O(N) 次重复（行 361）、qRAM 需 O(d) 次操作分 O(log d) 并行步（行 267）、量子 Boltzmann 训练宣称二次更少样本与更少数据访问（行 485–488）、某 HHL 实现的线路规模约 10^25（行 438–439）。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "QuantumML16",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] Rosenblatt, F. The perceptron: A probabilistic model for information\nstorage and organization in the brain. Psychological Review 65, 386 (1958).",
+      "target": "ext:6795"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] LeCun, Y., Bengio, Y. & Hinton, G. Deep learning. Nature 521, 436–444\n(2015).",
+      "target": "ext:6796"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] Le, Q. V. Building high-level features using large scale unsupervised\nlearning. In Acoustics, Speech and Signal Processing (ICASSP), 2013\nIEEE International Conference on , 8595–8598 (IEEE, 2013).\n<!-- page 16 -->",
+      "target": "ext:6797"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] Schuld, M., Sinayskiy, I. & Petruccione, F. An introduction to quan-\ntum machine learning. Contemp. Phys. 56, 172–185 (2015). DOI\n10.1080/00107514.2014.964942.",
+      "target": "ext:6798"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] Wittek, P. Quantum Machine Learning: What Quantum Computing Means\nto Data Mining (Academic Press, New York, NY, USA, 2014).",
+      "target": "ext:6799"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] Adcock, J. et al. Advances in quantum machine learning. Preprint at\nhttps://arxiv.org/abs/1512.02900 (2015).",
+      "target": "QMLAdvances15"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] Arunachalam, S. & de Wolf, R. A survey of quantum learning theory.\nPreprint at https://arxiv.org/abs/1701.06806 (2017).",
+      "target": "QLearningSurv17"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] Harrow, A. W., Hassidim, A. & Lloyd, S. Quantum algorithm for lin-\near systems of equations. Phys. Rev. Lett. 103, 150502 (2009). DOI\n10.1103/PhysRevLett.103.150502.",
+      "target": "ext:6802"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] Wiebe, N., Braun, D. & Lloyd, S. Quantum algorithm for data ﬁtting. Phys.\nRev. Lett. 109, 050505 (2012). DOI 10.1103/PhysRevLett.109.050505.",
+      "target": "ext:6803"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] Childs, A. M., Kothari, R. & Somma, R. D. Quantum linear systems\nalgorithm with exponentially improved dependence on precision. Preprint\nat https://arxiv.org/abs/1511.02306 (2015).",
+      "target": "LinearSystems15"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] Lloyd, S., Mohseni, M. & Rebentrost, P. Quantum principal component\nanalysis. Nat. Phys. 10, 631–633 (2014). DOI 10.1038/nphys3029. Letter.",
+      "target": "ext:6805"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] Kimmel, S., Lin, C. Y.-Y., Low, G. H., Ozols, M. & Yoder, T. J.\nHamiltonian simulation with optimal sample complexity. Preprint at\nhttps://arxiv.org/abs/1608.00281 (2016).",
+      "target": "ext:6806"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] Rebentrost, P., Mohseni, M. & Lloyd, S. Quantum support vector machine\nfor big data classiﬁcation. Phys. Rev. Lett. 113, 130503 (2014). DOI\n10.1103/PhysRevLett.113.130503. This study applies quantum matrix\ninversion in a supervised discriminative learning algorithm.",
+      "target": "ext:6807"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] Lloyd, S., Garnerone, S. & Zanardi, P. Quantum algorithms for topological\nand geometric analysis of data. Nat. Commun. 7, 10138 (2016). DOI\n10.1038/ncomms10138.",
+      "target": "ext:6808"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] Dridi, R. & Alghassi, H. Homology computation of large point clouds\nusing quantum annealing. Preprint at https://arxiv.org/abs/1512.09328\n(2015).",
+      "target": "ext:6809"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] Rebentrost, P., Steﬀens, A. & Lloyd, S. Quantum singular\nvalue decomposition of non-sparse low-rank matrices. Preprint at\nhttps://arxiv.org/abs/1607.05404 (2016).",
+      "target": "ext:6810"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] Schuld, M., Sinayskiy, I. & Petruccione, F. Prediction by linear regres-\nsion on a quantum computer. Phys. Rev. A 94, 022342 (2016). DOI\n10.1103/physreva.94.022342.\n<!-- page 17 -->",
+      "target": "ext:6811"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] Brandao, F. G. & Svore, K. Quantum speed-ups for semideﬁnite program-\nming. Preprint at https://arxiv.org/abs/1609.05537 (2016).",
+      "target": "QSDPSpeedup16"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] Rebentrost, P., Schuld, M., Petruccione, F. & Lloyd, S. Quantum gradient\ndescent and Newton’s method for constrained polynomial optimization.\nPreprint at https://arxiv.org/abs/1612.01789 (2016).",
+      "target": "ext:6813"
+    },
+    {
+      "kind": "cites",
+      "note": "[20] Wiebe, N., Kapoor, A. & Svore, K. M. Quantum deep learning. Preprint\nat https://arxiv.org/abs/1412.3489 (2014).",
+      "target": "QDeepLearn14"
+    },
+    {
+      "kind": "cites",
+      "note": "[21] Adachi, S. H. & Henderson, M. P. Application of quantum\nannealing to training of deep neural networks. Preprint at\nhttps://arxiv.org/abs/arXiv:1510.06356 (2015).",
+      "target": "AnnealingDNN15"
+    },
+    {
+      "kind": "cites",
+      "note": "[22] Amin, M. H., Andriyash, E., Rolfe, J., Kulchytskyy, B.\n& Melko, R. Quantum Boltzmann machine. Preprint at\nhttps://arxiv.org/abs/arXiv:1601.02036 (2016).",
+      "target": "QBoltzmann16"
+    },
+    {
+      "kind": "cites",
+      "note": "[23] Sasaki, M., Carlini, A. & Jozsa, R. Quantum template matching. Phys.\nRev. A 64, 022317 (2001). DOI 10.1103/PhysRevA.64.022317.",
+      "target": "ext:6817"
+    },
+    {
+      "kind": "cites",
+      "note": "[24] Bisio, A., Chiribella, G., D’Ariano, G. M., Facchini, S. & Perinotti, P.\nOptimal quantum learning of a unitary transformation. Phys. Rev. A 81,\n032324 (2010). DOI 10.1103/PhysRevA.81.032324.",
+      "target": "ext:6818"
+    },
+    {
+      "kind": "cites",
+      "note": "[25] Bisio, A., D’Ariano, G. M., Perinotti, P. & Sedl´ ak, M. Quantum learning\nalgorithms for quantum measurements. Phys. Lett. A 375, 3425–3434\n(2011). URL http://www.sciencedirect.com/science/article/pii/\nS0375960111009467. DOI 10.1016/j.physleta.2011.08.002.",
+      "target": "ext:6819"
+    },
+    {
+      "kind": "cites",
+      "note": "[26] Sent´ ıs, G., Calsamiglia, J., Mu˜ noz-Tapia, R. & Bagan, E. Quantum learning\nwithout quantum memory. Sci. Rep. 2, 708 (2012). DOI 10.1038/srep00708.",
+      "target": "ext:6820"
+    },
+    {
+      "kind": "cites",
+      "note": "[27] Sent´ ıs, G., Gut ¸˘ a, M. & Adesso, G. Quantum learning of coherent states.\nEPJ Quantum Technology 2, 17 (2014). DOI 10.1140/epjqt/s40507-015-\n0030-4.",
+      "target": "ext:6821"
+    },
+    {
+      "kind": "cites",
+      "note": "[28] Paparo, G. D., Dunjko, V., Makmal, A., Martin-Delgado, M. A. & Briegel,\nH. J. Quantum speedup for active learning agents. Phys. Rev. X 4, 031002\n(2014). DOI 10.1103/PhysRevX.4.031002.",
+      "target": "QActiveLearn14"
+    },
+    {
+      "kind": "cites",
+      "note": "[29] Dunjko, V., Friis, N. & Briegel, H. J. Quantum-enhanced deliberation of\nlearning agents using trapped ions. New J. Phys. 17, 023006 (2015). DOI\n10.1088/1367-2630/17/2/023006.",
+      "target": "ext:6823"
+    },
+    {
+      "kind": "cites",
+      "note": "[30] Dunjko, V., Taylor, J. M. & Briegel, H. J. Quantum-enhanced ma-\nchine learning. Phys. Rev. Lett. 117, 130501 (2016). DOI 10.1103/phys-\nrevlett.117.130501.\n<!-- page 18 -->",
+      "target": "ext:6824"
+    },
+    {
+      "kind": "cites",
+      "note": "[31] Sent´ ıs, G., Bagan, E., Calsamiglia, J., Chiribella, G. & Mu˜ noz Tapia,\nR. Quantum change point. Phys. Rev. Lett. 117, 150502 (2016). DOI\n10.1103/physrevlett.117.150502.",
+      "target": "ext:6825"
+    },
+    {
+      "kind": "cites",
+      "note": "[32] Faccin, M., Migda l, P., Johnson, T. H., Bergholm, V. & Biamonte, J. D.\nCommunity detection in quantum complex networks. Phys. Rev. X 4,\n041012 (2014). DOI 10.1103/PhysRevX.4.041012. Deﬁnes closeness mea-\nsures and then maximizes modularity with hierarchical clustering to parti-\ntion quantum data.",
+      "target": "ext:6826"
+    },
+    {
+      "kind": "cites",
+      "note": "[33] Clader, B. D., Jacobs, B. C. & Sprouse, C. R. Preconditioned quantum\nlinear system algorithm. Phys. Rev. Lett. 110, 250504 (2013). DOI\n10.1103/PhysRevLett.110.250504.",
+      "target": "ext:6827"
+    },
+    {
+      "kind": "cites",
+      "note": "[34] Lloyd, S., Mohseni, M. & Rebentrost, P. Quantum algorithms for super-\nvised and unsupervised machine learning. arXiv:1307.0411 (2013).",
+      "target": "SupervisedML13"
+    },
+    {
+      "kind": "cites",
+      "note": "[35] Wiebe, N., Kapoor, A. & Svore, K. M. Quantum algorithms for nearest-\nneighbor methods for supervised and unsupervised learning. Quantum\nInfo. Comput. 15, 316–356 (2015).",
+      "target": "ext:6829"
+    },
+    {
+      "kind": "cites",
+      "note": "[36] Lau, H.-K., Pooser, R., Siopsis, G. & Weedbrook, C. Quantum machine\nlearning over inﬁnite dimensions. Physical Review Letters 118 (2017). DOI\n10.1103/physrevlett.118.080501. https://arxiv.org/abs/1603.06222.",
+      "target": "ext:6830"
+    },
+    {
+      "kind": "cites",
+      "note": "[37] A¨ ımeur, E., Brassard, G. & Gambs, S.Machine Learning in a Quantum\nWorld, 431–442 (Springer Berlin Heidelberg, Berlin, Heidelberg, 2006).",
+      "target": "ext:6831"
+    },
+    {
+      "kind": "cites",
+      "note": "[38] Shor, P. W. Polynomial-time algorithms for prime factorization and discrete\nlogarithms on a quantum computer. SIAM J. Comput. 26, 1484–1509\n(1997). DOI 10.1137/S0097539795293172.",
+      "target": "ext:6832"
+    },
+    {
+      "kind": "cites",
+      "note": "[39] Nielsen, M. A. & Chuang, I. L. Quantum computation and quantum\ninformation (Cambridge University Press, 2000).",
+      "target": "ext:6833"
+    },
+    {
+      "kind": "cites",
+      "note": "[40] Wossnig, L., Zhao, Z. & Prakash, A. A quantum linear system algorithm\nfor dense matrices. arXiv:1704.06174 (2017). https://arxiv.org/abs/\n1704.06174.",
+      "target": "QLinSysDense17"
+    },
+    {
+      "kind": "cites",
+      "note": "[41] Giovannetti, V., Lloyd, S. & Maccone, L. Quantum random access\nmemory. Phys. Rev. Lett. 100, 160501 (2008). DOI 10.1103/Phys-\nRevLett.100.160501.",
+      "target": "ext:6835"
+    },
+    {
+      "kind": "cites",
+      "note": "[42] Lloyd, S. Universal quantum simulators. Science 273, 1073–1078 (1996).\nDOI 10.1126/science.273.5278.1073.",
+      "target": "ext:6836"
+    },
+    {
+      "kind": "cites",
+      "note": "[43] Vapnik, V. The Nature of Statistical Learning Theory (Springer, New\nYork, NY, USA, 1995).\n<!-- page 19 -->",
+      "target": "ext:6837"
+    },
+    {
+      "kind": "cites",
+      "note": "[44] Anguita, D., Ridella, S., Rivieccio, F. & Zunino, R. Quantum optimization\nfor training support vector machines. Neural Netw. 16, 763–770 (2003).\nDOI 10.1016/S0893-6080(03)00087-X.",
+      "target": "ext:6838"
+    },
+    {
+      "kind": "cites",
+      "note": "[45] D¨ urr, C. & Høyer, P. A quantum algorithm for ﬁnding the minimum.\nPreprint at https://arxiv.org/abs/quant-ph/9607014 (1996).",
+      "target": "QMinimum99"
+    },
+    {
+      "kind": "cites",
+      "note": "[46] Chatterjee, R. & Yu, T. Generalized coherent states, reproduc-\ning kernels, and quantum support vector machines. Preprint at\nhttps://arxiv.org/abs/1612.03713 (2016).",
+      "target": "ext:6840"
+    },
+    {
+      "kind": "cites",
+      "note": "[47] Zhao, Z., Fitzsimons, J. K. & Fitzsimons, J. F. Quantum assisted Gaussian\nprocess regression. Preprint at https://arxiv.org/abs/1512.03929 (2015).",
+      "target": "QGaussProc15"
+    },
+    {
+      "kind": "cites",
+      "note": "[48] Li, Z., Liu, X., Xu, N. & Du, J. Experimental realization of a quantum\nsupport vector machine. Phys. Rev. Lett. 114, 140504 (2015). DOI\n10.1103/PhysRevLett.114.140504.",
+      "target": "ext:6842"
+    },
+    {
+      "kind": "cites",
+      "note": "[49] Whitﬁeld, J. D., Faccin, M. & Biamonte, J. D. Ground-state spin logic.\nEurophys. Lett. 99, 57004 (2012). DOI 10.1209/0295-5075/99/57004.",
+      "target": "ext:6843"
+    },
+    {
+      "kind": "cites",
+      "note": "[50] Farhi, E., Goldstone, J. & Gutmann, S. A quantum approximate optimiza-\ntion algorithm. Preprint at https://arxiv.org/abs/1411.4028 (2014).",
+      "target": "QAOAOrig14"
+    },
+    {
+      "kind": "cites",
+      "note": "[51] Aaronson, S. Read the ﬁne print. Nat. Phys. 11, 291–293 (2015). DOI\n10.1038/nphys3272.",
+      "target": "ext:6845"
+    },
+    {
+      "kind": "cites",
+      "note": "[52] Arunachalam, S., Gheorghiu, V., Jochym-O’Connor, T., Mosca, M. &\nSrinivasan, P. V. On the robustness of bucket brigade quantum RAM.\nNew J. Phys. 17, 123010 (2015). DOI 10.1088/1367-2630/17/12/123010.",
+      "target": "ext:6846"
+    },
+    {
+      "kind": "cites",
+      "note": "[53] Lloyd, S., Garnerone, S. & Zanardi, P. Quantum algorithms for topological\nand geometric analysis of data. Nature communications 7 (2016).",
+      "target": "ext:6847"
+    },
+    {
+      "kind": "cites",
+      "note": "[54] Scherer, A. et al. Resource analysis of the quantum linear system algorithm.\nPreprint at https://arxiv.org/abs/1505.06552 (2015).",
+      "target": "QLSAScatter15"
+    },
+    {
+      "kind": "cites",
+      "note": "[55] Denil, M. & De Freitas, N. Toward the implementation of a quantum rbm.\nIn NIPS Deep Learning and Unsupervised Feature Learning Workshop ,\nvol. 5 (2011).",
+      "target": "ext:6849"
+    },
+    {
+      "kind": "cites",
+      "note": "[56] Dumoulin, V., Goodfellow, I. J., Courville, A. & Bengio, Y. On\nthe challenges of physical implementations of RBMs. Preprint at\nhttps://arxiv.org/abs/1312.5258 (2013).",
+      "target": "ext:6850"
+    },
+    {
+      "kind": "cites",
+      "note": "[57] Benedetti, M., Realpe-G´ omez, J., Biswas, R. & Perdomo-Ortiz, A. Es-\ntimation of eﬀective temperatures in quantum annealers for sampling\napplications: A case study with possible applications in deep learning.\nPhys. Rev. A 94, 022308 (2016). DOI 10.1103/PhysRevA.94.022308.\n<!-- page 20 -->",
+      "target": "ext:6851"
+    },
+    {
+      "kind": "cites",
+      "note": "[58] Biamonte, J. D. & Love, P. J. Realizable Hamiltonians for universal\nadiabatic quantum computers. Phys. Rev. A 78, 012352 (2008). DOI\n10.1103/PhysRevA.78.012352. This study established the contemporary ex-\nperimental target for non-stoquastic D-Wave quantum annealing hardware\nable to realize universal quantum Boltzmann machines.",
+      "target": "ext:6852"
+    },
+    {
+      "kind": "cites",
+      "note": "[59] Temme, K., Osborne, T. J., Vollbrecht, K. G., Poulin, D. & Verstraete, F.\nQuantum metropolis sampling. Nature 471, 87–90 (2011).",
+      "target": "ext:6853"
+    },
+    {
+      "kind": "cites",
+      "note": "[60] Yung, M.-H. & Aspuru-Guzik, A. A quantum–quantum metropolis algo-\nrithm. Proceedings of the National Academy of Sciences 109, 754–759\n(2012).",
+      "target": "ext:6854"
+    },
+    {
+      "kind": "cites",
+      "note": "[61] Chowdhury, A. N. & Somma, R. D. Quantum algorithms for Gibbs\nsampling and hitting-time estimation. Quant. Inf. Comp. 17, 0041–0064\n(2017).",
+      "target": "GibbsHitting16"
+    },
+    {
+      "kind": "cites",
+      "note": "[62] Kieferova, M. & Wiebe, N. Tomography and generative\ndata modeling via quantum Boltzmann training. Preprint at\nhttps://arxiv.org/abs/1612.05204 (2016).",
+      "target": "ext:6856"
+    },
+    {
+      "kind": "cites",
+      "note": "[63] Lloyd, S. & Terhal, B. Adiabatic and Hamiltonian computing on a 2D\nlattice with simple 2-qubit interactions. New J. Phys. 18, 023042 (2016).\nDOI 10.1088/1367-2630/18/2/023042.",
+      "target": "ext:6857"
+    },
+    {
+      "kind": "cites",
+      "note": "[64] Ventura, D. & Martinez, T. Quantum associative memory.Inform. Sciences\n124, 273–296 (2000). DOI 10.1016/S0020-0255(99)00101-2.",
+      "target": "ext:6858"
+    },
+    {
+      "kind": "cites",
+      "note": "[65] Granade, C. E., Ferrie, C., Wiebe, N. & Cory, D. G. Robust online\nHamiltonian learning. New J. Phys. 14, 103013 (2012). DOI 10.1088/1367-\n2630/14/10/103013.",
+      "target": "ext:6859"
+    },
+    {
+      "kind": "cites",
+      "note": "[66] Wiebe, N., Granade, C., Ferrie, C. & Cory, D. G. Hamiltonian learning\nand certiﬁcation using quantum resources. Phys. Rev. Lett. 112, 190501\n(2014). DOI 10.1103/PhysRevLett.112.190501.",
+      "target": "ext:6860"
+    },
+    {
+      "kind": "cites",
+      "note": "[67] Wiebe, N., Granade, C. & Cory, D. G. Quantum bootstrapping via\ncompressed quantum Hamiltonian learning. New J. Phys. 17, 022005\n(2015). DOI 10.1088/1367-2630/17/2/022005.",
+      "target": "ext:6861"
+    },
+    {
+      "kind": "cites",
+      "note": "[68] Marvian, I. & Lloyd, S. Universal quantum emulator. Preprint at\nhttps://arxiv.org/abs/1606.02734 (2016).",
+      "target": "ext:6862"
+    },
+    {
+      "kind": "cites",
+      "note": "[69] Dolde, F. et al. High-ﬁdelity spin entanglement using optimal control.\nNature Communications 5, 3371 (2014). DOI 10.1038/ncomms4371. 1309.\n4430.",
+      "target": "ext:6863"
+    },
+    {
+      "kind": "cites",
+      "note": "[70] Zahedinejad, E., Ghosh, J. & Sanders, B. C. Designing high-ﬁdelity single-\nshot three-qubit gates: A machine-learning approach. Phys. Rev. Applied\n6, 054005 (2016). DOI 10.1103/physrevapplied.6.054005.\n<!-- page 21 -->",
+      "target": "ext:6864"
+    },
+    {
+      "kind": "cites",
+      "note": "[71] Zahedinejad, E., Ghosh, J. & Sanders, B. C. High-ﬁdelity single-shot\nToﬀoli gate via quantum control. Phys. Rev. Lett. 114, 200502 (2015).\nDOI 10.1103/PhysRevLett.114.200502.",
+      "target": "ext:6865"
+    },
+    {
+      "kind": "cites",
+      "note": "[72] Zeidler, D., Frey, S., Kompa, K.-L. & Motzkus, M. Evolutionary algorithms\nand their application to optimal control studies. Phys. Rev. A 64, 023420\n(2001). DOI 10.1103/PhysRevA.64.023420.",
+      "target": "ext:6866"
+    },
+    {
+      "kind": "cites",
+      "note": "[73] Las Heras, U., Alvarez-Rodriguez, U., Solano, E. & Sanz, M. Genetic\nalgorithms for digital quantum simulations. Phys. Rev. Lett. 116, 230504\n(2016). DOI 10.1103/PhysRevLett.116.230504.",
+      "target": "ext:6867"
+    },
+    {
+      "kind": "cites",
+      "note": "[74] Banchi, L., Pancotti, N. & Bose, S. Quantum gate learning in qubit\nnetworks: Toﬀoli gate without time-dependent control. npj Quantum Inf.\n2, 16019 (2016). DOI 10.1038/npjqi.2016.19.",
+      "target": "ext:6868"
+    },
+    {
+      "kind": "cites",
+      "note": "[75] August, M. & Ni, X. Using recurrent neural networks to op-\ntimize dynamical decoupling for quantum memory. Preprint at\nhttps://arxiv.org/abs/1604.00279 (2016).",
+      "target": "ext:6869"
+    },
+    {
+      "kind": "cites",
+      "note": "[76] Amstrup, B., Toth, G. J., Szabo, G., Rabitz, H. & Loerincz, A. Genetic al-\ngorithm with migration on topology conserving maps for optimal control of\nquantum systems. The Journal of Physical Chemistry 99, 5206–5213 (1995).\nDOI 10.1021/j100014a048. http://dx.doi.org/10.1021/j100014a048.",
+      "target": "ext:6870"
+    },
+    {
+      "kind": "cites",
+      "note": "[77] Hentschel, A. & Sanders, B. C. Machine learning for precise quantum\nmeasurement. Phys. Rev. Lett. 104, 063603 (2010). DOI 10.1103/Phys-\nRevLett.104.063603.",
+      "target": "ext:6871"
+    },
+    {
+      "kind": "cites",
+      "note": "[78] Lovett, N. B., Crosnier, C., Perarnau-Llobet, M. & Sanders, B. C. Diﬀer-\nential evolution for many-particle adaptive quantum metrology. Phys. Rev.\nLett. 110, 220501 (2013). DOI 10.1103/PhysRevLett.110.220501.",
+      "target": "ext:6872"
+    },
+    {
+      "kind": "cites",
+      "note": "[79] Palittapongarnpim, P., Wittek, P., Zahedinejad, E., Vedaie, S. & Sanders,\nB. C. Learning in quantum control: High-dimensional global opti-\nmization for noisy quantum dynamics. Neurocomputing (2017). DOI\n10.1016/j.neucom.2016.12.087.",
+      "target": "ext:6873"
+    },
+    {
+      "kind": "cites",
+      "note": "[80] Carrasquilla, J. & Melko, R. G. Machine learning phases of matter. Nat\nPhys 13, 431–434 (2017). Letter.",
+      "target": "ext:6874"
+    },
+    {
+      "kind": "cites",
+      "note": "[81] Broecker, P., Carrasquilla, J., Melko, R. G. & Trebst, S. Machine learning\nquantum phases of matter beyond the fermion sign problem. Preprint at\nhttps://arxiv.org/abs/1608.07848 (2016).",
+      "target": "ext:6875"
+    },
+    {
+      "kind": "cites",
+      "note": "[82] Carleo, G. & Troyer, M. Solving the quantum many-body problem\nwith artiﬁcial neural networks. Science 355, 602–606 (2017). DOI\n10.1126/science.aag2302. http://science.sciencemag.org/content/\n355/6325/602.full.pdf.\n<!-- page 22 -->",
+      "target": "ext:6876"
+    },
+    {
+      "kind": "cites",
+      "note": "[83] Brunner, D., Soriano, M. C., Mirasso, C. R. & Fischer, I. Parallel photonic\ninformation processing at gigabyte per second data rates using transient\nstates. Nat. Commun. 4, 1364 (2013). DOI 10.1038/ncomms2368.",
+      "target": "ext:6877"
+    },
+    {
+      "kind": "cites",
+      "note": "[84] Cai, X.-D. et al. Entanglement-based machine learning on a quantum\ncomputer. Phys. Rev. Lett. 114, 110504 (2015). DOI 10.1103/Phys-\nRevLett.114.110504.",
+      "target": "ext:6878"
+    },
+    {
+      "kind": "cites",
+      "note": "[85] Hermans, M., Soriano, M. C., Dambre, J., Bienstman, P. & Fischer, I.\nPhotonic delay systems as machine learning implementations. J. Mach.\nLearn. Res. 16, 2081–2097 (2015).",
+      "target": "ext:6879"
+    },
+    {
+      "kind": "cites",
+      "note": "[86] Tezak, N. & Mabuchi, H. A coherent perceptron for all-optical learning.\nEPJ Quantum Technol. 2, 10 (2015). DOI 10.1140/epjqt/s40507-015-0023-\n3.",
+      "target": "ext:6880"
+    },
+    {
+      "kind": "cites",
+      "note": "[87] Neigovzen, R., Neves, J. L., Sollacher, R. & Glaser, S. J. Quantum pattern\nrecognition with liquid-state nuclear magnetic resonance. Phys. Rev. A\n79, 042321 (2009). DOI 10.1103/PhysRevA.79.042321.",
+      "target": "ext:6881"
+    },
+    {
+      "kind": "cites",
+      "note": "[88] Pons, M. et al. Trapped ion chain as a neural network: Error resis-\ntant quantum computation. Phys. Rev. Lett. 98, 023003 (2007). DOI\n10.1103/PhysRevLett.98.023003.",
+      "target": "ext:6882"
+    },
+    {
+      "kind": "cites",
+      "note": "[89] Neven, H. et al. Binary classiﬁcation using hardware implementation of\nquantum annealing. In Demonstrations at NIPS-09, 24th Annual Con-\nference on Neural Information Processing Systems , 1–17 (2009). Among\nthe ﬁrst experimental demonstrations of machine learning using quantum\nannealing.",
+      "target": "ext:6883"
+    },
+    {
+      "kind": "cites",
+      "note": "[90] Denchev, V. S., Ding, N., Vishwanathan, S. & Neven, H. Robust classiﬁca-\ntion with adiabatic quantum optimization. In Proceedings of ICML-2012,\n29th International Conference on Machine Learning (2012).",
+      "target": "ext:6884"
+    },
+    {
+      "kind": "cites",
+      "note": "[91] Karimi, K. et al. Investigating the performance of an adiabatic quantum\noptimization processor. Quantum Inf. Process. 11, 77–88 (2012). DOI\n10.1007/s11128-011-0235-0.",
+      "target": "ext:6885"
+    },
+    {
+      "kind": "cites",
+      "note": "[92] O’Gorman, B. A. et al. Bayesian network structure learning using\nquantum annealing. EPJ Special Topics 224, 163–188 (2015). DOI\n10.1140/epjst/e2015-02349-9.",
+      "target": "ext:6886"
+    },
+    {
+      "kind": "cites",
+      "note": "[93] Denchev, V. S., Ding, N., Matsushima, S., Vishwanathan, S. V. N. & Neven,\nH. Totally corrective boosting with cardinality penalization. Preprint at\nhttps://arxiv.org/abs/1504.01446 (2015).",
+      "target": "ext:6887"
+    },
+    {
+      "kind": "cites",
+      "note": "[94] Kerenidis, I. & Prakash, A. Quantum recommendation systems. Preprint\nat https://arxiv.org/abs/1603.08675 (2016).\n<!-- page 23 -->",
+      "target": "QRecommender16"
+    },
+    {
+      "kind": "cites",
+      "note": "[95] Alvarez-Rodriguez, U., Lamata, L., Escandell-Montero, P., Mart´ ın-\nGuerrero, J. D. & Solano, E. Quantum machine learning without measure-\nments. Preprint at https://arxiv.org/abs/1612.05535 (2016).",
+      "target": "ext:6889"
+    },
+    {
+      "kind": "cites",
+      "note": "[96] Wittek, P. & Gogolin, C. Quantum enhanced inference in Markov logic\nnetworks. Sci. Rep. 7, 45672 (2017). DOI 10.1038/srep45672.",
+      "target": "ext:6890"
+    },
+    {
+      "kind": "cites",
+      "note": "[97] Lamata, L. Basic protocols in quantum reinforcement learning with\nsuperconducting circuits. Scientiﬁc Reports 7, 1609 (2017).",
+      "target": "ext:6891"
+    },
+    {
+      "kind": "cites",
+      "note": "[98] Schuld, M., Fingerhuth, M. & Petruccione, F. Quantum machine learning\nwith small-scale devices: Implementing a distance-based classiﬁer with a\nquantum interference circuit. Preprint at https://arxiv.org/abs/1703.10793\n(2017).",
+      "target": "ext:6892"
+    },
+    {
+      "kind": "cites",
+      "note": "[99] Monr` as, A., Sent´ ıs, G. & Wittek, P. Inductive supervised quantum\nlearning. Phys. Rev. Lett. 118, 190503 (2017). URL https://link.\naps.org/doi/10.1103/PhysRevLett.118.190503. DOI 10.1103/Phys-\nRevLett.118.190503. This paper proves that supervised learning protocols\nsplit into a training and application phase in both the classical and the\nquantum cases.",
+      "target": "ext:6893"
+    },
+    {
+      "kind": "cites",
+      "note": "[100] Tiersch, M., Ganahl, E. J. & Briegel, H. J. Adaptive quantum computation\nin changing environments using projective simulation. Sci. Rep. 5, 12874\n(2015). DOI 10.1038/srep12874. Article.",
+      "target": "ext:6894"
+    },
+    {
+      "kind": "cites",
+      "note": "[101] Zahedinejad, E., Ghosh, J. & Sanders, B. C. Designing high-ﬁdelity\nsingle-shot three-qubit gates: A machine learning approach. Preprint at\nhttps://arxiv.org/abs/1511.08862 (2015).",
+      "target": "ext:6895"
+    },
+    {
+      "kind": "cites",
+      "note": "[102] Palittapongarnpim, P., Wittek, P. & Sanders, B. C. Controlling adap-\ntive quantum phase estimation with scalable reinforcement learning. In\nProceedings of ESANN-16, 24th European Symposium on Artiﬁcial Neu-\nral Networks, Computational Intelligence and Machine Learning , 327–332\n(2016).",
+      "target": "ext:6896"
+    },
+    {
+      "kind": "cites",
+      "note": "[103] Wan, K. H., Dahlsten, O., Kristj´ ansson, H., Gardner, R. & Kim, M. S.\nQuantum generalisation of feedforward neural networks. Preprint at\nhttps://arxiv.org/abs/1612.01045 (2016).",
+      "target": "ext:6897"
+    },
+    {
+      "kind": "cites",
+      "note": "[104] Lu, D. et al. Towards quantum supremacy: enhancing quan-\ntum control by bootstrapping a quantum processor. Preprint at\nhttps://arxiv.org/abs/1701.01198 (2017).",
+      "target": "ext:6898"
+    },
+    {
+      "kind": "cites",
+      "note": "[105] Mavadia, S., Frey, V., Sastrawan, J., Dona, S. & Biercuk, M. J. Prediction\nand real-time compensation of qubit decoherence via machine learning.\nNature Communications 8, 14106 (2017). DOI 10.1038/ncomms14106.",
+      "target": "ext:6899"
+    },
+    {
+      "kind": "cites",
+      "note": "[106] Rønnow, T. F. et al. Deﬁning and detecting quantum speedup. Science\n345, 420–424 (2014). DOI 10.1126/science.1252319. 1401.2910.\n<!-- page 24 -->",
+      "target": "ext:6900"
+    },
+    {
+      "kind": "cites",
+      "note": "[107] Low, G. H., Yoder, T. J. & Chuang, I. L. Quantum inference on Bayesian\nnetworks. Physical Review A 89, 062315 (2014).",
+      "target": "ext:6901"
+    },
+    {
+      "kind": "cites",
+      "note": "[108] Wiebe, N. & Granade, C. Can small quantum systems learn? Preprint at\nhttps://arxiv.org/abs/1512.03145 (2015).",
+      "target": "ext:6902"
+    },
+    {
+      "kind": "cites",
+      "note": "[109] Wiebe, N., Kapoor, A. & Svore, K. M. Quantum perceptron models. In\nAdvances in Neural Information Processing Systems , vol. 29, 3999–4007\n(2016).",
+      "target": "ext:6903"
+    },
+    {
+      "kind": "cites",
+      "note": "[110] Scherer, A. et al. Concrete resource analysis of the quantum linear-\nsystem algorithm used to compute the electromagnetic scattering cross\nsection of a 2d target. Quantum Information Processing 16 (2017). DOI\n10.1007/s11128-016-1495-5.",
+      "target": "QLSAScatter15"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "49832727534ff7543d992dd27bac4d78bb7b9fc82bf5832569626fd130a93fc2",
+    "url": "https://arxiv.org/abs/1611.09347v2",
+    "version": "v2"
+  },
+  "summary": "研究问题：本文是量子机器学习的综述，讨论量子计算机能否在机器学习任务上超越经典计算机，以及线性代数型量子机器学习算法的加速来源与实现瓶颈（数据输入/输出问题、qRAM 代价、线路规模）。方法：以量子线性代数子程序为主线，逐节陈述 HHL 线性系统求解、qPCA、量子 SVM 与核方法、量子 Boltzmann 机训练、经典数据装入与量子数据（量子模拟）分析，并给出 Box 1 的加速与资源对照表。主要结果：量子搜索相对经典黑箱访问取得平方根加速；HHL 在 O((log_2 N)^2) 量子步内输出与 A^{-1}|b> 成比例的态，对照经典 O(N log N)；qPCA 的计算与查询复杂度为 O((log d)^2)，对照经典 O(d^2)；最小二乘量子 SVM 在数据已装入后以 poly(log N) 时间构造最优分离超平面，早期 Grover 型 SVM 需 sqrt(N/s) 次迭代；对量子数据，qPCA 可在 O((log_2 N)^2) 时间求密度矩阵特征值，对照 O(N^2) 层析与经典 PCA；量子 Boltzmann 训练以量子相对熵为代价、其梯度由 Tr(sigma H_j) 与 Tr(rho H_j) 估计，并宣称热化与样本数可二次改进。文章同时指出这些加速依赖 qRAM、良态/低秩矩阵与相干输入等前提，某些 HHL 实现方案的线路规模可达约 10^25，属于算法层面的条件性加速而非已实现的端到端优势。",
+  "supplemental_results": [],
+  "theorem_bindings": [],
+  "title": "Quantum Machine Learning",
+  "venue": "arxiv",
+  "year": "2016"
+}

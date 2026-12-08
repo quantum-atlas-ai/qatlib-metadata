@@ -1,0 +1,855 @@
+{
+  "arxiv_id": "1509.02374",
+  "authors": [
+    "Ashley Montanaro"
+  ],
+  "cite_key": "WalkBacktrack15",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c001",
+      "locator": "Theorem1: quantum detection for a backtracking tree",
+      "statement": "For the full finite search tree of Algorithm1 over n variables with constant local alphabet size d, let T be a supplied upper bound on its vertex count. Given coherent evaluation of the valid partial-assignment predicate P and branching heuristic h, for any0<delta<1 a quantum algorithm detects whether a solution exists with at most delta failure probability, using O(sqrt(T*n)*log(1/delta)) calls to each of P,h, polynomial space, and O(1) source-model auxiliary operations per such use."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "Theorem2: finding a solution and unique-solution improvement",
+      "statement": "For the same constant-branching backtracking model, with actual full tree size T not required as an input, a quantum algorithm finds a solution or reports none with failure at most delta using O(sqrt(T)*n^(3/2)*log(n)*log(1/delta)) calls to P and h. Under the promise of a unique solution, the bound improves to O(sqrt(T*n)*log(n)^3*log(1/delta)). Both use polynomial space and O(1) source-model auxiliary operations per oracle use."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c003",
+      "locator": "Lemma7: low-phase component of the unique-path orthogonal state",
+      "statement": "For the rooted tree walk of Section2 with T vertices, depth n and a unique marked leaf x0 at depth n, let phi0=(1/sqrt(2))|r>+(1/sqrt(2*n))*sum_(x on root-to-x0 path,x!=r)(-1)^depth(x)|x>, and phiperp=sqrt(2)|r>-phi0. If P_chi projects onto walk eigenvectors with principal half-phase magnitude at most chi, then ||P_chi phiperp||=O(chi*sqrt(T*n))."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c004",
+      "locator": "Proposition8: expected size of NaiveBt on random k-SAT",
+      "statement": "Let 2<=k<=n with k=O(1),m=alpha*n and1<=alpha<=n^(k-1). Draw m k-clauses independently uniformly with replacement from the2^k*binomial(n,k) signed clauses on k distinct variables, and let NaiveBt branch in a fixed variable order. Its expected full valid-prefix tree size E is between Omega(2^(Cprime*n)) and O(n*2^(C*n)), where A=(2^k*ln(2)/(alpha*k))^(1/(k-1)),C=A*(1-1/k),Cprime=A*(1-1/k-ln(2)*A/(alpha*k^2)). For k=3 the stated numerical bounds are C<=0.907/sqrt(alpha), Cprime>=0.906/sqrt(alpha)-0.142/alpha^2."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c005",
+      "locator": "Lemma3: effective spectral gap lemma",
+      "statement": "For orthogonal projectors PiA,PiB on a common finite-dimensional Hilbert space, let RA=2PiA-I,RB=2PiB-I and let P_chi project onto eigenvectors of RB*RA with principal eigenphases2theta satisfying |theta|<=chi. For any vector psi with PiA psi=0, ||P_chi PiB psi||<=chi*||psi||."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c006",
+      "locator": "Theorem4: phase estimation as a zero-eigenphase filter",
+      "statement": "For s>=1 and an m-qubit unitary U, the standard uniformly generated phase-estimation circuit acts on m+s qubits, uses O(2^s) controlled-U calls and O(s^2) other gates, and leaves a U-eigenvector with eigenvalue1 and zero clock unchanged. For eigenvalue exp(2*i*theta), zero-clock probability equals sin(2^s*theta)^2/(2^(2*s)*sin(theta)^2), with the limiting value1 at multiples of pi; on superpositions the circuit acts linearly. Thus normalized spectral weight at principal half-phase distance at least epsilon from multiples of pi has bounded false-zero response."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c007",
+      "locator": "Fact5: close pure states imply close measurement distributions",
+      "statement": "If normalized pure states psi1,psi2 satisfy ||psi1-psi2||<=epsilon, then the total variation distance between their computational-basis measurement distributions is at most epsilon."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c008",
+      "locator": "Lemma6 and Algorithm2: actual rooted-tree marked-vertex detection",
+      "statement": "For a rooted tree with at most T vertices and depth at most n, an unmarked root r, and access to the source local diffusions Dx=I at marked x and Dx=I-2|psi_x><psi_x| otherwise (root psi_r has child weights sqrt(n), other psi_x is uniform over vertex plus children), set RA as the direct sum over even depths and RB as root identity plus the odd-depth direct sum. Repeating zero-phase tests of RB*RA at precision beta/sqrt(T*n) K=ceil(gamma*log(1/delta)) times and accepting when at least3K/8 accept detects a marked vertex with failure at most delta for universal positive constants beta,gamma, using O(sqrt(T*n)*log(1/delta)) reflection calls."
+    },
+    {
+      "aspects": [
+        "circuit"
+      ],
+      "id": "c009",
+      "locator": "Algorithm3: coherent implementation of the actual backtracking reflections",
+      "statement": "Encode a valid partial assignment as length ell and its ordered(index,value) pairs, with remaining slots(0,star). For d=O(1), coherent P,h and a local unitary U_alpha,S preparing(|star>+sqrt(alpha)*sum_(i in S)|i>)/sqrt(1+alpha*|S|) for alpha in{1,n}, Algorithm3 maps odd children to their even parent with an ancilla label, coherently computes the allowed child set S, reflects about the local state, then uncomputes S,h and reverses the encoding map. This implements RA exactly on the valid tree subspace and returns workspace clean. Parity reversal and a root-identity special case implement RB."
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "c010",
+      "locator": "Section2.1: enumerating all marked vertices",
+      "statement": "For a constant-degree rooted tree of full size T and depth at most n, iteratively run the marked-vertex search and modify the marking predicate to exclude previously returned vertices. If there are k marked vertices, all can be returned with failure at most delta using O(k*sqrt(T)*n^(3/2)*log(n)*log(k/delta)) walk/oracle-scale work under the same local-access model."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c011",
+      "locator": "Section4: conditional power-law input distributions amplify average speedups",
+      "statement": "Suppose full backtracking tree sizes under an input distribution have probabilities comparable to t^beta throughout a long integer interval1<=t<=M, with-2<beta<-3/2 and M exponential in input length. Then the classical expected full-tree work grows as Omega(M^(beta+2)), while a quantum cost bounded by sqrt(t)*poly(n) has polynomial expectation because sum_t t^(beta+1/2) converges."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c012",
+      "locator": "Section4.1: explicit clause-density mixture with exponential expected separation",
+      "statement": "For random3-SAT on n variables with independent uniform clauses, choose an integer m in(16*n/ln(2),n^3] with normalized probability proportional to2^(-0.454*n^(3/2)/sqrt(m)), then choose the m clauses. Under the source full-tree NaiveBt and its quantum acceleration, the quantum expected work is polynomial in n while the classical expected full-tree work is2^(Omega(n))."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c013",
+      "locator": "Section4: random-seed heavy tails alone do not give the same exponential advantage",
+      "statement": "If a randomized classical backtracking algorithm has full-tree runtime T(r) for random seed r and E_r[sqrt(T(r))]<=c*R, then Markov inequality gives Pr[T(r)>K*R^2]<=c/sqrt(K). Therefore cutting off a classical seed-run after O(R^2) work already succeeds on a constant fraction of seeds (and can be repeated), so the quadratic backtracking acceleration cannot turn seed heavy tails alone into the same exponential expected advantage."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c014",
+      "locator": "AppendixB: exact valid-prefix expectation and expected solution count",
+      "statement": "Assume 1<=k<=n. For n variables, independently uniform with-replacement m signed k-clauses on distinct variable indices, the probability that a fixed length-ell prefix violates no fully exposed clause is(1-binomial(ell,k)/(2^k*binomial(n,k)))^m. Hence the expected number of valid prefixes is sum_(ell=0)^n2^ell*(1-binomial(ell,k)/(2^k*binomial(n,k)))^m, and the expected number of complete satisfying assignments is2^n*(1-2^(-k))^m."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c015",
+      "locator": "Section2.2: unique-path eigenstate preparation and uniform path sampling",
+      "statement": "When the unique marked vertex x0 is at depth n, the normalized zero-eigenphase path state phi0 has root probability1/2 and, conditional on a nonroot outcome, is uniform over the n path vertices. Phase estimation of RB*RA on the root, conditioned on zero clock, approximates phi0 to Euclidean error O(delta) using clock size with2^s=O(sqrt(T*n)/delta^3), using Lemma7. Repeating on the measured descendant subtree yields logarithmically many path samples in expectation; state-error accumulation is controlled by choosing delta=O(1/log n)."
+    },
+    {
+      "aspects": [
+        "resource",
+        "math"
+      ],
+      "id": "c016",
+      "locator": "Section5: worst-case depth and marked-count limitations",
+      "statement": "In the local tree-access model, known hard rooted-tree families with T vertices and depth O(n) require Omega(sqrt(T*n)) queries even to detect a marked vertex. For finding one of k marked vertices, attaching a depth-O(log k) subtree with k marked labels below the unique hard marked leaf would reveal that leaf from any returned new label. Therefore a uniform marked-count speedup below the underlying single-mark lower bound cannot hold for arbitrary trees (up to the added depth/size terms)."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "已验证：source_prop8 给出以 n 为规模的经典期望树规模指数上下界（条件于 Prop8Certificate 的逐项界，含 (n+1) 因子）；naive_term_exponential_bound 是 1−x≤e^{−x} 的初等步骤。未闭合：量子查询上界没有推导，只作为 DetectionExecution.query_bound、FindingExecution.query_bound_general/query_bound_unique 的字段假设进入 source_theorem1/2；n^{3/2}、log n、log³n、log(1/δ) 因子、doubling-T 的 O(n²) 次复用、以及 §4.1 的期望指数分离（c012，含作者常数重算）均无 Lean 对应。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/WalkBacktrack15/MainResults/NaiveSAT/SourceNaiveSAT.lean",
+          "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.NaiveSAT.source_prop8",
+          "note": "经典全树顶点数的指数阶；不是量子查询复杂度。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/WalkBacktrack15/MainResults/SourceMainResults.lean",
+          "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.source_theorem1",
+          "note": "√(Tn)log(1/δ) 仅出现在 let bound 中并由 witness 的 query_bound 提供。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/WalkBacktrack15/MainResults/SourceMainResults.lean",
+          "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.source_theorem2",
+          "note": "两个 regime 的 n^{3/2}log n 与 log³n 因子都只作为 FindingExecution 的界参数出现。"
+        }
+      ],
+      "rank": "C-",
+      "target": "固定原文 §1.1、§2.1、§2.2、§4.1 的规模结论：Theorem 1 的 P/h 各 O(√(Tn)·log(1/δ)) 次调用；Theorem 2 的 O(√T·n^{3/2}·log n·log(1/δ)) 次与唯一解情形 O(√(Tn)·log³n·log(1/δ)) 次；§4.1 的 2^{C'n}≤E≤O(n·2^{Cn})（k=3 时 C≤0.907/√α、C'≥0.906/√α−0.142/α²）及 pm∝2^{−0.454n^{3/2}/√m} 给出的 2^{Ω(n)} 期望分离。规模变量为 n、T、δ，模型为对黑箱 P、h 的调用计数。"
+    },
+    "circuit": {
+      "boundary": "已验证：TreeDetection/MarkedPath 给出标记路径振幅的平方范数 n+|path|、根重叠≥1/2、对未标记顶点的局部扩散内积为 0，以及 diffuseLayer 保持标记路径态；TreeDetection/ThresholdRepeat 给出独立 0/1 变量的 Chernoff 型界（正/负错误率各≤e^{−K/32}）与 K≥32·log(1/δ) 时错误≤δ。未闭合：Algorithm 3 的寄存器布局、宇称处理细节、S 的相干计算与反计算、U_{α,S} 的酉性与门实现、R_B 的根恒等特殊情形均无 Lean 形式化；Theorem 4 的相位估计线路（2^s 次受控 U、O(s²) 其他门）未形式化，故线路级覆盖只到状态与接受概率层面。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/WalkBacktrack15/TreeDetection/MarkedPath.lean",
+          "fqn": "Qatlib.Papers.WalkBacktrack15.TreeDetection.diffuseLayer_marked_path",
+          "note": "在路径/子节点条件下，diffuseLayer 作用在标记路径振幅上保持不变，对应 |φ〉 被 R_B R_A 保持的不变性。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/WalkBacktrack15/TreeDetection/MarkedPath.lean",
+          "fqn": "Qatlib.Papers.WalkBacktrack15.TreeDetection.marked_path_sq_norm",
+          "note": "∑_v amp(v)²=n+|path|，对应 Lemma 6 证明中的 ‖|φ〉‖²=n+ℓ(x0)≤2n。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/WalkBacktrack15/TreeDetection/MarkedPath.lean",
+          "fqn": "Qatlib.Papers.WalkBacktrack15.TreeDetection.marked_path_root_overlap",
+          "note": "根分量平方占比≥1/2，对应 Lemma 6 证明中的 〈r|φ〉/‖|φ〉‖≥1/√2。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/WalkBacktrack15/TreeDetection/ThresholdRepeat.lean",
+          "fqn": "Qatlib.Papers.WalkBacktrack15.TreeDetection.false_negative_le",
+          "note": "K 个独立 [0,1] 变量均值≥1/2 时，接受数<3K/8 的概率≤e^{−K/32}，对应有标记顶点时的假阴性界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/WalkBacktrack15/TreeDetection/ThresholdRepeat.lean",
+          "fqn": "Qatlib.Papers.WalkBacktrack15.TreeDetection.false_positive_le",
+          "note": "均值≤1/4 时，接受数≥3K/8 的概率≤e^{−K/32}，对应无标记顶点时的假阳性界。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/WalkBacktrack15/TreeDetection/ThresholdRepeat.lean",
+          "fqn": "Qatlib.Papers.WalkBacktrack15.TreeDetection.threshold_error_le_target",
+          "note": "K≥32log(1/δ) ⇒ exp(−K/32)≤δ，对应 Algorithm 2 取 K=⌈γlog(1/δ)⌉ 使总失败概率≤δ。"
+        }
+      ],
+      "rank": "C-",
+      "target": "§2 的树游走线路与 §3 的 Algorithm 3：在 H(n)=C^{n+1}⊗(C^{n+1}⊗C^{d+1})^{⊗n} 的有效部分赋值基上，用相干 P、h 与局部 U_{α,S}（α∈{1,n}，|φ_{α,S}〉∝|∗〉+√α·Σ_{i∈S}|i〉）实现 R_A=⊕_{x∈A}D_x（奇层映回父层、暂存标签、相干计算允许子集 S、反射后反计算并复原编码），并以宇称互换与根恒等变体实现 R_B；另含 §2 的标记路径态 |φ〉 不变量、零相位测试与 3K/8 接受阈值。"
+    },
+    "math": {
+      "boundary": "已验证：source_lemma7 在 Π_A·ξ=0、‖ξ‖≤√(Tn/2) 等假设下由有效谱隙给出 ‖P_ε(Π_B ξ)‖≤ε√(Tn)；source_xi_norm_bound/source_xi_norm_sq_bound 给出 |α_x|≤√(n/2) ⇒ ‖ξ‖ 的二次界；source_prop8 在 Prop8Certificate 逐项界下求和得 cLo·2^{C'n}≤E≤cHi(n+1)·2^{Cn}；source_prop8_k3_constants 给出 k=3 常数。未闭合：Lemma 6 的标记/非标记接受概率（≥1/2、≤1/4）与 Algorithm 2 的整体正确性未形式化；Appendix A 的 ξ 构造（α_x 递推、Π_B ξ=|φ⊥〉、α_x0 的具体值）只以范数假设出现；§2.2 的唯一解路径抽样与 δ=O(1/log n) 的误差累积未形式化；source_theorem1/2 只是把已带 decides/query_bound 的 witness 重包装成算法记录，且 trace_complete 要求 trace 含全部完整赋值，在 T≪d^n 的剪枝树上为空真。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/WalkBacktrack15/MainResults/Lemma7/SourceSpectralMass.lean",
+          "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.Lemma7.source_lemma7",
+          "note": "实际类型：P、L 为正交投影、V 酉、反射乘积 = V·diag(e^{i·angles})·Vᴴ、L·ξ=0、‖ξ‖≤√(T·n/2) ⇒ ‖P_ε(Π_P ξ)‖≤ε√(T·n)。仅覆盖 Lemma 7 的谱隙一半，ξ 的存在性为假设。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/WalkBacktrack15/MainResults/NaiveSAT/SourceNaiveSAT.lean",
+          "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.NaiveSAT.source_prop8",
+          "note": "实际类型：在 Prop8Certificate 下 ∃ cLo cHi>0，cLo·2^{C'n}≤naiveExpectedVertices n k m≤cHi(n+1)·2^{Cn}；逐项界由 certificate 字段提供，定理只做求和。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/WalkBacktrack15/MainResults/SourceMainResults.lean",
+          "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.source_theorem1",
+          "note": "实际类型：对任意 BacktrackingProblem 与 δ 及任意 DetectionExecution witness，存在 DetectionAlgorithm 记录使 successProb≥1−δ、queriesP/H≤c√(Tn)log(1/δ)、space≤(n+1)^k。查询界与正确性来自 witness 字段，定理不证明可达性。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/WalkBacktrack15/MainResults/SourceMainResults.lean",
+          "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.source_theorem2",
+          "note": "实际类型：一般情形 generalBound=c√T·n^{3/2}log n log(1/δ)、唯一解情形 uniqueBound=c√(Tn)log³n log(1/δ)，均由 FindingExecution 字段假设提供；两个分支共用同一 witness 结构，未建模路径抽样。"
+        }
+      ],
+      "rank": "C-",
+      "target": "固定原文 arXiv:1509.02374v2 的树游走检测/找解模型与核心概率结论：§2 的局部扩散 D_x 与反射 R_A/R_B、Lemma 6（Algorithm 2 失败概率≤δ、O(√(Tn)·log(1/δ)) 次调用）、Lemma 7（‖P_χ|φ⊥〉‖=O(χ√(Tn))）、§2.1 的 doubling-T 与全标记点枚举、§2.2 的唯一路径抽样，以及 Proposition 8 的期望树规模指数界。"
+    },
+    "resource": {
+      "boundary": "已验证：source_theorem1/2 构造的记录取 space:=n+1、auxPerQuery:=1，故 space≤(n+1)^k 与每次 oracle 调用 O(1) 辅助操作在记录层面成立；threshold_error_le_target 给出 K 轮重复把 e^{−K/32} 压到 δ 的代价条件。未闭合：P、h 的实际调用次数完全继承 witness 的 query_bound（queriesP/queriesH 取 w.trace.length），K=⌈γlog(1/δ)⌉ 与精度 β/√(Tn) 的常数选取、§2.1 的 k 倍搜索计数均无 Lean 内容，也没有 gate、测量或线路级费用。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/WalkBacktrack15/MainResults/SourceMainResults.lean",
+          "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.source_theorem1",
+          "note": "space:=p.n+1、auxPerQuery:=1、successProb:=1 是真实构造；queriesP/queriesH 直接取 w.trace.length 并由 w.query_bound 约束，不构成可达调用计数。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/WalkBacktrack15/MainResults/SourceMainResults.lean",
+          "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.source_theorem2",
+          "note": "同上，仅空间与辅助操作是构造出的量；两个 regime 的查询界来自 FindingExecution 字段。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/WalkBacktrack15/TreeDetection/ThresholdRepeat.lean",
+          "fqn": "Qatlib.Papers.WalkBacktrack15.TreeDetection.threshold_error_le_target",
+          "note": "给出重复轮数 K 与目标失败概率 δ 的定量关系。"
+        }
+      ],
+      "rank": "C-",
+      "target": "固定原文的计费口径：按对 P 与 h 的 oracle 调用计，Theorem 1 各 O(√(Tn)·log(1/δ)) 次、Theorem 2 各 O(√T·n^{3/2}·log n·log(1/δ)) 次（唯一解 O(√(Tn)·log³n·log(1/δ)) 次）；每次调用 O(1) 辅助操作、poly(n) 空间；Algorithm 2 取 K=⌈γ·log(1/δ)⌉ 轮、精度 β/√(Tn)、以 3K/8 为接受阈值；§2.1 求全部 k 个解为 O(k·√T·n^{3/2}·log n·log(k/δ))。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [
+    {
+      "assessment": {
+        "basis": "按既有 known-mistakes m001 记录（assessment.verification_status = source_defect_confirmed，版本 v2 pinned）记为 documented。复核固定原文 Theorem 4 第 4 条：展示式把零时钟概率写成与 k 无关的谱权重形式，未显式保留输入本征系数 λ_k；本地 Lean 形式化（source_lemma7、source_xi_norm_bound、source_xi_norm_sq_bound）与 source_prop8 只覆盖相邻技巧，无法逐字复核排版；该缺陷属可局部修复的记号问题，不推翻零相位滤波结论。",
+        "status": "documented"
+      },
+      "claims": [
+        "c006"
+      ],
+      "classification": "typo",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/WalkBacktrack15/MainResults/Lemma7/SourceSpectralMass.lean",
+          "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.Lemma7.source_lemma7"
+        },
+        {
+          "file": "Qatlib/Papers/WalkBacktrack15/MainResults/Lemma7/SourceSpectralMass.lean",
+          "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.Lemma7.source_xi_norm_bound"
+        },
+        {
+          "file": "Qatlib/Papers/WalkBacktrack15/MainResults/Lemma7/SourceSpectralMass.lean",
+          "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.Lemma7.source_xi_norm_sq_bound"
+        },
+        {
+          "file": "Qatlib/Papers/WalkBacktrack15/MainResults/NaiveSAT/SourceNaiveSAT.lean",
+          "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.NaiveSAT.source_prop8"
+        },
+        {
+          "file": "Qatlib/Papers/WalkBacktrack15/MainResults/NaiveSAT/SourceNaiveSAT.lean",
+          "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.NaiveSAT.source_prop8_k3_constants"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/abs/1509.02374v2"
+        ],
+        "locator": "Theorem 4 (phase estimation as a zero-eigenphase filter), fixed arXiv:1509.02374v2; recorded as c006 in known-mistakes m001"
+      },
+      "summary": "Theorem 4 的展示式漏写输入本征系数：在简并本征基下该写法记号失真，标准相位估计按振幅线性作用，零时钟概率仍是谱权重之和，不能据此把回溯平方加速判为失败。"
+    }
+  ],
+  "id": "WalkBacktrack15",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] S. Aaronson and A. Ambainis. Quantum search of spatial regions. Theory of Computing, 1:47–79, 2005. quant-ph/0303041.",
+      "target": "ext:4903"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] A. Ambainis. Quantum walk algorithm for element distinctness. In Proc. 45th Annual Symp. Foundations of Computer Science, pages 22–31, 2004. quant-ph/0311001.",
+      "target": "QWalkAmbainis03"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] A. Ambainis, A. Childs, B. Reichardt, R. Špalek, and S. Zhang. Any AND-OR formula of size n can be evaluated in time n1/2+o(1) on a quantum computer. SIAM J. Comput., 39(6):2513– 2530, 2010. quant-ph/0703015.",
+      "target": "NANDFormula07"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] A. Ambainis and R. de Wolf. Average-case quantum query complexity. J. Phys. A: Math. Gen., 34:6741–6754, 2001. quant-ph/9904079.",
+      "target": "ext:4906"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] O. Angelsmark, V. Dahllöf, and P. Jonsson. Finite domain constraint satisfaction using quantum computation. In Proc. Mathematical Foundations of Computer Science 2002, pages 93– 103, 2002.",
+      "target": "ext:4907"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] P. Beame, R. Karp, T. Pitassi, and M. Saks. The efficiency of resolution and Davis–Putnam procedures. SIAM J. Comput., 31(4):1048–1075, 2002.",
+      "target": "ext:4908"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] P. van Beek. Backtracking search algorithms. In Handbook of Constraint Programming. Elsevier, 2006.",
+      "target": "ext:4909"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] A. Belovs. Quantum walks and electric networks, 2013. arXiv:1302.3143.",
+      "target": "ext:4910"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] A. Belovs, A. Childs, S. Jeffery, R. Kothari, and F. Magniez. Time-efficient quantum walks for 3-distinctness. In Proc. 40th International Conference on Automata, Languages and Programming (ICALP’13), pages 105–122, 2013.",
+      "target": "ext:4911"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] C. Bennett, E. Bernstein, G. Brassard, and U. Vazirani. Strengths and weaknesses of quantum computing. SIAM J. Comput., 26(5):1510–1523, 1997. quant-ph/9701001.",
+      "target": "QWeakness97"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] E. Bernstein and U. Vazirani. Quantum complexity theory. SIAM J. Comput., 26(5):1411– 1473, 1997.",
+      "target": "ext:4913"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] G. Brassard, P. Høyer, M. Mosca, and A. Tapp. Quantum amplitude amplification and estimation. Quantum Computation and Quantum Information: A Millennium Volume, pages 53–74, 2002. quant-ph/0005055.",
+      "target": "AmpEstBrass00"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] C. Brown and P. Purdom, Jr. An average time analysis of backtracking. SIAM J. Comput., 10(3):583–593, 1981.",
+      "target": "ext:4915"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] N. Cerf, L. Grover, and C. Williams. Nested quantum search and structured problems. Phys. Rev. A, 61(3):032303, 2000. quant-ph/9806078.",
+      "target": "ext:4916"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] A. Chandra, P. Raghavan, W. Ruzzo, R. Smolensky, and P. Tiwari. The electrical resistance of a graph captures its commute and cover times. Computational Complexity, 6(4):312–340, 1996/1997.",
+      "target": "ext:4917"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] A. Childs, R. Cleve, E. Deotto, E. Farhi, S. Gutmann, and D. Spielman. Exponential algorithmic speedup by a quantum walk. In Proc. 35th Annual ACM Symp. Theory of Computing, pages 59–68, 2003. quant-ph/0209131.",
+      "target": "QWalkSpeedup02"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] R. Cleve, A. Ekert, C. Macchiavello, and M. Mosca. Quantum algorithms revisited. Proc. R. Soc. Lond. A, 454(1969):339–354, 1998. quant-ph/9708016.",
+      "target": "QAlgorithms97"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] S. Cocco and R. Monasson. Statistical physics analysis of the computational complexity of solving random satisfiability problems using backtrack algorithms. Eur. J. Phys. B, 22:505– 531, 2001. cond-mat/0012191.",
+      "target": "ext:4920"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] S. Cocco and R. Monasson. Trajectories in phase diagrams, growth processes, and computational complexity: how search algorithms solve the 3-satisfiability problem. Phys. Rev. Lett., 86(8), 2001. cond-mat/0009410.",
+      "target": "ext:4921"
+    },
+    {
+      "kind": "cites",
+      "note": "[20] S. Cocco and R. Monasson. Exponentially hard problems are sometimes polynomial, a large deviation analysis of search algorithms for the random satisfiability problem, and its application to stop-and-restart solutions. Phys. Rev. E, 66(037101), 2002. cond-mat/0203012.",
+      "target": "ext:4922"
+    },
+    {
+      "kind": "cites",
+      "note": "[21] S. Cocco and R. Monasson. Restarts and exponential acceleration of the Davis-PutnamLoveland-Logemann algorithm: A large deviation analysis of the generalized unit clause heuristic for random 3-SAT. Annals of Mathematics and Artificial Intelligence, 43(1–4):153–172, 2005. cond-mat/0206242.",
+      "target": "ext:4923"
+    },
+    {
+      "kind": "cites",
+      "note": "[22] E. Dantsin, V. Kreinovich, and A. Wolpert. On quantum versions of record-breaking algorithms for SAT. ACM SIGACT News, 36(4):103–108, 2005.",
+      "target": "ext:4924"
+    },
+    {
+      "kind": "cites",
+      "note": "[23] M. Davis, G. Logemann, and D. Loveland. A machine program for theorem proving. C. ACM, 5(7):394–397, 1962.",
+      "target": "ext:4925"
+    },
+    {
+      "kind": "cites",
+      "note": "[24] M. Davis and H. Putnam. A computing procedure for quantification theory. J. ACM, 7(3):201– 215, 1960.",
+      "target": "ext:4926"
+    },
+    {
+      "kind": "cites",
+      "note": "[25] N. Eén and N. Sörensson. An extensible SAT-solver. In Proc. Theory and Applications of Satisfiability Testing 2003, pages 502–518, 2003.",
+      "target": "ext:4927"
+    },
+    {
+      "kind": "cites",
+      "note": "[26] E. Farhi, J. Goldstone, S. Gutmann, J. Lapan, A. Lundgren, and D. Preda. A quantum adiabatic evolution algorithm applied to random instances of an NP-complete problem. Science, 292(5516):472–475, 2001. quant-ph/0104129.",
+      "target": "AdiabaticNP01"
+    },
+    {
+      "kind": "cites",
+      "note": "[27] E. Farhi, J. Goldstone, S. Gutmann, and M. Sipser. Quantum computation by adiabatic evolution. Technical Report MIT-CTP-2936, MIT, 2000. quant-ph/0001106.",
+      "target": "AdiabaticEvol00"
+    },
+    {
+      "kind": "cites",
+      "note": "[28] E. Farhi and S. Gutmann. Quantum computation and decision trees. Phys. Rev. A, 58(2):915– 928, 1998. quant-ph/9706062.",
+      "target": "DecisionTrees97"
+    },
+    {
+      "kind": "cites",
+      "note": "[29] E. Freuder and A. Mackworth. Constraint satisfaction: an emerging paradigm. In Handbook of Constraint Programming. Elsevier, 2006.",
+      "target": "ext:4931"
+    },
+    {
+      "kind": "cites",
+      "note": "[30] M. Fürer. Solving NP-complete problems with quantum search. In Proc. LATIN’08, pages 784–792, 2008.",
+      "target": "ext:4932"
+    },
+    {
+      "kind": "cites",
+      "note": "[31] C. Gomes, C. Fernández, B. Selman, and C. Bessiere. Statistical regimes across constrainedness regions. In Principles and Practice of Constraint Programming – CP 2004, pages 32–46, 2004.",
+      "target": "ext:4933"
+    },
+    {
+      "kind": "cites",
+      "note": "[32] C. Gomes, H. Krautz, A. Sabharwal, and B. Selman. Satisfiability solvers. In Handbook of Knowledge Representation, volume 3 of Foundations of Artificial Intelligence, pages 89–134. Elsevier, 2008.",
+      "target": "ext:4934"
+    },
+    {
+      "kind": "cites",
+      "note": "[33] C. Gomes and T. Walsh. Randomness and structure. In Handbook of Constraint Programming. Elsevier, 2006.",
+      "target": "ext:4935"
+    },
+    {
+      "kind": "cites",
+      "note": "[34] L. Grover. Quantum mechanics helps in searching for a needle in a haystack. Phys. Rev. Lett., 79(2):325–328, 1997. quant-ph/9706033.",
+      "target": "GroverSearch97"
+    },
+    {
+      "kind": "cites",
+      "note": "[35] T. Hogg and C. Williams. The hardest constraint problems: A double phase transition. Artificial Intelligence, 69:359–377, 1994.",
+      "target": "ext:4937"
+    },
+    {
+      "kind": "cites",
+      "note": "[36] H. Jia and C. Moore. How much backtracking does it take to color random graphs? rigorous results on heavy tails. In Principles and Practice of Constraint Programming – CP 2004, pages 742–746, 2004. cond-mat/0412489.",
+      "target": "ext:4938"
+    },
+    {
+      "kind": "cites",
+      "note": "[37] A. Kitaev. Quantum measurements and the abelian stabilizer problem, quant-ph/9511026. 1995.",
+      "target": "AbelianStabil95"
+    },
+    {
+      "kind": "cites",
+      "note": "[38] D. Knuth. Estimating the efficiency of backtrack programs. Mathematics of Computation, 29(129), 1975.",
+      "target": "ext:4940"
+    },
+    {
+      "kind": "cites",
+      "note": "[39] H. Krovi, F. Magniez, M. Ozols, and J. Roland. Quantum walks can find a marked element on any graph. Algorithmica, pages 1–57, 2015. arXiv:1002.2419.",
+      "target": "ext:4941"
+    },
+    {
+      "kind": "cites",
+      "note": "[40] T. Lee, R. Mittal, B. Reichardt, R. Špalek, and M. Szegedy. Quantum query complexity of state conversion. In Proc. 52nd Annual Symp. Foundations of Computer Science, pages 344–353, 2011. arXiv:1011.3020.",
+      "target": "StateConvLee10"
+    },
+    {
+      "kind": "cites",
+      "note": "[41] I. Lynce and J. P. Marques-Silva. An overview of backtrack search satisfiability algorithms. Annals of Mathematics and Artificial Intelligence, 37:307–326, 2003.",
+      "target": "ext:4943"
+    },
+    {
+      "kind": "cites",
+      "note": "[42] F. Magniez, A. Nayak, P. Richter, and M. Santha. On the hitting times of quantum versus random walks. Algorithmica, 63(1–2):91–116, 2012. arXiv:0808.0084.",
+      "target": "HittingTimes08"
+    },
+    {
+      "kind": "cites",
+      "note": "[43] F. Magniez, A. Nayak, J. Roland, and M. Santha. Search via quantum walk. SIAM J. Comput., 40(1):142–164, 2011. quant-ph/0608026.",
+      "target": "WalkSearch06"
+    },
+    {
+      "kind": "cites",
+      "note": "[44] A. Montanaro. Quantum search with advice. In Proc. 5th Conference on the Theory of Quantum Computation, Communication, and Cryptography (TQC’10), 2010. arXiv:0908.3066.",
+      "target": "QSearchAdvice09"
+    },
+    {
+      "kind": "cites",
+      "note": "[45] P. Purdom. Backtracking and random constraint satisfaction. Annals of Mathematics and Artificial Intelligence, 20:393–410, 1997.",
+      "target": "ext:4947"
+    },
+    {
+      "kind": "cites",
+      "note": "[46] I. Rish and D. Frost. Statistical analysis of backtracking on inconsistent CSPs. In Principles and Practice of Constraint Programming-CP97, pages 150–162, 1997.",
+      "target": "ext:4948"
+    },
+    {
+      "kind": "cites",
+      "note": "[47] U. Schöning. A probabilistic algorithm for k-SAT and constraint satisfaction problems. In Proc. 40th Annual Symp. Foundations of Computer Science, pages 410–414, 1999.",
+      "target": "ext:4949"
+    },
+    {
+      "kind": "cites",
+      "note": "[48] B. Selman, D. Mitchell, and H. Levesque. Generating hard satisfiability problems. Artificial Intelligence, 81(1–2):17–29, 1996.",
+      "target": "ext:4950"
+    },
+    {
+      "kind": "cites",
+      "note": "[49] N. Shenvi, J. Kempe, and K. Whaley. Quantum random-walk search algorithm. Phys. Rev. A, 67(5):052307, 2003. quant-ph/0210064.",
+      "target": "QWalkSearch02"
+    },
+    {
+      "kind": "cites",
+      "note": "[50] L. Stockmeyer. On approximation algorithms for #P. SIAM J. Comput., 14(4):849–861, 1985.",
+      "target": "ext:4952"
+    },
+    {
+      "kind": "cites",
+      "note": "[51] M. Szegedy. Quantum speed-up of Markov chain based algorithms. In Proc. 45th Annual Symp. Foundations of Computer Science, pages 32–41, 2004. quant-ph/0401053.",
+      "target": "QuantWalkSpec04"
+    },
+    {
+      "kind": "cites",
+      "note": "[52] A. Tulsi. Faster quantum walk algorithm for the two dimensional spatial search. Phys. Rev. A, 78:012310, 2008. arXiv:0801.0497.",
+      "target": "WalkSpatial08"
+    },
+    {
+      "kind": "cites",
+      "note": "[53] G. Wang. Quantum algorithms for approximating the effective resistances in electrical networks, 2013. arXiv:1311.1851.",
+      "target": "SparseNetwork13"
+    },
+    {
+      "kind": "cites",
+      "note": "[54] R. Williams. Improving exhaustive search implies superpolynomial lower bounds. SIAM J. Comput., 42(3):1218–1244, 2013.",
+      "target": "ext:4956"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "deeb29d61fd2aa6f89ac9140aa03e3a4969f15123ed2bc2779e7df84475c3926",
+    "url": "https://arxiv.org/pdf/1509.02374v2",
+    "version": "v2"
+  },
+  "summary": "Montanaro 研究如何用量子游走加速以回溯方式求解 CSP 的经典算法。论文把经典回溯树当作搜索空间，在 Belovs 的树上游走（局部扩散 D_x、反射 R_A/R_B）之上做零本征相位滤波，并在 §3 用 Algorithm 3 在有效部分赋值基上相干实现 R_A/R_B。主要结果：Theorem 1 在已知顶点上界 T 时以 O(√(Tn)·log(1/δ)) 次对 P、h 的调用判定解是否存在；Theorem 2 以 O(√T·n^{3/2}·log n·log(1/δ)) 次调用找出解或报告无解，在唯一解承诺下改进为 O(√(Tn)·log³n·log(1/δ))，两者均用 poly(n) 空间、每次 oracle 调用 O(1) 辅助操作。§4 证明在幂律或混合输入分布下期望运行时间可出现指数级量子—经典分离，§4.1 借助 NaiveBt 在随机 k-SAT 上的期望树规模指数界（k=3 时 C≤0.907/√α、C'≥0.906/√α−0.142/α²）给出显式例子；§5 讨论深度依赖与多标记点计数的下界障碍。",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "statement": "Lean 侧对论文模型的形式化编码（非原文命题）：BacktrackingProblem 绑定变量数 n、局部字母表大小 d（要求 0<d）、谓词 P、启发式 h 与顶点数上界 T；DetectionAlgorithm/DetectionExecution/FindingAlgorithm/FindingExecution 记录把 output 定义为 trace.any (fun x => P x)，并要求 trace 含全部 d^n 个完整赋值（trace_complete）。后者强于原文只在有效部分赋值上剪枝的树：当 T 远小于 d^n 时此类 execution witness 不存在，故 source_theorem1/source_theorem2 在该参数区域为空真。"
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.BacktrackingProblem.hd",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.DetectionAlgorithm.decides"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.DetectionAlgorithm.output_eq_any",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.DetectionAlgorithm.trace_complete",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.DetectionExecution.decides"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.DetectionExecution.output_eq_any",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.DetectionExecution.query_bound"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.DetectionExecution.trace_complete",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.FindingAlgorithm.answer_complete"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.FindingAlgorithm.answer_sound"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.FindingAlgorithm.trace_complete",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.FindingExecution.answer_complete"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.FindingExecution.answer_sound"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.FindingExecution.query_bound_general"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.FindingExecution.query_bound_unique"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.FindingExecution.trace_complete",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.Lemma7.source_lemma7"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.Lemma7.source_xi_norm_bound"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.Lemma7.source_xi_norm_sq_bound"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.NaiveSAT.K3NumericalCertificate.lower"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.NaiveSAT.K3NumericalCertificate.upper"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.NaiveSAT.Prop8Certificate.cHi_pos"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.NaiveSAT.Prop8Certificate.cLo_pos"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.NaiveSAT.Prop8Certificate.lowerIndex_le"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.NaiveSAT.Prop8Certificate.lower_term"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.NaiveSAT.Prop8Certificate.upper_terms"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.NaiveSAT.naive_term_exponential_bound"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.NaiveSAT.naive_term_le_expected"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.NaiveSAT.naive_term_nonneg"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.NaiveSAT.source_prop8"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.NaiveSAT.source_prop8_k3_constants"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.source_theorem1"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.source_theorem2"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.TreeDetection.diffuseLayer_marked_path"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.TreeDetection.false_negative_le"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.TreeDetection.false_positive_le"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.TreeDetection.marked_path_orthogonal"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.TreeDetection.marked_path_root_overlap"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.TreeDetection.marked_path_sq_norm"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.WalkBacktrack15.TreeDetection.threshold_error_le_target"
+    }
+  ],
+  "title": "Quantum walk speedup of backtracking algorithms",
+  "venue": "arxiv",
+  "year": "2015"
+}

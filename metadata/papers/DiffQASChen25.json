@@ -1,0 +1,324 @@
+{
+  "arxiv_id": "2505.09653",
+  "authors": [
+    "Samuel Yen-Chi Chen",
+    "Chen-Yu Liu",
+    "Kuan-Cheng Chen",
+    "Wei-Jia Huang",
+    "Yen-Jui Chang",
+    "Wei-Hao Huang"
+  ],
+  "cite_key": "DiffQASChen25",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c001",
+      "locator": "Eq. (5) (differentiable ensemble)",
+      "statement": "§V 定义候选电路集合上的集成函数 f_C=Σ_{j=1..N} w_j f_{C_j}（式 (5)），其中 N=Π_i|B_i| 为各子组件候选结构的组合数，w_j 为可学习结构权重，f_{C_j} 为第 j 个候选子线路（Hadamard × entangling × rotation 三个维度给出单层 12 个候选）；再用任务损失 L(f_C) 对结构权重自动微分 ∇_{w_j}L(f_C)，与线路参数联合梯度优化；共享参数 Θ 时输出简化为 Σ_j w_j VQC_j(Θ)（式 (7)）。"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "§IV, Eq. (4) and n_qt = ⌈log₂ p⌉",
+      "statement": "对含 p 个参数的经典模型 κ∈ℝ^p，Quantum-Train 使用 n_qt=⌈log₂ p⌉ 个量子比特的 QNN：Hilbert 空间维数 2^{n_qt}≥p，测量给出 2^{n_qt} 个计算基态概率 |⟨φ_i|ψ(γ)⟩|²，再由以基态标签与概率为输入的 MLP M_β 映射为经典参数 κ_i（式 (4)）；若 |ψ(γ)⟩ 与 M_β 都只需 O(poly(n_qt)) 个参数，则总参数由 p 压缩为 O(polylog p)。"
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c003",
+      "locator": "§V (stacked ensemble layers, after Eq. (6))",
+      "statement": "若把多个 DiffQAS ensemble 层堆叠成 M 层，则结构权重总数由单层的 N 增至 N×M（N 为单层候选组合数），全部结构权重可经可微编程与标准优化器联合优化。"
+    },
+    {
+      "aspects": [
+        "circuit",
+        "math"
+      ],
+      "id": "c004",
+      "locator": "§VI, Table I",
+      "statement": "表 I 列出用于比较的 12 个手工设计 QNN 基线配置，由 Hadamard 门开/关、Ent/Cyc 两种纠缠层、Rx/Ry/Rz 三种旋转门组合而成，共 2×2×3=12 种。"
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "c005",
+      "locator": "§VI.A.1",
+      "statement": "分类实验采用三个二分类设置（MNIST 1 vs 5、FashionMNIST 1 vs 5、FashionMNIST 5 vs 7），批大小 100、Adam、学习率 10^-3、QNN 深度 15；常规神经网络有 108,866 个可训练参数，DiffQAS-QT 仅 286 个（约 380 倍压缩）。"
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "c006",
+      "locator": "§VI.B.1",
+      "statement": "时间序列预测用 DiffQAS-QT 生成 LSTM 参数，批大小 10、QNN 深度 10、RMSProp（学习率 0.01、alpha 0.99、eps 10^-8）、滑窗长度 4；常规 LSTM 基线有 1,781 个可训练参数，DiffQAS-QT 版仅 135 个（约 13 倍压缩）。"
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "c007",
+      "locator": "§VI.C.1",
+      "statement": "强化学习实验在 MiniGrid-Empty 5×5 与 6×6 上进行，采用 A3C、16 个并行 worker、折扣因子 0.9、每 5 步更新、QNN 深度 10；标准基线策略网络 6,023、价值网络 5,825 个参数（合计 11,848），DiffQAS-QT 每网络模块仅 157 个参数，两网络合计 314 个。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c008",
+      "locator": "§VI, Tables I–II and Figs. 5–14",
+      "statement": "论文在 10 项任务（3 个二分类设置、5 个时间序列数据集 Bessel J2/阻尼 SHM/延迟量子控制/NARMA-5/NARMA-10、2 个 MiniGrid-Empty 环境）上把 DiffQAS-QT 与 12 个手工 QNN 基线比较，报告其性能匹配或优于多数基线且训练更稳定，并在表 II 给出五项时间序列任务的多任务 MSE。"
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "仅 CircCompLiu24 的特定 R_Y+CNOT ansatz 有统一 polylog 上界可作受限组成证据；它不含 DiffQAS 的 Rx/Ry/Rz 全候选、结构权重和 Mβ，有限实验的 108866→286 等数值也不是渐近证明，故整维为 C。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.ansatzParameterCount_isBigO_polylog"
+        }
+      ],
+      "rank": "C",
+      "target": "验证 §IV 在 |ψ(γ)⟩ 与 Mβ 均为 poly(n_qt) 参数时从 p 个经典参数到 O(polylog p) 个参数的条件压缩，以及 §V 多层结构权重规模。"
+    },
+    "circuit": {
+      "boundary": "当前只有候选索引类型、基数和抽象 ℝ-模输出加权和，没有 SingleLayerCandidate 到实际 Circuit/Run 的映射或指定输入上的语义证明，实际线路建设尚未开始。",
+      "rank": "D",
+      "target": "为 Figure 3/Table I 的 12 个单层候选构造 Hadamard、Ent/Cyc 纠缠层和 Rx/Ry/Rz 旋转的实际门词，并验证前向执行、共享参数及式(5)–(7)集成语义。"
+    },
+    "math": {
+      "boundary": "集成代数、Fréchet 链式法则和共享参数形式已覆盖；经验定理把 record、ε 和 hrecord 作为显式输入，未验证训练动态或原始测量；QT 的 Mβ 映射与训练循环不在当前模型内。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceDifferentiableEnsemble.fderiv_loss_ensemble"
+        },
+        {
+          "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceDifferentiableEnsemble.singleLayerCandidate_card"
+        },
+        {
+          "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceNumericalResults.source_numerical_results"
+        }
+      ],
+      "rank": "B",
+      "target": "验证候选设计空间、式(5)加权集成及结构权重微分、式(7)共享参数特化，并核对 §VI 的任务/基线/参数账与作者经验比较结论。"
+    },
+    "resource": {
+      "boundary": "结构权重与三个实验参数账有精确算术证明；这些账不是从实际门词和 MLP 架构推导的总参数定理，也没有门数、深度、shots、训练时间或硬件费用，完整条件 polylog 总参数界仍缺 Mβ 与 DiffQAS 专属组成。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceDifferentiableEnsemble.stackedWeightCard"
+        },
+        {
+          "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceNumericalResults.classification_parameter_reduction"
+        },
+        {
+          "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceNumericalResults.lstm_parameter_reduction"
+        },
+        {
+          "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceNumericalResults.rl_parameter_reduction"
+        }
+      ],
+      "rank": "C",
+      "target": "按原文核对 M 层 N×M 结构权重、分类 108866→286、LSTM 1781→135、RL 6023+5825→2×157=314，并记录 §IV 的条件参数压缩口径。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "DiffQASChen25",
+  "relations": [],
+  "source": {
+    "kind": "paper",
+    "sha256": "f4c2826106aa16ea779151a598c5a2357c823e9e162f1138b937c121234b54c6",
+    "url": "https://arxiv.org/abs/2505.09653v1",
+    "version": "v1"
+  },
+  "summary": "论文研究如何自动设计 Quantum-Train (QT) 中用于生成经典神经网络参数的变分量子线路。作者提出 DiffQAS-QT：把候选子线路（单层 12 种：Hadamard 开关 × Ent/Cyc 纠缠 × Rx/Ry/Rz 旋转）按可学习结构权重 w_j 加权集成（式 (5)），用任务损失对结构权重与线路参数联合自动微分；共享参数 Θ 时退化为 Σ_j w_j VQC_j(Θ)（式 (7)）。QT 用 n_qt=⌈log₂ p⌉ 个量子比特产生 2^{n_qt} 个基态概率，经 MLP M_β 生成 p 个经典参数，在 |ψ(γ)⟩ 与 M_β 均为 poly(n_qt) 参数时把参数从 p 压到 O(polylog p)。实验覆盖二分类、五个时间序列任务与 MiniGrid 强化学习，报告参数从 108,866 降到 286（分类）、1,781 降到 135（LSTM）、11,848 降到 314（RL），性能匹配或优于 12 个手工基线。",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "statement": "TaskOutcome.matchedOrBetter 谓词并非对所有结果自动成立：取基线最终分数 1、DiffQAS 最终分数 0、基线测试标准差 0、DiffQAS 测试标准差 1 时，对任意 ε 都有 ¬matchedOrBetter ε；因此 source_numerical_results 的经验比较必须作为逐任务显式假设，而不能由定义推出。"
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceDifferentiableEnsemble.candidateDesignSpace_card"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceDifferentiableEnsemble.distinctParameterEnsemble_eq_ensemble"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceDifferentiableEnsemble.ensembleLinear_apply"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceDifferentiableEnsemble.ensemble_add"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceDifferentiableEnsemble.ensemble_eq_sum"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceDifferentiableEnsemble.fderiv_loss_ensemble"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceDifferentiableEnsemble.hasFDerivAt_ensemble"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceDifferentiableEnsemble.hasFDerivAt_loss_ensemble"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceDifferentiableEnsemble.hasFDerivAt_sharedEnsemble"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceDifferentiableEnsemble.sharedEnsemble_eq_ensemble"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceDifferentiableEnsemble.singleLayerCandidate_card"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceDifferentiableEnsemble.singleLayerCandidate_sum_card"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceDifferentiableEnsemble.stackedWeightCard"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceNumericalResults.baselineConfig_card"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceNumericalResults.baselineConfig_card_eq_prod"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceNumericalResults.classification_parameter_compression"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceNumericalResults.classification_parameter_reduction"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceNumericalResults.lstm_parameter_compression"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceNumericalResults.lstm_parameter_reduction"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceNumericalResults.matchedOrBetter_fails_of_dominated",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceNumericalResults.rl_baseline_parameter_total"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceNumericalResults.rl_diffqas_parameter_total"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceNumericalResults.rl_parameter_reduction"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceNumericalResults.source_numerical_results"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.SourceNumericalResults.taskFamily_card"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.qt_basis_capacity"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.DiffQASChen25.MainResults.qt_basis_encoding"
+    }
+  ],
+  "title": "Differentiable Quantum Architecture Search in Quantum-Enhanced Neural Network Parameter Generation",
+  "venue": "arXiv preprint",
+  "year": "2025"
+}

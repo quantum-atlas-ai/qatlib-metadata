@@ -1,0 +1,583 @@
+{
+  "arxiv_id": "1405.7479",
+  "authors": [
+    "Jon R. Grice",
+    "David A. Meyer"
+  ],
+  "cite_key": "ViterbiDecode14",
+  "claims": [
+    {
+      "aspects": [
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c001",
+      "locator": "Per-iteration resource proposal and access boundary",
+      "statement": "The source counts O(N*|Q|*F*(log F)^2) operations for a path-building/phase-marking iteration, where N is the number of transitions, |Q| HMM states and F maximum fanout. This presumes efficient classical transition/angle data, controlled sparse-state preparation and appropriate encodings. Its claimed depth O(N log F) additionally assumes a parallel implementation of the |Q| control branches and fanout preparation; the displayed controlled gates share target registers, so simultaneous manipulation alone does not prove that depth in a standard bounded-fan-in circuit model. State-label encoding and control cost in log|Q| must be retained."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "Conditional full-decoding cost proposal",
+      "statement": "For a regular F-branching trellis with L=F^N legal paths, if the chosen phase marking and reflection implement Grover-style amplification to constant success in O(sqrt(L)) iterations, and if the claimed O(N log F) parallel iteration is available, the source total depth is O(sqrt(F^N)*N log F), multiplied by any repeated-trial/error-class search cost. These are conditional resources; the arbitrary monotone phase construction does not prove a uniform O(sqrt(L)) success guarantee. L is exponential F^N, not the inconsistent introductory expression N*F*log F."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c003",
+      "locator": "Proposition 1: corrected normalized path expansion",
+      "statement": "Let the controlled transition for state i and emission y prepare sum_j A_ij(y) exp(i phi_ij(y))|j>, with sum_j |A_ij|^2=1. Applied sequentially to an initial sum_i alpha_i|i>, the normalized path amplitude is alpha_{i0}*product_t A_{i(t-1),it}(y_t)*exp(i sum_t phi_{i(t-1),it}(y_t)). For a fixed start and regular fanout F with equal branch amplitudes it is F^(-N/2) exp(i sum_t phi_t) on each legal path. The printed exp(i product_t f(p_t)) is false for sequential phase multiplication; choosing phi=log p gives the log of the product only for positive p. Varying fanout generally yields unequal path amplitudes."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c004",
+      "locator": "Two-level real-state preparation, corrected rotation coordinates",
+      "statement": "For a normalized real vector supported on |0>,...,|K>, K two-level rotations in planes span{|0>,|j>} suffice for preparation. Define each plane matrix with cos alpha_j and sin alpha_j (equivalently physical Ry(2alpha_j)). In product R_01(alpha1)...R_0K(alphaK), the first column has v0=product_j cos alpha_j and vj=sin alpha_j*product_{l=j+1}^K cos alpha_l. Negative amplitudes are allowed via angle choices. The source Eq9 last two rows and Ry half-angle notation are inconsistent; arbitrary complex amplitudes also need phase gates. Generic embedding/control logic depends on actual state-label register size, not only log F unless sparse relabelling is supplied."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "math",
+        "resource"
+      ],
+      "id": "c006",
+      "locator": "Lemma 1: source empirical-mode formula and valid replacement",
+      "statement": "For a finite distribution with M outcomes and unique largest probability b>bprime (the next largest), let kappa(r) be the probability that the empirical mode after r independent trials is not the unique b-outcome, with any fixed tie rule. The source prints lim[-log kappa(r)/r]=delta^2/[2*(b*(1-delta)^2+bprime*(1+delta^2))], delta=b-bprime. This exact-rate claim is false: b=0.8,bprime=0.2 yields source0.45 but the true binomial rate is -log0.8. A valid replacement is kappa(r)<=(M-1)*(1-b-bprime+2sqrt(b*bprime))^r; the exact large-deviation exponent is -log(1-b-bprime+2sqrt(b*bprime)) in the nondegenerate finite setting. Thus r>=log((M-1)/epsilon)/[-log(1-b-bprime+2sqrt(b*bprime))] suffices. Ties b=bprime do not identify a unique mode. This is classical repeated sampling, not coherent amplitude amplification."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "math"
+      ],
+      "id": "c007",
+      "locator": "Correct Grover reflection and implementation",
+      "statement": "For a normalized uniform legal-path state |s>=L^-1/2 sum_{pi in legal}|pi>, the reflection is 2|s><s|-I (or its global negative), implementable as U_s(2|0><0|-I)U_s^dagger with state preparation and inverse charged. The source p6 operator I-L^-1/2 sum_pi |pi><pi| is generally nonunitary and is not this reflection. Efficient uniform preparation for arbitrary constrained/unequal-fanout trellises does not follow from a local uniform branch circuit."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "math"
+      ],
+      "id": "c008",
+      "locator": "HMM score and normalized probabilistic variant",
+      "statement": "The paper defines Pij(y)=Pr(x_next=j|x_current=i,y)*Pr(y|i,j). This product is a source-defined path score and is not automatically the standard HMM joint likelihood: conditioning and multiplying emission again may double-count observations. If for every i,y, sum_j Pij(y)=1 and all Pij>=0, loading sqrt(Pij(y)) amplitudes samples path products after measurement, with normalized initial distribution. Otherwise transition normalization changes path weights unless extra correction/postselection is paid. General monotone f does not by itself fix normalization."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "math"
+      ],
+      "id": "c011",
+      "locator": "One-iteration success probability and corrected ideal case",
+      "statement": "For L equal-amplitude paths and unit-modulus phase values g_0,...,g_(L-1), one corrected Grover diffusion gives target probability |(L-2)g0-2 sum_{i=1}^{L-1}gi|^2/L^3. It is maximized for other phases aligned opposite g0. In the ideal marking g0=-1, gi=1 for i>0, success=(3L-4)^2/L^3, hence failure1-(3L-4)^2/L^3; the source printed failure (L-4)^2/L^2 is inconsistent. Success is asymptotically9/L, only constant-factor improvement over1/L after one iteration."
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "c012",
+      "locator": "Mode selection trial cost and exponential-gap limitation",
+      "statement": "Under the probabilistic path state, b=E0^N and bprime=E1 E0^(N-1) in the source zero-error illustration, provided the claimed path probabilities are actually normalized. Trial complexity depends on their gap and number of competitors via the corrected Lemma1; the source r approximately24*(1.25)^N-4 for E0=.8 rests on its incorrect rate simplification and cannot be used as an exact guarantee. Repeated trials may be parallelized only with proportional hardware; collecting/sorting r labels costs classical time at least their total output length."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "总时间以显式不等式 decodeTime N f <= (pi/4+1) sqrt(F^N) N log F 给出，并保留 ceiling 多出的一层；iterationGateCost_eq 给出与源同一计量单位的计数恒等式；layerDepth_eq 只是 log(F^N)=N f 的算术恒等式，依赖源自己的假设「|Q| 个量子系统可同时操作」，不是线路深度定理。未覆盖：跨 HMM 族的渐近陈述、pi/4 sqrt(L) 迭代数的成功概率依据（源亦只援引 Grover），以及 |Q| 并行因子的成本核销。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.iterationGateCost_eq"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.decodeTime_le_const"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.layerDepth_eq"
+        }
+      ],
+      "rank": "B",
+      "target": "验证 §1 与 §2.2 的每轮 gate O(N|Q|F(log F)^2)、在 |Q| 个系统可并行时的每轮时间 O(N log F)，以及最大并行下总时间 O(sqrt(F^N) N log F)（L=F^N）。"
+    },
+    "circuit": {
+      "boundary": "已证 §2.3 的矩阵层子线路恒等式：twoLevelRy 属 unitaryGroup，prefixProd 首列实现任意实单位向量；prop1_ampAfter_eq_prod 提供逐路径振幅的态语义。未覆盖：V_y 的受控门词与寄存器接口、|Q| 分支控制的组合顺序、G_phi 的 N 块级联、G_{F^N} 的正确反射（源式非酉）、N=4 有限码的具体线路；没有任何 gate-word 表示桥把上述矩阵与寄存器序列相连。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.exists_angles_prefixProd"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.twoLevelRy_mem_unitaryGroup"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.prop1_ampAfter_eq_prod"
+        }
+      ],
+      "rank": "C-",
+      "target": "验证 §2.1-2.2 的 V_y 受控块、(6) 的 H_phi G_phi 级联、改进 G_phi 层与 G_{F^N} 反射的寄存器/门词语义，以及 §2.3 的 U_psi 两级旋转构造。"
+    },
+    "math": {
+      "boundary": "已证：prop1 的逐路径相位乘积形式（源印刷的 e^{i prod_j f(pi_j)} 按相因子乘积读），并在 f=log 且转移权为正时化为 e^{i log prod_j pi_j}；pathState_eq_sum_ket 给出态层求和；pathState_normSq_eq_card 记录源态模方等于合法路径数、尚未归一化。未覆盖或源本身有误：Lemma 1 的精确率 lambda 被 b=0.8、b'=0.2 反例否定（源值 0.45，真实二项率为 -log 0.8），其 Chernoff 替代未形式化；首次迭代成功概率 |(L-2)g_0-2 sum_{i>0} g_i|^2/L^3 未证；源 p.6 的 G_{F^N}=I-L^{-1/2} sum |pi><pi| 一般非酉，正确反射 2|s><s|-I 未形式化；HMM 分数 P_ij(y)=P(i,j|y)P(y|i,j) 与标准似然的关系未证。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.prop1_ampAfter_eq_prod"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.prop1_amp_eq_exp_log"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.pathState_eq_sum_ket"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.pathState_normSq_eq_card"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.exists_angles_prefixProd"
+        }
+      ],
+      "rank": "C+",
+      "target": "验证固定 v2 的 §2.2 Proposition 1（顺序执行 (6) 后路径态 |psi_f> 的振幅与相位）、§2.3 两级旋转制备引理、§3.1 首次迭代成功概率与经验众数 Lemma 1；计量口径为逐路径振幅与测量概率。"
+    },
+    "resource": {
+      "boundary": "gate 计数与总时间预算按源计量单位精确给出（每块 |Q| 个受控 U_psi，每个 U_psi 记 f^2 2^f 即 F(log F)^2）；iterationCount 保留 ceiling 层。未覆盖：|Q| 并行调度的 depth 计费、状态标签寄存器的 N log|Q| qubit 预算（源的 Q qubits 不足）、修正 Lemma 1 后的 trial 数，以及并行试验所需的等比硬件。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.iterationGateCost_eq"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.decodeTime_le_const"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.iterationCount_le"
+        }
+      ],
+      "rank": "B-",
+      "target": "验证 §1/§2.2/§2.3 的 gate 计数 N|Q|F(log F)^2、每轮时间 O(N log F)、总时间 O(sqrt(F^N) N log F)，以及 §3.1 的 trial 数与 qubit 预算（源 p.12 称每个系统 Q qubits）。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [
+    {
+      "assessment": {
+        "basis": "上游 known-mistakes m001 以 source_defect_confirmed 固定了该定位；本评审对陈述中所引的印刷式独立复核：相位门连乘给出 exp(iΣf)，两步各取 1/2 得到 exp(i) 而非exp(i/4)；库内 prop1_amp_eq_exp_log 与 pathState_normSq_eq_card 分别给出正确的相位相加语义与未归一化事实。未重读 PDF 排版，故记 documented。",
+        "status": "documented"
+      },
+      "claims": [
+        "c003",
+        "c006",
+        "c007",
+        "c011"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/ViterbiDecode14/MainResults/PathPhase.lean",
+          "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.prop1_amp_eq_exp_log"
+        },
+        {
+          "file": "Qatlib/Papers/ViterbiDecode14/MainResults/PathPhase.lean",
+          "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.pathState_normSq_eq_card"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1405.7479v2",
+          "https://arxiv.org/abs/1405.7479v2",
+          "https://doi.org/10.1007/s11128-015-1003-3"
+        ],
+        "locator": "§2.2, Proposition 1 and Eq. (7), printed pp. 5-6 (arXiv:1405.7479v2)"
+      },
+      "summary": "顺序执行相位门使指数中的相位相加，而 Eq. (7) 把路径概率乘积放进一般函数 f 的指数、写成 e^{i∏_j f(π_j)}；取两步且每步 f(π)=1/2，真实指数为 1，所谓乘积为 1/4，两者不同。同一式还省略了等权路径支撑上的 1/√(F^N) 归一化因子。"
+    },
+    {
+      "assessment": {
+        "basis": "独立算术复核：δ=3/5 时 b(1-δ)²=0.8·(0.4)²=0.128，b'(1+δ²)=0.2·1.36=0.272，分母 2·0.4=0.8，λ=0.36/0.8=0.45；二项情形错误众数概率按 (2√(bb'))^r 衰减，速率 -log(2√0.16)=-log 0.8≈0.2231，与 0.45 不同。该反例只依赖所引印刷式与独立计算，不需重读排版。",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c006",
+        "c012"
+      ],
+      "classification": "counterexample",
+      "id": "e002",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1405.7479v2",
+          "https://arxiv.org/abs/1405.7479v2"
+        ],
+        "locator": "§3.1, Lemma 1, printed pp. 12-13 (arXiv:1405.7479v2)"
+      },
+      "summary": "Lemma 1 所印的精确率 λ = δ²/[2(b(1-δ)² + b'(1+δ²))]（δ=b-b'）不成立：取 b=4/5、b'=1/5 得 δ=3/5、b(1-δ)²=32/250、b'(1+δ²)=34/250，λ=9/20=0.45；而两结果二项分布的精确大偏差速率为 -log(2√(bb')) = -log(4/5) ≈ 0.223。源由此得到的 r ≈ 24·(1.25)^N - 4 也随之失去依据。"
+    },
+    {
+      "assessment": {
+        "basis": "对陈述所引印刷算子的独立复核：其支撑上为 diag(1-L^{-1/2})，L ≥ 2 时 |1 - L^{-1/2}| ≠ 1，酉性立即失败；正确反射 2|s⟩⟨s| - I 及其 U_s(2|0⟩⟨0|-I)U_s† 实现未形式化。上游 m001 以 source_defect_confirmed 固定定位；本评审未重读排版，记 documented。",
+        "status": "documented"
+      },
+      "claims": [
+        "c007"
+      ],
+      "classification": "counterexample",
+      "id": "e003",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1405.7479v2",
+          "https://arxiv.org/abs/1405.7479v2"
+        ],
+        "locator": "§2.2, printed G_{F^N} on p. 6, and §3.1 diffusion on p. 13 (arXiv:1405.7479v2)"
+      },
+      "summary": "p. 6 所印的 G_{F^N} = I - L^{-1/2}Σ_π |π⟩⟨π| 一般不是酉算子：它在合法路径支撑上为对角算子 diag(1 - L^{-1/2})，当 L ≥ 2 时对角元 1 - L^{-1/2} 的模不等于 1，故非酉，也不是所需的反射 2|s⟩⟨s| - I。"
+    },
+    {
+      "assessment": {
+        "basis": "独立重算：单次迭代后目标振幅 a_0 = (2Σ_i g_i - L g_0)/(L^{3/2})，g_0=-1、g_{i>0}=1 时 2Σg - Lg_0 = 2(L-2) + L = 3L-4，故成功 (3L-4)²/L³；L=2 给出成功 1/2、失败 1/2，而异于所印 (L-4)²/L² = 1。印刷式属局部公式滑误，与上游 m001 记录一致；未重读排版，记 documented。",
+        "status": "documented"
+      },
+      "claims": [
+        "c011"
+      ],
+      "classification": "typo",
+      "id": "e004",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1405.7479v2",
+          "https://arxiv.org/abs/1405.7479v2"
+        ],
+        "locator": "§3.1, Eq. (13) and the surrounding one-iteration formulas, printed p. 13 (arXiv:1405.7479v2)"
+      },
+      "summary": "p. 13 所印的一次迭代失败概率 (L-4)²/L² 与同页一次 Grover 迭代的实际振幅不符：对 g_0=-1、g_{i>0}=1，目标振幅为 (3L-4)/L^{3/2}，成功概率 (3L-4)²/L³，失败概率 1-(3L-4)²/L³；L=2 时二者分别为 1 与 1/2。一般相位的成功概率为 |(L-2)g_0 - 2Σ_{i>0} g_i|²/L³。"
+    }
+  ],
+  "id": "ViterbiDecode14",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] L. K. Grover. A Fast Quantum Mechanical Algorithm for Database Search Proceedings, 28th Annual ACM Symposium on the Theory of Computing (STOC), 1996.",
+      "target": "GroverSearch96"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] Alexander Barg and Shiyu Zhou. A quantum decoding algorithm of the simplex code. Proceedings of the 36th Annual Allerton Conference, 1998.",
+      "target": "ext:4020"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] Richard E. Blahut. Algebraic Codes for Data Transmission. Cambridge University Press, 2003.",
+      "target": "ext:4021"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] H. F. Chau. Quantum convolutional error-correcting codes. Phys. Rev. A., 58, 1998.",
+      "target": "ext:4022"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] D. Coppersmith. An approximate Fourier transform useful in quantum factoring. IBM Research Report RC 19642, 1994.",
+      "target": "ext:4023"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] D. Deutsch. Quantum theory, the Church-Turing principle and the universal quantum computer. Proc. R. Soc. Lond. A, 400(97), 1985.",
+      "target": "ext:4024"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] C. Durr and P. Hoyer. A quantum algorithm for finding the minimum. arxiv:9607014v2, 1996.",
+      "target": "QMinimum99"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] G.D. Forney Jr. The Viterbi algorithm. Proceedings of the IEEE, 61(3):268–278, 1973.",
+      "target": "ext:4026"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] Robert Geroch. Perspectives in Computation, chapter 13, pages 100–101. The University of Chicago press, 2009.",
+      "target": "ext:4027"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] D. A. Meyer and J. Pommersheim. Single-query learning from Abelian and non-Abelian Hamming distance oracles. Chicago Journal of Theoretical Computer Science, 2010.",
+      "target": "HammingDist09"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] J. Rahhal and D. Abu-Al-Nadi and M. Hawa. Evolutional Computation in Coded Communications: An Implementation of Viterbi Algorithm IEEE Congress on Evolutionary Computation, 2007.",
+      "target": "ext:4029"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] Ashley Montanaro. The quantum query complexity of learning multilinear polynomials. Information Processing Letters, 112(11):438–442, 2012.",
+      "target": "Multilinear11"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] Michael A. Nielsen and Issac I. Chuang. Quantum Computation and Quantum Information. Cambridge University Press, 2000. Source prints Issac I. Chuang; canonical author is Isaac L. Chuang.",
+      "target": "ext:4031"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] H. Ollivier and J.-P. Tillich. Description of a quantum convolutional code. Phys. Rev. Lett., 91(177902), 2003.",
+      "target": "ext:4032"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] L. Rabiner. A tutorial on hidden Markov models and selected applications in speech recognition. Proc. of the IEEE, 77(2), 1989.",
+      "target": "ext:4033"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] James Ramey and Khursheed Alam. A sequential procedure for selecting the most probable multinomial event. Biometrika, 66(1):171–173, 1979.",
+      "target": "ext:4034"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] Steven Skiena. The Algorithm Design Manual. Springer, 2008.",
+      "target": "ext:4035"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] Andrew Viterbi. Error bounds for convolutional codes and an asyptotically optimal decoding algorithm. IEEE Transactions on Information Theory, 13(2):260–269, 1967.",
+      "target": "ext:4036"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] Mark M. Wilde and Todd A. Brun. Entanglement-assisted quantum convolutional coding. Physical Review A, 81(042333), 2010.",
+      "target": "ext:4037"
+    },
+    {
+      "kind": "cites",
+      "note": "[20] M. Zubairy Z. Diao and G. Chen. A quantum circuit design for Grover’s algorithm. Z. Naturforsch, (57a), 2002.",
+      "target": "ext:4038"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "d878e8478a1f8bc047fbf7478776eca8ee20a8c3b71d52dce5e5d0ed4a7afd32",
+    "url": "https://arxiv.org/pdf/1405.7479v2",
+    "version": "v2"
+  },
+  "summary": "The paper proposes a quantum Viterbi algorithm for decoding classical convolutional codes by representing all admissible trellis paths as a quantum superposition and marking each path with a phase derived from its probability. The H_phi G_phi lattice-building step uses controlled sparse-state preparations and phase gates; a Grover-style reflection G_{F^N} then converts relative phases into amplitudes, with multiple iterations or a probabilistic variant using repeated trials. The source reports per-iteration gate complexity O(N|Q|F(log F)^2), per-iteration time O(N log F) when |Q| systems are operated in parallel, and total time O(sqrt(F^N) N log F) under maximal parallelism, together with an empirical-mode trial-rate analysis. These resource statements are conditional on the stated access, normalization, parallel-scheduling and reflection assumptions.",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "statement": "For any finite path length N, transition weights w, marking function f and path pi, the phase-only amplitude ampAfter N w f pi is a product of unit-modulus step phases stepPhase, hence has norm 1; the N=1 case is exactly stepPhase at index 0. These are the elementary unit-modulus and recursion facts underlying the sequential phase accumulation of Proposition 1."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s002",
+      "statement": "For the two-level real rotation twoLevelRy(K, theta, j) on span{|0>,|j+1>} used in the canonical U_psi construction, all off-support rows and columns are identity, the matrix is unitary, its first column is (cos theta at 0, sin theta at j+1, zero elsewhere), and its action on column j+1 is (-sin theta at 0, cos theta at j+1, zero elsewhere). The two-point sum identity sum_univ_two evaluates sums supported on the two rotated coordinates. These identities assemble the factors of the product in Eq. (8)-(9) and justify unitarity, These identities do not by themselves supply the controlled embedding or the subspace-changing logic."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "statement": "For the prefix-product column colEntry(K, k, theta) and prefixProd(K, theta, k), the column is supported only on indices i <= k, has squared norm 1 for every k <= K, and satisfies colEntry(K, k+1) i = colEntry(K, k) i * cos(theta k) + (i = k+1 ? sin(theta k) : 0). The column at c=0 of prefixProd equals colEntry, while columns with c > k are fresh basis vectors e_c. These coordinate identities realize the spherical-coordinate first column of Eq. (9) and the two-level rotation recursion; They are the coordinate lemmas used to assemble that column."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.ampAfter_norm",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.ampAfter_one",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.colEntry_congr",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.colEntry_eq_zero_of_lt",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.colEntry_one_cos",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.colEntry_one_sin",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.colEntry_sq_sum",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.colEntry_succ",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.decodeTime_le"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.decodeTime_le_const"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.exists_angles"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.exists_angles_prefixProd"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.fanoutCost_eq"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.iterationCount_le"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.iterationGateCost_eq"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.layerDepth_eq"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.pathState_eq_sum_ket"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.pathState_normSq_eq_card"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.prefixProd_col_fresh",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.prefixProd_col_zero",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.prop1_ampAfter_eq_prod"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.prop1_amp_eq_exp_log"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.stepPhase_norm",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.sum_univ_two",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.twoLevelRy_col_rotated",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.twoLevelRy_col_zero",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.twoLevelRy_eq_ite",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.twoLevelRy_mem_unitaryGroup"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.twoLevelRy_row_off",
+      "supplemental": "s002"
+    }
+  ],
+  "title": "A quantum algorithm for Viterbi decoding of classical convolutional codes",
+  "venue": "arxiv",
+  "year": "2014"
+}

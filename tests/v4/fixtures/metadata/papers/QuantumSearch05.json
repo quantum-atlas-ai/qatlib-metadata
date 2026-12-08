@@ -1,0 +1,203 @@
+{
+  "id": "QuantumSearch05",
+  "title": "A different kind of quantum search",
+  "authors": [
+    "Lov K. Grover"
+  ],
+  "year": "2005",
+  "venue": "Physical Review Letters 95(15), 150501 (2005)",
+  "cite_key": "QuantumSearch05",
+  "doi": "10.1103/PhysRevLett.95.150501",
+  "arxiv_id": "quant-ph/0503205",
+  "source": {
+    "kind": "paper",
+    "sha256": "22c4342741c0102fa94157274126fad4d8d66fc3f709f42d2e2ba5759a54980a",
+    "url": "https://arxiv.org/abs/quant-ph/0503205v1",
+    "version": "v1"
+  },
+  "summary": "利用 π/3 选择性相移与递归构造降低搜索失败概率，并讨论系统误差纠正。",
+  "claims": [
+    {
+      "id": "c001",
+      "locator": "§2–3, Eq. (1)",
+      "statement": "若酉变换 U 对目标态或目标子空间的成功概率为 1−ε，原文的 π/3 选择性相移复合变换 U R_s U† R_t U 将成功概率提高到 1−ε³。",
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "kind": "theorem"
+    },
+    {
+      "id": "c002",
+      "locator": "§4, Eq. (3) 后",
+      "statement": "递归 U₀=U，Uₘ₊₁=Uₘ R_s Uₘ† R_t Uₘ 将初始失败概率 ε 降至 ε^(3^m)。",
+      "aspects": [
+        "math",
+        "asymptotic",
+        "circuit"
+      ]
+    },
+    {
+      "id": "c003",
+      "locator": "§5 New algorithm, p. 7",
+      "statement": "当标记比例 f 在 (0.75,1) 时，原文印刷的失败范围为 (0,0.0016)。",
+      "aspects": [
+        "math"
+      ]
+    },
+    {
+      "id": "c004",
+      "locator": "§5 Fig. 2",
+      "statement": "将六态辅助寄存器制备为 ω=exp(−iπ/3) 的 Fourier 态，利用模六加法 oracle，在标记态上产生相对 π/3 相位。",
+      "aspects": [
+        "circuit"
+      ],
+      "kind": "circuit"
+    },
+    {
+      "id": "c005",
+      "locator": "§4, Eq. (3) 后",
+      "statement": "深度 m 的递归对应 qₘ=(3^m−1)/2 次目标选择性相移查询，失败概率可写为 ε^(2qₘ+1)。",
+      "aspects": [
+        "resource"
+      ]
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "fqn": "Qatlib.Papers.QuantumSearch05.MainResults.one_step_success_eq_one_sub_cube",
+      "claims": [
+        "c001"
+      ]
+    },
+    {
+      "fqn": "Qatlib.Papers.QuantumSearch05.MainResults.iterate_failure",
+      "claims": [
+        "c002"
+      ]
+    },
+    {
+      "fqn": "Qatlib.Papers.QuantumSearch05.MainResults.three_pow_odd",
+      "claims": [],
+      "supplemental": "s001",
+      "note": "证明递归计数时的辅助数论性质，不是原文独立结论。"
+    },
+    {
+      "fqn": "Qatlib.Papers.QuantumSearch05.MainResults.phaseShift_failure_range",
+      "claims": [],
+      "supplemental": "s002",
+      "note": "原印刷断言的数学修正；同时作为 e001 的 Lean 证据。"
+    }
+  ],
+  "supplemental_results": [
+    {
+      "id": "s001",
+      "statement": "对于每个自然数 m，3^m 为奇数，即存在 k 使 3^m=2k+1。",
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "note": "辅助递归指数计数。"
+      }
+    },
+    {
+      "id": "s002",
+      "statement": "当 3/4<f<1 时，0<(1−f)^3<1/64。",
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "§5",
+        "note": "修正原文印刷的上界，见 e001。"
+      }
+    }
+  ],
+  "errata": [
+    {
+      "id": "e001",
+      "claims": [
+        "c003"
+      ],
+      "classification": "typo",
+      "summary": "印刷上界 0.0016 与立方公式不一致；正确严格上界为 1/64。",
+      "source": {
+        "locator": "§5 New algorithm, p.7",
+        "evidence_urls": [
+          "https://arxiv.org/abs/quant-ph/0503205v1"
+        ]
+      },
+      "assessment": {
+        "status": "confirmed",
+        "basis": "f 趋近 3/4 时立方失败率趋近 1/64，超过印刷上界。"
+      },
+      "propagation": [],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "lean_evidence": [
+        {
+          "fqn": "Qatlib.Papers.QuantumSearch05.MainResults.phaseShift_failure_range",
+          "file": "Qatlib/Papers/QuantumSearch05/MainResults/UncertaintyLaw.lean"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[4] L. K. Grover, “Quantum Mechanics helps in searching for a needle in a haystack”, Phys. Rev. Letters, 78(2), 325, 1997.",
+      "target": "GroverSearch97"
+    }
+  ],
+  "coverage_claims": {
+    "math": {
+      "rank": "B",
+      "target": "单步和递归成功率、比较概率及纠错性质。",
+      "boundary": "示例：单步、递归及上界修正已列出实际依据；完整的比较和纠错部分仍有缺口。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.QuantumSearch05.MainResults.one_step_success_eq_one_sub_cube",
+          "file": "Qatlib/Papers/QuantumSearch05/MainResults/Basic.lean",
+          "coverage": "equivalent",
+          "note": "单步失败立方。"
+        },
+        {
+          "fqn": "Qatlib.Papers.QuantumSearch05.MainResults.iterate_failure",
+          "coverage": "equivalent"
+        }
+      ]
+    },
+    "asymptotic": {
+      "rank": "C",
+      "target": "递归失败概率及查询次数随深度变化。",
+      "boundary": "示例仅登记递归失败律，未登记完整查询数关联。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.QuantumSearch05.MainResults.iterate_failure",
+          "note": "递归概率公式。"
+        }
+      ]
+    },
+    "circuit": {
+      "rank": "C",
+      "target": "选择性相移变换、六态辅助寄存器和 parity 方案。",
+      "boundary": "示例只登记单步操作正确性；其余操作缺口记录在论文总体评价。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.QuantumSearch05.MainResults.one_step_success_eq_one_sub_cube",
+          "note": "单步变换的成功率。"
+        }
+      ]
+    },
+    "resource": {
+      "rank": "D",
+      "target": "原文递归目标查询次数与通信方案资源。",
+      "boundary": "此代表性示例未登记独立的资源保证定理；此等级仅用来示范最终字段形状。"
+    }
+  },
+  "coverage_review": {
+    "status": "reviewed",
+    "library_commit": "dbba71bc2080d16e2b9159d381371f980563da3c",
+    "note": "完整字段的设计示例，并非对该论文当前真实覆盖的正式评估。实际发布记录必须按同一代码快照完成整体四维评价。"
+  }
+}

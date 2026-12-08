@@ -1,0 +1,361 @@
+{
+  "arxiv_id": "2504.01065",
+  "authors": [
+    "René Zander",
+    "Raphael Seidel",
+    "Li Xiaoyue",
+    "Marek Gluza"
+  ],
+  "cite_key": "RiemannQITE25",
+  "claims": [
+    {
+      "aspects": [
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c001",
+      "locator": "Main result: 3.5n−4 entangling-gate compilation of DB-QITE",
+      "statement": "The overall procedure has a favorable scaling valid in both the short and the long term: The procedure requires<sup>3</sup> $\\hphantom { - } 3 . 5 n - 4$ entangling gates (which are currently challenging) and only a single phase gate is executed (which is costly in most quantum error-correcting codes). When compiled without mid-circuit measurements, as done in the experiments, the procedure still has a favorable scaling of 6n 6 entangling gates."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c002",
+      "locator": "Section 3, Eq. (11)",
+      "statement": "The DB-QITE state recursion is |omega_{k+1}> = e^{i sqrt(s_k) H} e^{i sqrt(s_k) omega_k} e^{-i sqrt(s_k) H} |omega_k>, where omega_k denotes the rank-one operator |omega_k><omega_k| acting on the current state; this follows from the group-commutator approximation of Eq. (10) together with the trivial action of the last exponential on |omega_k>."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c003",
+      "locator": "Section 3, Eq. (12)",
+      "statement": "Writing the prepared states as |omega_k> = U_k|0>, unitarity gives e^{i sqrt(s_k) |omega_k><omega_k|} = U_k e^{i sqrt(s_k) |0><0|} U_k^dagger, hence the circuit-synthesis recursion U_{k+1} = e^{i sqrt(s_k) H} U_k e^{i sqrt(s_k) |0><0|} U_k^dagger e^{-i sqrt(s_k) H} U_k, initialized by any U_0 whose image of |0> approximates the ground state."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "Proved only as affinity of the explicitly reconstructed gate ledger (dbqite_entangling_affine with the slopes 7/2 and 6, plus dbqite_midCircuit_le_noMidCircuit), for n >= 2 and not for a verified Qrisp compiler output. The k-dependence, the actual asymptotic content behind the paper's depth/fidelity trade-off, has no Lean statement: neither exponential fidelity convergence in k nor exponential circuit-depth growth in k is formalized, so only the n-scaling half of the source's asymptotic claim is covered.",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_entangling_affine"
+        },
+        {
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_entangling_count_midCircuit"
+        },
+        {
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_entangling_count_noMidCircuit"
+        },
+        {
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_midCircuit_le_noMidCircuit"
+        }
+      ],
+      "rank": "C",
+      "target": "Scaling in the qubit number n: the compiled DB-QITE step's entangling-gate count is affine in n with slope 7/2 and intercept -4 when mid-circuit measurements are allowed and slope 6 with intercept -6 when they are not, hence linear in n and called a favorable scaling valid short and long term; separately the source asserts fidelity converges exponentially in the recursion depth k while the circuit depth also grows exponentially in k."
+    },
+    "circuit": {
+      "boundary": "Proved: the exact matrix-level identity that the Eq. (12) word applied to the reference state equals the Eq. (11) state, for an arbitrary Hamiltonian matrix H, an arbitrary unitary U (U U^dagger = 1) and arbitrary complex step t; together with exp_conj_unitary and outer_conj_mulVec this covers the core semantics. Not present: any gate-level word (no Clifford/T/RZ or CNOT primitives, no multi-control decomposition, no Gidney-AND ladder), the Trotter-Suzuki layer decomposition, and the O(s^{3/2}) / O(s^2) approximation orders of Eqs. (10) and (13).",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.DBQITERecursion.dbqite_step_implements"
+        },
+        {
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.DBQITERecursion.exp_conj_unitary"
+        },
+        {
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.DBQITERecursion.outer_conj_mulVec"
+        }
+      ],
+      "rank": "B-",
+      "target": "DB-QITE circuit synthesis: the Eq. (11) state recursion, the Eq. (12) unitary recursion U_{k+1} = e^{i sqrt(s_k) H} U_k e^{i sqrt(s_k) |0><0|} U_k^dagger e^{-i sqrt(s_k) H} U_k with |omega_k> = U_k|0>, and the matrix-level conjugation steps (exp of a conjugated operator, rank-one projector conjugation) that make the recursion executable; plus, as described by the source but not formalized, the Qrisp compilation into Clifford+T+RZ with two-CNOT Trotter terms, graph-coloured layers, a single phase gate controlled through Gidney logical AND, and the O(s^{3/2}) group-commutator and O(s^2) HOPF approximations of e^{-s[A,B]}."
+    },
+    "math": {
+      "boundary": "No Lean statement covers any of Eqs. (4)-(8) or (15): there is no definition of the loss L_B, no Riemannian gradient, no energy-fluctuation relation, and no one-step descent inequality. The matrix lemmas that are formalized (outer, exp_conj_unitary, outer_conj_mulVec, dbqite_step_implements) are the conjugation machinery of the circuit recursion and are accounted under the circuit dimension. Eq. (15) is moreover attributed to Ref. [10] and only restated by the source, so even a faithful restatement with its O(s_k^2) order is absent.",
+      "covered_by": [],
+      "rank": "D",
+      "target": "Riemannian-gradient reading of ITE: the adjoint-unitary manifold, the loss L_B(P) = -(1/2)||P - B||_HS^2, its Riemannian gradient -[[P,B],P] (Eq. 4), the Brockett double-bracket flow of Eq. (5), the loss decay dL/dtau = -||[A,B]||_HS^2 (Eq. 6), the energy form L_H(Psi) = E(tau) - (1/2)(1 + ||H||_HS^2) (Eq. 7), the energy-fluctuation relation dE/dtau = -2V(tau) (Eq. 8), and the fluctuation-refrigeration bound E_{k+1} <= E_k - 2 s_k V_k + O(s_k^2) (Eq. 15), with Eq. (15) restated from Ref. [10]."
+    },
+    "resource": {
+      "boundary": "The closed forms 7/2 n - 4 and 6n - 6, the single-phase-gate count, the 6n - 6 reading of one Eq. (16) Heisenberg layer, and the mid-circuit-versus-coherent comparison are proved, but only as arithmetic of an explicitly reconstructed ledger (n - 2 rungs at 3 or 6 gates, a final rung at 2 or 6, plus 0.5n), because the source prints no per-gadget numbers. The link to an actual compiled circuit is missing: the headline proposition is a def rather than a theorem and is vacuous (it only asserts 2 <= n, compile 0 n = 1 and tautological rational identities). The Hamiltonian-simulation exponentials e^{+-i sqrt(s_k) H} are also outside the ledger, so the count is not a whole-step count.",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_entangling_count_midCircuit"
+        },
+        {
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_entangling_count_noMidCircuit"
+        },
+        {
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_single_phase_gate"
+        },
+        {
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_noMidCircuit_eq_heisenberg"
+        },
+        {
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.footnote_decomposition"
+        },
+        {
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.heisenberg_trotter_entangling_count"
+        }
+      ],
+      "rank": "C",
+      "target": "Explicit compiled resource count of one DB-QITE step on n qubits: 3.5n - 4 entangling gates and exactly one phase gate with mid-circuit measurement (footnote 3 charging the classically controlled operation at 50 percent, i.e. 0.5n in expectation), and 6n - 6 entangling gates when mid-circuit measurements are disallowed; accounting unit is entangling (two-qubit) gates in the compiled circuit plus phase-gate multiplicity, with the mid-circuit figure an expectation over the classical trigger."
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "RiemannQITE25",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] Alexeev, Y., Amsler, M., et al.: Quantum-centric supercomputing for materials science: A perspective on challenges and future directions. Future Generation Computer Systems 160, 666–710 (2024).",
+      "target": "ext:15035"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] Balauca, S., Arusoaie, A.: Eficient constructions for simulating multi-controlled quantum gates. In: Groen, D., de Mulatier, C., Paszynski, M., Krzhizhanovskaya, V.V., Dongarra, J.J., Sloot, P.M.A. (eds.) Computational Science – ICCS 2022. pp. 179–194. Springer International Publishing, Cham (2022).",
+      "target": "ext:15036"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] Bloch, A.M.: Steepest descent, linear programming and Hamiltonian flows. Contemp. Math. AMS 114, 77–88 (1990).",
+      "target": "ext:15037"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] Bosse, J.L., Montanaro, A.: Probing ground state properties of the kagome antiferromagnetic Heisenberg model using the variational quantum eigensolver. Phys. Rev. B 105, 094409 (2022).",
+      "target": "ext:15038"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] Childs, A.M., Su, Y., et al.: Theory of Trotter Error with Commutator Scaling. Phys. Rev. X 11, 011020 (2021).",
+      "target": "ext:15039"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] Dirr, G., Helmke, U.: Lie theory for quantum control. GAMM-Mitteilungen 31(1), 59–93 (2008).",
+      "target": "ext:15040"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] Gell-Mann, M., Low, F.: Bound states in quantum field theory. Phys. Rev. 84, 350–354 (1951). https://doi.org/10.1103/PhysRev.84.350.",
+      "target": "ext:15041"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] Gidney, C.: Halving the cost of quantum addition. Quantum 2, 74 (2018).",
+      "target": "ext:15042"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] Gluza, M.: Double-bracket quantum algorithms for diagonalization. Quantum 8, 1316 (2024).",
+      "target": "DoubleBracket22"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] Gluza, M., Son, J., et al.: Double-bracket quantum algorithms for quantum imaginary-time evolution. arXiv preprint arXiv:2412.04554 (2024).",
+      "target": "ImagDBrak24"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] Gomes, N., et al.: Adaptive variational quantum imaginary time evolution approach for ground state preparation. Advanced Quantum Technologies 4(12), 2100114 (2021).",
+      "target": "ext:15045"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] Hackl, L., Guaita, T., et al.: Geometry of variational methods: dynamics of closed quantum systems. SciPost Phys. 9, 048 (2020).",
+      "target": "ext:15046"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] Helmke, U., Moore, J.B.: Optimization and Dynamical systems. Springer London (2012).",
+      "target": "ext:15047"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] Kurniawan, I., Dirr, G., et al.: Controllability aspects of quantum dynamics: a unified approach for closed and open systems. IEEE transactions on automatic control 57(8), 1984–1996 (2012).",
+      "target": "ext:15048"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] de Lima Silva, T., Taddei, M.M., et al.: Fragmented imaginary-time evolution for early-stage quantum signal processors. Scientific Reports 13, 18258 (2023).",
+      "target": "ext:15049"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] Lotfi, V., Sarin, S.: A graph coloring algorithm for large scale scheduling problems, Computers & Operations Research 13(1), 27–32 (1986).",
+      "target": "ext:15050"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] McArdle, S., Endo, S., et al.: Quantum computational chemistry. Rev. Mod. Phys. 92, 015003 (2020).",
+      "target": "ext:15051"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] McArdle, S., et al.: Variational ansatz-based quantum simulation of imaginary time evolution. npj Quantum Information 5(1), 75 (2019).",
+      "target": "ext:15052"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] Moore, J., Mahony, R., et al.: Numerical gradient algorithms for eigenvalue and singular value calculations. SIAM Journal on Matrix Analysis and Applications 15(3), 881–902 (1994).",
+      "target": "ext:15053"
+    },
+    {
+      "kind": "cites",
+      "note": "[20] Motta, M., Sun, et al.: Determining eigenstates and thermal states on a quantum computer using quantum imaginary time evolution. Nature Physics 16(2), 205–210 (2020).",
+      "target": "QImagTime19"
+    },
+    {
+      "kind": "cites",
+      "note": "[21] Robbiati, M., Pedicillo, E., et al.: Double-bracket quantum algorithms for highfidelity ground state preparation. arXiv preprint arXiv:2408.03987 (2024).",
+      "target": "GroundDBrak24"
+    },
+    {
+      "kind": "cites",
+      "note": "[22] Schulte-Herbrüggen, T., Spörl, A., et al.: Optimal control for generating quantum gates in open dissipative systems. Journal of Physics B: Atomic, Molecular and Optical Physics 44(15), 154013 (2011).",
+      "target": "ext:15056"
+    },
+    {
+      "kind": "cites",
+      "note": "[23] Schulte-Herbrüggen, T., Glaser, S., et al.: Gradient flows for optimisation and quantum control: foundations and applications. arXiv preprint arXiv:0802.4195 (2008).",
+      "target": "ext:15057"
+    },
+    {
+      "kind": "cites",
+      "note": "[24] Seidel, R., Bock, S., et. al: Qrisp: A framework for compilable high-level programming of gate-based quantum computers. arXiv preprint arXiv:2406.14792 (2024).",
+      "target": "ext:15058"
+    },
+    {
+      "kind": "cites",
+      "note": "[25] Smith, S.T.: Geometric optimization methods for adaptive filtering. Harvard University (1993).",
+      "target": "ext:15059"
+    },
+    {
+      "kind": "cites",
+      "note": "[26] Wiersema, R., Killoran, N.: Optimizing quantum circuits with Riemannian gradient flow. Phys. Rev. A 107, 062421 (2023).",
+      "target": "ext:15060"
+    },
+    {
+      "kind": "cites",
+      "note": "[27] Yamamoto, T., Ohira, R.: Error suppression by a virtual two-qubit gate. Journal of Applied Physics 133(17) (2023).",
+      "target": "ext:15061"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "158894efcc6851544b0add7b6ff856c3d95d65ccda1a79152b9cb31695ed4792",
+    "url": "https://arxiv.org/abs/2504.01065"
+  },
+  "summary": "Double-bracket quantum imaginary-time evolution (DB-QITE) is a coherent, measurement-free circuit algorithm for ground-state preparation obtained by discretizing Brockett's double-bracket flow, which is the Riemannian steepest-descent flow of the Hilbert-Schmidt loss L_B(P) = -(1/2)||P - B||_HS^2 on the adjoint-unitary manifold. The paper identifies the gradient and flow relations behind imaginary-time evolution (Eqs. 4-8), promotes them to the state and unitary recursions of Eqs. (11)-(12) via group-commutator (O(s^{3/2})) and higher-order product-formula (O(s^2)) approximations, and evaluates the resulting energy and energy-fluctuation dynamics numerically for a 10-qubit transverse-field Heisenberg model, including initializations that pass near saddle points. Using the Qrisp framework, it compiles one DB-QITE step to Clifford+T+RZ and reports 3.5n - 4 entangling gates and a single phase gate when mid-circuit measurements are allowed, or 6n - 6 entangling gates without them, while noting that the fidelity converges exponentially in the recursion depth k but the circuit depth also grows exponentially in k.",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "For any square complex matrix U satisfying U U^dagger = 1, U is a unit of the matrix ring (IsUnit U), the algebraic prerequisite that lets the DB-QITE recursion treat U_k^dagger as the inverse of U_k when conjugating the reflection e^{i sqrt(s_k) |0><0|}."
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "s003",
+      "statement": "For every qubit number n, charging the classically controlled part of one DB-QITE step at 50 percent (footnote 3 of the source) splits the 3.5n - 4 entangling-gate ledger into 3n - 4 deterministic entangling gates plus an expected 0.5n entangling-gate contribution, i.e. dbqiteEntanglingWith n = 3n - 4 + (1/2)n; this is ledger arithmetic and does not model an actual compiler output."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c002",
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.DBQITERecursion.dbqite_step_implements"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.DBQITERecursion.exp_conj_unitary"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.DBQITERecursion.outer_apply"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.DBQITERecursion.outer_conj_mulVec"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.DBQITERecursion.unitary_inv"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.DBQITERecursion.unitary_isUnit",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_entangling_affine"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_entangling_count_midCircuit"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_entangling_count_noMidCircuit"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_midCircuit_le_noMidCircuit"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_noMidCircuit_eq_heisenberg"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_single_phase_gate"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.footnote_decomposition",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.heisenberg_trotter_entangling_count"
+    }
+  ],
+  "title": "Role of Riemannian geometry in double-bracket quantum imaginary-time evolution",
+  "venue": "arxiv",
+  "year": "2025"
+}

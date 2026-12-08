@@ -1,0 +1,720 @@
+{
+  "arxiv_id": "1602.04799",
+  "authors": [
+    "Nathan Wiebe",
+    "Ashish Kapoor",
+    "Krysta M Svore"
+  ],
+  "cite_key": "QPerceptron16",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c001",
+      "locator": "Theorem 1: online upper bound and lower-bound scope",
+      "statement": "For N unit feature vectors phi_i and labels y_i in {-1,1}, assume a unit separator u with y_i<u,phi_i>>=gamma>0. Starting w=0, coherent random-access to finite-precision feature data and a reversible misclassification predicate (including zero-score mistakes) yield a fully consistent training separator with failure<=epsilon using O(sqrt(N)/gamma^2 * log(1/(epsilon*gamma^2))) predicate queries plus weight-update/readout costs. Uniform-only classical sampling uses O(N/gamma^2 * log(1/(epsilon*gamma^2))); deterministic complete passes use O(N/gamma^2). Omega(sqrt N) quantum/Omega(N) classical bounds hold for detecting a mistake of a fixed model in the worst case. The source does not establish that every arbitrary separator-output algorithm must find the marked datum: its displayed search reduction assumes an update output and cannot infer a marked index from an arbitrary separator."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "Lemma 1",
+      "statement": "For a fixed current model, N training examples and 0<delta<1, drawing ceil(N log(1/delta)) independent uniform examples and checking each finds a misclassified example with probability>=1-delta whenever one exists; if none exists, all tests correctly report no mistake. Taking delta=epsilon*gamma^2 gives O(N log(1/(epsilon*gamma^2))) tests. This is a randomized certificate with specified false-negative probability, not deterministic proof from a subcollection."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c003",
+      "locator": "Lemma 2",
+      "statement": "Given coherent index access, a reversible exact misclassification predicate and its phase oracle, an unknown-number marked-item search with verification either returns a genuine mistaken example (allowing update w+y phi) or reports none, with false-negative probability<=delta=epsilon*gamma^2, in O(sqrt(N)*log(1/delta)) phase-query cost. Use standard BBHT exponential search with direct sampling/constant-success handling when marked fraction is large, including all-marked endpoints; the literal 1/sin(2theta) formula is singular there. The source says Algorithm2 here but its online routine is Algorithm1. Separability is needed for the total update bound, not the single-search subroutine."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c004",
+      "locator": "Theorem 2: false Gaussian mass claim and corrected parameter",
+      "statement": "The source claims that any unit-vector training set of margin gamma has Gaussian version-space probability Theta(gamma) under w~N(0,I_D). This is false. For N=D data phi_i=y_i e_i with either sign labels (including both classes), max unit margin is gamma=1/sqrt(D), but the separator cone is {w_i>0 for all i}, with Gaussian mass alpha=2^(-D). A correct general contract must retain alpha=Pr_w[all y_i<w,phi_i>>0]; margin alone does not give the source dimension-independent linear lower bound. The AppendixA proof controls one point and perturbs u+w, then incorrectly replaces that joint condition by the law of w."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c005",
+      "locator": "Theorem 3: valid version-space search conditional on actual mass",
+      "statement": "Let alpha>0 be the actual probability that an independently sampled candidate weight lies in the version space, with a known positive lower bound, and suppose reversible candidate generation plus full-data consistency tests are available at charged cost. Taking K=Theta(alpha^-1 log(1/epsilon)) independent candidates and amplifying the consistent subset gives failure<=epsilon using O(N/sqrt(alpha)*log(1/epsilon)^(3/2)) individual datum-classification tests, plus candidate generation/finite-precision/readout costs. The printed O(N/sqrt(gamma)*log(1/epsilon)^(3/2)) follows only with extra alpha=Omega(gamma), which source Theorem2 fails to establish in general. Standard PRNG seeds alone do not prove independent spherical-Gaussian candidates or preserve alpha."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c006",
+      "locator": "Restated perceptron mistake bound",
+      "statement": "Under ||phi_i||<=1 and a unit u with y_i<u,phi_i>>=gamma>0, the perceptron initialized at0 and updated only on y_i<w,phi_i><=0 makes at most1/gamma^2 updates: after M updates <u,w>>=M gamma and ||w||^2<=M, hence M<=1/gamma^2. This external Novikoff/Freund–Schapire result is the essential consumer in Theorem1; arbitrary random initialization changes constants and requires a separate initial-norm bound."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c007",
+      "locator": "Amplitude amplification and randomized iteration identities",
+      "statement": "For normalized |psi>, orthogonal good-space projector P, a=||P psi||^2=sin^2(theta), and Q=(2|psi><psi|-I)(I-2P), after j iterations success is sin^2((2j+1)theta). A uniform j in0..M-1 gives [1-sin(4Mtheta)/(2M sin(2theta))]/2 for nonzero denominator and success>=1/4 when M>=1/|sin(2theta)|. As a tends0, quantum cost is O(1/sqrt a)=O(1/theta), classical sampling O(1/a)=O(1/theta^2); source p4 instead misstates both theta scalings. Known-a exact success uses adjusted phases/probability dilution; ordinary integer Grover iteration does not always give certainty."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c008",
+      "locator": "Reversible finite-data access and conjunction oracle",
+      "statement": "The paper uses U|j>|blank>=|j>|encoded(phi_j,y_j)> with inverse, computes the classification sign reversibly and uncomputes data to realize F_w; only query complexity is counted, not loading the whole classical dataset or D-bit arithmetic. Building the all-N-constraints predicate for a candidate requires reversible Boolean evaluations or controlled access to the per-datum phase predicate, compute-AND/OR, and uncomputation in O(N) calls. A bare uncontrolled phase oracle alone does not supply a classical output bit or its controlled version for free. Exact strict sign tests need sufficient precision/margin promises."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c009",
+      "locator": "Version-space trial and mistake interpretation",
+      "statement": "Conditioned on actual candidate mass alpha, K independent draws contain a separator with failure(1-alpha)^K<=exp(-alpha K). Classical exhaustive testing of these candidates costs O(N/alpha log(1/epsilon)); quantum candidate search has the corrected Theorem3 cost. The source O(alpha^-1/2 log(1/epsilon)^(3/2)) count refers to tested candidate failures/search attempts with full-data verification, not the standard online adversarial-stream mistake model; no unconditional quartic gamma improvement follows from the false alpha=Theta(gamma) claim."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "已证子程序标度：BBHT 迭代预算 ≤(7+1/log(4/3))√N(1+log(1/δ))、Lemma 1 抽样计数 ≤3N log(1/δ)、δ=εγ² 的复合预算。缺口：未把 1/γ² 次更新与每次 √N·log 搜索相乘得到 Theorem 1 总标度；Ω(√N)/Ω(N) 下界未证（c001 已裁定源论证不能从任意 separator 输出反推 marked index）；Theorem 3 的 α 依赖标度未证。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QPerceptron16.MistakeSearch.iteration_budget_asymptotic",
+          "note": "M≤(6+retryCount δ)√N ⇒ M≤(7+1/log(4/3))√N(1+log(1/δ))。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QPerceptron16.UniformSample.source_lemma1_query_count_linear",
+          "note": "0<δ≤1/2 ⇒ ⌈N log(1/δ)⌉≤3N log(1/δ)。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QPerceptron16.MistakeSearch.parameter_budget",
+          "note": "δ=εγ² 时的 √N(1+log(1/(εγ²))) 预算。"
+        }
+      ],
+      "rank": "C+",
+      "target": "Theorem 1 的 O(√N/γ²·log(1/(εγ²))) 量子与 O(N/γ²·log(1/(εγ²))) 经典上界；Lemma 2 的 O(√N log(1/δ))；Lemma 1 的 O(N log(1/δ))；Theorem 3 的 O(N/√α·log^{3/2}(1/ε))（原文印为 γ）。"
+    },
+    "circuit": {
+      "boundary": "UpdateRun.native_mistake_predicate 给出 i∈mistakes 与 y_i⟨w,φ_i⟩≤0 的数学等价，coordinate_score 给出坐标打分恒等式。尚缺给定访问接口下的可逆计算、相位标记、反计算与 O(N) 组合的寄存器级构造。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QPerceptron16.UpdateRun.native_mistake_predicate",
+          "note": "误分类谓词与严格非正打分的数学等价，未涉及相位与线路。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QPerceptron16.UpdateRun.coordinate_score",
+          "note": "labelSign·Σ w_j·φ_j 的坐标打分恒等式，是 f_w 计算的算术部分。"
+        }
+      ],
+      "rank": "D+",
+      "target": "Eqs.(7)–(10) 的相干数据访问 U/U†、可逆分类与 F_w 相位标记、反计算，以及 Eqs.(12)–(15) 与 Algorithm 2 由单样本相位测试组装全数据一致性测试 Ĝ 的线路。"
+    },
+    "math": {
+      "boundary": "已形式化：零初始化有限数据的首停与 1/γ² 前缀更新界、Lemma 1 的 miss 概率尾界、Lemma 2 的 BBHT 重试尾界与空标记分支、正交基数据下最大单位间隔 1/√D 及版本空间质量 2^{−D} 的反例。缺口：Theorem 1/3 的总查询组合、一般数据的真实版本空间质量、可逆谓词与相位标记的线路实现均未闭合。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QPerceptron16.UpdateRun.native_first_stop",
+          "note": "从零初始化、单位特征与 γ-margin 下存在 M，γ²M≤1 且 run M 严格分离全部数据并对之后迭代固定。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QPerceptron16.UpdateRun.native_verified_output",
+          "note": "预算 ⌈1/γ²⌉+1 的原生输出严格分离且永久固定。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QPerceptron16.UniformSample.source_lemma1_failure_bound",
+          "note": "⌈N log(1/δ)⌉ 次抽样的失败质量 ≤ δ，含无 mistake 分支。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QPerceptron16.MistakeSearch.parameter_budget",
+          "note": "BBHT 子程序的 δ=εγ² 预算与失败界，未与 1/γ² 次更新相乘。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QPerceptron16.basis_subset_max_unit_margin",
+          "note": "正交基子集约束的最大单位间隔为 1/√|S|，是 c004 反例的核心计算。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QPerceptron16.GaussianBand.band_mass_linear_bounds",
+          "note": "一维对称带质量 c₁γ≤mass≤c₂γ；只是原文误推联合版本空间质量的单点分量。"
+        }
+      ],
+      "rank": "C+",
+      "target": "Theorem 1 的在线训练上界与下界范围、Lemma 1 的均匀抽样枚举、Lemma 2/BBHT 未知解数搜索、Novikoff 感知机 1/γ² 更新界，以及 Theorem 2 的 Gaussian 版本空间质量问题（原文 Θ(γ) 命题为假，须以真实命中质量 α 参数化）。"
+    },
+    "resource": {
+      "boundary": "已证：⌈N log(1/δ)⌉ 次抽样的失败质量 ≤δ、候选数 ⌈log(1/δ)/ρ⌉ 与 (1−ρ)^K≤δ、BBHT 迭代预算。缺口：未把 Grover 迭代计为含 verification 的全部 Boolean 查询，未组装 Theorem 1 总账本与 Theorem 3 的 N·K 级计数。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QPerceptron16.UniformSample.source_lemma1_failure_bound",
+          "note": "⌈N log(1/δ)⌉ 次抽样的计数与成功口径。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QPerceptron16.MistakeSearch.parameter_budget",
+          "note": "BBHT 的 √N log(1/(εγ²)) 迭代预算与 εγ² 失败界，不含 verification 额外计费。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QPerceptron16.CandidateBudget.sample_failure",
+          "note": "（1−ρ）^(⌈log(1/δ)/ρ⌉)≤δ，以真实候选质量 ρ 而非 γ 计候选数。"
+        }
+      ],
+      "rank": "C+",
+      "target": "查询计数（单位：对 f_w 或 F̂_{φ,y} 的调用）：Lemma 1 的 ⌈N log(1/δ)⌉；Lemma 2 的 O(√N log(1/δ))；Theorem 3 的 K=Θ(α^{−1}log(1/ε)) 候选与 N/√α 级分类测试；Theorem 1 的总账本。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [
+    {
+      "assessment": {
+        "basis": "Independent re-derivation on the fixed v1 text: for phi_i = e_i the margin condition is gamma <= y_i <w, y_i e_i> = w_i, so a unit-margin vector needs min_i w_i >= gamma and Cauchy-Schwarz over the unit vector (1/sqrt(D), ..., 1/sqrt(D)) caps gamma at 1/sqrt(D); the same constraint set requires all w_i > 0, and a product of D independent standard normals is positive in all coordinates with probability 2^-D. The claim c004 and the orthogonal-basis instances recorded in m001 agree with this computation. The corresponding Lean witnesses (basis_subset_max_unit_margin, gaussian_basis_cone_mass) live in ConeMass.lean, which is absent from the sanctioned roots, so no lean_evidence is registered.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c004"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/QPerceptron16/ConeMass.lean",
+          "fqn": "Qatlib.Papers.QPerceptron16.basis_subset_max_unit_margin"
+        },
+        {
+          "file": "Qatlib/Papers/QPerceptron16/ConeMass.lean",
+          "fqn": "Qatlib.Papers.QPerceptron16.gaussian_basis_cone_mass"
+        },
+        {
+          "file": "Qatlib/Papers/QPerceptron16/ConeMass.lean",
+          "fqn": "Qatlib.Papers.QPerceptron16.spherical_basis_cone_mass"
+        },
+        {
+          "file": "Qatlib/Papers/QPerceptron16/ConeMass.lean",
+          "fqn": "Qatlib.Papers.QPerceptron16.orthogonal_pool_budget_separation"
+        },
+        {
+          "file": "Qatlib/Papers/QPerceptron16/GaussianBand.lean",
+          "fqn": "Qatlib.Papers.QPerceptron16.GaussianBand.band_mass_linear_bounds"
+        },
+        {
+          "file": "Qatlib/Papers/QPerceptron16/GaussianBand.lean",
+          "fqn": "Qatlib.Papers.QPerceptron16.GaussianBand.band_mass_lower_coefficient"
+        },
+        {
+          "file": "Qatlib/Papers/QPerceptron16/GaussianBand.lean",
+          "fqn": "Qatlib.Papers.QPerceptron16.GaussianBand.continuous_stdNormalDensity"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/abs/1602.04799v1",
+          "https://proceedings.neurips.cc/paper/2016/hash/d47268e9db2e9aa3827bba3afb7ff94a-Abstract.html",
+          "https://proceedings.mlr.press/v180/roget22a/roget22a-supp.pdf",
+          "https://doi.org/10.1007/s42484-026-00406-4"
+        ],
+        "locator": "Theorem 2 and Appendix A, arXiv:1602.04799v1 (known-mistakes m001, pinned sha256 e559da98094a7a0fd0665cb569cfdc6ecbcd8dd793985cdac7fc49dbc375ec77)"
+      },
+      "summary": "Theorem 2 asserts a dimension-independent Gaussian version-space mass Theta(gamma) for any unit-vector training set of margin gamma. With the N = D orthonormal data phi_i = e_i (any labels) the maximal unit margin is 1/sqrt(D) while the version space is the positive orthant {w : w_i > 0 for all i}, whose standard Gaussian mass is 2^-D, exponentially below Theta(1/sqrt(D)). The Appendix A argument controls a single point and perturbs u + w, then substitutes the one-dimensional law of w for the joint mass of all D constraints; the correct contract must retain alpha = Pr_w[all i, y_i <w, phi_i> > 0]."
+    },
+    {
+      "assessment": {
+        "basis": "以原文 Theorem 2 的 Gaussian 边际量为源锚，对读 mroget notebook 及 QuantumML 固定提交。运行固定脚本中的顶层初始化和 simul，记录三处候选预算及 Hybrid 的放大轮数依赖。",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c004",
+        "c005"
+      ],
+      "classification": "counterexample",
+      "id": "e002",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/abs/1602.04799v1",
+          "https://github.com/mroget/Quantum-perceptron-models/blob/4e495c1322ce0a344544b65d8cac37128c864f51/quantumPercpetronRevisited.ipynb",
+          "https://github.com/estebancarlin/QuantumML/blob/f0508ccbe524b090cbe7dc80d687d29bd15453aa/QML_cleaned.py",
+          "https://github.com/estebancarlin/QuantumML/blob/f0508ccbe524b090cbe7dc80d687d29bd15453aa/README.md"
+        ],
+        "locator": "c004: Theorem 2: false Gaussian mass claim and corrected parameter"
+      },
+      "summary": "QuantumML 固定提交沿用 margin 代替联合命中质量的候选预算。顶层初始化和模拟主循环的实跑均进入三处预算分支。"
+    }
+  ],
+  "id": "QPerceptron16",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] A¨ımeur, Esma, Brassard, Gilles, and Gambs, S´ebastien. Machine learning in a quantum world. In Advances in artificial intelligence, pp. 431–442. Springer, 2006.",
+      "target": "ext:5711"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] Amin, Mohammad H, Andriyash, Evgeny, Rolfe, Jason, Kulchytskyy, Bohdan, and Melko, Roger. Quantum boltzmann machine. arXiv preprint arXiv:1601.02036, 2016.",
+      "target": "QBoltzmann16"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] Bell, John S. On the einstein podolsky rosen paradox, 1964.",
+      "target": "ext:5713"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] Boyer, Michel, Brassard, Gilles, Høyer, Peter, and Tapp, Alain. Tight bounds on quantum searching. arXiv preprint quant-ph/9605034, 1996.",
+      "target": "QSearchBoyer96"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] Brassard, Gilles, Hoyer, Peter, Mosca, Michele, and Tapp, Alain. Quantum amplitude amplification and estimation. Contemporary Mathematics, 305:53–74, 2002.",
+      "target": "AmpEstBrass00"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] Freund, Yoav and Schapire, Robert E. Large margin classification using the perceptron algorithm. Machine learning, 37 (3):277–296, 1999.",
+      "target": "ext:5716"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] Garnerone, Silvano, Zanardi, Paolo, and Lidar, Daniel A. Adiabatic quantum algorithm for search engine ranking. Physical review letters, 108(23):230506, 2012.",
+      "target": "ext:5717"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] Gentile, Claudio. A new approximate maximal margin classification algorithm. The Journal of Machine Learning Research, 2:213–242, 2002.",
+      "target": "ext:5718"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] Grover, Lov K. A fast quantum mechanical algorithm for database search. In Proceedings of the twenty-eighth annual ACM symposium on Theory of computing, pp. 212–219. ACM, 1996.",
+      "target": "GroverSearch96"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] Herbrich, Ralf, Graepel, Thore, and Campbell, Colin. Bayes point machines: Estimating the bayes point in kernel space. In IJCAI Workshop SVMs, pp. 23–27, 1999.",
+      "target": "ext:5720"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] Li, Yaoyong, Zaragoza, Hugo, Herbrich, Ralf, Shawe-Taylor, John, and Kandola, Jaz. The perceptron algorithm with uneven margins. In ICML, volume 2, pp. 379–386, 2002.",
+      "target": "ext:5721"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] Lloyd, Seth, Mohseni, Masoud, and Rebentrost, Patrick. Quantum algorithms for supervised and unsupervised machine learning. arXiv preprint arXiv:1307.0411, 2013.",
+      "target": "SupervisedML13"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] Lloyd, Seth, Mohseni, Masoud, and Rebentrost, Patrick. Quantum principal component analysis. Nature Physics, 10(9): 631–633, 2014.",
+      "target": "QuantumPCA14"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] Minka, Thomas P. A family of algorithms for approximate Bayesian inference. PhD thesis, Massachusetts Institute of Technology, 2001.",
+      "target": "ext:5724"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] Nielsen, Michael A and Chuang, Isaac L. Quantum computation and quantum information. Cambridge university press, 2010.",
+      "target": "ext:5725"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] Novikoff, Albert BJ. On convergence proofs for perceptrons. Technical report, DTIC Document, 1963.",
+      "target": "ext:5726"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] Rebentrost, Patrick, Mohseni, Masoud, and Lloyd, Seth. Quantum support vector machine for big data classification. Physical review letters, 113(13):130503, 2014.",
+      "target": "QuantumSVM13"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] Rosenblatt, Frank. The perceptron: a probabilistic model for information storage and organization in the brain. Psychological review, 65(6):386, 1958.",
+      "target": "ext:5728"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] Shalev-Shwartz, Shai and Singer, Yoram. A new perspective on an old perceptron algorithm. In Learning Theory, pp. 264–278. Springer, 2005.",
+      "target": "ext:5729"
+    },
+    {
+      "kind": "cites",
+      "note": "[20] Suykens, Johan AK and Vandewalle, Joos. Least squares support vector machine classifiers. Neural processing letters, 9 (3):293–300, 1999.",
+      "target": "ext:5730"
+    },
+    {
+      "kind": "cites",
+      "note": "[21] Wiebe, Nathan and Granade, Christopher. Can small quantum systems learn? arXiv preprint arXiv:1512.03145, 2015.",
+      "target": "ext:5731"
+    },
+    {
+      "kind": "cites",
+      "note": "[22] Wiebe, Nathan, Kapoor, Ashish, and Svore, Krysta M. Quantum deep learning. arXiv preprint arXiv:1412.3489, 2014.",
+      "target": "QDeepLearn14"
+    },
+    {
+      "kind": "cites",
+      "note": "[23] Wiebe, Nathan, Kapoor, Ashish, and Svore, Krysta. Quantum nearest-neighbor algorithms for machine learning. Quantum Information and Computation, 15:318–358, 2015.",
+      "target": "ext:5733"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "e559da98094a7a0fd0665cb569cfdc6ecbcd8dd793985cdac7fc49dbc375ec77",
+    "url": "https://arxiv.org/pdf/1602.04799v1",
+    "version": "v1"
+  },
+  "summary": "The paper proposes two quantum algorithms for perceptron training. The online algorithm couples coherent finite-precision data access and a reversible misclassification predicate with Grover/BBHT amplitude amplification, claiming O(√N/γ²·log(1/(εγ²))) predicate queries versus O(N/γ²·log(1/(εγ²))) for uniform classical sampling and O(N/γ²) for deterministic streaming, together with Ω(√N) quantum and Ω(N) classical lower bounds for worst-case mistake detection. The second algorithm poses training as search in the version space: it samples spherical Gaussian candidate weights, tests each candidate against all N examples, and amplifies the consistent subset, claiming O(N/√γ·log^{3/2}(1/ε)) oracle queries and a quartic improvement in γ over the classical 1/γ² mistake bound. The claimed margin-only advantage rests on Theorem 2's assertion that Gaussian version-space mass is Θ(γ); that assertion is false in general, since orthonormal data have margin 1/√D but version-space mass 2^{−D}, so the valid search result must instead be parameterized by the actual candidate hit mass α. The record also contains the supporting sampling, BBHT, amplitude-amplification and perceptron mistake-bound components, and confirms the Theorem 2 defect as an erratum while retaining the paper's conditional upper bounds.",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "statement": "The standard normal density x ↦ (√(2π))⁻¹·exp(−x²/2) is continuous and nonnegative on ℝ and interval-integrable on every finite interval. These analytic facts support the Appendix A one-dimensional band-mass computation P(−γ<z<γ)=erf(γ/√2)=√(2/π)γ+O(γ³); they are auxiliary lemmas, not independent paper propositions."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "Auxiliary coordinate and spherical identities used to evaluate the version-space mass: the product coordinate Gaussian maps under WithLp.toLp 2 to the standard Gaussian on EuclideanSpace ℝ (Fin D); a signed basis score satisfies label·⟨w, label·e_i⟩ = w_i for label²=1; and spherical weights are almost everywhere of unit norm. Together they reduce the orthogonal-basis cone mass in c004 to a product of one-dimensional half-line masses."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Concepts.AmplitudeCore.AmplifyCore.quantum_amplitude_amplification_theorem2"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Concepts.AmplitudeCore.AmplifyCore.quantum_amplitude_amplification_theorem2_success_sq"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.LinearLearning.MistakeUpdates.first_stop_bound"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.SearchStopping.GroverSuccess.lemma2Corrected"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Concepts.SearchStopping.KnownCount.measureProb_preparedGroverCircuit"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Foundations.MarginGeometry.MistakeProgress.margin_prefix"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Foundations.MarginGeometry.MistakeProgress.mistake_prefix_bound"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Foundations.MarginGeometry.MistakeProgress.norm_sq_prefix"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.CandidateBudget.half_error_budget"
+    },
+    {
+      "claims": [
+        "c005",
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.CandidateBudget.miss_le_exp"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.CandidateBudget.sample_failure"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.GaussianBand.band_mass_linear_bounds"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.GaussianBand.band_mass_lower_coefficient"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QPerceptron16.GaussianBand.continuous_stdNormalDensity",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.GaussianBand.gaussianBandMass_lower"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.GaussianBand.gaussianBandMass_upper"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QPerceptron16.GaussianBand.intervalIntegrable_stdNormalDensity",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QPerceptron16.GaussianBand.stdNormalDensity_nonneg",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.MistakeSearch.bbht_budget"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.MistakeSearch.empty_marked_branch"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.MistakeSearch.failure_and_iterations"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.MistakeSearch.iteration_budget_asymptotic"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.MistakeSearch.parameter_budget"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.MistakeSearch.parameter_budget_iteration_bound"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.MistakeSearch.retryCount_failure"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.MistakeSearch.retryCount_le"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.UniformSample.missProbability_le_one_sub_inv"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.UniformSample.missProbability_nonneg"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.UniformSample.missProbability_pow_le_exp"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.UniformSample.source_lemma1_eps_gamma"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.UniformSample.source_lemma1_failure_bound"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.UniformSample.source_lemma1_query_bound"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.UniformSample.source_lemma1_query_count_linear"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.UpdateRun.coordinate_score"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.UpdateRun.native_first_stop"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.UpdateRun.native_mistake_predicate"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.UpdateRun.native_update"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.UpdateRun.native_verified_output"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.basis_max_unit_margin"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.basis_subset_max_unit_margin"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QPerceptron16.coordinate_gaussian_eq_std_gaussian",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.gaussian_basis_cone_mass"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.gaussian_full_basis_cone_mass"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.gaussian_full_basis_mass_div_margin_tendsto_zero"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.gaussian_full_basis_mass_tendsto_zero"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.gaussian_pool_hit_probability"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.orthogonal_pool_budget_separation"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QPerceptron16.signed_basis_score",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QPerceptron16.spherical_basis_cone_mass"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QPerceptron16.spherical_weights_unit_ae",
+      "supplemental": "s002"
+    }
+  ],
+  "title": "Quantum Perceptron Models",
+  "venue": "arxiv",
+  "year": "2016"
+}

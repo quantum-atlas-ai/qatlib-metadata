@@ -1,0 +1,602 @@
+{
+  "arxiv_id": "1509.09271",
+  "authors": [
+    "Andrew M. Childs",
+    "Wim van Dam",
+    "Shih-Han Hung",
+    "Igor E. Shparlinski"
+  ],
+  "cite_key": "PolynomialInt15",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c014",
+      "kind": "theorem",
+      "locator": "Theorem 1",
+      "statement": "Theorem 1. The maximum success probability of any k-query quantum algorithm for interpolating a polynomial of degree d over $Z \\colon \\mathbb { F } _ { q } ^ { k } \\times \\mathbb { F } _ { q } ^ { k }  \\mathbb { F } _ { q } ^ { d + 1 }$ defined by $\\mathbb { F } _ { q }$ $\\begin{array} { r } { Z ( x , y ) _ { j } : = \\sum _ { i = 1 } ^ { k } y _ { i } x _ { i } ^ { j } } \\end{array}$ is $| \\bar { R } _ { k } | / q ^ { d + 1 }$ , where for $\\mathbf { \\bar { \\rho } } _ { R _ { k } } : = \\bar { Z ( \\mathbb { F } _ { q } ^ { k } \\times \\mathbb { F } _ { q } ^ { k } ) }$ $j \\in \\{ 0 , 1 , \\dotsc , d \\}$ is the range of the function .\r\n\r\nWe present an explicit quantum algorithm that achieves this success probability, and we show that no algorithm can do better. We establish optimality with an argument based on the dimension of the space spanned by the possible output states, which appears to be distinct from arguments using the two main approaches to proving limitations on quantum algorithms, the polynomial and adversary methods. Instead, our approach is closely related to a linear-algebraic lower bound technique of Radhakrishnan, Sen, and Venkatesh [17] and to the “rank method” of Boneh and Zhandry [3].\r\n\r\nWe characterize the query complexity by proving bounds on $| R _ { k } |$ , as follows."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c015",
+      "kind": "theorem",
+      "locator": "Theorem 2",
+      "statement": "Theorem 2. For any fixed positive integer d, the success probability of Theorem 1 is\r\n\r\n(i) $\\textstyle | R _ { k } | / q ^ { d + 1 } = { \\frac { 1 } { k ! } } { \\big ( } 1 - O ( 1 / q ) { \\big ) }$ if d is odd and $\\begin{array} { r } { k = \\frac { d } { 2 } + \\frac { 1 } { 2 } } \\end{array}$ , and   \r\n(ii) $| R _ { k } | / q ^ { d + 1 } = 1 - O ( 1 / q )$ if d is even and $\\begin{array} { r } { k = \\frac { d } { 2 } + 1 } \\end{array}$ .\r\n\r\nTo show the former bound, we explicitly characterize the possible $( x , y ) \\in \\mathbb { F } _ { q } ^ { k } \\times \\mathbb { F } _ { q } ^ { k }$ such that $Z ( x , y )$ takes a particular value. We prove the latter bound in a completely different way, using a second moment argument."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c016",
+      "kind": "theorem",
+      "locator": "Theorem 3",
+      "statement": "Theorem 3. For any fixed positive integer d, there is a gate-efficient quantum algorithm for interpolating a polynomial of degree d over $\\mathbb { F } _ { q }$ using\r\n\r\n(i) $\\begin{array} { r } { k = \\frac { d } { 2 } + \\frac { 1 } { 2 } } \\end{array}$ queries, succeeding with probability $\\textstyle { \\frac { 1 } { k ! } } { \\bigl ( } 1 - O ( 1 / q ) { \\bigr ) }$ ), if d is odd; and   \r\n(ii) $\\begin{array} { r } { k = \\frac { d } { 2 } + 1 } \\end{array}$ queries, succeeding with probability $1 - o ( 1 )$ , if d is even.\r\n\r\nThe main step in implementing the algorithm is to invert the function Z described in the statement of Theorem 1, i.e., to find some $x , y \\in \\mathbb { F } _ { q } ^ { k }$ so that $Z ( x , y )$ takes a given value. We achieve this by characterizing the solutions in terms of a polynomial equation and a system of linear equations.\r\n\r\nIn Section 5 we discuss the more general case where $f \\in \\mathbb { F } _ { q } [ X _ { 1 } , \\ldots , X _ { n } ]$ is a multivariate polynomial of degree d. While our algorithm generalizes straightforwardly, the analysis of its success probability is more complicated. We conjecture that the quantum query complexity of this problem is smaller than the classical query complexity by a factor of $n + 1$ .\r\n\r\nThe remainder of the paper is organized as follows. After introducing some definitions in Section 2.1, we describe our k-query algorithm in Section 2.2. We analyze the success probability of this algorithm for $k = d / 2 + 1 / 2$ in Section 2.3, and for $k = d / 2 + 1$ in Section 2.4. We also show in Section 2.5 that essentially the same performance can be achieved using k independent queries to the oracle, each on a uniform superposition of inputs (which might make some cryptographic attacks easier, depending on the model). We establish optimality of our algorithm in\r\n\r\nSection 3. In Section 4, we describe the gate-efficient version of our algorithm. Finally, we conclude in Section 5 with a brief discussion of some open questions.\r\n\r\n# 2. Quantum algorithm for polynomial interpolation\r\n\r\n2.1. Preliminaries. Let $f ( X ) = c _ { d } X ^ { d } + \\dots + c _ { 1 } X + c _ { 0 } \\in \\mathbb { F } _ { q } [ X ]$ be an unknown polynomial of degree d that is specified by the vector of coefficients $c \\in \\mathbb { F } _ { q } ^ { d + 1 }$ , where $q = p ^ { r }$ a power of a prime $p .$ Access to f is provided by a black box acting as $| x , y \\rangle \\mapsto | \\dot { x } , y + f ( x ) \\rangle$ i for all $x , y \\in \\mathbb { F } _ { q }$ .\r\n\r\nLet $e \\colon \\mathbb { F } _ { q }  \\mathbb { C }$ be the exponential function $e ( z ) = \\mathrm { e } ^ { 2 \\pi \\mathrm { i } \\mathrm { T r } ( z ) / p }$ , where the trace function Tr : $\\mathbb { F } _ { q } $ $\\mathbb { F } _ { p }$ is defined by $\\operatorname { T r } ( z ) = z + z ^ { p } + z ^ { p ^ { 2 } } + \\cdot \\cdot \\cdot + z ^ { p ^ { r - 1 } }$ . The Fourier transform over $\\mathbb { F } _ { q }$ is the unitary transformation acting as $\\begin{array} { r } { | x \\rangle \\mapsto \\frac { 1 } { \\sqrt { q } } \\sum _ { y \\in \\mathbb { F } _ { q } } e ( x y ) | y \\rangle } \\end{array}$ for all $\\boldsymbol { x } \\in \\mathbb { F } _ { q }$ .\r\n\r\nWe can compute the value of f into the phase by Fourier transforming the second query register. If we apply the inverse Fourier transform, perform a query, and then apply the Fourier transform, we have the transformation\r\n\r\n$$\r\n| x, y \\rangle \\mapsto \\frac {1}{\\sqrt {q}} \\sum_ {z \\in \\mathbb {F} _ {q}} e (- y z) | x, z \\rangle \\tag {1}\r\n$$\r\n\r\n$$\r\n\\mapsto \\frac {1}{\\sqrt {q}} \\sum_ {z \\in \\mathbb {F} _ {q}} e (- y z) | x, z + f (x) \\rangle \\tag {2}\r\n$$\r\n\r\n$$\r\n\\mapsto \\frac {1}{q} \\sum_ {z, w \\in \\mathbb {F} _ {q}} e (- y z + (z + f (x)) w) | x, w \\rangle \\tag {3}\r\n$$\r\n\r\n$$\r\n= e (y f (x)) | x, y \\rangle \\tag {4}\r\n$$\r\n\r\nfor any $x , y \\in \\mathbb { F } _ { q } .$ , where we used the fact that $\\begin{array} { r } { \\sum _ { z \\in \\mathbb { F } _ { q } } e ( z v ) = q \\delta _ { z , v } } \\end{array}$ . We call the transformation $| x , y \\rangle \\mapsto e ( y f ( x ) ) | x , y \\rangle$ a phase query. Since a phase query can be implemented with a single standard query and vice versa, the query complexity of a problem does not depend on which type of query we use.\r\n\r\nFor vectors $x , y \\in \\mathbb { F } _ { q } ^ { k }$ , we denote the inner product over $\\mathbb { F } _ { q }$ by $\\begin{array} { r } { x \\cdot y : = \\sum _ { i = 1 } ^ { k } x _ { i } y _ { i } } \\end{array}$ . The kfold Fourier transform (i.e., the Fourier transform acting independently on each register) acts as $\\begin{array} { r } { | x \\rangle \\mapsto \\frac { 1 } { \\sqrt { q ^ { k } } } \\sum _ { y \\in \\mathbb { F } _ { q } ^ { k } } e ( x \\cdot y ) | y \\rangle } \\end{array}$ for any $\\boldsymbol { x } \\in \\mathbb { F } _ { q } ^ { k }$ .\r\n\r\n2.2. The algorithm. We now describe our algorithm for polynomial interpolation. An ideal algorithm would produce the Fourier transform of the coefficient vector $c \\in \\mathbb { F } _ { q } ^ { d + 1 }$ , that is, the state\r\n\r\n$$\r\n| \\hat {c} \\rangle = \\frac {1}{\\sqrt {q ^ {d + 1}}} \\sum_ {z \\in \\mathbb {F} _ {q} ^ {d + 1}} e (c \\cdot z) | z \\rangle . \\tag {5}\r\n$$\r\n\r\nInstead we use k quantum queries to create the approximate state\r\n\r\n$$\r\n| \\hat {c} _ {R _ {k}} \\rangle := \\frac {1}{\\sqrt {| R _ {k} |}} \\sum_ {z \\in R _ {k}} e (c \\cdot z) | z \\rangle \\tag {6}\r\n$$\r\n\r\nfor some set $R _ { k } \\subseteq \\mathbb { F } _ { q } ^ { d + 1 }$ . A measurement of this state in the Fourier basis gives c with probability $| \\langle \\hat { c } _ { R _ { k } } | \\hat { c } \\rangle | ^ { 2 } = | R _ { k } | / q ^ { d + \\mathrm { \\hat { 1 } } }$ .\r\n\r\nOur algorithm performs k phase queries in parallel, each acting on a separate register. On input $| x , y \\rangle$ for $x , y \\in \\mathbb { F } _ { q } ^ { k }$ , these k queries introduce the phase $e ( \\sum _ { i = 1 } ^ { k } y _ { i } f ( x _ { i } ) )$ . To define the set $R _ { k }$ , recall the function $Z \\colon \\mathring { \\mathbb { F } } _ { q } ^ { k } \\times \\mathbb { F } _ { q } ^ { k }  \\mathbb { F } _ { q } ^ { d + 1 }$ a defined by\r\n\r\n$$\r\nZ (x, y) _ {j} := \\sum_ {i = 1} ^ {k} y _ {i} x _ {i} ^ {j} \\text {   for   } j \\in \\{0, 1, \\dots , d \\}. \\tag {7}\r\n$$\r\n\r\nThen we have $\\begin{array} { r } { \\sum _ { i = 1 } ^ { k } y _ { i } f ( x _ { i } ) = \\sum _ { i = 1 } ^ { k } \\sum _ { j = 0 } ^ { d } y _ { i } c _ { j } x _ { i } ^ { j } = c \\cdot Z ( x , y ) } \\end{array}$ for all $x , y \\in \\mathbb { F } _ { q } ^ { k }$ . The range $R _ { k } : = $ $Z ( \\mathbb { F } _ { q } ^ { k } \\times \\mathbb { F } _ { q } ^ { k } )$ of the function Z is the set\r\n\r\n$$\r\nR _ {k} = \\{Z (x, y): (x, y) \\in \\mathbb {F} _ {q} ^ {k} \\times \\mathbb {F} _ {q} ^ {k} \\} \\subseteq \\mathbb {F} _ {q} ^ {d + 1}. \\tag {8}\r\n$$\r\n\r\nFor each $z \\in R _ { k }$ we choose a unique $( x , y ) \\in \\mathbb { F } _ { q } ^ { k } \\times \\mathbb { F } _ { q } ^ { k }$ such that $Z ( x , y ) = z$ . Let $T _ { k } \\subseteq \\mathbb { F } _ { q } ^ { k } \\times \\mathbb { F } _ { q } ^ { k }$ be the set of these representatives. Clearly, $Z \\colon T _ { k } \\stackrel { } { \\to } R _ { k }$ is a bijection.\r\n\r\nTo create the state $\\left| { \\hat { c } } _ { R _ { k } } \\right.$ , we prepare a uniform superposition over $T _ { k }$ , perform k phase queries, and compute Z in place (i.e., perform the unitary transformation $| x , y \\rangle \\mapsto | Z ( x , y ) \\rangle )$ , giving\r\n\r\n$$\r\n\\frac {1}{\\sqrt {| T _ {k} |}} \\sum_ {(x, y) \\in T _ {k}} | x, y \\rangle \\mapsto \\frac {1}{\\sqrt {| T _ {k} |}} \\sum_ {(x, y) \\in T _ {k}} e (c \\cdot Z (x, y)) | x, y \\rangle \\tag {9}\r\n$$\r\n\r\n$$\r\n\\mapsto \\frac {1}{\\sqrt {| R _ {k} |}} \\sum_ {z \\in R _ {k}} e (c \\cdot z) | z \\rangle . \\tag {10}\r\n$$\r\n\r\nThe above procedure is a k-query algorithm for polynomial interpolation that succeeds with probability $| R _ { k } | / q ^ { d + 1 }$ , establishing the lower bound on the success probability stated in Theorem 1. To analyze the algorithm, it remains to lower bound $| R _ { k } |$ as a function of k.\r\n\r\n2.3. Performance using $d / 2 + 1 / 2$ queries. We now consider the performance of the above algorithm using $k = d / 2 + 1 / 2$ queries. Let\r\n\r\n$$\r\nZ ^ {- 1} (z) = \\{(x, y) \\in \\mathbb {F} _ {q} ^ {k} \\times \\mathbb {F} _ {q} ^ {k}: Z (x, y) = z \\} \\tag {11}\r\n$$\r\n\r\nbe the set of those $( x , y ) \\in \\mathbb { F } _ { q } ^ { k } \\times \\mathbb { F } _ { q } ^ { k }$ corresponding to a particular $z \\in \\mathbb { F } _ { q } ^ { d + 1 }$ . Clearly $| R _ { k } |$ is the number of values of z such that $Z ^ { - 1 } ( z )$ is nonempty. To analyze this, we focus on $\\mathrm { \\Delta ^ { 6 6 } g o o d ^ { 5 } }$ values of (x, y). Define Xgood : $( x , y )$ $X _ { k } ^ { \\mathrm { g o o d } } : = \\{ x \\in \\mathbb { F } _ { q } ^ { k } : x _ { i } \\neq x _ { j } \\forall i \\neq j \\}$ and $Y _ { k } ^ { \\mathrm { g o o d } } : = ( \\mathbb { F } _ { q } ^ { \\times } ) ^ { k }$ and let $Z ^ { - 1 } ( z ) ^ { \\mathrm { g o o d } } : =$ $Z ^ { - 1 } ( z ) \\cap ( X _ { k } ^ { \\mathrm { g o o d } } \\times Y _ { k } ^ { \\mathrm { g o o d } } )$ . We claim the following:"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c017",
+      "kind": "lemma",
+      "locator": "Lemma 1",
+      "statement": "Lemma 1. $I f k = d / 2 + 1 / 2$ , then for all $z \\in \\mathbb { F } _ { q } ^ { d + 1 }$ , either $| Z ^ { - 1 } ( z ) ^ { \\mathrm { g o o d } } | = 0 \\ o r \\ | Z ^ { - 1 } ( z ) ^ { \\mathrm { g o o d } } | = k !$ ."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c018",
+      "kind": "lemma",
+      "locator": "Lemma 2",
+      "statement": "Lemma 2. Suppose we are given a state $| \\psi _ { c } \\rangle$ with $c \\in C$ chosen uniformly at random. Then the probability of correctly determining c with some orthogonal measurement is at most dim span $\\{ | \\psi _ { c } \\rangle$ : $c \\in C \\} / | C |$ ."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c019",
+      "locator": "Lemma 3",
+      "statement": "| iwhere the black box contains Lemma 3. Let $| \\psi _ { c } \\rangle$ be the state of any quantum polynomial interpolation algorithm after k queries, $c \\in \\mathbb { F } _ { q } ^ { d + 1 }$ . Then dim span $\\{ | \\psi _ { c } \\rangle : c \\in \\bar { \\mathbb { F } } _ { q } ^ { d + 1 } \\} \\le | \\bar { R } _ { k } |$ .\r\n"
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c020",
+      "kind": "corollary",
+      "locator": "Corollary 1",
+      "statement": "Corollary 1. The exact quantum query complexity of interpolating a degree-d polynomial is $d + 1$"
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c021",
+      "kind": "lemma",
+      "locator": "Lemma 4",
+      "statement": "Lemma 4. Suppose there is an efficient algorithm to compute $Z ^ { - 1 } \\colon R _ { k } ^ { \\mathrm { g o o d } } \\to T _ { k } ^ { \\mathrm { g o o d } }$ . Then the algorithm of Section 2.2 can be made gate-efficient (with replaced by a . $R _ { k }$ $R _ { k } ^ { \\mathrm { g o o d } }$ nd Tk by T goodk ). $T _ { k }$ $T _ { k } ^ { \\mathrm { g o o d } } )$"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c022",
+      "kind": "lemma",
+      "locator": "Lemma 5",
+      "statement": "Lemma 5. We have\r\n\r\n$$\r\nx _ {i} ^ {k} = - \\sum_ {j = 1} ^ {k} x _ {i} ^ {k - j} (- 1) ^ {j} e _ {j} (x _ {1}, \\dots , x _ {k}) \\tag {37}\r\n$$\r\n\r\nfor all $i \\in \\{ 1 , \\ldots , k \\}$ ."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c023",
+      "kind": "lemma",
+      "locator": "Lemma 6",
+      "statement": "Lemma 6. $\\begin{array} { r } { I f \\ z _ { j } \\ = \\ \\sum _ { i = 1 } ^ { k } y _ { i } x _ { i } ^ { j } } \\end{array}$ for all nonnegative integers $j ,$ , then we have (for all nonnegative integers n)\r\n\r\n$$\r\nz _ {n + k} = - \\sum_ {j = 0} ^ {k - 1} (- 1) ^ {k - j} e _ {k - j} (x _ {1}, \\dots , x _ {k}) z _ {n + j}. \\tag {43}\r\n$$"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c024",
+      "kind": "lemma",
+      "locator": "Lemma 7",
+      "statement": "Lemma 7. If $k = d / 2 + 1$ , then $| R _ { k } ^ { \\mathrm { g o o d } } | / q ^ { d + 1 } = 1 - O ( 1 / q )$ ."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c025",
+      "kind": "lemma",
+      "locator": "Lemma 8",
+      "statement": "Lemma 8. Suppose $\\boldsymbol { z } = ( z _ { 0 } , \\ldots , z _ { d } )$ is chosen uniformly at random from $\\mathbb { F } _ { q } ^ { d + 1 }$ . Then with probability $1 - o ( 1 )$ (over the choice $o f z )$ , choosing $z _ { d + 1 }$ uniformly at random from $\\mathbb { F } _ { q }$ and solving for $( x , y ) \\in Z ^ { - 1 } ( z ) ^ { \\mathrm { g o o d } }$ as in the proof of Theorem 3(ii) gives a solution with probability $( 1 - o ( 1 ) ) / k !$ (over the choice $o f z _ { d + 1 } )$ ."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c026",
+      "kind": "lemma",
+      "locator": "Lemma 9",
+      "statement": "Lemma 9. Suppose there is an efficient algorithm to generate the quantum state\r\n\r\n$$\r\n| Z ^ {- 1} (z) ^ {\\text { good }} \\rangle := \\frac {1}{\\sqrt {| Z ^ {- 1} (z) ^ {\\text { good }} |}} \\sum_ {(x, y) \\in Z ^ {- 1} (z) ^ {\\text { good }}} | x, y \\rangle \\tag {63}\r\n$$\r\n\r\nfor any given $z \\in R _ { k } ^ { \\mathrm { g o o d } }$ . Then there is a gate-efficient k-query quantum algorithm for the polynomial interpolation problem, succeeding with probability $| R _ { k } ^ { \\mathrm { g o o d } } | / q ^ { d + 1 }$ ."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c027",
+      "locator": "Section 2.2, equations (5)-(10)",
+      "statement": "Let $R_k = Z(\\mathbb{F}_q^k \\times \\mathbb{F}_q^k) \\subseteq \\mathbb{F}_q^{d+1}$ be the range of $Z(x,y)_j = \\sum_{i=1}^{k} y_i x_i^j$ for $j = 0,1,\\dots,d$, and let $T_k \\subseteq \\mathbb{F}_q^k \\times \\mathbb{F}_q^k$ contain exactly one representative $(x,y)$ for each $z \\in R_k$, so that $Z \\colon T_k \\to R_k$ is a bijection. Preparing the uniform superposition over $T_k$, performing $k$ phase queries, and computing $Z$ in place produces $\\frac{1}{\\sqrt{|R_k|}} \\sum_{z \\in R_k} e(c \\cdot z)|z\\rangle$; measuring this state in the Fourier basis returns the coefficient vector $c$ with probability $|R_k|/q^{d+1}$."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c028",
+      "locator": "Section 2.3, proof of Theorem 2(i), equation (14)",
+      "statement": "With $X_k^{\\mathrm{good}} = \\{x \\in \\mathbb{F}_q^k : x_i \\neq x_j \\text{ for all } i \\neq j\\}$ and $Y_k^{\\mathrm{good}} = (\\mathbb{F}_q^{\\times})^k$, one has $|X_k^{\\mathrm{good}}| = q!/(q-k)!$ and $|Y_k^{\\mathrm{good}}| = (q-1)^k$. Hence $\\sum_{z \\in \\mathbb{F}_q^{d+1}} |Z^{-1}(z)^{\\mathrm{good}}| = \\frac{q!}{(q-k)!}(q-1)^k = q^{2k}(1 - O(1/q))$."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c029",
+      "locator": "Section 2.4, equations (16)-(22)",
+      "statement": "For $z$ uniformly distributed in $\\mathbb{F}_q^{d+1}$, the mean of $|Z^{-1}(z)|$ is $\\mu = q^{2k-(d+1)}$. Its second moment satisfies $\\sum_{z \\in \\mathbb{F}_q^{d+1}} |Z^{-1}(z)|^2 = q^{4k-(d+1)} + q^{-(d+1)} \\sum_{\\lambda \\neq (0,\\dots,0)} \\left(\\sum_{x \\in \\mathbb{F}_q} q\\,\\delta[\\sum_{j=0}^{d} \\lambda_j x^j = 0]\\right)^{2k} \\le q^{4k-(d+1)} + (qd)^{2k}$, so the variance is at most $(qd)^{2k}/q^{d+1}$."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c030",
+      "locator": "Section 2.5, equations (25)-(29)",
+      "statement": "Using $k$ independent queries, each on the uniform superposition $q^{-1/2}\\sum_{x \\in \\mathbb{F}_q}|x,f(x)\\rangle$, followed by the map $|Z^{-1}(z)\\rangle \\mapsto |z\\rangle$, produces $|\\varphi_c^k\\rangle = q^{-k} \\sum_{z \\in \\mathbb{F}_q^{d+1}} e(c \\cdot z)\\sqrt{|Z^{-1}(z)|}|z\\rangle$, where $|Z^{-1}(z)\\rangle = |Z^{-1}(z)|^{-1/2}\\sum_{(x,y) \\in Z^{-1}(z)}|x,y\\rangle$. Its Fourier-basis success probability is $|\\langle \\varphi_c^k | \\hat{c}\\rangle|^2 = q^{-(2k+d+1)}\\left(\\sum_{z \\in \\mathbb{F}_q^{d+1}} \\sqrt{|Z^{-1}(z)|}\\right)^2$. This algorithm succeeds with probability at least $\\frac{1}{k!}(1-O(1/q))$ when $k = d/2+1/2$, and with probability $1-O(q^{-1/3})$ when $k = d/2+1$ (choosing $\\alpha = \\Theta(q^{1/6})$ in the Chebyshev bound $\\Pr[|Z^{-1}(z)| \\le q - \\alpha\\sqrt{q}\\,d^k] \\le 1/\\alpha^2$)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c031",
+      "locator": "Section 4.1, equations (47)-(49)",
+      "statement": "Let $z_j = \\sum_{i=1}^{k} y_i x_i^j$ and let $H_k := (z_{i+j})_{0 \\le i,j \\le k-1}$ be the Hankel matrix, with $V_k$ the Vandermonde matrix $(V_k)_{t,i} = x_t^i$. Then $H_k = V_k^{T} \\operatorname{diag}(y_1,\\dots,y_k) V_k$. Consequently, when $x_1,\\dots,x_k$ are pairwise distinct and all $y_i \\neq 0$, $H_k$ is invertible, and the recurrence coefficients $a_j = -(-1)^{k-j} e_{k-j}(x_1,\\dots,x_k)$ satisfy $a = H_k^{-1}(z_k, z_{k+1}, \\dots, z_{2k-1})$."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c032",
+      "locator": "Section 4.1, proof of Theorem 3(i), equations (50)-(52)",
+      "statement": "Let $k = d/2+1/2$, $z \\in R_k^{\\mathrm{good}}$, $a = H_k^{-1}(z_k,\\dots,z_{2k-1})$, and $\\chi(X) = X^k - \\sum_{j=0}^{k-1} a_j X^j$. Then every $(x,y) \\in Z^{-1}(z)^{\\mathrm{good}}$ has $\\chi(x_i) = 0$ for all $i = 1,\\dots,k$, and $y$ is the unique solution of $V_k^{T} y = (z_0,\\dots,z_{k-1})$. Thus a representative of $Z^{-1}(z)^{\\mathrm{good}}$ can be computed in time $\\mathrm{poly}(k, \\log q)$ by solving the Hankel system, finding the roots of $\\chi$ with a randomized root-finding algorithm, and solving the Vandermonde system; a unique representative is selected by requiring the entries of $x$ to be in lexicographic order."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "没有任何 |R_k| 计数、O(1/q) 或 o(1) 渐近声明被形式化：现有 Lean 只有精确基数（goodFiber_card 的 0 或 k!）与有限和恒等式，未连接 q → ∞ 的成功概率界；式 (14)、(16)–(24) 与 (53)–(62) 的估计不在声明集合中。",
+      "covered_by": [],
+      "rank": "D",
+      "target": "定理 2 的 |R_k| 渐近：d 奇、k = d/2+1/2 时 |R_k|/q^{d+1} = (1/k!)(1−O(1/q))；d 偶、k = d/2+1 时 |R_k|/q^{d+1} = 1−O(1/q)。以及引理 7 的 |R_k^good|/q^{d+1} = 1−O(1/q) 与引理 8 的 (1−o(1))/k! 概率，均取 q → ∞、d 固定。"
+    },
+    "circuit": {
+      "boundary": "声明集合中没有门词、寄存器过程、QFT 语义或门计数：只有 Hankel/Vandermonde 可逆、系数唯一、特征多项式根性质等代数层结果，Lemma 4/9 的门级归约与 poly(log q) 门计数均未形式化。",
+      "covered_by": [],
+      "rank": "D",
+      "target": "定理 3 与 §4 的 gate-efficient 构造：k 次并行相位查询、k 重 Fourier 变换、原地计算 Z，并由 Hankel 线性系统求系数、随机多项式求根与 Vandermonde 系统求 y 来实现 Z^{-1}，要求每查询 poly(log q) 个二量子比特门（k = d/2+1 时附加 k! 因子）。"
+    },
+    "math": {
+      "boundary": "已形式化：引理 1 的纤维基数与“仅差同时置换”确定性（goodFiber_card、good_solutions_eq_perm、exists_perm_of_charPoly_eq），式 (37) 的三种等价 Newton 恒等式，式 (43) 的 k 阶幂和递推（含 Hankel 行形式），式 (47)–(49) 的 H_k = V_k^T diag(y) V_k、H_k 可逆、recCoeff 唯一性及 a_j 与 e_j 的符号关系，特征多项式 χ 在 x_i 处的根性质，以及引理 2 的有限维读出成功率不等式。未形式化：引理 3（查询态张成维数 ≤ |R_k|）、定理 1 的上界组装、定理 2 的 |R_k| 渐近计数、引理 7/8 的二阶矩，以及定理 3 的门级实现；因此属部分覆盖。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.goodFiber_card"
+        },
+        {
+          "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.good_solutions_eq_perm"
+        },
+        {
+          "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.exists_perm_of_charPoly_eq"
+        },
+        {
+          "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.newton_identity"
+        },
+        {
+          "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.powerSum_recurrence"
+        },
+        {
+          "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.powerSum_recurrence'"
+        },
+        {
+          "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.hankel_eq_vandermonde"
+        },
+        {
+          "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.hankel_det_ne_zero"
+        },
+        {
+          "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.hankel_mulVec_recCoeff"
+        },
+        {
+          "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.recCoeff_unique"
+        },
+        {
+          "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.charCoeff_eq_neg_recCoeff"
+        },
+        {
+          "fqn": "Qatlib.Papers.PolynomialInt15.uniform_readout_success_le_dimension"
+        },
+        {
+          "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.charPoly_eq_of_recCoeff_eq"
+        },
+        {
+          "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.recCoeff_eq_of_shared_moments"
+        }
+      ],
+      "rank": "C",
+      "target": "固定 arXiv:1509.09271v2：在 F_q（q = p^r）上以 k 次相位/黑盒查询恢复次数 d 的多项式系数。定理 1 给出最大成功概率 |R_k|/q^{d+1}（R_k = Z(F_q^k × F_q^k)，Z(x,y)_j = Σ_i y_i x_i^j）；定理 2 给出 d 奇、k = d/2+1/2 时 (1/k!)(1−O(1/q))，d 偶、k = d/2+1 时 1−O(1/q)；引理 1 给出 good 纤维大小为 0 或 k!；定理 3 与 §4 用 Hankel/Vandermonde 线性系统及特征多项式求根实现 Z^{-1}。"
+    },
+    "resource": {
+      "boundary": "没有查询计数或门计数定理：表达式中的 Fin (2*k) 仅编码 d+1 = 2k 个幂和分量，不构成资源界；资源维度无对应 Lean 声明。",
+      "covered_by": [],
+      "rank": "D",
+      "target": "查询与门资源账本：d 奇时 k = d/2+1/2 次查询、d 偶时 k = d/2+1 次查询（定理 2、3），以及定理 3 的每查询 poly(log q) 二量子比特门开销（k = d/2+1 时为 k!·poly(log q)）。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "PolynomialInt15",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] Dave Bacon, Andrew M. Childs, and Wim van Dam, From optimal measurement to efficient quantum algorithms for the hidden subgroup problem over semidirect product groups, Proceedings of the 46th IEEE Symposium on Foundations of Computer Science, 2005, pp. 469–478, available at arXiv:quant-ph/0504083.",
+      "target": "SemidirectHSP05"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] Robert Beals, Harry Buhrman, Richard Cleve, Michele Mosca, and Ronald de Wolf, Quantum lower bounds by polynomials, Journal of the ACM, Vol. 48, no. 4, pp. 778–797 (2001), available at quant-ph/9802049.",
+      "target": "PolyMethod01"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] Dan Boneh and Mark Zhandry, Quantum-secure message authentication codes, Proceedings of Eurocrypt, 2013, pp. 592–608.",
+      "target": "ext:5061"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] Fran¸cois Charles and Bjorn Poonen, Bertini irreducibility theorems over finite fields, Journal of the American Mathematical Society, Vol. 29, pp. 81–94 (2016).",
+      "target": "ext:5062"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] Andrew M. Childs and Wim van Dam, Quantum algorithm for a generalized hidden shift problem, Proceedings of the 18th ACM-SIAM Symposium on Discrete Algorithms, 2007, pp. 1225– 1234, available at arXiv:quant-ph/0507190.",
+      "target": "GenHidShift05"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] Wim van Dam, Quantum oracle interrogation: Getting all information for almost half the price, Proceedings of the 39th IEEE Symposium on Foundations of Computer Science, 1998, pp. 362– 367, available at arXiv:quant-ph/9805006.",
+      "target": "ext:5064"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] Thomas Decker, Jan Draisma, and Pawel Wocjan, Efficient quantum algorithm for identifying hidden polynomials, Quantum Information and Computation, Vol. 9, no. 3, pp. 215–230 (2009), available at arXiv:0706.1219.",
+      "target": "HiddenPoly07"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] Edward Farhi, Jeffrey Goldstone, Sam Gutmann, and Michael Sipser, Limit on the speed of quantum computation in determining parity, Physical Review Letters, Vol. 81, no. 24, pp. 5442– 5444 (1998), available at quant-ph/9802045.",
+      "target": "ParityLimit98"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] Joachim von zur Gathen and J¨urgen Gerhard, Modern Computer Algebra, Cambridge University Press, 2013.",
+      "target": "ext:5067"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] Daniel M. Kane and Samuel A. Kutin, Quantum interpolation of polynomials, Quantum Information and Computation, Vol. 11, no. 1, pp. 95–103 (2011), available at arXiv:0909.5683.",
+      "target": "ext:5068"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] Arnold Knopfmacher and John Knopfmacher, Counting polynomials with a given number of zeros in a finite field, Linear and Multilinear Algebra, Vol. 26, no. 4, pp. 287–292 (1990).",
+      "target": "ext:5069"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] Serge Lang and Andr´e Weil, Number of points of varieties in finite fields, American Journal of Mathematics, Vol. 76, pp. 819–827 (1954).",
+      "target": "ext:5070"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] David A. Meyer and James Pommersheim, On the uselessness of quantum queries, Theoretical Computer Science, Vol. 412, no. 51, pp. 7068–7074 (2011), available at arXiv:1004.1434.",
+      "target": "ext:5071"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] Ashley Montanaro, The quantum query complexity of learning multilinear polynomials, Information Processing Letters, Vol. 112, no. 11, pp. 438–442 (2012), available at arXiv:1105.3310.",
+      "target": "Multilinear11"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] Gerald M. Pitstick, Jo˜ao R. Cruz, and Robert J. Mulholland, A novel interpretation of Prony’s method, Proceedings of the IEEE, Vol. 76, no. 8, pp. 1052–1053 (1988).",
+      "target": "ext:5073"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] Bjorn Poonen, Bertini theorems over finite fields, Annals of Mathematics, Vol. 160, pp. 1099– 1127 (2004).",
+      "target": "ext:5074"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] Jaikumar Radhakrishnan, Pranab Sen, and S. Venkatesh, The quantum complexity of set membership, Algorithmica, pp. 462–479 (2002), available at arXiv:quant-ph/0007021.",
+      "target": "ext:5075"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] Adi Shamir, How to share a secret, Communications of the ACM, Vol. 22, no. 11, pp. 612–613 (1979).",
+      "target": "ext:5076"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "d1dd368a084af1722268d913d62d70c5a530041c7c40c1526a9afea2ab6a2f7b",
+    "url": "https://arxiv.org/pdf/1509.09271v2",
+    "version": "v2"
+  },
+  "summary": "Childs, van Dam, Hung, and Shparlinski determine the quantum query complexity of polynomial interpolation over F_q up to exact constants. They show that k = d/2 + 1/2 queries suffice for odd d with success probability (1/k!)(1 - O(1/q)), and that k = d/2 + 1 queries suffice for even d with probability 1 - O(1/q), matching the known d/2 + 1/2 lower bound; more generally the maximum success probability of any k-query algorithm is exactly |R_k|/q^{d+1}, where R_k is the range of the moment map Z(x,y)_j = sum_i y_i x_i^j. The algorithm queries non-uniform superpositions nonadaptively and inverts Z via a Hankel linear system, a characteristic polynomial, and a Vandermonde system, yielding a gate-efficient implementation with poly(log q) two-qubit gates per query (up to a k! factor when k = d/2 + 1). They also give a uniform-superposition variant and conjecture an n+1 factor speedup for multivariate interpolation.",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "statement": "对任意交换环 R、k 与 x : Fin k → R，charCoeff x 0 = 1，即首一多项式 ∏_i (X − x_i) 的 X^k 项系数为 1（对应 e_0 = 1 的系数编码）。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "设 F 为域、x u : Fin k → F。若对所有 j < k 有 recCoeff x j = recCoeff u j，则 ∏_i (X − x_i) = ∏_i (X − u_i)：递推系数唯一确定首一特征多项式。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "statement": "对 k 个变量的初等对称多项式 e_j = e_j(x_1,…,x_k)，若 j > k 则 e_j = 0。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "statement": "k 个变量的第 k 个初等对称多项式等于各变量之积：e_k(x_1,…,x_k) = ∏_{i=1}^{k} x_i。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s005",
+      "statement": "k 个变量的第 0 个初等对称多项式为 1：e_0(x_1,…,x_k) = 1。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s006",
+      "statement": "对每个 i ∈ {1,…,k}，∏_{a} (x_i − x_a) = 0；即每个 x_i 都是多项式 ∏_a (X − x_a) 的根。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s007",
+      "statement": "∏_{i} (X − x_i) = Σ_{j=0}^{k} charCoeff x j · X^{k−j}；即 charCoeff x j 是初等对称多项式（带符号 (−1)^j e_j）在特征多项式展开中的系数编码。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s008",
+      "statement": "对任意加法交换幺半群 M、f : ℕ → M 与 k，有 Σ_{j ∈ Icc 1 k} f j = Σ_{j ∈ range k} f (j+1)（求和区间重指标）。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s009",
+      "statement": "对任意加法交换幺半群 M 与 f : ℕ → M，有 Σ_{j : Fin k} f j = Σ_{j ∈ range k} f j（Fin 指标与 range 的重新索引）。"
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c031"
+      ],
+      "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.charCoeff_eq_neg_recCoeff"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.charCoeff_zero",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.charPoly_eq_of_recCoeff_eq",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.esymm_eq_zero_of_lt",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.esymm_self",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.esymm_zero",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.eval_prod_X_sub_C",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [
+        "c032"
+      ],
+      "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.eval_prod_X_sub_C_eq_sum"
+    },
+    {
+      "claims": [
+        "c017"
+      ],
+      "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.exists_perm_of_charPoly_eq"
+    },
+    {
+      "claims": [
+        "c017"
+      ],
+      "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.goodFiber_card"
+    },
+    {
+      "claims": [
+        "c017"
+      ],
+      "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.good_solutions_eq_perm"
+    },
+    {
+      "claims": [
+        "c031"
+      ],
+      "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.hankel_det_ne_zero"
+    },
+    {
+      "claims": [
+        "c031"
+      ],
+      "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.hankel_eq_vandermonde"
+    },
+    {
+      "claims": [
+        "c031"
+      ],
+      "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.hankel_mulVec_injective"
+    },
+    {
+      "claims": [
+        "c031"
+      ],
+      "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.hankel_mulVec_recCoeff"
+    },
+    {
+      "claims": [
+        "c023"
+      ],
+      "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.hankel_row_recurrence"
+    },
+    {
+      "claims": [
+        "c022"
+      ],
+      "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.newton_identity"
+    },
+    {
+      "claims": [
+        "c022"
+      ],
+      "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.newton_identity_charPoly"
+    },
+    {
+      "claims": [
+        "c022"
+      ],
+      "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.newton_identity_range"
+    },
+    {
+      "claims": [
+        "c017"
+      ],
+      "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.powerSum_perm"
+    },
+    {
+      "claims": [
+        "c023"
+      ],
+      "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.powerSum_recurrence"
+    },
+    {
+      "claims": [
+        "c023"
+      ],
+      "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.powerSum_recurrence'"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.prod_X_sub_C_eq_sum_charCoeff",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [
+        "c017"
+      ],
+      "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.recCoeff_eq_of_shared_moments"
+    },
+    {
+      "claims": [
+        "c031"
+      ],
+      "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.recCoeff_unique"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.sum_Icc_one_eq_sum_range",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.sum_fin_val_eq_sum_range",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [
+        "c031"
+      ],
+      "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.vandermonde_transpose_mul_diagonal"
+    },
+    {
+      "claims": [
+        "c018"
+      ],
+      "fqn": "Qatlib.Papers.PolynomialInt15.uniform_readout_success_le_dimension"
+    }
+  ],
+  "title": "Optimal quantum algorithm for polynomial interpolation",
+  "venue": "arxiv",
+  "year": "2015"
+}

@@ -1,0 +1,659 @@
+{
+  "arxiv_id": "2608.27028",
+  "authors": [
+    "Dong An",
+    "Yinan Li",
+    "Pucheng Tang",
+    "Yunfeng Xiong"
+  ],
+  "cite_key": "BayesianPDEAn26",
+  "claims": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c001",
+      "locator": "Lemma 4.1",
+      "statement": "Let u_obs, u_T(m), and tilde_u_T(m) be nonzero vectors with ||u_T(m)-tilde_u_T(m)||<=epsilon_app. If ||u_T(m)-u_obs||<=delta||u_obs|| for0<delta<1, then the exact normalized loss and its infinite-shot approximate-solver loss satisfy |L_norm^u(m)-tilde_L_norm^u(m)|<=4epsilon_app/((1-delta)||u_obs||), with normalized losses defined by Eq.(3.6)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c002",
+      "locator": "Lemma 4.2",
+      "statement": "Let u_T(m) and tilde_u_T(m) satisfy ||u_T(m)-tilde_u_T(m)||<=epsilon_app. For physical squared-distance losses, |L_phys(m)-tilde_L_phys(m)|<=2||u_T(m)-u_obs||epsilon_app+epsilon_app^2. If additionally ||u_T(m)-u_obs||<=delta||u_obs|| with0<delta<1, the bound is at most2delta||u_obs||epsilon_app+epsilon_app^2."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c003",
+      "locator": "Lemma 4.3",
+      "statement": "For the full-solver Hadamard-test probability p_H^u(m)>0 and projected-success probability p_succ(m)>0, let tilde_L_norm^u be the infinite-shot loss of Eq.(3.6) and hat_L_norm^u its estimator from independent circuit repetitions. For failure rho in(0,1) and accuracy0<epsilon_stat<1, Pr[|hat_L_norm^u-tilde_L_norm^u|<=epsilon_stat]>=1-rho using O(lambda(m)^2||u0||^2/(||tilde_u_T(m)||^2 epsilon_stat^2) log(1/rho)) queries to each of O_prep and O_obs. Each Hadamard circuit queries O_prep,O_obs once; each projected-success circuit queries O_prep once. p_H refers to the full solver overlap, not the postselected normalized solution overlap."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c005",
+      "locator": "Unnumbered physical and normalized loss readout, Eqs.(3.3)-(3.6)",
+      "statement": "Fix a candidate m. Suppose the coherent solver output has successful branch tilde_u_T/(lambda(m)||u_0||), the observation oracle prepares normalized nonzero u_obs, and both the solver scale lambda(m)>0 and the input/observation norms are known. Let p_H=(1+Re<psi_obs|psi_T>)/2 and p_succ=||tilde_u_T||^2/(lambda(m)^2||u_0||^2). Then the infinite-shot physical loss is lambda(m)^2||u_0||^2 p_succ+||u_obs||^2-2lambda(m)||u_0||||u_obs||(2p_H-1). For tilde_u_T!=0 and p_succ>0, the normalized loss is 2-(4p_H-2)/sqrt(p_succ), equal to ||tilde_u_T/||tilde_u_T||-u_obs/||u_obs||||^2. At constant confidence, the leading sample counts for additive error epsilon are O((lambda^4||u_0||^4+lambda^2||u_0||^2||u_obs||^2)/epsilon^2) and O(1/(p_succ epsilon^2)), respectively. The normalized loss discards overall positive scale; it does not identify parameters that differ only by that scale."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c006",
+      "locator": "Definition A.2 (GQSP existence [52])",
+      "statement": "For every complex polynomial P of degree at most n with |P(z)|<=1 on the complex unit circle, there exist single-qubit rotations R_0,...,R_n in SU(2) such that <0|R_0 w_tilde R_1 w_tilde ... w_tilde R_n|0>=P(z), where w_tilde=diag(1,z). The source cites [52] and uses this existence statement to construct the forward solver."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c007",
+      "locator": "Theorem A.3 (Quantum eigenvalue transformation [26])",
+      "statement": "Let A be an arbitrary square matrix with ||A||<=1 and P a degree-n polynomial bounded by1 on the closed complex unit disk. Given an n-regular (a,epsilon_BE)-block-encoding of A, the source construction yields a block-encoding of P(A) with error at most sqrt(n^3/3) epsilon_BE, using n calls to the block-encoding of A, O(log n) additional ancillas and O(n log n) elementary operations. Regularity means U_A^k block-encodes A^k with error at most k epsilon_BE for every0<=k<=n."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c008",
+      "locator": "Unnumbered lifted and projected Carleman loss readout",
+      "statement": "For the finite Carleman lift Y=(u,u^tensor2,...,u^tensorN), a solver with successful branch tilde_Y/(lambda_Y||Y_0||), a nonzero lifted observation state, and positive success probability p_Y yields the normalized lifted loss 2-(4p_H^Y-2)/sqrt(p_Y), with constant-confidence additive-epsilon sample cost O(1/(p_Y epsilon^2)). Coherently flagging the first-order component gives physical-branch success probability p_u=||Pi_1 tilde_Y||^2/(lambda_Y^2||Y_0||^2) and the analogous normalized physical loss. Orthogonality of lift blocks gives p_Y=p_u+||(I-Pi_1^dagger Pi_1)tilde_Y||^2/(lambda_Y^2||Y_0||^2)>=p_u. Thus the lifted loss can have smaller measurement cost while comparing a different, full truncated hierarchy; this is not an unconditional claim that the two losses are equivalent inversion objectives."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "The Lean library proves explicit finite budgets with the correct eps_stat^-2 and log(1/rho) dependence and the exponential tail rates, but no theorem is phrased as a big-O rate and no gate or qubit scaling is stated: gate complexity is deferred in the source to the specific U_solver implementation, and the Appendix QET O(n log n) operation count is unformalized.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/BayesianPDEAn26/LossBounds/ShotTails.lean",
+          "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.normalized_loss_confidence",
+          "note": "Explicit sample budgets N_H >= 128 log(4/rho)/(pS eps^2), N_q >= 192 log(4/rho)/(pS eps^2): the rate content of Lemma 4.3 in finite-accuracy form rather than a stated asymptotic order."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/BayesianPDEAn26/LossBounds/ShotTails.lean",
+          "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.hadamard_shot_tail",
+          "note": "Two-sided additive Hoeffding tail 2 exp(-2 n a^2) for the Bernoulli product measure supplies the log(1/rho) concentration step."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/BayesianPDEAn26/LossBounds/ShotTails.lean",
+          "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.projected_shot_tail",
+          "note": "Multiplicative Chernoff-type tail 2 exp(-n p eps^2/192) supplies the p_succ^-1 eps^-2 sample scaling for the projected-success estimator."
+        }
+      ],
+      "rank": "C-",
+      "target": "Lemma 4.3 and Table 2: the oracle-query and sample scaling N_H, N_q, N_total = O((lambda(m)^2 ||u_0||^2 / (||tilde u_T(m)||^2 eps_stat^2)) log(1/rho)) to O_prep and O_obs, and the overall loss-evaluation complexity under prescribed accuracy announced in the abstract."
+    },
+    "circuit": {
+      "boundary": "The ideal two-control-branch execution and its Born-probability identities are formalized: controlled solver preparation, inverse observation preparation, and the projected-success measurement. The parameterized register layout, the physical Carleman flag, individual instruction-level oracles, and the Appendix A LCHS/GQSP/QET synthesis are not formalized.",
+      "covered_by": [
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/BayesianPDEAn26/LossBounds/InterferenceReadout.lean",
+          "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.hadamard_probability",
+          "note": "Eq. (3.3): the control-zero branch norm squared equals (1 + Re<obs z|solve(prep z)>)/2 after the two control Hadamards."
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/BayesianPDEAn26/LossBounds/InterferenceReadout.lean",
+          "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.projection_probability",
+          "note": "Eq. (3.4): the successful-subspace Born expectation equals the real squared norm of the projected solver output."
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/BayesianPDEAn26/LossBounds/InterferenceReadout.lean",
+          "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.zero_control_amplitude",
+          "note": "The control-zero branch amplitude is (1/2)(z + obs^{-1}(solve(prep z))), the exact circuit state underlying the Hadamard readout."
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/BayesianPDEAn26/LossBounds/InterferenceReadout.lean",
+          "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.projected_overlap",
+          "note": "The interference term 2pH-1 equals Re<obs z|K.starProjection(solve(prep z))>, matching the projected-success circuit."
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/BayesianPDEAn26/LossBounds/InterferenceReadout.lean",
+          "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.physical_loss_readout",
+          "note": "Eq. (3.5): the same circuit Born probabilities reproduce the physical squared distance with solver and observation scales."
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/BayesianPDEAn26/LossBounds/InterferenceReadout.lean",
+          "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.normalized_loss_readout",
+          "note": "Eq. (3.6): the same measurements reproduce the normalized squared distance when the projection mass is positive."
+        }
+      ],
+      "rank": "C",
+      "target": "Hadamard-test circuits with controlled O_prep and O_obs, the projected-success-probability circuit querying O_prep once, and the Appendix A block-encoding plus GQSP/QET construction (Theorem A.3: n block-encoding calls, O(log n) extra ancillas, O(n log n) elementary operations)."
+    },
+    "math": {
+      "boundary": "The deterministic identities and Lemmas 4.1-4.2 are fully formalized, and Lemma 4.3's statistical error is reduced to the proved two-branch Bernoulli tails with exact sample budgets. The Appendix A GQSP/QET solver bridge and the coherent Carleman-flag ordering for the lifted losses remain outside the formalized core; the paper's asymptotic bookkeeping is not restated as a theorem.",
+      "covered_by": [
+        {
+          "coverage": "full",
+          "file": "Qatlib/Papers/BayesianPDEAn26/LossBounds/NormalizedLossError.lean",
+          "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.normalizedLoss_error_bound",
+          "note": "Lemma 4.1: |normalizedLoss uObs uT - normalizedLoss uObs uTtilde| <= 4 epsapp / ((1-delta)||uObs||) under nonzero, closeness, 0<delta<1 and epsapp>=0 hypotheses."
+        },
+        {
+          "coverage": "full",
+          "file": "Qatlib/Papers/BayesianPDEAn26/LossBounds/PhysicalLossError.lean",
+          "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.physicalLoss_error_bound",
+          "note": "Lemma 4.2 general bound |physicalLoss uObs uT - physicalLoss uObs uTtilde| <= 2||uT-uObs|| epsapp + epsapp^2."
+        },
+        {
+          "coverage": "full",
+          "file": "Qatlib/Papers/BayesianPDEAn26/LossBounds/PhysicalLossError.lean",
+          "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.physicalLoss_error_bound_of_close",
+          "note": "Lemma 4.2 closed form, Eq. (4.1): the bound strengthens to 2 delta ||uObs|| epsapp + epsapp^2."
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/BayesianPDEAn26/LossBounds/InterferenceReadout.lean",
+          "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.normalized_loss_readout",
+          "note": "Eq. (3.6): the Hadamard and projected-success probabilities reconstruct the normalized squared distance, with the Cauchy-Schwarz numerator bound |2pH-1| <= sqrt(pS)."
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/BayesianPDEAn26/LossBounds/InterferenceReadout.lean",
+          "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.physical_loss_readout",
+          "note": "Eq. (3.5): squared physical distance equals the displayed linear expression in the two Born probabilities, including zero projection mass."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BayesianPDEAn26/LossBounds/StatisticalError.lean",
+          "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.estimator_deviation_bound",
+          "note": "Deterministic estimator deviation bound: simultaneous frequency deviations eps*sqrt(pSucc)/16 and eps*pSucc/8 imply |estLoss pHat pHatSucc - estLoss pH pSucc| <= eps."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/BayesianPDEAn26/LossBounds/ShotTails.lean",
+          "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.normalized_loss_confidence",
+          "note": "Lemma 4.3: exact budgets 128 log(4/rho)/(pS eps^2) <= nH and 192 log(4/rho)/(pS eps^2) <= nS give probability at least 1-rho of positive empirical projection mass and normalized-loss error <= eps."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BayesianPDEAn26/LossBounds/LossDefinitions.lean",
+          "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.norm_unitVec",
+          "note": "Well-definedness of unitVec: a nonzero vector has unit normalized norm, underpinning normalizedLoss and physicalLoss."
+        }
+      ],
+      "rank": "B",
+      "target": "The loss identities of Eqs. (3.3)-(3.6) and the error analysis of Lemmas 4.1-4.3: physical and normalized readout formulas, the approximation-error bounds for both losses, and the finite-shot deviation/confidence bound with a positive empirical denominator."
+    },
+    "resource": {
+      "boundary": "The two exact Lemma 4.3 budgets imply the normalized-loss accuracy in the independent-shot model, and both one-query oracle assumptions are stated. Integer budget selection, separate implemented oracle and gate accounting, the differently scaled lifted/physical-loss variants, and Appendix A solver costs remain open.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/BayesianPDEAn26/LossBounds/ShotTails.lean",
+          "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.normalized_loss_confidence",
+          "note": "Lemma 4.3 budgets: nH >= 128 log(4/rho)/(pS eps^2) Hadamard shots and nS >= 192 log(4/rho)/(pS eps^2) projected-success shots suffice for error <= eps at confidence 1-rho."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/BayesianPDEAn26/LossBounds/ShotTails.lean",
+          "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.hadamard_shot_tail",
+          "note": "Additive tail with exponent 2 n a^2 gives the Hadamard-shot budget constant 128."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/BayesianPDEAn26/LossBounds/ShotTails.lean",
+          "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.projected_shot_tail",
+          "note": "Multiplicative tail with exponent n p eps^2/192 gives the projected-success-shot budget constant 192."
+        }
+      ],
+      "rank": "C",
+      "target": "Sample counts N_H >= 128 log(4/rho)/(p_succ eps_stat^2) and N_q >= 192 log(4/rho)/(p_succ eps_stat^2), N_total as in Table 2, and the per-loss oracle queries to O_prep and O_obs, together with the lifted-loss and physical-loss query budgets."
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "BayesianPDEAn26",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] A. H. Al-Mohy and N. J. Higham, Computing the action of the matrix exponential, with an\napplication to exponential integrators, SIAM J. Sci. Comput., 33 (2011), pp. 488–511.",
+      "target": "ext:22649"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] A. Alexanderian, Optimal experimental design for infinite-dimensional Bayesian inverse problems governed by pdes: A review, Inverse Probl., 37 (2021), p. 043001.",
+      "target": "ext:22650"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] A. Alexanderian, N. Petra, G. Stadler, and O. Ghattas, A-optimal design of experiments for infinite-dimensional Bayesian linear inverse problems with regularized $\\ell _ { 0 } -$ sparsification, SIAM J. Sci. Comput., 36 (2014), pp. A2122–A2148.",
+      "target": "ext:22651"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] M. Alexis, L. Lin, G. Mnatsakanyan, C. Thiele, and J. Wang, Infinite quantum signal processing for arbitrary Szeg˝o functions, Commun. Pure Appl. Math., 79 (2026), pp. 123– 174.",
+      "target": "ext:22652"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] H. Alipanah, F. Zhang, Y.-X. Yao, et al., Quantum dynamics simulation of the advectiondifusion equation, Phys. Rev. Res., 7 (2025), p. 043318.",
+      "target": "ext:22653"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] A. M. Alkadri, T. D. Kharazi, K. B. Whaley, and K. K. Mandadapu, A quantum algorithm for the finite element method, arXiv preprint arXiv:2510.18150, (2025).",
+      "target": "ext:22654"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] D. An, J.-P. Liu, and L. Lin, Linear combination of Hamiltonian simulation for nonunitary dynamics with optimal state preparation cost, Phys. Rev. Lett., 131 (2023), p. 150603.",
+      "target": "LCHamSim23"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] D. An, J.-P. Liu, D. Wang, and Q. Zhao, Quantum diferential equation solvers: Limitations and fast-forwarding, Commun. Math. Phys., 406 (2025), p. 189.",
+      "target": "ext:22656"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] F. Arute, K. Arya, R. Babbush, D. Bacon, J. C. Bardin, R. Barends, R. Biswas, S. Boixo, F. G. S. L. Brandao, D. A. Buell, et al., Quantum supremacy using a programmable superconducting processor, Nature, 574 (2019), pp. 505–510.",
+      "target": "ext:22657"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] V. Bergholm, J. Izaac, M. Schuld, C. Gogolin, S. Ahmed, V. Ajith, M. S. Alam, G. Alonso-Linaje, B. AkashNarayanan, A. Asadi, et al., PennyLane: Automatic differentiation of hybrid quantum–classical computations, arXiv preprint arXiv:1811.04968, (2018).",
+      "target": "ext:22658"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] D. W. Berry, High-order quantum algorithm for solving linear diferential equations, Journal of Physics A: Mathematical and Theoretical, 47 (2014), p. 105301.",
+      "target": "ext:22659"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] D. W. Berry, A. M. Childs, R. Cleve, R. Kothari, and R. D. Somma, Simulating Hamiltonian dynamics with a truncated Taylor series, Phys. Rev. Lett., 114 (2015), p. 090502.",
+      "target": "TruncTaylor14"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] D. W. Berry, A. M. Childs, A. Ostrander, and G. Wang, Quantum algorithm for linear diferential equations with exponentially improved dependence on precision, Commun. Math. Phys., 356 (2017), pp. 1057–1081.",
+      "target": "ext:22661"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] C. Bosch, M. Schade, G. Aloisi, S. D. Keating, and A. Fichtner<sup>¨</sup> , Quantum wave simulation with sources and loss functions, Phys. Rev. Res., 7 (2025), p. 033225.",
+      "target": "ext:22662"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] B. Chen, M. Gao, X. Wang, and S. Zhou, Time-dependent hamiltonian simulation with optimal query complexity, 2026, https://arxiv.org/abs/2608.06094.",
+      "target": "TimeDepHam26"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] M. Chiappetta, M. Carraturo, A. Raßloff, M. Kastner, and F. Auricchio<sup>¨</sup> , An eficient Bayesian framework for inverse problems via optimization and inversion: Surrogate modeling, parameter inference, and uncertainty quantification, arXiv preprint arXiv:2602.04537, (2026).",
+      "target": "ext:22664"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] A. M. Childs, R. Kothari, and R. D. Somma, Quantum algorithm for systems of linear equations with exponentially improved dependence on precision, SIAM J. Comput., 46 (2017), pp. 1920–1950.",
+      "target": "LinearSystems15"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] A. M. Childs, J.-P. Liu, and A. Ostrander, High-precision quantum algorithms for partial diferential equations, Quantum, 5 (2021), p. 574.",
+      "target": "ext:22666"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] D. P. DiVincenzo, Quantum computation, Science, 270 (1995), pp. 255–261.",
+      "target": "ext:22667"
+    },
+    {
+      "kind": "cites",
+      "note": "[20] D. Dong, Y. Li, and J. Xue, A quantum algorithm for linear autonomous diferential equations via Pad´e approximation, Quantum, 9 (2025), p. 1770.",
+      "target": "ext:22668"
+    },
+    {
+      "kind": "cites",
+      "note": "[21] Y. Dong, L. Lin, H. Ni, and J. Wang, Robust iterative method for symmetric quantum signal processing in all parameter regimes, SIAM J. Sci. Comput., 46 (2024), pp. A2951–A2971.",
+      "target": "ext:22669"
+    },
+    {
+      "kind": "cites",
+      "note": "[22] R. P. Feynman, Simulating physics with computers, in Feynman and Computation, CRC Press, 2018, pp. 133–153.",
+      "target": "ext:22670"
+    },
+    {
+      "kind": "cites",
+      "note": "[23] P. I. Frazier, Bayesian optimization, in Recent Advances in Optimization and Modeling of Contemporary Problems, INFORMS, 2018, pp. 255–278.",
+      "target": "ext:22671"
+    },
+    {
+      "kind": "cites",
+      "note": "[24] R. Garnett, Bayesian Optimization, Cambridge University Press, 2023.",
+      "target": "ext:22672"
+    },
+    {
+      "kind": "cites",
+      "note": "[25] A. Gilyen, Y. Su, G. H. Low, and N. Wiebe <sup>´</sup> , Quantum singular value transformation and beyond: Exponential improvements for quantum matrix arithmetics, in Proceedings of the 51st Annual ACM SIGACT Symposium on Theory of Computing, 2019, pp. 193–204.",
+      "target": "QSingValue19"
+    },
+    {
+      "kind": "cites",
+      "note": "[26] X. Gutierrez, L. Laneve, and M. Sanz <sup>´</sup> , Quantum eigenvalue transformations for arbitrary matrices, arXiv preprint arXiv:2604.19688, (2026).",
+      "target": "ext:22674"
+    },
+    {
+      "kind": "cites",
+      "note": "[27] J. Haah, A. W. Harrow, Z. Ji, X. Wu, and N. Yu, Sample-optimal tomography of quantum states, in Proceedings of the Forty-Eighth Annual ACM Symposium on Theory of Computing, 2016, pp. 913–925.",
+      "target": "ext:22675"
+    },
+    {
+      "kind": "cites",
+      "note": "[28] A. W. Harrow, A. Hassidim, and S. Lloyd, Quantum algorithm for linear systems of equations, Phys. Rev. Lett., 103 (2009), p. 150502.",
+      "target": "ext:22676"
+    },
+    {
+      "kind": "cites",
+      "note": "[29] J. Idier, Bayesian Approach to Inverse Problems, John Wiley & Sons, 2013.",
+      "target": "ext:22677"
+    },
+    {
+      "kind": "cites",
+      "note": "[30] D. Jennings, K. Korzekwa, M. Lostaglio, A. T. Sornborger, Y. Subasi, and G. Wang, Quantum algorithms for general nonlinear dynamics based on the carleman embedding, 2025, https://arxiv.org/abs/2509.07155.",
+      "target": "CarlemanSim26"
+    },
+    {
+      "kind": "cites",
+      "note": "[31] D. Jennings, K. Korzekwa, M. Lostaglio, and G. Wang, Quantum koopman algorithms, 2026, https://arxiv.org/abs/2605.19054.",
+      "target": "ext:22679"
+    },
+    {
+      "kind": "cites",
+      "note": "[32] S. Jin and N. Liu, Analog quantum simulation of partial diferential equations, Quantum Sci. Technol., 9 (2024), p. 035047.",
+      "target": "ext:22680"
+    },
+    {
+      "kind": "cites",
+      "note": "[33] S. Jin and N. Liu, Quantum algorithms for nonlinear partial diferential equations, Bulletin des Sciences Math´ematiques, 194 (2024), p. 103457.",
+      "target": "ext:22681"
+    },
+    {
+      "kind": "cites",
+      "note": "[34] S. jin and N. Liu, Quantum algorithms for viscosity solutions to nonlinear Hamilton–Jacobi equations based on an entropy penalization method, Proc. Natl. Acad. Sci. U.S.A, 123 (2026), p. e2607144123.",
+      "target": "ext:22682"
+    },
+    {
+      "kind": "cites",
+      "note": "[35] S. Jin, N. Liu, M. Lukacova-Medvidova, and Y. Yuan, Quantum algorithms for young measures: applications to nonlinear partial diferential equations, 2026, https://arxiv.org/ abs/2604.11825.",
+      "target": "ext:22683"
+    },
+    {
+      "kind": "cites",
+      "note": "[36] S. Jin, N. Liu, and C. Ma, On Schr¨odingerization-based quantum algorithms for linear dynamical systems with inhomogeneous terms, SIAM J. Numer. Anal., 63 (2025), pp. 1861–1885.",
+      "target": "ext:22684"
+    },
+    {
+      "kind": "cites",
+      "note": "[37] S. Jin, N. Liu, and C. Ma, Schr¨odingerization-based computationally stable algorithms for ill-posed problems in partial diferential equations, SIAM J. Sci. Comput., 47 (2025), pp. B976–B1000.",
+      "target": "ext:22685"
+    },
+    {
+      "kind": "cites",
+      "note": "[38] S. Jin, N. Liu, and Y. Yu, Quantum simulation of partial diferential equations: Applications and detailed analysis, Phys. Rev. A, 108 (2023), p. 032603.",
+      "target": "ext:22686"
+    },
+    {
+      "kind": "cites",
+      "note": "[39] S. Jin, N. Liu, and Y. Yu, Quantum simulation of partial diferential equations via Schr¨odingerization, Phys. Rev. Lett., 133 (2024), pp. 230602–230602.",
+      "target": "ext:22687"
+    },
+    {
+      "kind": "cites",
+      "note": "[40] I. Joseph, Koopman–von neumann approach to quantum simulation of nonlinear classical dynamics, Physical Review Research, 2 (2020).",
+      "target": "ext:22688"
+    },
+    {
+      "kind": "cites",
+      "note": "[41] L. Li and J. Luo, Nearly optimal circuit size for sparse quantum state preparation, in 52nd International Colloquium on Automata, Languages, and Programming (ICALP 2025), vol. 334 of Leibniz International Proceedings in Informatics (LIPIcs), Schloss Dagstuhl – Leibniz-Zentrum f¨ur Informatik, 2025, pp. 113:1–113:19.",
+      "target": "ext:22689"
+    },
+    {
+      "kind": "cites",
+      "note": "[42] X. Li, A quantum path to partial diferential equations, arXiv preprint arXiv:2607.09639, (2026).",
+      "target": "ext:22690"
+    },
+    {
+      "kind": "cites",
+      "note": "[43] J.-P. Liu, H. Ø. Kolden, H. K. Krovi, N. F. Loureiro, K. Trivisa, and A. M. Childs, Eficient quantum algorithm for dissipative nonlinear diferential equations, Proc. Natl. Acad. Sci. U.S.A., 118 (2021), p. e2026805118.",
+      "target": "ext:22691"
+    },
+    {
+      "kind": "cites",
+      "note": "[44] G. H. Low and I. L. Chuang, Optimal Hamiltonian simulation by quantum signal processing, Phys. Rev. Lett., 118 (2017), p. 010501.",
+      "target": "HamSimQSP17"
+    },
+    {
+      "kind": "cites",
+      "note": "[45] G. H. Low and I. L. Chuang, Hamiltonian simulation by qubitization, Quantum, 3 (2019), p. 163.",
+      "target": "Qubitization19"
+    },
+    {
+      "kind": "cites",
+      "note": "[46] G. H. Low and R. D. Somma, Optimal quantum simulation of linear non-unitary dynamics, 2025, https://arxiv.org/abs/2508.19238.",
+      "target": "LinNonunitary25"
+    },
+    {
+      "kind": "cites",
+      "note": "[47] G. H. Low and Y. Su, Quantum eigenvalue processing, SIAM J. Comput., 55 (2026), pp. 135– 215.",
+      "target": "ext:22695"
+    },
+    {
+      "kind": "cites",
+      "note": "[48] C. Ma, S. Jin, N. Liu, K. Wang, and L. Zhang, Schr¨odingerization-based quantum circuits for Maxwell’s equations with time-dependent source terms, J. Sci. Comput., 108 (2026), p. 43.",
+      "target": "ext:22696"
+    },
+    {
+      "kind": "cites",
+      "note": "[49] R. Mao, G. Tian, and X. Sun, Toward optimal circuit size for sparse quantum state preparation, Phys. Rev. A, 110 (2024), p. 032439.",
+      "target": "ext:22697"
+    },
+    {
+      "kind": "cites",
+      "note": "[50] Z. Meng, J. Zhong, S. Xu, et al., Simulating unsteady flows on a superconducting quantum processor, Commun. Phys., 7 (2024), p. 349.",
+      "target": "ext:22698"
+    },
+    {
+      "kind": "cites",
+      "note": "[51] A. Montanaro and S. Pallister, Quantum algorithms and the finite element method, Phys. Rev. A, 93 (2016), p. 032324.",
+      "target": "QuantumFEM15"
+    },
+    {
+      "kind": "cites",
+      "note": "[52] D. Motlagh and N. Wiebe, Generalized quantum signal processing, PRX Quantum, 5 (2024), p. 020368.",
+      "target": "ext:22700"
+    },
+    {
+      "kind": "cites",
+      "note": "[53] M. A. Nielsen and I. L. Chuang, Quantum Computation and Quantum Information, Cambridge University Press, 2010.",
+      "target": "ext:22701"
+    },
+    {
+      "kind": "cites",
+      "note": "[54] D. Ramacciotti, A. I. Lefterovici, and A. F. Rotundo, Simple quantum algorithm to eficiently prepare sparse states, Phys. Rev. A, 110 (2024), p. 032609.",
+      "target": "ext:22702"
+    },
+    {
+      "kind": "cites",
+      "note": "[55] C. E. Rasmussen, Gaussian processes in machine learning, in Summer School on Machine\nLearning, Springer, 2003, pp. 63–71.",
+      "target": "ext:22703"
+    },
+    {
+      "kind": "cites",
+      "note": "[56] M. Schade, C. Bosch, V. Hapla, and A. Fichtner <sup>¨</sup> , A quantum computing concept for 1-d elastic wave simulation with exponential speedup, Geophys. J. Int., 238 (2024), pp. 321–333.",
+      "target": "ext:22704"
+    },
+    {
+      "kind": "cites",
+      "note": "[57] M. Schade, C. Bosch, V. Hapla, and A. Fichtner<sup>¨</sup> , Quantum linear system solvers: A survey of algorithms and applications, Rev. Mod. Phys., 98 (2026), p. 025005.",
+      "target": "ext:22705"
+    },
+    {
+      "kind": "cites",
+      "note": "[58] M. Schuld and F. Petruccione, Quantum models as kernel methods, in Machine Learning with Quantum Computers, Springer, 2021, pp. 217–245.",
+      "target": "ext:22706"
+    },
+    {
+      "kind": "cites",
+      "note": "[59] A. M. Stuart, Inverse problems: A Bayesian perspective, Acta Numer., 19 (2010), pp. 451– 559.",
+      "target": "ext:22707"
+    },
+    {
+      "kind": "cites",
+      "note": "[60] A. Tarantola, Inverse Problem Theory and Methods for Model Parameter Estimation, SIAM, 2005.",
+      "target": "ext:22708"
+    },
+    {
+      "kind": "cites",
+      "note": "[61] H.-C. Wu, J. Wang, and X. Li, Quantum algorithms for nonlinear dynamics: Revisiting Carleman linearization with no dissipative conditions, SIAM J. Sci. Comput., 47 (2025), pp. A943–A970.",
+      "target": "CarlemanLin24"
+    },
+    {
+      "kind": "cites",
+      "note": "[62] L. Ying, Stable factorization for phase factors of quantum signal processing, Quantum, 6 (2022), p. 842.",
+      "target": "ext:22710"
+    },
+    {
+      "kind": "cites",
+      "note": "[63] X.-M. Zhang, T. Li, and X. Yuan, Quantum state preparation with optimal circuit depth: Implementations and applications, Phys. Rev. Lett., 129 (2022), p. 230504.",
+      "target": "ext:22711"
+    },
+    {
+      "kind": "cites",
+      "note": "[64] Z. Zhao, J. K. Fitzsimons, and J. F. Fitzsimons, Quantum-assisted Gaussian process regression, Phys. Rev. A, 99 (2019), p. 052331.",
+      "target": "QGaussProc15"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "5b6f3f5f790132729e35a9299b2920d14ebc794f5db8c8d9f965048394c7e71b",
+    "url": "https://arxiv.org/pdf/2608.27028v1",
+    "version": "v1"
+  },
+  "summary": "This paper proposes a quantum-classical hybrid framework for PDE-based Bayesian inverse problems in which a quantum processor evaluates the data-misfit loss for candidate parameters while a classical Gaussian-process surrogate drives Bayesian optimization. To avoid full state tomography, the authors replace the conventional physical L2 loss with a normalized quantum-state loss, evaluate both through Hadamard-test and projected-success circuits built on a coherent PDE solver and an observation oracle, and extend the construction to semi-linear problems through a truncated Carleman lift. They derive approximation-error bounds for the solver-induced loss perturbation, a finite-shot statistical error bound with explicit sample counts and oracle-query complexity, and the identifiability limits of the scale-invariant normalized loss, arguing that the normalized misfit is cheaper to estimate than the physical one. Numerical simulations of 1-D and 2-D convection-diffusion equations and a forced viscous Burgers equation demonstrate parameter inversion under sampling noise. Gate-level costs and the GQSP/QET solver synthesis remain solver-dependent and outside the formalized core.",
+  "supplemental_results": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.estimator_deviation_bound"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.hadamard_probability"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.hadamard_shot_tail"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.isProbabilityMeasure_bernoulliMeasure"
+    },
+    {
+      "claims": [
+        "c001",
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.norm_unitVec"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.normalizedLoss_error_bound"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.normalized_loss_confidence"
+    },
+    {
+      "claims": [
+        "c001",
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.normalized_loss_readout"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.physicalLoss_error_bound"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.physicalLoss_error_bound_of_close"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.physical_loss_readout"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.projected_overlap"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.projected_shot_tail"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.projection_probability"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.BayesianPDEAn26.LossBounds.zero_control_amplitude"
+    }
+  ],
+  "title": "A quantum-assisted framework for PDE-based Bayesian inverse problems",
+  "venue": "arXiv preprint; first submitted 2026-08-27",
+  "year": "2026"
+}

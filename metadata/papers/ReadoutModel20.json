@@ -1,0 +1,370 @@
+{
+  "arxiv_id": "2012.09738",
+  "authors": [
+    "Ewout van den Berg",
+    "Zlatko K. Minev",
+    "Kristan Temme"
+  ],
+  "cite_key": "ReadoutModel20",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c001",
+      "locator": "§ I, Eqs. (4), (5) setup, fixed PDF pp. 1–3",
+      "statement": "A left-stochastic readout assignment matrix A maps the noiseless computational-basis Born distribution p to Ap. Its row weights combine the basis projectors to form the noisy effect for each measured string."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "§ II, AcquireData, Protocol 1, Fig. 1 and Eq. (3), fixed PDF p. 2",
+      "statement": "For each shot choose a fresh uniform mask q from Pauli X operators, execute U then P_q then Z readout, and record (q,x). The ±1 score is γ_s,q(−1)^⟨s,x⟩. Repeat with U=I on the zero input for calibration; compute the ratio of the two sample means."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c003",
+      "locator": "§ III, Eq. (5) and following display, fixed PDF pp. 2–3",
+      "statement": "Averaging the conjugations X_q A X_q† over all masks gives a kernel diagonal in Walsh parity coordinates; for index w the eigenvalue is 2⁻ⁿ Σ_a,b (−1)^⟨w,a⊕b⟩ A_a,b. The observed target mean is λ_w Tr(Z_wρ), and zero-input calibration has mean λ_w. A nonzero λ_w suffices for population recovery."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c004",
+      "locator": "§ IV.A, Eq. (6), fixed PDF p. 4",
+      "statement": "For N≥1 independent draws of the same bounded score law on [−1,1] and α>0, the probability of absolute error at least α for the sample mean is at most 2 exp(−N α²/2). In Protocol 1 each draw is the ±1 parity score from (q,x) in a fixed target or calibration batch."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c005",
+      "locator": "Lemma IV.1, fixed PDF pp. 3–4",
+      "statement": "For 0≤|x|≤|y|≤1, |y|>0, 0≤α≤|y|/2, and estimates within α of x and y, the estimated denominator is nonzero and |x̂/ŷ−x/y|≤4α/|y|."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c006",
+      "locator": "Theorem IV.2, Eqs. (6)–(7), fixed PDF p. 4",
+      "statement": "At a fixed Pauli-Z index i with nonzero λ_i=M_ii, two matching independently acquired batches of N shots each yield the population expectation within ε with probability at least 1−δ when N≥32 log(4/δ)/(λ_i² ε²). Use 0<δ<1 and 0<ε≤1 as a concrete parameter range of the proof."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c007",
+      "locator": "Theorem IV.3, Eqs. (8)–(10), fixed PDF pp. 4–5",
+      "statement": "For k independent uniform sampled masks and a nonempty set I of Pauli rows, let β=max_i∈I Σ_{j≠i}|M_ij|. If k≥2(1+β)²[log(2/δ)+n log 2+log |I|]/ε², the residual off-diagonal row contribution and diagonal estimate deviations are at most ε simultaneously with probability at least 1−δ."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c008",
+      "locator": "§ IV.C, Eqs. (11)–(13), fixed PDF p. 5",
+      "statement": "For independent symmetric readout flips of probability r_j on qubit j, the Pauli readout representation is diagonal. A weight-k support with common r has λ=(1−2r)^k; in the 0≤r≤1/2 regime λ≥1−2kr, and a vanishing λ cannot be corrected by the proposed ratio."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "Only the fixed-index tail exponent 2 exp(-N alpha^2 / 2) is formalized; the inversion to N >= 32 log(4/delta)/(lambda_i^2 epsilon^2), the mask-count bound in n, |I| and beta, and the (1-2r)^k multiplier are not.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ReadoutModel20/ParityTail/SampleConcentration.lean",
+          "fqn": "Qatlib.Papers.ReadoutModel20.ParityTail.parity_mean_tail_le",
+          "note": "Supplies the exponential N dependence behind the sample-complexity statement, without the epsilon/delta inversion."
+        }
+      ],
+      "rank": "C",
+      "target": "Explicit N dependence on lambda_i, epsilon and delta for a fixed component, finite mask counts with n, |I| and beta, and Pauli-weight multipliers for independent symmetric noise."
+    },
+    "circuit": {
+      "boundary": "No circuit-level or channel formalization of the two matched sampling circuits is present.",
+      "rank": "D",
+      "target": "Two matched circuits starting from the all-zero state, where the target branch applies U and both branches use the same distribution of single-qubit Pauli-X masks followed by computational-basis readout."
+    },
+    "math": {
+      "boundary": "Only the two-sided tail for one batch of iid parity scores is formalized; the Walsh diagonalization, the calibrated ratio estimator and its sample complexity remain unformalized targets.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ReadoutModel20/ParityTail/SampleConcentration.lean",
+          "fqn": "Qatlib.Papers.ReadoutModel20.ParityTail.parity_mean_tail_le",
+          "note": "Equation (6) on finite iid readout records, derived from independent_weighted_hoeffding."
+        }
+      ],
+      "rank": "C",
+      "target": "Finite classical assignment, Born readout, Walsh-parity diagonalization of the twirled readout matrix, target and zero-input calibration parity scores, their ratio, and the concentration bound."
+    },
+    "resource": {
+      "boundary": "No shot-count or mask-count resource theorem is formalized; only the per-batch tail inequality is available.",
+      "rank": "D",
+      "target": "Separate counts for independent target shots, zero-state calibration shots and random mask instances, with one record reusable for several Pauli components."
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "doi": "10.1103/physreva.105.032620",
+  "errata": [],
+  "id": "ReadoutModel20",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [1].",
+      "target": "extca7657f0175c"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [2]. Bibliographic byline is abbreviated in the source.",
+      "target": "ext32a7a721855e"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [3].",
+      "target": "ext0293ca2ad8eb"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [4].",
+      "target": "extc200b93ef32a"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [5].",
+      "target": "ext141c08f581e8"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [6].",
+      "target": "FeatureHilb18"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [7].",
+      "target": "ext6d1d3d6e1456"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [8].",
+      "target": "ext704f92088744"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [9].",
+      "target": "ext74107e913c51"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [10].",
+      "target": "ext8bb4e9c044c2"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [11].",
+      "target": "ext23c69f68e987"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [12].",
+      "target": "ext3ff743f63924"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [13].",
+      "target": "ext2091a748face"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [14].",
+      "target": "ext60888f324d10"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [15].",
+      "target": "ext1539d0bfcadd"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [16].",
+      "target": "ext3ba818dd37f9"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [17].",
+      "target": "ext862ab5dbaa94"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [18].",
+      "target": "extb268b37e97b2"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [19].",
+      "target": "ext58b727eb93e0"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [20].",
+      "target": "ext392caa86b45a"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [21].",
+      "target": "ext31e3e03ad49b"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [22].",
+      "target": "ext9f9d7311076b"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [23].",
+      "target": "ext1208a77d42ad"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [24].",
+      "target": "ext1d6f9becadc8"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [25].",
+      "target": "ext55f4408ba338"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [26].",
+      "target": "DetectorMitig19"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [27].",
+      "target": "ext93ec671c2b20"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [28].",
+      "target": "ext6980ec63a392"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [29].",
+      "target": "ext6deefb5da2e6"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [30].",
+      "target": "ext917d1e901629"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [31].",
+      "target": "ext713197db40ba"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [32].",
+      "target": "ext3331e006963f"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [33].",
+      "target": "ext607f026a519e"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [34].",
+      "target": "ext1d1173fbb643"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [35].",
+      "target": "extb32ad17be532"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [36].",
+      "target": "ext139ac13acead"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [37].",
+      "target": "extd2167dd1d465"
+    },
+    {
+      "kind": "cites",
+      "note": "Fixed PDF p. 8, bibliography [38].",
+      "target": "RobustShadow20"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "a2557effad4dcf05342dd82554b2edc5ae6002cd4d78eae14253848dd9961cc5",
+    "url": "https://arxiv.org/pdf/2012.09738v3",
+    "version": "v3"
+  },
+  "summary": "The paper proposes a model-free method for mitigating readout errors in Pauli expectation values. Each shot applies a uniformly random Pauli-X mask before computational-basis measurement, and the mask signs are tracked in classical post-processing; a matching calibration run uses the zero state in place of the circuit. Averaging the masked readout assignment matrix over all masks twirls it into a Walsh-parity-diagonal operator whose eigenvalue lambda_w multiplies the ideal Pauli-Z expectation, so the mitigated estimate is the ratio of target and calibration sample means and requires no noise model. Using Hoeffding concentration and a ratio-stability lemma, the authors bound the estimator error and give sufficient shot counts and circuit-instance counts in terms of lambda_i, epsilon, delta, and the off-diagonal row mass beta. They analyze independent and correlated bit-flip transition matrices, note that lambda_w = (1-2r)^k for weight-k Paulis under symmetric flips, and report twelve-qubit simulations showing accurate mitigation of correlated readout noise with few circuits and measurements.",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "statement": "For a finite group G acting through a unitary representation U on D-dimensional operators, the family twirl T_U(rho) = |G|^-1 sum_{g in G} U_g rho U_g^dagger is invariant under conjugation: T_U(U_h rho U_h^dagger) = T_U(rho) for every h in G. This group-averaging invariance is the structural property behind the masked twirl A? = 2^-n sum_s X_s A X_s^dagger used in the derivation of the Walsh-parity diagonalization; the paper uses the twirl but does not state this invariance separately."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "Under the same finite-group unitary-representation hypotheses, the family twirl is idempotent: T_U(T_U(rho)) = T_U(rho). This auxiliary projection property follows from conjugation invariance together with the normalization of the group average, and supports the twirl-based derivation in the paper without being stated there as a separate result."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Concepts.ChannelTheory.TwirlChannel.familyTwirl_conj_invariant",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Concepts.ChannelTheory.TwirlChannel.familyTwirl_idempotent",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.ProbabilityCore.Concentration.ProbabilityInterfaces.independent_weighted_hoeffding"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.ReadoutModel20.ParityTail.parity_mean_tail_le"
+    }
+  ],
+  "title": "Model-free readout-error mitigation for quantum expectation values",
+  "venue": "Physical Review A 105, 032620 (2022)",
+  "year": "2020"
+}

@@ -1,0 +1,957 @@
+{
+  "arxiv_id": "1905.09749",
+  "authors": [
+    "Craig Gidney",
+    "Martin Ekerå"
+  ],
+  "cite_key": "RSAFactoring19",
+  "claims": [
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "c001",
+      "locator": "Main result: 2048-bit RSA in 8 hours with 20 million noisy qubits",
+      "statement": "How to factor 2048 bit RSA integers in 8 hours using 20 million noisy qubits"
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "Main result: abstract-circuit-model cost of factoring n-bit RSA integers",
+      "statement": "In the abstract circuit model (which ignores overheads from distillation, routing, and error correction) our construction uses 3n + 0.002n lg n logical qubits, $0 . 3 n ^ { 3 } + 0 . 0 0 0 5 n ^ { 3 }$ lg n Toffolis, and $5 0 0 n ^ { 2 } + n ^ { 2 }$ lg n measurement depth to factor n-bit RSA integers."
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "c003",
+      "locator": "Main result: surface-code spacetime estimate, 100x below prior work",
+      "statement": "We estimate the approximate cost of our construction using plausible physical assumptions for large-scale superconducting qubit platforms: a planar grid of qubits with nearest-neighbor connectivity, a characteristic physical gate error rate of 10−3, a surface code cycle time of 1 microsecond, and a reaction time of 10 microseconds. We account for factors that are normally ignored such as noise, the need to make repeated attempts, and the spacetime layout of the computation. When factoring 2048 bit RSA integers, our construction’s spacetime volume is a hundredfold less than comparable estimates from earlier works (Van Meter et al. 2009, Jones et al. 2010, Fowler et al. 2012, Gheorghiu et al. 2019)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c004",
+      "locator": "Approximation error bound for encoded modular exponentiation",
+      "statement": "The oblivious runways and the coset representation of modular integers are both examples of “approximate encoded permutations” which have a “deviation”. When using a padding/runway length of $c _ { \\mathrm { p a d } }$ , and a runway separation of $c _ { \\mathrm { s e p } }$ , the deviation per addition is at most $n / ( c _ { \\mathrm { s e p } } 2 ^ { c _ { \\mathrm { p a d } } } )$ . Deviation is subadditive under composition, so the deviation of the entire modular exponentiation process is at most the number of lookup additions times the deviation per addition."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c005",
+      "locator": "Approximation error: total deviation below 1e-7 and trace distance about 0.1%",
+      "statement": "$$\n\\begin{array}{l} \\operatorname{TotalDeviation} \\left(n, n _ {e}\\right) \\leq \\text { LookupAdditionCount } \\left(n, n _ {e}\\right) \\cdot \\frac {n}{c _ {\\text { sep }} 2 ^ {c _ {\\text { pad }}}} \\\\ \\approx 0. 1 n _ {e} n \\frac {n}{1 0 2 4 \\cdot 2 ^ {2 \\lg n + \\lg n _ {e} + 1 0}} \\\\ \\approx 0. 1 \\frac {n ^ {2} n _ {e}}{1 0 2 4 \\cdot n ^ {2} n _ {e} \\cdot 2 ^ {1 0}} \\tag {4} \\\\ = 0. 1 \\frac {1}{1 0 2 4 \\cdot 2 ^ {1 0}} \\\\ \\approx 1 0 ^ {- 7} \\\\ \\end{array}\n$$\n\nWhen an approximate encoded permutation has a deviation of $\\epsilon ,$ the trace distance between its output and the ideal output is at most $2 \\sqrt { \\epsilon }$ . Therefore the approximation error (i.e. the trace distance due to approximations), using the parameter assignments we have described, is roughly 0.1%. This is significantly lower than other error rates we will calculate."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "在 n≥2048 上证明三个上界；Eq.(1) 的 O(n_e lg n) 项与 Eqs.(2)-(3) 的 O(1) 项按原文明确丢弃，n<2048 与完整低阶账本未覆盖。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/RSAFactoring19/MainResults/ResourceEstimate/AbstractCircuitCost.lean",
+          "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.abstractCircuitCost_bounds",
+          "note": "type: `(n : ℝ) (hn : 2048 ≤ n) : toffoliCount n (exponentQubits n) ≤ 0.3 * n ^ 3 + 0.0005 * n ^ 3 * lg n ∧ measurementDepth n (exponentQubits n) ≤ 500 * n ^ 2 + n ^ 2 * lg n ∧ logicalQubits n ≤ 3 * n + 0.002 * n * lg n`。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/RSAFactoring19/MainResults/ResourceEstimate/AbstractCircuitCost.lean",
+          "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.toffoliCount_2048_le",
+          "note": "type: `toffoliCount 2048 3072 ≤ 2700000000`。与 Table 1 的 (ours) 2019 行一致。"
+        }
+      ],
+      "rank": "B",
+      "target": "验证 c002 的抽象线路模型渐近计数：分解 n 位 RSA 整数使用 3n+0.002n lg n 个逻辑 qubit、0.3n³+0.0005n³ lg n 个 Toffoli、500n²+n² lg n 测量深度。计费口径为原文 §2.8 的 leading-order lookup-addition 模型，n_e=3n/2。"
+    },
+    "circuit": {
+      "boundary": "只有费用公式与算术估计，没有门词、寄存器过程或编译；该维直接证明尚未开始。",
+      "rank": "D",
+      "target": "验证实际模指数线路：coset 表示、windowed lookup addition、oblivious carry runway、Cuccaro 进位加法、QROM 读取、半经典 QFT 与寄存器布局，及其在指定输入上的语义。"
+    },
+    "math": {
+      "boundary": "偏差次可加性、Eq.(4) 的 10⁻⁷ 界、2√ε 迹距离转移和拓扑错误算术均已证明。直接从 coset 与单个 carry runway 的寄存器算术得到各自的每输入偏差上界 2^(-pad)。这些结果支撑误差账本。完整多段拼接与源电路的执行仍待证明。Ekerå–Håstad 的模数/阶数数论归约、格后处理 ≥99% 成功率、以及 6.4% 蒸馏误差未形式化。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RSAFactoring19/MainResults/ApproximationError/EncodedAddition.lean",
+          "fqn": "Qatlib.Papers.RSAFactoring19.coset_addition_deviation_le",
+          "note": "对每个输入余数，直接执行固定字长加法与解码。计入值错误和泄漏，证明至多最大 padding 值会偏离，概率 ≤2^(-pad)。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RSAFactoring19/MainResults/ApproximationError/EncodedAddition.lean",
+          "fqn": "Qatlib.Papers.RSAFactoring19.runway_addition_deviation_le",
+          "note": "对每个逻辑输入和有符号偏移，执行低位与高位分别加法并解码。证明至多最大 runway 值会偏离，概率 ≤2^(-pad)。"
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/RSAFactoring19/MainResults/ApproximationError/Deviation.lean",
+          "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ApproximationError.deviation_comp_le",
+          "note": "type: `{ι : Type*} [Fintype ι] [DecidableEq ι] (σ₁ σ₂ π₁ π₂ : Equiv.Perm ι) : deviation (σ₂.trans σ₁) (π₂.trans π₁) ≤ deviation σ₁ π₁ + deviation σ₂ π₂`。这是原文 §2.9 的偏差次可加性。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/RSAFactoring19/MainResults/ApproximationError/Deviation.lean",
+          "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ApproximationError.deviation_of_modularExponentiation_le",
+          "note": "type: `{ι : Type*} [Fintype ι] [DecidableEq ι] (n csep cpad : ℕ) (_hsep : 0 < csep) (acts ideals : List (Equiv.Perm ι)) (hlen : acts.length = ideals.length) (hstage : ∀ (σ π : Equiv.Perm ι), deviation σ π ≤ (n : ℝ) / ((csep : ℝ) * 2 ^ cpad)) : deviation (composeList acts) (composeList ideals) ≤ (acts.length : ℝ) * ((n : ℝ) / ((csep : ℝ) * 2 ^ cpad))`。"
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/RSAFactoring19/MainResults/ApproximationError/Deviation.lean",
+          "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ApproximationError.totalDeviation_le_one_e7",
+          "note": "type: `(n ne : ℝ) (hn : 0 < n) (hne : 0 < ne) : totalDeviation n ne ≤ 1 / 10000000`。取 c_pad=2 lg n+lg n_e+10、c_sep=1024 与 LookupAdditionCount≈0.1 n_e n，n² 与 n_e 因子精确抵消。"
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/RSAFactoring19/MainResults/ApproximationError/Deviation.lean",
+          "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ApproximationError.traceDistance_le_two_sqrt",
+          "note": "type: `{ι : Type*} [Fintype ι] [DecidableEq ι] (σ π : Equiv.Perm ι) (ε : ℝ) (hdev : deviation σ π ≤ ε) (hε0 : 0 ≤ ε) : traceDistance σ π ≤ 2 * Real.sqrt ε`。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/RSAFactoring19/MainResults/ResourceEstimate/SurfaceCodeCost.lean",
+          "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.topologicalErrorProbability_2048_le",
+          "note": "type: `topologicalErrorProbability 2048 27 ≤ 27 / 100`。按 §2.13 的 10^{-⌈d/2+1⌉} 与 226·63·0.75·25,165,824,000 复算。"
+        }
+      ],
+      "rank": "C",
+      "target": "验证原文的误差与概率数学：coset/runway 近似编码置换的偏差在复合下次可加，单次加法偏差 ≤ n/(c_sep·2^{c_pad})，总偏差 ≤ 10⁻⁷，迹距离 ≤ 2√ε；并核验 n=2048、d=27 的表面码拓扑错误概率约 27%。同时核对 Ekerå–Håstad 的 d≡p+q 归约与 ≥99% 经典后处理成功率。"
+    },
+    "resource": {
+      "boundary": "数值均由原文 Table 2/§2.11/§2.14 的输入与公式精确复算；标题 20M 来自 ancillary estimate costs.py，与 §2.14 的 22.3M 不同；100× 对 Gheorghiu 需按 1 μs 周期归一化（原始比约 28.8×）。未从实际线路导出计数，也未证明纠错阈值或物理成功率。",
+      "covered_by": [
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/RSAFactoring19/MainResults/ResourceEstimate/SurfaceCodeCost.lean",
+          "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.title_2048_bit_in_eight_hours",
+          "note": "type: `oursParallel.physicalQubitsMillions = 20 ∧ oursParallel.runtimeDays * 24 ≤ 8`。Table 2 (ours) 2019 (parallel) 行的记录与算术。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/RSAFactoring19/MainResults/ResourceEstimate/SurfaceCodeCost.lean",
+          "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.physicalQubits_2048_le_23M",
+          "note": "type: `physicalQubits 27 2048 ≤ 23000000`，其中 `physicalQubits 27 2048 = 22325184` 已由 `physicalQubits_2048` 证明。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/RSAFactoring19/MainResults/ResourceEstimate/SurfaceCodeCost.lean",
+          "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.spacetimeVolume_hundredfold_less",
+          "note": "type: `100 * normalizedVolume oursParallel ≤ normalizedVolume vanMeter2009 ∧ 100 * normalizedVolume oursParallel ≤ normalizedVolume jones2010 ∧ 100 * normalizedVolume oursParallel ≤ normalizedVolume fowler2012 ∧ 100 * normalizedVolume oursParallel ≤ normalizedVolume gheorghiu2019`。Gheorghiu 需周期归一化。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/RSAFactoring19/MainResults/ResourceEstimate/AbstractCircuitCost.lean",
+          "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.abstractCircuitCost_bounds",
+          "note": "type: `(n : ℝ) (hn : 2048 ≤ n) : toffoliCount n (exponentQubits n) ≤ 0.3 * n ^ 3 + 0.0005 * n ^ 3 * lg n ∧ measurementDepth n (exponentQubits n) ≤ 500 * n ^ 2 + n ^ 2 * lg n ∧ logicalQubits n ≤ 3 * n + 0.002 * n * lg n`。"
+        }
+      ],
+      "rank": "B",
+      "target": "按原文计费模型核验：抽象线路 Toffoli/测量深度/逻辑 qubit；n=2048 的 Table 1 2.7×10⁹ Toffoli；表面码 2(d+1)²、226×63 逻辑板、22,325,184 物理 qubit、Table 2 的 20M qubit/0.31 天/5.9 megaqubitdays、Eq.(5) 4n_e n ms；以及相对 Van Meter/Jones/Fowler/Gheorghiu 的 100× 时空体积。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "RSAFactoring19",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] G. Alagic, J. Alperin-Sheriff, D. Apon, D. Cooper, Q. Dang, Y.-K. Liu, C. Miller, D. Moody, R. Peralta, R. Perlner, A. Robinson, and D. Smith-Tone. Status Report on the First Round of the NIST Post-Quantum Cryptography Standardization Process. Technical Report NIST Internal Report (NISTIR) 8240, NIST, January 2019. DOI: 10.6028/NIST.IR.8240.",
+      "target": "ext:8507"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] R. Babbush, C. Gidney, D. W. Berry, N. Wiebe, J. McClean, A. Paler, A. Fowler, and H. Neven. Encoding Electronic Spectra in Quantum Circuits with Linear T Complexity. Physical Review X, 8(4):041015(1–36), 2018. DOI: 10.1103/PhysRevX.8.041015. arXiv:1805.03662.",
+      "target": "ext:8508"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] R. Barends, J. Kelly, A. Megrant, A. Veitia, D. Sank, E. Jeffrey, T. C. White, J. Mutus, A. G. Fowler, B. Campbell, Y. Chen, Z. Chen, B. Chiaro, A. Dunsworth, C. Neill, P. O’Malley, P. Roushan, A. Vainsencher, J. Wenner, A. N. Korotkov, A. N. Cleland, and J. M. Martinis. Superconducting quantum circuits at the surface code threshold for fault tolerance. Nature, 508:500–503, April 2014. DOI: 10.1038/nature13171. arXiv:1402.4848.",
+      "target": "ext:8509"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] E. Barker, L. Chen, A. Roginsky, A. Vassilev, and R. Davis. Recommendation for Pair-Wise Key-Establishment Schemes Using Discrete Logarithm Cryptography. Technical Report NIST Special Publication (SP) 800-56A, Rev. 3, NIST, April 2018. DOI: 10.6028/NIST.SP.800- 56Ar3.",
+      "target": "ext:8510"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] E. Barker, L. Chen, A. Roginsky, A. Vassilev, R. Davis, and S. Simon. Recommendation for Pair-Wise Key Establishment Using Integer Factorization Cryptography. Technical Report NIST Special Publication (SP) 800-56B, Rev. 2, NIST, March 2019. DOI: 10.6028/NIST.SP.800-56Br2.",
+      "target": "ext:8511"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] S. Beauregard. Circuit for Shor’s algorithm using 2n + 3 qubits. Quantum Information & Computation, 3(2):175–185, 2003. DOI: 10.26421/QIC3.2-8. arXiv:quant-ph/0205095.",
+      "target": "ext:8512"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] D. Beckman, A. N. Chari, S. Devabhaktuni, and J. Preskill. Efficient networks for quantum factoring. Physical Review A, 54(2):1034, 1996. DOI: 10.1103/PhysRevA.54.1034. arXiv:quantph/9602016.",
+      "target": "ext:8513"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] D. W. Berry, C. Gidney, M. Motta, J. R. McClean, and R. Babbush. Qubitization of Arbitrary Basis Quantum Chemistry Leveraging Sparsity and Low Rank Factorization. Quantum, 3:208, 2019. DOI: 10.22331/q-2019-12-02-208. arXiv:1902.02134.",
+      "target": "ext:8514"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] BlueKrypt. Cryptographic Key Length Recommendation. https://www.keylength.com, 2019. URL https://www.keylength.com. Accessed: 2019-03-03.",
+      "target": "ext:8515"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] A. Bocharov, M. Roetteler, and K. M. Svore. Efficient Synthesis of Universal Repeat-Until-Success Quantum Circuits. Physical Review Letters, 114:080502, Feb 2015. DOI: 10.1103/PhysRevLett.114.080502. arXiv:1404.5320.",
+      "target": "ext:8516"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] F. Boudot, P. Gaudry, A. Guillevic, N. Heninger, E. Thom´e, and P. Zimmermann. Comparing the Difficulty of Factorization and Discrete Logarithm: A 240-Digit Experiment. In Advances in Cryptology – CRYPTO 2020, volume 12171 of Lecture Notes in Computer Science (LNCS), pages 62–91. Springer, 2020. DOI: 10.1007/978-3-030-56880-1˙3.",
+      "target": "ext:8517"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] M. Braithwaite. Experimenting with post-quantum cryptography. https://security. googleblog.com/2016/07/experimenting-with-post-quantum.html, July 2016. URL https://security.googleblog.com/2016/07/experimenting-with-post-quantum.html.",
+      "target": "ext:8518"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] S. Bravyi and A. Kitaev. Universal quantum computation with ideal Clifford gates and noisy ancillas. Physical Review A, 71(2):022316, 2005. DOI: 10.1103/PhysRevA.71.022316. arXiv:quant-ph/0403025.",
+      "target": "ext:8519"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] J. P. Buhler, H. W. Lenstra Jr., and C. Pomerance. Factoring integers with the number field sieve. In The Development of the Number Field Sieve, volume 1554 of Lecture Notes in Mathematics (LNM), pages 50–94. Springer, 1993. DOI: 10.1007/BFb0091539.",
+      "target": "ext:8520"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] E. Campbell, A. Khurana, and A. Montanaro. Applying quantum algorithms to constraint satisfaction problems. Quantum, 3:167, 2019. DOI: 10.22331/q-2019-07-18-167. arXiv:1810.05582.",
+      "target": "ext:8521"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] R. Cleve and J. Watrous. Fast parallel circuits for the quantum Fourier transform. In Proceedings 41st Annual Symposium on Foundations of Computer Science, pages 526–536. IEEE, 2000. DOI: 10.1109/SFCS.2000.892140.",
+      "target": "ext:8522"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] D. Copsey, M. Oskin, F. Impens, T. Metodiev, A. Cross, F. T. Chong, I. L. Chuang, and J. Kubiatowicz. Toward a scalable, silicon-based quantum computing architecture. IEEE Journal of Selected Topics in Quantum Electronics, 9(6):1552–1569, 2003. DOI: 10.1109/JSTQE.2003.820922.",
+      "target": "ext:8523"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] S. A. Cuccaro, T. G. Draper, S. A. Kutin, and D. P. Moulton. A new quantum ripple-carry addition circuit. arXiv preprint quant-ph/0410184, 2004. URL https://arxiv.org/abs/ quant-ph/0410184.",
+      "target": "ext:8524"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] W. Diffie and M. E. Hellman. New Directions in Cryptography. IEEE Transactions on Information Theory, IT-22(6):644–654, 1976. DOI: 10.1109/TIT.1976.1055638.",
+      "target": "ext:8525"
+    },
+    {
+      "kind": "cites",
+      "note": "[20] T. G. Draper, S. A. Kutin, E. M. Rains, and K. M. Svore. A logarithmic-depth quantum carry-lookahead adder. Quantum Information & Computation, 6(4–5):351–369, 2006. DOI: 10.26421/QIC6.4-5-4. arXiv:quant-ph/0406142.",
+      "target": "ext:8526"
+    },
+    {
+      "kind": "cites",
+      "note": "[21] M. Eker˚a. Modifying Shor’s algorithm to compute short discrete logarithms. Cryptology ePrint Archive, Report 2016/1128, 2016. URL https://eprint.iacr.org/2016/1128.",
+      "target": "ext:8527"
+    },
+    {
+      "kind": "cites",
+      "note": "[22] M. Eker˚a. Revisiting Shor’s quantum algorithm for computing general discrete logarithms. arXiv preprint arXiv:1905.09084, 2019. URL https://arxiv.org/abs/1905.09084.",
+      "target": "ext:8528"
+    },
+    {
+      "kind": "cites",
+      "note": "[23] M. Eker˚a. On post-processing in the quantum algorithm for computing short discrete logarithms. Designs, Codes and Cryptography, 88(11):2313–2335, 2020. DOI: 10.1007/s10623-020- 00783-2. iacr:2017/1122.",
+      "target": "ext:8529"
+    },
+    {
+      "kind": "cites",
+      "note": "[24] M. Eker˚a. Quantum algorithms for computing general discrete logarithms and orders with tradeoffs. Journal of Mathematical Cryptology, 15(1):359–407, 2021. DOI: 10.1515/jmc-2020- 0006. (To appear.) iacr:2018/797.",
+      "target": "ext:8530"
+    },
+    {
+      "kind": "cites",
+      "note": "[25] M. Eker˚a and J. H˚astad. Quantum Algorithms for Computing Short Discrete Logarithms and Factoring RSA Integers. In Post-Quantum Cryptography, volume 10346 of Lecture Notes in Computer Science (LNCS), pages 347–363. Springer, 2017. DOI: 10.1007/978-3-319-59879- 6˙20.",
+      "target": "ext:8531"
+    },
+    {
+      "kind": "cites",
+      "note": "[26] A. G. Fowler. Time-optimal quantum computation. arXiv preprint arXiv:1210.4626, 2012. URL https://arxiv.org/abs/1210.4626.",
+      "target": "ext:8532"
+    },
+    {
+      "kind": "cites",
+      "note": "[27] A. G. Fowler and C. Gidney. Low overhead quantum computation using lattice surgery. arXiv preprint arXiv:1808.06709, 2018. URL https://arxiv.org/abs/1808.06709.",
+      "target": "ext:8533"
+    },
+    {
+      "kind": "cites",
+      "note": "[28] A. G. Fowler, M. Mariantoni, J. M. Martinis, and A. N. Cleland. Surface codes: Towards practical large-scale quantum computation. Physical Review A, 86(3):032324, 2012. DOI: 10.1103/PhysRevA.86.032324. arXiv:1208.0928.",
+      "target": "ext:8534"
+    },
+    {
+      "kind": "cites",
+      "note": "[29] A. G. Fowler, S. J. Devitt, and C. Jones. Surface code implementation of block code state distillation. Scientific Reports, 3:1939, 2013. DOI: 10.1038/srep01939. arXiv:1301.7107.",
+      "target": "ext:8535"
+    },
+    {
+      "kind": "cites",
+      "note": "[30] V. Gheorghiu and M. Mosca. Benchmarking the quantum cryptanalysis of symmetric, publickey and hash-based cryptographic schemes. arXiv preprint arXiv:1902.02332, 2019. URL https://arxiv.org/abs/1902.02332.",
+      "target": "ext:8536"
+    },
+    {
+      "kind": "cites",
+      "note": "[31] C. Gidney. Factoring with n + 2 clean qubits and n − 1 dirty qubits. arXiv preprint arXiv:1706.07884, 2017. URL https://arxiv.org/abs/1706.07884.",
+      "target": "ext:8537"
+    },
+    {
+      "kind": "cites",
+      "note": "[32] C. Gidney. Halving the cost of quantum addition. Quantum, 2:74, 2018. DOI: 10.22331/q-2018-06-18-74. arXiv:1709.06648.",
+      "target": "ext:8538"
+    },
+    {
+      "kind": "cites",
+      "note": "[33] C. Gidney. Approximate encoded permutations and piecewise quantum adders. arXiv preprint arXiv:1905.08488, 2019. URL https://arxiv.org/abs/1905.08488.",
+      "target": "ext:8539"
+    },
+    {
+      "kind": "cites",
+      "note": "[34] C. Gidney. Asymptotically Efficient Quantum Karatsuba Multiplication. arXiv preprint arXiv:1904.07356, 2019. URL https://arxiv.org/abs/1904.07356.",
+      "target": "ext:8540"
+    },
+    {
+      "kind": "cites",
+      "note": "[35] C. Gidney. Windowed quantum arithmetic. arXiv preprint arXiv:1905.07682, 2019. URL https://arxiv.org/abs/1905.07682.",
+      "target": "ext:8541"
+    },
+    {
+      "kind": "cites",
+      "note": "[36] C. Gidney and A. G. Fowler. Efficient magic state factories with a catalyzed |CCZi to 2|Ti transformation. Quantum, 3:135, 2019. DOI: 10.22331/q-2019-04-30-135. arXiv:1812.01238.",
+      "target": "ext:8542"
+    },
+    {
+      "kind": "cites",
+      "note": "[37] C. Gidney and A. G. Fowler. Flexible layout of surface code computations using AutoCCZ states. arXiv preprint arXiv:1905.08916, 2019. URL https://arxiv.org/abs/1905.08916.",
+      "target": "ext:8543"
+    },
+    {
+      "kind": "cites",
+      "note": "[38] D. Gillmor. RFC 7919: Negotiated Finite Field Diffie-Hellman Ephemeral Parameters for Transport Layer Security (TLS), August 2016. DOI: 10.17487/RFC7919.",
+      "target": "ext:8544"
+    },
+    {
+      "kind": "cites",
+      "note": "[39] D. M. Gordon. Discrete logarithms in GF(p) using the Number Field Sieve. SIAM Journal on Discrete Mathematics, 6(1):124–138, 1993. DOI: 10.1137/0406010.",
+      "target": "ext:8545"
+    },
+    {
+      "kind": "cites",
+      "note": "[40] R. B. Griffiths and C.-S. Niu. Semiclassical Fourier Transform for Quantum Computation. Physical Review Letters, 76(17):3228–3231, April 1996. DOI: 10.1103/PhysRevLett.76.3228. arXiv:quant-ph/9511007.",
+      "target": "ext:8546"
+    },
+    {
+      "kind": "cites",
+      "note": "[41] J. Haah and M. B. Hastings. Codes and Protocols for Distilling T , controlled-S, and Toffoli Gates. Quantum, 2:71, 2018. DOI: 10.22331/q-2018-06-07-71. arXiv:1709.02832.",
+      "target": "ext:8547"
+    },
+    {
+      "kind": "cites",
+      "note": "[42] T. H¨aner, M. Roetteler, and K. M. Svore. Factoring using 2n + 2 qubits with Toffoli based modular multiplication. Quantum Information & Computation, 17(7–8):673–684, 2017. DOI: 10.26421/QIC17.7-8-7. arXiv:1611.07995.",
+      "target": "ext:8548"
+    },
+    {
+      "kind": "cites",
+      "note": "[43] M. B. Hastings and A. Geller. Reduced Space-Time and Time Costs Using Dislocation Codes and Arbitrary Ancillas. Quantum Information & Computation, 15(11–12):962–986, 2015. DOI: 10.26421/QIC15.11-12-6. arXiv:1408.3379.",
+      "target": "ext:8549"
+    },
+    {
+      "kind": "cites",
+      "note": "[44] C. Horsman, A. G. Fowler, S. Devitt, and R. Van Meter. Surface code quantum computing by lattice surgery. New Journal of Physics, 14(12):123011, 2012. DOI: 10.1088/1367- 2630/14/12/123011. arXiv:1111.4022.",
+      "target": "ext:8550"
+    },
+    {
+      "kind": "cites",
+      "note": "[45] L. Jiang, J. M. Taylor, A. S. Sørensen, and M. D. Lukin. Scalable quantum networks based on few-qubit registers. International Journal of Quantum Information, 8(01n02):93–104, 2010. DOI: 10.1142/S0219749910006058.",
+      "target": "ext:8551"
+    },
+    {
+      "kind": "cites",
+      "note": "[46] N. C. Jones, R. Van Meter, A. G. Fowler, P. L. McMahon, J. Kim, T. D. Ladd, and Y. Yamamoto. Layered Architecture for Quantum Computing. Physical Review X, 2(3):031007, 2012. DOI: 10.1103/PhysRevX.2.031007. arXiv:1010.5022.",
+      "target": "ext:8552"
+    },
+    {
+      "kind": "cites",
+      "note": "[47] A. A. Karatsuba and Y. P. Ofman. Multiplication of many-digital numbers by automatic computers. Doklady Akademii Nauk SSSR, 145(2):293–294, 1962. URL http://mi.mathnet. ru/eng/dan/v145/i2/p293.",
+      "target": "ext:8553"
+    },
+    {
+      "kind": "cites",
+      "note": "[48] Y. Kim, R. Daly, J. Kim, C. Fallin, J. H. Lee, D. Lee, C. Wilkerson, K. Lai, and O. Mutlu. Flipping bits in memory without accessing them: An experimental study of DRAM disturbance errors. In 2014 ACM/IEEE 41st International Symposium on Computer Architecture (ISCA), pages 361–372. IEEE, 2014. DOI: 10.1109/ISCA.2014.6853210.",
+      "target": "ext:8554"
+    },
+    {
+      "kind": "cites",
+      "note": "[49] T. Kivinen and M. Kojo. RFC 3526: More Modular Exponentiation (MODP) Diffie-Hellman groups for Internet Key Exchange (IKE), May 2003. DOI: 10.17487/RFC3526.",
+      "target": "ext:8555"
+    },
+    {
+      "kind": "cites",
+      "note": "[50] T. Kleinjung, K. Aoki, J. Franke, A. K. Lenstra, E. Thom´e, J. W. Bos, P. Gaudry, A. Kruppa, P. L. Montgomery, D. A. Osvik, t. R. Herman, A. Timofeev, and P. Zimmermann. Factorization of a 768-Bit RSA Modulus. In Advances in Cryptology – CRYPTO 2010, volume 6223 of Lecture Notes in Computer Science (LNCS), pages 333–350. Springer, 2010. DOI: 10.1007/978-3-642-14623-7˙18.",
+      "target": "ext:8556"
+    },
+    {
+      "kind": "cites",
+      "note": "[51] S. A. Kutin. Shor’s algorithm on a nearest-neighbor machine. arXiv preprint quantph/0609001, 2006. URL https://arxiv.org/abs/quant-ph/0609001.",
+      "target": "ext:8557"
+    },
+    {
+      "kind": "cites",
+      "note": "[52] A. K. Lenstra. Key Lengths. In The Handbook of Information Security, chapter 6. 2004. URL https://infoscience.epfl.ch/record/164539/files/NPDF-32.pdf.",
+      "target": "ext:8558"
+    },
+    {
+      "kind": "cites",
+      "note": "[53] A. K. Lenstra and H. W. Lenstra Jr., editors. The Development of the Number Field Sieve, volume 1554 of Lecture Notes in Mathematics (LNM). Springer, 1993. DOI: 10.1007/BFb0091534.",
+      "target": "ext:8559"
+    },
+    {
+      "kind": "cites",
+      "note": "[54] A. K. Lenstra and E. R. Verheul. Selecting Cryptographic Key Sizes. Journal of Cryptology, 14:225–293, 2001. DOI: 10.1007/s00145-001-0009-4.",
+      "target": "ext:8560"
+    },
+    {
+      "kind": "cites",
+      "note": "[55] A. K. Lenstra, H. W. Lenstra Jr., M. S. Manasse, and J. M. Pollard. The number field sieve. In Proceedings of the Twenty-Second Annual ACM Symposium on Theory of Computing, pages 564–572. ACM, 1990. DOI: 10.1145/100216.100295.",
+      "target": "ext:8561"
+    },
+    {
+      "kind": "cites",
+      "note": "[56] D. Litinski. Magic State Distillation: Not as Costly as You Think. Quantum, 3:205, 2019. DOI: 10.22331/q-2019-12-02-205. arXiv:1905.06903.",
+      "target": "ext:8562"
+    },
+    {
+      "kind": "cites",
+      "note": "[57] M. Mosca. Cybersecurity in an Era with Quantum Computers: Will We Be Ready? IEEE Security & Privacy, 16(5):38–41, 2018. DOI: 10.1109/MSP.2018.3761723. iacr:2015/1075.",
+      "target": "ext:8563"
+    },
+    {
+      "kind": "cites",
+      "note": "[58] M. Mosca and A. Ekert. The Hidden Subgroup Problem and Eigenvalue Estimation on a Quantum Computer. In Quantum Computing and Quantum Communications, volume 1509 of Lecture Notes in Computer Science (LNCS), pages 174–188. Springer, 1999. DOI: 10.1007/3- 540-49208-9˙15.",
+      "target": "ext:8564"
+    },
+    {
+      "kind": "cites",
+      "note": "[59] NIST. Digital Signature Standard (DSS). Technical Report Federal Information Processing Standards Publications (FIPS PUBS) 186-4, July 2013. DOI: 10.6028/NIST.FIPS.186-4.",
+      "target": "ext:8565"
+    },
+    {
+      "kind": "cites",
+      "note": "[60] NIST and CCCS. Implementation Guidance for FIPS 140-2 and the Cryptographic Module Validation Program. Technical report, May 2019. URL https: //csrc.nist.gov/csrc/media/projects/cryptographic-module-validation-program/ documents/fips140-2/fips1402ig.pdf. Accessed: 2019-05-10, Document Revision: 2019-05-07.",
+      "target": "ext:8566"
+    },
+    {
+      "kind": "cites",
+      "note": "[61] J. O’Gorman and E. T. Campbell. Quantum computation with realistic magic-state factories. Physical Review A, 95(3):032338, 2017. DOI: 10.1103/PhysRevA.95.032338. arXiv:1605.07197.",
+      "target": "ext:8567"
+    },
+    {
+      "kind": "cites",
+      "note": "[62] D. K. L. Oi, S. J. Devitt, and L. C. L. Hollenberg. Scalable error correction in distributed ion trap computers. Physical Review A, 74(5):052313, 2006. DOI: 10.1103/PhysRevA.74.052313. arXiv:quant-ph/0606226.",
+      "target": "ext:8568"
+    },
+    {
+      "kind": "cites",
+      "note": "[63] OpenSSL Software Foundation. OpenSSL source code: Line 32 of apps/dhparam.c. https: //github.com/openssl/openssl/blob/07f434441e7ea385f975e8df8caa03e62222ca61/ apps/dhparam.c#L32, 2018. URL https://github.com/openssl/openssl/blob/ 07f434441e7ea385f975e8df8caa03e62222ca61/apps/dhparam.c#L32. Accessed: 2018- 12-11.",
+      "target": "ext:8569"
+    },
+    {
+      "kind": "cites",
+      "note": "[64] M. Oskin, F. T. Chong, and I. L. Chuang. A practical architecture for reliable quantum computers. Computer, 35(1):79–87, 2002. DOI: 10.1109/2.976922.",
+      "target": "ext:8570"
+    },
+    {
+      "kind": "cites",
+      "note": "[65] A. Parent, M. Roetteler, and M. Mosca. Improved reversible and quantum circuits for Karatsuba-based integer multiplication. In 12th Conference on the Theory of Quantum Computation, Communication and Cryptography (TQC 2017), volume 73 of Leibniz International Proceedings in Informatics (LIPIcs), pages 7:1–7:15. Schloss Dagstuhl – Leibniz-Zentrum f¨ur Informatik, 2018. DOI: 10.4230/LIPIcs.TQC.2017.7. arXiv:1706.03419.",
+      "target": "ext:8571"
+    },
+    {
+      "kind": "cites",
+      "note": "[66] S. Parker and M. B. Plenio. Efficient Factorization with a Single Pure Qubit and log N Mixed Qubits. Physical Review Letters, 85(14):3049, October 2000. DOI: 10.1103/Phys-RevLett.85.3049. arXiv:quant-ph/0001066.",
+      "target": "ext:8572"
+    },
+    {
+      "kind": "cites",
+      "note": "[67] A. Pavlidis and D. Gizopoulos. Fast quantum modular exponentiation architecture for Shor’s factorization algorithm. Quantum Information & Computation, 14(7–8):649–682, 2014. DOI: 10.26421/QIC14.7-8-8. arXiv:1207.0511.",
+      "target": "ext:8573"
+    },
+    {
+      "kind": "cites",
+      "note": "[68] S. C. Pohlig and M. E. Hellman. An Improved Algorithm for Computing Logarithms over GF(p) and Its Cryptographic Significance. IEEE Transactions on Information Theory, IT-24 (1):106–110, 1978. DOI: 10.1109/TIT.1978.1055817.",
+      "target": "ext:8574"
+    },
+    {
+      "kind": "cites",
+      "note": "[69] J. M. Pollard. Monte Carlo Methods for Index Computation (mod p). Mathematics of Computation, 32(143):918–924, 1978. DOI: 10.1090/s0025-5718-1978-0491431-9.",
+      "target": "ext:8575"
+    },
+    {
+      "kind": "cites",
+      "note": "[70] J. M. Pollard. Factoring with cubic integers. In The Development of the Number Field Sieve, volume 1554 of Lecture Notes in Mathematics (LNM), pages 4–10. Springer, 1993. DOI: 10.1007/BFb0091536.",
+      "target": "ext:8576"
+    },
+    {
+      "kind": "cites",
+      "note": "[71] J. M. Pollard. The lattice sieve. In The Development of the Number Field Sieve, volume 1554 of Lecture Notes in Mathematics (LNM), pages 43–49. Springer, 1993. DOI: 10.1007/BFb0091538.",
+      "target": "ext:8577"
+    },
+    {
+      "kind": "cites",
+      "note": "[72] C. Pomerance. A Tale of Two Sieves. Notices of the AMS, 43(12):1473–1485, 1996. URL https://www.ams.org/notices/199612/pomerance.pdf.",
+      "target": "ext:8578"
+    },
+    {
+      "kind": "cites",
+      "note": "[73] R. L. Rivest, A. Shamir, and L. Adleman. A Method for Obtaining Digital Signatures and Public-Key Cryptosystems. Communications of the ACM, 21(2):120–126, 1978. DOI: 10.1145/359340.359342.",
+      "target": "ext:8579"
+    },
+    {
+      "kind": "cites",
+      "note": "[74] M. Roetteler, M. Naehrig, K. M. Svore, and K. Lauter. Quantum Resource Estimates for Computing Elliptic Curve Discrete Logarithms. In Advances in Cryptology – ASIACRYPT 2017, volume 10625 of Lecture Notes in Computer Science (LNCS), pages 241–270. Springer, 2017. DOI: 10.1007/978-3-319-70697-9˙9.",
+      "target": "ext:8580"
+    },
+    {
+      "kind": "cites",
+      "note": "[75] O. Schirokauer. On pro-finite groups and on discrete logarithms. PhD thesis, University of California, Berkeley, May 1992.",
+      "target": "ext:8581"
+    },
+    {
+      "kind": "cites",
+      "note": "[76] O. Schirokauer. Discrete Logarithms and Local Units. Philosophical Transactions of the Royal Society of London A, 345(1676):409–423, 1993. DOI: 10.1098/rsta.1993.0139.",
+      "target": "ext:8582"
+    },
+    {
+      "kind": "cites",
+      "note": "[77] A. Sch¨onhage and V. Strassen. Schnelle Multiplikation großer Zahlen. Computing, 7(3–4): 281–292, 1971. DOI: 10.1007/BF02242355.",
+      "target": "ext:8583"
+    },
+    {
+      "kind": "cites",
+      "note": "[78] B. Schroeder, E. Pinheiro, and W.-D. Weber. DRAM Errors in the Wild: A Large-Scale Field Study. SIGMETRICS Performance Evaluation Review, 37(1):193–204, 2009. DOI: 10.1145/1555349.1555372.",
+      "target": "ext:8584"
+    },
+    {
+      "kind": "cites",
+      "note": "[79] P. W. Shor. Algorithms for Quantum Computation: Discrete Logarithms and Factoring. In Proceedings 35th Annual Symposium on Foundations of Computer Science, pages 124–134. IEEE, 1994. DOI: 10.1109/SFCS.1994.365700.",
+      "target": "ext:8585"
+    },
+    {
+      "kind": "cites",
+      "note": "[80] The GnuPG Project. GnuPG Frequently Asked Questions: Why does GnuPG default to 2048 bit RSA-2048? https://www.gnupg.org/faq/gnupg-faq.html#default\\_rsa2048, 2018. URL https://www.gnupg.org/faq/gnupg-faq.html#default\\_rsa2048. Accessed: 2018-12- 11.",
+      "target": "ext:8586"
+    },
+    {
+      "kind": "cites",
+      "note": "[81] The OpenSSH Project. Linux Documentation: Man Page for ssh-keygen(1). https://linux.die.net/man/1/ssh-keygen, 2018. URL https://linux.die.net/man/1/ ssh-keygen. Accessed: 2018-12-11.",
+      "target": "ext:8587"
+    },
+    {
+      "kind": "cites",
+      "note": "[82] R. Van Meter. A #QuantumComputerArchitecture Tweetstorm, 2019. DOI: 10.5281/zenodo.3496597.",
+      "target": "ext:8588"
+    },
+    {
+      "kind": "cites",
+      "note": "[83] R. Van Meter and K. M. Itoh. Fast quantum modular exponentiation. Physical Review A, 71 (5):052320, 2005. DOI: 10.1103/PhysRevA.71.052320. arXiv:quant-ph/0408006.",
+      "target": "ext:8589"
+    },
+    {
+      "kind": "cites",
+      "note": "[84] R. Van Meter, W. J. Munro, K. Nemoto, and K. M. Itoh. Arithmetic on a distributedmemory quantum multicomputer. ACM Journal on Emerging Technologies in Computing Systems (JETC), 3(4):1–23, 2008. DOI: 10.1145/1324177.1324179.",
+      "target": "ext:8590"
+    },
+    {
+      "kind": "cites",
+      "note": "[85] R. Van Meter, T. D. Ladd, A. G. Fowler, and Y. Yamamoto. Distributed quantum computation architecture using semiconductor nanophotonics. International Journal of Quantum Information, 8(01n02):295–323, 2010. DOI: 10.1142/S0219749910006435. arXiv:0906.2686.",
+      "target": "ext:8591"
+    },
+    {
+      "kind": "cites",
+      "note": "[86] P. C. van Oorschot and M. J. Wiener. On Diffie-Hellman Key Agreement with Short Exponents. In Advances in Cryptology – EUROCRYPT ’96, volume 1070 of Lecture Notes in Computer Science (LNCS), pages 332–343. Springer, 1996. DOI: 10.1007/3-540-68339-9˙29.",
+      "target": "ext:8592"
+    },
+    {
+      "kind": "cites",
+      "note": "[87] V. Vedral, A. Barenco, and A. Ekert. Quantum networks for elementary arithmetic operations. Physical Review A, 54(1):147–153, 1996. DOI: 10.1103/PhysRevA.54.147. arXiv:quantph/9511018.",
+      "target": "ext:8593"
+    },
+    {
+      "kind": "cites",
+      "note": "[88] M. G. Whitney, N. Isailovic, Y. Patel, and J. Kubiatowicz. A fault tolerant, area efficient architecture for Shor’s factoring algorithm. In Proceedings of the 36th Annual International Symposium on Computer Architecture, pages 383–394. ACM, 2009. DOI: 10.1145/1555754.1555802.",
+      "target": "ext:8594"
+    },
+    {
+      "kind": "cites",
+      "note": "[89] Wikipedia. Timeline of quantum computing. https://en.wikipedia.org/wiki/Timeline\\_ of\\_quantum\\_computing, 2018. URL https://en.wikipedia.org/wiki/Timeline\\_of\\_ quantum\\_computing. Accessed: 2018-12-18.",
+      "target": "ext:8595"
+    },
+    {
+      "kind": "cites",
+      "note": "[90] C. Zalka. Fast versions of Shor’s quantum factoring algorithm. arXiv preprint quantph/9806084, 1998. URL https://arxiv.org/abs/quant-ph/9806084.",
+      "target": "ext:8596"
+    },
+    {
+      "kind": "cites",
+      "note": "[91] C. Zalka. Shor’s algorithm with fewer (pure) qubits. arXiv preprint quant-ph/0601097, 2006. URL https://arxiv.org/abs/quant-ph/0601097.",
+      "target": "ext:8597"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "063316e27381af497718f849812a0cb4230a48aa3c5f0aaed5c2c148014148e7"
+  },
+  "summary": "The paper studies resource estimates and approximation-error accounting for a quantum computation model. The formal library establishes conditional mathematical and accounting results rather than a hardware implementation.",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "scope": "Supporting mathematical results under the precise hypotheses of the linked public Lean declarations.",
+      "statement": "General error and deviation bounds for finite compositions, including finite-set union estimates."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "scope": "Supporting mathematical results under the precise hypotheses of the linked public Lean declarations.",
+      "statement": "Correctness and approximation bounds for abstract finite additive representations."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "scope": "Supporting mathematical results under the precise hypotheses of the linked public Lean declarations.",
+      "statement": "Algebraic consistency inequalities in the abstract circuit accounting model."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "scope": "Supporting mathematical results under the precise hypotheses of the linked public Lean declarations.",
+      "statement": "Conditional consistency and comparison inequalities in a symbolic fault-tolerant resource model."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ApproximationError.approximationError_le",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ApproximationError.badSet_card_le_biUnion",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ApproximationError.deviation_comp_le"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ApproximationError.deviation_composeList_le_length_mul",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ApproximationError.deviation_composeList_le_sum",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ApproximationError.deviation_le_one",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ApproximationError.deviation_le_pieceUnion",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ApproximationError.deviation_nonneg",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ApproximationError.deviation_of_modularExponentiation_le"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ApproximationError.deviation_perAddition_eq",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ApproximationError.deviation_perAddition_le"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ApproximationError.deviation_self",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ApproximationError.totalDeviation_eq",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ApproximationError.totalDeviation_eq_numeric",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ApproximationError.totalDeviation_le_one_e7"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ApproximationError.traceDistance_le_two_sqrt"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ApproximationError.two_pow_padLength",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.abstractCircuitCost_bounds"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.boardWidth_2048",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.cpad_2048_le",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.cpad_le",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.expectedRuntime_hours_le",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.exponentQubits_2048",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.fowler2012_volume_100x",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.gheorghiu2019_normalizedVolume_100x",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.gheorghiu2019_raw_volume_less_than_100x",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.jones2010_volume_100x",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.lg_ge_eleven",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.logicalBoardQubits_2048",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.logicalQubits_le",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.lookupAdditionCount_eq",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.lookupAdditionCount_le",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.lookupAddition_milliseconds",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.mainResult_2048",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.measurementDepth_le",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.oursParallel_assumptions",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.oursParallel_physicalQubitsMillions",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.oursParallel_runtime_hours",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.oursParallel_runtime_le_eight_hours",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.oursParallel_volume_implies_hours",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.physicalQubits_2048",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.physicalQubits_2048_le_23M",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.qubitsPerLogical_27",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.retryFactor_2048_le",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.spacetimeVolume_hundredfold_less"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.surfaceCodeCycles_2048",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.title_2048_bit_in_eight_hours"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.toffoliCount_2048_le",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.toffoliCount_le",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.topologicalErrorProbability_2048_le",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.totalRuntimeMilliseconds_2048",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.totalRuntime_hours_2048_le_eight",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.MainResults.ResourceEstimate.vanMeter2009_volume_100x",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.coset_add_word_correct_below_max",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.coset_addition_deviation_le",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.runway_add_words_correct_below_max",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RSAFactoring19.runway_addition_deviation_le",
+      "supplemental": "s002"
+    }
+  ],
+  "title": "How to factor 2048 bit RSA integers in 8 hours using 20 million noisy qubits",
+  "venue": "arxiv",
+  "year": "2019"
+}

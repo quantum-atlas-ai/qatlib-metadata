@@ -1,0 +1,932 @@
+{
+  "arxiv_id": "1003.0923",
+  "authors": [
+    "Gorjan Alagic",
+    "Stephen P. Jordan",
+    "Robert Koenig",
+    "Ben W. Reichardt"
+  ],
+  "cite_key": "TuraevViro10",
+  "claims": [
+    {
+      "aspects": [
+        "asymptotic",
+        "circuit",
+        "math",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "Theorem 1 (converse)",
+      "statement": "Conversely, for C the modular tensor category associated to SU(2)_k or SO(3)_k with k >= 3 such that k+2 is prime, it is BQP-hard to decide whether D^{2(1-g)} TV_C(M(g,x)) is greater than 2/3 or less than 1/3. More precisely, given any quantum circuit Upsilon of T two-qubit gates acting on n qubits |0^n>, with output either 0 or 1, one can classically find in polynomial time a word x = x_1 ... x_m of length m = poly(T) in the standard Dehn-twist generators of MCG(g), with g = n+1, such that |Pr[Upsilon outputs 1] - D^{2(1-g)} TV_C(M(g,x))| < 1/6."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "circuit",
+        "math",
+        "resource"
+      ],
+      "id": "c003",
+      "locator": "Theorem 1",
+      "statement": "For a fixed multiplicity-free unitary modular tensor category C, a Heegaard splitting(g,x) specified by a length-m word in the standard Dehn-twist generators, and delta,epsilon>0, a quantum algorithm runs in time poly(g,m,log(1/delta),1/epsilon) and approximates TV_C(M(g,x)) within additive D^(2(g-1))epsilon with failure probability at mostdelta. Conversely, for C associated with SU(2)_k or SO(3)_k, k>=3 and k+2 prime, deciding whether D^(2(1-g)) TV_C(M(g,x)) is greater than2/3 or less than1/3 is BQP-hard. In particular, from a T-two-qubit-gate circuit Upsilon on n initially-zero qubits with one-bit output, one can classically compute in polynomial time a word x with g=n+1 and m=poly(T) such that |Pr[Upsilon outputs1]-D^(2(1-g))TV_C(M(g,x))|<1/6."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "circuit",
+        "math",
+        "resource"
+      ],
+      "id": "c004",
+      "locator": "Unnumbered WRT approximation, Eq. (3)",
+      "statement": "For a fixed multiplicity-free unitary modular tensor category C and a Heegaard presentation (g,x), WRT_C(M(g,x)) = D^(g-1) <v_C,g|rho_C,g(x)|v_C,g>, with the projective phase fixed by the chosen representation convention. The same local Dehn-twist implementation and Hadamard-test method gives an additive D^(g-1) epsilon approximation to this matrix element in time polynomial in g, the word length m, log(1/delta), and 1/epsilon, with failure probability at most delta. This is an additive, presentation-scaled approximation; it does not claim multiplicative or presentation-independent accuracy."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "已有对数置信预算：每对读出头 K=⌈32 log(4/δ)/ε²⌉+1 次测试、合计 2K 次；且给定 5T 个 GenWord 时 wordsOf 长度≤10T。但未生成 Solovay–Kitaev 词，未计 g、m 与局部 F/S/R 编译的端到端运行时间，也无完整多项式时间界。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/TuraevViro10/MainResults/LogarithmicReadout.lean",
+          "fqn": "Qatlib.Papers.TuraevViro10.MainResults.tv_hadamard_logarithmic",
+          "note": "类型直接给出 K ≤ log(4/δ)/(2·(ε/8)²)+1，即每对读出头至多 32 log(4/δ)/ε²+1 次测试，共 2K 次；这是给定振幅实现后的读出复杂度。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/TuraevViro10/MainResults/ReadoutSampling.lean",
+          "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReadoutSampling.algorithm_guarantee",
+          "note": "概率事件取 L=hadamardShots (ε/2) δ，样本预算来自 Chebyshev 方差界；支持显式有限采样规模，但不支持原文更尖的 O(log(1/δ)/ε²) 总预算或完整多项式时间。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TuraevViro10/MainResults/ReductionAssembly.lean",
+          "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReductionAssembly.word_length_le_ten",
+          "note": "若 gens.length=generatorsFor T，则 wordsOf gens 的长度≤10T，对应给定 5T 个、每个至多一个 F 与一个 S 的词拼接；不含近似任意双比特门所需的 (log T)^O(1) Solovay–Kitaev 展开与经典生成费用。"
+        }
+      ],
+      "rank": "C",
+      "target": "证明 TV/WRT 算法总时间 poly(g,m,log(1/δ),1/ε)，原文 p.3 的 O(log(1/δ)/ε²) Hadamard tests，以及 BQP 归约的经典 poly(T) 时间与 m=poly(T)，其中每个双比特门还需 (log T)^O(1) 的 Solovay–Kitaev 因子。"
+    },
+    "circuit": {
+      "boundary": "已有实/虚 Hadamard 门与 Born 读出；给定局部酉块、边角色与对角扭转相位时，可在边标签寄存器上执行 F/S 换基、相位及其逆变换。未由 MTC/fusion 数据生成这些块、未证明合法子空间保持、未连接真实映射类群表示；3g−3 边的当前布局在 g=1 没有可选切边，g=2 的 3 条边装不下四个互异控制边加目标边；也未实现 Solovay–Kitaev 编译。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TuraevViro10/MainResults/LogarithmicReadout.lean",
+          "fqn": "Qatlib.Papers.TuraevViro10.MainResults.hadamardPairLaw_means",
+          "note": "无相位与相位 Hadamard 测试结果的乘积给出所给等距算子与单位输入的两个振幅均值（实部与虚部）。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TuraevViro10/MainResults/HadamardTest.lean",
+          "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.prob0_real",
+          "note": "对线性、保范的 U 与 ‖v‖=1，prob0 (hadamardPair (ctrl U (ancillaPlus v))) = (1+Re⟨v,Uv⟩)/2；验证抽象寄存器上的实部读出，不构造原文的拓扑 twist。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TuraevViro10/MainResults/HadamardTest.lean",
+          "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.prob0_imag",
+          "note": "相位门版本给出 prob0 (hadamardPair (ctrl (phaseGate U) (ancillaPlus v))) = (1+Im⟨v,Uv⟩)/2；同样缺少真实 F/S/R 与 codespace 表示桥。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TuraevViro10/MainResults/TwistWord.lean",
+          "fqn": "Qatlib.Papers.TuraevViro10.MainResults.twistWordModel_run",
+          "note": "给定粒子数据与每个输入的 Dehn twist 门词，以全平凡标签为真空，模型归一化值等于线路真空振幅的模方；振幅由门词定义，不是对真实流形状态与不变量的独立识别。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TuraevViro10/MainResults/TwistWord.lean",
+          "fqn": "Qatlib.Papers.TuraevViro10.MainResults.heegaardAmplitude_run",
+          "note": "每个给定 twist 的基变换至多含一个 F 块与一个 S 块，加对角相位并逆序撤销，至多五个局部门宏；真空振幅词零 oracle 查询，未计块构造与初等分解。"
+        }
+      ],
+      "rank": "C",
+      "target": "实现 MCG(g) 的局部 F/S 换基与 R 相位、Heegaard 词 ρ_{C,g}(x) 的 qudit 寄存器作用、实/虚 Hadamard tests，以及 Fig.3 的双比特门 codespace 近似与归约组合。"
+    },
+    "math": {
+      "boundary": "已形式化抽象 TuraevViroModel 上的归一化/TV/WRT 缩放、实虚 Hadamard 读出恒等式、有限独立样本的 Chebyshev 保证、误差常数缩放、门误差累积与条件 promise 转移；尚未把给定振幅实现接到真实 MTC 的 F/S/R 表示与 Heegaard 不变量，也未构造式(2)所需的 Solovay–Kitaev 归约。algorithm_guarantee 的实虚读出期望前提与 bqp_hardness_transfer 的 hfaithful 都是假设，不是这些缺失对象的证明。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/TuraevViro10/MainResults/LogarithmicReadout.lean",
+          "fqn": "Qatlib.Papers.TuraevViro10.MainResults.tv_hadamard_logarithmic",
+          "note": "给定实现不变量振幅的等距算子与单位向量，两个 Hadamard 读出头的 K=logarithmicShots (ε/8) δ 次测试以失败≤δ 给出 |D^(2(g−1))·((2·avg re−1)²+(2·avg im−1)²)−tvInvariant| ≤ D^(2(g−1))·ε。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/TuraevViro10/MainResults/ReadoutSampling.lean",
+          "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReadoutSampling.algorithm_guarantee",
+          "note": "在抽象 TuraevViroModel 上，以实虚读出期望前提 hre/him 加 Chebyshev 采样，得到 |D^(2(g−1))·((2·avg re−1)²+(2·avg im−1)²)−tvInvariant| ≤ D^(2(g−1))·(4ε)，失败≤δ；常数写为 4ε，且依赖读出场。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/TuraevViro10/MainResults/ReadoutSampling.lean",
+          "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReadoutSampling.wrt_error_le",
+          "note": "实部与虚部分量误差各≤ε时，scaled WRT 矩阵元近似误差 ≤ D^(g−1)·(2ε)，覆盖式(3)的加性误差传递；不含 WRT 的 MTC 定义与投影表示构造。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/TuraevViro10/MainResults/BqpHardness.lean",
+          "fqn": "Qatlib.Papers.TuraevViro10.MainResults.BqpHardness.bqp_hardness_transfer",
+          "note": "在 hfaithful（∀c, |acceptProb c − normalizedTvInvariant (red c)| < 1/6）与 2/3、1/3 阈值判定器前提下，证明 5/6≤acceptProb→true、acceptProb≤1/6→false 的条件 promise 转移；red 的经典计算与类别正确性仍待证。"
+        }
+      ],
+      "rank": "B",
+      "target": "对固定 multiplicity-free unitary MTC，在 g≥1、由长度 m 的 Dehn twist 词给出的 Heegaard 分裂 (g,x) 上，以失败概率≤δ 给出 TV_C(M(g,x)) 的加性 D^(2(g−1))ε 近似；式(3) 给出 WRT_C=D^(g−1)⟨v_{C,g}|ρ_{C,g}(x)|v_{C,g}⟩ 的相应近似与投影相位边界；反方向对 SU(2)_k/SO(3)_k（k≥3 且 k+2 为素数）证明 2/3 对 1/3 的 BQP-hard promise，g=n+1、m=poly(T)。"
+    },
+    "resource": {
+      "boundary": "读出索引恰为 2K 次测试，K=⌈32 log(4/δ)/ε²⌉+1；已有给定 GenWord 数据的 m≤10T、g=n+1 账本，以及每个 twist 至多五个局部门宏、零查询的计数。实际局部操作成本、F/S 块构造、Solovay–Kitaev 词长及端到端时间仍待证明，故资源证据是部分精确计数而非完整原预算。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/TuraevViro10/MainResults/LogarithmicReadout.lean",
+          "fqn": "Qatlib.Papers.TuraevViro10.MainResults.tv_hadamard_logarithmic",
+          "note": "每个读出对使用两个独立测试、共 K 对，K ≤ log(4/δ)/(2·(ε/8)²)+1，且 Fintype.card (Fin K × Bool)=2K；给出读出索引的精确计数。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/TuraevViro10/MainResults/ReadoutSampling.lean",
+          "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReadoutSampling.algorithm_guarantee",
+          "note": "其概率事件使用 L=hadamardShots (ε/2) δ 的样本预算，证明该 Chebyshev 预算下的近似；不证明原文的 O(log(1/δ)/ε²) 预算或线路总费用。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TuraevViro10/MainResults/ReductionAssembly.lean",
+          "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReductionAssembly.ReductionData.size_bound",
+          "note": "对给定 ReductionData 精确核对 genus=qubits+1 与 word.length≤10·gates；不含该数据由任意 T-gate 电路经密度与 Solovay–Kitaev 实际生成，也不含经典运行时间。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TuraevViro10/MainResults/TwistWord.lean",
+          "fqn": "Qatlib.Papers.TuraevViro10.MainResults.heegaardAmplitude_run",
+          "note": "每个给定 twist 至多五个局部门宏且真空振幅词零查询；该账不含 F/S 块构造、初等编译与接上 Hadamard 采样的端到端资源。"
+        }
+      ],
+      "rank": "C",
+      "target": "按 Hadamard-test 次数、局部 F/S/R 操作、N 维 qudit 寄存器、经典归约时间与词长分别计费：近似算法使用 O(log(1/δ)/ε²) tests 且总时间 poly(g,m,log(1/δ),1/ε)，逆归约 m=poly(T) 且经典 poly(T)。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "TuraevViro10",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[2] K. Walker, On Witten’s 3-manifold invariants (1991), http://canyon23.net/math/.",
+      "target": "ext:1784"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] D. Aharonov, V. Jones, and Z. Landau, in Proc. 38th ACM STOC (2006), pp. 427–436, arXiv:quantph/0511096.",
+      "target": "JonesPoly05"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] D. Aharonov and I. Arad (2006), arXiv:quantph/0605181.",
+      "target": "BQPJonesPoly06"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] P. Wocjan and J. Yard, Quantum Inf. Comput. 8, 147 (2008).",
+      "target": "ext:1787"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] M. Rasetti, S. Garnerone, and A. Marzuoli, Int. J. Quantum Inf. 6, 773 (2008).",
+      "target": "ext:1788"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] V. G. Turaev and O. Y. Viro, Topology 31, 865 (1992).",
+      "target": "ext:1789"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] J. W. Barrett and B. W. Westbury, Trans. Amer. Math. Soc. 348, 3997 (1996).",
+      "target": "ext:1790"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] E. E. Moise, Ann. Math. (2) 56, 96 (1952).",
+      "target": "ext:1791"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] U. Pachner, Eur. J. Combin. 12, 129 (1991).",
+      "target": "ext:1792"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] P. Wocjan and S. Zhang (2006), arXiv:quantph/0606179.",
+      "target": "ext:1793"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] W. B. R. Lickorish, Proc. Cambridge Philos. Soc. 60, 769 (1964), continued in vol. 62, pg. 679-681 (1966).",
+      "target": "ext:1794"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] G. Kuperberg (2009), arXiv:0908.0512.",
+      "target": "ext:1795"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] E. Witten, Comm. Math. Phys. 121, 351 (1989).",
+      "target": "ext:1796"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] N. Reshetikhin and V. G. Turaev, Invent. Math. 103 (1991).",
+      "target": "ext:1797"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] L. Crane, Comm. Math. Phys. 135, 615 (1991).",
+      "target": "ext:1798"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] T. Kohno, Topology 31, 203 (1992).",
+      "target": "ext:1799"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] M. Kontsevich (1988), preprint of the Centre de Physique Theorique Marseille, CPT-88/p2189.",
+      "target": "ext:1800"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] S. Piunikhin, J. Knot Theor. Ramif. 2, 65 (1993).",
+      "target": "ext:1801"
+    },
+    {
+      "kind": "cites",
+      "note": "[20] T. Kohno, Conformal Field Theory and Topology (American Mathematical Society, 2002), vol. 210 of Translations of Mathematical Monographs, chap. 2.4.",
+      "target": "ext:1802"
+    },
+    {
+      "kind": "cites",
+      "note": "[21] K. Reidemeister, Zur dreidimensionalen Topologie, Abh. Math. Sem. (Univ. Hamburg, 1933).",
+      "target": "ext:1803"
+    },
+    {
+      "kind": "cites",
+      "note": "[22] J. Singer, Trans. Amer. Math. Soc. 35, 88 (1933), ISSN 00029947, http://www.jstor.org/stable/1989314.",
+      "target": "ext:1804"
+    },
+    {
+      "kind": "cites",
+      "note": "[23] L. Funar, Comm. Math. Phys. 171, 405 (1995).",
+      "target": "ext:1805"
+    },
+    {
+      "kind": "cites",
+      "note": "[24] V. G. Turaev Topology of shadows (1991), preprint.",
+      "target": "ext:1806"
+    },
+    {
+      "kind": "cites",
+      "note": "[25] V. G. Turaev, Quantum invariants of knots and 3- manifolds, vol. 18 of de Gruyter studies in mathematics (de Gruyter, New York, 1994).",
+      "target": "ext:1807"
+    },
+    {
+      "kind": "cites",
+      "note": "[26] J. D. Roberts, Topology 34, 771 (1995).",
+      "target": "ext:1808"
+    },
+    {
+      "kind": "cites",
+      "note": "[27] R. K¨onig, G. Kuperberg, and B. W. Reichardt (2010), arXiv:1002.2816 [quant-ph].",
+      "target": "ext:1809"
+    },
+    {
+      "kind": "cites",
+      "note": "[28] S. Garnerone, A. Marzuoli, and M. Rasetti (2007), arXiv:quant-ph/0703037.",
+      "target": "ManifoldInv07"
+    },
+    {
+      "kind": "cites",
+      "note": "[29] S. B. Bravyi and A. Yu. Kitaev Quantum invariants of 3-manifolds and quantum computation (2000), unpublished.",
+      "target": "ext:1811"
+    },
+    {
+      "kind": "cites",
+      "note": "[30] I. Arad and Z. Landau (2008), arXiv:0805.0040.",
+      "target": "TensorNetwork08"
+    },
+    {
+      "kind": "cites",
+      "note": "[31] J. Preskill, Physics 219 lecture notes, http://theory. caltech.edu/~preskill/ph229/ (1998).",
+      "target": "ext:1813"
+    },
+    {
+      "kind": "cites",
+      "note": "[32] M. H. Freedman, M. J. Larsen, and Z. Wang, Comm. Math. Phys. 228, 177 (2002).",
+      "target": "ext:1814"
+    },
+    {
+      "kind": "cites",
+      "note": "[33] M. Larsen and Z. Wang, Comm. Math. Phys. 260, 641 (2005).",
+      "target": "ext:1815"
+    },
+    {
+      "kind": "cites",
+      "note": "[34] M. Nielsen and I. Chuang, Quantum Computation and Quantum Information (Cambridge University Press, 2000).",
+      "target": "ext:1816"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "c170e2a267f5ec14c15d4f9a8116aecdcb00cbe9dd4fa4bfebf7e9a96faa91d9",
+    "url": "https://arxiv.org/pdf/1003.0923v1",
+    "version": "v1"
+  },
+  "summary": "论文研究 Turaev–Viro (TV) 3-流形不变量的量子可计算性。给定由亏格 g 与映射类群 MCG(g) 中长度 m 的 Dehn twist 词 x 描述的 Heegaard 分裂，作者给出量子算法：在 poly(g,m,log(1/δ),1/ε) 时间内以失败概率≤δ 得到 TV_C(M(g,x)) 的加性误差 ±D^(2(g−1))ε 近似。方法是在每条边一个 N 维 qudit 的寄存器上实现投影表示 ρ_{C,g}(x)（局部 F/S 换基与对角 R 相位），用实/虚 Hadamard 测试读出矩阵元 ⟨v_{C,g}|ρ_{C,g}(x)|v_{C,g}⟩，并由 TV=|WRT|² 与式(3) 得到不变量近似。反向结果对 SU(2)_k/SO(3)_k（k≥3 且 k+2 为素数）证明该加性近似问题是 BQP-hard：任意 T 个双比特门、n 个初始零量子比特的线路可经典多项式时间归约为 g=n+1、m=poly(T) 的词，使 |Pr[Υ 输出1] − D^(2(1−g))TV_C(M(g,x))| < 1/6，从而把 2/3 对 1/3 的 promise 区分归约到 TV 近似。Lean 形式化覆盖抽象 TuraevViroModel 上的归一化与缩放、Hadamard 读出恒等式、有限样本 Chebyshev 界、误差累积及条件 promise 转移；真实 MTC 的 F/S/R 表示、Heegaard 拓扑识别与 Solovay–Kitaev 归约仍是主要缺口。",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "circuit"
+      ],
+      "basis": {
+        "locator": "arXiv:1003.0923v1, Theorem 1 and Eqs. (3), (5)–(8)"
+      },
+      "id": "s001",
+      "scope": "给定定址的局部酉块和相位。具体 MTC 的融合空间、Heegaard 拓扑识别、基础门综合及 BQP 归约构造仍待证明。",
+      "statement": "在边标签寄存器上执行 F/S 换基、对角 R 相位及逆换基。归一化不变量模型等于同一词线路的真空振幅模平方，每个 twist 至多五个局部门宏。"
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s002",
+      "statement": "Hadamard 测试读出恒等式：设 H 为复内积空间，U 线性且保持范数，v 为单位向量，hsqrt^2 = 1/2 且 ‖hsqrt‖ = 1/√2。控制-U 作用在 ancillaPlus v 上的 Hadamard 对分支为 2^{-1}(v+Uv) 与 2^{-1}(v-Uv)；改用相位门 -i·U 时分支为 2^{-1}(v-iUv) 与 2^{-1}(v+iUv)。故实部读出的 prob0 = (1+Re⟨v,Uv⟩)/2 而 prob1 = (1-Re⟨v,Uv⟩)/2，虚部读出的 prob0 = (1+Im⟨v,Uv⟩)/2 而 prob1 = (1-Im⟨v,Uv⟩)/2，且 prob0+prob1 = 1、各概率属于 [0,1]；于是 2·prob0-1 恰等于 ⟨v,Uv⟩ 的实部或虚部，并满足 ‖⟨v,Uv⟩‖^2 = (2p-1)^2+(2q-1)^2。恒等读出给出实部读出 1、虚部读出 0，且恒等读出算子线性。"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "s003",
+      "statement": "读出头采样浓度与重构误差：设 p 为有限分布，f 取 0/1 值，L > 0。则 f 的取值与样本均值都落在 [0,1]，且方差 ≤ 1/4；由 Chebyshev 不等式，Pr[ε < |avg f - E f|] ≤ 1/(4Lε^2)。事件包含蕴含概率单调，有限并的概率不超过各事件概率之和。hadamardShots ε δ 为正且 ≥ 1/(2ε^2δ)，因而两个读出头中任一偏差超过 ε 的概率不超过 δ。若 x、y 分别以误差 ε 逼近复数 a 的实部与虚部且 |a| ≤ 1，则 |x^2+y^2-‖a‖^2| ≤ 4ε。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "statement": "For a multiplicity-free unitary modular tensor category, every particle has positive quantum dimension d_i > 0 and the trivial particle has quantum dimension 1; hence the total quantum dimension D = sqrt(sum_i d_i^2) satisfies D > 0 and D >= 1, and the Turaev-Viro model's total quantum dimension is this D."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s005",
+      "statement": "For g >= 1, the Turaev-Viro amplitude of a unit-normalized vector has norm at most 1, the Turaev-Viro invariant D^{2(g-1)} |amplitude|^2 is nonnegative, and the normalized invariant D^{2(1-g)} TV lies in the interval [0,1]."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "math"
+      ],
+      "id": "s006",
+      "statement": "For integers g with 1 <= g <= g', the additive error scale D^{2(g-1)} of the Turaev-Viro approximation is nondecreasing in the genus, using D >= 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s007",
+      "statement": "For the trivial model with a single trivial particle and identity twist action, the total quantum dimension is 1 and the normalized Turaev-Viro invariant equals 1 for every g >= 1 and every twist word."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ApproximationGuarantee.amplitudePrecision_of_tvPrecision"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ApproximationGuarantee.approximation_algorithm_guarantee"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ApproximationGuarantee.probEvent_mono",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ApproximationGuarantee.tvEstimate_error_le"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ApproximationGuarantee.tvEstimate_failure_le"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.BqpHardness.bqp_hardness_transfer"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.BqpHardness.converse_promise_separation"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.BqpHardness.eq2_of_gate_approximation"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.BqpHardness.gap_lower"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.BqpHardness.gap_upper"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.BqpHardness.gateRun_dist"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.BqpHardness.gateRun_error_le"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.BqpHardness.matrixElement_normSq_error"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.BqpHardness.normSq_error_le"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.BqpHardness.normSq_error_of_quadrature_error"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.BqpHardness.norm_inner_sub_le"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.BqpHardness.promise_sets_disjoint"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.DehnTwist.gates_action",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.DehnTwist.gates_length_le",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.hadamardPair_ctrl_ancillaPlus",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.hadamardPair_phaseGate_ctrl_ancillaPlus",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.hsqrt_mul_self",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.identityReadoutGate_imag_readout",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.identityReadoutGate_linear",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.identityReadoutGate_real_readout",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.normSq_eq_readout",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.norm_hsqrt",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.normalizedTvInvariant_eq_readout"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.prob0_imag",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.prob0_imag_mem_Icc",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.prob0_mem_Icc",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.prob0_real",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.prob1_imag",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.prob1_mem_Icc",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.prob1_real",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.prob_sum_one",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.readout_im",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.readout_re",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.wrtScale_phase_invariant"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.wrtScaled_error_le"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.LocalRecoupling.gate_entry",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReadoutSampling.algorithm_guarantee"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReadoutSampling.avg_mem_Icc",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReadoutSampling.bit_mem_Icc",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReadoutSampling.chebyshev_indicator",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReadoutSampling.hadamardShots_lower",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReadoutSampling.hadamardShots_pos",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReadoutSampling.modulusSq_error_le",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReadoutSampling.probEvent_or_le",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReadoutSampling.readout_fail_le"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReadoutSampling.readout_success"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReadoutSampling.tv_error_le"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReadoutSampling.variance_indicator_le",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReadoutSampling.wrt_error_le"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReductionAssembly.GenWord.fLe",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReductionAssembly.GenWord.length_le_two",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReductionAssembly.GenWord.sLe",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReductionAssembly.ReductionData.genus_eq"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReductionAssembly.ReductionData.hgen",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReductionAssembly.ReductionData.size_bound"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReductionAssembly.ReductionData.word_length_le"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReductionAssembly.codeDim_eq"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReductionAssembly.count_F_add_S",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReductionAssembly.genusOfQubits_eq"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReductionAssembly.qubits_of_genus"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReductionAssembly.two_le_genus_of_one_qubit"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReductionAssembly.word_length_le_ten"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.ReductionAssembly.wordsOf_length_le"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.WrtBridge.ParticleData.one_le_totalQuantumDim",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.WrtBridge.ParticleData.quantumDim_pos",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.WrtBridge.ParticleData.totalQuantumDim_pos",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.WrtBridge.ParticleData.trivial_dim",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.WrtBridge.TuraevViroModel.D_pos",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.WrtBridge.TuraevViroModel.additiveError_mono",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.WrtBridge.TuraevViroModel.amplitude_le_one",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.WrtBridge.TuraevViroModel.norm_wrtInvariant"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.WrtBridge.TuraevViroModel.normalizedTvInvariant_eq_normSq"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.WrtBridge.TuraevViroModel.normalizedTvInvariant_mem_Icc",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.WrtBridge.TuraevViroModel.ofUnitaryRepresentation_normalized_eq"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.WrtBridge.TuraevViroModel.one_le_D",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.WrtBridge.TuraevViroModel.trivialModel_D",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.WrtBridge.TuraevViroModel.trivialModel_normalizedTvInvariant",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.WrtBridge.TuraevViroModel.tvInvariant_eq_D_pow_mul_normSq"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.WrtBridge.TuraevViroModel.tvInvariant_nonneg",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.WrtBridge.TuraevViroModel.wrtInvariant_normSq"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.gateCircuit_counts"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.gateCircuit_run"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.gate_error_lt"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.hadamardPairLaw_means"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.heegaardAmplitude_run"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.logarithmicReadout"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.tv_hadamard_logarithmic"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.twistWordModel_run"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.wordGates_length_le"
+    }
+  ],
+  "title": "Approximating Turaev-Viro 3-manifold invariants is universal for quantum computation",
+  "venue": "arxiv",
+  "year": "2010"
+}

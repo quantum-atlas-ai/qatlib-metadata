@@ -1,0 +1,521 @@
+{
+  "arxiv_id": "1501.00008",
+  "authors": [
+    "Aram W. Harrow"
+  ],
+  "cite_key": "QLinearSys15",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c001",
+      "kind": "theorem",
+      "locator": "Theorem 1",
+      "statement": "Theorem 1. Consider a quantum circuit on n qubits that applies two-qubit unitary gates $U _ { 1 } , \\dots , U _ { T }$ to the $\\left| 0 \\right. ^ { \\otimes n }$ state and concludes by outputting the result of measuring the first qubit. It is possible to simulate this measurement outcome up to error $\\epsilon$ by reducing to LinearSystemSample $( N , \\kappa , \\epsilon / 2 , T _ { A } )$ with $N = O ( 2 ^ { n } T / \\epsilon )$ , $\\kappa = O ( T / \\epsilon )$ and $T _ { A } = \\mathrm { p o l y } \\log ( N )$ ."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "Main result: poly(κ,s,ε^-1,log N,T_A,T_B) quantum linear-system solver",
+      "statement": "The main result is that $| x \\rangle$ and $\\| x ^ { \\prime } \\|$ can be produced, both up to error $\\epsilon$ , in time poly $( \\kappa , s , \\epsilon ^ { - 1 } , \\log ( N ) , T _ { A } , T _ { B } )$ . More precisely, the following run-times are known:\n\n$$\n\\tilde {O} \\left(\\kappa T _ {B} + \\log (N) s ^ {2} \\kappa^ {2} T _ {A} / \\epsilon\\right) \\tag {1a}\n$$\n\n$$\n\\tilde {O} \\left(\\kappa T _ {B} + \\log (N) s ^ {2} \\kappa T _ {A} / \\epsilon^ {3}\\right) \\tag {1b}\n$$"
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "只有代数模板与固定谱窗的 HHL 放大账本 (k≤4κ, k·2(M−1)≤8κM)；输入访问、态制备与稀疏模拟乘子的完整费用，以及归约参数和 Poisson 网格条件数尚未闭合。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.LinearSystems09.Runtime.source_sectionII_runtime_composition",
+          "note": "κ(T_B + (Cκ/ε)s²logN) = κT_B + Cκ²s²logN/ε，只是把建模表达式展开的代数恒等式。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QLinearSys15.MainResults.MainRuntime.hhl_runtimeA_poly_form",
+          "note": "hhlRuntimeA 与 hhlPolyBoundA 都是定义出的实数模板，定理只重写 ε⁻¹。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.LinearSystems09.Runtime.source_sectionII_runtime_ledger",
+          "note": "给出 κ 与 M 的乘积预算与 1/4 成功质量，M 仍由精度自由选择，不含 s、log N、T_A、T_B、ε 的完整指数。"
+        }
+      ],
+      "rank": "C-",
+      "target": "§2.1 式 (1a)–(1b) 的 Õ 时间上界及其 κ、s、ε、log N、T_A、T_B 依赖；§3 定理 1 的 N=O(2ⁿT/ε)、κ=O(T/ε)、T_A=polylog N；§4.3 给出 L×L×L 盒子的 L² 条件数及 O(L³) 网格点。"
+    },
+    "circuit": {
+      "boundary": "只形式化输入门字的良构性、编译忠实性与测量法则；不构造归约所需线路，不做相位估计或受控旋转，也不证明归约的正确性。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QLinearSys15.MainResults.LinearSystemSample.BqpCircuitWord.circuit_isUnitary",
+          "note": "给定门字所编译的线路是酉的；未涉及测量后处理线路的构造。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QLinearSys15.MainResults.LinearSystemSample.outcomeDist_prob",
+          "note": "首比特结果分布求和为 1；只给概率归一，不给与 LinearSystemSample 的接口。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QLinearSys15.MainResults.LinearSystemSample.run_normalized",
+          "note": "酉线路演化保持态归一，是测量分布良定义的前提。"
+        }
+      ],
+      "rank": "C-",
+      "target": "定理 1 的输入线路模型：T 个二比特局部门作用在 |0⟩^⊗n 上、末尾测量首比特；线路酉性、每个门的二比特局域性与酉性、初态归一，以及首比特测量分布的归一。"
+    },
+    "math": {
+      "boundary": "Lean 侧给出 LinearSystemSample 的目标态解关系、谱上下界与 ε-接近抽样接口，以及分组 ℓ¹ 收缩与概率归一等辅助事实；量子解与经典范数估计的端到端误差、定理 1 的矩阵构造与抽样桥、以及 §4 的应用归约仍缺证明。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QLinearSys15.MainResults.MainRuntime.sinEnvelope_aa_success_and_cost_bridge",
+          "note": "固定谱窗下一次运行的旗标成功质量 ≥1/4 与宏查询预算 k ≤ 4κ、k·2(M−1) ≤ 8κM；不含 ‖x'‖ 的经典估计与成功概率放大。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QLinearSys15.MainResults.LinearSystemSample.grouping_lipschitz",
+          "note": "只证按布尔解码分组不放大 ℓ¹ 距离；未从 ε/2 抽样保证推出首比特误差 ≤ε。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QLinearSys15.MainResults.LinearSystemSample.LinearSystemSampleInstance.sample_close",
+          "note": "以结构字段的形式陈述 ∑|p_i−|x_i|²/∑|x_j|²| ≤ ε，而非由算法推出。"
+        }
+      ],
+      "rank": "C",
+      "target": "§2.1 在 A 为 Hermitian、谱位于 ±[1/κ,1]、每行至多 s 个非零元以及给定行访问与态制备的假设下，以误差 ε 制备归一化量子解 |x⟩ 并给出 ‖x'‖ 的经典估计；§3 把任意 n 比特、T 个二比特门的线路首比特测量分布以误差 ε 归约到 LinearSystemSample(N,κ,ε/2,T_A)；§4 给出最小二乘、ODE 一阶离散与 Poisson 有限差分的线性系统对应。"
+    },
+    "resource": {
+      "boundary": "每行实际非零支集基数与访问清单长度相等并由结构假设推出 ≤s，未给出访问服务本身的费用；T_A/T_B 只是计时参数，没有由源行访问与态制备程序推出的费用，也没有通用输出寄存器比特数上界。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QLinearSys15.MainResults.MainRuntime.LinearSystemProblem.row_support_card_le",
+          "note": "每行实际非零支集基数 ≤ 声明稀疏度 s；结构假设返回清单稀疏且内容正确，不对服务计价。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QLinearSys15.MainResults.MainRuntime.LinearSystemProblem.row_support_card",
+          "note": "支集基数等于返回清单长度，说明 s 的计数口径。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.LinearSystems09.Runtime.source_sectionII_runtime_composition",
+          "note": "把 κT_B 与 Cκ²s²logN/ε 两项并列的代数模板，对应式 (1a) 的费用结构。"
+        }
+      ],
+      "rank": "C",
+      "target": "§§1–2.1 的输入输出模型：行访问程序每次输出给定行的全部非零元及其下标（至多 s 项，时间 T_A），归一化输入态制备时间 T_B，量子输出占 log N 比特并另给解范数的经典估计；§3 的 LinearSystemSample 改用经典行访问。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "QLinearSys15",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] A. Ambainis. Variable time amplitude amplification and quantum algorithms for linear algebra problems. In $S T A C S$ , volume 14, pages 636–647, 2012, arXiv:1010.4458.",
+      "target": "VarTimeAmpAmp10"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] D. W. Berry. High-order quantum algorithm for solving linear differential equations. J. Phys. A, 47(10):105301, 2014, arXiv:1010.2745.",
+      "target": "HighOrderODE10"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] D. W. Berry, A. M. Childs, R. Cleve, R. Kothari, and R. D. Somma. Exponential improvement in precision for simulating sparse hamiltonians, 2013, arXiv:1312.1414.",
+      "target": "SparseHamSim13"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] B. D. Clader, B. C. Jacobs, and C. R. Sprouse. Preconditioned quantum linear system algorithm. Phys. Rev. Lett., 110:250504, 2013, arXiv:1301.2340.",
+      "target": "PrecondQLSA13"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] A. W. Harrow, A. Hassidim, and S. Lloyd. Quantum algorithm for solving linear systems of equations. Phys. Rev. Lett., 15(103):150502, 2009, arXiv:0811.3171.",
+      "target": "LinearSystems09"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] N. Wiebe, D. Braun, and S. Lloyd. Quantum algorithm for data fitting, 2012, arXiv:1204.5242.",
+      "target": "QDataFit12"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "fba8a0f5903aeab28a66f09454d271665e7f0d6ba88cd726139484390029e369",
+    "url": "https://arxiv.org/abs/1501.00008"
+  },
+  "summary": "This encyclopedia entry reviews the Harrow–Hassidim–Lloyd (HHL) quantum algorithm for solving linear systems A x = b, together with its hardness justification and several applications. It fixes the input/output conventions of the line of work: A is Hermitian with eigenvalues in [−1,−1/κ] ∪ [1/κ,1] and at most s nonzero entries per row, b is a unit vector prepared in time T_B, rows are supplied by a quantum row-access routine running in time T_A, and the output is a log N-qubit state |x⟩ whose amplitudes are proportional to x = A^{-1}b/‖A^{-1}b‖ together with a classical estimate of ‖x'‖, so that the task can be solved in time sublinear, or polylogarithmic, in N.\n\nThe main result is that |x⟩ and ‖x'‖ can both be produced to error ε in time poly(κ,s,ε^{-1},log N,T_A,T_B), with the explicit bounds Õ(κT_B + log N s²κ²T_A/ε) and Õ(κT_B + log N s²κT_A/ε³) obtained from improved Hamiltonian simulation. Section 3 relates the problem to BQP: LinearSystemSample(N,κ,ε,T_A) is defined as sampling from a distribution ε-close in ℓ¹ to |x_i|², and Theorem 1 reduces any n-qubit, T-gate circuit ending in a measurement of the first qubit to LinearSystemSample with N = O(2ⁿT/ε), κ = O(T/ε) and T_A = polylog N, making the problem BQP-complete up to these parameters and ruling out black-box classical algorithms. Section 4 sketches applications to least-squares fitting, first-order discretizations of ordinary differential equations, and finite-difference Poisson boundary-value problems, noting that the L² condition number of an L×L×L box limits the achievable speedup and that preconditioning is required.",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "arXiv:1501.00008v1 §3, the LinearSystemSample definition and the single-bit output of Theorem 1 (489.md lines 49-51)",
+        "note": "The source's reduction implicitly coarsens the N-outcome sample to the measured first qubit; the Lean lemma isolates the step that this coarsening cannot increase the ℓ¹ error."
+      },
+      "id": "s001",
+      "scope": "any two real weight vectors on Fin N with a fixed Boolean decoding; no algorithm, circuit or probability-estimation model is involved.",
+      "statement": "For any two real weight vectors on Fin N and any binary decoding, the ℓ¹ distance of the grouped two-outcome laws is at most the ℓ¹ distance of the original coordinates; probability distributions are the special case used to turn the LinearSystemSample ε/2 sampling accuracy into an ε/2 first-qubit bound."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "For any two real two-outcome weight vectors p and q on Bool, the ℓ¹ distance ∑_b |p b - q b| is nonnegative, symmetric in its arguments, and obeys the triangle inequality; hence the first-qubit outcome laws arising in the reduction form a pseudometric space."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s003",
+      "statement": "For any unitary circuit C on a finite index set and any normalized state ψ, the evolved state Run 1 C ψ is again normalized; consequently any Boolean outcome law read off from it is nonnegative and sums to 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "statement": "For any finite weight vector p on Fin N and any Boolean decoder, the grouped two-outcome weights sum to ∑_i p_i; in particular a probability vector is carried to a probability vector, so coarsening the N-outcome sample to the measured first qubit preserves total mass."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s005",
+      "statement": "The linear-system structures are internally consistent: N, T_A, T_B, κ and s are positive; A is invertible when its spectrum is bounded below by 1/κ and above by 1; a nonzero right-hand side forces a nonzero solution and hence 0 < ∑_i |x_i|²; and for every row the returned nonzero-entry list is duplicate-free with length equal to the cardinality of the actual nonzero support."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "s006",
+      "statement": "The finite gate-word compiler is faithful to the source circuit model: an illegal word yields no run, while a legal word compiles to a unitary circuit with zero oracle queries and with gate count equal to the length of the word, i.e. the number T of applied two-qubit gates."
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "s007",
+      "statement": "The polylogarithmic overhead factor polyLogFactor N d is nonnegative for every N and d, so multiplying a runtime template by it never decreases the stated bound."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s008",
+      "statement": "For every d > 0 and real θ the sin-envelope filter vector has unit ℓ² norm, ∑_s |sinEnvelopeHVector d θ s|² = 1, so it is a legitimate normalized amplitude vector for the HHL filter step."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.LinearSystems09.Runtime.source_sectionII_runtime_composition"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.LinearSystems09.Runtime.source_sectionII_runtime_ledger"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.LinearSystemSample.BqpCircuitWord.circuit_isUnitary"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.LinearSystemSample.BqpCircuitWord.gate_twoQubit"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.LinearSystemSample.BqpCircuitWord.gate_unitary"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.LinearSystemSample.BqpCircuitWord.state_normalized"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.LinearSystemSample.LinearSystemSampleInstance.b_eq"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.LinearSystemSample.LinearSystemSampleInstance.hermitian"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.LinearSystemSample.LinearSystemSampleInstance.rowTime_eq"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.LinearSystemSample.LinearSystemSampleInstance.sample_close"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.LinearSystemSample.LinearSystemSampleInstance.sample_nonneg"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.LinearSystemSample.LinearSystemSampleInstance.sample_sum"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.LinearSystemSample.LinearSystemSampleInstance.solves"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.LinearSystemSample.LinearSystemSampleInstance.spectrum_lower"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.LinearSystemSample.LinearSystemSampleInstance.spectrum_upper"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.LinearSystemSample.LinearSystemSampleInstance.xNormSq_pos",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.LinearSystemSample.finiteGateWord_model_bridge",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.LinearSystemSample.groupedDist_sum",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.LinearSystemSample.grouping_lipschitz",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.LinearSystemSample.l1Dist_comm",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.LinearSystemSample.l1Dist_nonneg",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.LinearSystemSample.l1Dist_triangle",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.LinearSystemSample.outcomeDist_prob"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.LinearSystemSample.run_normalized",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.LinearSystemSample.solutionDist_sum"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.LinearSystemSample.sum_measuredBit"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.MainRuntime.LinearSystemProblem.N_pos",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.MainRuntime.LinearSystemProblem.TA_pos",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.MainRuntime.LinearSystemProblem.TB_pos",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.MainRuntime.LinearSystemProblem.b_norm"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.MainRuntime.LinearSystemProblem.b_normalized"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.MainRuntime.LinearSystemProblem.hermitian"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.MainRuntime.LinearSystemProblem.isUnit_matrix",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.MainRuntime.LinearSystemProblem.kappa_pos",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.MainRuntime.LinearSystemProblem.mulVec_solution"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.MainRuntime.LinearSystemProblem.rowNonzero_le"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.MainRuntime.LinearSystemProblem.rowNonzeros_nodup",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.MainRuntime.LinearSystemProblem.rowNonzeros_spec"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.MainRuntime.LinearSystemProblem.row_support_card",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.MainRuntime.LinearSystemProblem.row_support_card_le"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.MainRuntime.LinearSystemProblem.solution_ne_zero",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.MainRuntime.LinearSystemProblem.sparsity_pos",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.MainRuntime.LinearSystemProblem.spectrum_lower"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.MainRuntime.LinearSystemProblem.spectrum_upper"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.MainRuntime.LinearSystemProblem.targetAmplitude_normalized"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.MainRuntime.QlsOutput.state_normalized"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.MainRuntime.hhl_runtimeA_poly_form"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.MainRuntime.hhl_runtimeB_poly_form"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.MainRuntime.polyLogFactor_nonneg",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.MainRuntime.sinEnvelopeHVector_normalized_bridge",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.QLinearSys15.MainResults.MainRuntime.sinEnvelope_aa_success_and_cost_bridge"
+    }
+  ],
+  "title": "Review of Quantum Algorithms for Systems of Linear Equations",
+  "venue": "arxiv",
+  "year": "2015"
+}

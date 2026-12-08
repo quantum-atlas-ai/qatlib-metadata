@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qatlas.example/schemas/v4/manifest.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "libraries"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 4
+    },
+    "libraries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repository",
+          "namespace",
+          "commit",
+          "lean_toolchain"
+        ],
+        "properties": {
+          "repository": {
+            "type": "string",
+            "minLength": 1
+          },
+          "namespace": {
+            "enum": [
+              "Qatlib",
+              "QatlibDev"
+            ]
+          },
+          "commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "lean_toolchain": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 2
+    },
+    "excluded_papers": {
+      "description": "Explicitly deferred paper metadata IDs; their Lean declarations remain in the exact theorem index and no claim coverage is fabricated.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "const": "source_unavailable"
+      }
+    }
+  },
+  "title": "Metadata release/view pin"
+}

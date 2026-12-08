@@ -1,0 +1,697 @@
+{
+  "arxiv_id": "1510.06356",
+  "authors": [
+    "Steven H. Adachi",
+    "Maxwell P. Henderson"
+  ],
+  "cite_key": "AnnealingDNN15",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c003",
+      "locator": "Eq. (22): embedded Ising model approximates RBM model expectations",
+      "statement": "While the ferromagnetic coupling $J _ { F M }$ is intended to discourage configurations where the qubits in a chain disagree with each other, there is a small probability that this will occur. This is somewhat more likely if a chain includes a faulty qubit, so that the two segments of the chain are not directly connected. Our approach includes a tunable voting threshold parameter to control how strictly the chain constraints are enforced. If the voting threshold is set to 1.0 (strict enforcement), then any samples that violate the chain constraints will be discarded before the sample averages are computed. The theoretical Boltzmann distribution for the embedded Ising model $E ^ { \\prime \\prime }$ should have a negligible contribution from these configurations due to the energy penalty from $J _ { F M }$ . The remaining configurations, the ones that satisfy all the chain constraints, should all yield the same energy for the $J _ { F M }$ terms, so this factor will cancel out of the numerator and denominator (the partition function Z) in the expectation. Thus, to a good approximation,\n\n$$\n\\langle v _ {i} h _ {j} \\rangle_ {\\text {model}} ^ {E \\prime \\prime} \\cong \\langle v _ {i} h _ {j} \\rangle_ {\\text {model}} ^ {E} \\tag {22}\n$$\n\nso that sample averages from the embedded Ising model should approximate the model expectations from the original RBM joint distribution."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c004",
+      "locator": "§3.2.2, pp. 9–10 Eqs. (19)–(21)",
+      "statement": "Transform the RBM visible and hidden bits into spins, map the resulting Ising fields and couplings to the physical chains, and use the effective inverse temperature."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c005",
+      "locator": "§5 p. 17 and §3.2.2 Fig. 4",
+      "statement": "The same square cell architecture supports an ideal 64 by 64 RBM on 2048 physical sites."
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "c006",
+      "locator": "Abstract; §4 pp. 16–17; Figures 7–10 and p. 17 comparison paragraph",
+      "statement": "On the coarse-grained MNIST benchmark, quantum sampling-based DBN training reaches comparable or better test accuracy with significantly fewer iterations: networks pre-trained for 20 iterations and fine-tuned with 100 backpropagation iterations were more accurate than classical contrastive-divergence networks trained for 50 pre-training and 800 backpropagation iterations."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c007",
+      "locator": "§3.2.1–§3.2.2 pp. 5–9; Figures 3–4",
+      "statement": "The D-Wave chip is a square lattice of 8-qubit unit cells, each having four vertical and four horizontal qubits (a Chimera graph of K_{4,4} cells). Each RBM visible node is mapped to a chain of vertical qubits and each hidden node to a chain of horizontal qubits, so that every visible chain meets every hidden chain exactly once. On an ideal 512-qubit Vesuvius chip this realizes the full 32x32 bipartite graph with 1024 visible-hidden couplers; on the real chip with 8 faulty qubits, 32 of those 1024 connections cannot be implemented and the corresponding weights W_ij are set to zero."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c008",
+      "locator": "§2 pp. 2–4, Eqs. (1)–(3) and (9)",
+      "statement": "A Restricted Boltzmann Machine has binary visible and hidden variables v_i, h_j in {0,1} with energy E(v,h) = -sum_i b_i v_i - sum_j c_j h_j - sum_ij W_ij v_i h_j, joint Gibbs distribution P(v,h) = exp(-E(v,h))/Z, partition function Z = sum_{v,h} exp(-E), and model expectation <v_i h_j>_model = (1/Z) sum_{v,h} v_i h_j exp(-E)."
+    },
+    {
+      "aspects": [
+        "circuit"
+      ],
+      "id": "c009",
+      "locator": "§3.2.3 p. 11, Figure 5 and the 'basket weave'/'checkerboard' gauge paragraph",
+      "statement": "In the checkerboard (\"basket weave\") gauge transformation, one unit cell flips all of its horizontal qubits and none of its vertical qubits, the next cell flips all of its vertical qubits and none of its horizontal qubits, and this pattern alternates from cell to cell. Consequently, a vertical qubit and a horizontal qubit in the same cell have opposite masks, and the same-lane qubits of horizontally or vertically adjacent cells also have opposite masks."
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "c010",
+      "locator": "§4 p. 14, quantum pre-training sampling budget",
+      "statement": "On each quantum pre-training iteration the D-Wave machine is sampled 100 times in each of the four gauges, for 400 raw samples per iteration; the voting-threshold rule then classifies every raw sample as retained or rejected, so the retained and rejected counts partition the 400 samples of that iteration."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "rank": "not_applicable",
+      "reason": "固定原文没有给出随 RBM 规模或精度变化的时间、查询或空间复杂度上界或下界。§1 把规模化研究列为未来工作，§4 只报告有限实例的精度与迭代数，因此该维不适用。"
+    },
+    "circuit": {
+      "boundary": "已证明理想格的实际跨链许可交叉、修正后系数与严格链阶段，以及 Fig. 5 的相邻胞纵横链掩模和理想 Ising 能量规变不变性。故障布线求解、r<1 多数表决、设备量化和噪声均开放。",
+      "covered_by": [
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/AnnealingDNN15/MainResults/Chimera/SourceChimeraEmbedding.lean",
+          "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.Chimera.chimera_rbm32_coupler_counts_and_fault_tolerance",
+          "note": "512 比特、32×32 链、1024 耦合器、8 故障下至少 992 可用。"
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/AnnealingDNN15/MainResults/Chimera/SourceChimeraEmbedding.lean",
+          "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.Chimera.couplers_realize_full_bipartite",
+          "note": "每条可见—隐藏链对恰有一个耦合器。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AnnealingDNN15/MainResults/EmbeddedIsing/SourceEmbeddedIsing.lean",
+          "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.EmbeddedIsing.chainCoupling_of_satisfies",
+          "note": "链满足构型上铁磁项取固定常数。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AnnealingDNN15/MainResults/EmbeddedIsing/SourceEmbeddedIsing.lean",
+          "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.EmbeddedIsing.mem_strictSampleSet",
+          "note": "r=1 严格接受集由链谓词刻画。"
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/AnnealingDNN15/MainResults/CoefficientMap.lean",
+          "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.rbm_spin_coefficients",
+          "note": "修正后系数映射支撑物理布线。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AnnealingDNN15/MainResults/StrictChainModel.lean",
+          "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.aligned_energy",
+          "note": "对齐串上铁磁项化为固定链惩罚。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AnnealingDNN15/MainResults/PhysicalSchedule.lean",
+          "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.opposite_vertical_chain_masks",
+          "note": "相邻胞同链道垂直量子位掩模相反。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AnnealingDNN15/MainResults/PhysicalSchedule.lean",
+          "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.opposite_horizontal_chain_masks",
+          "note": "相邻胞同链道水平量子位掩模相反。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AnnealingDNN15/MainResults/PhysicalSchedule.lean",
+          "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.opposite_crossing_masks",
+          "note": "同胞内纵横量子位掩模相反。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AnnealingDNN15/MainResults/PhysicalSchedule.lean",
+          "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.gauge_preserves_energy",
+          "note": "理想 Ising 能量在 gauge 变换下不变。"
+        }
+      ],
+      "rank": "B",
+      "target": "形式化二进制 RBM 到 Ising 的系数映射、可见／隐藏链布线及铁磁约束、坏连接权重归零、严格筛选、以及本文四种 gauge 的变换。理想 512 比特芯片构造完整 32×32 图，实验芯片有 32 条缺失连接；§5 另给理想 2048 比特芯片的 64×64 实例。"
+    },
+    "math": {
+      "boundary": "已证明修正后 RBM 位值到 Ising 的系数与温度缩放、严格接受物理串上的精确 Gibbs 可见—隐藏矩和任意可观测量的受限期望。整条未筛 Gibbs 律中的丢弃质量、式 (16) 的采样误差界、硬件 Boltzmann 近似和精度曲线的重放仍开放。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AnnealingDNN15/MainResults/EmbeddedIsing/SourceEmbeddedIsing.lean",
+          "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.EmbeddedIsing.eq22_restricted_expect_chain_coupling",
+          "note": "式 (22) 链满足集上的常数消去；未界定丢弃质量。"
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/AnnealingDNN15/MainResults/EmbeddedIsing/SourceEmbeddedIsing.lean",
+          "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.EmbeddedIsing.eq22_vis_hid_moment",
+          "note": "式 (22) 对 v_i h_j 的受限期望版本。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AnnealingDNN15/MainResults/Benchmark/SourceCgMnistBenchmark.lean",
+          "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.Benchmark.exists_mnist_runs_with_fewer_iterations_of_accuracy_le",
+          "note": "20/100 与 50/800 迭代数比较；精度序关系为显式假设。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AnnealingDNN15/MainResults/RbmEnergy/SourceRbmEnergy.lean",
+          "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.RbmEnergy.partitionFunction_pos",
+          "note": "有限非空构型空间上配分函数严格正。"
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/AnnealingDNN15/MainResults/CoefficientMap.lean",
+          "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.rbm_spin_coefficients",
+          "note": "修正后位值到自旋的系数与常数偏移恒等式。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AnnealingDNN15/MainResults/CoefficientMap.lean",
+          "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.rbm_gibbs_exponent",
+          "note": "β_eff 缩放使 Boltzmann 指数等于逻辑 RBM 能量加常数。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AnnealingDNN15/MainResults/StrictChainModel.lean",
+          "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.aligned_energy",
+          "note": "全对齐串上嵌入能量与逻辑 RBM 能量相差固定链惩罚。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AnnealingDNN15/MainResults/StrictChainModel.lean",
+          "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.strict_visible_hidden_moment",
+          "note": "严格接受串上的可见—隐藏矩精确等于逻辑模型矩。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AnnealingDNN15/MainResults/StrictChainModel.lean",
+          "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.strict_logical_expectation",
+          "note": "严格接受集上任意可观测量的受限 Gibbs 期望等于逻辑模型期望。"
+        }
+      ],
+      "rank": "C+",
+      "target": "在原文二值 RBM 上核验 Gibbs 分布、配分函数和模型矩；对满足链约束并接受的样本核验链能量相消及其与原逻辑 RBM 的期望对应，并核对式 (16) 的采样估计。式 (15) 的硬件 Boltzmann 假设、式 (16) 的统计估计和 CG-MNIST 精度比较属于报告性内容。"
+    },
+    "resource": {
+      "boundary": "理想 512 槽、1024 耦合器和 8 个坏位下可用耦合器下界已有证据；另有理想 2048 槽、64×64 链交叉，一般 side 的计数公式，以及每轮 400 原始样本的保留与拒绝分区。实际坏位及丢失 coupler 数、4 位精度、单位墙钟/成本和精度曲线的完整重放仍按报告边界。",
+      "covered_by": [
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/AnnealingDNN15/MainResults/Chimera/SourceChimeraEmbedding.lean",
+          "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.Chimera.chimera_rbm32_coupler_counts_and_fault_tolerance",
+          "note": "512 量子位、32×32 链、1024 耦合器的精确计数。"
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/AnnealingDNN15/MainResults/Chimera/SourceChimeraEmbedding.lean",
+          "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.Chimera.usableCouplers_card_ge",
+          "note": "任意 8 个坏位下可用耦合器至少 992。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AnnealingDNN15/MainResults/Benchmark/SourceCgMnistBenchmark.lean",
+          "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.Benchmark.mnist_quantum_iteration_budgets_at_most_half",
+          "note": "量子预算至多一半：2·20≤50、2·100≤800。"
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/AnnealingDNN15/MainResults/PhysicalSchedule.lean",
+          "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.extended_grid_resources",
+          "note": "16×16 胞：2048 位、每向 64 链、4096 跨链耦合器。"
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/AnnealingDNN15/MainResults/PhysicalSchedule.lean",
+          "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.retained_and_rejected_samples",
+          "note": "每轮 400 原始样本按接受标志精确分区。"
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/AnnealingDNN15/MainResults/PhysicalSchedule.lean",
+          "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.square_grid_resources",
+          "note": "一般 side 的位、链与耦合器计数公式。"
+        }
+      ],
+      "rank": "B+",
+      "target": "核对理想和故障芯片量子位、跨链耦合器及缺失连接的计数，四比特系数精度和 2048 比特的 64×64 扩展。样本预算使用式 (16) 的 N 次退火及 §4 的 4 个 gauge 各 100 次，合计每预训练轮 400 个原始样本。报告的两种预训练／反向传播次数为 20／100 和 50／800。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [
+    {
+      "assessment": {
+        "basis": "PDF 原页式 (2) 的三个系数和均取负号。式 (18) 使用同一组 b、c、W，代入式 (17) 后三个和均为正。取 n=m=1、b₁=v₁=1，c₁=h₁=W₁₁=0、β_eff=1，式 (2) 得 −1，式 (17) 得 +1。",
+        "status": "confirmed"
+      },
+      "claims": [],
+      "classification": "counterexample",
+      "id": "e001",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1510.06356v1"
+        ],
+        "locator": "arXiv v1 p. 3 Eq. (2) and p. 9 §3.2.2 Eqs. (17)–(18)"
+      },
+      "summary": "式 (17)–(18) 所写二次型与式 (2) 的 RBM 能量符号相反。"
+    },
+    {
+      "assessment": {
+        "basis": "PDF 原页中第一项的可见变量下标确为 l。该项的求和只绑定 k，与后面独立求和项中的 l 无关。由式 (1) 及式 (2) 展开 −E，可见偏置项应为 Σₖ bₖvₖ。",
+        "status": "confirmed"
+      },
+      "claims": [],
+      "classification": "typo",
+      "id": "e002",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1510.06356v1"
+        ],
+        "locator": "arXiv v1 p. 3 Eq. (3), visible-bias term compared with Eqs. (1)–(2)"
+      },
+      "summary": "式 (3) 指数中的可见层偏置项写为 Σₖ bₖvₗ，该项只对 k 求和。"
+    }
+  ],
+  "id": "AnnealingDNN15",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] Mukherjee, S. and Chakrabarti, B.K. (2015) Multivariable optimization: Quantum annealing and computation. Eur. Phys. J. Special Topics 224, 17–24.",
+      "target": "ext:5112"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] Johnson, M.W., Amin, M.H.S., Gildert, S., Lanting, T., Hamze, F., Dickson, N., Harris, R., Berkley, A.J., Hohansson, J., Bunyk, P., Chapple, E.M., Enderud, C., Hilton, J.P., Karimi, K., Ladizinsky, E., Ladizinsky, N., Oh, T., Perminov, I., Rich, C., Thom, M.C., Tolkacheva, E., Truncik, C.J.S., Uchaikin, S., Wang, J., Wilson, B., and Rose, G. (2011) Quantum annealing with manufactured spins, Nature 473, 194- 198. doi:10.1038/nature10012.",
+      "target": "ext:5113"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] Venturelli, D., Mandrà, S., Knysh, S., O'Gorman, B., Biswas, R., and Smelyanskiy, V. (2014) Quantum Optimization of Fully-Connected Spin Glasses. http://arxiv.org/abs/1406.7553",
+      "target": "ext:5114"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] Wiebe, N., Kapoor, A., and Svore, K.M. (2014) Quantum Deep Learning. http://arxiv.org/abs/1412.3489",
+      "target": "QDeepLearn14"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] Dumoulin, V., Goodfellow, I.J., Courville, A., and Bengio, Y. (2014) On the Challenges of Physical Implementations of RBMs. AAAI 2014: 1199-1205.",
+      "target": "ext:5116"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] Denil, M. and de Freitas, N. (2011). Toward the implementation of a quantum RBM. NIPS\\*2011 Workshop on Deep Learning and Unsupervised Feature Learning.",
+      "target": "ext:5117"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] Rose, G. (2014) First ever DBM trained using a quantum computer. https://dwave.wordpress.com/2014/01/06/first-ever-dbm-trained-using-a-quantum-computer/",
+      "target": "ext:5118"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] Montavon, G., and Müller, K.-R. (2012) Deep Boltzmann Machines and the Centering Trick. In Montavon, G., Orr, G. B., and Müller, K.-R. (Eds.), Neural Networks: Tricks of the Trade, 2nd edn, Springer LNCS 7700.",
+      "target": "ext:5119"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] Koller, D. and Friedman, N. (2009) Probabilistic Graphical Models: Principles and Techniques, MIT Press, Cambridge MA, pp. 391-429.",
+      "target": "ext:5120"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] Hinton, G. E. (2002) Training Products of Experts by Minimizing Contrastive Divergence. Neural Computation, 14, pp 1771-1800.",
+      "target": "ext:5121"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] Hinton, G. E., Osindero, S., and Teh, Y. (2006). A fast learning algorithm for deep belief nets. Neural Computation 18 (7): 1527–1554.",
+      "target": "ext:5122"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] Tanaka, M. (2013) Deep Neural Network Toolbox, MATLAB File Exchange. http://www.mathworks.com/matlabcentral/fileexchange/42853-deep-neural-network",
+      "target": "ext:5123"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] Sonoda, S. and Murata, N. (2014) Nonparametric Weight Initialization of Neural Networks via Integral Representation. arXiv:1312.6461v3 [cs.LG]",
+      "target": "ext:5124"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] Shepanski, J. F. (1988) Fast learning in artificial neural systems: multilayer perceptron training using optimal estimation. ICNN1988, volume 1, pages 465–472, 1988.",
+      "target": "ext:5125"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] Yam, J. Y. F. and Chow, T.W.S. (2000) A weight initialization method for improving training speed in feedforward neural network. Neurocomputing, 30(1-4):219–232, 2000.",
+      "target": "ext:5126"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] Rumelhart, D.E., Hinton, G.E., and Williams, R.J. (1986) Learning representations by back-propagating errors. Nature, Vol. 323, 1986, pp. 533–536.",
+      "target": "ext:5127"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] Boixo, S., Albash, T., Spedalieri, F.M., Chancellor, N., and Lidar, D.A. (2013) Experimental signature of programmable quantum annealing, Nature Communications 4, 2067. doi: 10.1038/ncomms3067.",
+      "target": "ext:5128"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] LeCun, Y., Cortes, C., and Burges, C.J.C. (1998) The MNIST database of handwritten digits. http://yann.lecun.com/exdb/mnist/",
+      "target": "ext:5129"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] Rønnow, T.F., Wang, Z., Job, J., Boixo, S., Isakov, S.V., Wecker, D., Martinis, J.M., Lidar, D.A., and Troyer, M. (2014) Defining and detecting quantum speedup. Science 345, 420. doi:10.1126/science.1252319",
+      "target": "ext:5130"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "5cb3399afb7f0198184a310bb97d9c4104a4f37e87178549376d5635a6f4c082",
+    "url": "https://arxiv.org/abs/1510.06356"
+  },
+  "summary": "The paper proposes training deep belief networks by estimating Restricted Boltzmann Machine model expectations from samples produced by a D-Wave quantum annealer instead of classical Gibbs sampling. It maps binary RBMs to Ising spin models, embeds each visible and hidden node as a vertical or horizontal qubit chain on the Chimera graph with ferromagnetic chain couplings, handles faulty qubits by dropping the affected weights, enforces chain consistency with a tunable strict or majority voting threshold, and mitigates coupler/bias leakage with four gauge transformations while calibrating an effective inverse temperature. On a coarse-grained MNIST benchmark, the quantum sampling-based training matched or exceeded classical contrastive-divergence training with far fewer pre-training and backpropagation iterations (20/100 versus 50/800).",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "resource"
+      ],
+      "basis": {
+        "locator": "arXiv:1510.06356v1, Sec. 3.2.2 and Figure 4 RBM embedding and faulty-chip report.",
+        "note": "Counting bound on usable visible-hidden couplers under faulty qubits."
+      },
+      "id": "s001",
+      "scope": "Each unit cell has four vertical and four horizontal slots; the billing unit is the in-cell coupler used for visible-hidden connections; faults are specified as sets of physical slots.",
+      "statement": "In the 8x8 Chimera cell layout, with F_v faulty vertical and F_h faulty horizontal qubits, the number of lost visible-hidden couplers is at most 4(|F_v|+|F_h|); any eight faulty qubits leave at least 992 such couplers."
+    },
+    {
+      "aspects": [
+        "circuit"
+      ],
+      "id": "s003",
+      "statement": "In the formal encoding of the Chimera graph, every coupler k records a vertical endpoint k.qv and a horizontal endpoint k.qh and is coupled to both; a visible qubit at cell c and row is coupled to a hidden qubit at cell d and column exactly when the connection row equals the hidden cell index and the visible cell index equals the connection column."
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "s004",
+      "statement": "Each faulty vertical qubit invalidates exactly its four in-cell visible-hidden couplers, and each faulty horizontal qubit likewise invalidates exactly four, so the lost-coupler count is the sum of these; the usable couplers are the full 1024 coupler set minus the lost couplers."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s005",
+      "statement": "The conditional Gibbs distribution restricted to a nonempty finite sample set sums to one, and restricted Gibbs expectations over that set are invariant under changing the energy function only by an additive constant on the set (and hence under congr-on agreement of energies there)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s006",
+      "statement": "For any real energy function the Boltzmann weight exp(-E(x)) is strictly positive, the corresponding unnormalized Boltzmann weight is strictly positive for each configuration, and the partition function of a finite nonempty configuration space is strictly positive."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s007",
+      "statement": "For any finite index set, any spin configuration and any subset of sites designated by a mask, flipping the masked spins while negating the local field of each masked site and the coupling of every edge with exactly one masked endpoint leaves the Ising energy of the configuration invariant, so the gauge-transformed coefficients define an equivalent model."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.Benchmark.exists_mnist_runs_with_fewer_iterations_of_accuracy_le"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.Benchmark.mnist_quantum_iteration_budgets_at_most_half"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.Benchmark.reported_run_iteration_and_accuracy_comparison"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.Chimera.Coupler.coupled",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.Chimera.Qubit.isVertical_or_isHorizontal"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.Chimera.chimera_rbm32_coupler_counts_and_fault_tolerance"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.Chimera.coupler_card"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.Chimera.couplers_realize_full_bipartite"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.Chimera.hiddenQubit_horizontal"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.Chimera.lostCouplers_card_le",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.Chimera.lostH_card",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.Chimera.lostV_card",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.Chimera.qubit_card"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.Chimera.usableCouplers_card",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.Chimera.usableCouplers_card_ge",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.Chimera.visibleQubit_coupled_iff",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.Chimera.visibleQubit_vertical"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.Chimera.visible_hidden_meet_once"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.EmbeddedIsing.chainCoupling_of_satisfies"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.EmbeddedIsing.conditionalGibbsProb_sum_one",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.EmbeddedIsing.eq22_restricted_expect_chain_coupling"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.EmbeddedIsing.eq22_vis_hid_moment"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.EmbeddedIsing.mem_strictSampleSet"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.EmbeddedIsing.restrictedGibbsExpect_congr_on",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.EmbeddedIsing.restrictedGibbsExpect_const_shift",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.RbmEnergy.bitVal_eq_zero_or_one"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.RbmEnergy.boltzmannWeightAt_pos",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.RbmEnergy.boltzmannWeight_pos",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.RbmEnergy.partitionFunction_pos",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.RbmEnergy.rbm_modelExpectation_vis_hid"
+    },
+    {
+      "claims": [
+        "c003",
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.aligned_energy"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.extended_grid_resources"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.gauge_preserves_energy",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.opposite_crossing_masks"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.opposite_horizontal_chain_masks"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.opposite_vertical_chain_masks"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.rbm_gibbs_exponent"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.rbm_spin_coefficients"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.retained_and_rejected_samples"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.square_grid_resources"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.strict_logical_expectation"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.AnnealingDNN15.MainResults.strict_visible_hidden_moment"
+    }
+  ],
+  "title": "Application of Quantum Annealing to Training of Deep Neural Networks",
+  "venue": "arxiv",
+  "year": "2015"
+}

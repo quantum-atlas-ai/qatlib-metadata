@@ -1,0 +1,639 @@
+{
+  "arxiv_id": "2604.22185",
+  "authors": [
+    "Pedro C. S. Costa",
+    "Alexander M. Dalzell",
+    "Dong An",
+    "Dominic W. Berry"
+  ],
+  "cite_key": "LinSolverCF26",
+  "claims": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c001",
+      "locator": "Sec. II A, Eq. (3)",
+      "statement": "For A x = b with ∥A∥ = 1, condition number κ = ∥A∥·∥A⁻¹∥ = ∥A⁻¹∥ and ∥b∥ = 1, the solution norm obeys ∥x∥ = ∥A⁻¹b∥ ≤ ∥A⁻¹∥·∥b∥ = κ, so a guess t ∈ [1, κ] for ∥x∥ is always admissible."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c002",
+      "locator": "Sec. II B, Eqs. (4)–(6)",
+      "statement": "With m = n + 1, the Shortcut method embeds A ∈ ℂ^{n×n} into A_t := Σ_{i,j<n} A_ij e_i e_j† + (1/t) e_{m−1} e_{m−1}† = diag(A, 1/t) ∈ ℂ^{m×m}, and sets b′ := Σ_{j<n} (b_j/√2) e_j + (1/√2) e_{m−1} (so ∥b′∥ = 1) and x_t := Σ_{j<n} (x_j/√2) e_j + (t/√2) e_{m−1}; then A_t x_t = b′ holds exactly."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c003",
+      "locator": "Sec. II B, Eq. (7) and Sec. II B kernel argument",
+      "statement": "For G_t := Q_{b′} A_t with Q_{b′} = I − b′b′† the projector onto the complement of b′, one has G_t x_t = Q_{b′} b′ = 0 because ∥b′∥ = 1, i.e. x_t ∈ ker G_t; in fact ker G_t is the span of x_t together with ker A_t."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c004",
+      "locator": "Appendix A, Eq. (A9)",
+      "statement": "Every nonzero singular value δ of G = Q_b A is at least κ⁻¹: writing Gv = δu gives δ² = u†GG†u = u†AA†u ≤ 1/κ², since the singular values of A lie in [κ⁻¹, 1]. Hence the nonzero singular values of G lie in [κ⁻¹, 1], the promise required by kernel projection."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c005",
+      "locator": "Sec. II B, Eqs. (8)–(11)",
+      "statement": "The rotation angle is θ_t = arctan(∥x∥/t) and the (normalised) kernel vector is |x_t⟩ = sin θ_t |x⟩ + cos θ_t |e_{m−1}⟩. The start state decomposes as |e_{m−1}⟩ = cos θ_t |x_t⟩ + sin θ_t |y_t⟩, where |y_t⟩ = −cos θ_t |x⟩ + sin θ_t |e_{m−1}⟩ is a unit vector orthogonal to |x_t⟩; equivalently |x_t⟩ = (x + t e_{m−1})/√(∥x∥² + t²) for the unnormalised solution x."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c006",
+      "locator": "Sec. II B, Eqs. (12)–(13)",
+      "statement": "Applying the approximate kernel reflection — a degree-2l QSVT polynomial in G_t whose corrections obey δ₁′, δ₂′ = O(η_KR) — to |e_{m−1}⟩ and postselecting the ancillas on |0⟩ yields cos θ_t |x_t⟩ − (1 − δ₁′) sin θ_t |y_t⟩ + δ₂′ sin θ_t |z⟩ with |z⟩ a unit vector orthogonal to |x_t⟩ and |y_t⟩; after the multicontrolled Toffoli projecting the final register onto the complement of |e_m⟩ the state is proportional to |x̃⟩ ∝ cos θ_t sin θ_t (2 − δ₁′) |x⟩ + δ₂′ sin θ_t |z⟩."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c007",
+      "locator": "Sec. II B, Eq. (14)",
+      "statement": "The total success probability of one kernel-reflection step, i.e. measuring all ancillas in |0⟩, is p_succ = ¼ sin²(2θ_t)(2 − δ₁′)² + (δ₂′)² sin²(θ_t), the squared norm of the unnormalised post-selected amplitudes, using sin(2θ_t) = 2 sin θ_t cos θ_t."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c008",
+      "locator": "Sec. II B, Eq. (15)",
+      "statement": "For η_KR ∈ (0, 1], bounding δ₂′ by its maximum and δ₁′ by its minimum (and vice versa) gives sin²(2θ_t)·((1 − η_KR)/(1 + η_KR))² ≤ p_succ ≤ sin²(2θ_t) + 4η_KR/(1 + η_KR)²; in particular p_succ → 1 as η_KR → 0 with t ≈ ∥x∥, and the conditional error obeys ∥|x⟩ − |x̃⟩∥ ≤ arcsin(η_KR/cos θ_t) ≈ η_KR/cos θ_t."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c009",
+      "locator": "Appendix A, Eq. (A16) (also Eq. (A12))",
+      "statement": "With Δ̃ = κ⁻¹, the sufficient QSVT degree of the kernel-reflection (respectively kernel-projection) polynomial for target error η is l ≤ ⌈(1/(2Δ̃)) ln(2/η)⌉ = ⌈(κ/2) ln(2/η)⌉, so the number of block-encoding calls is 2l ≈ κ ln(2/η)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c010",
+      "locator": "Sec. III A (known-norm discussion) and Sec. III A 1",
+      "statement": "In the known-norm regime no filtering step is needed: choosing η_KR = ε/√2 gives the rigorous query-complexity upper bound (1 + O(ε)) κ log(2√2/ε), i.e. cost 2l = κ ln(2√2/ε), so the constant factor is exactly 1 even in the worst case; this matches the KP filtering cost at η_KP = ε up to an additive κ ln 2. Numerically ln(2√2/0.01) = (7/2) ln 2 + 2 ln 5 ≈ 5.64 and ln(2√2/0.001) = (9/2) ln 2 + 3 ln 5 ≈ 7.94, i.e. worst-case costs ≈ 5.64κ and ≈ 7.94κ."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c011",
+      "locator": "Sec. III A 1, Tables I–IV",
+      "statement": "For random non-Hermitian matrices of size 32×32 and 64×64 with known ∥x∥, the Shortcut method's average cost per unit κ decreases from ≈5.6 at κ = 20 to ≈3.4 at κ = 2560 for ε = 10⁻², and from ≈7.6 to ≈5.5 for ε = 10⁻³, remaining below the worst-case bounds 5.64κ and 7.94κ; consequently the Shortcut method is cheaper than the discrete-adiabatic QW method even when only the adiabatic component of the latter is counted."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c012",
+      "locator": "Sec. III A 2, Tables V–VIII and Figs. 2–5",
+      "statement": "For positive-definite matrices with known ∥x∥ and the cost-optimal adiabatic target error Δ, the total cost (adiabatic plus filtering) of the QW method almost matches that of the Shortcut method, the Shortcut method being only slightly better at the largest condition numbers κ = 1280 and 2560; if instead each QW step is costed as two calls to U_A (for A and A†), the Shortcut method outperforms the QW method for all tested κ."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c013",
+      "locator": "Sec. III B, Figs. 6–9",
+      "statement": "In the unknown-norm regime (non-Hermitian matrices, Shortcut method using the log-space exhaustive-search norm guess of Algorithm 3 of [17] together with LCU filtering), the QW method attains the lower total cost: up to a factor ≈2.3 cheaper at ε = 10⁻¹ for κ = 320, with the gap narrowing to ≈1.4 at ε = 10⁻⁶, and the two methods having equivalent cost at κ = 20."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c014",
+      "locator": "Sec. III B, Eq. (19) and following comparison",
+      "statement": "After simplification, the rigorous worst-case bound of [17, Eq. (128)] reads cost/κ ≤ 6 ln κ + 6 + 1.07 ln(1/ε) + (6 + 3 ln κ)/κ; evaluated at κ = 320 and ε = 10⁻³ this gives cost/κ ≈ 48, about 60% above the numerically computed average cost, so empirical constant factors are below the rigorous worst-case analysis."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c015",
+      "locator": "Sec. III B 1, Tables IX–X, Eq. (20)",
+      "statement": "For sparse PDE-like instances at target error Δ = 0.3, grouping instances by condition number as κ₁ ∈ [10, 30], κ₂ ∈ [20, 40], κ₃ ∈ [30, 50] (averages ≈14–39), the cost ratio ρ = Cost_QW/Cost_SC lies between ≈0.50 and ≈0.74, and sparsity plus block-encoding overhead does not alter the linear dependence on κ and the conclusions drawn from the dense analysis; if a QW step is costed as two U_A calls, ρ doubles."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c016",
+      "locator": "Appendix A.2, Eq. (A26)",
+      "statement": "For an input |phi> = gamma |w> + nu |w_perp> with |w> in the kernel of the block-encoded Hamiltonian and |w_perp> orthogonal to it, the kernel-reflection (KR) step maps |phi> to gamma |w> - nu (1 - delta_1') |w_perp> + nu delta_2' |w'_perp>, where |w'_perp> is a unit vector orthogonal to |w> and delta_1', delta_2' are the KR reflection errors; this is the same vector form as Eq. (A10)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c017",
+      "locator": "Appendix A.2, Eq. (A27)",
+      "statement": "The kernel-reflection errors are delta_1' = 2 (eta_KR + delta_1) / (1 + eta_KR) and delta_2' = 2 delta_2 / (1 + eta_KR), where eta_KR is the KR target precision and delta_1, delta_2 are the errors of the underlying filter."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c018",
+      "locator": "Appendix A.2, Eq. (A28)",
+      "statement": "From Eq. (A27) one derives delta_1' >= 0, sqrt(delta_1'^2 + delta_2'^2) <= 4 eta_KR / (1 + eta_KR), and |delta_2'| <= 2 eta_KR / (1 + eta_KR)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c019",
+      "locator": "Appendix A.2, Eq. (A29)",
+      "statement": "The KR filter is the QSVT polynomial K_{Delta,l}(x) = (2 F_{Delta,l}(x) - 1 + F_{Delta,l}(Delta)) / (1 + F_{Delta,l}(Delta)) with F_{Delta,l}(x) = T_l((1 + Delta^2 - 2 x^2) / (1 - Delta^2)) / T_l((1 + Delta^2) / (1 - Delta^2)); in x it is a polynomial of degree 2l built from the Chebyshev polynomial T_l."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c020",
+      "locator": "Appendix A.2, Eqs. (A30) and property 3",
+      "statement": "The KR polynomial satisfies |K_{Delta,l}(x)| <= 1 for all x in [-1, 1] and K_{Delta,l}(0) = 1, so it is a bounded polynomial acting as a reflection about the kernel direction."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c021",
+      "locator": "Appendix A.2, Eq. (A31)",
+      "statement": "For all x in [Delta, 1], K_{Delta,l}(x) is bounded by -1 + 4 / (T_l((1 + Delta^2) / (1 - Delta^2)) + 1), which is at most -1 + 4 eta_KR / (1 + eta_KR); hence the polynomial stays within 4 eta_KR / (1 + eta_KR) of the reflection value -1 outside the kernel."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c022",
+      "locator": "Appendix A.2, Eq. (A33)",
+      "statement": "Applying the polynomial to the Hamiltonian, V K_{Delta,l}(H) V^dagger, maps a vector |b> = sum_j w_j |u_j> orthogonal to the kernel to -(1 - delta_1') |b> + delta_2' |b'>, i.e. to the same reflection form as Eq. (A26), with the new reflection errors of Eq. (A34) and |b'> orthogonal to the kernel."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c023",
+      "locator": "Appendix A.2, Eq. (A34)",
+      "statement": "The polynomial filter realises delta_1' = (2 F_{Delta,l}(Delta) + 2 delta_1) / (1 + F_{Delta,l}(Delta)) and delta_2' = 2 delta_2 / (1 + F_{Delta,l}(Delta)); since |F_{Delta,l}(x)| <= eta_KR for all x in [Delta, 1], taking |F_{Delta,l}(Delta)| = eta_KR recovers Eq. (A27), so the actual filter response at Delta replaces eta_KR in the error formulas."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c024",
+      "locator": "Appendix A.2, Eq. (A35)",
+      "statement": "On the (a+1)-qubit block-encoded register, U_K^{(H)} applied to |0>^{tensor(a+1)} tensor |phi> with |phi> = c_1 |a> + c_2 |b> yields |0>^{tensor(a+1)} tensor (c_1 |a> - c_2 (1 - delta_1') |b> + c_2 delta_2' |b'>) + c_2 sqrt(2 delta_1' - delta_1'^2 - delta_2'^2) |perp>, so the failure branch has amplitude c_2 sqrt(2 delta_1' - delta_1'^2 - delta_2'^2)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c025",
+      "locator": "Appendix A.3, first paragraph",
+      "statement": "Although Eq. (A16) for the KP of the Shortcut method carries a factor 1/2 absent from Eq. (113) of Ref. [22], the KP QSVT filter has degree 2l and therefore the same number of block-encoding calls as the QW filter; the polynomial of order -l to +l in Ref. [22] does not increase the cost because one may control between the qubitised walk step and its inverse simply by controlling the reflection."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c026",
+      "locator": "Appendix A.3, block-encoding discussion",
+      "statement": "The QSVT block encoding of G uses a single call to the block encoding of A, whereas the Hamiltonian block encoding of Fig. 7 of Ref. [22] uses one controlled A and one controlled A^dagger; these can be formulated as a single control between the block encodings of A and A^dagger, which in block encodings costs the same as controlling one block encoding (e.g. toggling a phase-gradient addition versus subtraction), so the block-encoding cost is equivalent to that of G."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c027",
+      "locator": "Appendix A.3, paragraph on doubling the control cost",
+      "statement": "If controlling between A and A^dagger is costed as double, the quantum-walk cost doubles but the filter cost does not: the filter acts on the final Hamiltonian, so no superposition over the selector qubit a_1 is needed, and only one of U_A, U_A^dagger (and one U_b, U_b^dagger pair) is used per step, the qubit a_1^h being flipped deterministically each step."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c028",
+      "locator": "Appendix A.3, LCU cost comparison",
+      "statement": "Ref. [22]'s LCU filter can detect failure early, giving half the cost on average in the failure case, while a QSVT must be completed before failure is detected; to compare fairly this saving was assumed for both the Shortcut and QW methods. The LCU is efficient because ϵ T_l(β cos φ), expanded in the basis of cos(m φ), has positive coefficients summing to 1, so the filter succeeds with probability 1 on the ground state."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c029",
+      "locator": "Appendix B.1, Figs. B.I-B.IV and Tables B.I-B.VI",
+      "statement": "For the tested QW instances (positive-definite and non-Hermitian matrices of size 32x32 and 64x64, condition numbers kappa = 20 to 2560), the total cost as a function of the walk step Delta (combined adiabatic and filtering contributions) has a minimum, and the recommended Delta is defined as the minimiser for each tested kappa and target solution error; the reported cost tables give cost and average error for Delta in {0.40, 0.30, 0.25, 0.20, 0.15, 0.10}."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c030",
+      "locator": "Appendix B.2, Tables B.VII-B.IX",
+      "statement": "Over 100 non-Hermitian matrix instances with fixed walk step and target error Delta = 0.4, the discrete-adiabatic (quantum-walk) method attains lower average cost than the Randomised method (e.g. 6.80e1 versus 5.94e2 at kappa = 20 for 32x32), while the QW average constant factor alpha_avg grows with the condition number from about 1.3 to about 2.4 for sizes 8x8, 16x16 and 32x32."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c031",
+      "locator": "Appendix B.1, Tables B.V and B.VI",
+      "statement": "For the Shortcut method in the unknown-norm regime on non-Hermitian 32x32 and 64x64 matrices, the average cost rises from about 1.5e2 at kappa = 20 to about 5.3e3 at kappa = 320 as the threshold Delta decreases from 0.30 to 0.05, with the reported average error tracking Delta and the corresponding eta_KR decreasing from about 0.15 to about 0.003."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "已证：2·degreeBound κ (ε/√2)=κ log(2√2/ε) 的精确恒等式（常数因子 1 的算术内容）、log(2√2/ε) 在 ε=10⁻²、10⁻³ 处的 5.64/7.94 区间界、以及 Eq. (19) 在 (κ,ε)=(320,10⁻³) 处落在 [47,49] 的数值评估。未证：QSVT 次数 l 足以达到误差 η 的滤波器性质（即 degreeBound 的上界语义）、Eq. (19) 的推导、未知范数变体的近最优标度、以及 O(κ log(1/ε)) 最优性与下界。故只覆盖常数因子与数值口径，标度结论仍待补。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/LinSolverCF26/KernelReflect/QueryComplexity.lean",
+          "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.QueryComplexity.two_degreeBound_known_norm",
+          "note": "完整类型：0 < κ → 0 < ε → 2 * degreeBound κ (ε/√2) = κ * log(2√2/ε)，degreeBound κ η := (κ/2) log(2/η)。即“常数因子为 1”一步；未证 l 的次数足够这一前提。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LinSolverCF26/KernelReflect/QueryComplexity.lean",
+          "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.QueryComplexity.log_bound_eps_1e2",
+          "note": "完整类型：5.64 < log(2√2/(1/100)) ∧ log(2√2/(1/100)) < 5.65（log_bound_eps_1e3 给 7.94 < · < 7.95），对应正文的 5.64κ 与 7.94κ。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LinSolverCF26/KernelReflect/QueryComplexity.lean",
+          "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.QueryComplexity.unknownNormBound_kappa320_eps1e3",
+          "note": "完整类型：47 ≤ unknownNormBound 320 (1/1000) ∧ unknownNormBound 320 (1/1000) ≤ 49，unknownNormBound κ ε := 6 log κ + 6 + 1.07 log(1/ε) + (6+3 log κ)/κ。只评估 Eq. (19) 在一点的取值，不证该界本身。"
+        }
+      ],
+      "rank": "C",
+      "target": "原文 §III 的渐近/常数因子结论：已知范数时 KR 的严格上界 (1+O(ε))κ log(2√2/ε)（常数因子恰为 1，η_KR=ε/√2，2l=κ ln(2√2/ε)、l ≤ (κ/2)ln(2/η)）；未知范数时 Algorithm 3 的近最优 O(κ log κ log log κ + κ log(1/ε))；Eq. (19) 的 cost/κ ≤ 6 ln κ + 6 + 1.07 ln(1/ε) + (6+3 ln κ)/κ；以及数值给出的 5.64κ、7.94κ 与 κ=320、ε=10⁻³ 处 ≈48。"
+    },
+    "circuit": {
+      "boundary": "固定版本的四份 Lean 文件全部是实/复内积空间上的线性代数与 ℝ 不等式（augMap、kernelVec、pSucc、degreeBound），没有门词、寄存器、受控操作、后选择或编译语义，QSVT 序列与多控 Toffoli 均未出现。原文明确定义了这些线路，故目标适用但直接证明未开始。",
+      "covered_by": [],
+      "rank": "D",
+      "target": "原文的线路目标：Fig. 1 的 KR 线路（|0⟩^{⊗(a+2)} 与 |e_{m−1}⟩ 输入，U^{(G_t)}_{Δ̃,l} 为作用在 G_t 奇异值上的 QSVT 核反射多项式 K_{Δ̃,l}，由 U_{A_t} 的块编码加两个 ancilla 与 U_{G_t} 的额外 ancilla 组成，末尾多控 Toffoli 并对目标 ancilla 后选择 |0⟩）；Fig. A.I 的 G 块编码线路（U_A、U_b†、|e₀⟩⟨e₀|、U_b 与 CΠ₀NOT）；App. A 的 U_H 实现（d² 次 U_H/U_H†、2d 个多控 Toffoli、d 个单比特旋转）。"
+    },
+    "math": {
+      "boundary": "已证：扩充系统的核分解（含 A_t x_t=√2·b′ 的标量形式）、θ_t 的正弦/余弦闭式与正交归一分解、p_succ 的振幅平方恒等式与 Eq. (15) 双侧界。未证：Eq. (13) 近似反射输出的推导——SuccessBounds 把 √(δ₁′²+δ₂′²)≤4η/(1+η)、|δ₂′|≤2η/(1+η) 作为前提；QSVT 滤波器 F_{Δ̃,l} 的三条性质（|F|≤1、区间外 ≤η_KP、F(0)=1）；条件误差 arcsin(η_KR/cosθ_t)（原文明确转引 [17] Theorem 1）；|x⟩ 的 Bures/混合态推广与 KP 部分。故核结构完整，误差传播与 QSVT 动作仍待补。",
+      "covered_by": [
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/LinSolverCF26/KernelReflect/SourceAugmentation.lean",
+          "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.SourceAugmentation.kernel_decomposition",
+          "note": "完整类型：0 < t → A x = b → (∀ u, ⟪e, A u⟫ = 0) → ⟪e, x⟫ = 0 → ⟪e, e⟫ = 1 → ∀ v, (∃ lam, augMap A t e v = lam • bAug b e) ↔ ∃ lam w, A w = 0 ∧ ⟪e, w⟫ = 0 ∧ v = lam • kernelVector t x e + w，即 ker G_t = span(x_t) ⊕ (ker A ∩ e⊥)，与原文 App. A 的陈述等价。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/LinSolverCF26/KernelReflect/SourceAugmentation.lean",
+          "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.SourceAugmentation.augMap_kernelVector_eq_smul_bAug",
+          "note": "完整类型：0 < t → A x = b → ⟪e, x⟫ = 0 → ⟪e, e⟫ = 1 → augMap A t e (kernelVector t x e) = √2 • bAug b e，其中 augMap A t e := A ∘ orthProj e + t⁻¹ • (id − orthProj e)、kernelVector t x e = x + t•e；对应 Eq. (A2) 的扩充版本，依赖 A e = 0。"
+        },
+        {
+          "coverage": "full",
+          "file": "Qatlib/Papers/LinSolverCF26/KernelReflect/ThetaDecomposition.lean",
+          "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.ThetaDecomposition.startVec_decomposition",
+          "note": "完整类型：0 < t → cos(theta t x) • kernelVec t x e + sin(theta t x) • companionVec t x e = e（实内积空间），即 Eq. (10)，含 ‖x‖=0 的退化分支；配合 inner_kernelVec_companion、kernelVec_eq、cos_theta_eq/sin_theta_eq 覆盖 Eqs. (8)–(11)。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/LinSolverCF26/KernelReflect/SuccessBounds.lean",
+          "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.SuccessBounds.pSucc_two_sided",
+          "note": "完整类型：0 ≤ η → η ≤ 1 → 0 ≤ δ1 → √(δ1²+δ2²) ≤ 4η/(1+η) → |δ2| ≤ 2η/(1+η) → sin²(2θ)((1−η)/(1+η))² ≤ pSucc θ δ1 δ2 ∧ pSucc θ δ1 δ2 ≤ sin²(2θ)+4η/(1+η)²，pSucc θ δ1 δ2 := ¼ sin²(2θ)(2−δ1)²+δ2² sin²θ。即 Eqs. (14)–(15)；δ 界作为前提，未从 QSVT 反射推出。"
+        },
+        {
+          "coverage": "full",
+          "file": "Qatlib/Papers/LinSolverCF26/KernelReflect/SuccessBounds.lean",
+          "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.SuccessBounds.pSucc_eq_amplitudes",
+          "note": "完整类型：pSucc θ δ1 δ2 = (sin θ · cos θ · (2−δ1))² + (δ2 · sin θ)²，即 Eq. (13) 的未归一化振幅取范数得 Eq. (14) 的代数步骤。"
+        }
+      ],
+      "rank": "B-",
+      "target": "原文 §II 的数学内容：QLSP 设定（U_b|e₀⟩=|b⟩、A 的 (α,a) 块编码、κ=‖A‖‖A⁻¹‖、‖x‖≤κ）、扩充系统 A_t=diag(A,1/t)、b′=(b+e)/√2、G_t=Q_{b′}A_t 且 ker G_t 为 span(x_t) 与 ker A_t 之和、θ_t=arctan(‖x‖/t)、|x_t⟩=sinθ_t|x⟩+cosθ_t|e_{m−1}⟩ 与 |y_t⟩ 的分解（Eqs. (8)–(11)）、近似反射后的 Eq. (13) 与 p_succ 的 Eq. (14)、以及 Eq. (15) 的双侧 p_succ 界。"
+    },
+    "resource": {
+      "boundary": "已证的计数片段：two_degreeBound_known_norm 给出 #U_A=2l=κ log(2√2/ε)（在 U_A 调用单位下），pSucc_two_sided 给出 Cost 分母的 p_succ 双侧界。未证：Cost=#U_A/p_succ 的组装与期望口径、未知范数变体的费用、QW 步的加倍计费模型、表 I–X 的数值、以及 App. A 中 d² 次调用与 2d 个 Toffoli 的门数。故只落在 C 档的弱端。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/LinSolverCF26/KernelReflect/QueryComplexity.lean",
+          "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.QueryComplexity.two_degreeBound_known_norm",
+          "note": "完整类型：0 < κ → 0 < ε → 2 * degreeBound κ (ε/√2) = κ * log(2√2/ε)。在被计费单位“U_A 调用”下给出已知范数的 #U_A，但未除以 p_succ，也未覆盖 QW 对照与未知范数流程。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LinSolverCF26/KernelReflect/SuccessBounds.lean",
+          "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.SuccessBounds.pSucc_two_sided",
+          "note": "完整类型同 math 维：sin²(2θ)((1−η)/(1+η))² ≤ pSucc θ δ1 δ2 ≤ sin²(2θ)+4η/(1+η)²。提供 Cost=#U_A/p_succ 的分母界，但未与 #U_A 组装成费用结论。"
+        }
+      ],
+      "rank": "C-",
+      "target": "原文以 (controlled) U_A 调用为单位、按 Cost=#U_A/p_succ 计费：已知范数时 #U_A 为 KR 的多项式阶（2l）；未知范数时含范数猜测与 LCU 过滤的平均费用（失败常在 LCU 中途被检出，平均减半）；QW 方法以 walk 步计数、非 Hermitian 时一步可计作两次 U_A；表 I–X 的 Cost_avg/κ 与 5.64κ/7.94κ、以及 κ=320、ε=10⁻³ 的 ≈48。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [],
+  "id": "LinSolverCF26",
+  "relations": [],
+  "source": {
+    "kind": "paper",
+    "sha256": "b8e5115f1fff3828ffd9dbbe48b924b2a52b4157a38f476f5f3b3c0cf96ac9c0",
+    "url": "https://arxiv.org/abs/2604.22185v2",
+    "version": "v2"
+  },
+  "summary": "本文对两类达到最优 O(κ log(1/ε)) 复杂度的量子线性系统求解器——离散绝热量子行走（QW）方法与基于 QSVT 的 Shortcut 方法——做常数因子层面的数值基准比较。作者先复述 Shortcut 方法的核反射（KR）构造：将 A 扩充为 A_t = diag(A, 1/t)，取 G_t = Q_{b′}A_t（Q_{b′} 为到 b′ 正交补的投影），其核由扩充解向量 x_t 张成；再用 QSVT 多项式近似关于核的反射，于已知解范数时以 (1+O(ε))κ log(2√2/ε) 的查询上界达到常数因子 1，并通过多控 Toffoli 后选择得到输出。随后在每类 100 个随机实例上，对 32×32 与 64×64、条件数至 320（部分至 2560）、目标误差 10⁻² 与 10⁻³、非 Hermitian 与正定矩阵族，以 Cost = #U_A/p_succ 为口径比较平均代价；未知范数时采用 Algorithm 3 的范数猜测与 LCU 过滤估计总代价，并列出近最优 O(κ log κ log log κ + κ log(1/ε)) 标度与 Eq. (19) 的解析上界。主要结论：解范数已知时 Shortcut 方法在非 Hermitian 矩阵上明显优于 QW，正定情形两者接近；解范数未知时，范数估计与过滤开销使 Shortcut 方法显著劣于 QW，因此实际选择取决于矩阵结构、条件数与范数信息是否可得。文中未提出新的严格复杂度定理，解析界均转引 [17]；配套 Lean 形式化只覆盖核结构、θ 分解与成功概率界等局部代数事实，不覆盖 QSVT 滤波器性质、线路实现或完整代价组装。",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "LinSolverCF26 §II.2, Eq. (15) context; external solver analysis re-cited as reference [17]",
+        "note": "Converted from not_mentioned claim c001 because the paper has no numbered Theorem 1; retained solely as an independent library result."
+      },
+      "id": "s001",
+      "scope": "Only the norm/degree ratio component. The re-cited arcsin error theorem and the paper's numerical observations are not claimed or covered.",
+      "statement": "The library proves the norm/degree ratio component associated with the re-cited linear-solver analysis; this partial result does not establish the external reference's full conditional error bound or any theorem of the numerical-comparison paper itself."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "Real.log 1000 = 3·Real.log 2 + 3·Real.log 5: exact logarithm identity used to evaluate the known-norm cost factor κ log(2√2/ε) at κ = 1000."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "statement": "Real.log 320 = 6·Real.log 2 + Real.log 5: exact logarithm identity used to evaluate the cost factor at κ = 320."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "statement": "Real.log (2√2/(1/100)) = (7/2)·Real.log 2 + 2·Real.log 5, i.e. log(2√2/ε) at ε = 10⁻², the constant multiplying κ in the known-norm bound."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s005",
+      "statement": "Real.log (2√2/(1/1000)) = (9/2)·Real.log 2 + 3·Real.log 5, i.e. log(2√2/ε) at ε = 10⁻³, the constant multiplying κ in the known-norm bound."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s006",
+      "statement": "For real δ1, δ2 with 0 ≤ δ1 one has δ1 ≤ √(δ1² + δ2²); elementary inequality used to compare the KR error components δ1′, δ2′ against the bound √(δ1′² + δ2′²) ≤ 4η/(1+η)."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.QueryComplexity.log_1000",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.QueryComplexity.log_320",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.QueryComplexity.log_bound_eps_1e2"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.QueryComplexity.log_bound_eps_1e3"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.QueryComplexity.log_eps_1e2",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.QueryComplexity.log_eps_1e3",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.QueryComplexity.two_degreeBound_known_norm"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.QueryComplexity.unknownNormBound_kappa320_eps1e3"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.SourceAugmentation.augMap_apply"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.SourceAugmentation.augMap_kernelVector"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.SourceAugmentation.augMap_kernelVector_eq_smul_bAug"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.SourceAugmentation.inner_e_augMap"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.SourceAugmentation.inner_e_orthProj"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.SourceAugmentation.kernel_augMap"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.SourceAugmentation.kernel_decomposition"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.SourceAugmentation.norm_bAug"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.SourceAugmentation.orthProj_apply"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.SourceAugmentation.orthProj_of_orthogonal"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.SourceAugmentation.orthProj_self"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.SuccessBounds.le_sqrt_sq_add",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.SuccessBounds.lower_coeff"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.SuccessBounds.pSucc_eq_amplitudes"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.SuccessBounds.pSucc_lower"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.SuccessBounds.pSucc_two_sided"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.SuccessBounds.pSucc_upper"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.SuccessBounds.upper_coeff_one"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.SuccessBounds.upper_coeff_two"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.ThetaDecomposition.cos_theta_eq"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.ThetaDecomposition.inner_kernelVec_companion"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.ThetaDecomposition.kernelVec_eq"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.ThetaDecomposition.norm_companionVec"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.ThetaDecomposition.norm_unitSolution"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.ThetaDecomposition.sin_sq_add_cos_sq"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.ThetaDecomposition.sin_theta_eq"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.ThetaDecomposition.smul_unitSolution"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.ThetaDecomposition.startVec_decomposition"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.ThetaDecomposition.theta_pos_and_lt"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.LinSolverCF26.KernelReflect.known_norm_degree_ratio_le",
+      "supplemental": "s001"
+    }
+  ],
+  "title": "Constant Factor Analysis of Optimal Quantum Linear Solvers in Practice",
+  "venue": "arXiv preprint; first submitted 2026-04-24",
+  "year": "2026"
+}

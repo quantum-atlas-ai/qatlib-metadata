@@ -1,0 +1,955 @@
+{
+  "arxiv_id": "quant-ph/0401083",
+  "authors": [
+    "Mark Ettinger",
+    "Peter Høyer",
+    "Emanuel Knill"
+  ],
+  "cite_key": "EttingerHSP04",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c001",
+      "kind": "theorem",
+      "locator": "Theorem 1",
+      "statement": "Theorem 1 There exists a quantum algorithm that, given a finite group G and an oracle f on $G$ promised to be strictly H-periodic for some subgroup $H \\leqslant G$, calls the oracle $O ( \\log ^ { 4 } | G | )$ times and outputs a generating set for H. The algorithm fails with probability exponentially small in log |G|. The algorithm can be made exact in any model allowing arbitrary one-qubit gates."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c002",
+      "kind": "theorem",
+      "locator": "Theorem 2",
+      "statement": "Theorem 2 Let Prob $[ K _ { \\nu } | H ]$ denote the probability that the outcome of the measurement of the first register of $| \\Psi _ { \\mathrm { f i n a l } } \\rangle$ is $\\nu ,$ , conditioned on the hidden subgroup being H. Then Prob $[ H | H ] \\ge 1 - 4 r / 2 ^ { s / 2 }$ for all subgroups $H \\leqslant G ,$ , where r is the number of subgroups of G and s is the number of queries. In particular, $f o r s \\in \\Theta ( n ^ { 2 } + \\log ( 1 / \\epsilon ) )$ the algorithm outputs the correct subgroup with probability at least $1 - 1 / \\epsilon$"
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c003",
+      "kind": "lemma",
+      "locator": "Lemma 3",
+      "statement": "Lemma 3 If f is $K _ { \\mu }$ -periodic, then\n\n$$\n\\mathsf { T e s t } _ { \\mu } | \\Psi _ { \\mathrm { i n i t } } \\rangle = | \\mu \\rangle | 1 \\rangle \\otimes \\left( \\frac { 1 } { \\sqrt { N } } \\sum _ { g \\in G } | g \\rangle | f ( g ) \\rangle \\right) ^ { \\otimes s } .\n$$"
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c004",
+      "kind": "lemma",
+      "locator": "Lemma 4",
+      "statement": "Lemma 4 If $f$ is not $K _ { \\mu }$ -periodic, then the distance $\\left| ( \\mathsf { T e s t } _ { \\mu } | \\Psi _ { \\mathrm { i n i t } } \\rangle ) - | \\Psi _ { \\mathrm { i n i t } } \\rangle \\right|$ is at most $\\frac { 2 } { 2 ^ { s / 2 } }$ ."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c005",
+      "kind": "lemma",
+      "locator": "Lemma 5",
+      "statement": "Lemma 5 If $f$ is not $K _ { \\mu }$-periodic for any $1 \\leq \\mu \\leq j$, then the distance $\\lVert | \\Psi _ { j } \\rangle - | \\Psi _ { \\mathrm { i n i t } } \\rangle \\rVert$ is at most $\\frac { 2 j } { 2 ^ { s / 2 } }$."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c006",
+      "kind": "lemma",
+      "locator": "Lemma 6",
+      "statement": "Lemma 6 The probability that the outcome of a measurement of the ancilla qubit of the state ExactTest $( | \\Psi _ { \\mathrm { i n i t } }  \\otimes | 0 \\rangle )$ is 1 is $\\frac { 3 } { 4 }$ if the hidden subgroup H is in $Y _ { \\frac { 3 } { 4 } }$ , and it is ${ \\scriptstyle { \\frac { 1 } { 4 } } }$ if H is in $Y _ { \\frac { 1 } { 4 } }$"
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "子群数 r=2^{O(n^2)}、生成集规模、二分深度及显式 Nat 查询参数上界已证，但没有以这些预算实际运行的算法，故不构成算法渐近复杂度定理；exactQueryCount 用 Nat.log2 的 floor 代理，未证明等于原文 ceiling 预算，Q_E/Q_1 的专门上界亦未形式化为算法级陈述。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/EttingerHSP04/MainResults/ExactQueryBound.lean",
+          "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.exactQueryCount_le",
+          "note": "证明 exactQueryCount(|Subgroup G|) ≤ 64(log2|G|+1)^4，是查询参数的四次算术上界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/EttingerHSP04/MainResults/ExactReadout.lean",
+          "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.readoutQueryCount_quartic",
+          "note": "证明读出预算 readoutQueryCount r ⌈2log2(4r^3)⌉ ≤ 144(log2|G|+1)^4，仍为预算表达式而非执行轨迹。"
+        }
+      ],
+      "rank": "C+",
+      "target": "以 n=log|G| 为输入规模，刻画有界误差与精确 HSP 的 oracle 查询 O(log^4|G|)、失败率随 n 指数小，以及 §3 的 Q_E(HSP)=O(log^2|G|) 与 Q_1(HSP)=O(log|G|)，同时保留总时间指数而非多项式时间。"
+    },
+    "circuit": {
+      "boundary": "Lean 对抽象 QState 线性映射 testFun 证明了周期传输与非周期距离，属状态级部分语义；没有具体 Q_μ、oracle 门词、U_μ/V_μ 网络、受控旋转、振幅放大线路或测量后处理，HSPAlgorithm 结构仅暴露可任意提供的 queries/outputDist 字段，未用作算法存在性证据。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/EttingerHSP04/MainResults/EttingerHSP04MainResults.lean",
+          "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.lemma3_test_transport",
+          "note": "证明周期性下抽象控制映射 testFun Q (projSLM K s) 把乘积态传给 Q 作用后的态；未实例化 |0⟩|0⟩→|μ⟩|1⟩、计数器或门级线路。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/EttingerHSP04/MainResults/EttingerHSP04MainResults.lean",
+          "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.lemma4_distance_bound",
+          "note": "在严格 H-periodic 且 K 非周期时给出 testFun 作用后状态与初态的距离上界 2·2^{-s/2}，仍属抽象状态算子层。"
+        }
+      ],
+      "rank": "C",
+      "target": "实现 2+2s 寄存器上的 s 次 oracle 初态制备、Test_μ=Q_μ⊗P_{s,μ}+I⊗P_{s,μ}^⊥、按 |K| 递减的候选测试、ExactTest=R·(Test⊗I)、受控旋转以及振幅放大/二分过程，并验证原文的误差或精确语义。"
+    },
+    "math": {
+      "boundary": "周期/非周期态级引理、累计距离、测量概率 Lipschitz 界与 Neumann 修正已有实质证明；但具体 Q_μ、计数器、U_μ/V_μ 及完整 Test 族未实例化，Theorem 2 所需状态距离仍作前提，ExactTest 的旋转与测量链未整体构造。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/EttingerHSP04/MainResults/EttingerHSP04MainResults.lean",
+          "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.theorem2_success_probability",
+          "note": "从归一化、理想支撑与状态距离前提推出 1−4r(1/2)^{s/2} ≤ outcomeProb Ψ ν；未从具体 Test 序列导出该距离。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/EttingerHSP04/MainResults/ExactTest.lean",
+          "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.lemma6_correction_unit",
+          "note": "在 |Δ_ij| ≤ r^{-2} 与 x−y=Δx 下证明修正向量落在 [0,1]，可支撑旋转参数合法性；不含概率矩阵来源、R_μ 旋转或测量过程。"
+        }
+      ],
+      "rank": "B-",
+      "target": "对任意有限群 G 与严格 H-periodic oracle，证明 Test 的周期性传输、非周期扰动与累计距离界、Theorem 2 的成功率下界，以及 ExactTest 的 M^{-1} 修正、1/4 与 3/4 区分和精确读出所需的代数事实。"
+    },
+    "resource": {
+      "boundary": "已有 r 的组合计数、候选树深度与 exactQueryCount ≤ 64(log2|G|+1)^4 的算术；没有实际 oracle 调用计数器、按预算执行的过程或 Q_E/Q_1 的专门预算，指数时间与经典精确实数预处理未形式化。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/EttingerHSP04/MainResults/ExactQueryBound.lean",
+          "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.exactQueryCount_le",
+          "note": "仅证明预算表达式的算术上界，未验证任何算法按该单位实际计费。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/EttingerHSP04/MainResults/EttingerHSP04MainResults.lean",
+          "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.exists_test_count",
+          "note": "证明对任意 ε>0 存在 s 使 4r(1/2)^{s/2} ≤ ε；未给出 Θ(n^2+log(1/ε)) 的具体选择，也不把 s 绑定到某实现的真实查询数。"
+        }
+      ],
+      "rank": "C+",
+      "target": "按 oracle 调用计费：初态制备 s 次、ExactTest 每轮 s=⌈2log(4r^3)⌉ 次、二分至多约 log r 轮，总计 O(log^4|G|)；并分别记录 §3 单次放大的 Q_E/Q_1 查询预算，不把指数经典预处理或门时间计为多项式。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "doi": "10.1016/j.ipl.2004.01.024",
+  "errata": [
+    {
+      "assessment": {
+        "basis": "成功概率 1−ε 错印为 1−1/ε，属上下文可唯一恢复的局部排版，放大结构保持。",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c002"
+      ],
+      "classification": "typo",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/EttingerHSP04/MainResults/EttingerHSP04MainResults.lean",
+          "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.theorem2_success_probability"
+        },
+        {
+          "file": "Qatlib/Papers/EttingerHSP04/MainResults/EttingerHSP04MainResults.lean",
+          "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.outcomeProb_close"
+        },
+        {
+          "file": "Qatlib/Papers/EttingerHSP04/MainResults/EttingerHSP04MainResults.lean",
+          "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.outcomeProb_of_supported"
+        },
+        {
+          "file": "Qatlib/Papers/EttingerHSP04/MainResults/EttingerHSP04MainResults.lean",
+          "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.exists_test_count"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/abs/quant-ph/0401083v1",
+          "https://doi.org/10.1016/j.ipl.2004.01.024"
+        ],
+        "locator": "c002: Theorem 2"
+      },
+      "summary": "成功概率 1−ε 错印为 1−1/ε，属上下文可唯一恢复的局部排版，放大结构保持。"
+    }
+  ],
+  "id": "EttingerHSP04",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] D. R. Simon, On the power of quantum computation, SIAM J. Comput. 26 (1997) 1474–1483.",
+      "target": "ext:16255"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] P. W. Shor, Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer, SIAM J. Comput. 26 (1997) 1484–1509.",
+      "target": "ShorFactoring97"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] A. Y. Kitaev, Quantum computations: Algorithms and error correction, Russian Math. Surveys 52 (1997) 1191–1249.",
+      "target": "ext:16257"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] G. Brassard, P. Høyer, An exact quantum polynomial-time algorithm for Simon’s problem, in: Proc. of the 5th Israeli Symposium on Theory of Computing Systems, Israel, 1997, pp. 12–23.",
+      "target": "ExactSimon97"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] M. Ettinger, P. Høyer, On quantum algorithms for noncommutative hidden subgroups, Advances in Applied Mathematics 25 (2000) 239–251.",
+      "target": "NoncommHSP98"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] M. Grigni, L. Schulman, M. Vazirani, U. Vazirani, Quantum mechanical algorithms for the nonabelian hidden subgroup problem, in: Proc. of the 33rd Annual ACM Symposium on the Theory of Computation, ACM Press, 2001, pp. 68–74.",
+      "target": "ext:16260"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] S. Hallgren, A. Russell, A. Ta-Shma, Normal subgroup reconstruction and quantum computation using group representations, in: Proc. of the 32nd Annual ACM Symposium on the Theory of Computation, ACM Press, 2000, pp. 627–635.",
+      "target": "ext:16261"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] G. Ivanyos, F. Magniez, M. Santha, Efficient quantum algorithms for some instances of the non-Abelian hidden subgroup problem, in: Proc. of the 13th ACM Symposium on Parallel Algorithms, ACM Press, 2001, pp. 263–270.",
+      "target": "NonAbelianHSP01"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] M. R¨otteler, T. Beth, Polynomial-time solution to the hidden subgroup problem for a class of non-Abelian groups, quant-ph/0112086 (2001).",
+      "target": "ext:16263"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] C. Zalka, On a particular non-Abelian hidden subgroup problem, http://qso.lanl.gov/˜zalka/QC/QC.html (1999).",
+      "target": "ext:16264"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] S. Aaronson, Quantum lower bound for the collision problem, in: Proc. of the 34th Annual ACM Symposium on the Theory of Computation (STOC), ACM Press, 2002, pp. 635–642.",
+      "target": "ext:16265"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] Y. Shi, Quantum lower bounds for the collision and the element distinctness problems, in: Proc. of the 43rd Annual Symposium on the Foundations of Computer Science, 2002, pp. 513–519.",
+      "target": "ext:16266"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] G. Brassard, P. Høyer, M. Mosca, A. Tapp, Quantum amplitude amplification and estimation, in: J. S. J. Lomonaco, H. E. Brandt (Eds.), Quantum Computation and Quantum Information: A Millennium Volume, AMS Contemporary Mathematics Series, Am. Math. Soc. USA, 2002, pp. 53–74.",
+      "target": "AmpEstBrass00"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "51ed6bf095402719d13db39029580612321cab2b2f160f1cc737cb49882122cf",
+    "url": "https://arxiv.org/pdf/quant-ph/0401083v1",
+    "version": "v1"
+  },
+  "summary": "本文研究有限群隐藏子群问题（HSP）的量子查询复杂度，证明存在对任意有限群 G 的量子算法，仅需 O(log^4|G|) 次 oracle 调用即可输出隐藏子群 H 的生成集，失败概率随 log|G| 指数小，在查询复杂度上相对最优经典算法达到指数改进（总运行时间仍为指数）。方法分两阶段：先用 2+2s 个寄存器按 |K| 递减顺序逐个测试候选子群 K_μ，以 coset 投影 P_{s,μ} 和计数算子 Q_μ 构造 Test，并证明周期情形的状态传输（Lemma 3）、非周期情形的扰动界（Lemma 4）及逐次测试的累计距离界（Lemma 5），由此得到成功率 1−O(r/2^{s/2})（Theorem 2）；再把条件概率矩阵写成 M=I−Δ 并用 Neumann 级数求 M^{-1} 以修正各子群的旋转参数，使 ancilla 测量以 3/4 与 1/4 区分两类候选子群（Lemma 6），经振幅放大与二分搜索把错误概率降为零，得到精确算法。文章还给出判定版本的精确查询上界 Q_E(HSP)=O(log^2|G|) 与单边误差上界 Q_1(HSP)=O(log|G|)，并提出通过精确计算条件概率来构造无误差量子算法的通用技术。局限是算法需要指数时间以及对精确实数和三角函数有理角取值的经典预处理模型。",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "statement": "For a finite group G with decidable equality and f : G → β, the output distribution outputDist f is a probability distribution: 0 ≤ outputDist f S for every finite set S of subgroups, and ∑_S outputDist f S = 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "statement": "For a finite group G and f : G → β: if K ≤ H and f is H-periodic then f is K-periodic; if f is strictly H-periodic then f(g·h) = f(g) iff h ∈ H for all g, h ∈ G; and every f is periodic with respect to the trivial subgroup."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s003",
+      "statement": "The amplitude-amplification map satisfies ampProb(sin²θ) = sin²(3θ) for all real θ; consequently ampProb(1/4) = 1, ampProb(3/4) = 0, and ampProb maps {1/4, 3/4} into {0, 1}."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s004",
+      "statement": "For a real vector x and a family of states ψ indexed by Fin r × Ω, the total squared weight of the once-amplified state amplifiedOne x ψ equals ampProb of the total squared weight of the rotated state rotatedOne x ψ."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s005",
+      "statement": "For every r, the map sending a candidate index i : Fin r to its bit-test function b ↦ i.testBit b is injective, so distinct candidate indices are separated by binary strings of length log₂ r + 1."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s006",
+      "statement": "Let Δ be an r × r real matrix with |Δ_ij| ≤ r⁻² for all i, j and put M = I − Δ. Then (I − Δ)∑_{k<N} Δ^k = I − Δ^N for every N; every entry of Δ^{k+1} is bounded in absolute value by r^{-(k+2)}; Mx = y implies x − y = Δx; and M is surjective."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s007",
+      "statement": "For a subgroup K of a finite group G, the coset-averaging map cosetAvg K on states over G is additive and ℂ-linear, idempotent, contractive (∑_g |cosetAvg K ψ g|² ≤ ∑_g |ψ g|²), invariant under right multiplication by elements of K, and fixes every right-K-invariant state."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s008",
+      "statement": "For a subgroup K of a finite group G and states over G × β, the couplet-averaging map coupletAvg K is additive and ℂ-linear, and contractive: ∑_p |coupletAvg K ψ p|² ≤ ∑_p |ψ p|²."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s009",
+      "statement": "For every f : G → β, the initial couplet state initialCouplet f is normalized: ∑_p |initialCouplet f p|² = 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s010",
+      "statement": "For states q over σ and φ over Ω, the product state satisfies ∑_p |prodState q φ p|² = (∑_a |q a|²)·(∑_x |φ x|²) and prodState q 0 = 0; the s-fold multiset state satisfies ∑_p |multisetState ψ s p|² = (∑_q |ψ q|²)^s."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s011",
+      "statement": "For a state ψ over Fin r × Ω and an index ν, outcomeProb ψ ν equals the sum of |ψ p|² over all p whose first coordinate is ν; if ψ is normalized and vanishes outside that fibre, then outcomeProb ψ ν = 1."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "s012",
+      "statement": "If S is a minimal (under inclusion) generating set of a subgroup of a finite group G, then 2^{|S|} ≤ |⟨S⟩|."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "s013",
+      "statement": "For a subgroup K and s couplets, the projector projS K s is additive, and projS K s applied to the s-fold tensor power of ψ equals the s-fold tensor power of the couplet average coupletAvg K ψ."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s014",
+      "statement": "For a subgroup K, s : ℕ, scalar a : ℂ and φ : QState (Fin s → G × β), projS K s (a • φ) = a • projS K s φ."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s015",
+      "statement": "For all θ : ℝ, sin(3θ) = 3 sin θ − 4 sin³ θ."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s016",
+      "statement": "For all s : ℕ, √((1/2)^s) = (1/2)^(s/2)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s017",
+      "statement": "For all u v : QState I, stateNorm (u + v) ≤ stateNorm u + stateNorm v."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s018",
+      "statement": "For all ψ : QState I, stateNorm ψ = √(∑ i, ‖ψ i‖²)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s019",
+      "statement": "For all q : QState σ and φ : QState Ω, stateNorm (prodState q φ) = stateNorm q * stateNorm φ."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s020",
+      "statement": "For all ψ : QState I, stateNorm ψ ^ 2 = ∑ i, ‖ψ i‖²."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s021",
+      "statement": "For all u v : QState I, stateNorm u ≤ stateNorm v + stateNorm (u − v)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s022",
+      "statement": "For linear maps A, B and states q, φ, tensorPair A B (prodState q φ) = prodState (A q) (B φ)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s023",
+      "statement": "For a finite group G, a subgroup K and x ∉ K, 2 * |K| ≤ |Subgroup.closure (insert x K)|."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.HSPAlgorithm.outputDist_nonneg",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.HSPAlgorithm.outputDist_sum",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.IsHPeriodic.mono",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.IsStrictlyHPeriodic.periodic_iff",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.ampProb_eq_zero_or_one",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.ampProb_exact_distinguish",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.ampProb_quarter",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.ampProb_quarter_three_quarters",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.ampProb_sin_sq",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.ampProb_three_quarters",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.amplifiedOne_weight",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.binary_search_depth"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.candidate_bits_injective",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.candidate_tree_depth"
+    },
+    {
+      "claims": [
+        "c001",
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.card_subgroups_le"
+    },
+    {
+      "claims": [
+        "c001",
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.card_subgroups_le_two_pow"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.correction_recurrence",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.correction_surjective",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.cosetAvg_add",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.cosetAvg_contract",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.cosetAvg_eq_self_of_invariant",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.cosetAvg_idem",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.cosetAvg_invariant",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.cosetAvg_smul",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.counted_generator_readout"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.coupletAvg_add",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.coupletAvg_contract",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.coupletAvg_eq_self_of_periodic"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.coupletAvg_initialCouplet_le_half"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.coupletAvg_initialCouplet_normSq"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.coupletAvg_smul",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.delta_neumann_telescope",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.delta_pow_entry_bound",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.exactQueryCountFloored_le"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.exactQueryCount_le"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.exact_decision_sample_count_le"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.exists_exact_readout"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.exists_generating_finset_card_le_log2"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.exists_test_count"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.fiberCard_eq_of_strict"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.generator_readout_source_budget"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.initialCouplet_normalized",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.isHPeriodic_bot",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.lemma3_test_identity"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.lemma3_test_transport"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.lemma4_distance_bound"
+    },
+    {
+      "claims": [
+        "c001",
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.lemma5_iterated_distance"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.lemma6_ancilla_probability"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.lemma6_ancilla_projection"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.lemma6_correction_bound"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.lemma6_correction_unit"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.lemma6_neumann_core",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.multisetState_normSq",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.norm_sq_couplet_eq"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.outcomeProb_close"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.outcomeProb_eq_sum_filter",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.outcomeProb_of_supported",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.pow_card_le_card_of_minimal",
+      "supplemental": "s012"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.prodState_normSq",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.prodState_zero_right",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.projS_add",
+      "supplemental": "s013"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.projS_fixes_multisetState_of_periodic"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.projS_multisetState",
+      "supplemental": "s013"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.projS_normSq_le"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.projS_smul",
+      "supplemental": "s014"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.readoutQueryCount_eq"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.readoutQueryCount_quartic"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.reflectedState_marked"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.rotatedOne_weight"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.rotatedZero_weight"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.sin_three_mul_real",
+      "supplemental": "s015"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.source_sample_error"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.sqrt_inv_two_pow",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.stateNorm_add_le",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.stateNorm_eq_sqrt",
+      "supplemental": "s018"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.stateNorm_prodState",
+      "supplemental": "s019"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.stateNorm_sq",
+      "supplemental": "s020"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.stateNorm_sub_le",
+      "supplemental": "s021"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.sum_fiberCard"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.sum_initialCouplet_eq_card"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.sum_sq_fiberCard"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.tensorPair_prodState",
+      "supplemental": "s022"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.testFun_prodState_of_fixed"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.testFun_sub_prodState"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.testMatrix_correction_bound"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.testMatrix_row_sum"
+    },
+    {
+      "claims": [
+        "c001",
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.test_sequence_distance"
+    },
+    {
+      "claims": [
+        "c001",
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.theorem1_reduction"
+    },
+    {
+      "claims": [
+        "c001",
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.theorem2_success_probability"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.two_mul_card_le_card_closure_insert",
+      "supplemental": "s023"
+    }
+  ],
+  "title": "The quantum query complexity of the hidden subgroup problem is polynomial",
+  "venue": "Information Processing Letters 91，43–48 (2004); DOI:10.1016/j.ipl.2004.01.024",
+  "year": "2004"
+}

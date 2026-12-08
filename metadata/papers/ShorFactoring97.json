@@ -1,0 +1,1555 @@
+{
+  "arxiv_id": "quant-ph/9508027",
+  "authors": [
+    "Peter W. Shor"
+  ],
+  "cite_key": "ShorFactoring97",
+  "claims": [
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c001",
+      "locator": "Main result: modular exponentiation in O(l² log l log log l) time and O(l log l log log l) space",
+      "statement": "Thus, asymptotically, modular exponentiation requires O(l2 log l log log l) time. Making\nthis reversible would naı̈vely cost the same amount in space; however, one can reuse the\nspace used in the repeated squaring part of the algorithm, and thus reduce the amount\nof space needed to essentially that required for multiplying two l-bit numbers; one simple\nmethod for reducing this space (although not the most versatile one) will be given later\nin this section. Thus, modular exponentiation can be done in O(l2 log l log log l) time\nand O(l log l log log l) space."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "Main construction: reversible modular exponentiation in O(l) space and O(l³) time",
+      "statement": "O(l) space and O(l3 ) time to compute (a, xa (mod n)) from a, where a, x, and n are\nl-bit numbers. The basic building block used is a gate array that takes b as input and\noutputs b + c (mod n). Note that here b is the gate array’s input but c and n are built\ninto the structure of the gate array. Since addition (mod n) is computable in O(log n)\ntime classically, this reversible gate array can be made with only O(log n) gates and\nO(log n) work bits using the techniques explained earlier in this section."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c004",
+      "locator": "Power-of-2 QFT construction: l(l−1)/2 gates with bit-reversed output",
+      "statement": "where θk−j = π/2k−j . To perform a quantum Fourier transform, we apply the matrices\nin the order (from left to right)\n     Rl−1 Sl−2,l−1 Rl−2 Sl−3,l−1 Sl−3,l−2 Rl−3 . . . R1 S0,l−1 S0,l−2 . . . S0,2 S0,1 R0 ;   (4.4)\nthat is, we apply the gates Rj in reverse order from Rl−1 to R0 , and between Rj+1 and\nRj we apply all the gates Sj,k where k > j. For example, on 3 bits, the matrices would\nbe applied in the order R2 S1,2 R1 S0,2 S0,1 R0 . To take the Fourier transform Aq when\nq = 2l , we thus need to use l(l − 1)/2 quantum gates.\n     Applying   this sequence of transformations will result in a quantum state\n  1\n      P\nq 1/2   b exp(2πiac/q)  |bi, where b is the bit-reversal of c, i.e., the binary number ob-\ntained by reading the bits of c from right to left. Thus, to obtain the actual quantum\nFourier transform, we need either to do further computation to reverse the bits of |bi\nto obtain |ci, or to leave these bits in place and read them in reverse order; either\nalternative is easy to implement."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c005",
+      "locator": "Main result: factoring in O((log n)² log log n log log log n) steps",
+      "statement": "Since the input, n, is only log n bits in length, this algorithm is an exponential-time\nalgorithm. Our quantum factoring algorithm takes asymptotically O((log n)2 (log log n)\n(log log log n)) steps on a quantum computer, along with a polynomial (in log n) amount\nof post-processing time on a classical computer that is used to convert the output of\nthe quantum computer to factors of n. While this post-processing could in principle be\ndone on a quantum computer, there is no reason not to use a classical computer if they\nare more efficient in practice."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c006",
+      "locator": "Reduction: factoring reduces to order finding with success probability 1−1/2^{k−1}",
+      "statement": "fails to be a non-trivial divisor of n only if r is odd or if xr/2 ≡ −1 (mod n). Using this\ncriterion, it can be shown that this procedure, when applied to a random x (mod n),\nyields a factor of n with probability at least 1−1/2k−1 , where k is the number of distinct\nodd Q prime factors of n. A brief sketch of the proof of this result follows. Suppose that"
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c007",
+      "locator": "Order-finding algorithm (Eqs. 5.1–5.3)",
+      "statement": "We now describe the algorithm for finding the order of x (mod n) on a quantum\ncomputer. This algorithm will use two quantum registers which hold integers represented\nin binary. There will also be some amount of workspace. This workspace gets reset to\n0 after each subroutine of our algorithm, so we will not include it when we write down\nthe state of our machine.\n    Given x and n, to find the order of x, i.e., the least r such that xr ≡ 1 (mod n), we\ndo the following. First, we find q, the power of 2 with n2 ≤ q < 2n2 . We will not include\nn, x, or q when we write down the state of our machine, because we never change these\nvalues. In a quantum gate array we need not even keep these values in memory, as they\ncan be built into the structure of the gate array.\n    Next, we put the first register in the uniform superposition of states representing\nnumbers a (mod q). This leaves our machine in state\n                                           q−1\n                                         1 X\n                                                    |ai |0i .                              (5.1)\n                                        q 1/2 a=0\n\nThis step is relatively easy, since all it entails is putting each bit in the first register into\nthe superposition √12 (|0i + |1i).\n    Next, we compute xa (mod n) in the second register as described in §3. Since we\nkeep a in the first register this can be done reversibly. This leaves our machine in the\nstate\n                                        q−1\n                                    1 X\n                                            |ai |xa (mod n)i .                              (5.2)\n                                  q 1/2 a=0\n  We then perform our Fourier transform Aq on the first register, as described in §4,\nmapping |ai to\n                                 q−1\n                             1 X\n                                     exp(2πiac/q) |ci .                         (5.3)\n                           q 1/2 c=0"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c008",
+      "locator": "Order-finding probability lower bound and continued-fraction inequality (Eqs. 5.10–5.13)",
+      "statement": "Letting {rc}q /r vary between − 21 and 12 , the absolute magnitude of the integral (5.10)\nis easily seen to be minimized when {rc}q /r = ± 21 , in which case the absolute value\nof expression (5.10) is 2/(πr). The square of this quantity is a lower bound on the\nprobability that we see any particular state c, xk (mod n) with {rc}q ≤ r/2; this\nprobability is thus asymptotically bounded below by 4/(π 2 r2 ), and so is at least 1/3r2\nfor sufficiently large n.\n    The probability of seeing a given state c, xk (mod n) will thus be at least 1/3r2 if\n\n                                   −r          r\n                                      ≤ {rc}q ≤ ,                                  (5.11)\n                                   2           2\ni.e., if there is a d such that\n                                 −r             r\n                                     ≤ rc − dq ≤ .                                 (5.12)\n                                  2             2\nDividing by rq and rearranging the terms gives\n\n                                       c d    1\n                                         −   ≤ .                                   (5.13)\n                                       q   r  2q"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c009",
+      "locator": "Order-finding success probability φ(r)/(3r) and O(log log r) repetitions",
+      "statement": "If we have the fraction d/r in lowest terms, and if d happens to be relatively prime\nto r, this will give us r. We will now count the number of states c, xk (mod n) which\nenable us to compute r in this way. There are φ(r) possible values of d relatively prime\nto r, where φ is Euler’s totient function [Knuth 1981, Hardy and Wright 1979, §5.5].\nEach of these fractions d/r is close to one fraction c/q with |c/q − d/r| ≤ 1/2q. There\nare also r possible values for xk , since r is the order of x. Thus, there are rφ(r) states\n c, xk (mod n) which would enable us to obtain r. Since each of these states occurs\nwith probability at least 1/3r2 , we obtain r with probability at least φ(r)/3r. Using\nthe theorem that φ(r)/r > δ/ log log r for some constant δ [Hardy and Wright 1979,\nTheorem 328], this shows that we find r at least a δ/ log log r fraction of the time, so by\nrepeating this experiment only O(log log r) times, we are assured of a high probability\nof success."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c010",
+      "locator": "Generalization: order finding for arbitrary permutations",
+      "statement": "Note that in this algorithm for determining the order of an element, we did not use\nmany of the properties of multiplication (mod n). In fact, if we have a permutation\nf mapping the set {0, 1, 2, . . . , n − 1} into itself such that its kth iterate, f (k) (a), is\ncomputable in time polynomial in log n and log k, the same algorithm will be able to\nfind the order of an element a under f , i.e., the minimum r such that f (r) (a) = a."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c011",
+      "locator": "Discrete logarithm algorithm with two modular exponentiations and two QFTs (Eqs. 6.1–6.3)",
+      "statement": "the number field sieve, which runs in time exp(O(log p)1/3 (log log p)2/3 )). We show how\nto find discrete logarithms on a quantum computer with two modular exponentiations\nand two quantum Fourier transforms.\n    This algorithm will use three quantum registers. We first find q a power of 2 such\nthat q is close to p, i.e., with p < q < 2p. Next, we put the first two registers in our\nquantum computer in the uniform superposition of all |ai and |bi (mod p − 1), and\ncompute g a x−b (mod p) in the third register. This leaves our machine in the state\n                                 p−2 p−2\n                             1 XX\n                                         a, b, g a x−b (mod p) .                               (6.1)\n                           p − 1 a=0\n                                          b=0\n\nAs before, we use the Fourier transform Aq to send |ai → |ci and |bi → |di with\nprobability amplitude q1 exp(2πi(ac + bd)/q). This is, we take the state |a, bi to the state\n\n                                q−1 q−1\n                               1 XX               2πi\n                                                               \u0001\n                                     exp           q (ac + bd)     |c, di .                    (6.2)\n                               q c=0\n                                      d=0\n\nThis leaves our quantum computer in the state\n                       p−2      q−1\n                 1     X        X\n                                                2πi\n                                                               c, d, g a x−b (mod p) .\n                                                           \u0001\n                                        exp      q (ac + bd)                                   (6.3)\n              (p − 1)q\n                       a,b=0    c,d=0"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c012",
+      "locator": "Section6-AmplitudeDecomposition (Eqs. 6.4-6.9)",
+      "statement": "Section6-AmplitudeDecomposition (Eqs. 6.4-6.9)"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c013",
+      "locator": "Good-output probability ≥ 0.054/q² > 1/(20q²) (Eqs. 6.16–6.17)",
+      "statement": "Replacing this sum with an integral, we get that the absolute value of this amplitude is\nat least\n                       2 1/2\n                         Z                               \u0010 \u0011\n                              cos( π6 + 2π|W |u)du + O W   pq .                   (6.16)\n                       q 0\nFrom condition (6.10), |W | ≤ 21 , so the error term is O( pq1\n                                                               ). As W varies between − 21\nand 21 , the integral (6.16) is minimized when |W | = 21 . Thus, the probability of arriving\nat a state |c, d, yi that satisfies both conditions (6.10) and (6.11) is at least\n                                          Z 2π/3              !2\n                                     12\n                                                   cos u du        ,                  (6.17)\n                                     qπ    π/6\n\n\nor at least .054/q 2 > 1/(20q 2 )."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c014",
+      "locator": "Good-output counting: probability of some good state ≥ 1/480",
+      "statement": "We will now count the number of pairs (c, d) satisfying conditions (6.10) and (6.11).\nThe number of pairs (c, d) such that (6.10) holds is exactly the number of possible c’s,\nsince for every c there is exactly one d such that (6.10) holds. Unless gcd(p−1, q) is large,\nthe number of c’s for which (6.11) holds is approximately q/6, and even if it is large,\nthis number is at least q/12. Thus, there are at least q/12 pairs (c, d) satisfying both\nconditions. Multiplying by p−1, which is the number of possible y’s, gives approximately\npq/12 good states |c, d, yi. Combining this calculation with the lower bound 1/(20q 2 ) on\nthe probability of observing each good state gives us that the probability of observing\nsome good state is at least p/(240q), or at least 1/480 (since q < 2p). Note that each\ngood c has a probability of at least (p − 1)/(20q 2 ) ≥ 1/(40q) of being observed, since\nthere p − 1 values of y and one value of d with which c can make a good state |c, d, yi."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c015",
+      "locator": "Recovering r from a good (c,d) pair via rounding and division mod p−1 (Eqs. 6.18–6.19)",
+      "statement": "We now want to recover r from a pair c, d such that\n                                \u0012                         \u0013\n                    1     d        c(p − 1) − {c(p − 1)}q      1\n                −     ≤ +r                                  ≤       (mod 1),          (6.18)\n                   2q     q               (p − 1)q            2q\n\nwhere this equation was obtained from condition (6.10) by dividing by q. The first thing\nto notice is that the multiplier on r is a fraction with denominator p − 1, since q evenly\ndivides c(p − 1) − {c(p − 1)}q . Thus, we need only round d/q off to the nearest multiple\nof 1/(p − 1) and divide (mod p − 1) by the integer\n\n                                       c(p − 1) − {c(p − 1)}q\n                                c′ =                                                  (6.19)\n                                                 q\nto find a candidate r. To show that the quantum calculation need only be repeated a\npolynomial number of times to find the correct r requires only a few more details. The\nproblem is that we cannot divide by a number c′ which is not relatively prime to p − 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c016",
+      "locator": "Generalization: discrete logarithms over other fields with cyclic multiplicative group",
+      "statement": "has a cyclic multiplicative group. All we need is that we know the order of the generator,\nand that we can multiply and take inverses of elements in polynomial time. The order\nof the generator could in fact be computed using the quantum order-finding algorithm\ngiven in §5 of this paper. Boneh and Lipton [1995] have generalized the algorithm so as\nto be able to find discrete logarithms when the group is abelian but not cyclic."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c017",
+      "locator": "Section 6: good-sample tail and effective CRT recovery (Eq.6.20)",
+      "statement": "Section 6, printed pp.23–24: for t good records the probability that some prime power greater than 18 dividing p-1 divides every c-prime is bounded by the sum of (12/w)^t. For some constant t it is less than 1/2. After 480t experiments the paper claims a likely sample of t equally likely good records; their congruences and at most 18 residues per small prime yield polynomial-time CRT recovery."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c018",
+      "locator": "Section 6, printed pp. 23–24: 'if we know r modulo all prime powers over 18, we can try all possible residues for primes under 18 with only a (large) constant factor increase in running time ... for each possibility we can calculate the corresponding r using the Chinese remainder theorem and then check to see whether it is the desired discrete logarithm.'",
+      "statement": "For a prime p with generator g and target x = g^r, decoding proceeds by keeping the residues of r for all prime powers above 18, trying at most 18 residue possibilities for each prime power below 18 dividing p − 1, computing for each combined residue the corresponding r via the Chinese remainder theorem, and accepting a candidate exactly when it satisfies 0 ≤ r < p − 1 and g^r = x."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "局部 QFT 的门数二次界可从实际门词证明；模幂的快乘预算仍作为输入条件，只在给定乘法账本时得到条件式时间上界。离散对数 CRT 恢复的多项式样本量已给出，但尚未连成按输入位长计的总复杂度界。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.ShorFactoring97.QftCircuit.source_qft_quadratic"
+        },
+        {
+          "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.modExpGateCost_schonhage"
+        }
+      ],
+      "rank": "C",
+      "target": "按输入位长核对量子分解与离散对数算法以及经典后处理的复杂度，并核对 QFT 的二次门数界。"
+    },
+    "circuit": {
+      "boundary": "任意位宽 QFT 具有含 H、受控相位和反序端口的实际门表；模幂已有寄存器级可逆置换数组与受控幂运行。源可逆模幂的逐门序列以及离散对数程序的三寄存器线路仍待细化。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.ShorFactoring97.QftCircuit.source_qft_matrix"
+        },
+        {
+          "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.powModArray_full"
+        },
+        {
+          "fqn": "Qatlib.Concepts.PeriodSampling.OrderRecovery.modular_order_actual_unitary_and_controlled_power_run"
+        }
+      ],
+      "rank": "C",
+      "target": "给出 QFT、可逆模幂、求阶与离散对数的实际门词或寄存器级线路。"
+    },
+    "math": {
+      "boundary": "已有任意合数的有限分解概率模型、源两寄存器 Born 边际、离散对数良好输出事件的 1/480 下界，以及把良好读数连接到返回标准指数验证解码器的结果。全流程联合成功概率、良样本尾界在小候选预算下的完整推导以及端到端位成本仍未逐项闭合。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.ShorFactoring97.DlogCRTRecovery.shor_clock_single_success"
+        },
+        {
+          "fqn": "Qatlib.Papers.ShorFactoring97.DlogGoodProb.source_clock_good_mass"
+        },
+        {
+          "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.source_amp"
+        },
+        {
+          "fqn": "Qatlib.Papers.ShorFactoring97.FactorAlgorithm.residue_crt_success"
+        }
+      ],
+      "rank": "B",
+      "target": "核对模阶采样、量测恢复、因子可靠性以及离散对数良好输出与验证解码的概率结论。"
+    },
+    "resource": {
+      "boundary": "QFT 受控相位项为 ℓ(ℓ−1)/2，源门表还含 ℓ 个 H 与实际交换，修正后总门数为 ℓ+ℓ(ℓ−1)/2+⌊ℓ/2⌋。模幂的立方时间与线性空间界依赖给定加法器/乘法预算，离散对数恢复的 480t 次试验为多项式但未折算到具体位成本。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.ShorFactoring97.QftCircuit.source_qft_total_gates"
+        },
+        {
+          "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.modExpGateCost_cubic"
+        },
+        {
+          "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.modExpSpace_linear"
+        }
+      ],
+      "rank": "C",
+      "target": "按原文 §§3–6 的计费口径核对 QFT 门数与交换、模幂的操作数与工作空间、求阶与离散对数恢复的试验次数。"
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "doi": "10.1137/S0097539795293172",
+  "errata": [
+    {
+      "assessment": {
+        "basis": "known-mistakes m001 (original_classification typo) records the omitted Hadamards and swaps; this review verified in the locked public package that source_qft_total_gates states the corrected total l + l(l-1)/2 + l/2 and that printed_total_one_wire_counterexample states GateCount (localProgramCircuit (localQFT 1)) = 1 while the printed formula gives 0. No local source transcription was available, so the status is documented rather than confirmed by a fresh reading of the PDF.",
+        "status": "documented"
+      },
+      "claims": [
+        "c004"
+      ],
+      "classification": "typo",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/ShorFactoring97/QftCircuit/SourceGateCount.lean",
+          "fqn": "Qatlib.Papers.ShorFactoring97.QftCircuit.source_qft_total_gates"
+        },
+        {
+          "file": "Qatlib/Papers/ShorFactoring97/QftCircuit/SourceGateCount.lean",
+          "fqn": "Qatlib.Papers.ShorFactoring97.QftCircuit.printed_total_one_wire_counterexample"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/quant-ph/9508027v2",
+          "https://arxiv.org/abs/quant-ph/9508027v2",
+          "https://doi.org/10.1137/S0097539795293172"
+        ],
+        "locator": "Section 4, Eq. (4.4) and the sentence \"we thus need to use l(l − 1)/2 quantum gates\""
+      },
+      "summary": "原文称 q = 2^l 的量子 Fourier 变换只需 l(l−1)/2 个量子门，但该计数只数了受控相位门，漏计 l 个 Hadamard 门以及可选的 floor(l/2) 个末位交换门；实际局部门词总数为 l + l(l−1)/2 + floor(l/2)，l = 1 时打印值 0 与实际 1 个门直接冲突。修正后仍为 O(l²)，不影响分解的指数加速。"
+    }
+  ],
+  "id": "ShorFactoring97",
+  "relations": [
+    {
+      "kind": "cites",
+      "note": "[1] L. M. Adleman (1994), Algorithmic number theory—The complexity contribution, in Proceedings of the 35th Annual Symposium on Foundations of Computer Science, IEEE Computer Society Press, Los Alamitos, CA, pp. 88–113.",
+      "target": "ext:17547"
+    },
+    {
+      "kind": "cites",
+      "note": "[2] L. M. Adleman and K. S. McCurley (1995), Open problems in number-theoretic complexity II, in Proceedings of the 1994 Algorithmic Number Theory Symposium, Ithaca, NY, May 6–9, Lecture Notes in Computer Science, L. M. Adleman and M.-D. Huang, eds., Springer, to appear.",
+      "target": "ext:17548"
+    },
+    {
+      "kind": "cites",
+      "note": "[3] A. Barenco, C. H. Bennett, R. Cleve, D. P. DiVincenzo, N. Margolus, P. Shor, T. Sleator, J. A. Smolin, and H. Weinfurter (1995a), Elementary gates for quantum computation, Phys. Rev. A, 52, pp. 3457–3467.",
+      "target": "ElemGates95"
+    },
+    {
+      "kind": "cites",
+      "note": "[4] A. Barenco, D. Deutsch, A. Ekert, and R. Jozsa (1995b), Conditional quantum dynamics and logic gates, Phys. Rev. Lett., 74, pp. 4083–4086.",
+      "target": "ext:17550"
+    },
+    {
+      "kind": "cites",
+      "note": "[5] P. Benioff (1980), The computer as a physical system: A microscopic quantum mechanical Hamiltonian model of computers as represented by Turing machines, J. Statist. Phys., 22, pp. 563–591.",
+      "target": "ext:17551"
+    },
+    {
+      "kind": "cites",
+      "note": "[6] (1982a), Quantum mechanical Hamiltonian models of Turing machines, J. Statist. Phys., 29, pp. 515–546.",
+      "target": "ext:17552"
+    },
+    {
+      "kind": "cites",
+      "note": "[7] (1982b), Quantum mechanical Hamiltonian models of Turing machines that dissipate no energy, Phys. Rev. Lett., 48, pp. 1581–1585.",
+      "target": "ext:17553"
+    },
+    {
+      "kind": "cites",
+      "note": "[8] C. H. Bennett (1973), Logical reversibility of computation, IBM J. Res. Develop., 17, pp. 525–532.",
+      "target": "ext:17554"
+    },
+    {
+      "kind": "cites",
+      "note": "[9] (1989), Time/space trade-ofs for reversible computation, SIAM J. Comput., 18, pp. 766–776.",
+      "target": "ext:17555"
+    },
+    {
+      "kind": "cites",
+      "note": "[10] C. H. Bennett, E. Bernstein, G. Brassard, and U. Vazirani (1994), Strengths and weaknesses of quantum computing, preprint.",
+      "target": "QWeakness97"
+    },
+    {
+      "kind": "cites",
+      "note": "[11] C. H. Bennett, G. Brassard, S. Popescu, B. Schumacher, J. A. Smolin, and W. K. Wooters (1995), Purification of noisy entanglement, and faithful teleportation via noisy channels, Phys. Rev. Lett., to appear.",
+      "target": "ext:17557"
+    },
+    {
+      "kind": "cites",
+      "note": "[12] E. Bernstein and U. Vazirani (1993), Quantum complexity theory, in Proceedings of the 25th Annual ACM Symposium on Theory of Computing, ACM, New York, pp. 11–20.",
+      "target": "ext:17558"
+    },
+    {
+      "kind": "cites",
+      "note": "[13] A. Berthiaume and G. Brassard (1992a), The quantum challenge to structural complexity theory, in Proceedings of the Seventh Annual Structure in Complexity Theory Conference, IEEE Computer Society Press, Los Alamitos, CA, pp. 132–137.",
+      "target": "ext:17559"
+    },
+    {
+      "kind": "cites",
+      "note": "[14] (1992b), Oracle quantum computing, in Proceedings of the Workshop on Physics of Computation: PhysComp ’92, IEEE Computer Society Press, Los Alamitos, CA, pp. 195–199.",
+      "target": "ext:17560"
+    },
+    {
+      "kind": "cites",
+      "note": "[15] A. Berthiaume, D. Deutsch, and R. Jozsa (1994), The stabilisation of quantum computations, in Proceedings of the Workshop on Physics of Computation: PhysComp ’94, IEEE Computer Society Press, Los Alamitos, CA, pp. 60–62.",
+      "target": "ext:17561"
+    },
+    {
+      "kind": "cites",
+      "note": "[16] M. Biafore (1994), Can quantum computers have simple Hamiltonians, in Proceedings of the Workshop on Physics of Computation: PhysComp ’94, IEEE Computer Society Press, Los Alamitos, CA, pp. 63–68.",
+      "target": "ext:17562"
+    },
+    {
+      "kind": "cites",
+      "note": "[17] D. Boneh and R. J. Lipton (1995), Quantum cryptanalysis of hidden linear functions, Advances in Cryptology—CRYPTO ’95, Proceedings of the 15th Annual International Cryptology Conference, Santa Barbara, CA, Aug. 27–31, D. Coppersmith, ed. Springer, pp. 424–437.",
+      "target": "ext:17563"
+    },
+    {
+      "kind": "cites",
+      "note": "[18] J. F. Canny and J. Reif (1987), New lower bound techniques for robot motion planning problems, in Proceedings of the 28th Annual Symposium on Foundations of Computer Science, IEEE Computer Society Press, Los Alamitos, CA, pp. 49–60.",
+      "target": "ext:17564"
+    },
+    {
+      "kind": "cites",
+      "note": "[19] J. Choi, J. Sellen, and C.-K. Yap (1995), Precision-sensitive Euclidean shortest path in 3-space, in Proceedings of the 11th Annual Symposium on Computational Geometry, ACM, New York, pp. 350–359.",
+      "target": "ext:17565"
+    },
+    {
+      "kind": "cites",
+      "note": "[20] I. L. Chuang, R. Laflamme, P. W. Shor, and W. H. Zurek (1995), Quantum computers, factoring and decoherence, Science, 270, pp. 1635–1637.",
+      "target": "ext:17566"
+    },
+    {
+      "kind": "cites",
+      "note": "[21] I. L. Chuang and Y. Yamamoto (1995), A simple quantum computer, Phys. Rev. A, 52, pp. 3489–3496.",
+      "target": "ext:17567"
+    },
+    {
+      "kind": "cites",
+      "note": "[22] A. Church (1936), An unsolvable problem of elementary number theory, Amer. J. Math., 58, pp. 345– 363.",
+      "target": "ext:17568"
+    },
+    {
+      "kind": "cites",
+      "note": "[23] J. I. Cirac and P. Zoller (1995), Quantum computations with cold trapped ions, Phys. Rev. Lett., 74, pp. 4091–4094.",
+      "target": "ext:17569"
+    },
+    {
+      "kind": "cites",
+      "note": "[24] R. Cleve (1994), A note on computing Fourier transforms by quantum programs, preprint.",
+      "target": "ext:17570"
+    },
+    {
+      "kind": "cites",
+      "note": "[25] D. Coppersmith (1994), An approximate Fourier transform useful in quantum factoring, IBM Research Report RC 19642.",
+      "target": "ext:17571"
+    },
+    {
+      "kind": "cites",
+      "note": "[26] D. Deutsch (1985), Quantum theory, the Church–Turing principle and the universal quantum computer, Proc. Roy. Soc. London Ser. A, 400, pp. 96–117.",
+      "target": "ext:17572"
+    },
+    {
+      "kind": "cites",
+      "note": "[27] (1989), Quantum computational networks, Proc. Roy. Soc. London Ser. A, 425, pp. 73–90.",
+      "target": "ext:17573"
+    },
+    {
+      "kind": "cites",
+      "note": "[28] D. Deutsch, A. Barenco, and A. Ekert (1995), Universality of quantum computation, Proc. Roy. Soc. London Ser. A, 449, pp. 669-677.",
+      "target": "ext:17574"
+    },
+    {
+      "kind": "cites",
+      "note": "[29] D. Deutsch and R. Jozsa (1992), Rapid solution of problems by quantum computation, Proc. Roy. Soc. London Ser. A, 439, pp. 553–558.",
+      "target": "ext:17575"
+    },
+    {
+      "kind": "cites",
+      "note": "[30] D. P. DiVincenzo (1995), Two-bit gates are universal for quantum computation, Phys. Rev. A, 51, pp. 1015–1022.",
+      "target": "ext:17576"
+    },
+    {
+      "kind": "cites",
+      "note": "[31] A. Ekert and R. Jozsa (1995), Shor’s quantum algorithm for factorising numbers, Rev. Mod. Phys., to appear.",
+      "target": "ext:17577"
+    },
+    {
+      "kind": "cites",
+      "note": "[32] R. Feynman (1982), Simulating physics with computers, Internat. J. Theoret. Phys., 21, pp. 467–488.",
+      "target": "ext:17578"
+    },
+    {
+      "kind": "cites",
+      "note": "[33] (1986), Quantum mechanical computers, Found. Phys., 16, pp. 507–531. Originally appeared in Optics News (February 1985), pp. 11–20.",
+      "target": "ext:17579"
+    },
+    {
+      "kind": "cites",
+      "note": "[34] E. Fredkin and T. Toffoli (1982), Conservative logic, Internat. J. Theoret. Phys., 21, pp. 219–253.",
+      "target": "ext:17580"
+    },
+    {
+      "kind": "cites",
+      "note": "[35] D. M. Gordon (1993), Discrete logarithms in GF(p) using the number field sieve, SIAM J. Discrete Math., 6, pp. 124–139.",
+      "target": "ext:17581"
+    },
+    {
+      "kind": "cites",
+      "note": "[36] G. H. Hardy and E. M. Wright (1979), An Introduction to the Theory of Numbers, Fifth ed., Oxford University Press, New York.",
+      "target": "ext:17582"
+    },
+    {
+      "kind": "cites",
+      "note": "[37] J. Hartmanis and J. Simon (1974), On the power of multiplication in random access machines, in Proceedings of the 15th Annual Symposium on Switching and Automata Theory, IEEE Computer Society, Long Beach, CA, pp. 13–23.",
+      "target": "ext:17583"
+    },
+    {
+      "kind": "cites",
+      "note": "[38] A. Karatsuba and Yu. Ofman (1962), Multiplication of multidigit numbers on automata, Dokl. Akad. Nauk SSSR, 145, pp. 293–294 (in Russian). English translation in Sov. Phys. Dokl., 7 (1963), pp. 595–596.",
+      "target": "ext:17584"
+    },
+    {
+      "kind": "cites",
+      "note": "[39] D. E. Knuth (1981), The Art of Computer Programming, Vol. 2: Seminumerical Algorithms, Second ed., Addison-Wesley.",
+      "target": "ext:17585"
+    },
+    {
+      "kind": "cites",
+      "note": "[40] E. Knill (1995), personal communication.",
+      "target": "ext:17586"
+    },
+    {
+      "kind": "cites",
+      "note": "[41] R. Landauer (1995a), Is quantum mechanics useful? Philos. Trans. Roy. Soc. London Ser. A, to appear.",
+      "target": "ext:17587"
+    },
+    {
+      "kind": "cites",
+      "note": "[42] (1995b), Is quantum mechanically coherent computation useful? in Proceedings of the Drexel-4 Symposium on Quantum Nonintegrability—Quantum Classical Correspondence, D. H. Feng and B-L. Hu, eds., International Press, to appear.",
+      "target": "ext:17588"
+    },
+    {
+      "kind": "cites",
+      "note": "[43] Y. Lecerf (1963), Machines de Turing r´eversibles. R´ecursive insolubilit´e en n ∈ N de l’´equation u = θ<sup>n</sup>u, o\\`u θ est un isomorphisme de codes, C. R. Acad. Fran¸caise Sci., 257, pp. 2597–2600.",
+      "target": "ext:17589"
+    },
+    {
+      "kind": "cites",
+      "note": "[44] A. K. Lenstra and H. W. Lenstra, Jr., eds. (1993), The Development of the Number Field Sieve, Lecture Notes in Mathematics, Vol. 1554, Springer.",
+      "target": "ext:17590"
+    },
+    {
+      "kind": "cites",
+      "note": "[45] A. K. Lenstra, H. W. Lenstra, Jr., M. S. Manasse, and J. M. Pollard (1990), The number field sieve, in Proceedings of the 22nd Annual ACM Symposium on Theory of Computing, ACM, New York, pp. 564–572. An expanded version appeared in Lenstra and Lenstra [1993], pp. 11–42.",
+      "target": "ext:17591"
+    },
+    {
+      "kind": "cites",
+      "note": "[46] R. Y. Levine and A. T. Sherman (1990), A note on Bennett’s time-space tradeof for reversible computation, SIAM J. Comput., 19, pp. 673–677.",
+      "target": "ext:17592"
+    },
+    {
+      "kind": "cites",
+      "note": "[47] S. Lloyd (1993), A potentially realizable quantum computer, Science, 261, pp. 1569–1571.",
+      "target": "ext:17593"
+    },
+    {
+      "kind": "cites",
+      "note": "[48] (1994), Envisioning a quantum supercomputer, Science, 263, p. 695.",
+      "target": "ext:17594"
+    },
+    {
+      "kind": "cites",
+      "note": "[49] (1995), Almost any quantum logic gate is universal, Phys. Rev. Lett., 75, pp. 346–349.",
+      "target": "ext:17595"
+    },
+    {
+      "kind": "cites",
+      "note": "[50] N. Margolus (1986), Quantum computation, Ann. New York Acad. Sci., 480, pp. 487–497.",
+      "target": "ext:17596"
+    },
+    {
+      "kind": "cites",
+      "note": "[51] (1990), Parallel quantum computation, in Complexity, Entropy and the Physics of Information, Santa Fe Institute Studies in the Sciences of Complexity, Vol. VIII, W. H. Zurek, ed., Addison Wesley, pp. 273–287.",
+      "target": "ext:17597"
+    },
+    {
+      "kind": "cites",
+      "note": "[52] G. L. Miller (1976), Riemann’s hypothesis and tests for primality, J. Comput. System Sci., 13, pp. 300– 317.",
+      "target": "ext:17598"
+    },
+    {
+      "kind": "cites",
+      "note": "[53] A. M. Odlyzko (1995), personal communication.",
+      "target": "ext:17599"
+    },
+    {
+      "kind": "cites",
+      "note": "[54] G. M. Palma, K.-A. Suominen, and A. K. Ekert (1995), Quantum computers and dissipation, Proc. Roy. Soc. London Ser. A, submitted.",
+      "target": "ext:17600"
+    },
+    {
+      "kind": "cites",
+      "note": "[55] A. Peres (1993), Quantum Theory: Concepts and Methods, Kluwer Academic Publishers.",
+      "target": "ext:17601"
+    },
+    {
+      "kind": "cites",
+      "note": "[56] C. Pomerance (1987), Fast, rigorous factorization and discrete logarithm algorithms, in Discrete Algorithms and Complexity, Proceedings of the Japan–US Joint Seminar, June 4–6, 1986, Kyoto, D. S. Johnson, T. Nishizeki, A. Nozaki, and H. S. Wilf, eds., Academic Press, pp. 119–143.",
+      "target": "ext:17602"
+    },
+    {
+      "kind": "cites",
+      "note": "[57] E. Post (1936), Finite combinatory processes. Formulation I., J. Symbolic Logic, 1, pp. 103–105.",
+      "target": "ext:17603"
+    },
+    {
+      "kind": "cites",
+      "note": "[58] R. L. Rivest, A. Shamir, and L. Adleman (1978), A method of obtaining digital signatures and public-key cryptosystems, Comm. Assoc. Comput. Mach., 21, pp. 120–126.",
+      "target": "ext:17604"
+    },
+    {
+      "kind": "cites",
+      "note": "[59] L. A. Rubel (1989), Digital simulation of analog computation and Church’s thesis, J. Symbolic Logic, 54, pp. 1011–1017.",
+      "target": "ext:17605"
+    },
+    {
+      "kind": "cites",
+      "note": "[60] A. Schonhage ¨ (1982), Asymptotically fast algorithms for the numerical multiplication and division of polynomials with complex coeficients, in Computer Algebra EUROCAM ’82, Lecture Notes in Computer Science, Vol. 144, J. Calmet, ed., Springer, pp. 3–15.",
+      "target": "ext:17606"
+    },
+    {
+      "kind": "cites",
+      "note": "[61] A. Schonhage, A. F. W. Grotefeld, and E. Vetter ¨ (1994), Fast Algorithms: A Multitape Turing Machine Implementation, B. I. Wissenschaftsverlag, Mannheim, Germany.",
+      "target": "ext:17607"
+    },
+    {
+      "kind": "cites",
+      "note": "[62] A. Schonhage and V. Strassen ¨ (1971), Schnelle Multiplikation grosser Zahlen, Computing, 7, pp. 281–292.",
+      "target": "ext:17608"
+    },
+    {
+      "kind": "cites",
+      "note": "[63] P. W. Shor (1994), Algorithms for quantum computation: Discrete logarithms and factoring, in Pro ceedings of the 35th Annual Symposium on Foundations of Computer Science, IEEE Computer Society Press, Los Alamitos, CA, pp. 124–134.",
+      "target": "ext:17609"
+    },
+    {
+      "kind": "cites",
+      "note": "[64] (1995), Scheme for reducing decoherence in quantum memory, Phys. Rev. A, 52, pp. 2493–2496.",
+      "target": "ext:17610"
+    },
+    {
+      "kind": "cites",
+      "note": "[65] D. Simon (1994), On the power of quantum computation, in Proceedings of the 35th Annual Symposium on Foundations of Computer Science, IEEE Computer Society Press, Los Alamitos, CA, pp. 116– 123.",
+      "target": "ext:17611"
+    },
+    {
+      "kind": "cites",
+      "note": "[66] T. Sleator and H. Weinfurter (1995), Realizable universal quantum logic gates, Phys. Rev. Lett., 74, pp. 4087–4090.",
+      "target": "ext:17612"
+    },
+    {
+      "kind": "cites",
+      "note": "[67] R. Solovay (1995), personal communication.",
+      "target": "ext:17613"
+    },
+    {
+      "kind": "cites",
+      "note": "[68] K. Steiglitz (1988), Two non-standard paradigms for computation: Analog machines and cellular automata, in Performance Limits in Communication Theory and Practice, Proceedings of the NATO Advanced Study Institute, Il Ciocco, Castelvecchio Pascoli, Tuscany, Italy, July 7–19, 1986, J. K. Skwirzynski, ed., Kluwer Academic Publishers, pp. 173–192.",
+      "target": "ext:17614"
+    },
+    {
+      "kind": "cites",
+      "note": "[69] W. G. Teich, K. Obermayer, and G. Mahler (1988), Structural basis of multistationary quantum systems II: Efective few-particle dynamics, Phys. Rev. B, 37, pp. 8111–8121.",
+      "target": "ext:17615"
+    },
+    {
+      "kind": "cites",
+      "note": "[70] T. Toffoli (1980), Reversible computing, in Automata, Languages and Programming, Seventh Colloquium, Lecture Notes in Computer Science, Vol. 84, J. W. de Bakker and J. van Leeuwen, eds., Springer, pp. 632–644.",
+      "target": "ext:17616"
+    },
+    {
+      "kind": "cites",
+      "note": "[71] A. M. Turing (1936), On computable numbers, with an application to the Entscheidungsproblem, Proc. London Math. Soc. (2), 42, pp. 230–265. Corrections in Proc. London Math. Soc. (2), 43 (1937), pp. 544–546.",
+      "target": "ext:17617"
+    },
+    {
+      "kind": "cites",
+      "note": "[72] W. G. Unruh (1995), Maintaining coherence in quantum computers, Phys. Rev. A, 51, pp. 992–997.\nP. van Emde Boas (1990), Machine models and simulations, in Handbook of Theoretical Computer Science, Vol. A, J. van Leeuwen, ed., Elsevier, Amsterdam, pp. 1–66.",
+      "target": "ext:17618"
+    },
+    {
+      "kind": "cites",
+      "note": "[73] A. Vergis, K. Steiglitz, and B. Dickinson (1986), The complexity of analog computation, Math. Comput. Simulation, 28, pp. 91–113.",
+      "target": "ext:17619"
+    },
+    {
+      "kind": "cites",
+      "note": "[74] A. Yao (1993), Quantum circuit complexity, in Proceedings of the 34th Annual Symposium on Foundations of Computer Science, IEEE Computer Society Press, Los Alamitos, CA, pp. 352–361.",
+      "target": "ext:17620"
+    }
+  ],
+  "source": {
+    "kind": "paper",
+    "sha256": "00c9bfed12df25a338b0131d39fd04b6630cce30d522e1d074efb00d5736b3de",
+    "url": "https://arxiv.org/abs/quant-ph/9508027v2",
+    "version": "v2"
+  },
+  "summary": "The paper gives polynomial-time quantum algorithms for integer factorization and discrete logarithms, the two problems underlying then-proposed cryptosystems. It sets up a reversible gate-array model, constructs the quantum Fourier transform over Z_{2^l} from Hadamard and controlled phase gates, and implements reversible modular exponentiation in O(l^2 log l log log l) time and O(l log l log log l) space. Factoring reduces to order finding: the order-finding circuit prepares a uniform superposition, computes x^a mod n reversibly and applies the QFT, and continued-fraction post-processing recovers the order with probability at least φ(r)/(3r), giving an O((log n)^2 log log n log log log n)-step factoring algorithm with success probability at least 1 − 1/2^{k−1}. The discrete-log algorithm uses two registers in uniform superposition, computes g^a x^{−b} mod p, applies two QFTs, shows that good outputs occur with constant probability (at least 1/480), and recovers r by rounding d/q to a multiple of 1/(p−1), dividing modulo p−1, and combining residues over prime powers of p−1 with the Chinese remainder theorem, testing each CRT candidate by g^r = x.",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "statement": "For every splitter and fuel, any factorization returned by factorWithDepth is a list of primes whose product is n; the number of splitter calls satisfies 2^(calls + 1) ≤ n; and if 0 < n ≤ fuel and the splitter is complete through n, the recursion returns a factorization."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "statement": "For n ≥ 2, any factorization returned by factorWithSplitter is a list of primes whose product is n, the recursion makes at most log2 n − 1 splitter calls, and it returns a factorization whenever the splitter is complete through n."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s005",
+      "statement": "If d is a proper factor of n, then 1 < n / d < n."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s006",
+      "statement": "For all l and a, the bit count bitCount l a is at most l."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s007",
+      "statement": "The zero-cost ledger is not coherent with the powering stage: modExpGateCost mulCostFromAdder 1 0 = 0, while powBySquare 3 (−1) 1 1 1 (−1) = −1 ≠ 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s008",
+      "statement": "For w in ZMod n and b ∈ ℕ, (if b is odd then w else 0) = (b mod 2) · w."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s009",
+      "statement": "The accepted-count component of scanAccept is bounded by the length of the scanned list."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s010",
+      "statement": "If scanAccept returns c, then c occurs in the list and satisfies the acceptance predicate."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s011",
+      "statement": "If exactly one element of the list satisfies the acceptance predicate, scanAccept returns that element."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s012",
+      "statement": "For N > 0, N² ≤ 2^t implies (N − 1)² < 2^t."
+    },
+    {
+      "aspects": [
+        "circuit"
+      ],
+      "id": "s013",
+      "statement": "The source circuit sourceCirc N q has query count 1 and gate count 2."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.CfOrder.composite_dlog_actual_line_law"
+    },
+    {
+      "claims": [
+        "c015"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.CfOrder.composite_dlog_actual_verification_work"
+    },
+    {
+      "claims": [
+        "c015"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.CfOrder.composite_dlog_counted_bezout_decoder"
+    },
+    {
+      "claims": [
+        "c011",
+        "c012"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.CfOrder.composite_dlog_explicit_character_and_real_program"
+    },
+    {
+      "claims": [
+        "c015"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.CfOrder.composite_dlog_fresh_verified_success"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.CfOrder.composite_dlog_same_sampling_resource_ledger"
+    },
+    {
+      "claims": [
+        "c008",
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.CfOrder.continued_fraction_bad_output_soundness_and_work"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.CfOrder.continued_fraction_unique_window_decode_and_counts"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.CyclicRecovery.cyclic_actual_sampling_semantics_cost"
+    },
+    {
+      "claims": [
+        "c007",
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.CyclicRecovery.cyclic_period_born_uniform_multiples"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.JointDlog.composite_dlog_mod_six_real_consumer"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.ReductionCore.pair_lcm_twenty_one_non_coprime_factor_consumer"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.ReductionCore.random_base_verified_fresh_failure_consumer"
+    },
+    {
+      "claims": [
+        "c017"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.DlogCRTRecovery.dlogCrtRecovery"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.DlogDivBudget.DlogGoodPairCounting_proof"
+    },
+    {
+      "claims": [
+        "c017"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.DlogDivBudget.DlogPrimePowerDivisibility_proof"
+    },
+    {
+      "claims": [
+        "c017"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.DlogDivBudget.dlogTSampleTail"
+    },
+    {
+      "claims": [
+        "c017"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.DlogDivBudget.dlogUniformGoodDivisibility"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.DlogGoodProb.DlogGoodOutputProbability_proof"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.DlogGoodProb.Shor1997.DlogGoodCMarginal_proof"
+    },
+    {
+      "claims": [
+        "c017"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.DlogGoodProb.dlogGoodSamplingBudget"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.DlogGoodProb.dlog_good_fiber_rotation"
+    },
+    {
+      "claims": [
+        "c015"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.FactorAlgorithm.DlogCandidateRecovery_proof"
+    },
+    {
+      "claims": [
+        "c011",
+        "c012"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.FactorAlgorithm.DlogTwoDimSamplingLaw_proof"
+    },
+    {
+      "claims": [
+        "c005",
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.FactorAlgorithm.factoringAlgorithm"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.FactorAlgorithm.factoringPreprocessing"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.FactorAlgorithm.factoringRepetitionConsumer"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.FactorAlgorithm.residueAttemptSuccess"
+    },
+    {
+      "claims": [
+        "c005",
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.FactorAlgorithm.residueFactoringAlgorithm"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.FactorAlgorithm.residueFairBitSampler"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.FactorAlgorithm.residueGcdBranch"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.FactorAlgorithm.sampledAttemptSuccess"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.OrderRecovery.bounded_rational_actual_decoder_unique_recovery"
+    },
+    {
+      "claims": [
+        "c006",
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.OrderRecovery.continued_fraction_actual_fresh_order_probability_and_factor_soundness"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.OrderRecovery.continued_fraction_actual_pair_order_and_factor_consumer"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.OrderRecovery.coprime_order_pair_uniform_constant"
+    },
+    {
+      "claims": [
+        "c002",
+        "c007"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.OrderRecovery.modular_order_actual_unitary_and_controlled_power_run"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.OrderRecovery.modular_order_actual_verified_success_lower_bound"
+    },
+    {
+      "claims": [
+        "c007",
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.OrderRecovery.modular_order_born_uniform_orbit_spectrum"
+    },
+    {
+      "claims": [
+        "c002",
+        "c007"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.OrderRecovery.modular_order_exact_query_macro_ledger"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.OrderRecovery.modular_order_fifteen_actual_factor_consumer"
+    },
+    {
+      "claims": [
+        "c006",
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.OrderRecovery.modular_order_verification_work_and_factor_soundness"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.OrderRecovery.pair_lcm_order_actual_fresh_success_bound"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.OrderRecovery.pair_lcm_order_actual_good_event"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.OrderRecovery.pair_lcm_order_soundness_and_actual_work"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.OrderRecovery.random_base_crt_success_bound"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.PeriodSampling.OrderRecovery.random_base_exact_order_factor_characterization"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.PhaseErrorBound.PhaseErrorSum.localDyadicGate_semantics_and_unitary"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.bitVecEquiv_binary_msb_expansion"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_gate_counts_and_wires"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_positive_matrix"
+    },
+    {
+      "claims": [
+        "c015",
+        "c017"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.DlogCRTRecovery.decode_shor_clock_of_good"
+    },
+    {
+      "claims": [
+        "c018"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.DlogCRTRecovery.decode_shor_clock_sound"
+    },
+    {
+      "claims": [
+        "c015"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.DlogCRTRecovery.good_clock_equation"
+    },
+    {
+      "claims": [
+        "c018"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.DlogCRTRecovery.mem_clock_lift_candidates"
+    },
+    {
+      "claims": [
+        "c017"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.DlogCRTRecovery.shor_clock_fold_budget"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.DlogCRTRecovery.shor_clock_single_success"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.DlogGoodProb.source_clock_good_mass"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.DlogGoodProb.source_clock_guard"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.DlogGoodProb.source_decimal_point_bound"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.DlogSamplingLaw.cyclic_dlog_line_law"
+    },
+    {
+      "claims": [
+        "c016"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.DlogSamplingLaw.cyclic_generator_order"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.DlogSamplingLaw.good_record_dlog_recovery"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.DlogSamplingLaw.mulDlogLineLaw"
+    },
+    {
+      "claims": [
+        "c016"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.DlogSamplingLaw.units_prime_pow_dlog"
+    },
+    {
+      "claims": [
+        "c016"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.DlogSamplingLaw.units_prime_pow_generator"
+    },
+    {
+      "claims": [
+        "c016"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.DlogSamplingLaw.units_prime_pow_isCyclic"
+    },
+    {
+      "claims": [
+        "c011",
+        "c016"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.DlogSamplingLaw.units_zmod_line_law"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.FactorAlgorithm.bad_residue_eq_image"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ShorFactoring97.FactorAlgorithm.factorization_depth_spec",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ShorFactoring97.FactorAlgorithm.factorization_splitter_guarantee",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.FactorAlgorithm.nonunit_gcd_success"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ShorFactoring97.FactorAlgorithm.proper_factor_quotient",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.FactorAlgorithm.residueFactor_sound"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.FactorAlgorithm.residueFactor_unit"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.FactorAlgorithm.residueSuccess_ge_units"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.FactorAlgorithm.residue_crt_success"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.FactorAlgorithm.unitResidue_injective"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.addModEquiv_apply"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.bitCount_le",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.classical_ledger_not_coherent_length",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.eraseBySub_eq"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.le_log_mul_log_log"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.modExpGateCost_cubic"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.modExpGateCost_le"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.modExpGateCost_schonhage"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.modExpMultiplications_le"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.modExpSpace_linear"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.modExpSpace_schonhage"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.mulArray_correct"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.mulByAdd_bit",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.mulByAdd_eq"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.mulByAdd_eq_mul"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.mulCostFromAdder_eq"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.mulCostFromAdder_le_square"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.mulModEquiv_apply"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.mulStageEquiv_eq_mulByAdd"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.permOrder_dvd"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.permOrder_le"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.permOrder_minimal"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.permOrder_orbit_injective"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.permOrder_pos"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.permOrder_spec"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.permOrder_toPerm_eq_orderOf"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.perm_fiber_iff"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.powBySquare_bit"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.powBySquare_eq"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.powModArray_eq"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.powModArray_full"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.powStageEquiv_apply"
+    },
+    {
+      "claims": [
+        "c008",
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.residue_window_actual_decoder_recovery"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.residue_window_implies_rational_window"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.scanAccept_count",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.scanAccept_sound",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.scanAccept_unique",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.sourceRationalDecode_count"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.sourceRationalDecode_sound"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.sourceRational_accept_unique"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.source_amp"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.source_clock_halfwindow_guard",
+      "supplemental": "s012"
+    },
+    {
+      "claims": [
+        "c008",
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.source_clock_residue_window_actual_decoder_recovery"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.source_compute"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.source_counts",
+      "supplemental": "s013"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.source_joint"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.source_marginal"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.source_norm"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.source_prepare"
+    },
+    {
+      "claims": [
+        "c008",
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.source_rational_actual_decoder_unique_recovery"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.source_run"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.OrderRecovery.source_unitary"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.QftCircuit.printed_total_one_wire_counterexample"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.QftCircuit.source_qft_matrix"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.QftCircuit.source_qft_phase_gates"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.QftCircuit.source_qft_quadratic"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.QftCircuit.source_qft_total_gates"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.QftSlice.qft2Gates"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.QftSlice.qftGatesIsFormula"
+    }
+  ],
+  "title": "Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer",
+  "venue": "SIAM J. Comput. 26(5), 1484-1509 (1997); FOCS 1994 preliminary version pp. 124-134; DOI 10.1137/S0097539795293172",
+  "year": "1997"
+}

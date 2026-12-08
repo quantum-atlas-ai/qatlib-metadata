@@ -1,0 +1,234 @@
+{
+  "authors": [
+    "Dmitry Gavinsky"
+  ],
+  "cite_key": "NearHamilton04",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c001",
+      "locator": "Section 3, equation (1), Figure 1 and Section 3.1",
+      "statement": "Under the paper’s stated finite-group membership and normal-subgroup oracle assumptions, a polynomial bound on the index of the normalizer intersection implies a polynomial-time quantum solution of the hidden subgroup problem."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c002",
+      "locator": "Section 4, Figure 2 and its success-probability argument",
+      "statement": "For a hidden subgroup H of a finite group G, if the index of H M_G in G is at most d, the source’s randomized quotient reduction succeeds with probability at least 1−δ under the normal-subgroup oracle assumption."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c004",
+      "locator": "Section 1.1; Sections 3 and 4.1",
+      "statement": "The polynomial-time result extends beyond poly-near-Hamiltonian groups to instances whose hidden subgroup satisfies a polynomial bound on [G : H M_G], subject to the source’s normal-subgroup computation assumptions."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c006",
+      "locator": "Section 4, page 5, displayed coset-intersection equivalence",
+      "statement": "For a subgroup H₀ and a normal subgroup M_G, the coset aM_G intersects H₀ if and only if a belongs to the subgroup H₀M_G."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c007",
+      "locator": "Section 3, pages 3–4, quotient-membership argument",
+      "statement": "The nonempty intersections of a subgroup with cosets of a normal subgroup have equal cardinalities; this supplies the probability estimate in the quotient-membership argument."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "No composition of runtime or error across backend calls; the polynomial bound is taken from the paper rather than derived.",
+      "covered_by": [],
+      "rank": "D",
+      "target": "Polynomial in log |G| under the group access assumptions and a polynomial quotient or hidden-image index."
+    },
+    "circuit": {
+      "boundary": "NormalRoutine models results through an abstract contract. It supplies no quantum realization.",
+      "covered_by": [],
+      "rank": "D",
+      "target": "Quantum subgroup routines on cyclic and final preimages, with restricted hiding oracle and the required QFTs."
+    },
+    "math": {
+      "boundary": "Correctness is conditional on the abstract NormalRoutine contract and on a supplied generating set for the normalizer intersection. Uniform sampling, concentration and backend failure are unproved; complete enumeration and exact one-draw cardinality are covered.",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.NearHamilton04.QuotientHSP.accept_eq_true_iff"
+        },
+        {
+          "fqn": "Qatlib.Papers.NearHamilton04.QuotientHSP.extending_draw_cardinality"
+        },
+        {
+          "fqn": "Qatlib.Papers.NearHamilton04.QuotientHSP.recover_generates"
+        },
+        {
+          "fqn": "Qatlib.Papers.NearHamilton04.QuotientHSP.recover_univ_generates"
+        }
+      ],
+      "rank": "C",
+      "target": "Figures 1-2: correctness of generator reconstruction over the full and bounded-index quotient cases, via the subgroup-normalizer intersection."
+    },
+    "resource": {
+      "boundary": "The verified counting inequality is a single-draw property. No end-to-end query or gate budget is formalized.",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.NearHamilton04.QuotientHSP.extending_draw_cardinality"
+        }
+      ],
+      "rank": "D",
+      "target": "Quotient draws, membership tests and applications of the normal HSP subroutine in Figures 1-2."
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "errata": [
+    {
+      "assessment": {
+        "basis": "Assessment of the statement or argument at §4 and Figure 2, line 3 in the pinned source, with the calculation or hypotheses recorded in this finding.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c002"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/NearHamilton04/QuotientHSP.lean",
+          "fqn": "Qatlib.Papers.NearHamilton04.QuotientHSP.extending_draw_cardinality"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://users.math.cas.cz/~gavinsky/papers/HSP-Near-Ham.pdf"
+        ],
+        "locator": "§4 and Figure 2, line 3"
+      },
+      "summary": "The printed 4nd ln(1/δ) repetitions do not suffice for all δ in (0,1). For G=H=S3, M_G=1, d=1 and δ=0.99 the bound rounds up to one, yet no single element generates S3. A bound must retain a term for the required subgroup growth steps as well as the confidence term."
+    },
+    {
+      "assessment": {
+        "basis": "Assessment of the statement or argument at §2, §3.1 and §4.1 in the pinned source, with the calculation or hypotheses recorded in this finding.",
+        "status": "documented"
+      },
+      "claims": [
+        "c001",
+        "c002"
+      ],
+      "classification": "boundary",
+      "id": "e002",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/NearHamilton04/QuotientHSP.lean",
+          "fqn": "Qatlib.Papers.NearHamilton04.QuotientHSP.recover_generates"
+        }
+      ],
+      "source": {
+        "evidence_urls": [
+          "https://users.math.cas.cz/~gavinsky/papers/HSP-Near-Ham.pdf"
+        ],
+        "locator": "§2, §3.1 and §4.1"
+      },
+      "summary": "The final normal-HSP call is on the full preimage HM_G, whereas §§3.1 and 4.1 explicitly list the backend on cyclic preimages. Figure 2 also needs a known generating set for M_G, quotient representatives, effective group operations and an implementable near-uniform or uniform sampler. An index bound alone supplies none of those interfaces."
+    }
+  ],
+  "id": "NearHamilton04",
+  "relations": [],
+  "source": {
+    "kind": "paper",
+    "sha256": "09dc1f4cc8f7e63ababf20ba26b2f93a7fd73ea371698b04504c436a1b5c6c5d",
+    "url": "https://users.math.cas.cz/~gavinsky/papers/HSP-Near-Ham.pdf"
+  },
+  "summary": "Gavinsky (2004) gives a quantum algorithm for the hidden subgroup problem on poly-near-Hamiltonian groups: finite groups in which the hidden subgroup H has H times the normalizer intersection of index at most d = poly(log |G|). A normal-HSP backend combined with quotient sampling recovers generators of H in time polynomial in log |G|, using black-box group operations and subgroup membership queries. The formalization covers the group-access interface (multiplication, inverse, membership correctness), the normal-routine soundness/completeness contract, exact quotient acceptance, generator recovery from generating draws and from complete enumeration, and the single-draw cardinality inequality; the polynomial runtime, sampling concentration and quantum circuit realization are assumed from the paper and not formalized.",
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "scope": "Interface support; no standalone implementation of the oracle.",
+      "statement": "The encoded group-access interface exposes correctness certificates for inversion, multiplication, and subgroup membership. These are projections of the model assumptions, rather than new proofs of the source results."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "scope": "Abstract backend contract, not a construction or performance guarantee.",
+      "statement": "A supplied normal hidden-subgroup routine has soundness and completeness fields specifying the subgroup intersection it returns."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.NearHamilton04.QuotientHSP.GroupAccess.inv_correct",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.NearHamilton04.QuotientHSP.GroupAccess.member_correct",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.NearHamilton04.QuotientHSP.GroupAccess.mul_correct",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.NearHamilton04.QuotientHSP.NormalRoutine.complete",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.NearHamilton04.QuotientHSP.NormalRoutine.sound",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.NearHamilton04.QuotientHSP.accept_eq_true_iff"
+    },
+    {
+      "claims": [
+        "c002",
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.NearHamilton04.QuotientHSP.extending_draw_cardinality"
+    },
+    {
+      "claims": [
+        "c001",
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.NearHamilton04.QuotientHSP.recover_generates"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.NearHamilton04.QuotientHSP.recover_univ_generates"
+    }
+  ],
+  "title": "Quantum Solution to the Hidden Subgroup Problem for Poly-Near-Hamiltonian Groups",
+  "venue": "Quantum Information and Computation 4(3), pp. 229–235",
+  "year": "2004"
+}

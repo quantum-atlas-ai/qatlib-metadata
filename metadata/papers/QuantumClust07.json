@@ -1,0 +1,277 @@
+{
+  "authors": [
+    "Esma Aïmeur",
+    "Gilles Brassard",
+    "Sébastien Gambs"
+  ],
+  "cite_key": "QuantumClust07",
+  "claims": [
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c001",
+      "locator": "Sections 3.1–3.2, Figure 7, and Section 5, Algorithm 3, pp. 4–6",
+      "statement": "The distance-sum oracle compares medoid candidates. On balanced clusters, the analyzed quantum cost concerns the center-update phase of k-medians."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c002",
+      "locator": "Section 3.2, Algorithm 1 (quant find max), Figures 5-6, p. 3",
+      "statement": "Given n datapoints accessible only through a symmetric non-negative distance oracle, quant find max finds the pair of points realizing the diameter after an expected number of queries of order sqrt(p), where p = n^2 is the number of point pairs; hence the total query cost is O(n)."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c003",
+      "locator": "Section 3.2, quant find c smallest values, p. 4",
+      "statement": "Adapting the Durr-Heiligman-Hoyer-Mhalla c-smallest-values algorithm, the c closest neighbours of a point can be found in time Theta(sqrt(cn))."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c004",
+      "locator": "Section 3.2, quant cluster median and Figure 7, p. 4",
+      "statement": "For a set Q_m of m points whose only available information is the pairwise distance (triangle inequality not assumed), the median, defined as the point of Q_m minimizing the sum of distances to all other points, can be computed in total time Theta(m^{3/2}): a Theta(m) distance-sum circuit is combined with Theta(sqrt(m)) applications of the Durr-Hoyer minimum-finding algorithm."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c005",
+      "locator": "Section 4, Algorithm 2 (Div clustering) and its analysis, p. 5",
+      "statement": "If each divisive split produces two subclusters of roughly equal size, the global running time T(n) of divisive clustering with quant find max satisfies T(n) = 2T(n/2) + Theta(n), and therefore T(n) = Theta(n log n)."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c006",
+      "locator": "Section 5, Algorithm 3 (k-medians) and one-iteration analysis, pp. 5-6",
+      "statement": "Assuming the k clusters have roughly equal size n/k, one iteration of quantum k-medians runs in Theta(n^{3/2}/sqrt(k)), because each cluster median of n/k points costs Theta((n/k)^{3/2}) via quant cluster median; this is a factor sqrt(n/k) faster than the classical Theta(n^2/k) cost of computing all k medians, with the convergence rate otherwise unchanged."
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c007",
+      "locator": "Section 6, Algorithm 4 (c-neighbourhood graph construction) and its analysis, pp. 6-7",
+      "statement": "With c held constant, the c-neighbourhood graph of n points can be constructed in total quantum time Theta(n^{3/2}) by applying quant find c smallest values to each datapoint, whereas the black-box arbitrary-metric classical cost is of order Theta(n^2)."
+    }
+  ],
+  "coverage_claims": {
+    "asymptotic": {
+      "boundary": "Only the algebraic step k*(n/k)^{3/2} = n^{3/2}/sqrt(k) underlying the per-iteration budget is formalized; no Big-Theta, Big-O or recurrence analysis is present.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QuantumClust07/MedoidReadout.lean",
+          "fqn": "Qatlib.Papers.QuantumClust07.balanced_medoid_update_budget",
+          "note": "Exact identity groups*(members*sqrt members) = groups*members*sqrt(groups*members/groups) for positive group count."
+        }
+      ],
+      "rank": "C-",
+      "target": "Paper's complexity claims: Theta(m^{3/2}) for the cluster median, Theta(n^{3/2}/sqrt(k)) for one k-medians iteration on balanced clusters, Theta(n log n) for balanced divisive clustering, and Theta(n^{3/2}) for the c-neighbourhood graph with constant c."
+    },
+    "circuit": {
+      "boundary": "Only the arithmetic summation register and its comparison semantics are formalized; no unitary circuit, phase-flip oracle, amplitude amplification or Grover iterate is modeled.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumClust07/MedoidReadout.lean",
+          "fqn": "Qatlib.Papers.QuantumClust07.medoid_score_register_exact",
+          "note": "Finite modular register reproduces the exact distance sum when its width exceeds (card-1)*cap."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumClust07/MedoidReadout.lean",
+          "fqn": "Qatlib.Papers.QuantumClust07.medoid_register_comparison_iff",
+          "note": "Comparing the register values decides medoid membership exactly."
+        }
+      ],
+      "rank": "C-",
+      "target": "Figure 7 distance-sum circuit: accumulate the distances from a candidate to every point of its cluster and read the sum out exactly for comparison."
+    },
+    "math": {
+      "boundary": "No formalization of the Durr-Hoyer minimum-finding success probability or expected query bound; distances are natural-number valued and no real-valued metric or symmetry structure is modeled.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumClust07/MedoidReadout.lean",
+          "fqn": "Qatlib.Papers.QuantumClust07.medoid_exists",
+          "note": "A nonempty finite cluster admits a point minimizing the distance sum (IsMedoid)."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QuantumClust07/MedoidReadout.lean",
+          "fqn": "Qatlib.Papers.QuantumClust07.medoid_score_le",
+          "note": "Bounded pairwise distances imply the distance sum of any candidate is at most (card-1)*cap."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumClust07/MedoidReadout.lean",
+          "fqn": "Qatlib.Papers.QuantumClust07.medoid_score_register_exact",
+          "note": "Under (card-1)*cap < 2^width the register value equals the exact distance sum."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumClust07/MedoidReadout.lean",
+          "fqn": "Qatlib.Papers.QuantumClust07.medoid_register_comparison_iff",
+          "note": "Register comparison of all candidates is equivalent to the candidate being a medoid."
+        }
+      ],
+      "rank": "C",
+      "target": "Fixed paper Sections 3.2 and 5: the medoid of a finite point set as the point minimizing the sum of distances to the other points; existence of such a point; correctness of comparing medoid candidates through the accumulated distance sum in a finite-width register."
+    },
+    "resource": {
+      "boundary": "Only distance-oracle calls are counted; no gate counts, qubit counts, circuit depth, or expected-query analysis of the Grover subroutines appears.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumClust07/MedoidReadout.lean",
+          "fqn": "Qatlib.Papers.QuantumClust07.distance_row_queries_card",
+          "note": "The query set for one row has exactly card-1 elements (the zero self-distance is omitted)."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumClust07/MedoidReadout.lean",
+          "fqn": "Qatlib.Papers.QuantumClust07.distance_trace_cost_eq",
+          "note": "Total trace cost equals trace length times (card-1)."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QuantumClust07/MedoidReadout.lean",
+          "fqn": "Qatlib.Papers.QuantumClust07.balanced_medoid_update_budget",
+          "note": "Rebalances the per-cluster budget k*(n/k)^{3/2} into n^{3/2}/sqrt(k)."
+        }
+      ],
+      "rank": "C-",
+      "target": "Oracle-call accounting of the medoid update: one candidate row costs one query per other point, a trace of t candidates costs t*(card-1), and k clusters of size n/k cost k*(n/k)^{3/2} per center-update phase."
+    }
+  },
+  "coverage_review": {
+    "library_commit": "82d4d0717fe05160bb6a387689ad424c6684bab8",
+    "status": "reviewed"
+  },
+  "doi": "10.1145/1273496.1273497",
+  "errata": [
+    {
+      "assessment": {
+        "basis": "依据哈希固定的 known-mistakes 记录 m001（verification_status = source_boundary_documented）：记录逐字指出 Figure 7 累加整行距离后仅援引 minimum finding，既无寄存器范围也无 success target，影响评级为 local_tightening；target_lean 中的 hwidth : (cluster.card - 1) * cap < 2 ^ width 与 trace 的 cluster.card - 1 计数正是补上的隐含条件。固定的 ICML PDF 在本机不可离线读取，故不作独立确认，状态记为 documented 而非 confirmed。",
+        "status": "documented"
+      },
+      "claims": [
+        "c001"
+      ],
+      "classification": "boundary",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/QuantumClust07/MedoidReadout.lean",
+          "fqn": "Qatlib.Papers.QuantumClust07.medoid_score_register_exact"
+        },
+        {
+          "file": "Qatlib/Papers/QuantumClust07/MedoidReadout.lean",
+          "fqn": "Qatlib.Papers.QuantumClust07.medoid_register_comparison_iff"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://icml.cc/Conferences/2007/proceedings/papers/518.pdf",
+          "https://doi.org/10.1145/1273496.1273497"
+        ],
+        "locator": "Section 3.2, Figure 7 and the paragraph following it (p. 5)"
+      },
+      "summary": "Fig. 7 先把候选行上的全部距离累加（含自身到自身的零距离），随后直接调用最小查找，但未给出累加寄存器的位宽、也未给出成功概率或误差目标；只有在模数大于 (m−1)D 且自距离为零时，有限整数寄存器才与精确距离和一致并正确比较 medoid。"
+    },
+    {
+      "assessment": {
+        "basis": "Algorithm 3 assigns each point to its closest center before replacing the centers. Direct assignment uses nk distance evaluations; the balanced update term is of order n^(3/2)/sqrt(k).",
+        "status": "documented"
+      },
+      "claims": [
+        "c001"
+      ],
+      "classification": "boundary",
+      "id": "e002",
+      "source": {
+        "evidence_urls": [
+          "https://icml.cc/Conferences/2007/proceedings/papers/518.pdf",
+          "https://doi.org/10.1145/1273496.1273497"
+        ],
+        "locator": "Section 5, Algorithm 3 and the paragraph beginning 'In order to analyse the efficiency of one iteration' (p.6)"
+      },
+      "summary": "The balanced-cluster estimate counts center updates and leaves out the assignment phase of Algorithm 3."
+    }
+  ],
+  "id": "QuantumClust07",
+  "relations": [],
+  "source": {
+    "kind": "paper",
+    "sha256": "03b87a1a7d8565819877828d69eea44014eca97dfbbd8dc1f7716eed72fcf211",
+    "url": "https://icml.cc/Conferences/2007/proceedings/papers/518.pdf"
+  },
+  "summary": "Quantum Clustering Algorithms (Aimeur, Brassard & Gambs, ICML 2007) initiates the quantization of classical clustering: in a black-box model where the only access to n datapoints is a symmetric, non-negative distance oracle (triangle inequality not assumed), search steps of standard clustering algorithms are replaced by Grover-type quantum subroutines. The paper adapts quantum maximum finding, which returns the diameter pair after an expected O(n) oracle calls instead of the classical Theta(n^2); adapts the Durr-Heiligman-Hoyer-Mhalla c-smallest-values algorithm, which finds the c nearest neighbours of a point in Theta(sqrt(cn)); and contributes quant cluster median, which computes the medoid of m points in Theta(m^{3/2}) by combining a Theta(m) distance-sum circuit with Theta(sqrt m) minimum-finding applications. These ingredients yield balanced divisive clustering in Theta(n log n), one k-medians iteration on balanced clusters in Theta(n^{3/2}/sqrt(k)) versus Theta(n^2/k) classically, and construction of a c-neighbourhood graph with constant c in Theta(n^{3/2}) versus Theta(n^2). The discussion covers the cost of constructing the distance oracle from data, lower bounds, and possible extensions.",
+  "supplemental_results": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.QuantumClust07.balanced_medoid_update_budget"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumClust07.distance_row_queries_card"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QuantumClust07.distance_trace_cost_eq"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumClust07.medoid_exists"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QuantumClust07.medoid_register_comparison_iff"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QuantumClust07.medoid_score_le"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QuantumClust07.medoid_score_register_exact"
+    }
+  ],
+  "title": "Quantum Clustering Algorithms",
+  "venue": "Proceedings of the 24th International Conference on Machine Learning (ICML 2007), Corvallis, OR, pp. 1–8",
+  "year": "2007"
+}
