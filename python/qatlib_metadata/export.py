@@ -567,8 +567,17 @@ def export_public(
         }
         if transition_digest is not None:
             pairing["transition_sha256"] = transition_digest
-        staged.rename(out)
-    _write_file(receipt, canonical_bytes(pairing))
+        # Receipt must be written before the public tree becomes visible.
+        # On publication failure, remove only this newly created receipt.
+        if receipt.resolve().is_relative_to(out.resolve()):
+            raise ValueError("pairing receipt must be outside its output tree")
+        from .common import atomic_write
+        atomic_write(receipt, canonical_bytes(pairing), raw=True)
+        try:
+            staged.rename(out)
+        except BaseException:
+            receipt.unlink(missing_ok=True)
+            raise
     return pairing
 
 
@@ -620,6 +629,11 @@ def verify_export_receipt(path: Path) -> dict[str, Any]:
         raise ExportError("SHA256SUMS does not match the receipt file set")
     if _tree_digest(actual_files) != pairing.get("tree_sha256"):
         raise ExportError("paired tree digest mismatch")
+    if (pairing["metadata_commit"], pairing["public_commit"]) not in HISTORICAL_PAIRS:
+        transition_sha = pairing.get("transition_sha256")
+        manifest = _load_json_bytes(actual_files["metadata/manifest.json"], "metadata/manifest.json")
+        if not isinstance(transition_sha, str) or not SHA256_RE.fullmatch(transition_sha) or manifest.get("transition_sha256") != transition_sha:
+            raise ExportError("paired release transition digest missing or inconsistent")
     return pairing
 
 

@@ -14,7 +14,7 @@ import re
 import subprocess
 from typing import Any
 
-from .common import DIMENSIONS, atomic_write, digest_bytes, digest_json, read_json
+from .common import DIMENSIONS, atomic_write, canonical_json, digest_bytes, digest_json, read_json
 from .declarations import load_verified_registry
 from .indexes import read_records
 from .schema import validate_paper
@@ -161,6 +161,8 @@ def capture_snapshot(registry_file: Path, repo: Path) -> Snapshot:
         raise ValueError("transition requires a Qatlib compiled registry")
     commit = _git(repo, "rev-parse", "HEAD")
     tree = _git(repo, "rev-parse", "HEAD^{tree}")
+    if manifest.get("commit") != commit:
+        raise ValueError("registry commit differs from snapshot HEAD")
     tracked = set(_git(repo, "ls-tree", "-r", "--name-only", commit).splitlines())
     expected = {p for p in tracked if p.startswith("Qatlib/") and p.endswith(".lean")}
     modules = {r["module"]: r for r in manifest["modules"]}
@@ -197,7 +199,12 @@ def capture_snapshot(registry_file: Path, repo: Path) -> Snapshot:
     dependency_digest = digest_json(inputs)
     imports = {}
     for name, row in modules.items():
-        imports[name] = _local_imports((repo / row["file"]).read_text(encoding="utf-8-sig"))
+        raw = (repo / row["file"]).read_bytes()
+        if digest_bytes(raw) != row["source_sha256"]:
+            raise ValueError(f"registry source changed during capture: {name}")
+        imports[name] = _local_imports(raw.decode("utf-8-sig"))
+    if _git(repo, "rev-parse", "HEAD") != commit or _git(repo, "diff", "--name-only", commit, "--", "Qatlib", "Qatlib.lean", "lean-toolchain", "lakefile.toml", "lakefile.lean", "lake-manifest.json"):
+        raise ValueError("compiled snapshot changed during capture")
     identities = _module_fingerprints(modules, imports, dependency_digest)
     # Include actual elaborated type, statement, source and all module evidence.
     reg_digest = digest_json({"declarations": registry["declarations"],
@@ -233,7 +240,7 @@ def _owner(module: str) -> str | None:
 
 
 def _shared(module: str) -> bool:
-    return module.startswith(("Qatlib.Concepts.", "Qatlib.Foundations."))
+    return module in {"Qatlib.Concepts", "Qatlib.Foundations"} or module.startswith(("Qatlib.Concepts.", "Qatlib.Foundations."))
 
 
 def _draft_records(store: MetadataStore, changes: dict) -> tuple[dict, dict]:
@@ -436,8 +443,14 @@ def check_transition(store: MetadataStore, old: Snapshot, candidate: Snapshot, c
     reused = {}
     for pid in plan["reused"]:
         paper = papers[pid]
-        if original[pid].get("coverage_review", {}).get("status") != "reviewed":
+        prior_review = original[pid].get("coverage_review", {})
+        current_review = paper.get("coverage_review", {})
+        if prior_review.get("status") != "reviewed" or prior_review.get("library_commit") != old.commit:
             raise ValueError(f"unreviewed baseline cannot be reused: {pid}")
+        if ({k:v for k,v in current_review.items() if k != "library_commit"}
+                != {k:v for k,v in prior_review.items() if k != "library_commit"}
+                or current_review.get("library_commit") not in {old.commit, candidate.commit}):
+            raise ValueError(f"reused Paper review changed: {pid}")
         if paper.get("coverage_claims") != original[pid].get("coverage_claims"):
             raise ValueError(f"unchanged Paper grade was altered: {pid}")
         reused[pid] = digest_json(original[pid])
@@ -449,7 +462,8 @@ def check_transition(store: MetadataStore, old: Snapshot, candidate: Snapshot, c
     final_papers = copy.deepcopy(papers)
     for paper in final_papers.values():
         paper["coverage_review"]["library_commit"] = final.commit
-    output = {**changes, "papers": final_papers, "manifest": manifest}
+    artifacts = _curated_artifacts(store, changes)
+    output = {**changes, **artifacts, "papers": final_papers, "manifest": manifest}
     receipt = {"format": VERSION, "plan": plan, "plan_sha256": digest_json(plan),
                "base_digest": store.digest(), "old": old.identity(),
                "candidate": candidate.identity(), "final": final.identity(),
@@ -458,7 +472,9 @@ def check_transition(store: MetadataStore, old: Snapshot, candidate: Snapshot, c
                "unit_sha256": digest_json(units),
                "domains_sha256": digest_json(output.get("domains", store.domains())),
                "manifest_sha256": digest_json(manifest),
-               "artifacts_sha256": digest_json(_curated_artifacts(store, changes))}
+               "artifacts_sha256": digest_json(artifacts),
+               "artifact_file_sha256": {"theorem_notes.json": digest_bytes(canonical_json(artifacts["theorem_notes"])),
+                                        "references.bib": digest_bytes(artifacts["references"].encode("utf-8"))}}
     manifest["transition_sha256"] = digest_json(receipt)
     return output, receipt
 
@@ -478,6 +494,10 @@ def verify_release_records(store: MetadataStore, receipt: dict, snapshot: Snapsh
             or receipt.get("unit_sha256") != digest_json(units)
             or receipt.get("domains_sha256") != digest_json(store.domains())):
         raise ValueError("release records differ from checked transition receipt")
+    artifact_hashes = {name: digest_bytes((store.metadata_root / name).read_bytes())
+                       for name in ("theorem_notes.json", "references.bib")}
+    if receipt.get("artifact_file_sha256") != artifact_hashes:
+        raise ValueError("release artifact byte digest differs from checked transition receipt")
     affected = set(receipt.get("affected", {}))
     reviewed = set(receipt.get("reviews", {}))
     reused = set(receipt.get("reused", {}))
@@ -542,10 +562,12 @@ def main(argv=None) -> int:
                                        source_artifacts=read_json(args.sources))
     from .proposal import _apply_transition_proposal
     preflight=_apply_transition_proposal(args.root, output, receipt, final,
-                                         expected_base=plan["base_digest"], dry_run=args.command=="check")
+                                         expected_base=plan["base_digest"], dry_run=args.command=="check",
+                                         receipt_path=args.out if args.command=="apply" else None)
     if args.command=="check":
         print("Validated isolated Metadata candidate: "+preflight["candidate"])
-    atomic_write(args.out, receipt)
+    if args.command=="check":
+        atomic_write(args.out, receipt)
     return 0
 
 

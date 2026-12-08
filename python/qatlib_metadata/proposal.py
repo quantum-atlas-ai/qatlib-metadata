@@ -93,12 +93,12 @@ def apply_proposal(write_root, proposal, registry):
     return _apply_proposal(write_root, proposal, registry)
 
 
-def _apply_transition_proposal(write_root, changes, receipt, snapshot, *, expected_base, dry_run=False):
+def _apply_transition_proposal(write_root, changes, receipt, snapshot, *, expected_base, dry_run=False, receipt_path=None):
     """Internal writer entered only after transition.check_transition."""
     store = MetadataStore.open(write_root)
     proposal = make_proposal(store, changes, expected_base)
     return _apply_proposal(write_root, proposal, snapshot.registry,
-                           transition=(receipt, snapshot), dry_run=dry_run)
+                           transition=(receipt, snapshot), dry_run=dry_run, receipt_path=receipt_path)
 
 
 def _require_transition(store, changes, registry):
@@ -128,7 +128,7 @@ def _require_transition(store, changes, registry):
         raise ValueError("compiled registry change requires a checked transition")
 
 
-def _apply_proposal(write_root, proposal, registry, *, transition=None, dry_run=False):
+def _apply_proposal(write_root, proposal, registry, *, transition=None, dry_run=False, receipt_path=None):
     """Apply only to the caller's explicitly provided writable v4 checkout.
 
     Validate the complete staged tree before replacing it. Preserve the prior
@@ -175,10 +175,24 @@ def _apply_proposal(write_root, proposal, registry, *, transition=None, dry_run=
             verify_release_records(MetadataStore.open(staging), *transition)
         if dry_run:
             return {"digest":MetadataStore.open(staging).digest(),"candidate":str(staging)}
+        digest=MetadataStore.open(staging).digest()
         backup=staging/"previous-metadata"
-        real.rename(backup)
-        try:target.rename(real)
+        # Prepare a receipt before modifying authoritative data. A failed
+        # receipt write cannot leave an unreceipted production metadata tree.
+        if transition is not None:
+            if receipt_path is None:
+                raise ValueError("transition production write requires receipt_path")
+            receipt_path=Path(receipt_path).resolve()
+            if receipt_path.is_relative_to(real.resolve()) or receipt_path.exists():
+                raise ValueError("receipt must be a new path outside the metadata tree")
+            atomic_write(receipt_path, transition[0])
+        try:
+            real.rename(backup)
+            try:target.rename(real)
+            except BaseException:
+                backup.rename(real)
+                raise
         except BaseException:
-            backup.rename(real)
+            if transition is not None:receipt_path.unlink(missing_ok=True)
             raise
-        return {"digest":MetadataStore.open(root).digest(),"backup":str(backup)}
+        return {"digest":digest,"backup":str(backup)}

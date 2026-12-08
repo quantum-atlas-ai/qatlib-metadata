@@ -5,6 +5,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
@@ -92,11 +93,57 @@ class TransitionTests(unittest.TestCase):
         self.assertEqual(output["papers"][self.pid]["coverage_review"]["library_commit"], final.commit)
         target = Path(self.tmp.name) / "candidate"
         shutil.copytree(self.root, target)
-        _apply_transition_proposal(target, output, receipt, final, expected_base=plan["base_digest"])
+        _apply_transition_proposal(target, output, receipt, final, expected_base=plan["base_digest"], receipt_path=Path(self.tmp.name)/"receipt.json")
         recompute_release_receipt(self.store, MetadataStore.open(target), self.old, self.new, final, receipt)
         with self.assertRaisesRegex(ValueError, "identity differ"):
             check_transition(self.store, self.old, self.new, {}, {}, plan, {},
                              self.snap("c"*40, self.registry, self.module_ids, self.module_ids, "d"*40))
+
+    def test_reused_review_pin_and_status_cannot_be_rewritten(self):
+        plan = build_plan(self.store, self.old, self.new, {}, {})
+        paper = self.paper()
+        paper["coverage_review"]["note"] = "unreviewed rewrite"
+        with self.assertRaisesRegex(ValueError, "reused Paper review changed"):
+            check_transition(self.store, self.old, self.new, {"papers": {self.pid: paper}}, {}, plan, {})
+        prior = self.store.paper(self.pid)
+        prior["coverage_review"]["library_commit"] = "f"*40
+        atomic_write(self.root/"metadata"/"papers"/(self.pid+".json"), prior)
+        plan = build_plan(self.store, self.old, self.new, {}, {})
+        with self.assertRaisesRegex(ValueError, "unreviewed baseline"):
+            check_transition(self.store, self.old, self.new, {}, {}, plan, {})
+
+    def test_failed_receipt_write_leaves_production_digest_unchanged(self):
+        plan = build_plan(self.store, self.old, self.new, {}, {})
+        output, receipt = check_transition(self.store, self.old, self.new, {}, {}, plan, {})
+        path = Path(self.tmp.name)/"failed-receipt.json"
+        from qatlib_metadata import proposal
+        real = proposal.atomic_write
+        def fail(target, *args, **kwargs):
+            if target == path: raise OSError("injected receipt write failure")
+            return real(target,*args,**kwargs)
+        before = self.store.digest()
+        with mock.patch.object(proposal,"atomic_write",side_effect=fail):
+            with self.assertRaisesRegex(OSError,"injected"):
+                _apply_transition_proposal(self.root,output,receipt,self.new,
+                                           expected_base=plan["base_digest"],receipt_path=path)
+        self.assertEqual(self.store.digest(),before)
+        self.assertFalse(path.exists())
+
+    def test_artifact_bytes_bound_and_shared_root_requires_decision(self):
+        direct = {**self.module_ids, "Qatlib.Concepts": "f"*64}
+        new = self.snap("b"*40, self.registry, self.module_ids, direct, self.new.tree)
+        with self.assertRaisesRegex(ValueError,"shared impact mapping"):
+            build_plan(self.store,self.old,new,{}, {})
+        plan = build_plan(self.store,self.old,self.new,{}, {})
+        output, receipt = check_transition(self.store,self.old,self.new,{}, {},plan,{})
+        target = Path(self.tmp.name)/"candidate-artifacts"
+        shutil.copytree(self.root,target)
+        _apply_transition_proposal(target,output,receipt,self.new,expected_base=plan["base_digest"],
+                                   receipt_path=Path(self.tmp.name)/"artifact-receipt.json")
+        notes = target/"metadata/theorem_notes.json"
+        notes.write_bytes(notes.read_bytes()+b"\n")
+        with self.assertRaisesRegex(ValueError, "artifact byte digest"):
+            recompute_release_receipt(self.store,MetadataStore.open(target),self.old,self.new,self.new,receipt)
 
     def test_grade_change_and_stale_review_rejected(self):
         changes = self.changed()
