@@ -15,7 +15,7 @@ from qatlib_metadata.proposal import apply_proposal, make_proposal, _apply_trans
 from qatlib_metadata.store import MetadataStore
 from qatlib_metadata.transition import (
     Snapshot, build_plan, check_transition, recompute_release_receipt,
-    _module_fingerprints, _without_comments, IMPORT, main, verify_live_public_head,
+    _module_fingerprints, _without_comments, IMPORT, main, verify_live_public_head, LEGACY_VERSION,
 )
 
 
@@ -90,19 +90,89 @@ class TransitionTests(unittest.TestCase):
         self.assertEqual(plan["reused"], [self.pid])
         final = self.snap("c"*40, self.registry, self.module_ids, self.module_ids, self.new.tree)
         output, receipt = check_transition(self.store, self.old, self.new, {}, {}, plan, {}, final)
-        self.assertEqual(output["papers"][self.pid]["coverage_review"]["library_commit"], final.commit)
+        self.assertEqual(output["papers"][self.pid], self.store.paper(self.pid))
+        self.assertEqual(output["manifest"]["coverage_review_bases"], [self.old.commit])
         target = Path(self.tmp.name) / "candidate"
         shutil.copytree(self.root, target)
+        paper_file=target/"metadata"/"papers"/(self.pid+".json")
+        preserved=paper_file.read_bytes()
         _apply_transition_proposal(target, output, receipt, final, expected_base=plan["base_digest"], receipt_path=Path(self.tmp.name)/"receipt.json")
+        self.assertEqual(paper_file.read_bytes(), preserved)
         recompute_release_receipt(self.store, MetadataStore.open(target), self.old, self.new, final, receipt)
         with self.assertRaisesRegex(ValueError, "identity differ"):
             check_transition(self.store, self.old, self.new, {}, {}, plan, {},
                              self.snap("c"*40, self.registry, self.module_ids, self.module_ids, "d"*40))
 
+    def test_two_releases_keep_last_actual_review_and_exact_paper_bytes(self):
+        plan = build_plan(self.store, self.old, self.new, {}, {})
+        output, receipt = check_transition(self.store, self.old, self.new, {}, {}, plan, {})
+        target = Path(self.tmp.name) / "released"
+        shutil.copytree(self.root, target)
+        paperfile=target/"metadata"/"papers"/(self.pid+".json")
+        # Noncanonical formatting is part of the prior data bytes.
+        original=paperfile.read_bytes()
+        _apply_transition_proposal(target, output, receipt, self.new,
+                                   expected_base=plan["base_digest"], receipt_path=Path(self.tmp.name)/"first.json")
+        self.assertEqual(paperfile.read_bytes(),original)
+        base=MetadataStore.open(target)
+        next_snapshot=self.snap("d"*40,self.registry,self.module_ids,self.module_ids,"d"*40)
+        next_plan=build_plan(base,self.new,next_snapshot,{}, {})
+        next_output,next_receipt=check_transition(base,self.new,next_snapshot,{}, {},next_plan,{})
+        self.assertEqual(next_output["papers"][self.pid]["coverage_review"]["library_commit"],self.old.commit)
+        self.assertEqual(next_output["manifest"]["coverage_review_bases"],[self.old.commit])
+        _apply_transition_proposal(target,next_output,next_receipt,next_snapshot,
+                                   expected_base=next_plan["base_digest"],receipt_path=Path(self.tmp.name)/"second.json")
+        self.assertEqual(paperfile.read_bytes(),original)
+        self.assertEqual(MetadataStore.open(target).manifest()["libraries"][0]["commit"],next_snapshot.commit)
+
+    def test_historical_review_bases_derived_not_supplied(self):
+        from qatlib_metadata.schema import validate_tree
+        fake="f"*40
+        manifest=self.store.manifest()
+        manifest["coverage_review_bases"]=[fake]
+        changes={"manifest":manifest}
+        plan=build_plan(self.store,self.old,self.new,changes,{})
+        output,_=check_transition(self.store,self.old,self.new,changes,{},plan,{})
+        self.assertEqual(output["manifest"]["coverage_review_bases"],[self.old.commit])
+        self.assertNotIn(fake,output["manifest"]["coverage_review_bases"])
+        atomic_write(self.root/"metadata"/"manifest.json",manifest)
+        self.assertIn("coverage.history",[f.code for f in validate_tree(self.root,None,self.registry)])
+
+    def test_legacy_v1_receipt_is_still_recomputable(self):
+        plan=build_plan(self.store,self.old,self.new,{}, {},version=LEGACY_VERSION)
+        output,receipt=check_transition(self.store,self.old,self.new,{}, {},plan,{})
+        self.assertEqual(receipt["format"],LEGACY_VERSION)
+        self.assertEqual(output["papers"][self.pid]["coverage_review"]["library_commit"],self.new.commit)
+        self.assertNotIn("coverage_review_bases",output["manifest"])
+        target=Path(self.tmp.name)/"legacy";shutil.copytree(self.root,target)
+        _apply_transition_proposal(target,output,receipt,self.new,
+                                   expected_base=plan["base_digest"],receipt_path=Path(self.tmp.name)/"legacy.json")
+        recompute_release_receipt(self.store,MetadataStore.open(target),self.old,self.new,self.new,receipt)
+
+    def test_same_compiled_identity_rendering_only_does_not_require_review(self):
+        reg=copy.deepcopy(self.registry)
+        row=reg["declarations"][self.fqn]
+        row["statement"] += "\n"
+        row["statement_sha256"]=digest_bytes(row["statement"].encode())
+        new=self.snap("b"*40,reg,self.module_ids,self.module_ids,"b"*40)
+        plan=build_plan(self.store,self.old,new,{}, {})
+        self.assertEqual(plan["declaration_delta"]["rendered_only"],[self.fqn])
+        self.assertEqual(plan["declaration_delta"]["changed"],[])
+        self.assertEqual(plan["affected"],{})
+        ids={**self.module_ids,self.mod:"f"*64}
+        changed=self.snap("b"*40,reg,ids,self.module_ids,"b"*40)
+        plan=build_plan(self.store,self.old,changed,{}, {})
+        self.assertEqual(plan["declaration_delta"]["rendered_only"],[])
+        self.assertEqual(plan["declaration_delta"]["changed"],[self.fqn])
+        self.assertIn(self.pid,plan["affected"])
+
     def test_reused_review_pin_and_status_cannot_be_rewritten(self):
         plan = build_plan(self.store, self.old, self.new, {}, {})
         paper = self.paper()
         paper["coverage_review"]["note"] = "unreviewed rewrite"
+        with self.assertRaisesRegex(ValueError, "reused Paper review changed"):
+            check_transition(self.store, self.old, self.new, {"papers": {self.pid: paper}}, {}, plan, {})
+        paper = self.paper()  # candidate pin alone is not a new semantic review
         with self.assertRaisesRegex(ValueError, "reused Paper review changed"):
             check_transition(self.store, self.old, self.new, {"papers": {self.pid: paper}}, {}, plan, {})
         prior = self.store.paper(self.pid)

@@ -85,6 +85,24 @@ def _check_relations(record,papers,units,findings):
             continue
         findings.append(Finding("relation.target",f"unresolved relation target {target}",record["id"]))
 
+def _check_errata_propagation(papers, findings):
+    """Resolve all active propagation edges against the current Paper/Claim inventory.
+
+    Dot-qualified historical Paper.c001 and colon-qualified Paper:c001 are
+    both supported. A bare c001 refers only to the containing Paper. Archived
+    calibration/Zoo keys are not active v4 targets.
+    """
+    claim_ids={pid:set(_ids(paper["claims"])) for pid,paper in papers.items()}
+    for pid,paper in papers.items():
+        for erratum in paper["errata"]:
+            for edge in erratum.get("propagation",[]):
+                target=edge["target"]
+                if target in papers or target in claim_ids[pid]:continue
+                qualified=re.fullmatch(r"(.+)[:.](c[0-9]{3,5})",target)
+                if qualified and qualified[1] in claim_ids and qualified[2] in claim_ids[qualified[1]]:continue
+                findings.append(Finding("erratum.propagation.target",f"unresolved Paper/Claim target {target}",pid+":"+erratum["id"]))
+
+
 def validate_tree(root, expected=None, registry=None) -> list[Finding]:
     findings=[]
     try:
@@ -115,14 +133,22 @@ def validate_tree(root, expected=None, registry=None) -> list[Finding]:
     for ident in sorted(set(papers)&set(units)):
         findings.append(Finding("identity.collision","Paper and Unit share a stable ID",ident))
     for record in [*papers.values(),*units.values()]:_check_relations(record,papers,units,findings)
+    _check_errata_propagation(papers,findings)
     for key,actual in (("papers-index",papers),("units-index",units)):
         if set(fixed[key])!=set(actual):findings.append(Finding("index.inventory","index/detail inventory mismatch",key))
     pins={lib["commit"] for lib in fixed["manifest"]["libraries"]}
     if len({lib["namespace"] for lib in fixed["manifest"]["libraries"]})!=len(fixed["manifest"]["libraries"]):
         findings.append(Finding("manifest.namespace","duplicate library namespace"))
+    historical=set(fixed["manifest"].get("coverage_review_bases",[]))
+    actual_historical=set()
     for p in papers.values():
-        if p["coverage_review"].get("library_commit") not in pins:
-            findings.append(Finding("coverage.pin","assessment does not refer to actual library pin",p["id"]))
+        review=p["coverage_review"].get("library_commit")
+        if review not in pins:
+            if review not in historical:
+                findings.append(Finding("coverage.pin","assessment does not refer to a current or retained verified review base",p["id"]))
+            else:actual_historical.add(review)
+    if historical!=actual_historical or (historical and not fixed["manifest"].get("transition_sha256")):
+        findings.append(Finding("coverage.history","historical review bases must be exactly the used set of a checked transition","manifest"))
     for fqn,decl in fixed["theorems-index"].items():
         if digest_bytes(decl["statement"].encode())!=decl["statement_sha256"]:
             findings.append(Finding("theorem.digest","statement digest mismatch",fqn))

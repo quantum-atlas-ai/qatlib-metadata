@@ -93,6 +93,17 @@ file) and supplements (array of actual local files). The paths are never
 included in the receipt. The collector checks the actual review's semantic
 validity; a digest is not a proof of mathematical fidelity.
 
+Transition v2 separates the release-wide library pairing from each Paper's
+last actual semantic review. Only affected papers are pinned to the newly
+reviewed final commit. Reused papers retain their existing record and
+review revision; unchanged files remain byte-identical. The checked transition
+derives manifest.coverage_review_bases, rather than accepting manually supplied
+historical SHAs. With identical source, locked dependencies and compiled
+artifact identity, a presentation-only statement change is listed under
+declaration_delta.rendered_only: the index can change without regrading papers.
+Actual declaration inventory, source or compiled identity changes still trigger
+review. Existing v1 receipts remain verifiable and recomputable.
+
 .. code-block:: bash
 
    qatlib-metadata transition check --root . --base-tag v4.0.0 \

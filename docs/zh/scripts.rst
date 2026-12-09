@@ -78,6 +78,14 @@ source_location 及完整拟定评价记录的规范 JSON SHA-256 assessment_sha
 路径数组，校验实际字节摘要但不把路径写入回执。语义正确性由独立审阅及
 Collector 核定，摘要不代替数学核验。
 
+转换 v2 将全局 manifest 的数学库配对与每篇 Paper 的实际最近审核版本拆开。
+仅 affected 论文的 coverage_review.library_commit 绑定本次已审核正式版本；
+reused 论文原记录尽量字节不变，审核版本原样保留。manifest 的
+coverage_review_bases 由本次可验证复用记录自动导出，不允许手填任意 SHA。
+若真实源、依赖和编译工件身份完全相同，仅定理显示/记号有差别，则计划将其
+列为 declaration_delta.rendered_only，更新定理索引但不重复做论文语义评级；
+任何实际声明库存、源码或编译身份变化仍进入适用审查。旧 v1 回执仍可验证与重算。
+
 .. code-block:: bash
 
    qatlib-metadata transition check --root . --base-tag v4.0.0 \

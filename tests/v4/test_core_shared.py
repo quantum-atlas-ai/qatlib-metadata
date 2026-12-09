@@ -89,6 +89,38 @@ class SharedCore(unittest.TestCase):
         p=self.store.paper("QuantumSearch05")
         p["theorem_bindings"][0]["claims"]=["c999"]
         self.assertTrue(validate_paper(p,self.registry))
+    def test_erratum_active_keys_and_actual_evidence(self):
+        p=self.store.paper("QuantumSearch05")
+        self.assertEqual(validate_paper(p,self.registry),[])
+        for mutate,key in (
+            (lambda e:e.update(claims=["c999"]),"erratum.claim"),
+            (lambda e:e["lean_evidence"][0].update(fqn="Qatlib.Unknown.theorem"),"reference.fqn"),
+            (lambda e:e["lean_evidence"][0].update(file="Qatlib/Papers/QuantumSearch05/Wrong.lean"),"reference.file"),
+            (lambda e:e["assessment"].pop("basis"),"schema.paper"),
+        ):
+            with self.subTest(key=key):
+                changed=copy.deepcopy(p);mutate(changed["errata"][0])
+                self.assertIn(key,[f.code for f in validate_paper(changed,self.registry)])
+        duplicate=copy.deepcopy(p);duplicate["errata"].append(copy.deepcopy(duplicate["errata"][0]))
+        self.assertTrue(any("duplicate" in f.code or "duplicate" in f.message.lower()
+                            for f in validate_paper(duplicate,self.registry)))
+
+    def test_erratum_propagation_requires_real_paper_or_claim_target(self):
+        p=self.store.paper("QuantumSearch05")
+        edge={"target":"QuantumSearch05.c003","kind":"corrected","locator":"a fixed source location",
+              "evidence_url":"https://arxiv.org/abs/quant-ph/0503205v1"}
+        path=self.meta/"papers/QuantumSearch05.json"
+        for target in ("QuantumSearch05","QuantumSearch05.c003","QuantumSearch05:c003","c003"):
+            with self.subTest(target=target):
+                edge["target"]=target;p["errata"][0]["propagation"]=[edge]
+                atomic_write(path,p)
+                self.assertEqual(validate_tree(self.root,None,self.registry),[])
+        for target in ("UnknownPaper","QuantumSearch05.c999","UnknownPaper:c003","e001","https://example.org/paper"):
+            with self.subTest(target=target):
+                edge["target"]=target;p["errata"][0]["propagation"]=[edge]
+                atomic_write(path,p)
+                self.assertIn("erratum.propagation.target",[f.code for f in validate_tree(self.root,None,self.registry)])
+
     def test_actual_registry_and_index_inventory(self):
         reg=copy.deepcopy(self.registry)
         reg["declarations"].pop(next(iter(reg["declarations"])))
