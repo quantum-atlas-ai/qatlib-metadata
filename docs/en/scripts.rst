@@ -42,6 +42,22 @@ or private provenance.
    python -m pip install -r docs/requirements.txt
    sphinx-build -W -b html docs _site
 
+Compiled registry reuse
+~~~~~~~~~~~~~~~~~~~~~~~
+
+Staging can export the current compiled declaration inventory directly on its
+build runner. The first export is complete. Subsequent exports may provide
+`--previous-registry`, `--previous-snapshot` and
+`--previous-manifest-sha256` together. The digest must originate from
+independently verified prior CI evidence, not the downloaded manifest itself.
+Reuse is restricted to exactly matching source bytes, all three compiled
+companions, transitive Lake depHash, dependency lock, toolchain and exporter
+drivers. Missing legacy identity or changed inputs cause re-export; a damaged
+prior manifest or registry is rejected. Removed modules are never retained.
+The manifest records separate reused and exported module counts and per-module
+declaration counts. An unchanged module with zero declarations is still
+accounted for. This does not replace Build, Lint or Axiom Audit.
+
 Incremental release transitions
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

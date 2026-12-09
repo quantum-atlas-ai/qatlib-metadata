@@ -325,6 +325,9 @@ def build_declaration_registry(
     extra_lean_paths: Sequence[str | Path] = (),
     runner: Callable[..., Any] = subprocess.run,
     commit_resolver: Callable[[Path], str] = _resolve_commit,
+    previous_registry: str | Path | None = None,
+    previous_snapshot: str | Path | None = None,
+    previous_manifest_sha256: str | None = None,
 ) -> dict[str, Any]:
     """Export actual public theorems from fixed compiled Lean module artifacts."""
     repo_root = Path(code_snapshot).resolve()
@@ -342,6 +345,17 @@ def build_declaration_registry(
         raise DeclarationError("batch_size must be between 1 and 256")
     if timeout <= 0:
         raise DeclarationError("timeout must be positive")
+    reuse_args = (previous_registry, previous_snapshot, previous_manifest_sha256)
+    if any(v is not None for v in reuse_args) and not all(v is not None for v in reuse_args):
+        raise SnapshotError("registry reuse requires an independently trusted manifest digest and previous source checkout")
+    previous = None
+    if previous_registry is not None:
+        previous_registry = Path(previous_registry)
+        previous_manifest = previous_registry.with_suffix(".manifest.json")
+        if _file_sha256(previous_manifest) != previous_manifest_sha256:
+            raise SnapshotError("previous manifest does not match the trusted digest")
+        previous = load_verified_registry(previous_registry, previous_snapshot)
+
     requested_modules = list(modules)
     module_inputs, excluded = _module_inputs(requested_modules, namespace)
     requested_sources = sorted(PurePosixPath(source).as_posix() for source in requested_modules)
@@ -362,7 +376,15 @@ def build_declaration_registry(
                 missing.append(str(artifact))
                 continue
             artifact_records[suffix] = _file_sha256(artifact)
+        trace_path = _artifact_path(artifact_dir, module.source, ".trace")
+        try:
+            dep_hash = json.loads(trace_path.read_text(encoding="utf-8")).get("depHash")
+        except (OSError, ValueError, AttributeError):
+            dep_hash = None
+        if not isinstance(dep_hash, str) or not re.fullmatch(r"[0-9a-f]{16}", dep_hash):
+            dep_hash = None
         module_manifest.append({
+            "dep_hash": dep_hash,
             "module": module.module,
             "file": module.source,
             "source_sha256": source_digests[module.source],
@@ -375,9 +397,36 @@ def build_declaration_registry(
         repo_root, artifact_dir, [Path(path).resolve() for path in extra_lean_paths]
     )
     use_lake = False
+    lock = repo_root / "lake-manifest.json"
+    reuse_identity = {
+        "namespace": namespace, "toolchain": toolchain,
+        "lock_sha256": _file_sha256(lock) if lock.is_file() else None,
+        "exporter_sha256": _file_sha256(EXPORTER),
+        "driver_sha256": _file_sha256(Path(__file__)),
+    }
     declarations: list[dict[str, Any]] = []
-    for offset in range(0, len(module_inputs), batch_size):
-        batch = module_inputs[offset:offset + batch_size]
+    reused: set[str] = set()
+    if previous is not None and reuse_identity["lock_sha256"] is not None and all(
+        previous["manifest"].get(k) == value for k, value in reuse_identity.items()
+    ):
+        # Only compiled artifact identity (including the transitive Lake hash),
+        # source bytes and the exact exporter/lock permit reuse. Old/partial
+        # registries without these fields are never treated as hits.
+        old_modules = {m["file"]: m for m in previous["manifest"]["modules"]}
+        old_rows = {}
+        for row in previous["declarations"].values():
+            old_rows.setdefault(row["file"], []).append(row)
+        for current in module_manifest:
+            old = old_modules.get(current["file"])
+            rows = old_rows.get(current["file"], [])
+            if (current["dep_hash"] is not None and old is not None
+                and all(old.get(k) == value for k, value in current.items())
+                and old.get("declaration_count") == len(rows)):
+                declarations.extend(rows)
+                reused.add(current["file"])
+    pending = [m for m in module_inputs if m.source not in reused]
+    for offset in range(0, len(pending), batch_size):
+        batch = pending[offset:offset + batch_size]
         output = _run_export(repo_root, artifact_dir, batch, env, use_lake, timeout, runner)
         declarations.extend(_parse_export(output, batch, namespace, source_digests,
                                           {m.source: (repo_root / m.source).read_text() for m in batch}))
@@ -392,7 +441,15 @@ def build_declaration_registry(
             )
         origins[fqn] = declaration["file"]
     payload = b"".join(_json_bytes(declaration) + b"\n" for declaration in declarations)
+    counts = {}
+    for row in declarations:
+        counts[row["file"]] = counts.get(row["file"], 0) + 1
+    for module in module_manifest:
+        module["declaration_count"] = counts.get(module["file"], 0)
     manifest = {
+        **reuse_identity,
+        "reused_module_count": len(reused),
+        "exported_module_count": len(pending),
         "format": FORMAT_VERSION,
         "namespace": namespace,
         "commit": commit,
@@ -481,11 +538,16 @@ def load_verified_registry(path: str | Path, code_snapshot: str | Path, *,
     rows = load_declarations(path)
     if len(rows) != manifest["declaration_count"]:
         raise SnapshotError("registry declaration count mismatch")
+    counts: dict[str, int] = {}
     for row in rows:
+        counts[row["file"]] = counts.get(row["file"], 0) + 1
         entry = modules.get(row["file"])
         if (entry is None or row["module"] != entry["module"] or
             row["source_sha256"] != entry["source_sha256"]):
             raise SnapshotError(f"declaration/module evidence mismatch: {row['fqn']}")
+    for file, entry in modules.items():
+        if "declaration_count" in entry and entry["declaration_count"] != counts.get(file, 0):
+            raise SnapshotError(f"registry module declaration count mismatch: {file}")
     return {"declarations": {row["fqn"]: row for row in rows},
             "modules": [entry["module"] for entry in modules.values()],
             "manifest": manifest}
@@ -521,6 +583,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--manifest", type=Path, help="Manifest path (default: OUT stem + .manifest.json)")
     parser.add_argument("--lean-path", type=Path, action="append", default=[],
                         help="Additional fixed dependency artifact root; repeatable")
+    parser.add_argument("--previous-registry", type=Path,
+                        help="Registry from independently verified prior CI")
+    parser.add_argument("--previous-snapshot", type=Path,
+                        help="Exact Git checkout for the prior registry")
+    parser.add_argument("--previous-manifest-sha256",
+                        help="Independently trusted prior manifest digest (not a file-supplied value)")
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--timeout", type=float, default=300, help="Per-batch timeout in seconds")
     args = parser.parse_args(argv)
@@ -531,12 +599,17 @@ def main(argv: Sequence[str] | None = None) -> int:
             namespace=args.namespace, commit=args.commit, out=args.out,
             manifest_path=args.manifest, batch_size=args.batch_size, timeout=args.timeout,
             extra_lean_paths=args.lean_path,
+            previous_registry=args.previous_registry,
+            previous_snapshot=args.previous_snapshot,
+            previous_manifest_sha256=args.previous_manifest_sha256,
         )
     except DeclarationError as error:
         parser.exit(1, f"error: {error}\n")
     print(json.dumps({
         "declarations": str(args.out),
         "declaration_count": manifest["declaration_count"],
+        "reused_module_count": manifest["reused_module_count"],
+        "exported_module_count": manifest["exported_module_count"],
         "declarations_sha256": manifest["declarations_sha256"],
     }, sort_keys=True))
     return 0

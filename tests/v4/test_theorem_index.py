@@ -169,6 +169,59 @@ class DeclarationRegistryTests(unittest.TestCase):
         self.assertEqual(first, second)
         self.assertEqual((output.read_bytes(), manifest_path.read_bytes()), original)
 
+    def test_incremental_registry_uses_transitive_artifacts_and_exact_trusted_manifest(self):
+        sources = [f"Qatlib/Fixture/{name}.lean" for name in "ABC"]
+        def snapshot(name, source_list):
+            directory = self.root / name
+            directory.mkdir()
+            fixture = RegistryFixture(directory, source_list)
+            (fixture.repo / "lake-manifest.json").write_text("{}")
+            for source in source_list:
+                fixture_trace = declarations._artifact_path(fixture.artifacts, source, ".trace")
+                fixture_trace.write_text(json.dumps({"depHash": f"{ord(Path(source).stem):016x}"}))
+            def git(*args):
+                return subprocess.check_output(["git","-C",str(fixture.repo),*args],text=True).strip()
+            git("init","-q"); git("config","user.name","Fixture");git("config","user.email","fixture@example.org")
+            git("add",".");git("commit","-qm",name)
+            return fixture, git("rev-parse","HEAD")
+        old, old_commit = snapshot("old", sources)
+        new, new_commit = snapshot("new", [*sources[:2], "Qatlib/Fixture/D.lean"])
+        # B has byte-identical sources and companions, but a changed transitive
+        # build identity. C was deleted, D added.
+        declarations._artifact_path(new.artifacts, sources[1], ".trace").write_text(
+            json.dumps({"depHash":"e"*16}))
+        seen = []
+        def runner(command, **kwargs):
+            rows = []
+            for source in command[4:]:
+                seen.append(source)
+                module = declarations.ModuleInput(source, source[:-5].replace("/", "."))
+                rows.extend([declaration_row(module, name=Path(source).stem), completion(module)])
+            return types.SimpleNamespace(returncode=0, stdout="\n".join(json.dumps(row) for row in rows), stderr="")
+        def build(fixture, commit, **kwargs):
+            return declarations.build_declaration_registry(
+                fixture.repo, fixture.artifacts, fixture.sources, namespace="Qatlib",
+                commit=commit, out=fixture.root / "declarations.jsonl", runner=runner, **kwargs)
+        old_manifest = build(old, old_commit)
+        old_path = old.root / "declarations.jsonl"
+        previous = dict(previous_registry=old_path, previous_snapshot=old.repo,
+                        previous_manifest_sha256=declarations._file_sha256(old_path.with_suffix(".manifest.json")))
+        seen.clear()
+        changed = build(new, new_commit, **previous)
+        self.assertEqual(seen, [sources[1], "Qatlib/Fixture/D.lean"])
+        self.assertEqual(changed["reused_module_count"], 1)
+        self.assertEqual(changed["exported_module_count"], 2)
+        incremental_bytes = (new.root / "declarations.jsonl").read_bytes()
+        build(new, new_commit)
+        self.assertEqual(incremental_bytes, (new.root / "declarations.jsonl").read_bytes())
+        with self.assertRaisesRegex(declarations.SnapshotError, "trusted digest"):
+            build(new, new_commit, **{**previous,"previous_manifest_sha256":"0"*64})
+        # A changed companion forces export even with unchanged source and depHash.
+        declarations._artifact_path(new.artifacts, sources[0], ".olean.private").write_bytes(b"changed")
+        seen.clear()
+        self.assertEqual(build(new,new_commit,**previous)["reused_module_count"], 0)
+        self.assertEqual(len(seen), 3)
+
     def test_non_library_and_test_modules_are_excluded(self):
         fixture = self.fixture(("Qatlib/Fixture/A.lean",))
         included, excluded = declarations._module_inputs([

@@ -39,6 +39,17 @@ scripts/v4 还包括库存、原文、初始数据、收集及最终装配等维
    python -m pip install -r docs/requirements.txt
    sphinx-build -W -b html docs _site
 
+编译声明库存的增量复用
+~~~~~~~~~~~~~~~~~~~~~~
+
+Staging 可在实际编译 runner 中直接导出定理库存。首次完整导出；后续可同时提供
+`--previous-registry`、`--previous-snapshot` 和 `--previous-manifest-sha256`。
+摘要必须来自独立验证的历史 CI 证据，不能取下载文件自己的摘要作为信任依据。
+仅源码、三个编译伴随文件、传递 Lake depHash、依赖锁、工具链、导出器代码完全一致时
+才复用。历史版本身份字段缺失或输入变化则重新导出；历史 manifest 或 registry 损坏则拒绝。
+删除模块不保留。manifest 记录复用、重导模块数和逐模块声明数，
+零声明模块也明确计入库存。此过程不替代 Build、Lint 或 Axiom Audit。
+
 增量发版转换
 ~~~~~~~~~~~~~~
 
