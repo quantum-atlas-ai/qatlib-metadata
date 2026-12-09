@@ -139,9 +139,16 @@ def validate_tree(root, expected=None, registry=None) -> list[Finding]:
     pins={lib["commit"] for lib in fixed["manifest"]["libraries"]}
     if len({lib["namespace"] for lib in fixed["manifest"]["libraries"]})!=len(fixed["manifest"]["libraries"]):
         findings.append(Finding("manifest.namespace","duplicate library namespace"))
+    historical=set(fixed["manifest"].get("coverage_review_bases",[]))
+    actual_historical=set()
     for p in papers.values():
-        if p["coverage_review"].get("library_commit") not in pins:
-            findings.append(Finding("coverage.pin","assessment does not refer to actual library pin",p["id"]))
+        review=p["coverage_review"].get("library_commit")
+        if review not in pins:
+            if review not in historical:
+                findings.append(Finding("coverage.pin","assessment does not refer to a current or retained verified review base",p["id"]))
+            else:actual_historical.add(review)
+    if historical!=actual_historical or (historical and not fixed["manifest"].get("transition_sha256")):
+        findings.append(Finding("coverage.history","historical review bases must be exactly the used set of a checked transition","manifest"))
     for fqn,decl in fixed["theorems-index"].items():
         if digest_bytes(decl["statement"].encode())!=decl["statement_sha256"]:
             findings.append(Finding("theorem.digest","statement digest mismatch",fqn))

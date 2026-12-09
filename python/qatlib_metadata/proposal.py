@@ -7,7 +7,7 @@ import re
 import shutil
 import tempfile
 from typing import Any
-from .common import Finding, validate_id, metadata_dir, atomic_write, registry_map
+from .common import Finding, validate_id, metadata_dir, atomic_write, registry_map, read_json
 from .store import MetadataStore
 from .schema import validate_paper, validate_record, validate_tree
 from .indexes import write_indexes
@@ -150,7 +150,12 @@ def _apply_proposal(write_root, proposal, registry, *, transition=None, dry_run=
         staging=Path(tempfile.mkdtemp(prefix=".metadata-proposal-",dir=root.parent))
         target=staging/"metadata"
         shutil.copytree(real,target)
-        for ident,record in changes.get("papers",{}).items():atomic_write(target/"papers"/(ident+".json"),record)
+        for ident,record in changes.get("papers",{}).items():
+            path=target/"papers"/(ident+".json")
+            # Preserve identical existing Paper records byte-for-byte, also
+            # when their previous release used a different JSON indentation.
+            if not path.is_file() or read_json(path)!=record:
+                atomic_write(path,record)
         for ident,record in changes.get("units",{}).items():
             old=store.units_index().get(ident)
             if old and old["level"]!=record["level"]:

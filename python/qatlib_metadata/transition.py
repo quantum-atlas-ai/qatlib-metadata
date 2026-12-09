@@ -20,7 +20,8 @@ from .indexes import read_records
 from .schema import validate_paper
 from .store import MetadataStore
 
-VERSION = "qatlib-metadata.transition.v1"
+LEGACY_VERSION = "qatlib-metadata.transition.v1"
+VERSION = "qatlib-metadata.transition.v2"
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 IMPORT = re.compile(r"\bimport\s+(?:all\s+)?(Qatlib(?:\.[A-Za-z_0-9]+)+)")
 
@@ -266,8 +267,10 @@ def formal_base_identity(store: MetadataStore, tag: str) -> dict:
 
 
 def build_plan(store: MetadataStore, old: Snapshot, new: Snapshot, changes: dict,
-               shared_impact: dict, *, base_tag: str | None = None) -> dict:
+               shared_impact: dict, *, base_tag: str | None = None, version: str = VERSION) -> dict:
     """Discover all mechanically affected papers plus explicitly reviewed shared impact."""
+    if version not in {VERSION, LEGACY_VERSION}:
+        raise ValueError("unsupported transition version")
     if _pin(store.manifest()) != old.commit:
         raise ValueError("old compiled snapshot does not match formal Metadata pin")
     if set(changes) - {"papers", "units", "manifest", "domains", "theorem_notes", "references"}:
@@ -290,6 +293,20 @@ def build_plan(store: MetadataStore, old: Snapshot, new: Snapshot, changes: dict
                       if old.module_source.get(m) != new.module_source.get(m)}
     declaration_changes = {f for f in old_fqns.keys() | new_fqns.keys()
                            if _decl_identity(old_fqns.get(f)) != _decl_identity(new_fqns.get(f))}
+    rendered = set()
+    if version == VERSION:
+        # Identical source, locked transitive imports and compiled artifact
+        # digests establish that an existing declaration did not change.
+        # Exporter notation/pretty-print differences are still recorded and
+        # reflected in the new index, but do not force a new semantic review.
+        for f in declaration_changes & old_fqns.keys() & new_fqns.keys():
+            a, b = old_fqns[f], new_fqns[f]
+            module = a["module"]
+            if (module == b["module"] and a["file"] == b["file"]
+                    and old.module_identities.get(module) is not None
+                    and old.module_identities[module] == new.module_identities.get(module)):
+                rendered.add(f)
+        declaration_changes -= rendered
     for f in declaration_changes:
         for registry in (old_fqns, new_fqns):
             if f in registry:
@@ -342,7 +359,7 @@ def build_plan(store: MetadataStore, old: Snapshot, new: Snapshot, changes: dict
     if owners - set(papers) - set(excluded):
         raise ValueError("unregistered compiled Paper owner: " + str(sorted(owners - set(papers) - set(excluded))))
     return {
-        "format": VERSION, "base_digest": store.digest(),
+        "format": version, "base_digest": store.digest(),
         "formal_base": formal_base_identity(store, base_tag) if base_tag else None,
         "old": old.identity(), "candidate": new.identity(),
         "affected": {pid: sorted(reasons) for pid, reasons in sorted(affected.items())},
@@ -352,6 +369,7 @@ def build_plan(store: MetadataStore, old: Snapshot, new: Snapshot, changes: dict
             "added": sorted(new_fqns.keys() - old_fqns.keys()),
             "removed": sorted(old_fqns.keys() - new_fqns.keys()),
             "changed": sorted(declaration_changes & old_fqns.keys() & new_fqns.keys()),
+            **({"rendered_only": sorted(rendered)} if version == VERSION else {}),
         },
         "changed_modules": sorted(changed_modules),
         "semantic_input_sha256": digest_json({
@@ -429,8 +447,9 @@ def check_transition(store: MetadataStore, old: Snapshot, candidate: Snapshot, c
     final = final or candidate
     if candidate.comparable() != final.comparable():
         raise ValueError("candidate and final compiled snapshot identity differ")
+    version = plan.get("format")
     actual_plan = build_plan(store, old, candidate, changes, shared_impact,
-                             base_tag=(plan.get("formal_base") or {}).get("tag"))
+                             base_tag=(plan.get("formal_base") or {}).get("tag"), version=version)
     if actual_plan != plan:
         raise ValueError("transition plan is stale; regenerate and review actual affected set")
     papers, units = _draft_records(store, changes)
@@ -440,16 +459,30 @@ def check_transition(store: MetadataStore, old: Snapshot, candidate: Snapshot, c
     elif plan.get("formal_base") and plan["affected"]:
         raise ValueError("formal affected-paper review requires verified source artifacts")
     original, _ = read_records(store.root)
+    if version == VERSION:
+        base_manifest = store.manifest()
+        allowed = {lib["commit"] for lib in base_manifest["libraries"]}
+        historical = set(base_manifest.get("coverage_review_bases", []))
+        referenced = {paper["coverage_review"].get("library_commit") for paper in original.values()} - allowed
+        if referenced != historical or (historical and not base_manifest.get("transition_sha256")):
+            raise ValueError("unreviewed baseline contains unverified historical review bases")
     reused = {}
     for pid in plan["reused"]:
         paper = papers[pid]
         prior_review = original[pid].get("coverage_review", {})
         current_review = paper.get("coverage_review", {})
-        if prior_review.get("status") != "reviewed" or prior_review.get("library_commit") != old.commit:
+        prior_bases = {old.commit}
+        if version == VERSION:
+            prior_bases.update(store.manifest().get("coverage_review_bases", []))
+        if prior_review.get("status") != "reviewed" or prior_review.get("library_commit") not in prior_bases:
             raise ValueError(f"unreviewed baseline cannot be reused: {pid}")
-        if ({k:v for k,v in current_review.items() if k != "library_commit"}
-                != {k:v for k,v in prior_review.items() if k != "library_commit"}
-                or current_review.get("library_commit") not in {old.commit, candidate.commit}):
+        if version == LEGACY_VERSION:
+            changed_review = ({k:v for k,v in current_review.items() if k != "library_commit"}
+                    != {k:v for k,v in prior_review.items() if k != "library_commit"}
+                    or current_review.get("library_commit") not in {old.commit, candidate.commit})
+        else:
+            changed_review = current_review != prior_review
+        if changed_review:
             raise ValueError(f"reused Paper review changed: {pid}")
         if paper.get("coverage_claims") != original[pid].get("coverage_claims"):
             raise ValueError(f"unchanged Paper grade was altered: {pid}")
@@ -460,11 +493,20 @@ def check_transition(store: MetadataStore, old: Snapshot, candidate: Snapshot, c
         if lib["namespace"] == "Qatlib":
             lib.update(commit=final.commit, lean_toolchain=final.toolchain)
     final_papers = copy.deepcopy(papers)
-    for paper in final_papers.values():
-        paper["coverage_review"]["library_commit"] = final.commit
+    for pid, paper in final_papers.items():
+        if version == LEGACY_VERSION or pid in plan["affected"]:
+            paper["coverage_review"]["library_commit"] = final.commit
+    if version == VERSION:
+        # Derive, never trust a candidate-supplied list of review bases.
+        current_pins = {lib["commit"] for lib in manifest["libraries"]}
+        historical = {paper["coverage_review"]["library_commit"] for paper in final_papers.values()} - current_pins
+        if historical:
+            manifest["coverage_review_bases"] = sorted(historical)
+        else:
+            manifest.pop("coverage_review_bases", None)
     artifacts = _curated_artifacts(store, changes)
     output = {**changes, **artifacts, "papers": final_papers, "manifest": manifest}
-    receipt = {"format": VERSION, "plan": plan, "plan_sha256": digest_json(plan),
+    receipt = {"format": version, "plan": plan, "plan_sha256": digest_json(plan),
                "base_digest": store.digest(), "old": old.identity(),
                "candidate": candidate.identity(), "final": final.identity(),
                "affected": plan["affected"], "reviews": reviews, "reused": reused,
@@ -481,7 +523,7 @@ def check_transition(store: MetadataStore, old: Snapshot, candidate: Snapshot, c
 
 def verify_release_records(store: MetadataStore, receipt: dict, snapshot: Snapshot) -> None:
     """Verify staged/final curated data against the checked transition receipt."""
-    if (receipt.get("format") != VERSION or receipt.get("final") != snapshot.identity()
+    if (receipt.get("format") not in {VERSION, LEGACY_VERSION} or receipt.get("plan", {}).get("format") != receipt.get("format") or receipt.get("final") != snapshot.identity()
             or _pin(store.manifest()) != snapshot.commit
             or store.manifest().get("transition_sha256") != digest_json(receipt)):
         raise ValueError("release receipt is not paired to this exact compiled snapshot")
@@ -513,8 +555,9 @@ def recompute_release_receipt(base: MetadataStore, store: MetadataStore,
     """Recompute discovery and review from the prior released tree and final data."""
     verify_release_records(store, receipt, final)
     papers, units = read_records(store.root)
-    for paper in papers.values():
-        paper["coverage_review"]["library_commit"] = candidate.commit
+    for pid, paper in papers.items():
+        if receipt["format"] == LEGACY_VERSION or pid in receipt["affected"]:
+            paper["coverage_review"]["library_commit"] = candidate.commit
     changes = {"papers": papers, "units": units, "manifest": store.manifest(),
                "domains": store.domains(), **_curated_artifacts(store, {})}
     plan = receipt["plan"]
