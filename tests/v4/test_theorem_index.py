@@ -276,6 +276,75 @@ class DeclarationRegistryTests(unittest.TestCase):
 @unittest.skipUnless(os.environ.get("QATLIB_METADATA_RUN_LEAN") == "1",
                      "set QATLIB_METADATA_RUN_LEAN=1 to run the small real Lean fixture")
 class ActualLeanFixtureTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("lake") and shutil.which("lean"), "Lean/Lake is not installed")
+    def test_delta_reuses_real_unchanged_artifact_and_reexports_changed_statement(self):
+        # A two-leaf project with no external dependencies: actually compile,
+        # retain the historical source, edit one theorem, and measure reuse
+        # against the real Lake depHash and .olean companion bytes.
+        with tempfile.TemporaryDirectory() as temporary:
+            parent = Path(temporary)
+            root = parent / "project"
+            root.mkdir()
+            env = {**os.environ, "ELAN_TOOLCHAIN": TOOLCHAIN, "LEAN_NUM_THREADS": "2"}
+            def command(*args):
+                result = subprocess.run(args, cwd=root, env=env, text=True,
+                                        capture_output=True, timeout=90)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                return result.stdout.strip()
+            def write(name, content):
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(content, encoding="utf-8")
+            modules = ["Qatlib/Fixture/A.lean", "Qatlib/Fixture/B.lean"]
+            write("lean-toolchain", TOOLCHAIN + "\n")
+            write("lakefile.toml", 'name = "Qatlib"\ndefaultTargets = ["Qatlib"]\n[[lean_lib]]\nname = "Qatlib"\n')
+            write(".gitignore", ".lake/\n")
+            write("Qatlib.lean", "module\npublic import Qatlib.Fixture.A\npublic import Qatlib.Fixture.B\n")
+            write(modules[0], "module\npublic section\nnamespace Qatlib.Fixture\n"
+                  "/-- A real fixture proof. -/\ntheorem alpha : True := trivial\nend Qatlib.Fixture\n")
+            write(modules[1], "module\npublic section\nnamespace Qatlib.Fixture\n"
+                  "/-- An unchanged proof. -/\ntheorem beta (n : Nat) : n = n := rfl\nend Qatlib.Fixture\n")
+            command("lake", "build", "Qatlib")
+            command("git", "init", "-q")
+            command("git", "config", "user.name", "Fixture")
+            command("git", "config", "user.email", "fixture@example.org")
+            command("git", "add", ".")
+            command("git", "commit", "-qm", "baseline")
+            before = command("git", "rev-parse", "HEAD")
+            previous = parent / "previous"
+            command("git", "worktree", "add", "--detach", str(previous), before)
+            artifacts = root / ".lake/build/lib/lean"
+            old_path = parent / "old/declarations.jsonl"
+            old_path.parent.mkdir()
+            baseline = declarations.build_declaration_registry(root, artifacts, modules,
+                                          namespace="Qatlib", commit=before, out=old_path)
+            self.assertEqual((baseline["exported_module_count"], baseline["reused_module_count"]), (2, 0))
+            old_rows = {x["fqn"]: x for x in declarations.load_declarations(old_path)}
+            write(modules[0], "module\npublic section\nnamespace Qatlib.Fixture\n"
+                  "/-- A changed proof. -/\ntheorem alpha : True ∧ True := ⟨trivial, trivial⟩\n"
+                  "end Qatlib.Fixture\n")
+            command("git", "add", modules[0])
+            command("git", "commit", "-qm", "change one theorem")
+            after = command("git", "rev-parse", "HEAD")
+            command("lake", "build", "Qatlib")
+            new_path = parent / "new/declarations.jsonl"
+            new_path.parent.mkdir()
+            old_digest = hashlib.sha256(old_path.with_suffix(".manifest.json").read_bytes()).hexdigest()
+            delta = declarations.build_declaration_registry(root, artifacts, modules,
+                         namespace="Qatlib", commit=after, out=new_path,
+                         previous_registry=old_path, previous_snapshot=previous,
+                         previous_manifest_sha256=old_digest)
+            self.assertEqual((delta["exported_module_count"], delta["reused_module_count"]), (1, 1))
+            self.assertEqual(delta["declaration_count"], 2)
+            new_rows = {x["fqn"]: x for x in declarations.load_declarations(new_path)}
+            self.assertEqual(new_rows["Qatlib.Fixture.beta"], old_rows["Qatlib.Fixture.beta"])
+            self.assertNotEqual(new_rows["Qatlib.Fixture.alpha"]["statement_sha256"],
+                                old_rows["Qatlib.Fixture.alpha"]["statement_sha256"])
+            old_modules = {x["file"]: x for x in baseline["modules"]}
+            new_modules = {x["file"]: x for x in delta["modules"]}
+            self.assertEqual(old_modules[modules[1]], new_modules[modules[1]])
+            self.assertNotEqual(old_modules[modules[0]]["dep_hash"], new_modules[modules[0]]["dep_hash"])
+
     @unittest.skipUnless(shutil.which("lean"), "Lean is not installed")
     def test_namespace_section_private_and_cross_module_import(self):
         files = {
