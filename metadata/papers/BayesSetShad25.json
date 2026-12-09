@@ -109,28 +109,60 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No convergence theorem, invertibility argument or limiting-variance statement is formalized; only the informal source observation exists, and the noise-model restriction (lambda != 1/2) is not captured anywhere in the library.",
+      "boundary": "Exact finite IID moments and posterior algebra do not establish the bit-flip-noise posterior concentration or large-N estimator behavior.",
       "rank": "D",
       "target": "Large-N asymptotics of the Bayesian shadow estimator: under bit-flip noise with lambda != 1/2 the posterior over the state converges in distribution to a point mass at the true state because the tensor-power flip matrix M^(tensor n) is invertible (Obs. IV.2, App. E), and the per-shot variance vanishes as the fidelity approaches one."
     },
     "circuit": {
-      "boundary": "These circuit-level facts are descriptive only: no circuit model, encoding injectivity/uniqueness, tableau dimension count or Gottesman-Knill simulation bound is proved in Lean, and the padding value -1 convention is not formalized.",
+      "boundary": "No Pauli/Clifford feature-encoding circuit or tableau realization.",
       "rank": "D",
       "target": "Randomized-measurement circuit and encoding structure: the Pauli feature encoding v = p + b-hat with p in {0,2,4}^n and outcome bits b-hat, the Clifford tableau encoding of dimension n(2n+3), the three-valued per-site factorization of the Pauli per-pair overlap (Eq. J1), and poly(n) evaluation of the same line for Clifford measurements via Gottesman-Knill."
     },
     "math": {
-      "boundary": "No verified Lean theorem is bound to these statements: the declarations drafted in Qatlib/Papers/BayesSetShad25/SourceStatements.lean remain unresolved, so the exact variance/MSE equalities, record-invariance identity and estimator-optimality proposition are unformalized.",
-      "rank": "D+",
+      "boundary": "Substantial finite-law variance/MSE and posterior risk/invariance results, and swap trace identities, are established; the GHZ statistic's two-point support and mean are assumptions, the posterior model is finite with factorized per-shot likelihoods and parameter-independent record weight, and no adaptive physical protocol, consistency, neural encoding/calibration or per-site three-value overlap calculation is proved.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BayesSetShad25/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.BayesSetShad25.SourceStatements.ghz_dfe_variance_exact",
+          "note": "The paper proof module establishes the entire versioned proposition of Observation IV.3. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BayesSetShad25/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.BayesSetShad25.SourceStatements.ghz_dfe_mse_exact",
+          "note": "The paper proof module establishes the entire versioned proposition of Eq. (4). The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BayesSetShad25/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.BayesSetShad25.SourceStatements.posterior_record_invariance_exact",
+          "note": "The paper proof module establishes the entire versioned proposition of\nObservation IV.1. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BayesSetShad25/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.BayesSetShad25.SourceStatements.posterior_mean_risk_exact",
+          "note": "The paper proof module establishes the entire versioned proposition of the squared-loss\noptimality of the posterior mean. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BayesSetShad25/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.BayesSetShad25.SourceStatements.bipartite_swap_pair_exact",
+          "note": "The paper proof module establishes the entire versioned proposition of\nObservation IV.4. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        }
+      ],
+      "rank": "C+",
       "target": "Posterior-mean formulation of Bayesian shadow estimation: the GHZ-fidelity per-shot statistic with values 3/4 and -3/4 and variance Var(F) = (1 + 2f)(1 - f)/2 (Obs. IV.3, Eq. 3), the estimator MSE equal to Var(F)/N (Eq. 4), permutation invariance of the posterior over the recorded setting-outcome pairs (Obs. IV.1), squared-loss optimality of the posterior mean (Eqs. 1-2), the tensor factorization of local snapshots (Obs. IV.4), and the Cauchy-Schwarz local-optimality argument for Algorithm 2 (Lemma IV.1)."
     },
     "resource": {
-      "boundary": "Only stated asymptotics and measured inference times are available; no formal sample- or time-complexity theorem is bound, the training-label cost limitation is not quantified, and no complexity claim about the shadow baseline itself is made.",
+      "boundary": "The finite GHZ MSE equality is mathematical; it does not establish the stated linear/quadratic feature dimensions and inference cost.",
       "rank": "D",
       "target": "Resource scaling of the estimator: O(n) feature dimension for random Pauli measurements, O(n^2) for random Clifford measurements, input growth linear in the number of measurements N, and microsecond-scale residual inference overhead (Table I) that avoids the 2^n-dimensional Hilbert space."
     }
   },
   "coverage_review": {
-    "library_commit": "9c0730167f78af58eb8a7160407c5846046e678e",
+    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
     "status": "reviewed"
   },
   "doi": "10.48550/arXiv.2509.18674",
@@ -370,8 +402,245 @@
     "version": "v2"
   },
   "summary": "The paper introduces a scalable Bayesian machine-learning framework for estimating scalar properties of an unknown quantum state directly from measurement data, bypassing full density-matrix reconstruction. It combines the classical shadows protocol with a permutation-invariant set-transformer architecture: each of the N measurement records is encoded as a fixed-dimensional feature vector (O(n) for random Pauli measurements, O(n^2) for random Clifford measurements), so the model input grows linearly in N and polynomially in the qubit number instead of referencing the 2^n-dimensional Hilbert space. The network is trained by residual learning to output a calibrated correction to a classical-shadow baseline, aiming at the Bayesian posterior mean, which is shown to be the squared-loss optimal estimator and to depend on the record only through the multiset of setting-outcome pairs. Supporting analysis includes an exact two-point per-shot statistic with variance (1+2f)(1-f)/2 for GHZ fidelity, a local-optimality lemma for the sampling strategy, tensor factorization of local snapshots for the second-order Renyi entropy task, and posterior consistency under bit-flip noise. Experiments on GHZ fidelity and second-order Renyi entropy with random Pauli and Clifford measurements (3-7 qubits for GHZ fidelity and 2-8 qubits for Renyi entropy, N from 10 to 100) report lower mean squared error than classical shadows alone, with over 99% reduction in the few-copy regime, and microsecond-scale residual inference overhead. The main stated limitation is the cost of generating near-exact ground-truth labels, which requires very many measurements.",
-  "supplemental_results": [],
-  "theorem_bindings": [],
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/BayesSetShad25/BipartiteSwap.lean — Qatlib.Papers.BayesSetShad25.BipartiteSwap.kron2_self",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s001",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The two-copy matrix of equal snapshots is the `kron` of the source module."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/BayesSetShad25/BayesPosterior.lean — Qatlib.Papers.BayesSetShad25.BayesPosterior.posterior_mass_nonneg",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s002",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The total posterior mass is nonnegative whenever the per-shot likelihoods are."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/BayesSetShad25/BayesPosterior.lean — Qatlib.Papers.BayesSetShad25.BayesPosterior.posterior_prob_sum",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s003",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "With positive record mass, the posterior probabilities form a probability\ndistribution."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/BayesSetShad25/BayesPosterior.lean — Qatlib.Papers.BayesSetShad25.BayesPosterior.posterior_weight_nonneg",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s004",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The posterior weights are nonnegative whenever the per-shot likelihoods are."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/BayesSetShad25/GhzShadowVariance.lean — Qatlib.Papers.BayesSetShad25.GhzShadowVariance.variance_nonneg_fin",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s005",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The variance of a real statistic under a finite distribution is nonnegative, being an\nexpectation of a square."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.BayesSetShad25.BayesPosterior.bayes_risk_decomposition"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.BayesSetShad25.BayesPosterior.likelihood_prod_perm"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.BayesSetShad25.BayesPosterior.posterior_mass_mul_mean"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.BayesSetShad25.BayesPosterior.posterior_mass_nonneg",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.BayesSetShad25.BayesPosterior.posterior_mass_perm"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.BayesSetShad25.BayesPosterior.posterior_mean_minimal"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.BayesSetShad25.BayesPosterior.posterior_mean_perm"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.BayesSetShad25.BayesPosterior.posterior_prob_perm"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.BayesSetShad25.BayesPosterior.posterior_prob_sum",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.BayesSetShad25.BayesPosterior.posterior_weight_nonneg",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.BayesSetShad25.BayesPosterior.posterior_weight_perm"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.BayesSetShad25.BayesPosterior.weighted_square_split"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.BayesSetShad25.BipartiteSwap.kron2_self",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.BayesSetShad25.BipartiteSwap.partialTrace_tensorAB"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.BayesSetShad25.BipartiteSwap.swap_pair_product"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.BayesSetShad25.BipartiteSwap.swap_pair_product_unit_trace"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.BayesSetShad25.BipartiteSwap.swap_pair_trick"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.BayesSetShad25.GhzShadowVariance.ghz_dfe_estimator_mse"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.BayesSetShad25.GhzShadowVariance.ghz_dfe_estimator_mse_formula"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.BayesSetShad25.GhzShadowVariance.ghz_dfe_fidelity_range"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.BayesSetShad25.GhzShadowVariance.ghz_dfe_square"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.BayesSetShad25.GhzShadowVariance.ghz_dfe_variance"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.BayesSetShad25.GhzShadowVariance.ghz_dfe_variance_limit"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.BayesSetShad25.GhzShadowVariance.variance_eq_of_two_point"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.BayesSetShad25.GhzShadowVariance.variance_nonneg_fin",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.BayesSetShad25.SourceStatements.bipartite_swap_pair_exact"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.BayesSetShad25.SourceStatements.ghz_dfe_mse_exact"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.BayesSetShad25.SourceStatements.ghz_dfe_variance_exact"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.BayesSetShad25.SourceStatements.posterior_mean_risk_exact"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.BayesSetShad25.SourceStatements.posterior_record_invariance_exact"
+    }
+  ],
   "title": "Scalable bayesian shadow tomography for quantum property estimation with set transformers",
   "year": "2025"
 }

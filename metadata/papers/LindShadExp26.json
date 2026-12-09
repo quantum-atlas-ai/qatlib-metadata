@@ -95,28 +95,28 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The scaling discussion is heuristic and experimentally motivated; the library contains no formal asymptotic statement, bound or proof for it.",
+      "boundary": "Counterexamples and corrected finite transfer identities do not prove local vs unrestricted scaling.",
       "rank": "D",
       "target": "Logarithmic scaling of shadow Lindblad tomography under k-locality versus exponential scaling of unrestricted Lindblad tomography, based on recycling randomized configurations across many observables."
     },
     "circuit": {
-      "boundary": "Only a prose protocol description exists in the paper; no circuit-level or sampling-map formalization is present in the library.",
+      "boundary": "No ELT/SLT measurement preparation and evolution circuit is implemented.",
       "rank": "D",
       "target": "Deterministic ELT protocol with product Pauli eigenstate preparations and Pauli measurements, contrasted with the randomized shadow protocol using independent uniform Pauli eigenstate preparations and measurement axes with Born readout."
     },
     "math": {
-      "boundary": "No Lean declaration is bound to these paper claims (empty theorem_bindings), so no formalized result exists for this dimension; the printed coefficient-order, transfer-pairing and sign defects are recorded only as errata e001-e003.",
+      "boundary": "Explicit one-jump and amplitude-damping finite witnesses separate the correct coefficient order, transfer pairing and sign role from printed alternatives. They support the source repairs but do not prove the general expansion, protocol, Born-statistic concentration, sparse identifiability or derivative guarantee. All seven bound theorem statements concern the three finite source defects/corrections; they document the source boundary, not positive mathematical coverage of the general target.",
       "rank": "D",
       "target": "Pauli-basis expansion of a time-independent GKSL generator, the ordered dissipator coefficient matrix, the transfer matrix built from initial rates Tr(B_i L(A_i)), and left-inverse recovery of the Lindblad parameter vector."
     },
     "resource": {
-      "boundary": "The comparison is empirical and estimate-based; no formal resource theorem or accounted-complexity bound is formalized in the library.",
+      "boundary": "No shot, randomization/evolution-time or acquisition-budget theorem.",
       "rank": "D",
       "target": "Resource comparison between ELT and SLT: randomization counts, evolution times, shot budgets and acquisition time, including the five-qubit SLT run in about 9 hours versus an estimated 58 hours for restricted ELT."
     }
   },
   "coverage_review": {
-    "library_commit": "9c0730167f78af58eb8a7160407c5846046e678e",
+    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
     "status": "reviewed"
   },
   "doi": "10.48550/arXiv.2602.14694",
@@ -131,7 +131,16 @@
       ],
       "classification": "counterexample",
       "id": "e001",
-      "lean_evidence": [],
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/LindShadExp26/PauliIndexedJump.lean",
+          "fqn": "Qatlib.Papers.LindShadExp26.PauliIndexedJump.dissipation_order"
+        },
+        {
+          "file": "Qatlib/Papers/LindShadExp26/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.LindShadExp26.SourceStatements.dissip_order"
+        }
+      ],
       "repair": {
         "status": "unrepaired"
       },
@@ -153,7 +162,16 @@
       ],
       "classification": "counterexample",
       "id": "e002",
-      "lean_evidence": [],
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/LindShadExp26/PauliIndexedJump.lean",
+          "fqn": "Qatlib.Papers.LindShadExp26.PauliIndexedJump.transfer_order"
+        },
+        {
+          "file": "Qatlib/Papers/LindShadExp26/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.LindShadExp26.SourceStatements.transfer_pairing"
+        }
+      ],
       "repair": {
         "status": "unrepaired"
       },
@@ -175,7 +193,20 @@
       ],
       "classification": "counterexample",
       "id": "e003",
-      "lean_evidence": [],
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/LindShadExp26/PauliRoleKraus.lean",
+          "fqn": "Qatlib.Papers.LindShadExp26.PauliRoleKraus.printed_mismatch"
+        },
+        {
+          "file": "Qatlib/Papers/LindShadExp26/PauliRoleKraus.lean",
+          "fqn": "Qatlib.Papers.LindShadExp26.PauliRoleKraus.source_mismatch"
+        },
+        {
+          "file": "Qatlib/Papers/LindShadExp26/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.LindShadExp26.SourceStatements.role_mismatch"
+        }
+      ],
       "repair": {
         "status": "unrepaired"
       },
@@ -393,8 +424,69 @@
     "version": "v1"
   },
   "summary": "This paper experimentally demonstrates and benchmarks classical-shadow methods for Lindblad tomography on a superconducting transmon processor. It first implements extensible Lindblad tomography (ELT), a deterministic protocol using a complete set of product Pauli preparations and Pauli measurements, and uses it as a baseline; it then introduces shadow Lindblad tomography (SLT), which recycles randomized Pauli configurations with classical-shadow post-processing to estimate the same time-independent GKSL generator parameters under k-locality assumptions, using a single-shot-bounded estimator compatible with ordinary Gaussian error propagation. On one- and three-qubit subsystems SLT reproduces ELT parameters within uncertainties while using far fewer configurations, and on the full five-qubit device it recovers all single-qubit dissipation and two-qubit coupling parameters in about 9 hours of acquisition versus an estimated 58 hours for ELT under the same restricted model. The work is an experimental benchmark that supplies scaling arguments and empirical resource comparisons rather than formal theorems; three printed equation-level defects in coefficient ordering, transfer pairing and sign convention are recorded separately as errata.",
-  "supplemental_results": [],
-  "theorem_bindings": [],
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Section II B sign-role erratum, physical witness.",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s001",
+      "scope": "The fixed transfer-entry counterexample model and its exact parameters.",
+      "statement": "The explicit fixed qubit amplitude-damping Kraus family satisfies completeness."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.LindShadExp26.PauliIndexedJump.dissipation_order"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.LindShadExp26.PauliIndexedJump.transfer_order"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.LindShadExp26.PauliRoleKraus.kraus_complete",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.LindShadExp26.PauliRoleKraus.printed_mismatch"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.LindShadExp26.PauliRoleKraus.source_mismatch"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.LindShadExp26.SourceStatements.dissip_order"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.LindShadExp26.SourceStatements.role_mismatch"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.LindShadExp26.SourceStatements.transfer_pairing"
+    }
+  ],
   "title": "Demonstrating and Benchmarking Classical Shadows for Lindblad Tomography",
   "year": "2026"
 }

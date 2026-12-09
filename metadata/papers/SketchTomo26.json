@@ -60,7 +60,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The n-factor gap between the upper and lower bounds is left open and closing it is only conjectured through warm-starting tensor-network training; no asymptotic statement is bound to or authorized as Lean evidence in this task.",
+      "boundary": "Finite algebraic sketch identities do not establish upper/lower statistical tomography bounds.",
       "rank": "D",
       "target": "Sample-complexity scaling in the system size n and accuracy eps: an upper bound of order n^2 log(n/delta) eps^-2 measurements versus an information-theoretic lower bound of order n eps^-2 (minimax error growing like sqrt(n/B)), establishing near-tightness up to a factor n and logarithmic terms."
     },
@@ -69,18 +69,26 @@
       "reason": "The paper constructs no quantum circuit: it consumes classical-shadow data produced by random Pauli measurements and performs classical tensor-network postprocessing, so circuit-level results (gate counts, circuit complexity, ansatz construction) are outside its scope."
     },
     "math": {
-      "boundary": "The guarantee is conditional on the MPS/tensor-train assumptions (bounded internal ranks, sketch design Assumption 2, conditioning Assumption 3) and on n > L^2; this task supplied no theorem binding and no authorized evidence FQN, so the bound and its Proposition 3-5 / Lemma 2 proof chain are not formally covered by library declarations in the assessed record.",
-      "rank": "D",
+      "boundary": "A generic real inner-product Cauchy–Schwarz step controls observable error by an assumed Frobenius reconstruction norm, but does not construct sketch tomography or prove its upper/lower sample bounds, local estimates or tensor perturbation theorem.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SketchTomo26/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.SketchTomo26.SourceStatements.observable_error_bound_exact",
+          "note": "The Frobenius-error module establishes the Cauchy–Schwarz step at the full\nreal-inner-product-space type. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        }
+      ],
+      "rank": "C-",
       "target": "Non-asymptotic Frobenius reconstruction guarantee for MPS density matrices from classical-shadow sketches: B of order n^2 log(n/delta) eps^-2 random Pauli measurements give ||rho - rho_tilde||_F / ||rho||_F <= eps with probability 1 - delta (Proposition 1, formal chain Propositions 3-5 and Lemma 2, Eq. (D42)), hence |tr(O(rho_tilde - rho))| <= eps ||O||_F ||rho||_F for local and global O; complemented by the minimax lower bound of order sqrt(n/B) over the bounded-rank tensor-train class (Proposition 2, Eq. (F50))."
     },
     "resource": {
-      "boundary": "Stated constants depend on problem parameters (c_G^{2L}, c_F, c_S, r_max, c_Z) and no explicit classical runtime or memory theorem is given; no resource theorem is bound or authorized as evidence in this task.",
+      "boundary": "No median-block budget, reconstruction runtime or parameter count is derived.",
       "rank": "D",
       "target": "Resource accounting for the tomography protocol: B random Pauli measurements with W = 2 log(12 n r_tilde_max^2 / delta) median blocks suffice for the stated Frobenius error, the reconstruction runs as classical truncated-SVD postprocessing of sketches, and the lower bound certifies that of order n eps^-2 measurements are necessary."
     }
   },
   "coverage_review": {
-    "library_commit": "9c0730167f78af58eb8a7160407c5846046e678e",
+    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
     "status": "reviewed"
   },
   "errata": [],
@@ -94,7 +102,20 @@
   },
   "summary": "Sketch tomography: an efficient procedure for reconstructing matrix-product-state (MPS) density matrices from classical-shadow data. The state is written as a tensor train; fixed \"sketch\" observables (Definition 2, satisfying Assumption 2 as sums of few-local terms) are estimated from B random Pauli measurements, and the tensor components are recovered by truncated SVDs of the sketches (Algorithm 1). The paper proves a non-asymptotic upper bound: B of order n^2 log(n/delta) eps^-2 random Pauli measurements suffice for relative Frobenius error eps with probability 1 - delta (Proposition 1, formalized as (D41)-(D42) via the sketch-estimation, component-wise and tensor-train stability chain of Propositions 3-5 and Lemma 2), so the reconstruction is accurate on global (non-local) observables; and an information-theoretic minimax lower bound (Proposition 2, formalized as (F50)): the expected Frobenius error over the bounded-rank TT class is at least of order sqrt(n/B), so B >= n/eps^2 measurements are necessary. Numerical experiments on GHZ-type, random MPS and Ising states corroborate the bounds.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.SketchTomo26.ObservableError.observable_error_of_frobenius"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.SketchTomo26.SourceStatements.observable_error_bound_exact"
+    }
+  ],
   "title": "Sketch Tomography: Hybridizing Classical Shadow and Matrix Product State",
   "year": "2026"
 }

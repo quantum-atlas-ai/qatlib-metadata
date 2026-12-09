@@ -89,28 +89,36 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The logarithmic-in-feature-count law and its constant/error dependence are stated heuristically from the classical-shadows protocol; no Lean theorem establishes the scaling, the union-bound argument or the corrected ladder constant, so asymptotic formalization has not begun.",
+      "boundary": "Snapshot algebra identities do not prove logarithmic observable-count/accuracy scaling.",
       "rank": "D",
       "target": "Gives the snapshot-count scaling for estimating M observables that act non-trivially on l qubits, T proportional to log(M) * 3^l / epsilon^2 in Eq. (10), and instantiates it for pair-correlation features as T = 36 log(6N - 9) / epsilon^2 on the ANNNI chain (Eq. (12)) and T = 36 log(3(5L - 4)) / epsilon^2 for the corrected ladder count (Eq. (13))."
     },
     "circuit": {
-      "boundary": "The channel, Clifford twirling ensemble, snapshot ensemble and unbiasedness properties are described at protocol level only; no Lean model of the measurement circuit or its estimator exists, so circuit-level formalization has not started.",
+      "boundary": "The local snapshot identity alone supplies no gate synthesis of the measurement circuits.",
       "rank": "D",
       "target": "Describes the classical-shadows data-generation circuit: the randomized-measurement channel of Eq. (5), the inverse snapshot of Eq. (6), the tensor-product Clifford snapshot of Eq. (7), and per-shot estimation of local Pauli correlations and the six-spin plaquette operator from randomized measurements rather than state tomography."
     },
     "math": {
-      "boundary": "These are informal paper-level definitions and identities only: no Lean formalization of either Hamiltonian, the plaquette operator, the measurement channel or the product-observable trace factorization exists (empty theorem bindings, empty declarations), so this dimension's direct formal result has not started.",
-      "rank": "D",
+      "boundary": "The exact two-factor complex matrix Kronecker trace product is proved; full multi-qubit snapshot/unbiasedness, spin-model phase statements, feature enumeration and shot-complexity derivations are not. The existing ladder-count erratum remains source-analysed, not newly kernel-proved.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/PhaseShadow26/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.PhaseShadow26.SourceStatements.local_trace_product_exact",
+          "note": "The two-factor Kronecker trace identity recursively covers the product of local\noperators in Eq. (9). The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        }
+      ],
+      "rank": "C-",
       "target": "States the one-dimensional ANNNI Hamiltonian in Eq. (1) with ferromagnetic nearest-neighbour Ising coupling, antiferromagnetic next-nearest-neighbour coupling and transverse field, its ferromagnetic, paramagnetic, antiphase and gapless floating phases in (k, g); the bond-dependent Kitaev-Heisenberg ladder Hamiltonian and two-leg decomposition in Eqs. (2)-(3) over the six-phase phi parametrization K = sin(phi), J = cos(phi); the six-site plaquette operator of Eq. (4); and the randomized-measurement channel, inverse snapshot and linear estimator of Eqs. (5)-(9), including factorization of a product observable's trace into local traces."
     },
     "resource": {
-      "boundary": "Resource statements are paper-level combinatorial arithmetic and heuristic complexity, with the printed 3N - 6 slipped constant tracked only as erratum e001; no Lean resource accounting or formal complexity bound exists, so this dimension's formal work has not started.",
+      "boundary": "No ANNNI/ladder feature cardinality, shot guarantee or K-means resource proof is supplied.",
       "rank": "D",
       "target": "Accounts for measurement and classical resources: N_O = 3(2N - 3) two-local ANNNI observables, rung/leg/diagonal ladder pair count L + 2(L-1) + 2(L-1) = 5L - 4 giving 3(5L - 4) observables (erratum e001 corrects the printed 3N - 6), the resulting shot counts, and Lloyd's K-means inertia O(k * M * d * i) with feature reduction making d linear in N."
     }
   },
   "coverage_review": {
-    "library_commit": "9c0730167f78af58eb8a7160407c5846046e678e",
+    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
     "status": "reviewed"
   },
   "doi": "10.48550/arxiv.2501.17837",
@@ -454,7 +462,20 @@
   },
   "summary": "Proposes a hybrid quantum-classical pipeline that combines classical shadows with unsupervised machine learning to distinguish quantum phases. Expectation values of two-point spin correlations, and for the Kitaev-Heisenberg ladder a six-site plaquette operator, are estimated from randomized measurements instead of full state tomography, and the feature vectors are clustered with K-means after PCA projection. Benchmarks are the one-dimensional ANNNI chain (ferromagnetic, paramagnetic, antiphase and gapless floating phases) and the Kitaev-Heisenberg two-leg ladder (six phases including two Kitaev spin liquids). At up to 12 qubits the pipeline recovers the main ANNNI phases and, with reasonable precision, four ordered ladder phases, with correlation-estimation errors well below epsilon <= 0.1, and the number of resolvable clusters grows with system size. The shadow shot count scales as log(M) * 3^l / epsilon^2; for pair-correlation features the paper obtains T = 36 log(6N - 9) / epsilon^2 on the chain and a ladder count whose printed N_O = 3N - 6 is corrected to 3(5L - 4) by erratum e001. No Lean formalization of these results is present.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.PhaseShadow26.LocalTrace.trace_tensor_product"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.PhaseShadow26.SourceStatements.local_trace_product_exact"
+    }
+  ],
   "title": "Distinguishing Ordered Phases using Machine Learning and Classical Shadows",
   "year": "2025"
 }

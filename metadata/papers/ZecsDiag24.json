@@ -36,7 +36,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "These are quoted measurement and classical-processing scalings, not derived asymptotic theorems; no asymptotic statement is formalized, and constants, logarithmic factors and the shadow-norm assumptions are not tracked.",
+      "boundary": "Finite spectral approximation and entropy identities do not imply quoted shadow/QST asymptotic bounds.",
       "rank": "D",
       "target": "Formal account of the asymptotic scalings quoted for the method: QST sample cost O(4^{n_q}/eps^2) against the O(3^{n_q}/eps^2) lower bound, classical-shadow settings O(d log^2 d), required samples O(n_q^2 2^{n_q}/eps^2), and entropy post-processing O(d_a^2 d_b) + O(d_a^3)."
     },
@@ -45,18 +45,32 @@
       "reason": "The fixed source contains no circuit-level formal conclusion: the EfficientSU2 and random-circuit descriptions, two-qubit crosstalk gates and depolarizing-noise simulations are experimental methodology for the hardware study, while the paper's mathematical assertions concern state reconstruction, entanglement entropy and classical post-processing cost."
     },
     "math": {
-      "boundary": "Only the Frobenius norm and real multiples of normalized rank-one Hermitian outer products are at issue; the printed unconditional |lambda_1| form fails for lambda_1 < 0 (erratum e001), general unitarily-invariant norms and the quantitative renormalization loss are uncovered, and the entropy identity is stated only at the level of the paper's definition.",
-      "rank": "D",
+      "boundary": "For an assumed normalized dominant spectral pair the exact rank-one ZECS state/density, normalization, signed Frobenius optimum and nonnegative-eigenvalue displayed optimum are established; an unconditional |λ| counterexample is verified. Marginal entropy equality and zero iff normalized tensor product are also established. General unitarily-invariant norm/quantitative renormalization losses and actual dominant-pair construction/algorithmic cost remain uncovered.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ZecsDiag24/RankOneZecs.lean",
+          "fqn": "Qatlib.Papers.ZecsDiag24.RankOneZecs.zecs_eckart_young_of_nonneg",
+          "note": "Eq. (9) as displayed, with the truncation `|λ₁| • ρzecs`: it is optimal among real\nmultiples of rank-one projectors whenever the dominant eigenvalue is nonnegative. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ZecsDiag24/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.ZecsDiag24.SourceStatements.zecs_entropy_exact",
+          "note": "The module proofs of `ZecsEntropy` establish the entire versioned proposition. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        }
+      ],
+      "rank": "B",
       "target": "Formal account of the ZECS rank-one density reconstruction and its optimality: the dominant-eigenvector state rho_zecs = |psi_1><psi_1| is positive semidefinite with unit trace, the signed candidate lambda_1*rho_zecs is the closest rank-one Hermitian approximation in Frobenius norm, and the reconstructed entanglement entropy equals the von Neumann entropy of either reduced state, S_ab = -tr(rho_a log rho_a) = -tr(rho_b log rho_b)."
     },
     "resource": {
-      "boundary": "Covers only the stated arithmetic-operation count for one partial trace plus one eigendecomposition/SVD; snapshot acquisition, simulation and memory costs, constant factors and the regime d_a <= d_b are outside the statement.",
+      "boundary": "No actual partial-trace or eigenspectrum computation complexity is established.",
       "rank": "D",
       "target": "Formal account of the classical post-processing bound for the ZECS entanglement entropy: forming rho_a = Tr_b(rho) costs O(d_a^2 d_b) arithmetic operations and obtaining its spectrum costs O(d_a^3), so the computation is cubic in the smaller and quadratic in the larger subsystem dimension (claim c003)."
     }
   },
   "coverage_review": {
-    "library_commit": "9c0730167f78af58eb8a7160407c5846046e678e",
+    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
     "status": "reviewed"
   },
   "doi": "10.48550/arXiv.2408.17317",
@@ -71,7 +85,16 @@
       ],
       "classification": "counterexample",
       "id": "e001",
-      "lean_evidence": [],
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/ZecsDiag24/RankOneZecs.lean",
+          "fqn": "Qatlib.Papers.ZecsDiag24.RankOneZecs.zecs_paper_eq9_unconditional_false"
+        },
+        {
+          "file": "Qatlib/Papers/ZecsDiag24/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.ZecsDiag24.SourceStatements.rank_one_zecs_exact"
+        }
+      ],
       "repair": {
         "status": "unrepaired"
       },
@@ -104,8 +127,187 @@
     "version": "v3"
   },
   "summary": "Diagnosing crosstalk in large-scale QPUs using zero-entropy classical shadows. The paper addresses noise-induced correlations between qubit subsets on near-term hardware, where full quantum state tomography is prohibitively expensive as the Hilbert-space dimension grows like 2^{2 n_q + 1}. It proposes Zero-Entropy Classical Shadows (ZECS): random single-qubit Clifford circuits and Pauli-basis measurements produce N classical snapshots whose average rho_cs is truncated to its dominant eigenpair, giving the rank-one reconstruction rho_zecs = |psi_1><psi_1|. Because a rank-one state has zero entropy, any nonzero entanglement entropy S_ab = -rho_a log rho_a = -rho_b log rho_b of disjoint subsystems signals crosstalk; the paper argues this truncation is the Eckart-Young-Mirsky closest rank-one approximation (Eq. 9), and gives an O(d_a^2 d_b + d_a^3) classical post-processing cost for the entropy. ZECS is applied to trapped-ion and superconducting QPUs (ionq forte 36 qubits, ibm brisbane 127, ibm fez 156) with 1,000 to 6,000 samples, and the resulting entropy maps are used to select low-crosstalk qubit subsets and compare against gate-set-tomography-style diagnostics and simulation. Assessment caveat: the printed unconditional Eq. (9) is false for negative dominant eigenvalue; only the signed candidate lambda_1*rho_zecs is unconditionally optimal and the displayed |lambda_1| form requires lambda_1 >= 0, recorded as erratum e001. This record is a paper-level assessment; it makes no claim of Lean formalization or proof coverage.",
-  "supplemental_results": [],
-  "theorem_bindings": [],
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ZecsDiag24/RankOneZecs.lean — Qatlib.Papers.ZecsDiag24.RankOneZecs.DominantSpectralPair.hdom",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s001",
+      "scope": "Projection of the hypotheses stored in a supplied dominant spectral pair; it does not construct the pair or prove a spectral algorithm.",
+      "statement": "Every unit vector has Rayleigh quotient dominated by `|λ₁|` in absolute value."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ZecsDiag24/RankOneZecs.lean — Qatlib.Papers.ZecsDiag24.RankOneZecs.DominantSpectralPair.heig",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s002",
+      "scope": "Projection of the hypotheses stored in a supplied dominant spectral pair; it does not construct the pair or prove a spectral algorithm.",
+      "statement": "The eigenpair equation `ρcs |ψ₁⟩ = λ₁ |ψ₁⟩`."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ZecsDiag24/RankOneZecs.lean — Qatlib.Papers.ZecsDiag24.RankOneZecs.DominantSpectralPair.hnorm",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s003",
+      "scope": "Projection of the hypotheses stored in a supplied dominant spectral pair; it does not construct the pair or prove a spectral algorithm.",
+      "statement": "The dominant eigenvector is normalized."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ZecsDiag24.RankOneZecs.DominantSpectralPair.hdom",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ZecsDiag24.RankOneZecs.DominantSpectralPair.heig",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ZecsDiag24.RankOneZecs.DominantSpectralPair.hnorm",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ZecsDiag24.RankOneZecs.frobeniusSq_dist"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ZecsDiag24.RankOneZecs.frobeniusSq_nonneg"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ZecsDiag24.RankOneZecs.inner_self"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ZecsDiag24.RankOneZecs.mirsky_rank_one"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ZecsDiag24.RankOneZecs.rayleigh_dominant"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ZecsDiag24.RankOneZecs.rayleigh_real"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ZecsDiag24.RankOneZecs.trace_mul_outerProduct"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ZecsDiag24.RankOneZecs.trace_outerProduct_mul_self"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ZecsDiag24.RankOneZecs.zecsTruncation_trace"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ZecsDiag24.RankOneZecs.zecs_density_conditions"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ZecsDiag24.RankOneZecs.zecs_eckart_young_of_nonneg"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ZecsDiag24.RankOneZecs.zecs_eq_normalized_truncation"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ZecsDiag24.RankOneZecs.zecs_isDensityOperator"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ZecsDiag24.RankOneZecs.zecs_paper_eq9_unconditional_false"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ZecsDiag24.RankOneZecs.zecs_posSemidef"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ZecsDiag24.RankOneZecs.zecs_trace"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ZecsDiag24.SourceStatements.rank_one_zecs_exact"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ZecsDiag24.SourceStatements.zecs_entropy_exact"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ZecsDiag24.ZecsEntropy.entropy_eq_zero_iff_product"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ZecsDiag24.ZecsEntropy.zecs_entropy_marginals_eq"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ZecsDiag24.ZecsEntropy.zecs_entropy_zero_iff_product"
+    }
+  ],
   "title": "Diagnosing crosstalk in large-scale QPUs using zero-entropy classical shadows",
   "year": "2024"
 }

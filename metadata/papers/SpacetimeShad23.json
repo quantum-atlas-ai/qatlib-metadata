@@ -55,28 +55,42 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The scaling is quoted from Huang et al. as a worst-case order-of-magnitude estimate for the two-step five-qubit Choi form; no formal big-O derivation, no general k-step or d-dimensional asymptotic theorem, and no Lean statement of the shot-count bound.",
+      "boundary": "Causal-break product-Choi algebra does not establish the logarithmic shadow sample bound.",
       "rank": "D",
       "target": "Sampling-complexity claim of Sec. 'Recovering process marginals': N_shots = O(log M / epsilon^2 * max_i ||O_i||_shadow) (Eq. 15), with shadow norm 3^l for an l-local Pauli observable, causality fixing the expectations of sum_{j=1}^k (d^2-1)d^{4j-2} Pauli operators, leaving M = 820 expectation values for the two-step qubit processes used numerically and N_shots of order 2 x 10^7 at epsilon = 0.01."
     },
     "circuit": {
-      "boundary": "The protocol is specified only by prose, figure and equations; there is no formalised circuit model, instrument semantics, or verified single-shot projection identity in Lean, and no account of finite-shot or hardware-level realisation.",
+      "boundary": "No randomized measure/reset/reprepare circuit or dynamic implementation is compiled.",
       "rank": "D",
       "target": "The randomised-instrument circuit of the spacetime classical-shadow protocol: at each chosen qubit and time apply a random single-qubit Clifford, projectively measure in the Z basis, reset to |0> and apply a fresh random Clifford, so a single shot projects the process tensor onto the interleaved measurements Pi_hat (Eq. 5, left) and preparations P_hat (Eq. 5, right), with deterministic preparations enacting M_P (Eq. 6) and measurements enacting M_D (Eq. 8)."
     },
     "math": {
-      "boundary": "No compiled Lean formalisation of these channel-algebra statements exists in the current library inventory; the only prior material at statement level (trace law and complete break) is historically unresolved, so the trace action, the lambda = 1 limit and the channel-inverse identities remain prose-only, and no proof or typechecking is claimed here.",
-      "rank": "D",
+      "boundary": "The exact affine trace law and input-independent λ=1 break are proved for the written qubit operator formula, including unit-trace preservation. Neither the complete spacetime measurement protocol nor process marginal reconstruction and its sample law is proved.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SpacetimeShad23/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.SpacetimeShad23.SourceStatements.trace_law_exact",
+          "note": "Eq. (16) has the stated affine trace action and preserves the trace of normalized states. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SpacetimeShad23/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.SpacetimeShad23.SourceStatements.complete_break_exact",
+          "note": "At `λ = 1` the depolarizing channel is the input-independent maximally mixed state. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        }
+      ],
+      "rank": "C",
       "target": "Algebra of the maximally depolarising channel that underwrites the causal break: R_lambda[rho] = (1-lambda)rho + lambda I/2 (Eq. 16) has affine trace action tr(R_lambda[rho]) = (1-lambda)tr(rho) + lambda, preserves the trace of normalised states, and at lambda = 1 becomes the input-independent map R_1[rho] = I/2; together with the shadow-inverse identities D_hat = M_P^{-1}(U|0><0|U^dagger) = 3U|0><0|U^dagger - I (Eq. 7), Delta_hat = M_D^{-1}(U*|x><x|U^T) = 3U*|x><x|U^T - I (Eq. 9), the Choi-transpose rule Pi_hat = Pi^T, and the reshuffled process-tensor shadow of Eq. (10)."
     },
     "resource": {
-      "boundary": "The 'no extra cost' and locality-preservation claims are qualitative and demonstrated only on synthetic data; no formal resource accounting, no Lean cost model, and the claim that depolarising is the unique break keeping locality from growing is supported only by the graphical Pathways argument.",
+      "boundary": "No protocol shot/communication or causal-break efficiency ledger follows from the product identity.",
       "rank": "D",
       "target": "Efficiency motivation of the causal break: because the depolarising channel's Choi state is a product state it implements a causal break emitting no observable locality growth, so arbitrarily many neighbouring qubits can be erased at no extra shadow cost, contrasting with the O(d^{2kn+N}) experiment count of full process-tensor tomography and enabling simultaneous estimation of all spacetime marginals of fixed weight."
     }
   },
   "coverage_review": {
-    "library_commit": "9c0730167f78af58eb8a7160407c5846046e678e",
+    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
     "status": "reviewed"
   },
   "errata": [],
@@ -90,7 +104,38 @@
   },
   "summary": "Spacetime classical shadows: a framework to characterize spatiotemporal correlations of an open quantum system by combining process-tensor (non-Markovian process) tomography with classical shadows. Operations applied at different places and times are treated as observables on a many-body state (the process tensor, Eq. (2)); a randomized instrument protocol (random Clifford, projective Z-measurement, reset, random Clifford preparation, Eqs. (5)-(10)) estimates fixed-weight spacetime process marginals, with the preparation and measurement channel inverses D_hat = 3U|0><0|U† − I and Delta_hat = 3U*|x><x|U^T − I. The maximally depolarizing channel R_lambda[rho] = (1 − lambda)rho + lambda I/2 (Eq. (16)) is the free operation: because its Choi state is a product state it acts as a causal break, erasing temporal correlations mediated on the chosen qubits, which separates bath non-Markovianity from register (crosstalk) non-Markovianity; the depolarizing channel is the only break keeping observable locality from growing, so erasure costs no extra shadow shots. Demonstrated on synthetic crosstalk and shared-bath data.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.SpacetimeShad23.CausalBreak.depolarize_complete"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.SpacetimeShad23.CausalBreak.depolarize_trace"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.SpacetimeShad23.CausalBreak.trace_affine"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.SpacetimeShad23.SourceStatements.complete_break_exact"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.SpacetimeShad23.SourceStatements.trace_law_exact"
+    }
+  ],
   "title": "Filtering crosstalk from bath non-Markovianity via spacetime classical shadows",
   "year": "2023"
 }

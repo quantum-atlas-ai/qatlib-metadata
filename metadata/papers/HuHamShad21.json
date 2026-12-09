@@ -104,7 +104,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "All asymptotics are heuristic large-D limits of GUE-model expressions, not uniform or rigorous bounds; the intermediate-window advantage is asserted to leading order in D, and generalization beyond GUE (locality, other chaotic Hamiltonians) is left open. No formalized asymptotic statement exists in the library for this paper.",
+      "boundary": "One-qubit zero-time diagonal projection/witness does not prove long-time convergence, dimensional rates or sample-form-factor asymptotics.",
       "rank": "D",
       "target": "Time asymptotics of the Hamiltonian-driven channel and of the sample form factors: at t = 0 only the diagonal part is transmitted and the channel is non-invertible (Eq. (9)); as t -> infinity the channel converges to the unitary-2-design shadow channel with equal rates (D+1)^{-1} (Eq. (10)); Fo diverges as t -> 0 and decays as t^{-2} before approaching 1 after the D-independent scrambling time, while Fd starts at order 1/D, shows periodic scrambling beats at the zeros of J1, and stays low up to the scale td ~ D^{1/6}, giving the intermediate window 1 < t < D^{1/6}."
     },
@@ -113,18 +113,26 @@
       "reason": "The source only motivates the scheme as an alternative to deep random circuits on NISQ devices; the scrambling channel is the abstract time evolution e^{-iHt} of a non-local GUE Hamiltonian, and the paper contains no circuit-level construction, gate count, depth bound, or circuit-complexity result (locality is explicitly deferred to future work). There is thus no applicable circuit-model conclusion to rate, and the library binds no circuit declaration to this paper."
     },
     "math": {
-      "boundary": "Results hold only to leading order in the Hilbert-space dimension D and via diagrammatic Haar/GUE spectral-form-factor averaging; the source offers no rigorous finite-D or non-perturbative statement. The library currently binds no formal declaration to this paper (declarations.jsonl is empty, theorem_bindings and expected_fqns are empty), so no dimension of its mathematical content is formalized.",
-      "rank": "D",
+      "boundary": "The one-qubit zero-time computational record is its diagonal and is noninjective, with two distinct phase density matrices. No finite-dimensional general GUE averaging, long-time channel, inverse shadow or variance/sample formula is established.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/HuHamShad21/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.HuHamShad21.SourceStatements.zero_time_no_inverse_exact",
+          "note": "The paper proof module establishes the entire versioned proposition of Eq. (9). The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        }
+      ],
+      "rank": "C-",
       "target": "Leading-order-in-D reconstruction channel M^{-1} for shadow tomography driven by a GUE random Hamiltonian H, with the averaged channel decomposed into identity, off-diagonal and traceless-diagonal parts and time-dependent transmission coefficients alpha_D(t), beta_D(t) built from r(t) = J1(2t)/t (Eqs. (7)-(11)); for Pauli observables the sample form factors reduce to the closed forms Fo(t) = 1/(1 - r(t)^4) and Fd(t) = 1/(1 + D r(t)^4) (Eq. (18))."
     },
     "resource": {
-      "boundary": "Sample counts are order-of-magnitude, leading-order-in-D estimates derived from a variance upper bound rather than tight constants, and the nonlinear extension is a variance bound without explicit sample-complexity exponents. The library holds no formal resource or sample-complexity declaration for this paper.",
+      "boundary": "No Chebyshev sample bound or variance form factor is established by the explicit zero-time family.",
       "rank": "D",
       "target": "Sample complexity of the protocol: Chebyshev's inequality gives M >= Var(o-hat)/(epsilon delta^2) (Eq. (13)), and Theorems 1-2 bound the copies needed by O(Tr(Oo^2) Fo(t)/(epsilon delta^2)) and O(Tr(Od^2) Fd(t)/(epsilon delta^2)); within 1 < t < D^{1/6} diagonal observables need about Tr(Od^2)/D samples while off-diagonal ones need about Tr(Oo^2), a factor-D improvement over 2-design shadow tomography at equal off-diagonal efficiency, with a diagrammatic k-copy extension for nonlinear functions Tr(O rho^{tensor k})."
     }
   },
   "coverage_review": {
-    "library_commit": "9c0730167f78af58eb8a7160407c5846046e678e",
+    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
     "status": "reviewed"
   },
   "doi": "10.48550/arxiv.2102.10132",
@@ -149,8 +157,67 @@
     "version": "v2"
   },
   "summary": "Hamiltonian-driven shadow tomography replaces the Haar/Clifford (unitary 2-design) scrambling of standard classical-shadow protocols with time evolution under a fixed chaotic Hamiltonian. The authors take U(t) = e^{-iHt} with H drawn from the GUE in dimension D = 2^N, evolve the unknown state, measure in the computational basis, and record snapshots U(t)^dagger |b><b| U(t). Averaging the measure-and-prepare channel over the Haar eigenbasis and the GUE spectral form factor yields, to leading order in D, an explicit decomposition of the channel into identity, off-diagonal and traceless-diagonal parts with transmission coefficients alpha_D(t) and beta_D(t) built from r(t) = J1(2t)/t; inverting these coefficients gives an unbiased density-matrix estimator at all evolution times. At t = 0 the channel transmits only the diagonal and is not invertible; as t -> infinity it converges to the 2-design shadow channel with equal rate (D+1)^{-1}. For Pauli observables the sample form factors take the closed forms Fo = 1/(1 - r^4) and Fd = 1/(1 + D r^4): Fo diverges at early time, decays as t^{-2} and reaches 1 after the scrambling time, while Fd starts near 1/D and exhibits periodic scrambling beats at the zeros of J1, remaining small up to td ~ D^{1/6}. Via the Chebyshev bound M >= Var(o-hat)/(epsilon delta^2), Theorems 1-2 give sample costs O(Tr(Oo^2) Fo/(epsilon delta^2)) and O(Tr(Od^2) Fd/(epsilon delta^2)), so in the intermediate window 1 < t < D^{1/6} diagonal observables need roughly a factor D fewer samples than 2-design shadow tomography while off-diagonal efficiency is preserved. A diagrammatic contraction of higher tensor powers extends the variance analysis to nonlinear functions Tr(O rho^{tensor k}). The treatment is leading-order in D, specific to non-local GUE Hamiltonians, and does not supply circuit-level or finite-D rigorous guarantees.",
-  "supplemental_results": [],
-  "theorem_bindings": [],
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Eq. (9) non-injectivity witness.",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s001",
+      "scope": "The explicit finite one-qubit family only.",
+      "statement": "The phase-parametrized one-qubit matrices used in the zero-time witness are density operators."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Eq. (9) non-injectivity witness.",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s002",
+      "scope": "Explicit two-state witness at time zero.",
+      "statement": "The selected opposite-phase one-qubit states are unequal yet share the same zero-time computational record."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HuHamShad21.SourceStatements.zero_time_no_inverse_exact"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HuHamShad21.ZeroTimeReadout.phase_density",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HuHamShad21.ZeroTimeReadout.phase_ne",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HuHamShad21.ZeroTimeReadout.phase_record_same",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HuHamShad21.ZeroTimeReadout.time_zero_diagonal"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.HuHamShad21.ZeroTimeReadout.zero_time_no_inverse"
+    }
+  ],
   "title": "Hamiltonian-Driven Shadow Tomography of Quantum States",
   "year": "2021"
 }

@@ -94,28 +94,48 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Asymptotic statements cover only the maximally entangled, isotropic and biased two-qubit families, not general bipartite states, and are not formalized in the available Lean evidence (none provided).",
+      "boundary": "Finite matrix positivity/negative-witness results do not establish the general minimum eigenvalue or isotropic d-asymptotic threshold.",
       "rank": "D",
       "target": "Closed-form minimum eigenvalue of the symmetrized A-moment matrix for maximally entangled states, with value (11 - sqrt(265))/16 ~ -0.329926 at d = 2, and the isotropic-state detection threshold p_3rd(d) = 2/d + O(d^-2), which improves on the second-order purity threshold ~ d^-1/2 and approaches the PPT boundary 1/(d+1)."
     },
     "circuit": {
-      "boundary": "The protocol assumes trusted local Haar-random unitaries or suitable t-designs and ideal fixed-basis measurements; no circuit-level or protocol-level Lean formalization is present in the task evidence set.",
+      "boundary": "No full local Haar setting/projective measurement reconstruction circuit.",
       "rank": "D",
       "target": "Local randomized measurement protocol: Haar-random local unitary settings followed by fixed-basis projective readout, with setting-conditioned i.i.d. shots, and tomography-free reconstruction of the third-order local invariant vector from the ten outcome index-equality classes."
     },
     "math": {
-      "boundary": "The construction and its benchmark formulas are stated only in the fixed source text; no Lean declarations or theorem bindings for these PSD, reconstruction or eigenvalue statements are present in the task evidence set, so formalization of this dimension has not started.",
-      "rank": "D",
+      "boundary": "The central reduction and quadratic-form soundness, partial-transpose-symmetrized positive witnesses for separable states, and exact negative maximally-entangled benchmark entry are established. Actual local Haar measurement and ten-invariant reconstruction, affine noisy certificate, concentration/sample count, minimal eigenvalue formula and other detection thresholds remain open.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ThirdOrderEnt26/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.ThirdOrderEnt26.SourceStatements.reduction_moment_exact",
+          "note": "The paper proof modules establish the entire versioned proposition of\nEqs. (2.1)-(2.2). The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ThirdOrderEnt26/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.ThirdOrderEnt26.SourceStatements.symmetrized_witness_exact",
+          "note": "The paper proof modules establish the entire versioned proposition of\nEqs. (3.11)-(3.13). The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ThirdOrderEnt26/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.ThirdOrderEnt26.SourceStatements.max_ent_benchmark_exact",
+          "note": "The paper proof modules establish the entire versioned proposition of the\nApp. B benchmark. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        }
+      ],
+      "rank": "B-",
       "target": "Project the reduction criterion R_A = rho_A (x) I_B - rho and R_B = I_A (x) rho_B - rho onto the four-dimensional local operator subspace {I, rho_A (x) I_B, I_A (x) rho_B, rho}, giving 4x4 moment matrices whose partial-transpose symmetrization is positive semidefinite on separable states; the minimum eigenvalue defines the entanglement certificate E(rho). The entries are degree-three polynomials in local invariants reconstructed by Weingarten calculus over ten index-equality classes."
     },
     "resource": {
-      "boundary": "The bounds are coarse sufficient conditions whose sign guarantee depends on the true normalized margin and can require arbitrarily many shots as the margin vanishes; no Lean formalization of the sample-complexity statements is present in the evidence set.",
+      "boundary": "No dimension-independent Chebyshev/McDiarmid finite-sample sign-certification bound.",
       "rank": "D",
       "target": "Dimension-independent finite-sample sign-certification guarantees: the Chebyshev-type bound N_tot >= 15/(eps^2 delta) and the McDiarmid-type bound N_tot >= (3/eps^2)(1 + sqrt(ln(1/delta)))^2, in contrast with the quadratic dimension factor of PPT certification via tomography."
     }
   },
   "coverage_review": {
-    "library_commit": "9c0730167f78af58eb8a7160407c5846046e678e",
+    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
     "status": "reviewed"
   },
   "doi": "10.48550/arXiv.2604.13165",
@@ -385,8 +405,867 @@
     "version": "v2"
   },
   "summary": "This paper addresses entanglement certification in bipartite systems when full state tomography is prohibitively expensive, asking whether third-order correlations from local randomized measurements can strengthen second-order witnesses without restoring dimension-dependent overhead. The authors project the reduction criterion R_A(rho) = rho_A (x) I_B - rho and R_B(rho) = I_A (x) rho_B - rho onto the four-dimensional operator subspace spanned by {I, rho_A (x) I_B, I_A (x) rho_B, rho}, obtaining 4x4 moment matrices whose partial-transpose symmetrization is positive semidefinite on separable states; the minimum eigenvalue yields the entanglement certificate E(rho). Because the entries are polynomials of degree at most three in local invariants, they are reconstructed from single-copy data using Haar-random local unitaries, fixed-basis readout and Weingarten calculus over ten index-equality classes. The main results are dimension-independent finite-sample guarantees, a Chebyshev-type bound N_tot >= 15/(eps^2 delta) and a McDiarmid-type bound N_tot >= (3/eps^2)(1 + sqrt(ln(1/delta)))^2, together with benchmarks: a closed-form minimum eigenvalue for maximally entangled states (about -0.329926 at d = 2), an isotropic-state threshold p_3rd(d) = 2/d + O(d^-2) improving on the second-order d^-1/2 purity threshold, and a biased two-qubit family detected for p > 1/2 where the identity-free block would require about 0.608. The work is a source-level mathematical and protocol proposal; no Lean formalization of these statements appears in the fixed inputs.",
-  "supplemental_results": [],
-  "theorem_bindings": [],
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/MomentWitness.lean — Qatlib.Papers.ThirdOrderEnt26.MomentWitness.anticomm_comm",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s001",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The anticommutator is symmetric in its two arguments."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/MomentWitness.lean — Qatlib.Papers.ThirdOrderEnt26.MomentWitness.anticomm_self",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s002",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The anticommutator of an operator with itself is its square."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/MomentWitness.lean — Qatlib.Papers.ThirdOrderEnt26.MomentWitness.comboVec_conjTranspose",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s003",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The combination `∑_i a_i V_i` is self-adjoint for positive semidefinite `ρ`."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/MomentWitness.lean — Qatlib.Papers.ThirdOrderEnt26.MomentWitness.isHermitian_half_add",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s004",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Half the sum of two self-adjoint real matrices is self-adjoint."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/BipartiteTrace.lean — Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.kronecker_sub_left",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s005",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Kronecker products distribute over subtraction on the left factor."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/BipartiteTrace.lean — Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.kronecker_sub_right",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s006",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Kronecker products distribute over subtraction on the right factor."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/BipartiteTrace.lean — Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.kronecker_sum",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s007",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "A Kronecker product with a sum on the right factor equals the sum of Kronecker products."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/MomentWitness.lean — Qatlib.Papers.ThirdOrderEnt26.MomentWitness.opTuple_conjTranspose",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s008",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Each operator-tuple entry is self-adjoint for positive semidefinite `ρ`."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/MomentWitness.lean — Qatlib.Papers.ThirdOrderEnt26.MomentWitness.opTuple_three",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s009",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The fourth operator-tuple entry is `ρ` itself."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/BipartiteTrace.lean — Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.partialTransposeRef_kronecker",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s010",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Partial transposition on the first factor passes through Kronecker products."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/BipartiteTrace.lean — Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.partialTransposeRef_sum",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s011",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Partial transposition on the first factor commutes with finite sums."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/MomentWitness.lean — Qatlib.Papers.ThirdOrderEnt26.MomentWitness.posSemidef_conjTranspose",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s012",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Extract the conjTranspose equation from real positive semidefiniteness."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/BipartiteTrace.lean — Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.posSemidef_trace_smul_one_sub",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s013",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "**Reduction core.** For a positive semidefinite `B`, the operator\n`Tr(B) • I − B` is positive semidefinite; this is the positivity heart of the\nreduction criterion in Eq. (2.1) of the source."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/BipartiteTrace.lean — Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.pureState_mul_self",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s014",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "A normalized vector's pure operator is idempotent."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/BipartiteTrace.lean — Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.star_dotProduct_conjTranspose_mulVec",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s015",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Adjointness of `mulVec` against the conjugate transpose, in dot-product form."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/BipartiteTrace.lean — Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.star_dotProduct_self",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s016",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The `B`-factor quadratic form `⟪v, B v⟫` written as a real sum of squared moduli."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/BipartiteTrace.lean — Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.star_mul_self",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s017",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "A complex number times its conjugate is its norm squared, in `star` form."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/BipartiteTrace.lean — Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.star_ofReal",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s018",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "A real scalar is self-adjoint after coercion to `ℂ`, phrased with `star`."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/MomentWitness.lean — Qatlib.Papers.ThirdOrderEnt26.MomentWitness.sumSwap",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s019",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Double sums over a finite index type commute with index swap."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/MomentWitness.lean — Qatlib.Papers.ThirdOrderEnt26.MomentWitness.sum_const_card",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s020",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "A constant sum over `Fin d`, as a cast product."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/BipartiteTrace.lean — Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.sum_kronecker",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s021",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "A Kronecker product with a sum on the left factor equals the sum of Kronecker products."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/BipartiteTrace.lean — Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.swapMat_apply",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s022",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Entry of the swap operator."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/BipartiteTrace.lean — Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.swapMat_mul_swapMat",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s023",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The swap operator is an involution."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/BipartiteTrace.lean — Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.swapMat_trace",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s024",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The trace of the swap operator on `ι × ι` is the cardinality of `ι`."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/BipartiteTrace.lean — Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.trA_apply",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s025",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Entry of the partial trace over the first factor."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/BipartiteTrace.lean — Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.trA_kronecker",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s026",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Partial trace of a Kronecker product over the first factor: `Tr_A(A ⊗ B) = Tr(A) • B`."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/BipartiteTrace.lean — Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.trA_posSemidef",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s027",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The partial trace over the first factor preserves positive semidefiniteness."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/BipartiteTrace.lean — Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.trA_smul",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s028",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The partial trace over the first factor commutes with scalar multiplication."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/BipartiteTrace.lean — Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.trA_sum",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s029",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The partial trace over the first factor commutes with finite sums."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/BipartiteTrace.lean — Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.trB_apply",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s030",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Entry of the partial trace over the second factor."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/BipartiteTrace.lean — Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.trB_kronecker",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s031",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Partial trace of a Kronecker product over the second factor: `Tr_B(A ⊗ B) = Tr(B) • A`."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/BipartiteTrace.lean — Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.trB_posSemidef",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s032",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The partial trace over the second factor preserves positive semidefiniteness."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/BipartiteTrace.lean — Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.trB_smul",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s033",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The partial trace over the second factor commutes with scalar multiplication."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/BipartiteTrace.lean — Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.trB_sum",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s034",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The partial trace over the second factor commutes with finite sums."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/BipartiteTrace.lean — Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.trB_swapMat",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s035",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Tracing the swap operator over the second factor gives the identity."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/MomentWitness.lean — Qatlib.Papers.ThirdOrderEnt26.MomentWitness.trace_anticomm_mul",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s036",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Trace of an anticommutator product, split into the two orderings."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/MomentWitness.lean — Qatlib.Papers.ThirdOrderEnt26.MomentWitness.trace_conjTranspose_mul_self",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s037",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The trace of `Mᴴ M` is the real sum of squared moduli."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/BipartiteTrace.lean — Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.trace_eq_real_of_posSemidef",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s038",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "A positive semidefinite matrix has real trace, hence the complex trace equals its\nreal part cast to `ℂ`."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/BipartiteTrace.lean — Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.trace_kronecker_one_mul",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s039",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Trace rule for the left factor, the identity `Tr[(X_A ⊗ I_B) Y] = Tr[X_A Tr_B(Y)]`\nused throughout Sec. III of the source."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/MomentWitness.lean — Qatlib.Papers.ThirdOrderEnt26.MomentWitness.trace_pureState",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s040",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The trace of a pure state is the squared norm of its vector."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/MomentWitness.lean — Qatlib.Papers.ThirdOrderEnt26.MomentWitness.trace_re_nonneg_of_posSemidef",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s041",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The real part of `Tr[Mᴴ M B]` is nonnegative whenever `B` is positive semidefinite."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/MomentWitness.lean — Qatlib.Papers.ThirdOrderEnt26.MomentWitness.trace_smul_smul_mul",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s042",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The trace of a doubly-scaled product of matrices."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/ThirdOrderEnt26/BipartiteTrace.lean — Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.trace_trB",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s043",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The partial trace over the second factor preserves the full trace."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.isSeparable_partialTransposeRef"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.kronecker_sub_left",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.kronecker_sub_right",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.kronecker_sum",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.partialTransposeRef_kronecker",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.partialTransposeRef_sum",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.posSemidef_trace_smul_one_sub",
+      "supplemental": "s013"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.pureState_mul_self",
+      "supplemental": "s014"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.reductionA_posSemidef"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.reductionB_posSemidef"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.star_dotProduct_conjTranspose_mulVec",
+      "supplemental": "s015"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.star_dotProduct_self",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.star_mul_self",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.star_ofReal",
+      "supplemental": "s018"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.sum_kronecker",
+      "supplemental": "s021"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.swapMat_apply",
+      "supplemental": "s022"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.swapMat_mul_swapMat",
+      "supplemental": "s023"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.swapMat_trace",
+      "supplemental": "s024"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.trA_apply",
+      "supplemental": "s025"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.trA_kronecker",
+      "supplemental": "s026"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.trA_posSemidef",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.trA_smul",
+      "supplemental": "s028"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.trA_sum",
+      "supplemental": "s029"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.trB_apply",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.trB_kronecker",
+      "supplemental": "s031"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.trB_posSemidef",
+      "supplemental": "s032"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.trB_smul",
+      "supplemental": "s033"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.trB_sum",
+      "supplemental": "s034"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.trB_swapMat",
+      "supplemental": "s035"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.trace_eq_real_of_posSemidef",
+      "supplemental": "s038"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.trace_kronecker_one_mul",
+      "supplemental": "s039"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.BipartiteTrace.trace_trB",
+      "supplemental": "s043"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.MomentWitness.anticomm_comm",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.MomentWitness.anticomm_self",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.MomentWitness.comboVec_conjTranspose",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.MomentWitness.isHermitian_half_add",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.MomentWitness.maxEntVec_norm"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.MomentWitness.maxEnt_sym_entry_lt_zero"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.MomentWitness.momentMatrixA_maxEntPartial_apply33"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.MomentWitness.momentMatrixA_maxEnt_apply33"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.MomentWitness.momentMatrixGen_apply"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.MomentWitness.momentMatrixGen_isHermitian"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.MomentWitness.momentMatrixGen_posSemidef"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.MomentWitness.not_isSeparable_maxEntState"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.MomentWitness.opTuple_conjTranspose",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.MomentWitness.opTuple_three",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.MomentWitness.partialTransposeRef_maxEntState"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.MomentWitness.posSemidef_conjTranspose",
+      "supplemental": "s012"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.MomentWitness.quadraticForm_momentMatrixGen"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.MomentWitness.separable_symMomentMatrixA_posSemidef"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.MomentWitness.separable_symMomentMatrixB_posSemidef"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.MomentWitness.sumSwap",
+      "supplemental": "s019"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.MomentWitness.sum_const_card",
+      "supplemental": "s020"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.MomentWitness.symMomentMatrixA_maxEnt_apply33"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.MomentWitness.trB_maxEntState"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.MomentWitness.trace_anticomm_mul",
+      "supplemental": "s036"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.MomentWitness.trace_conjTranspose_mul_self",
+      "supplemental": "s037"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.MomentWitness.trace_pureState",
+      "supplemental": "s040"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.MomentWitness.trace_re_nonneg_of_posSemidef",
+      "supplemental": "s041"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.MomentWitness.trace_smul_smul_mul",
+      "supplemental": "s042"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.SourceStatements.maxEnt_entry_source_form"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.SourceStatements.max_ent_benchmark_exact"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.SourceStatements.reduction_moment_exact"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ThirdOrderEnt26.SourceStatements.symmetrized_witness_exact"
+    }
+  ],
   "title": "Finite-size Entanglement Certification via Third-Order Local Randomized Measurements",
   "year": "2026"
 }

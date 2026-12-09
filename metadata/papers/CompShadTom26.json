@@ -120,7 +120,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Only upper bounds on sufficient shot counts are proved; no matching lower bound is claimed. The Theta~(N/s) statement is a ratio of sufficient budgets with failure-probability dependence absorbed into polylogarithms, and applies to the stated finite-system regime rather than a tight asymptotic rate; no Lean declaration encodes these scaling claims.",
+      "boundary": "Deterministic rows and noise inequalities do not establish random RIP or the sufficient-shot ratio.",
       "rank": "D",
       "target": "Random-timestep sampling rate m = O(s log^2 s log N) for RIP of order 2s (Eq. (35)), and the resulting sufficient-shot savings scaling as Theta~(N/s) relative to the all-times shadow baseline, with Appendix D fixing the conventions used to compare asymptotic shot budgets (Eq. (43))."
     },
@@ -129,18 +129,26 @@
       "reason": "The source treats the device as a black box that prepares rho(t_j) and returns measurement samples; it contains no circuit construction, gate-count, or depth result, and none of its claims carry a circuit aspect, so circuit-level coverage does not apply."
     },
     "math": {
-      "boundary": "The results are high-probability sufficient conditions with constants and logarithms suppressed or absorbed into the RIP failure bound; the approximate-sparsity tail (Eq. (45)) is explicitly described as conservative and not tight, and multi-mode spectra only inherit the bound by linearity with constants degrading in the number of modes. The paper does not formalize any of these statements as Lean declarations in the library.",
-      "rank": "D",
+      "boundary": "The ordered finite row selector, assumed unitary analysis/synthesis and deterministic nonempty-sample noise bound give the rescaled measurement model. No physical shadow concentration, RIP probability, sparse recovery, damping-tail bound or shot comparison is established.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/CompShadTom26/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.CompShadTom26.SourceStatements.subsample_law_exact",
+          "note": "The deterministic paper derivation establishes the entire versioned proposition. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        }
+      ],
+      "rank": "C-",
       "target": "End-to-end CSST recovery guarantee that composes simultaneous local classical-shadow estimates at the sampled timesteps with an l1-constrained (QCBP) compressed-sensing stability bound in a Fourier/DCT basis (Theorems III.1-III.4, Eqs. (31)-(42)), plus the deterministic tail decomposition for approximately sparse damped-oscillation spectra (Eqs. (44)-(46))."
     },
     "resource": {
-      "boundary": "The bounds are sufficient-shot counts for fixed maximally weighted Pauli observables with the split failure probability delta = delta_ST + delta_RIP; the empirical shot-reduction factor is an inference that assumes shot-noise-dominated RMSE and neglects SPAM and model-mismatch errors. No runtime, memory, or hardware-resource statement is formalized in the library.",
+      "boundary": "No random sample/shot guarantee or all-times comparison follows from the deterministic selector.",
       "rank": "D",
       "target": "Per-sampled-timestep snapshot budget N_ST = O(w^3/epsilon^2 log(mM/delta)) (Eq. (41)), total-shot budget N_tot^CS = O(w^3 m/epsilon_RMS^2 log(mM/delta)) (Eq. (42)), and the shot-count ratio versus the all-times baseline (Eq. (43)); Section IV additionally reports an empirical shot-reduction factor from numerical experiments."
     }
   },
   "coverage_review": {
-    "library_commit": "9c0730167f78af58eb8a7160407c5846046e678e",
+    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
     "status": "reviewed"
   },
   "doi": "10.48550/arXiv.2602.12518",
@@ -376,7 +384,44 @@
   },
   "summary": "The paper addresses time-resolved measurement cost: estimating the Pauli-signal matrix S_ij = Tr(O_i rho(t_j)) for M low-weight Pauli observables across N timesteps while minimizing total device shots. It proposes Compressed Sensing Shadow Tomography (CSST), which samples m << N timesteps uniformly at random, collects local classical-shadow snapshots only at those times, and reconstructs each length-N trace by l1-constrained basis pursuit in a unitary Fourier/DCT basis. Theory side: Theorem III.1 supplies simultaneous shadow accuracy with N_ST = O(w^3/epsilon^2 log(M/delta)); the rescaled row-selector noise radius is sqrt(N) epsilon_ST and does not shrink with m; the RIP row-sampling rate m = O(s log^2 s log N) yields, for exactly s-sparse signals, RMSE <= c2 epsilon_ST with probability >= 1 - delta, and a sufficient-shot ratio giving savings Theta~(N/s) over shadows at all times. For approximately sparse damped-cosine spectra, the error splits into an l1 tail term (a conservative Lorentzian-envelope bound) plus the shadow-noise term. Numerical experiments on noisy many-qubit dynamics (including a transverse-field Ising model) show strong Fourier/DCT compressibility and substantial inferred shot reduction. Limitations: only sufficient upper bounds are proved, constants and logarithms are suppressed, and the tail bound is not tight; no circuit-level or runtime claims are made.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.CompShadTom26.SamplingModel.measurement_model"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.CompShadTom26.SamplingModel.noise_radius"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.CompShadTom26.SamplingModel.selector_apply"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.CompShadTom26.SamplingModel.squared_noise_bound"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.CompShadTom26.SamplingModel.subsample_law"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.CompShadTom26.SourceStatements.subsample_law_exact"
+    }
+  ],
   "title": "Compressed Sensing Shadow Tomography",
   "year": "2026"
 }

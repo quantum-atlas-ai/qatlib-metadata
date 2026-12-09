@@ -80,32 +80,46 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The scaling is an empirical exponential fit from the numerical study, not a theorem-level asymptotic bound; no formalized asymptotic statement is bound to this paper.",
+      "boundary": "Swap/overlap identities do not quantify numerical measurement-scaling regressions.",
       "rank": "D",
       "reason": "The paper only reports fitted scaling laws; no formalized asymptotic result exists in this task's evidence set.",
       "target": "Numerically observed scaling of the number of randomized measurements needed for a 9% average relative error on the (sub-)QFI: about 2^(0.54+/-0.19)N for pure states and 2^(0.29+/-0.15)N for mixed states, versus about 2^(2N) for full quantum state tomography, for an N-qubit open GHZ-type many-body system."
     },
     "circuit": {
-      "boundary": "Circuit and pulse-sequence descriptions are informal experimental recipes with no formalized circuit semantics, resource accounting or verified unitary decomposition in the library.",
+      "boundary": "No Ramsey preparation, dephasing evolution or randomized rotation circuit construction.",
       "rank": "D",
       "reason": "Circuit-level descriptions exist in the paper, but no formalized circuit result is bound in this task.",
       "target": "Concrete measurement protocols: NV-center Ramsey sensing with initial state cos(phi/2)|0> + sin(phi/2)|-1>, dephasing at rate 1/T2*, and randomized readout via U = Rx(alpha)Ry(beta)Rx(gamma) drawn from the circular unitary ensemble; and a 4-qubit GHZ circuit on ibmq_belem with local random unitaries u_j from the classical compact group."
     },
     "math": {
-      "boundary": "No formalized results are bound to this paper (expected_fqns empty), so the QFI spectral formula, the superfidelity/sub-QFI inequality and the Bures-metric identity remain unformalized; the paper is an experimental/numerical demonstration, not a rigorous derivation of new inequalities.",
-      "rank": "D",
+      "boundary": "The scalar superfidelity formula with both purities set to one reduces to overlap; the affine modified-Bures function reverses order. Neither proves the mixed-state spectral QFI, fidelity comparison, Taylor derivative or randomized measurement estimator and sensing circuit.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RandomQFI21/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.RandomQFI21.SourceStatements.superfidelity_pure_exact",
+          "note": "The paper's Eq. (2) establishes the entire pure-state versioned proposition. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RandomQFI21/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.RandomQFI21.SourceStatements.modifiedBures_antitone_exact",
+          "note": "The paper's Eq. (3) establishes the entire antitone versioned proposition. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        }
+      ],
+      "rank": "C-",
       "reason": "Direct mathematical content exists in the paper, but no library declaration covers it in this task; formalization not started.",
       "target": "Estimate the QFI of a general (pure or mixed) state from the superfidelity g(rho1,rho2) = Tr(rho1 rho2) + sqrt((1-Tr rho1^2)(1-Tr rho2^2)); the sub-QFI bound F_theta >= F_G = D_G/(d theta)^2 with D_G = 8(1-g), with equality for pure states and for single-qubit states via the Uhlmann-Jozsa fidelity, plus the CUE moment identities behind the estimators."
     },
     "resource": {
-      "boundary": "The measurement-cost advantage is supported by fits and finite experiments rather than a proven sample-complexity theorem, and no formalized resource statement is bound to this paper.",
+      "boundary": "Single/multi-qubit shot and tomography comparison is not derived by the algebraic reductions.",
       "rank": "D",
       "reason": "Resource/sample-cost content exists, but no formalized resource result is bound in this task.",
       "target": "Randomized measurements estimate the (sub-)QFI without full state tomography, using n = 400 random unitaries for the single-qubit NV experiments and scaling far better than the 2^(2N) measurement cost of tomography in the many-body numerical study."
     }
   },
   "coverage_review": {
-    "library_commit": "9c0730167f78af58eb8a7160407c5846046e678e",
+    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
     "status": "reviewed"
   },
   "doi": "10.1103/physrevresearch.3.043122",
@@ -376,7 +390,32 @@
   },
   "summary": "The paper addresses how to estimate the quantum Fisher information (QFI) of arbitrary quantum states without full quantum state tomography, which is otherwise required because the QFI is not a linear functional of the state and is not tied to any directly measurable observable. The method builds on the superfidelity g(rho1,rho2) = Tr(rho1 rho2) + sqrt((1 - Tr rho1^2)(1 - Tr rho2^2)) and the associated modified Bures distance D_G = 8(1 - g); expanding D_G(rho_theta, rho_{theta+d theta}) = F_G d theta^2 + O(d theta^3) yields the sub-QFI F_G, a lower bound F_theta >= F_G that becomes exact for pure states, while for a single qubit the superfidelity coincides with the Uhlmann-Jozsa fidelity so the exact QFI is recovered. Overlaps and purities are obtained from randomized measurements: the fidelity follows from F(t) = 6<p(t)p(0)> - 1, and the required traces are reconstructed from outcome probabilities averaged over random unitaries drawn from the circular unitary ensemble, with a collective-observable variant of the inverse-overlap formula for many-body systems. Experiments are performed on a nitrogen-vacancy center spin in diamond, where the Ramsey-type protocol with three microwave pulses U = Rx(alpha)Ry(beta)Rx(gamma) measures the QFI of states subject to Gaussian dephasing over T2*, and on a 4-qubit GHZ state prepared on a superconducting IBM Quantum processor, where the measured sub-QFI is consistent with the tomography value. A numerical study of an open N-qubit GHZ-type system indicates that the number of randomized measurements needed for a fixed relative error grows roughly as 2^(0.54N) for pure states and 2^(0.29N) for noisy mixed states, far below the 2^(2N) scaling of state tomography, and the estimated QFI density is used to witness multipartite entanglement. The main gaps are that the scaling laws are empirical fits rather than proven bounds, and the derivations are presented at the physics level of rigor rather than as formal theorems.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.RandomQFI21.SourceStatements.modifiedBures_antitone_exact"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.RandomQFI21.SourceStatements.superfidelity_pure_exact"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.RandomQFI21.Superfidelity.modifiedBures_antitone"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.RandomQFI21.Superfidelity.superfidelity_pure"
+    }
+  ],
   "title": "Experimental estimation of the quantum Fisher information from randomized measurements",
   "year": "2021"
 }

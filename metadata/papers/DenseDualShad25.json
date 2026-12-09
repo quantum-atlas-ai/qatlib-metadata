@@ -65,28 +65,36 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No formalized asymptotic statement is bound to c003 or c006; the complexity claims remain unverified in the v4 library.",
+      "boundary": "Finite reconstruction identities and counterexamples do not establish DDB-ST complexity for near-average or stabilizer states.",
       "rank": "D",
       "target": "Sample and computational complexity of DDB-ST: O(d poly(log d)) in the worst case, O(poly(log d)) for approximately DDB-average states (Lemma 1, c003), and O(poly(n)) for stabilizer states with additive error eps + sqrt(tr(O^2)/2^r) (Theorem 3, c006)."
     },
     "circuit": {
-      "boundary": "The paper treats these as implementation remarks rather than standalone theorems, and no circuit-level claim or Lean binding exists; gate-count and preprocessing-time bounds are not formalized.",
+      "boundary": "No DDB permutation/Toffoli circuit and Clifford preprocessing gate counts.",
       "rank": "D",
       "target": "Circuit realization of DDB measurements: one Hadamard gate (optionally followed by S) plus a permutation, realizable with n generalized Toffoli gates and O(n^4) total gate count, together with the Clifford preprocessing circuit T for stabilizer states (Lemma 2) built in O(n^4) time."
     },
     "math": {
-      "boundary": "No v4 theorem binding realizes these source claims. The only library-side record is supplemental s001, a refutation of the non-source trace-inside bracketing, which does not cover the printed formula, so the math dimension has no bound evidence.",
-      "rank": "D",
+      "boundary": "The printed trace-outside reconstruction is a two-sided inverse of the finite operator channel in positive dimension, with exact trace/diagonal laws. The alternative trace-inside bracketing is refuted as an independent supplement, not a paper erratum. No physical DDB ensemble performance bound, approximate-average state characterization, stabilizer result or sample complexity is established.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/DenseDualShad25/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.DenseDualShad25.SourceStatements.channel_reconstruct_exact",
+          "note": "The exact right-inverse statement for the printed reconstruction. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        }
+      ],
+      "rank": "C+",
       "target": "Exact DDB reconstruction channel and its inverse (Theorem 1, Eqs. (3)-(4)), the worst-case and Haar-average variance bounds of Theorem 2 (Eqs. (5)-(6)), and the stabilizer-state overlap bound of Property 2 (Eq. (9))."
     },
     "resource": {
-      "boundary": "No formalized resource bound is bound to c004; post-processing and storage costs are stated informally and are not machine-checked in the v4 library.",
+      "boundary": "No constant-time update or logarithmic storage analysis is mechanized.",
       "rank": "D",
       "target": "Constant O(1) classical post-processing per snapshot, O(log d) storage per snapshot, and O(m log d) total classical storage for m samples (Property 1, c004; abstract)."
     }
   },
   "coverage_review": {
-    "library_commit": "9c0730167f78af58eb8a7160407c5846046e678e",
+    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
     "status": "reviewed"
   },
   "doi": "10.48550/arXiv.2408.16244",
@@ -100,8 +108,248 @@
     "version": "v6"
   },
   "summary": "The paper introduces DDB-ST, a qudit classical-shadow protocol that estimates tr(rho O) for a d-dimensional state rho and a bounded-norm observable O with known trace, targeting the O(d^2) classical cost of storing and multiplying dense matrices. Measurements are randomized over 2d dense dual bases: computational-basis projectors together with real and imaginary two-level superpositions. Theorem 1 gives the exact measurement channel and its inverse (Eqs. (3)-(4)). Each snapshot is sparse, so one-shot post-processing costs O(1) and a snapshot needs O(log d) memory (Property 1), with O(m log d) storage for m samples. Theorem 2 bounds the worst-case variance by 2d tr((O^0)^2) and the Haar-averaged variance by 2 tr((O^0)^2), yielding O(d poly(log d)) worst-case and O(poly(log d)) typical sample complexity. For stabilizer states, Property 2 and Theorem 3 give O(poly(n)) samples and post-processing with additive error eps + sqrt(tr(O^2)/2^r), the extra term vanishing for off-diagonal O. The paper also sketches DDB circuit realizations with O(n^4) gate count and O(n^4) Clifford preprocessing. This description is paper-level only and makes no claim about Lean proof coverage.",
-  "supplemental_results": [],
-  "theorem_bindings": [],
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Comparison of the two bracket conventions in Theorem 1.",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s001",
+      "scope": "Alternative bracketing, not the printed Eq. (4).",
+      "statement": "The alternative trace-inside reconstruction has its explicitly derived trace and diagonal action."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Eq. (4) bracket comparison, no source erratum.",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s002",
+      "scope": "Alternative (unprinted) trace-bracket formula; exact finite matrix witness.",
+      "statement": "The alternative trace-inside reconstruction has a trace-dependent defect in both composition orders, and is not a two-sided inverse of the DDB channel."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/DenseDualShad25/Reconstruction.lean — Qatlib.Papers.DenseDualShad25.Reconstruction.diagPart_add",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s003",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The diagonal part is additive."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/DenseDualShad25/Reconstruction.lean — Qatlib.Papers.DenseDualShad25.Reconstruction.diagPart_apply",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s004",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The diagonal part reads off the diagonal entries of an operator."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/DenseDualShad25/Reconstruction.lean — Qatlib.Papers.DenseDualShad25.Reconstruction.diagPart_idem",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s005",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The diagonal part is idempotent."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/DenseDualShad25/Reconstruction.lean — Qatlib.Papers.DenseDualShad25.Reconstruction.diagPart_one",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s006",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The diagonal part of the identity is the identity."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/DenseDualShad25/Reconstruction.lean — Qatlib.Papers.DenseDualShad25.Reconstruction.diagPart_smul",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s007",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The diagonal part commutes with scalar multiplication."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/DenseDualShad25/Reconstruction.lean — Qatlib.Papers.DenseDualShad25.Reconstruction.diagPart_sub",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s008",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The diagonal part is subtractive."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/DenseDualShad25/Reconstruction.lean — Qatlib.Papers.DenseDualShad25.Reconstruction.trace_diagPart",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s009",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The trace of the diagonal part is the full trace."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/DenseDualShad25/Reconstruction.lean — Qatlib.Papers.DenseDualShad25.Reconstruction.trace_one_op",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s010",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The trace of the `d`-dimensional identity is `d`."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.DenseDualShad25.Reconstruction.channel_reconstruct"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DenseDualShad25.Reconstruction.diagPart_add",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DenseDualShad25.Reconstruction.diagPart_apply",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.DenseDualShad25.Reconstruction.diagPart_channel"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DenseDualShad25.Reconstruction.diagPart_idem",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DenseDualShad25.Reconstruction.diagPart_one",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.DenseDualShad25.Reconstruction.diagPart_reconstruct"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DenseDualShad25.Reconstruction.diagPart_smul",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DenseDualShad25.Reconstruction.diagPart_sub",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DenseDualShad25.Reconstruction.diagPart_traceInside",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.DenseDualShad25.Reconstruction.reconstruct_channel"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DenseDualShad25.Reconstruction.traceInside_channel_reconstruct_defect",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DenseDualShad25.Reconstruction.traceInside_channel_reconstruct_statement_false",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DenseDualShad25.Reconstruction.traceInside_reconstruct_channel_defect",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DenseDualShad25.Reconstruction.traceInside_reconstruct_channel_statement_false",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.DenseDualShad25.Reconstruction.trace_channel"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DenseDualShad25.Reconstruction.trace_diagPart",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DenseDualShad25.Reconstruction.trace_one_op",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.DenseDualShad25.Reconstruction.trace_reconstruct"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DenseDualShad25.Reconstruction.trace_traceInside",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.DenseDualShad25.SourceStatements.channel_reconstruct_exact"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.DenseDualShad25.SourceStatements.reconstruct_channel_exact"
+    }
+  ],
   "title": "Quantum Advantage via Efficient Post-processing on Qudit Classical Shadow Tomography",
   "year": "2025"
 }

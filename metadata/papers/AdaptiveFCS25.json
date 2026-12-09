@@ -97,28 +97,42 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No formal asymptotic development is present in the compiled inventory; the source derives the bounds conditionally, with the alpha^R <= (25/72) max alpha^L remainder bound resting on assumption (G30), and the k-local case on the pairwise-partition approximation.",
+      "boundary": "Finite Majorana/matchgate algebra does not prove adaptive-depth asymptotic crossover or uniform estimation rate.",
       "rank": "D",
       "target": "Adaptive-depth scaling d* = Theta(max{d_int(S)^2/log n, d_int(S)}) yielding alpha^L_{S,d*} = Omega(1/poly(n)) and sample complexity O(n^2/eps) up to logarithmic factors for 2-local Majorana strings."
     },
     "circuit": {
-      "boundary": "No formal circuit construction or depth theorem is compiled; the protocol is analyzed for an ideal brickwork architecture, and numerical validation is limited to small systems (10 qubits) without hardware noise or connectivity constraints.",
+      "boundary": "No indexed physical brickwork adaptive circuit implementation and depth proof.",
       "rank": "D",
       "target": "ADFCS uses d-depth brickwork local matchgate circuits selected from the interaction distance, reducing the polynomial-depth requirement of standard FCS while retaining estimation accuracy; d=O(log n) suffices when d_int(S)=O(log n)."
     },
     "math": {
-      "boundary": "The compiled inventory contains no Lean declaration for these statements, so no formal math coverage has started; the paper itself states several estimates asymptotically and under the walk-comparison assumption (G30).",
-      "rank": "D",
+      "boundary": "The reflecting finite SLRW transition, cosine spectral basis, propagator and exact diagonal-collision alpha^L part are established for arbitrary positive lattice size. No derivation of the matchgate/PTM walk itself, interacting random-walk remainder, Poisson asymptotic or adaptive depth/sample complexity is proved.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AdaptiveFCS25/SlrwSpectrum.lean",
+          "fqn": "Qatlib.Papers.AdaptiveFCS25.SlrwSpectrum.slrwStep_column_sum",
+          "note": "Every column of the step matrix sums to one: the uniform distribution is\nstationary, so the walk is doubly stochastic. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AdaptiveFCS25/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.AdaptiveFCS25.SourceStatements.alphaL_spectral_exact",
+          "note": "The spectral form of `3 * α^L` of Lemma 6 (Eqs. (F12) and (F21)), in the\nsetting of Eqs. (E29)–(E31), holds exactly as printed. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        }
+      ],
+      "rank": "C",
       "target": "Exact algebraic core of ADFCS: the shadow-channel eigenvector relation M_d(gamma_S)=alpha_{S,d} gamma_S, the unbiased estimator and variance bound Var <= 1/alpha_{S,d}, the SLRW spectral form of alpha^L, and the Poisson-summation estimate with remainder control."
     },
     "resource": {
-      "boundary": "No formal resource or query-complexity result is compiled; the sample-complexity claim is asymptotic, conditional on (G30), and not accompanied by end-to-end gate counts or a noise-aware near-term resource analysis.",
+      "boundary": "No simultaneous depth/sample cost saving or numerical performance guarantee.",
       "rank": "D",
       "target": "Resource improvement claimed by the paper: circuit depth drops from polynomial to max{d_int(H)^2/log n, d_int(H)} while the order of sample complexity and the estimation accuracy are preserved, supported by numerics including the Kitaev chain."
     }
   },
   "coverage_review": {
-    "library_commit": "9c0730167f78af58eb8a7160407c5846046e678e",
+    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
     "status": "reviewed"
   },
   "doi": "10.48550/arXiv.2501.09574",
@@ -313,8 +327,190 @@
     "version": "v1"
   },
   "summary": "The paper addresses the high circuit-depth cost of fermionic classical shadows (FCS), whose random matchgate circuits require polynomial depth and are therefore difficult on near-term devices. It proposes adaptive-depth fermionic classical shadows (ADFCS), which choose the depth d of local brickwork matchgate circuits from the interaction distance d_int of the fermionic observable, and analyzes the resulting shadow channel by a tensor-network contraction that reduces, on the quadratic polynomial subspace, to a symmetric lazy random walk. Using spectral and Poisson-summation estimates, the authors argue that the required depth scales as max{d_int(H)^2/log n, d_int(H)}, that the SLRW contribution stays Omega(1/poly(n)), and that, under an additional walk-comparison assumption, the sample complexity for 2-local Majorana strings remains O(n^2/eps) up to logarithmic factors. Numerical experiments on up to 10 qubits and an application to the Kitaev chain report accuracy comparable to standard FCS at substantially shallower depth. These are the paper's analytical and numerical claims; the compiled metadata inventory contains no Lean formalization of them.",
-  "supplemental_results": [],
-  "theorem_bindings": [],
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/AdaptiveFCS25/SlrwSpectrum.lean — Qatlib.Papers.AdaptiveFCS25.SlrwSpectrum.cos_half_sum",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s001",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The half-integer cosine sum (a Dirichlet kernel), multiplied through by\n`sin (φ/2)` to stay valid for every `φ`:\n`sin (φ/2) * ∑ m < N, cos (φ (m + 1/2)) = sin (N φ) / 2`. This is the sum\nbehind the orthogonality of the cosine modes."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/AdaptiveFCS25/SlrwSpectrum.lean — Qatlib.Papers.AdaptiveFCS25.SlrwSpectrum.cos_int_freq_sum",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s002",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The integer-frequency cosine sum over the mode index: summing\n`cos (π k m / N)` over `k = 0, …, N-1` yields `N` when `m` is a multiple of\n`2N`, `0` when `m` is even, and `1` when `m` is odd."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/AdaptiveFCS25/SlrwSpectrum.lean — Qatlib.Papers.AdaptiveFCS25.SlrwSpectrum.cos_mode_dirichlet",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s003",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The mode sum in Dirichlet form, multiplied through by its weight:\n`sin (π x / (2N)) * ∑ m < N, cos (π x (m + 1/2) / N) = sin (π x) / 2`."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/AdaptiveFCS25/SlrwSpectrum.lean — Qatlib.Papers.AdaptiveFCS25.SlrwSpectrum.cos_mode_mul",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s004",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The product of two cosine mode values of one mode index, from\n`2 cos x cos y = cos (x - y) + cos (x + y)`: on the half-integer grid the\nfrequencies `a - b` and `a + b + 1` are integers."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/AdaptiveFCS25/SlrwSpectrum.lean — Qatlib.Papers.AdaptiveFCS25.SlrwSpectrum.cos_mode_norm",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s005",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The squared norm of mode `k` over the sites: `N` for the constant mode\n`k = 0` and `N / 2` otherwise."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/AdaptiveFCS25/SlrwSpectrum.lean — Qatlib.Papers.AdaptiveFCS25.SlrwSpectrum.cos_mode_orth",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s006",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Distinct cosine modes are orthogonal on the sites."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.AdaptiveFCS25.SlrwSpectrum.alphaL_formula"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AdaptiveFCS25.SlrwSpectrum.cos_half_sum",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AdaptiveFCS25.SlrwSpectrum.cos_int_freq_sum",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AdaptiveFCS25.SlrwSpectrum.cos_mode_dirichlet",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AdaptiveFCS25.SlrwSpectrum.cos_mode_mul",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AdaptiveFCS25.SlrwSpectrum.cos_mode_norm",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AdaptiveFCS25.SlrwSpectrum.cos_mode_orth",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.AdaptiveFCS25.SlrwSpectrum.slrwLambda_eq"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.AdaptiveFCS25.SlrwSpectrum.slrwStep_apply"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.AdaptiveFCS25.SlrwSpectrum.slrwStep_column_sum"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.AdaptiveFCS25.SlrwSpectrum.slrwStep_eigen"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.AdaptiveFCS25.SlrwSpectrum.slrwStep_row_sum"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.AdaptiveFCS25.SlrwSpectrum.slrwStep_symm"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.AdaptiveFCS25.SlrwSpectrum.slrw_mode_complete"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.AdaptiveFCS25.SlrwSpectrum.slrw_propagator"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.AdaptiveFCS25.SlrwSpectrum.slrw_propagator_apply"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.AdaptiveFCS25.SourceStatements.alphaL_spectral_exact"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.AdaptiveFCS25.SourceStatements.slrw_propagator_exact"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.AdaptiveFCS25.SourceStatements.slrw_step_exact"
+    }
+  ],
   "title": "Adaptive-depth randomized measurement for fermionic observables",
   "year": "2025"
 }
