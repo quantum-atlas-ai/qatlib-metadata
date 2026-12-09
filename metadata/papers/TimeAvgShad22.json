@@ -105,28 +105,36 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The equilibration-time statements are qualitative/discussion-level and tied to a cited exponential-time result; no formalized rate theorem or machine-checked convergence bound is present in the frozen inventory.",
+      "boundary": "Entrywise infinite-time limit is directly proved, but no general full observable equilibration or effective-dimension rate.",
       "rank": "D",
       "target": "T -> infinity equilibration of all observables via Tr(rho_vn O) -> Tr(omega O), with the approach controlled by the effective dimension d_eff = 1/sqrt(p_2) of the energy distribution and by the second-largest p_k when it is well below 1/d_eff; a finite-time window [5,25] is used empirically for local-observable equilibration."
     },
     "circuit": {
-      "boundary": "The protocol is described at the level of sampling and estimator algebra; there is no formalized circuit or machine-checked shadow-tomography guarantee, and no Lean binding covers it.",
+      "boundary": "No time-and-Pauli randomized TACS measurement circuit.",
       "rank": "D",
       "target": "Time-averaged classical shadows (TACS): sample t from P_T(t) = (1/T)(Theta(T-t) - Theta(-t)) and a random Pauli basis b, take one shot per sample, and assemble TACS_N[rho] = sum_i |t_i b_i sigma_i><t_i b_i sigma_i| as a classical-shadow tomography of the time-averaged density matrix, built on randomized Pauli measurements and the inverse-channel (Pauli-twirl) estimator of Eqs. (7)-(11)."
     },
     "math": {
-      "boundary": "No compiled theorem binding exists in the frozen inventory, so this core identity and the accompanying diffusion-map and Bayesian-inference constructions have no machine-checked statement; the paper's support is analytic derivation plus numerics, not formal proof.",
-      "rank": "D",
+      "boundary": "Entrywise finite-basis normalized continuous phase average has the exact limit preserving degenerate-block coherence and removing cross-energy entries. No full observable sum/time bound, microcanonical equivalence, effective-dimension, TFIM phase, shadow estimator, diffusion maps or TACS protocol/shot guarantee is proved.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TimeAvgShad22/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.TimeAvgShad22.SourceStatements.spectral_average_limit_exact",
+          "note": "The paper proof module establishes the entire versioned proposition of Eq. (1). The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        }
+      ],
+      "rank": "C",
       "target": "Von Neumann ergodic reduction: for |psi(t)> = e^{-iHt}|psi(0)>, the infinite-time average of the pure-state density matrix is omega = sum_n P_n |psi(0)><psi(0)| P_n (block-diagonal dephasing in the energy eigenbasis), so time-averaged observables equal Tr(omega O); omega is thermodynamically equivalent to a microcanonical state on the relevant energy window."
     },
     "resource": {
-      "boundary": "Resource claims are empirical counts plus a quoted bound, not proved end-to-end complexity theorems; no formalized sample- or gate-complexity result exists in the frozen inventory.",
+      "boundary": "No estimator shot and finite-size experimental accounting.",
       "rank": "D",
       "target": "Shot and size accounting for the numerical studies: 100-qubit ground-state CS data for the 1DTFIM, a 20-qubit TACS run over 187 field values with 500 shots each (about 90,000 shots total) sufficient for diffusion-map phase discovery, and a 10-site exact-diagonalization run with 100,000 shots per field value for Bayesian Rényi-entropy extrapolation; the purity estimator is the two-copy U-statistic with sample bound N >= (4n+1)gamma/(eps^2 delta) quoted from prior work."
     }
   },
   "coverage_review": {
-    "library_commit": "9c0730167f78af58eb8a7160407c5846046e678e",
+    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
     "status": "reviewed"
   },
   "doi": "10.48550/arXiv.2211.01259",
@@ -497,7 +505,110 @@
   },
   "summary": "Motivated by the contrast between ground-state preparation (QMA-hard) and quantum dynamics (efficient), the paper proposes learning microcanonical phases and phase transitions of strongly correlated electrons from time-evolved states. It first recalls von Neumann's ergodic construction: for a pure state |psi(t)> = e^{-iHt}|psi(0)>, the infinite-time average of |psi(t)><psi(t)| is omega = sum_n P_n |psi(0)><psi(0)| P_n, the block-diagonal dephasing in the energy eigenbasis, so time averages of observables converge to Tr(omega O); equilibration is controlled by the effective dimension d_eff of the energy distribution, and omega is equivalent to a microcanonical state for observable expectations. The authors then introduce time-averaged classical shadows (TACS): sample times uniformly from [0,T] and random Pauli bases, take one measurement per sample, and treat the snapshots as a classical-shadow tomography of the time-averaged density matrix using the standard inverse-channel estimator. Combined with diffusion maps, an unsupervised kernel method, the pipeline is benchmarked on ground states of a 100-qubit one-dimensional transverse-field Ising model, where it recovers the ferromagnetic-paramagnetic transition, and on 20-qubit dynamics data (187 field values, 500 shots each, about 90,000 shots), where the leading diffusion coordinates track susceptibility and second Renyi entropy and locate the quantum critical region. Appendices give the diagrammatic classical-shadow calibration, TFIM symmetries, numerical equilibration evidence, and a Bayesian purity/Renyi-entropy estimator with a sample bound quoted from prior work. The results are numerical and empirical; no formal proofs or machine-checked theorems accompany them.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.TimeAvgShad22.SourceStatements.spectral_average_limit_exact"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.TimeAvgShad22.SpectralAverage.blockEntry_conj"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.TimeAvgShad22.SpectralAverage.blockEntry_diag"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.TimeAvgShad22.SpectralAverage.blockEntry_diag_im_zero"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.TimeAvgShad22.SpectralAverage.blockEntry_diag_re"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.TimeAvgShad22.SpectralAverage.blockEntry_eq_densityEntry_zero"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.TimeAvgShad22.SpectralAverage.blockEntry_eq_zero"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.TimeAvgShad22.SpectralAverage.blockEntry_sum_diag"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.TimeAvgShad22.SpectralAverage.blockProjector_sandwich_apply"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.TimeAvgShad22.SpectralAverage.densityEntry_eq"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.TimeAvgShad22.SpectralAverage.densityEntry_limit"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.TimeAvgShad22.SpectralAverage.densityEntry_zero"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.TimeAvgShad22.SpectralAverage.equilibriumMatrix_apply"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.TimeAvgShad22.SpectralAverage.phaseAverage_of_ne_zero"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.TimeAvgShad22.SpectralAverage.phaseAverage_one"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.TimeAvgShad22.SpectralAverage.phaseAverage_tendsto"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.TimeAvgShad22.SpectralAverage.timeAveragedEntry_eq"
+    }
+  ],
   "title": "Revealing microcanonical phases and phase transitions of strongly correlated electrons via time-averaged classical shadows",
   "year": "2022"
 }

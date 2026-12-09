@@ -101,28 +101,36 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The asymptotics are stated for large V in the specified regime with constant-norm observables; constants and finite-size corrections are not controlled, and no asymptotic statement is formalized in the library.",
+      "boundary": "Finite gauge/parity algebra and combinatorics do not prove Stirling/regime-wide variance or sample scaling.",
       "rank": "D",
       "target": "Sample-complexity asymptotics: nu = O(max_j Var(o_j) log M / eps^2), the Stirling-regime scaling f alpha = Theta(V^((w_Z-k_dual)/2)) for w_I = Theta(V) and w_XY+w_Z = O(1), polynomial sample cost at constant error, and the protocol comparison of Sec. 6 and Table 1, including the Wilson-loop condition N_h N_v < 2(N_h+N_v)."
     },
     "circuit": {
-      "boundary": "Circuit costs are asymptotic and schematic; there is no compilation, fault-tolerance or constant-factor analysis, and no formal circuit-model development for these protocols exists in the library.",
+      "boundary": "Parity block identities are not full random-tiling or ancilla-controlled protocol circuits.",
       "rank": "D",
       "target": "Explicit circuit constructions: parity-block two-qubit dual-pair unitaries and their LGT-side images, random-tiling Local Dual Pairs, Product-Protocol single-qubit Clifford layers with an ancilla-controlled PBC/twisted-PBC superposition, the O(V) greedy non-intersecting-path classical mapping, and the depth/weight trade-off (Theta(V^2) O(V)-weight rotations versus O(V) CNOT depth)."
     },
     "math": {
-      "boundary": "Results are restricted to 2+1D Z2 LGT on rectangular lattices under the stated boundary conditions and to Pauli-string observables; no Lean formalization of the duality, channel calculus or shadow-norm derivation is bound in the library, so this dimension has no formalized results yet.",
-      "rank": "D",
+      "boundary": "The exact two-sector pair channel, all sixteen Pauli eigenvalues, parity-preserving inverse and unbiased pair estimator for the finite nine-axis ensemble supply Eq. (21)–(23) at pair level. No actual lattice-gauge/Ising duality, global random pairing count, variance bound, local tiling/full product protocol, or circuit/resource comparison is established.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GaugeInvShad25/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.GaugeInvShad25.SourceStatements.dual_pairs_shadow_law_exact",
+          "note": "The paper proof module establishes the entire versioned proposition of\nEqs. (21)-(23). The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        }
+      ],
+      "rank": "C",
       "target": "Exact Z2 LGT-Ising duality (Sec. 2, Eqs. 1-6), the closed-form pairwise shadow channel on Z-parity sectors with diagonal Pauli action (eigenvalue 1 on II and ZZ, 1/3 on IZ, ZI and both-letter X/Y strings, 0 on parity-flipping strings), its inversion on the gauge-invariant sector, the shadow-norm bound of Appendix A, and the fixed-boundary 1/5-channel variant of Appendix B."
     },
     "resource": {
-      "boundary": "Resource claims are asymptotic and protocol-specific; the sampling advantage is not universal (it fails for Wilson loops with N_h N_v >= 2(N_h+N_v)), depends on Ising-side locality, and no formal resource-accounting results are present in the library.",
+      "boundary": "No global/local/product protocol comparative sample and gate accounting.",
       "rank": "D",
       "target": "Resource accounting for the three protocols (Table 1): exponential sample improvement over symmetry-agnostic shadows for worst-case gauge-invariant observables, polynomial sample cost for Global/Local Dual Pairs, constant sample cost for Dual Product at k_dual = Theta(1), paid for by increased circuit depth."
     }
   },
   "coverage_review": {
-    "library_commit": "9c0730167f78af58eb8a7160407c5846046e678e",
+    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
     "status": "reviewed"
   },
   "doi": "10.48550/arXiv.2511.02904",
@@ -702,8 +710,876 @@
     "version": "v2"
   },
   "summary": "The paper develops classical-shadow protocols for sample-efficient measurement of gauge-invariant observables in (2+1)D Z2 lattice gauge theory, using the exact duality to the 2+1D transverse-field Ising model to move the randomization to the dual side. It introduces three schemes: Global Dual Pairs (uniformly random pairings of dual spins with parity-block two-qubit unitaries), Local Dual Pairs (random tilings of local patches), and Dual Product (the standard Product Protocol applied on the Ising side, with an ancilla controlling a superposition of periodic and twisted-periodic boundary conditions so that both parity sectors are reachable). The authors derive the pairwise shadow channel in closed form, invert it on the gauge-invariant sector, and bound sample complexity through shadow norms and parity-constrained pairing combinatorics. Main results are polynomial sample cost for constant-norm gauge-invariant observables with Global and Local Dual Pairs, constant sample cost for k_dual-local observables with Dual Product, and a quantified sample-versus-circuit-depth trade-off: exponential sample savings over symmetry-agnostic schemes at the cost of Theta(V^2) high-weight rotations or O(V) CNOT depth. The advantage is shown to depend on Ising-side locality and to fail for large Wilson loops (N_h N_v < 2(N_h+N_v) needed). The analysis is specific to 2+1D Z2 LGT; extensions to other gauge groups are left as an outlook.",
-  "supplemental_results": [],
-  "theorem_bindings": [],
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.axisDephase_blockDiag",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s001",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Dephasing by a block diagonal involution acts blockwise on block diagonal\noperators."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.axisLetter_one",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s002",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Axis one is the Pauli X axis."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.axisLetter_two",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s003",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Axis two is the Pauli Y axis."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.axisLetter_zero",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s004",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Axis zero is the Pauli Z axis."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.blockAxis_mul_self",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s005",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Every block axis is an involution, hence a Hermitian unitary eigenbasis operator."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.blockDiag_add",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s006",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Block diagonal operators add blockwise."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.blockDiag_add_split",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s007",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Joining the two half-filled block diagonals gives the full block diagonal."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.blockDiag_inl_inl",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s008",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The even-even entry of a block diagonal operator is the entry of `A`."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.blockDiag_inl_inr",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s009",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The even-odd entries of a block diagonal operator vanish."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.blockDiag_inr_inl",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s010",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The odd-even entries of a block diagonal operator vanish."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.blockDiag_inr_inr",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s011",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The odd-odd entry of a block diagonal operator is the entry of `B`."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.blockDiag_mul",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s012",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Block diagonal operators multiply blockwise."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.blockDiag_one",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s013",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The identity on the pair is block diagonal with identity blocks."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.blockDiag_one_zero_mul",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s014",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Left projection by the even projector keeps the even rows and kills the odd rows."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.blockDiag_one_zero_mul_mul",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s015",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Two-sided projection by the even projector extracts the even-sector block."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.blockDiag_sub",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s016",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Block diagonal operators subtract blockwise."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.blockDiag_trace",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s017",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The trace of a block diagonal operator is the sum of the block traces."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.blockDiag_zero_one_mul",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s018",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Left projection by the odd projector keeps the odd rows and kills the even rows."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.blockDiag_zero_one_mul_mul",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s019",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Two-sided projection by the odd projector extracts the odd-sector block."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.evenBlock_blockDiag",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s020",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The even block of a block diagonal operator is its first block."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.evenProj_eq",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s021",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The even projector is block diagonal with identity and zero blocks."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.evenProj_mul_mul",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s022",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Two-sided projection by the even projector of Eq. (21) extracts the even block."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.evenRows_mul",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s023",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Right projection of the even rows keeps exactly the even-even block."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.flipb_flipb",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s024",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Flipping twice returns the original bit."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.oddBlock_blockDiag",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s025",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The odd block of a block diagonal operator is its second block."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.oddProj_eq",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s026",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The odd projector is block diagonal with zero and identity blocks."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.oddProj_mul_mul",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s027",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Two-sided projection by the odd projector of Eq. (21) extracts the odd block."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.oddRows_mul",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s028",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Right projection of the odd rows keeps exactly the odd-odd block."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.pauliLetter_one",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s029",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The letter `1` is Pauli X."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.pauliLetter_three",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s030",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The letter `3` is Pauli Z."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.pauliLetter_two",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s031",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The letter `2` is Pauli Y."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.pauliLetter_zero",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s032",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The letter `0` is the identity."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.pauliX_mul_self",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s033",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Pauli X is an involution."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.pauliY_mul_self",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s034",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Pauli Y is an involution."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.pauliZ_mul_self",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s035",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Pauli Z is an involution."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.smul_blockDiag",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s036",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Block diagonal operators scale blockwise."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.trace2",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s037",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The single-qubit trace as the sum of the diagonal entries."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.trace_blockDiag_mul",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s038",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The trace of a block diagonal operator times an arbitrary operator splits into the\nsector blocks."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.trace_smul_one",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s039",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The trace of a scalar multiple of the identity."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/GaugeInvShad25/DualPairShadow.lean — Qatlib.Papers.GaugeInvShad25.DualPairShadow.trace_zero2",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s040",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "The trace of the zero operator."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.IsParityPreserving.eq_blockDiag"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.axisDephase_blockDiag",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.axisLetter_one",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.axisLetter_two",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.axisLetter_zero",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.blockAxis_mul_self",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.blockDiag_add",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.blockDiag_add_split",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.blockDiag_inl_inl",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.blockDiag_inl_inr",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.blockDiag_inr_inl",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.blockDiag_inr_inr",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.blockDiag_mul",
+      "supplemental": "s012"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.blockDiag_one",
+      "supplemental": "s013"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.blockDiag_one_zero_mul",
+      "supplemental": "s014"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.blockDiag_one_zero_mul_mul",
+      "supplemental": "s015"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.blockDiag_sub",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.blockDiag_trace",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.blockDiag_zero_one_mul",
+      "supplemental": "s018"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.blockDiag_zero_one_mul_mul",
+      "supplemental": "s019"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.channel_string_00"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.channel_string_01"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.channel_string_02"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.channel_string_03"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.channel_string_10"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.channel_string_11"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.channel_string_12"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.channel_string_13"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.channel_string_20"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.channel_string_21"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.channel_string_22"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.channel_string_23"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.channel_string_30"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.channel_string_31"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.channel_string_32"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.channel_string_33"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.dualPairsChannel_eq_blocks"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.dualPairsEnsembleChannel_eq_blocks"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.dual_pairs_channel_eq"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.dual_pairs_channel_inverse"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.dual_pairs_channel_pauli_string"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.dual_pairs_estimator_unbiased"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.ensemble_sum_blocks"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.evenBlock_blockDiag",
+      "supplemental": "s020"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.evenProj_eq",
+      "supplemental": "s021"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.evenProj_mul_mul",
+      "supplemental": "s022"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.evenRows_mul",
+      "supplemental": "s023"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.flipb_flipb",
+      "supplemental": "s024"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.isParityPreserving_blockDiag"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.oddBlock_blockDiag",
+      "supplemental": "s025"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.oddProj_eq",
+      "supplemental": "s026"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.oddProj_mul_mul",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.oddRows_mul",
+      "supplemental": "s028"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.pairMeasurementChannel_eq"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.pauliLetter_one",
+      "supplemental": "s029"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.pauliLetter_three",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.pauliLetter_two",
+      "supplemental": "s031"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.pauliLetter_zero",
+      "supplemental": "s032"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.pauliX_mul_self",
+      "supplemental": "s033"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.pauliY_mul_self",
+      "supplemental": "s034"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.pauliZ_mul_self",
+      "supplemental": "s035"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.pauli_twirl"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.smul_blockDiag",
+      "supplemental": "s036"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.sum_blockDephase"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.trace2",
+      "supplemental": "s037"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.trace_blockDiag_mul",
+      "supplemental": "s038"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.trace_channel_adjoint"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.trace_inverse_block"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.trace_smul_one",
+      "supplemental": "s039"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.DualPairShadow.trace_zero2",
+      "supplemental": "s040"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.GaugeInvShad25.SourceStatements.dual_pairs_shadow_law_exact"
+    }
+  ],
   "title": "Classical shadows for sample-efficient measurements of gauge-invariant observables",
   "venue": "Quantum",
   "year": "2026"

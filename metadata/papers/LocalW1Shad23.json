@@ -143,28 +143,42 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No asymptotic statement is formalized in the library; the dimension has no bound Lean declarations or evidence FQNs. The source itself leaves open whether the Theorem 4.1 and 4.2 convergence speeds are optimal and whether the required scaling of the coefficients c_k can be relaxed.",
+      "boundary": "Finite algebraic distance-related identities do not prove concentration or local W1 convergence rates.",
       "rank": "D",
       "target": "Establishes the convergence rates of classical shadows in the local quantum W1 distance: the empirical mean over N = O((log(1/delta) + log(1/w) log n)/w^2) Pauli-primitive shadows achieves normalized distance at most w with probability at least 1 - delta under geometric coefficients c > 10 (Theorem 4.1, Eqs. (4.1)-(4.2)), and the Bell-measurement estimator achieves max{epsilon, (2/c)^k} using N = O((log(1/delta) + log(1/w) log n)/w^4) copies with c > 2 (Theorem 4.2, Eqs. (4.13)-(4.14))."
     },
     "circuit": {
-      "boundary": "No circuit-level construction, gate count or measurement-schedule formalization exists in the library; the paper treats the primitives abstractly, so this dimension has no bound code and no evidence FQNs.",
+      "boundary": "No physically compiled Pauli or Bell measurement procedures; algebraic observables alone.",
       "rank": "D",
       "target": "Specifies the measurement procedures underlying the results: the Pauli measurement primitive whose classical shadow reduces to a single-Pauli form with shadow norm 3^k for k-local observables (Proposition 3.1), the Bell-measurement-based tomography protocol of the cited work that estimates all local Pauli expectations up to k qubits, and the local Pauli decomposition used to bound marginal trace norms before applying Proposition 2.6."
     },
     "math": {
-      "boundary": "The dimension's formal results have not been started in the library: no theorem binding or allowed evidence FQN exists for this paper. The library also does not cover the supporting norm-continuity and pure-state separation statements imported from the cited literature (entropy continuity, 0.189 n lower bound), and the open questions on optimal convergence rates and on relaxing the coefficient-growth requirements are untouched.",
-      "rank": "D",
+      "boundary": "The finite support/weight primal model admits the sum-of-peaks and card-times-uniform-peak upper bounds under explicit eligibility premises; the actual quantum W1 norm/partial-trace ratios are not connected, and entropy continuity, superadditivity, basis/channel properties and reconstruction guarantees remain unproved.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LocalW1Shad23/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.LocalW1Shad23.SourceStatements.sum_peak_bound_exact",
+          "note": "The paper proof module establishes the first inequality of Eq. (2.23): the peak\nassignment of Eq. (2.24) is a nonnegative feasible solution of the Eq. (2.14) primal\nprogram, so the primal value is at most the sum of the peaks. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LocalW1Shad23/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.LocalW1Shad23.SourceStatements.card_peak_bound_exact",
+          "note": "The paper proof module establishes the second inequality of Eq. (2.23): a uniform\npeak `C` summed over the `n` sites gives the `n * C` bound. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        }
+      ],
+      "rank": "C-",
       "target": "Defines the local quantum norm and the dual local quantum W1 distance on n-qubit states, and proves its basic properties: the primal linear-program characterization of the local norm (Proposition 2.4, Eq. (2.14)), comparisons with the local, infinity and quantum W1 norms (Proposition 2.5, Eq. (2.16)), upper bounds via peak partial-trace ratios (Proposition 2.6), superadditivity over regions (Proposition 2.7), exact recovery of the Hamming distance on computational-basis states (Corollary 2.2), monotonicity under single-qubit channels (Proposition 2.8), and equivalence with the quantum W1 distance on Gibbs states satisfying a transportation-cost inequality (Proposition 5.1)."
     },
     "resource": {
-      "boundary": "No sample-complexity or resource bound is formalized in the library, and no evidence FQN is available. Constants and coefficient thresholds (c > 10, c > 2) are not optimized in the source, and the resource-optimality of the shadow and Bell protocols in local W1 remains open.",
+      "boundary": "No full sample/copy complexity or local tomography budget.",
       "rank": "D",
       "target": "Quantifies sample and measurement resources: N >= 3 (4^k/3) log(2M/delta)/epsilon^2 shadows suffice to estimate M k-local observables (Theorem 3.2), Theta(log(1/delta)/epsilon^4) state copies plus Theta(log(M/delta)/epsilon^2) Bell samples estimate all purities and M Pauli expectations independently of n (Propositions 3.2-3.3 and Lemma 3.2 of the cited work), and the local-W1 guarantees use copy counts growing only logarithmically in n; the QWGAN discussion concludes that quantum access to the target helps only when prior information bounds its local quantum norm."
     }
   },
   "coverage_review": {
-    "library_commit": "9c0730167f78af58eb8a7160407c5846046e678e",
+    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
     "status": "reviewed"
   },
   "doi": "10.48550/arxiv.2309.08426",
@@ -225,7 +239,32 @@
   },
   "summary": "The paper introduces the local quantum W1 distance, a variant of the quantum Wasserstein distance of order 1 for n-qubit states that is designed to metrize the convergence of classical shadows. The distance is defined as the norm dual to a local quantum norm built from partial traces with size-dependent penalties c_|Lambda|; it coincides with the trace distance for one qubit, is superadditive over regions, equals the Hamming distance on computational-basis states, is non-increasing under single-qubit channels, and is always bounded above by the quantum W1 distance, while being exponentially smaller for locally indistinguishable states. The authors give a linear-program characterization of the local norm and comparison inequalities with the local, infinity and quantum W1 norms. Building on the Pauli-measurement classical shadow protocol and its Bell-measurement refinement, they prove that the empirical shadow mean converges to the unknown state in local quantum W1 at rate w using O((log(1/delta) + log(1/w) log n)/w^2) shadows (Theorem 4.1), and that the Bell-procedure estimator achieves accuracy max{epsilon, (2/c)^k} with O((log(1/delta) + log(1/w) log n)/w^4) copies (Theorem 4.2); both copy counts are independent of n up to logarithmic factors. They further show that on Gibbs states of local Hamiltonians obeying a transportation-cost inequality, the local quantum W1 and quantum W1 distances are equivalent up to a factor MC/(2n), and apply this to quantum Wasserstein GANs, arguing that quantum access to the target state is advantageous only when prior information bounds its local quantum norm. The paper leaves open whether the two convergence rates are optimal and whether the coefficient-growth hypotheses can be weakened.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.LocalW1Shad23.PrimalBound.primal_le_card_peak"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.LocalW1Shad23.PrimalBound.primal_le_sum_peak"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.LocalW1Shad23.SourceStatements.card_peak_bound_exact"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.LocalW1Shad23.SourceStatements.sum_peak_bound_exact"
+    }
+  ],
   "title": "Classical shadows meet quantum optimal mass transport",
   "year": "2023"
 }

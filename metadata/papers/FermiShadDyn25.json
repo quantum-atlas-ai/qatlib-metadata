@@ -112,28 +112,36 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No formal asymptotic statement is available in the library; the paper also concedes that momentum-space Green's functions need entrywise precision ε_tol/n, which lands practical instances in the n≤1/ε² regime where only circuit counts improve, and expects no general sample-complexity gain there.",
+      "boundary": "Finite measurement-observable/block algebra does not establish the two asymptotic sample/circuit tradeoff regimes.",
       "rank": "D",
       "target": "Sample- and circuit-complexity trade-offs across the two regimes of Theorems 1-2 and Corollary 1: O(n³log n/ε²) samples with O(n³)/O(n²) circuits in the n≤1/ε² regime versus O(n²log n/ε⁴) samples with O(n²/ε²) circuits in the n≥1/ε² regime, and O(n log n/ε⁴) samples for the anti-commutator case, compared against O(n⁴log n/ε²) brute force."
     },
     "circuit": {
-      "boundary": "The circuits are described informally and are neither formalized nor resource-checked in the library; the problem-dependent measurement-basis variant and the dynamic-circuit feedback are only sketched, so no machine-verified circuit construction exists.",
+      "boundary": "No six complete dynamic, ancilla-assisted or two-copy measurement circuits are implemented.",
       "rank": "D",
       "target": "The six measurement circuits of Fig. 1(a)-(f): single-copy Clifford measurement for commuting observables, dynamic-circuit random Pauli measurement with distribution generation and feedback, ancilla-assisted controlled-Pauli branches preparing ρ±, and one- or two-ancilla Bell-sampling circuits, requiring at most two copies and uncontrolled time evolution with O(1) to O(n) depth and O(n) to O(n²/ε²) circuit counts."
     },
     "math": {
-      "boundary": "The identity layer remains paper-level only: no Lean declarations or theorem bindings for these reformulations exist in the library, and the Hermitian-versus-non-Hermitian B distinction together with the C±/C±² normalization are handled only by informal errata, not by formalized statements.",
-      "rank": "D",
+      "boundary": "The commutator quarter-Pauli rotation and anticommutator filtered-state traces (with explicit nonzero outcome weights for normalized states) and outcome-weight sum are established for finite Hermitian/involutory inputs. This is operator algebra rather than a realization of the ancilla circuit or the fermionic mapping, concentration, thresholding, sample and circuit-depth bounds.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/FermiShadDyn25/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.FermiShadDyn25.SourceStatements.fast_reformulation_identities_exact",
+          "note": "The paper proof module establishes the entire versioned proposition:\nthe reformulation identities of Eqs. (9), (12), (13) and the outcome-weight\nnote, under the source's hypotheses. The Hermitian hypotheses record the\npaper setting; the identities themselves are proved in `FastCore` at their\nfull algebraic generality. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        }
+      ],
+      "rank": "C",
       "target": "Reformulation identities for the commutator and anti-commutator dynamical correlation functions, Eqs. (7)-(13), including the conditional-state forms with weights C±² = tr(((I±B)/2)ρ((I±B)/2)); the ancilla-assisted probabilistic preparation of ρ± and the chained Majorana commuting-observable analysis of Eqs. (30)-(42)."
     },
     "resource": {
-      "boundary": "Resource bounds are tabulated case by case rather than proved, and no Lean resource theorem or formal cost model exists in the library; the construction-time exponents and the O(1)-depth ternary-tree claims are not independently verified.",
+      "boundary": "No tabulated qubit, ancilla, construction-time or circuit/sample-count bounds.",
       "rank": "D",
       "target": "Resource accounting of Tables 1-3 and Table VII: qubit counts n versus 2n and n+1 versus 2n+2 with 0-2 ancillas, one versus two copies, construction times from O(n²) to O(n⁵/ε²), and circuit-count and sample-count comparisons against brute-force Hadamard-test baselines for the JW, BK and TT mappings."
     }
   },
   "coverage_review": {
-    "library_commit": "9c0730167f78af58eb8a7160407c5846046e678e",
+    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
     "status": "reviewed"
   },
   "doi": "10.48550/arXiv.2508.03192",
@@ -545,8 +553,162 @@
     "version": "v2"
   },
   "summary": "Introduces Fermionic-Adapted Shadow Tomography (FAST) protocols that rewrite commutator and anti-commutator dynamical correlation functions as sums of Pauli-string correlations measurable by shadow tomography with at most two-copy measurements and uncontrolled Hamiltonian simulation. Protocol 1 estimates all commutator correlators in the n≤1/ε² regime with O(n³log n/ε²) samples (JW, BK) or O(n²) circuits (TT), and in the n≥1/ε² regime with O(n²log n/ε⁴) samples and O(n²/ε²) circuits; Protocol 2 estimates retarded Green's function entries with O(n log n/ε⁴) samples and O(n/ε²) or O(n) circuits, improving sample and circuit counts by one to two orders of magnitude over brute-force Hadamard-test measurement, while momentum-space Green's functions gain only in circuit count.",
-  "supplemental_results": [],
-  "theorem_bindings": [],
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/FermiShadDyn25/FastCore.lean — Qatlib.Papers.FermiShadDyn25.FastCore.exp_I_smul_involution",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s001",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Euler's identity for a rotated involution: for a matrix `B` with `B * B = 1`\nand a real angle `θ`, the matrix exponential `exp ((iθ) B)` expands to\n`cos θ • 1 + i sin θ • B`."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/FermiShadDyn25/FastCore.lean — Qatlib.Papers.FermiShadDyn25.FastCore.involution_pow",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s002",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "An involutory matrix has alternating powers: `B ^ n` is the identity\nwhenever `n` is even and `B` itself whenever `n` is odd."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/FermiShadDyn25/FastCore.lean — Qatlib.Papers.FermiShadDyn25.FastCore.one_sub_I_mul",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s003",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Sandwich expansion for the factors of Eq. (8): conjugating any matrix `M`\nbetween `1 - iB` and `1 + iB` yields `M + i[M, B] + BMB`."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Qatlib/Papers/FermiShadDyn25/FastCore.lean — Qatlib.Papers.FermiShadDyn25.FastCore.smul_matrix_pow",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s004",
+      "scope": "Auxiliary public theorem for the indicated finite algebraic model, with the exact parameters and hypotheses in the compiled declaration. This is not independently asserted as a paper result.",
+      "statement": "Scaling commutes with matrix powers: `(z • B) ^ n = z ^ n • B ^ n`."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.FermiShadDyn25.FastCore.anticommutator_eq_minus_filter"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.FermiShadDyn25.FastCore.anticommutator_eq_minus_state"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.FermiShadDyn25.FastCore.anticommutator_eq_plus_filter"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.FermiShadDyn25.FastCore.anticommutator_eq_plus_state"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.FermiShadDyn25.FastCore.commutator_eq_quarter_factors"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.FermiShadDyn25.FastCore.commutator_eq_rotation_states"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.FermiShadDyn25.FastCore.exp_I_smul_involution",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.FermiShadDyn25.FastCore.involution_pow",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.FermiShadDyn25.FastCore.one_sub_I_mul",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.FermiShadDyn25.FastCore.outcome_weights_sum_one"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.FermiShadDyn25.FastCore.quarterPiRotationNeg_eq"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.FermiShadDyn25.FastCore.quarterPiRotation_eq"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.FermiShadDyn25.FastCore.quarterPiRotation_unitary"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.FermiShadDyn25.FastCore.quarterRotation_sandwich"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.FermiShadDyn25.FastCore.smul_matrix_pow",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.FermiShadDyn25.FastCore.trace_filter_minus_expand"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.FermiShadDyn25.FastCore.trace_filter_plus_expand"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.FermiShadDyn25.SourceStatements.fast_reformulation_identities_exact"
+    }
+  ],
   "title": "Fermionic-Adapted Shadow Tomography for dynamical correlation functions",
   "year": "2025"
 }

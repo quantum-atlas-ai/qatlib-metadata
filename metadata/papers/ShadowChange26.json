@@ -85,7 +85,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "无渐近或后悔分析的形式化：强自适应后悔、CBCE 元算法与 universal portfolio 专家、对数增量的 s 阶中心矩界（附录 D）均未进入库。理论结果只是 alpha→0 时的比值极限，有限 alpha 的常数项、矩条件与 (1+delta) 因子未给出可机检的定量界。",
+      "boundary": "One-step and SR algebraic identities do not prove minimax stopping-delay asymptotics or adaptive regret.",
       "rank": "D",
       "target": "Theorem 2 的渐近效率：在强自适应后悔（式(35)）次线性的可预测下注序列下，最坏情况期望检测时延满足 lim_{alpha→0+} tau*(rho_1)/log(1/alpha)=1/D*(rho_1)，其中 D*(rho_1)=max_i max_{lambda∈Lambda_i} E_{rho_1}[log(1+lambda o_hat_1^i)]；Corollary 1 进一步给出 CBCE 下注下的非渐近界（式(41)）并在 alpha→0+、delta→0 时恢复式(36)，CUSUM 变体（附录 B）享有同类保证。"
     },
@@ -94,18 +94,32 @@
       "reason": "原文没有电路级定理：Sec. 3.1 只说明 local Clifford 测量可由单 qubit 门 {I,H,HS†} 实现、joint Clifford 采样一般需要更深的纠缠线路，Sec. 4.3 仅以实验/定性方式比较两者检测时延（d=3 时 local 约为 joint 的两倍），未给出可形式化的线路构造、深度或门数结论，故本维度无适用原文结论。"
     },
     "math": {
-      "boundary": "库内无该维度的机器化结果：theorem_bindings 与 locked_bindings 为空、declarations.jsonl 为空，历史 c003/c004 的 SourceStatements 仍未解决。线性可逆通道的显式逆、无偏性与有界性均未形式化；且 e-增量性质 E[L_t|H^{t−1}]≤1 仅在 lambda>=0 时成立，Lambda_i 含负值，一般预变序列下的该性质不成立（e001 反例），故只能作为带符号限制的结论而非无条件覆盖。",
-      "rank": "D",
+      "boundary": "The one-step increment is nonnegative for bounded scalar observations and admissible betting range. The expectation equality is only for zero mean; it does not establish the source prechange inequality when the mean is negative and betting can be negative. The existing e001 issue and downstream ARL/efficiency guarantees remain unresolved.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ShadowChange26/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.ShadowChange26.SourceStatements.capital_increment_nonneg_exact",
+          "note": "Every one-step capital increment of Eq. (24) is nonnegative over the\nbetting range `Λ = (-u⁻¹, -l⁻¹)`. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ShadowChange26/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.ShadowChange26.SourceStatements.capital_increment_mean_exact",
+          "note": "The expected one-step capital increment of Eq. (24) is exactly one for a\nzero-mean estimate under a probability law. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        }
+      ],
+      "rank": "C-",
       "target": "eSCD 的估计数学：随机化测量通道 R(rho)=E_{U,X}[U†|X><X|U] 在 local/joint Clifford 系综下线性可逆，逆通道显式给出 rho_hat=⊗_k(3U_k†|X_k><X_k|U_k−I)（式(18)）与 rho_hat=(2^d+1)sigma−I（式(19)），snapshot 估计无偏（式(22)），o_hat_t=Tr(O rho_hat_t) 无偏且几乎必然落在 [l,u]（Proposition 1），以及下注增量 L_t^i=1+lambda_t^i o_hat_t^i 在 Lambda_i=(−u_i^{−1},−l_i^{−1}) 上的非负性（式(24)）。"
     },
     "resource": {
-      "boundary": "库内无 ARL 或检测时延的可机检证明：e-process/e-detector 的超鞅与可选停止论证、SR 统计量构造、阈值 1/alpha 的误报控制均未形式化；也未把测量次数、qubit 数或线路深度纳入定量资源核算，joint Clifford 的深度优势只有定性说明与数值实验，不构成资源定理。",
+      "boundary": "No full false-alarm ARL or detection-delay stopping-time guarantee is proved.",
       "rank": "D",
       "target": "统计资源与检测效率保证：Theorem 1 的 ARL 控制 sup_{rho_0∈S0} E_{rho_0}[T_eSCD]>=1/alpha（式(30)，SR 统计量 M^t_SR 与停止规则 T_eSCD=inf{t:M^t_SR>=1/alpha}），以及 Theorem 2/Corollary 1 给出的最坏情况期望检测时延上界，即固定误报约束下所需的测量轮数/样本效率；实验上比较 local 与 joint Clifford 的方差—实现代价取舍。"
     }
   },
   "coverage_review": {
-    "library_commit": "9c0730167f78af58eb8a7160407c5846046e678e",
+    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
     "status": "reviewed"
   },
   "errata": [
@@ -143,7 +157,32 @@
   },
   "summary": "Sequential (quickest) changepoint detection for quantum observables: the pre-change and post-change regimes are defined by sign constraints on the expectation values of a finite observable set known only to the detector, while the measurement device stays agnostic. The eSCD protocol pairs a universal randomized-measurement policy (local or joint Clifford classical shadows, whose inverse channel makes rho_hat an unbiased state estimate, Proposition 1) with nonparametric e-detectors: one-step betting increments L = 1 + lambda*o_hat over the admissible range, accumulated multiplicatively into Shiryaev-Roberts statistics and stopped at a threshold. The paper proves ARL control (Theorem 1: worst-case average run length at least 1/alpha), an asymptotic efficiency guarantee (Theorem 2: worst-case delay ~ log(1/alpha)/D*(rho1) under betting strategies with sublinear strongly adaptive regret, e.g. the CBCE coin-betting scheme of Corollary 1), and a CUSUM variant (Appendix B) with the same guarantees. Numerical experiments on d-qubit Pauli observables validate the theory.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.ShadowChange26.BettingIncrement.capital_increment_mean"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.ShadowChange26.BettingIncrement.capital_increment_nonneg"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.ShadowChange26.SourceStatements.capital_increment_mean_exact"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.ShadowChange26.SourceStatements.capital_increment_nonneg_exact"
+    }
+  ],
   "title": "Universal Sequential Changepoint Detection of Quantum Observables via Classical Shadows",
   "year": "2026"
 }

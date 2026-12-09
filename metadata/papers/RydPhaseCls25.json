@@ -96,28 +96,48 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "These are heuristic statements without derivation, constants, or finite-N scope, and none is formalized as an asymptotic theorem in the library; the observed instance is only N=51, T=500 with 20 samples.",
+      "boundary": "Finite feature/circuit-output formulas do not establish shadow/PCA complexity or classification capacity.",
       "rank": "D",
       "target": "The asserted cost picture: classical preprocessing (shadow reconstruction plus PCA) in O(N*T + N^2) for N qubits and T measurements, O(log N) shadow measurements versus O(4^N) for full tomography, and classification cost independent of the original system size after feature extraction."
     },
     "circuit": {
-      "boundary": "The architecture is a design specification exercised on a noiseless simulator; there is no formal circuit semantics, gate-count lemma, or verified implementation in the library, and no hardware execution is reported.",
+      "boundary": "A restricted ansatz/output identity is not full depth-seven architecture and gate counting.",
       "rank": "D",
       "target": "The two-qubit architecture: RY-RZ angle-encoding layer, all-to-all CZ entanglement, shared RX-CZ-RZ variational ansatz with two trainable parameters at total depth seven, computational-basis measurement and the sign rule on the averaged Pauli-Z expectation (Z2 to -1, Z3 to +1)."
     },
     "math": {
-      "boundary": "The analytic layer is stated and used for the numerics but no Lean declaration formalizes any of it (expected_fqns and allowed_evidence_fqns are empty, declarations.jsonl is empty). The Eq. (3) unbiasedness sentence is moreover false except at rho = I/2, as recorded in erratum e001, and only the raw Eq. (8) averaged shadow is unbiased.",
-      "rank": "D",
+      "boundary": "The exact single-qubit projection/mean-shadow reconstruction, density properties and corrected biased expectation/iff maximally mixed, nonempty raw shadow unbiasedness, and scaled reconstructed Pauli readout are proved. No Rydberg Hamiltonian phase orders, actual multi-qubit features/PCA, variational/sampling circuit, training classifier or asymptotics is established.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RydPhaseCls25/ShadowModel.lean",
+          "fqn": "Qatlib.Papers.RydPhaseCls25.ShadowModel.pauliBorn_total",
+          "note": "The total Born weight of the six Pauli outcomes against a trace-one state is three,\none per axis; each axis's two outcome projectors sum to the identity. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RydPhaseCls25/ShadowModel.lean",
+          "fqn": "Qatlib.Papers.RydPhaseCls25.ShadowModel.shadowDensity_pauliExpectation",
+          "note": "The Eq. (10)-(11) Pauli expectation readout of the Eq. (9) reconstruction is exactly\none third of the readout of the raw averaged shadow, because the Pauli matrices are\ntraceless. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RydPhaseCls25/ShadowModel.lean",
+          "fqn": "Qatlib.Papers.RydPhaseCls25.ShadowModel.meanShadow_unbiased",
+          "note": "The raw averaged shadow of Eq. (8) is unbiased for every positive shot count: by\nlinearity each shot contributes the single-snapshot expectation, which\n`Qatlib.Concepts.ChannelTheory.Stinespring.pauliShadow_unbiased` identifies with the\ninput state. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        }
+      ],
+      "rank": "C",
       "target": "The analytic core of the paper: the (rho+I)/3 reconstruction law for the single-qubit shadow estimator, the Pauli-readout / angle / PCA feature map, the SPSA hinge-loss objective, and the Z2/Z3 ordering characterization of the Rydberg chain."
     },
     "resource": {
-      "boundary": "The score 0.5986 is a heuristic penalty formula, the 100% accuracy rests on 3 test samples and a noiseless simulator, and no resource or complexity theorem is formalized in the library.",
+      "boundary": "No shot, PCA compression, SPSA evaluation or experimental resource ledger.",
       "rank": "D",
       "target": "The resource accounting: 500 shots per 51-atom state, PCA compression from 51 qubits to 4 features, 2 qubits / depth 7 / 2 parameters, SPSA at two evaluations per iteration for at most 120 iterations with 256/512 adaptive shots, and the efficiency score f = 0.5986."
     }
   },
   "coverage_review": {
-    "library_commit": "9c0730167f78af58eb8a7160407c5846046e678e",
+    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
     "status": "reviewed"
   },
   "doi": "10.48550/arxiv.2510.23489",
@@ -132,7 +152,24 @@
       ],
       "classification": "counterexample",
       "id": "e001",
-      "lean_evidence": [],
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/RydPhaseCls25/ShadowModel.lean",
+          "fqn": "Qatlib.Papers.RydPhaseCls25.ShadowModel.expectedShadowDensity_eq"
+        },
+        {
+          "file": "Qatlib/Papers/RydPhaseCls25/ShadowModel.lean",
+          "fqn": "Qatlib.Papers.RydPhaseCls25.ShadowModel.expectedShadowDensity_unbiased_iff"
+        },
+        {
+          "file": "Qatlib/Papers/RydPhaseCls25/ShadowModel.lean",
+          "fqn": "Qatlib.Papers.RydPhaseCls25.ShadowModel.expectedShadowDensity_ne_pureZ"
+        },
+        {
+          "file": "Qatlib/Papers/RydPhaseCls25/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.RydPhaseCls25.SourceStatements.shadow_reconstruction_law_exact"
+        }
+      ],
       "repair": {
         "status": "unrepaired"
       },
@@ -232,7 +269,109 @@
   },
   "summary": "Problem: decide whether a 51-atom one-dimensional Rydberg chain is in the Z2 (period-2) or Z3 (period-3) ordered phase from a small number of measurements, without an explicit order parameter or full state tomography. The paper recalls the chain Hamiltonian with Rabi coupling, detuning and van der Waals interaction, whose ground states break translational symmetry by two or three sites. Methods: 500 randomized Pauli-basis measurements per state are turned into per-qubit classical shadows through the outcome operator 3|psi><psi|-I (Eq. 7) and the averaged shadow of Eq. (8); the density reconstruction (S+I)/3 (Eq. 9) yields Pauli X/Z readouts (2040 real features), which are clipped to [0,pi] angles, combined into complex features, reduced by PCA to four components (>90% variance) and renormalized to [0,pi] for angle encoding. Classification uses a 2-qubit circuit: RY-RZ encoding layer, all-to-all CZ entanglement and a shared RX-CZ-RZ ansatz with two trainable parameters at total depth seven, read out in the computational basis and labelled by the sign of the averaged Pauli-Z expectation (Z2 -> -1, Z3 -> +1). Training uses SPSA with two function evaluations per iteration, perturbation decay, at most 120 iterations and adaptive 256/512-shot budgets, minimizing a hinge loss on the labels versus average Z readouts. Reported results: 100% accuracy on the 14-sample training set, the 3-sample validation set and the 3-sample held-out test set, a heuristic resource-efficiency score of 0.5986, and PCA dimension reduction from 51 qubits to 4 features retaining about 98% of the variance. Caveats: the claim after Eq. (3) that E[rho_hat] = rho is false in the paper's own uniform-axis Born-outcome model, where the Eq. (3) estimator has expectation (rho+I)/3 and is unbiased only at rho = I/2, with the pure-Z ground state as counterexample; the raw averaged shadow of Eq. (8) is the unbiased estimator (erratum e001). The scalability statements O(N*T+N^2) for classical preprocessing and system-size-independent circuit classification are asserted, not proved, and only simulation with 20 samples is reported.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c002",
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.RydPhaseCls25.ShadowModel.expectedShadowDensity_eq"
+    },
+    {
+      "claims": [
+        "c002",
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.RydPhaseCls25.ShadowModel.expectedShadowDensity_ne_pureZ"
+    },
+    {
+      "claims": [
+        "c002",
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.RydPhaseCls25.ShadowModel.expectedShadowDensity_unbiased_iff"
+    },
+    {
+      "claims": [
+        "c002",
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.RydPhaseCls25.ShadowModel.meanShadow_unbiased"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.RydPhaseCls25.ShadowModel.pauliBorn_total"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.RydPhaseCls25.ShadowModel.pauliMatrix_mul_self"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.RydPhaseCls25.ShadowModel.pauliMatrix_trace_zero"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.RydPhaseCls25.ShadowModel.pauliProjector_conjTranspose"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.RydPhaseCls25.ShadowModel.pauliProjector_isDensityOperator"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.RydPhaseCls25.ShadowModel.pauliProjector_mul_self"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.RydPhaseCls25.ShadowModel.pauliProjector_posSemidef"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.RydPhaseCls25.ShadowModel.pauliProjector_trace"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.RydPhaseCls25.ShadowModel.shadowDensity_eq_meanProjector"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.RydPhaseCls25.ShadowModel.shadowDensity_isDensityOperator"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.RydPhaseCls25.ShadowModel.shadowDensity_pauliExpectation"
+    },
+    {
+      "claims": [
+        "c002",
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.RydPhaseCls25.SourceStatements.shadow_reconstruction_law_exact"
+    }
+  ],
   "title": "Quantum Phase Classification of Rydberg Atom Systems Using Resource-Efficient Variational Quantum Circuits and Classical Shadows",
   "year": "2025"
 }

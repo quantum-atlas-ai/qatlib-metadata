@@ -50,28 +50,36 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "All of these are leading-order physics asymptotics obtained from closed-form sums and geometric-series estimates; no formal asymptotic or big-O statement, and no exact finite-k bound beyond the closed-form weights, is established in Lean.",
+      "boundary": "Exact finite Pauli conjugation/counting formulas are inputs to but not the asymptotic saddle/crossover proof.",
       "rank": "D",
       "target": "Shadow-norm asymptotics: ||O_k||^2 ~ 2*(9/5)^k = 2 x 1.8^k for known support (inverse of the Pauli weight), (5/3)^q * 2 * 1.8^k for q = O(1) identity defects with crossover q = gamma k, gamma ~ 0.206 against random Clifford, and (32/19)^k * 1.8^k resp. k x 1.8^k for the sliding-trick protocol without a location prior."
     },
     "circuit": {
-      "boundary": "Circuit-level claims (commutation of the U_ij, gate decomposition, parallel depth) are argued informally and motivated by hardware fidelities; no formalized circuit model, gate count or depth theorem exists in the library.",
+      "boundary": "Algebraic sign and Pauli weight changes do not compile the commuting all-pairs interaction into gates or count depth.",
       "rank": "D",
       "target": "Explicit circuit construction: the two-qubit contractive gate U_ij = exp(i pi/4 Z_i Z_j) (Eq. (2)) and its all-pairs product U_ct, with mutually commuting U_ij realizable as two-qubit CZ gates plus single-qubit phase gates in at most k - 1 parallel steps, matching atom-array hardware."
     },
     "math": {
-      "boundary": "The contraction action, the 3x3-tableau anticommutation bound and the binomial-sum identities are derived only by hand in the main text and Supplemental Material; no machine-checked formalization of these algebraic statements is present in the library.",
-      "rank": "D",
+      "boundary": "The prescribed parity-dependent letter replacement has exactly the stated odd/even nonidentity counts. It is a combinatorial action on lists, not a derivation from the actual global Clifford conjugation; the Pauli weight, shadow norm, optimal two-qubit contractivity and identity-defect formula remain unproved.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ContractShad24/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.ContractShad24.SourceStatements.contractive_size_even_exact",
+          "note": "The paper proof module establishes the even branch of Eq. (3). The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        }
+      ],
+      "rank": "C-",
       "target": "Closed-form Pauli weight w(O_k)_ct = (1/2)[3^(-k) + (-1)^k 9^(-k)] + (1/2)[(5/9)^k - 9^(-k)] for size-k Pauli strings under the contractive unitary (Eqs. (4) and (12)), built on the odd/even-N_XY size law m = N_XY (N_XY odd) or k (N_XY even) (Eq. (3)); the two-qubit bound that at most four of the nine weight-2 Pauli operators are contractible, attained by U_12 = exp(i pi/4 Z_1 Z_2); and the identity-defect extension carrying the 3^(-q) factor (Eq. (13))."
     },
     "resource": {
-      "boundary": "The resource statements are scaling comparisons at the level of shadow norms and numerical variance plots; no formal resource theorem, constant-factor analysis or machine-checked sample-complexity guarantee is provided.",
+      "boundary": "No shadow-norm-to-measurement-budget theorem with known/unknown supports is established.",
       "rank": "D",
       "target": "Sample-complexity improvement of classical shadow tomography from 2^k (random Clifford) to ~1.8^k (contractive unitary), k x 1.8^k without a location prior, with the identity-defect threshold gamma ~ 0.206 at which it matches random Clifford; shallow-circuit protocols are bounded by >2^k."
     }
   },
   "coverage_review": {
-    "library_commit": "9c0730167f78af58eb8a7160407c5846046e678e",
+    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
     "status": "reviewed"
   },
   "doi": "10.48550/arxiv.2412.01850",
@@ -86,7 +94,44 @@
   },
   "summary": "The paper asks how far the sample complexity of classical shadow tomography can be pushed below the 2^k barrier of random Clifford measurements for non-commuting local Pauli observables of size k. Its proposal is a hybrid protocol: independently random single-qubit Clifford rotations bracket a deterministic global unitary U_ct built from the two-qubit gate U_ij = exp(i pi/4 Z_i Z_j) applied to every pair. The gate permutes X <-> Y and Z <-> I, so a Pauli string with an odd number of X/Y letters contracts from size k to size N_XY (its Z letters become identities), while strings with even N_XY keep size k; averaging over the 3^k single-qubit Pauli outcomes yields the closed-form Pauli weight w(O_k)_ct = (1/2)[3^(-k) + (-1)^k 9^(-k)] + (1/2)[(5/9)^k - 9^(-k)] and hence a shadow norm ~ 2 x 1.8^k, improving on 2^k. The Supplemental Material proves that no two-qubit Clifford can contract more than four of the nine weight-2 Paulis (3x3-tableau and anticommutation argument), extends the weight formula to strings with q identity defects (leading (5/3)^q x 2 x 1.8^k, with crossover at q ~ 0.206 k), and analyzes a sliding trick for unknown operator locations giving k x 1.8^k. Numerical experiments on GHZ and ZXZ states support the predicted variances. These are physics-level derivations and numerical checks, not machine-checked proofs.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ContractShad24.ContractiveSize.contractString_size_even"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ContractShad24.ContractiveSize.contractString_size_odd"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ContractShad24.ContractiveSize.size_map_false"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ContractShad24.ContractiveSize.size_map_true"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ContractShad24.SourceStatements.contractive_size_even_exact"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.ContractShad24.SourceStatements.contractive_size_odd_exact"
+    }
+  ],
   "title": "Contractive Unitary and Classical Shadow Tomography",
   "year": "2024"
 }

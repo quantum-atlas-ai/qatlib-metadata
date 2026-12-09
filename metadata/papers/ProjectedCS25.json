@@ -119,7 +119,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "These Big-O/Omega and finite-M statements exist only as asymptotic claims in the fixed source; no mechanized asymptotics, covering-number estimates or explicit concentration constants are available in Lean.",
+      "boundary": "Ordinary metric-projection triangle bound does not establish covering-number, rank or MPO sample complexity.",
       "rank": "D",
       "target": "Explicit sample-complexity scalings: M >= Omega(log N_{1/2}(X)/xi^2) suffices for xi-closeness in Frobenius norm, specializing to Omega(4^n/xi^2) for arbitrary states, Omega(2^n r^2/xi^2) in trace norm for rank-r states, and O(sqrt(n^2 D^2 log n/M)) with failure probability e^{-Omega(n D^2 log n)} for MPO states; the unprojected CS mean squared error is (4^n + 2^n - 1 - ||rho*||_F^2)/M, approximately 4^n/M."
     },
@@ -128,18 +128,18 @@
       "reason": "The paper analyzes measurement statistics, estimation error and sample complexity of Haar-random projective measurements; it makes no circuit-level claim (no gate counts, circuit depth or circuit constructions), with circuit and Clifford terminology appearing only in related-work discussion."
     },
     "math": {
-      "boundary": "No direct formalization has been started: the paper has no theorem bindings or compiled declarations in the library, so the PCS definition, covering-number complexity of X and the epsilon-net concentration proof are unmechanized and only the fixed source text carries these statements.",
+      "boundary": "The proved general nearest-point projection triangle bound is a useful preliminary estimate, but the actual paper Eq. (B2) uses a restricted Frobenius norm and empirical supremum, not this ordinary norm bound. Thus do not associate this theorem as a full paper claim. No concentration, covering-number or rank/MPO recovery result is proved.",
       "rank": "D",
       "target": "Projected classical shadows (PCS): rho_PCS = P_X(rho_CS), the Frobenius-nearest point of the unbiased CS estimator in a Hermitian unit-trace class X containing rho*, with Theorem 1's bound ||rho_PCS - rho*||_F <= O(sqrt(log N_{1/2}(X)/M)) holding with probability at least 1 - e^{-Omega(log N_{1/2}(X))}, the alpha-approximate-projection extension of Theorem 2, and the restricted-norm/eps-net concentration argument of Appendix B."
     },
     "resource": {
-      "boundary": "The copy-count comparisons are source-level asymptotic claims only; the library contains no formalized resource accounting (copies, runtime or memory) and no bound on the classical cost of the projections.",
+      "boundary": "No copy complexity is derived for any of the model classes.",
       "rank": "D",
       "target": "Sample/copy complexity as the operational resource: a minimum of O(4^n) state copies for general n-qubit states, O(2^n r) for rank-r states, and O(n^2 D^2 log n) for MPO states of bond dimension D, compared against optimal QST in Tables I-II where the MPO result improves on the previous O(n^3) Haar-random QST bound; classical post-processing uses eigenvalue/simplex projection and TT-SVD."
     }
   },
   "coverage_review": {
-    "library_commit": "9c0730167f78af58eb8a7160407c5846046e678e",
+    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
     "status": "reviewed"
   },
   "doi": "10.48550/arXiv.2501.03144",
@@ -164,8 +164,32 @@
     "version": "v2"
   },
   "summary": "Classical shadows (CS) estimate state properties from few measurements but do not guarantee full-state recovery, while optimal quantum state tomography (QST) of an n-qubit state requires Omega(4^n) copies. This paper introduces projected classical shadows (PCS): from M Haar-random single-shot projective measurements one forms the unbiased CS estimator and projects it in Frobenius norm onto a structured target class X containing the true state, such as the PSD unit-trace simplex, rank-r states, or matrix product operators (MPOs) of bond dimension D. Covering numbers of X and of its difference set yield the general recovery bound ||rho_PCS - rho*||_F = O(sqrt(log N_{1/2}(X)/M)) with probability at least 1 - e^{-Omega(log N_{1/2}(X))}, degrading gracefully to alpha log N_{1/2}(X) for alpha-approximate projections. Specializations give O(4^n) copies for arbitrary states (information-theoretically optimal), O(2^n r) for rank-r states via rank truncation followed by simplex projection, and O(n^2 D^2 log n) for MPO states via TT-SVD, which is quasi-optimal in the MPO degrees of freedom and improves on the previous O(n^3) Haar-random QST bound. Numerical experiments on thermal and GHZ states support the predicted scalings. These results are source-level claims; the library currently contains no Lean formalization of them.",
-  "supplemental_results": [],
-  "theorem_bindings": [],
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Appendix B projection analysis, auxiliary bound rather than printed (B2).",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s001",
+      "scope": "Assumes actual nearest-point projection and uses the ordinary norm; differs from the restricted-norm Eq. (B2).",
+      "statement": "Given a metric projection P onto X and y∈X in a normed additive group, ||P x − y|| ≤ 2||x − y||."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ProjectedCS25.ProjectionError.projection_error_twice",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ProjectedCS25.SourceStatements.projection_error_twice_exact",
+      "supplemental": "s001"
+    }
+  ],
   "title": "Enhancing Quantum State Reconstruction with Structured Classical Shadows",
   "year": "2025"
 }

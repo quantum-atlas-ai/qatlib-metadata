@@ -97,28 +97,36 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No bound evidence FQN is available in the frozen inventory, so asymptotic results are unformalized (D); the statements are leading order in d, finite-size corrections are absorbed into fitted c_eff values without rigorous error control, and the tree-circuit upper bound (d+1/d)^k is explicitly loose.",
+      "boundary": "Scalar nonnegative recurrence and negative-initial-value restriction do not prove large-d tree or holographic scaling.",
       "rank": "D",
       "target": "Large-d asymptotics of the squared shadow norm: base beta = d/(d^2-1) e^{Q(d)} = d + (1/2)d^{-2} + O(d^{-3}) for contiguous tree supports, and ||P||^2 ~ d^k min(k,N-k)^{c_eff(p,q) ln d} for holographic random tensor networks, with curvature-dependent effective central charge c_eff."
     },
     "circuit": {
-      "boundary": "No bound evidence FQN is available in the frozen inventory, so the circuit constructions and their learning-rate calculations are unformalized (D); the holographic-circuit computation relies on a large-d statistical-mechanics approximation and numerical minimum cuts, and general-purpose RTN implementation requires O(N) auxiliary qudits.",
+      "boundary": "Neither hierarchical random-unitary circuit nor Gaussian tensor-network circuit is constructed.",
       "rank": "D",
       "target": "Hierarchical measurement circuits: binary-tree circuits of two-qudit Haar-random unitaries with projective measurements of half the qudits at each layer, and holographic circuits built from Gaussian-matrix-product-operator random tensor networks on {3,7} and {5,4} hyperbolic tilings, whose Pauli learning rates follow from minimum cut / statistical-mechanics contraction."
     },
     "math": {
-      "boundary": "No bound evidence FQN exists in this task's frozen inventory (declarations.jsonl and allowed_evidence_fqns are empty), so no verified Lean coverage is recorded and the rank is D; at source level the minimal-cut identity is derived only in the large-d limit, and the finite-d recursion is solved numerically.",
-      "rank": "D",
+      "boundary": "The ratio recursion fixes 0 and 1 under a nonzero denominator. The proved nonnegative interval contraction is auxiliary and does not prove stability from the paper's negative initial value g0=-1/d; replica fusion, negative-branch convergence, Pauli learning rate and holographic sample law remain open.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/HolographShad24/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.HolographShad24.SourceStatements.fixed_points_exact",
+          "note": "The paper proof module establishes the entire versioned proposition. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        }
+      ],
+      "rank": "C-",
       "target": "Pauli learning rate as the eigenvalue of the snapshot channel, the two-component replica fusion recursion with coefficient a = d/(d^2+1), the scalar ratio recursion g_t = g_{t-1}(g_{t-1}+2a)/(1+2a g_{t-1}) with fixed points 0 and 1, and the minimal-cut form log_d ||P||^2 = bulkC(A) + bdryC(A) for tree circuits."
     },
     "resource": {
-      "boundary": "No bound evidence FQN is available in the frozen inventory, so no formalized sample-complexity or shadow-norm theorem is recorded (D); the improvement is parametric rather than constant-factor, the bound is loose (true base beta tends to d), and optimality is established only for operators supported in a contiguous subsystem, not for the (d-1/d)^k scaling of special GHZ-basis ensembles.",
+      "boundary": "No tree shadow norm upper bound or sample count is derived.",
       "rank": "D",
       "target": "Sample complexity of estimating weight-k contiguous Pauli operators: the tree-circuit upper bound ||P||^2 < (d+1/d)^{|A|}, a parametric improvement over the (d+1)^k scaling of random Pauli measurements, and the optimal ~d^k poly(k) scaling supported by the Appendix A counting bound for operators supported in a contiguous segment."
     }
   },
   "coverage_review": {
-    "library_commit": "9c0730167f78af58eb8a7160407c5846046e678e",
+    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
     "status": "reviewed"
   },
   "doi": "10.48550/arXiv.2406.11788",
@@ -148,8 +156,44 @@
     "version": "v1"
   },
   "summary": "Holographic classical shadow tomography asks whether randomized measurement schemes can learn geometrically local Pauli observables at every length scale with optimal sample complexity, without adapting circuit depth or tuning a measurement rate. The paper introduces holographic shadows: hierarchical circuits whose layers resolve operators at exponentially growing scales, realized as a binary tree of two-qudit random unitaries with mid-circuit projective measurements, and as holographic random tensor networks on {3,7} and {5,4} hyperbolic tilings built from Gaussian matrix-product-operator tensors. Snapshots are classically back-evolved through the tree or tensor network, and Pauli operators are eigenoperators of the snapshot channel; the eigenvalue is the Pauli learning rate, whose inverse is the squared shadow norm and hence controls sample complexity.\n\nAnalytically, the learning rate is computed by a two-component replica-permutation fusion recursion with coefficient a = d/(d^2+1). For a contiguous support of k = 2^m qudits the recursion reduces to a quadratic map with identical leaf inputs and to the scalar ratio recursion g_t = g_{t-1}(g_{t-1}+2a)/(1+2a g_{t-1}), whose fixed points are 0 and 1, with 0 stable from g_0 = -1/d. The resulting exponential series gives the sample-complexity base beta = d/(d^2-1) e^{Q(d)}, close to d for finite d, and the monotonicity of g yields the bound ||P||^2 < (d+1/d)^{|A|}. In the large-d limit the coarse-grained tree obeys particle/hole/balanced fusion rules, so the learning rate scales as d^{-bdryC(A)-bulkC(A)} and log_d ||P||^2 equals the minimal cut bulkC + bdryC. For holographic tensor networks the learning rate is mapped to a statistical-mechanics model and evaluated through minimum cuts, giving ||P||^2 ~ d^k min(k,N-k)^{c_eff ln d} with fitted c_eff about 2.03 for {3,7} and 2.15 for {5,4} tilings, consistent with c_eff being proportional to the bulk curvature radius.\n\nMain results: tree circuits give a parametric improvement over random Pauli measurements for contiguous supports that fit a subtree, holographic tensor networks achieve the optimal ~d^k poly(k) sample-complexity scaling for contiguous operators at any scale without fine-tuning, Appendix A proves that d^k scaling is optimal for contiguous operators of maximal weight k, and numerical simulations confirm the minimal-cut prediction.",
-  "supplemental_results": [],
-  "theorem_bindings": [],
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Eq. (11) ratio formula; auxiliary domain-restricted inequality.",
+        "note": "Independent or supporting library result; not asserted as a distinct mathematical claim of the fixed source."
+      },
+      "id": "s001",
+      "scope": "Nonnegative branch only; does not prove convergence from the original negative initial value.",
+      "statement": "For 0 ≤ a ≤ 1/2 and 0 ≤ x ≤ 1, the scalar ratio update g(x) remains in [0,x]."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HolographShad24.LearningRate.recur_contracts_nonnegative",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HolographShad24.LearningRate.recur_fixed_points"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HolographShad24.SourceStatements.contraction_nonnegative_exact",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.HolographShad24.SourceStatements.fixed_points_exact"
+    }
+  ],
   "title": "Holographic Classical Shadow Tomography",
   "year": "2024"
 }
