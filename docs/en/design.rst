@@ -59,6 +59,12 @@ coverage is graded A/B/C/D (with applicable modifiers or N/A), across
 mathematical, asymptotic, circuit and resource dimensions. These are
 coverage assessments, not proof-validation scores.
 
+An erratum propagation edge must resolve to an active Paper or Claim ID:
+Paper:c001 is preferred, Paper.c001 is supported for existing records, and
+a bare c001 is local to its paper. The validator rejects dangling propagation
+targets and non-existent Lean evidence. Historical calibration, Zoo and
+internal review records are not active v4 data.
+
 .. code-block:: json
 
    {
