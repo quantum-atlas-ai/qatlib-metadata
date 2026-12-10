@@ -134,14 +134,28 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Only the read bound of the row scan (at most rows.length times the maximum row width) is available as a linear input-accounting baseline. There is no formal Union-Find amortized analysis, Grow/boundary-list cost accounting or matching lower bound.",
+      "boundary": "The certified fusion upper bound has a logarithmic rather than inverse-Ackermann factor. The optimized boundary list and full spacetime decoder costs remain open.",
       "covered_by": [
         {
-          "coverage": "partial_support",
-          "fqn": "Qatlib.Concepts.SparseSyndrome.RowScan.scanRows_matrix_and_reads"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/UnionFind17/MainResults/WeightedRelabel.lean",
+          "fqn": "Qatlib.Papers.UnionFind17.MainResults.weighted_union_total_writes",
+          "note": "The flat label-table implementation writes at most n log₂ n labels in total."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/UnionFind17/MainResults/WeightedPointers.lean",
+          "fqn": "Qatlib.Papers.UnionFind17.MainResults.WeightedForest.weighted_find_bound",
+          "note": "A read-only Find on the weighted representation uses at most\n`log₂ n` proper parent traversals and returns a genuine root."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/UnionFind17/MainResults/FusionWork.lean",
+          "fqn": "Qatlib.Papers.UnionFind17.MainResults.two_endpoint_pointer_work_bound",
+          "note": "The combined access bound uses at most two Find/Compress calls per\nnew half-edge and the actual per-call trace lengths."
         }
       ],
-      "rank": "D",
+      "rank": "B",
       "target": "Worst-case O(n a(n)) decoding time of Algorithm 2, the weighted-growth variant and the O(n) single pass over the input, with explicit inverse-Ackermann normalization and source input-size comparisons."
     },
     "circuit": {
@@ -149,30 +163,77 @@
       "reason": "The paper prescribes a classical decoder that consumes measured syndromes; repeated stabilizer rounds define the noise model in Section 6, but no gate-level extraction schedule, ordered quantum circuit or recovery-circuit construction is given."
     },
     "math": {
-      "boundary": "Only an auxiliary sparse row-scan lemma is formalized: it equates the scanned syndrome with the parity-matrix-vector product. No formal cluster growth, peeling, weighted growth, spacetime construction, boundary handling or threshold argument is present.",
+      "boundary": "The pure-erasure branch of Algorithm 1 is complete given a spanning forest order. No general proof of the sufficient outside-weight condition or the full mixed-error logical guarantee for Algorithm 1 is included.",
       "covered_by": [
         {
-          "coverage": "partial_support",
-          "fqn": "Qatlib.Concepts.SparseSyndrome.RowScan.scanRows_matrix_and_reads"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/UnionFind17/MainResults/ErasureParity.lean",
+          "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.connected_erasure_syndrome_iff_even",
+          "note": "A connected erasure cluster realizes exactly the finite syndromes of even cardinality."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/UnionFind17/MainResults/HalfEdgeGrowth.lean",
+          "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.half_edge_validation",
+          "note": "The syndrome-validation phase of Algorithm 1 leaves only even clusters\nafter at most twice the number of errors outside the known erasure."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/UnionFind17/MainResults/ForestPeeling.lean",
+          "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.validated_forest_peel",
+          "note": "After actual half-edge growth, peeling a spanning forest returns a\ncorrection supported on the grown physical edges with the observed syndrome."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/UnionFind17/MainResults/ForestPeeling.lean",
+          "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.pure_erasure_forest_recovers",
+          "note": "The actual validation and leaf-elimination decoder corrects pure\nerasures smaller than the CSS distance, up to the public Z stabilizer space."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/UnionFind17/MainResults/MixedDistance.lean",
+          "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.mixed_distance_optimal_decodes",
+          "note": "The minimum-weight benchmark achieves logical correction under the\nmixed bound. The minimization ranges over a complete finite syndrome fiber."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/UnionFind17/MainResults/MixedDistance.lean",
+          "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.mixed_peel_weight_certificate",
+          "note": "When the observed leaf-elimination output satisfies the outside\nweight certificate, it also corrects mixed noise under the distance bound."
         }
       ],
-      "rank": "D",
+      "rank": "B",
       "target": "Surface-code syndrome semantics as the parity-check/incidence matrix applied mod 2 to the error, connected-erasure even-parity criterion, uniform cluster growth and peeling correctness under t+2s<d, plus weighted, spacetime and boundary variants."
     },
     "resource": {
-      "boundary": "The row-scan lemma bounds the number of reads by rows.length times the maximum row length, i.e. by the sparse input size, but no formal model of the Support table, cluster trees, boundary lists or peeling memory is provided, and experimental Monte Carlo settings are not resource claims.",
+      "boundary": "These counts cover the represented fusion and support operations. Boundary-list scans, forest construction and end-to-end memory remain separate obligations.",
       "covered_by": [
         {
-          "coverage": "partial_support",
-          "fqn": "Qatlib.Concepts.SparseSyndrome.RowScan.scanRows_matrix_and_reads"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/UnionFind17/MainResults/FusionWork.lean",
+          "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.half_edge_writes_budget",
+          "note": "The execution never activates more than two half-edges per\nphysical edge, independent of how many rounds are taken."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/UnionFind17/MainResults/PathCompression.lean",
+          "fqn": "Qatlib.Papers.UnionFind17.MainResults.RankedForest.find_compression_budget",
+          "note": "Each traversal can be charged one parent read and one optional\nparent write. The root test accounts for one further read."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/UnionFind17/MainResults/FusionWork.lean",
+          "fqn": "Qatlib.Papers.UnionFind17.MainResults.two_endpoint_pointer_work_bound",
+          "note": "The combined access bound uses at most two Find/Compress calls per\nnew half-edge and the actual per-call trace lengths."
         }
       ],
-      "rank": "D",
+      "rank": "B",
       "target": "Work and memory accounting for the fixed-degree lattice input, the Support table of |E| edge states, cluster size/parity tables, odd-root indicators, boundary lists and the final peeling pass."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
+    "note": "Reviewed against the fixed source and the compiled library. Each dimension records its proof scope and remaining obligations.",
     "status": "reviewed"
   },
   "doi": "10.22331/q-2021-12-02-595",
@@ -517,7 +578,312 @@
     "version": "v3"
   },
   "summary": "Delfosse and Nickerson design a classical decoder for topological codes that corrects Pauli errors, qubit erasure and mixtures of both in worst-case almost-linear time O(n a(n)) in the number n of physical qubits, where a is the inverse Ackermann function, which is at most 3 at practical sizes. Syndrome validation repeatedly grows every invalid (odd) cluster by half an edge using a Union-Find data structure with weighted union, path compression and cluster trees that store size and parity; after the syndrome is validated, a linear-time peeling decoder on the enlarged erasure returns a correction. The authors prove optimality for errors of weight up to (d-1)/2, for erasure of up to d-1 qubits, and for t erasures plus s Pauli errors whenever t+2s<d, and report thresholds of 9.9% for the 2d toric code with perfect measurements, 2.6% for the 2+1d toric code with faulty measurements, and 8.4% for the hexagonal color code under i.i.d. Z noise. A weighted-growth variant orders clusters by boundary size and keeps the almost-linear complexity.",
-  "supplemental_results": [],
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Every forest edge is part of the available erased graph."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Forest and available erased graph give the same partition."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Each designated leaf really has a unique remaining incident edge."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "The syndrome at an artificial midpoint is the parity of the two adjacent halves."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s005",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Subdivision leaves the physical syndrome unchanged and cancels at midpoints."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s006",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "The boundary update for removing a known edge bit acts only at the two endpoints."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s007",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Every edge-chain syndrome has even total parity."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s008",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "The activation bound leaves credit for every erroneous edge that\nis still inactive at the stopping time."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s009",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Two vertices joined by active edges have the same cluster."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s010",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "A half-edge chain with the lifted syndrome descends to a supported physical chain."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s011",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "An active edge joins vertices in the same component."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s012",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "An odd syndrome within a region certifies a flipped edge with exactly one endpoint inside."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s013",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "If all clusters have zero parity, a growth round leaves the edges unchanged."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s014",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "A sequence of growth rounds can be split into an initial and a remaining run."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s015",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "A state with even clusters is fixed by any remaining rounds."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s016",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "In the half-edge graph used by Algorithm 1 the total number of\nodd cluster activations is at most four per initially unerased error."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s017",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Cluster membership is reachability in the current active graph."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s018",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "A round activates at least one distinct error incidence per odd cluster."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s019",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Growing the clusters preserves all previously active edges."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s020",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Every component of a supported edge chain has even boundary parity."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s021",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "The number of unactivated erroneous edges strictly decreases in each odd round."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s022",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Every erroneous physical edge outside the erasure contributes two uncovered halves."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s023",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "On a physical syndrome, the size-only budget reaches the same state as the\nsharper error-dependent bound. Once every cluster is even, later rounds are fixed."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s024",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "After the half-edge budget from the proof of Theorem 1, the grown physical\nedges support a correction with the observed syndrome of the actual error."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s025",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "An erased-edge walk gives a binary chain realizing precisely its endpoint syndrome."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s026",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "A walk in the active graph realizes its endpoint syndrome using only active edges."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s027",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "The recorded path has at most one pointer traversal per available rank."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s028",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Every vertex whose pointer was followed has strictly smaller\nrank than the endpoint."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s029",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "With enough steps to exhaust the rank budget, Find reaches an\nactual fixed point of the parent map."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s030",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Every vertex satisfies the rank bound."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s031",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "A proper parent necessarily has larger rank."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s032",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "No stored component size exceeds the vertex budget."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s033",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Each proper parent has at least twice the stored size."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s034",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Every stored size is positive."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s035",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "A vertex's final cluster contains at least its initial size multiplied by\ntwo to the power of the number of writes to that vertex."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s036",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "The destination class after relabeling is the union of the former two classes."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s037",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "The combined access bound uses at most two Find/Compress calls per\nnew half-edge and the actual per-call trace lengths."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s038",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Each weighted union preserves or doubles the class size according to its write count."
+    }
+  ],
   "theorem_bindings": [
     {
       "claims": [
@@ -525,6 +891,376 @@
         "c015"
       ],
       "fqn": "Qatlib.Concepts.SparseSyndrome.RowScan.scanRows_matrix_and_reads"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.SpanningPeelOrder.included",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.SpanningPeelOrder.spans",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.SpanningPeelOrder.valid",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.activation_writes_balance"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.boundary_at_midpoint",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.boundary_lift_word",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.boundary_peel_bit",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.boundary_single"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.boundary_sum_region"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.boundary_sum_zero",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.cluster_activations_budget",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.cluster_eq_of_reachable",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.connected_erasure_syndrome_iff_even"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.correction_descends",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.endpoints_reachable",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.even_clusters_after_growth"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.exists_correction_on_even_clusters"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.exists_flipped_crossing",
+      "supplemental": "s012"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.grow_eq_of_even",
+      "supplemental": "s013"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.grow_rounds_add",
+      "supplemental": "s014"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.grow_rounds_eq_of_even",
+      "supplemental": "s015"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.half_edge_activations_budget",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.half_edge_validation"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.half_edge_writes_budget"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.mem_cluster",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.minimum_unerased_correction"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.mixed_distance_optimal_decodes"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.mixed_noise_same_logical"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.mixed_noise_weight_certificate"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.mixed_peel_weight_certificate"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.observed_validation_supports_correction"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.odd_cluster_activates_error"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.odd_clusters_charge",
+      "supplemental": "s018"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.peel_word_recovers"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.peel_word_spec"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.pure_erasure_forest_recovers"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.pure_erasure_logical_correction"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.same_boundary_short_residual"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.short_zero_syndrome_stabilizer"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.subset_grow",
+      "supplemental": "s019"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.supported_boundary_cluster_even",
+      "supplemental": "s020"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.uncovered_errors_card_decreases",
+      "supplemental": "s021"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.uncovered_lift_erasure",
+      "supplemental": "s022"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.validate_erasure_eq_at_error_budget",
+      "supplemental": "s023"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.validate_pure_erasure"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.validated_forest_peel"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.validated_growth_supports_correction",
+      "supplemental": "s024"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.walk_has_endpoint_boundary",
+      "supplemental": "s025"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.ErasedEdges.walk_has_supported_boundary",
+      "supplemental": "s026"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.RankedForest.climb_path_budget",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.RankedForest.climb_path_lower_rank",
+      "supplemental": "s028"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.RankedForest.climb_reaches_root",
+      "supplemental": "s029"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.RankedForest.compressed_path_root"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.RankedForest.find_compression_budget"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.RankedForest.find_trace_spec"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.RankedForest.rank_le",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.RankedForest.rises",
+      "supplemental": "s031"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.WeightedForest.attach_parent_spec"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.WeightedForest.cap",
+      "supplemental": "s032"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.WeightedForest.doubles",
+      "supplemental": "s033"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.WeightedForest.pos",
+      "supplemental": "s034"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.WeightedForest.weighted_find_bound"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.class_size_tracks_writes",
+      "supplemental": "s035"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.destination_class_relabel",
+      "supplemental": "s036"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.singleton_vertex_writes_le_log"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.two_endpoint_pointer_work_bound",
+      "supplemental": "s037"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.weighted_union_size",
+      "supplemental": "s038"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.UnionFind17.MainResults.weighted_union_total_writes"
     }
   ],
   "title": "Almost-linear time decoding algorithm for topological codes",
