@@ -150,8 +150,28 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Finite-size WER is not a proof of threshold or a general GHP minimum-distance bound.",
-      "rank": "D",
+      "boundary": "The bound starts with the available soft decisions and ordered matrix inputs. It does not give the generalized HP family minimum-distance or the empirical WER threshold.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/DegenerateQ19/MainResults/EchelonCost.lean",
+          "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.dense_echelon_cubic",
+          "note": "With at most one row per input bit, the operation count of the\nGaussian scan is bounded by a cubic in the input length."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/DegenerateQ19/MainResults/EchelonOrdered.lean",
+          "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.echelon_ordered_dense_cost",
+          "note": "The dense implementation pays one cubic elimination charge and at most\n`2n·2^w` coordinate visits in the trial search. This counts the scan and\nthe trial passes, with the input already supplied in reliability order."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/DegenerateQ19/MainResults/EchelonOrdered.lean",
+          "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.echelon_ordered_trial_cost",
+          "note": "Dense trials add at most `2n·2^w` coordinate visits after the shared\nelimination, for `n` information and pivot positions together."
+        }
+      ],
+      "rank": "B",
       "target": "Time bounds for the stated OSD variants, recalled HP family scaling and applicable special-case degree bounds."
     },
     "circuit": {
@@ -159,18 +179,71 @@
       "reason": "The source assumes syndrome information and supplies no ordered quantum circuit or gate sequence for encoding, syndrome readout or recovery. Algorithms 1–3 are classical decoder updates."
     },
     "math": {
-      "boundary": "Syndrome and logical success are separate. Literal formula issues and empirical distance entries have source-located scope notes.",
-      "rank": "D",
+      "boundary": "Logical success guarantees, general QC CRT ranks and the numerical distance table remain open.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/DegenerateQ19/MainResults/SyndromeBasis.lean",
+          "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.exists_unique_syndrome_encoding",
+          "note": "A vector that preserves the supplied information bits and has the desired\nfeasible syndrome exists and is unique."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/DegenerateQ19/MainResults/EchelonOrdered.lean",
+          "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.echelon_ordered_search_spec",
+          "note": "The dense search realizes the requested syndrome and returns a candidate\nof minimum weight among all the assignments specified by the source."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/DegenerateQ19/MainResults/BeliefPostprocess.lean",
+          "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.belief_osd_syndrome",
+          "note": "On feasible inputs, either branch of belief post-processing has the\nspecified stabilizer syndrome."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/DegenerateQ19/MainResults/BicycleDimension.lean",
+          "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.bicycle_check_ranks",
+          "note": "Both generalized bicycle check ranks are the degree difference\ncorresponding to the cyclic syndrome ideal."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/DegenerateQ19/MainResults/BicycleDimension.lean",
+          "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.bicycle_css_dimension",
+          "note": "The generalized bicycle CSS code has `2n` physical positions and\nits encoded dimension is twice the degree of the common divisor."
+        }
+      ],
+      "rank": "B",
       "target": "Source CSS and parity algebra, syndrome-compatible BP–OSD recovery, product-code rank, source finite distances, and reversible coordinate conventions."
     },
     "resource": {
-      "boundary": "Binder counts tie to the actual code matrices and classical arithmetic. No ancilla/syndrome circuit budget is specified.",
-      "rank": "D",
+      "boundary": "BP iteration costs, total sorting costs and Tanner maximum-check/column-degree bounds outside the verified construction remain open.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/DegenerateQ19/MainResults/EchelonCost.lean",
+          "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.dense_echelon_cost",
+          "note": "On an `m` by `n` augmented system, at most `mn` row tests and\n`2m(m-1)(n+1)` field operations are charged."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/DegenerateQ19/MainResults/EchelonOrdered.lean",
+          "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.echelon_ordered_trial_cost",
+          "note": "Dense trials add at most `2n·2^w` coordinate visits after the shared\nelimination, for `n` information and pivot positions together."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/DegenerateQ19/MainResults/BicycleDimension.lean",
+          "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.bicycle_css_dimension",
+          "note": "The generalized bicycle CSS code has `2n` physical positions and\nits encoded dimension is twice the degree of the common divisor."
+        }
+      ],
+      "rank": "B",
       "target": "Length, encoded dimension, Tanner incidence, and classical decoder work for fixed BP and ordered-statistics implementations."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
+    "note": "Reviewed against the fixed source and the compiled library. Each dimension records its proof scope and remaining obligations.",
     "status": "reviewed"
   },
   "doi": "10.22331/q-2021-11-22-585",
@@ -410,8 +483,851 @@
     "version": "v3"
   },
   "summary": "The paper studies the finite-length performance of degenerate quantum LDPC codes on the depolarizing channel, arguing that the practical gap between asymptotically good constructions and medium-length codes is largely a decoding problem. It develops a quantum adaptation of ordered-statistics decoding (OSD): a syndrome-constrained greedy information-set elimination followed by OSD-w optimization over the first w information bits, a fast OSD-0 variant that stops once the residual syndrome lies in the span of the selected pivot columns, and a four-symbol Pauli representation whose paired OR weight equals the physical Pauli weight. These components are combined with quaternary belief propagation into a BP-OSD decoder, plus a separate-X/Z variant for CSS codes. The paper then analyzes generalized bicycle codes using commuting circulant matrices and the ring F_q[x]/(x^l-1), derives encoded-dimension and syndrome-image formulas, and constructs short instances whose syndromes are protected by small BCH codes. It also recalls hypergraph product parameters and introduces a broader family C(A,b) that contains square-factor hypergraph products, and reports rate, degree, girth and finite-distance intervals for the constructed examples. Empirically, BP-OSD improves standard BP performance by several orders of magnitude across generalized bicycle, hypergraph product, hyperbicycle, homological product and Haah cubic codes. The scope is algorithmic and finite-length: the source does not establish thresholds or general asymptotic distance bounds, and it specifies no ordered quantum circuit for encoding, syndrome readout or recovery.",
-  "supplemental_results": [],
-  "theorem_bindings": [],
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s001",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Every selected pivot column in an echelon state is assigned a row."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "A column assigned to a row is a selected pivot, the row is occupied, and the transformed column is the corresponding unit vector."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "An echelon state satisfying the invariant has the same solution set as the original augmented binary system."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "For each chosen pivot set and candidate column, the transformed echelon matrix and original matrix give the same span-membership test."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s005",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "In an invariant echelon state, the transformed pivot columns span precisely the vectors supported on occupied rows."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s006",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Two columns assigned to the same pivot row in an invariant echelon state are equal."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s007",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "For a certified syndrome basis, any binary vector supported on the pivot columns with zero syndrome is the zero vector."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s008",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "For a certified syndrome basis, every realizable syndrome has a binary preimage supported on the pivot columns."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s009",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Modulo the cyclic modulus, the common divisor is a linear combination\nof the two check polynomials with coefficients in the quotient ring."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s010",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "The common divisor divides the modulus and both check polynomials."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s011",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "The residue map is the identity on polynomial representatives."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s012",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "The residue map is onto because each target residue has a polynomial representative."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s013",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "The number of coordinate visits for the update and scoring passes is\nbounded by twice the word width times the number of tried assignments.\nEach dense update and score can be performed in one pass over that word."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s014",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "For `w` tested bits the search scores `2^w` candidates and performs\n`2^w-1` single-bit updates."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s015",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Row operations preserve the dependence test for any collection of columns."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s016",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Once the occupied row coordinates span the previously selected columns,\nclearing at a fresh row preserves that span exactly."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s017",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "The corrected flip changes just the chosen bit among the information coordinates."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s018",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "The corrected flip retains the target syndrome when the changed column\nlies in the pivot span of the reduced matrix."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s019",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Evaluating a transformed matrix gives the same result as transforming\nthe original syndrome, including for a nonzero right-hand side."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s020",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "A step adds one block of augmented field operations exactly when\nit occupies a new pivot row."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s021",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "The counted pivot search tests at most one entry at each visited row."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s022",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "A concrete pivot search realizes one step of the abstract reliability-ordered\ngreedy algorithm, and it preserves the augmented-system invariant."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s023",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "In the cleared system a column belongs to the span of the selected\ncolumns exactly when the pivot search does not find a fresh row."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s024",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "A located pivot is fresh and its check-matrix entry is one."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s025",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "When the pivot coordinate is zero the row operation does nothing."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s026",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Applying the same binary row operation twice gives the original vector."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s027",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "A selected pivot row of a pivot-supported vector isolates precisely\nthe corresponding input coefficient."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s028",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "The total field-operation count charges exactly one operation block\nper newly occupied row, regardless of the number of skipped columns."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s029",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Inspection counts are bounded by one complete row scan per column."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s030",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "The initial augmented system satisfies the elimination invariant."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s031",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "The selected column becomes a unit column when its pivot entry is one."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s032",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "The early-stop prefix is a subset of the pivots selected by the full scan."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s033",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Every feasible syndrome admits a unique correction on the pivot\nprefix found by fast syndrome OSD-0."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s034",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "A traversal choosing which tested positions to flip is among\nthe candidates visited by the search."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s035",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Enlarging the pivot set preserves every previously attainable residual."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s036",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Adding a column outside the span preserves independence."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s037",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Adjoining a unit column adjoins exactly the corresponding supported\ncoordinate to the previous span."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s038",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Adding a fresh Gaussian pivot preserves the system and establishes\nthe unit-column invariant for the enlarged pivot set."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s039",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "The source's finite search selects an assignment whose decoded weight\nis smallest among all tested candidates."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s040",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "The span contains the syndrome column of every pivot."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s041",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "At most one row test per input row is charged."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s042",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "The counted row search returns the same first row as list search."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s043",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Reading the recorded pivots returns any pivot-supported solution\nof a system with the reduced check matrix."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s044",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "The qubit order is sorted from least to most reliable."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s045",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "If every column can be made by pivot changes, so can every feasible syndrome."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s046",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "A pivot scan never removes an earlier pivot."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s047",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Every position selected for the search is outside the pivot set."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s048",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "A property preserved by each allowed flip holds at each tested leaf."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s049",
+      "scope": "The premises and the conclusion are those in the compiled declaration.",
+      "statement": "Every column tested by a scan belongs to the final pivot span."
+    }
+  ],
+  "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.EchelonInvariant.assigned",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.EchelonInvariant.marked",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.EchelonInvariant.sameSystem",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.EchelonInvariant.sameTest",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.EchelonInvariant.span",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.EchelonInvariant.uniqueRow",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.SyndromeBasis.independent",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.SyndromeBasis.spans",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.belief_osd_syndrome"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.bicycle_check_ranks"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.bicycle_css"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.bicycle_css_dimension"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.bicycle_divisor_combination",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.bicycle_divisor_dvd",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.bicycle_matrix_action"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.bicycle_residue_mk",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.bicycle_residue_surjective",
+      "supplemental": "s012"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.bicycle_syndrome_finrank"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.bicycle_syndrome_range"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.bicycle_syndrome_range_eq_ker"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.choose_trials_coordinate_visits",
+      "supplemental": "s013"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.choose_trials_counts",
+      "supplemental": "s014"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.choose_trials_spec"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.dense_echelon_cost"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.dense_echelon_cubic"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.echelon_column_in_span_iff",
+      "supplemental": "s015"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.echelon_decode_eq_order_zero"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.echelon_existing_span",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.echelon_flip_information",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.echelon_flip_syndrome",
+      "supplemental": "s018"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.echelon_matrix_mulVec",
+      "supplemental": "s019"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.echelon_next_field_ops",
+      "supplemental": "s020"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.echelon_next_row_tests",
+      "supplemental": "s021"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.echelon_next_spec",
+      "supplemental": "s022"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.echelon_ordered_dense_cost"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.echelon_ordered_search_spec"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.echelon_ordered_trial_cost"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.echelon_probe_none_iff",
+      "supplemental": "s023"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.echelon_probe_some",
+      "supplemental": "s024"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.echelon_row_eq_self",
+      "supplemental": "s025"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.echelon_row_involutive",
+      "supplemental": "s026"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.echelon_row_isolates",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.echelon_scan_field_ops",
+      "supplemental": "s028"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.echelon_scan_row_tests",
+      "supplemental": "s029"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.echelon_scan_spec"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.echelon_solve_spec"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.echelon_start_invariant",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.echelon_unit_column",
+      "supplemental": "s031"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.exists_unique_syndrome_encoding"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.fast_pivots_spec"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.fast_pivots_subset",
+      "supplemental": "s032"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.fast_syndrome_correction",
+      "supplemental": "s033"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.fast_syndrome_decode_spec"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.fast_syndrome_eq_full"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.filtered_trial_candidate",
+      "supplemental": "s034"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.greedy_pivots_basis"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.greedy_pivots_independent"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.hard_pauli_symbol_max"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.in_pivot_span_mono",
+      "supplemental": "s035"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.insert_independent",
+      "supplemental": "s036"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.insert_unit_span",
+      "supplemental": "s037"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.mark_echelon_invariant",
+      "supplemental": "s038"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.ordered_syndrome_decode_spec"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.osd_candidate_count"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.osd_candidate_injective"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.osd_candidate_spec"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.osd_minimum_exists",
+      "supplemental": "s039"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.pauli_bits_roundtrip"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.pauli_check_syndrome"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.pauli_syndrome_decode_spec"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.pivot_column_mem",
+      "supplemental": "s040"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.pivot_correction_unique"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.probe_echelon_rows_cost",
+      "supplemental": "s041"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.probe_echelon_rows_result",
+      "supplemental": "s042"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.read_echelon_rhs_eq",
+      "supplemental": "s043"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.reliability_order_sorted",
+      "supplemental": "s044"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.reliability_pair_order_spec"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.spans_from_columns",
+      "supplemental": "s045"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.subset_greedy_pivots",
+      "supplemental": "s046"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.syndrome_encode_iff"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.tested_coordinates_free",
+      "supplemental": "s047"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.trial_candidate_preserves",
+      "supplemental": "s048"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.visited_column_in_span",
+      "supplemental": "s049"
+    }
+  ],
   "title": "Degenerate Quantum LDPC Codes With Good Finite Length Performance",
   "venue": "Quantum",
   "year": "2019"
