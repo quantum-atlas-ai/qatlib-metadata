@@ -39,6 +39,15 @@
       "id": "c010",
       "locator": "§3.3 pp. 6–7 (qubit cost per field element)",
       "statement": "For a given block length n, Reed–Solomon codes over F_q require field size at least n, hence ⌈log₂ n⌉ qubits to represent each field element, whereas Hermitian codes achieve block length n = q³ over the smaller field F_{q²}, requiring only ⌈2 log₂ q⌉ = ⌈(2/3) log₂ n⌉ qubits per field element; this is an approximate one-third reduction in qubit cost per field element."
+    },
+    {
+      "aspects": [
+        "circuit"
+      ],
+      "id": "c011",
+      "kind": "circuit",
+      "locator": "§3.2 式 (2) 和五步流程，§3.3，PDF 第 5–8 页",
+      "statement": "The five-step DQI preparation transfers a phased error superposition to its syndrome, reversibly clears correctable errors and applies a Fourier transform."
     }
   ],
   "coverage_claims": {
@@ -62,8 +71,18 @@
       "target": "§4 Eq. (9) 给出 Prange 基线的期望满足比例 (k+(r/q²)(n−k))/n，并明确主张多项式次重复只能把此比例改进 o(1)。n=q³，比较对象为满足比例；与 DQI 的比较按 Theorem 1 的译码假设及 Eqs. (8)–(9) 的模型，Fig. 2 的约 40% 为所示参数的数值比较。"
     },
     "circuit": {
-      "boundary": "还需把 Hermitian 对偶译码绑定到原列出的实际 DQI 寄存器路径；无原文基本门综合或物理辅助位成本。",
-      "rank": "D",
+      "boundary": "The decoded syndrome and Fourier amplitude are verified assuming correct decoding on the specified shell. Constructing the reversible Hermitian-code decoder remains open.",
+      "covered_by": [
+        {
+          "file": "Qatlib/Papers/AlgGeomCode25/DecodedInterference.lean",
+          "fqn": "Qatlib.Papers.AlgGeomCode25.DecodedInterference.transfer_cleans"
+        },
+        {
+          "file": "Qatlib/Papers/AlgGeomCode25/DecodedInterference.lean",
+          "fqn": "Qatlib.Papers.AlgGeomCode25.DecodedInterference.dqi_readout"
+        }
+      ],
+      "rank": "C",
       "target": "原文 §3.2 的五步 DQI 态制备：Dicke 态均匀叠加、按约束向量施加相位、可逆矩阵-向量乘计算 syndrome、对偶码译码的相干 uncomputation、QFT；§3.3 明确说 Hermitian 码及其对偶的译码可由 reversible circuits 实现，作为 syndrome-decoding 步的桥。"
     },
     "math": {
@@ -160,10 +179,67 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "0ae9afdef24c4066f776192bf2fecfd6312feefd",
     "status": "reviewed"
   },
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "At q = 2, the dimension-one constant code with eight identical two-element lists scores one for either information symbol. Equation (9) gives 9/16. Independently uniform residual lists restore the expectation.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c009"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/AlgGeomCode25/MainResults/PrangeLists.lean",
+          "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.dimension_one_constants"
+        },
+        {
+          "file": "Qatlib/Papers/AlgGeomCode25/MainResults/ResidualLists.lean",
+          "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.equal_list_expectation"
+        },
+        {
+          "file": "Qatlib/Papers/AlgGeomCode25/MainResults/PrangeLists.lean",
+          "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.prange_shared_list_counterexample"
+        }
+      ],
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2510.06603v1"
+        ],
+        "locator": "§3.4 p.9 Eq.(7); §4 p.11 Eq.(9) and following sentence; Appendix A.4.1–2 pp.22–23"
+      },
+      "summary": "Equal list sizes alone do not imply the expected residual score r/q² used for Prange decoding."
+    },
+    {
+      "assessment": {
+        "basis": "An exact list of size r would satisfy 2r = 25. The curve can be read as a continuous parameter comparison, with rounding specified separately for finite instances.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c010"
+      ],
+      "classification": "counterexample",
+      "id": "e002",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/AlgGeomCode25/MainResults/PrangeLists.lean",
+          "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.odd_alphabet_half_density"
+        }
+      ],
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2510.06603v1"
+        ],
+        "locator": "§4 p.11 paragraph introducing Figure 1; p.12 Figure 1(a) axes, caption and closed-form plotting context"
+      },
+      "summary": "The half-density curve at alphabet size 25 cannot represent an exact integral list size."
+    }
+  ],
   "id": "AlgGeomCode25",
   "relations": [
     {
@@ -417,9 +493,55 @@
       ],
       "id": "s012",
       "statement": "If every coordinate carries the same constraint list F and the evaluated word is the constant a with a ∈ F, then the list score equals the total number of coordinates."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "§3.2 式 (2) 和五步流程，§3.3，PDF 第 5–8 页",
+        "note": "Supporting result for the formal model. The decoded syndrome and Fourier amplitude are verified assuming correct decoding on the specified shell. Constructing the reversible Hermitian-code decoder remains open."
+      },
+      "id": "s013",
+      "scope": "theorem phase_gate_unitary : ∀ {p n : ℕ} [inst : NeZero p] (phase : Fin n → ZMod p → ℂ), (∀ (i : Fin n) (x : ZMod p), ‖phase i x‖ = 1) → Qatlib.Papers.AlgGeomCode25.DecodedInterference.phaseGate phase ∈ 𝐔[Qatlib.Papers.AlgGeomCode25.DecodedInterference.FReg p n]",
+      "statement": "Normalized local constraint phases make the collective phase gate unitary."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "§3.2 式 (2) 和五步流程，§3.3，PDF 第 5–8 页",
+        "note": "Supporting result for the formal model. The decoded syndrome and Fourier amplitude are verified assuming correct decoding on the specified shell. Constructing the reversible Hermitian-code decoder remains open."
+      },
+      "id": "s014",
+      "scope": "theorem profile_supported : ∀ {p n : ℕ} [inst : NeZero p] (ℓ : ℕ) (a : Fin (ℓ + 1) → ℂ) (e : Qatlib.Papers.AlgGeomCode25.DecodedInterference.FReg p n), ℓ < Qatlib.Papers.AlgGeomCode25.DecodedInterference.weight e → Qatlib.Papers.AlgGeomCode25.DecodedInterference.profile ℓ a e = 0",
+      "statement": "A shell superposition carries no amplitude on words outside the decoder radius."
     }
   ],
   "theorem_bindings": [
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.DecodedInterference.dqi_readout"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.DecodedInterference.phase_gate_unitary",
+      "supplemental": "s013"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.DecodedInterference.profile_supported",
+      "supplemental": "s014"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.AlgGeomCode25.DecodedInterference.transfer_cleans"
+    },
     {
       "claims": [],
       "fqn": "Qatlib.Papers.AlgGeomCode25.MainResults.DivisorLemmas.divisorDegree_add",

@@ -257,7 +257,7 @@
       ],
       "id": "c027",
       "kind": "theorem",
-      "locator": "quant-ph/0608197v2 §6.2, Theorem 16 (fixed source waves/missing-v6-group-C-work/mp07.txt L1934)",
+      "locator": "quant-ph/0608197v2 §6.2, Theorem 16",
       "statement": "Theorem 16. If 0 < α < 1, then log(ε(D)) ≤ ((1 − α)/α)(S^α(ρ) − log(D/(1 − α))). Context: ε(D) = Σ_{i=D+1}^∞ λᵢ with λᵢ the nonincreasingly ordered eigenvalues of the density matrix ρ, and S^α(ρ) = (1/(1 − α)) log(Tr ρ^α) is the Rényi entropy as defined in Section 6.1 of the paper. (Stated in §6.2 to relate Theorem 15's MPS-approximation bound (c007) to the Rényi entropies of the reduced density operators; combined with Theorem 15 it yields Theorem 17 (c023), the polynomial bond dimension for critical ground states.)"
     }
   ],
@@ -288,8 +288,26 @@
       "target": "原文随规模与精度变化的界：Thm 17 在 Rényi 熵假设下给出临界基态所需键维 D_L 对 L 的多项式界；Thm 18/19 断言 D=O(poly N) 时经典模拟可用 O(poly N) 资源；Thm 20 与 Cor 1 给出键维随 N 的二分判据及 N^{1/3} 下界。"
     },
     "circuit": {
-      "boundary": "Lean 侧只有谓词化接口（MaxBondLE、ProbabilisticSequential、DeterministicSequential）和 Thm 13/14 的 Prop 值陈述，没有辅助寄存器、逐站点操作序列、末步退纠缠、测量后态或式(21)读出语义的形式化，也没有 Thm 14 的 D ≤ d 的 SVD 界；§6.4 的门更新与相邻化完全未形式化。该维度直接成果尚未开始，故记 D，而不是未评估。",
-      "rank": "D",
+      "boundary": "Site isometries on a common bond space produce the open-boundary amplitudes. The clean terminal condition gives ancilla separation. Constructing it in general, the converse classification and subsequent update circuits remain open.",
+      "covered_by": [
+        {
+          "file": "Qatlib/Papers/MatrixProd07/SequentialEmitter.lean",
+          "fqn": "Qatlib.Papers.MatrixProd07.SequentialEmitter.packEmitter_isometry"
+        },
+        {
+          "file": "Qatlib/Papers/MatrixProd07/SequentialEmitter.lean",
+          "fqn": "Qatlib.Papers.MatrixProd07.SequentialEmitter.joint_amplitude"
+        },
+        {
+          "file": "Qatlib/Papers/MatrixProd07/SequentialEmitter.lean",
+          "fqn": "Qatlib.Papers.MatrixProd07.SequentialEmitter.postselect_eq_boundary"
+        },
+        {
+          "file": "Qatlib/Papers/MatrixProd07/SequentialEmitter.lean",
+          "fqn": "Qatlib.Papers.MatrixProd07.SequentialEmitter.terminal_decoupling"
+        }
+      ],
+      "rank": "C",
       "target": "原文 §5 的顺序制备过程及 §6.4 的电路模拟：带辅助系统的三类方案所生成态类恰为最大键维 D 的 OBC-MPS（Thm 13）；无辅助系统的确定性/概率性两站点方案所生成态类恰为键维 ≤ d 的 OBC-MPS（Thm 14）；以及门更新、相邻化与远距离门改写为相邻门。"
     },
     "math": {
@@ -398,7 +416,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "0ae9afdef24c4066f776192bf2fecfd6312feefd",
     "status": "reviewed"
   },
   "errata": [],
@@ -411,7 +429,44 @@
     "version": "v2"
   },
   "summary": "本文系统研究纯多体量子态的矩阵乘积态（MPS）表示，中心问题是表示的自由度、规范形及其可计算性。作者在开边界（OBC）与平移不变/周期边界（TI/PBC）两种设定下，确定 MPS 表示的等价变换与规范形，证明任意有限链纯态都可用键维 D≤d^{⌊N/2⌋} 的 OBC-MPS 精确表示，并讨论 TI 规范形的分块结构、周期分解与唯一性。随后把规范形用于父哈密顿量：在条件 C1 下证明 OBC 与 TI/PBC 基态的唯一性，并分析多块情形导致的基态简并。§5 刻画含辅助系统与不含辅助系统的顺序生成方案同 OBC-MPS 的对应关系；§6 讨论 MPS 对一维局域哈密顿量基态的逼近、变分算法及对量子电路的经典模拟，给出键维随精度与规模变化的界以及 O(poly N) 模拟资源结论。",
-  "supplemental_results": [],
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "§5.1 式 (21) 与定理 13，PDF pp. 19–20",
+        "note": "Supporting result for the formal model. Site isometries on a common bond space produce the open-boundary amplitudes. The clean terminal condition gives ancilla separation. Constructing it in general, the converse classification and subsequent update circuits remain open."
+      },
+      "id": "s001",
+      "scope": "theorem emit_siteBlock : ∀ {A : Type u_1} {S : Type u_2} [inst : Fintype A] (V : Matrix (A × S) A ℂ) (s : S) (ψ : Qatlib.Foundations.PureStateMath.QState A), (fun a => Qatlib.Papers.MatrixProd07.SequentialEmitter.emit V ψ (a, s)) = (Qatlib.Papers.MatrixProd07.SequentialEmitter.siteBlock V s).mulVec ψ",
+      "statement": "One branch is the matrix-vector action of the physical-label block."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "§5.1 式 (21) 与定理 13，PDF pp. 19–20",
+        "note": "Supporting result for the formal model. Site isometries on a common bond space produce the open-boundary amplitudes. The clean terminal condition gives ancilla separation. Constructing it in general, the converse classification and subsequent update circuits remain open."
+      },
+      "id": "s002",
+      "scope": "theorem emitter_gram : ∀ {A : Type u_1} {S : Type u_2} [inst : Fintype A] [inst_1 : Fintype S] (V : Matrix (A × S) A ℂ), V.conjTranspose * V = ∑ s, (Qatlib.Papers.MatrixProd07.SequentialEmitter.siteBlock V s).conjTranspose * Qatlib.Papers.MatrixProd07.SequentialEmitter.siteBlock V s",
+      "statement": "The joint Gram matrix of the emitter sums the Gram matrices of the site blocks."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "§5.1 式 (21) 与定理 13，PDF pp. 19–20",
+        "note": "Supporting result for the formal model. Site isometries on a common bond space produce the open-boundary amplitudes. The clean terminal condition gives ancilla separation. Constructing it in general, the converse classification and subsequent update circuits remain open."
+      },
+      "id": "s003",
+      "scope": "theorem siteBlock_packEmitter : ∀ {A : Type u_1} {S : Type u_2} (M : S → Matrix A A ℂ) (s : S), Qatlib.Papers.MatrixProd07.SequentialEmitter.siteBlock (Qatlib.Papers.MatrixProd07.SequentialEmitter.packEmitter M) s = M s",
+      "statement": "Physical-label slices are preserved by the tensor-to-emitter packaging."
+    }
+  ],
   "theorem_bindings": [
     {
       "claims": [
@@ -767,6 +822,57 @@
         "c015"
       ],
       "fqn": "Qatlib.Papers.MatrixProd07.MainResults.UniquenessLemmas.proposition2_kronecker_solutions"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.MatrixProd07.SequentialEmitter.emit_siteBlock",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.MatrixProd07.SequentialEmitter.emitter_gram",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.MatrixProd07.SequentialEmitter.joint_amplitude"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.MatrixProd07.SequentialEmitter.packEmitter_isometry"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.MatrixProd07.SequentialEmitter.postselect_eq_boundary"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.MatrixProd07.SequentialEmitter.runBranches_eq_product"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.MatrixProd07.SequentialEmitter.siteBlock_packEmitter",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.MatrixProd07.SequentialEmitter.terminal_amplitude"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.MatrixProd07.SequentialEmitter.terminal_decoupling"
     },
     {
       "claims": [

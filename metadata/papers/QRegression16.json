@@ -57,8 +57,26 @@
       "target": "§IV 运行时间 O(log N κ² ε⁻³)：log N 与 ε⁻³ 来自 [14] 的密度矩阵指数化，κ 依赖来自 Step 3 的奇异值反演（后选平均 κ⁴ 次重试），幅度放大把 κ⁴ 降为 κ²。"
     },
     "circuit": {
-      "boundary": "仅有实振幅态定义、2×2 ancilla 密度矩阵与 Hadamard/测量权重的代数量；寄存器加载、受控旋转、QPE、态制备费用与线路深度均未实现。",
-      "rank": "D",
+      "boundary": "Reciprocal rotation and uncomputation give the c/σ branch and preserve the signed prediction at Hadamard readout. State loading, exponentiation and approximate phase estimation remain open.",
+      "covered_by": [
+        {
+          "file": "Qatlib/Papers/QRegression16/InverseFlag.lean",
+          "fqn": "Qatlib.Papers.QRegression16.InverseFlag.accepted_inverse_clean"
+        },
+        {
+          "file": "Qatlib/Papers/QRegression16/InverseFlag.lean",
+          "fqn": "Qatlib.Papers.QRegression16.InverseFlag.accepted_inverse_singular"
+        },
+        {
+          "file": "Qatlib/Papers/QRegression16/InverseFlag.lean",
+          "fqn": "Qatlib.Papers.QRegression16.InverseFlag.embed_inner"
+        },
+        {
+          "file": "Qatlib/Papers/QRegression16/InverseFlag.lean",
+          "fqn": "Qatlib.Papers.QRegression16.InverseFlag.signed_prediction"
+        }
+      ],
+      "rank": "C",
       "target": "§III 算法线路：幅度编码 |ψ_X⟩、|ψ_y⟩、|ψ_x̃⟩（Eqs. (4)–(7)），Step B 的密度矩阵指数化与 QPE，Step C 的条件旋转与奇异值反演（Eq. (8)），Step D 的条件纠缠 ancilla 与单量子比特测量读出（Eq. (10)）。"
     },
     "math": {
@@ -131,7 +149,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "0ae9afdef24c4066f776192bf2fecfd6312feefd",
     "status": "reviewed"
   },
   "errata": [
@@ -283,8 +301,50 @@
     "url": "https://arxiv.org/abs/1601.07823"
   },
   "summary": "论文研究量子线性回归预测：给定数据矩阵 X（训练输入为行）与标签向量 y，经典最小二乘解为 w=X⁺y，新输入 x̃ 的预测为 ỹ=Σ_r σ_r⁻¹(v_rᵀx̃)(u_rᵀy)。算法先以幅度编码制备 |ψ_X⟩、|ψ_y⟩、|ψ_x̃⟩，从 X†X 的密度矩阵经量子相位估计提取奇异值 λ_r=σ_r²，再用条件旋转完成奇异值反演并以 ancilla 后选，最后把预测写入 ancilla 的非对角元 ρ₀₁=(c/(2√p))·预测供单量子比特测量读出；对可取负值的输出用偏置 ½ 的 SWAP 测试恢复符号。复杂度约为 O(log N κ² ε⁻³)，只要求 X†X 可由低秩近似表示而不要求 X 稀疏，但态制备仍是开放问题。原文 §IV 的 p(1)≤Rκ⁻⁴ 不等式方向有误，正确方向为 Rκ⁻⁴≤p(1)，已记为 e001。",
-  "supplemental_results": [],
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "§III.C–D，式 (8)–(10)，PDF 第 4 页",
+        "note": "Supporting result for the formal model. Reciprocal rotation and uncomputation give the c/σ branch and preserve the signed prediction at Hadamard readout. State loading, exponentiation and approximate phase estimation remain open."
+      },
+      "id": "s001",
+      "scope": "theorem reciprocal_unitary : ∀ (r : ℝ), r ^ 2 ≤ 1 → Qatlib.Papers.QRegression16.InverseFlag.reciprocalGate r ∈ 𝐔[Bool]",
+      "statement": "If the reciprocal coefficient is feasible, the exact flag gate is unitary."
+    }
+  ],
   "theorem_bindings": [
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.InverseFlag.accepted_inverse_clean"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.InverseFlag.accepted_inverse_singular"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.InverseFlag.embed_inner"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QRegression16.InverseFlag.reciprocal_unitary",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.QRegression16.InverseFlag.signed_prediction"
+    },
     {
       "claims": [
         "c002"

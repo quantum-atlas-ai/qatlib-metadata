@@ -27,7 +27,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c003",
       "locator": "Main result: measurement expectation yields u^T A^{-1} v",
@@ -35,7 +36,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c004",
       "locator": "Main result: linear predictor estimator Eq. (10)",
@@ -89,8 +91,26 @@
       "target": "验证 c001 的指数加速与 c002 的 Õ(n)：单次 QLA 运行代价 C·log²(n+1) 对每个 p>0 都是 o(n^p)，与经典 Θ(n³) 的比值趋于 0；y 稠密时估计方差随 n 线性增长，需 R=(v/ε²)n 次独立运行，总代价为 Õ(n)。"
     },
     "circuit": {
-      "boundary": "仅对给定制备分支、标签与旋转的有限寄存器读出给出概率语义；实际 QPE、QRAM 制备线路、反计算与量子门成本均未形式化。",
-      "rank": "D",
+      "boundary": "The exact spectral labels are written, rotated and uncomputed, and the two flags give the signed inverse readout. Data loading and finite-precision phase estimation are supplied interfaces.",
+      "covered_by": [
+        {
+          "file": "Qatlib/Papers/QGaussProc15/ControlledReadout.lean",
+          "fqn": "Qatlib.Papers.QGaussProc15.ControlledReadout.spectral_register_clean"
+        },
+        {
+          "file": "Qatlib/Papers/QGaussProc15/ControlledReadout.lean",
+          "fqn": "Qatlib.Papers.QGaussProc15.ControlledReadout.accepted_amplitude"
+        },
+        {
+          "file": "Qatlib/Papers/QGaussProc15/ControlledReadout.lean",
+          "fqn": "Qatlib.Papers.QGaussProc15.ControlledReadout.accepted_sign_weights"
+        },
+        {
+          "file": "Qatlib/Papers/QGaussProc15/ControlledReadout.lean",
+          "fqn": "Qatlib.Papers.QGaussProc15.ControlledReadout.signed_inverse_readout"
+        }
+      ],
+      "rank": "B",
       "target": "验证原文第 3–4 页的五步 QLA-GPR 读出过程：寄存器 A–E 的初始化，受控制备 |u~> 与 |v~> 并把辅助比特置于 C，受控运行 QLA，反计算相位估计，测量 M = X_A⊗I_B⊗|1><1|_C⊗|1><1|_D。"
     },
     "math": {
@@ -154,7 +174,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "0ae9afdef24c4066f776192bf2fecfd6312feefd",
     "status": "reviewed"
   },
   "errata": [
@@ -497,9 +517,54 @@
       ],
       "id": "s021",
       "statement": "对 s ≥ 0，(√s)⁻¹·(√s)⁻¹ = s⁻¹。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "五步 QLA-GPR 读出，PDF 第 3–4 页",
+        "note": "Supporting result for the formal model. The exact spectral labels are written, rotated and uncomputed, and the two flags give the signed inverse readout. Data loading and finite-precision phase estimation are supplied interfaces."
+      },
+      "id": "s022",
+      "scope": "theorem rotation_unitary : ∀ (r : ℝ), r ^ 2 ≤ 1 → Qatlib.Papers.QGaussProc15.ControlledReadout.rotMatrix r ∈ 𝐔[Bool]",
+      "statement": "A feasible inverse amplitude gives a unitary rotation on the inverse flag."
     }
   ],
   "theorem_bindings": [
+    {
+      "claims": [
+        "c003",
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QGaussProc15.ControlledReadout.accepted_amplitude"
+    },
+    {
+      "claims": [
+        "c003",
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QGaussProc15.ControlledReadout.accepted_sign_weights"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.QGaussProc15.ControlledReadout.rotation_unitary",
+      "supplemental": "s022"
+    },
+    {
+      "claims": [
+        "c003",
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QGaussProc15.ControlledReadout.signed_inverse_readout"
+    },
+    {
+      "claims": [
+        "c003",
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.QGaussProc15.ControlledReadout.spectral_register_clean"
+    },
     {
       "claims": [],
       "fqn": "Qatlib.Papers.QGaussProc15.MainResults.FlaggedReadout.PreparedBranches.norm_u",

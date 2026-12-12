@@ -61,7 +61,8 @@
       "aspects": [
         "math",
         "asymptotic",
-        "resource"
+        "resource",
+        "circuit"
       ],
       "id": "c006",
       "locator": "Lemma 11 and Corollary 12",
@@ -312,8 +313,26 @@
       "target": "Theorems 44/51 的 O(log(n)^6) 与 O(log(n)^8) cut 查询上界，以及逐阶段代价到总预算的渐近叙述。"
     },
     "circuit": {
-      "boundary": "当前只有经典函数式 cutOracle 与测量读数接口，未定义酉算子、门级线路、叠加态查询或门计数，该维度直接成果尚未开始；不能据此推断论文的量子线路已实现。",
-      "rank": "D",
+      "boundary": "The additive cut oracle gives character kickback and Fourier vector recovery on bit planes. The row OR reduction uses a no-wrap condition. The complete approximate-counting routine remains open.",
+      "covered_by": [
+        {
+          "file": "Qatlib/Papers/GraphCut20/CoherentCuts.lean",
+          "fqn": "Qatlib.Papers.GraphCut20.CoherentCuts.cut_phase_kickback"
+        },
+        {
+          "file": "Qatlib/Papers/GraphCut20/CoherentCuts.lean",
+          "fqn": "Qatlib.Papers.GraphCut20.CoherentCuts.modular_vector_readout"
+        },
+        {
+          "file": "Qatlib/Papers/GraphCut20/CoherentCuts.lean",
+          "fqn": "Qatlib.Papers.GraphCut20.CoherentCuts.bit_plane_readout"
+        },
+        {
+          "file": "Qatlib/Papers/GraphCut20/CoherentCuts.lean",
+          "fqn": "Qatlib.Papers.GraphCut20.CoherentCuts.row_or_from_mod"
+        }
+      ],
+      "rank": "C",
       "target": "量子算法所需的相干 cut oracle（酉算子）、Bernstein–Vazirani 式相位查询与 OR 查询线路组合。"
     },
     "math": {
@@ -392,7 +411,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "0ae9afdef24c4066f776192bf2fecfd6312feefd",
     "status": "reviewed"
   },
   "errata": [],
@@ -427,9 +446,79 @@
       ],
       "id": "s003",
       "statement": "For a finite vertex set V of cardinality n and a weight function w bounded by maxWeight on every pair of vertices, the cut weight of any S subset of V is strictly less than 2 raised to answerBits n maxWeight, so every cut answer fits within the allotted answerBits n maxWeight bits."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Lemmas 9、11、15、21，PDF 第 9–15 页",
+        "note": "Supporting result for the formal model. The additive cut oracle gives character kickback and Fourier vector recovery on bit planes. The row OR reduction uses a no-wrap condition. The complete approximate-counting routine remains open."
+      },
+      "id": "s004",
+      "scope": "theorem add_answer_kickback : ∀ {X : Type u_1} [inst : Fintype X] [inst_1 : DecidableEq X] {M : ℕ} [inst_2 : NeZero M] (f : X → ZMod M) (ψ : Qatlib.Foundations.PureStateMath.QState X), Qatlib.Foundations.PureStateMath.ApplyGate (Qatlib.Concepts.TensorRegisters.RegisterModel.BinaryShift.permU (Qatlib.Papers.GraphCut20.CoherentCuts.addAnswer f)) (Qatlib.Foundations.PureStateMath.TensorState ψ (Qatlib.Papers.GraphCut20.CoherentCuts.answerMode M)) = Qatlib.Foundations.PureStateMath.TensorState (fun x => ZMod.stdAddChar (-f x) * ψ x) (Qatlib.Papers.GraphCut20.CoherentCuts.answerMode M)",
+      "statement": "A single coherent answer addition kicks back the negative character, leaving the auxiliary\nmode intact for the next query."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Lemmas 9、11、15、21，PDF 第 9–15 页",
+        "note": "Supporting result for the formal model. The additive cut oracle gives character kickback and Fourier vector recovery on bit planes. The row OR reduction uses a no-wrap condition. The complete approximate-counting routine remains open."
+      },
+      "id": "s005",
+      "scope": "theorem cut_unitary : ∀ {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] (bits : ℕ) (w : V → V → ℕ), Qatlib.Concepts.TensorRegisters.RegisterModel.BinaryShift.permU (Qatlib.Papers.GraphCut20.cutOracle bits w) ∈ 𝐔[Finset V × ZMod (2 ^ bits)]",
+      "statement": "The paper's graph cut-register operation realizes a unitary."
     }
   ],
   "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GraphCut20.CoherentCuts.add_answer_kickback",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.GraphCut20.CoherentCuts.bit_plane_readout"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.GraphCut20.CoherentCuts.cut_phase_kickback"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GraphCut20.CoherentCuts.cut_unitary",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.GraphCut20.CoherentCuts.fourier_character_readout"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.GraphCut20.CoherentCuts.modular_vector_readout"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.GraphCut20.CoherentCuts.query_list_kickback"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.GraphCut20.CoherentCuts.row_or_from_mod"
+    },
     {
       "claims": [
         "c001"

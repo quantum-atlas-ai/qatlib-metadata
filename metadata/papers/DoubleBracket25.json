@@ -306,6 +306,15 @@
       "id": "c033",
       "locator": "Appendix F.2.1, Example F.1, Eqs. (256)-(261)",
       "statement": "The natural plug-in estimator Ṽ = Σ_{i=1}^{L} w_i² + Σ_{i≠j} w_i w_j (1/N_{ij}) Σ_{k=1}^{N_{ij}} b_k^{(P_{ij})} − (Σ_{i=1}^{L} w_i (1/N_i) Σ_{k=1}^{N_i} b_k^{(P_i)})² of Eq. (256) is biased: for i.i.d. outcomes b_i ∈ {−1,+1} with b_i² = 1, E[(1/N Σ_{i=1}^{N} b_i)²] = ⟨P⟩² + (1 − ⟨P⟩²)/N, so E[Ṽ] ≠ V at any finite sample size. The corrected single-Pauli estimator ⟨P⟩² := N/(N−1)[((1/N) Σ_{i=1}^{N} b_i)² − 1/N] is unbiased, E[⟨P⟩²] = ⟨P⟩², and this correction applied to the diagonal terms is what makes the variance estimator of Proposition F.2 unbiased."
+    },
+    {
+      "aspects": [
+        "circuit"
+      ],
+      "id": "c034",
+      "kind": "circuit",
+      "locator": "Alg. 1 steps 6–8、Eq. (20)，pp. 6–7",
+      "statement": "Each double-bracket step uses a prepared-state phase and its inverse together with Hamiltonian evolution in a repeated group commutator."
     }
   ],
   "coverage_claims": {
@@ -323,8 +332,26 @@
       "target": "Formalize the error-cost scaling: Theorem 3's circuit-depth bound as a function of degree K, precision epsilon and parameter scale zeta, plus Proposition F.9's sample-complexity scaling in the Pauli coefficient 1-norm and epsilon."
     },
     "circuit": {
-      "boundary": "No circuit-level construction or depth recursion is formalized; only the ideal unitary action of one complex-root shift is available, so Algorithm 1 and the gate-count content of Theorem 3 remain unstarted.",
-      "rank": "D",
+      "boundary": "At supplied angles, the compiled preparation and its adjoint implement the moving phase and repeated commutator. Error control and the repetition selection are still missing.",
+      "covered_by": [
+        {
+          "file": "Qatlib/Papers/DoubleBracket25/CompiledWord.lean",
+          "fqn": "Qatlib.Papers.DoubleBracket25.CompiledWord.evaluate_adjoint"
+        },
+        {
+          "file": "Qatlib/Papers/DoubleBracket25/CompiledWord.lean",
+          "fqn": "Qatlib.Papers.DoubleBracket25.CompiledWord.evaluate_copies"
+        },
+        {
+          "file": "Qatlib/Papers/DoubleBracket25/CompiledWord.lean",
+          "fqn": "Qatlib.Papers.DoubleBracket25.CompiledWord.compiled_step"
+        },
+        {
+          "file": "Qatlib/Papers/DoubleBracket25/CompiledWord.lean",
+          "fqn": "Qatlib.Papers.DoubleBracket25.CompiledWord.compile_append_layer"
+        }
+      ],
+      "rank": "C",
       "target": "Formalize Algorithm 1 as an executable gate sequence: phase gates, state-dependent reflections reconstructed from U_k and U_k^dagger, and N-fold group commutators, with the no-post-selection and no-ancilla semantics."
     },
     "math": {
@@ -397,7 +424,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "0ae9afdef24c4066f776192bf2fecfd6312feefd",
     "status": "reviewed"
   },
   "errata": [
@@ -1088,9 +1115,50 @@
       ],
       "id": "s029",
       "statement": "For N > 1 and p ∈ R, N/(N−1)·(p² + (1−p²)/N − 1/N) = p²; equivalently, the bias-corrected estimator (N/(N−1))(X̄² − 1/N) has expectation p² whenever E[X̄²] = p² + (1−p²)/N."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Alg. 1 steps 6–8、Eq. (20)，pp. 6–7",
+        "note": "Supporting result for the formal model. At supplied angles, the compiled preparation and its adjoint implement the moving phase and repeated commutator. Error control and the repetition selection are still missing."
+      },
+      "id": "s030",
+      "scope": "theorem evaluate_append : ∀ {G : Type u_1} [inst : Group G] (gate : Qatlib.Papers.DoubleBracket25.CompiledWord.Pulse → G) (u v : Qatlib.Papers.DoubleBracket25.CompiledWord.Word), Qatlib.Papers.DoubleBracket25.CompiledWord.evaluate gate (u ++ v) = Qatlib.Papers.DoubleBracket25.CompiledWord.evaluate gate u * Qatlib.Papers.DoubleBracket25.CompiledWord.evaluate gate v",
+      "statement": "Concatenation corresponds to composition in product order."
     }
   ],
   "theorem_bindings": [
+    {
+      "claims": [
+        "c034"
+      ],
+      "fqn": "Qatlib.Papers.DoubleBracket25.CompiledWord.compile_append_layer"
+    },
+    {
+      "claims": [
+        "c034"
+      ],
+      "fqn": "Qatlib.Papers.DoubleBracket25.CompiledWord.compiled_step"
+    },
+    {
+      "claims": [
+        "c034"
+      ],
+      "fqn": "Qatlib.Papers.DoubleBracket25.CompiledWord.evaluate_adjoint"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DoubleBracket25.CompiledWord.evaluate_append",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [
+        "c034"
+      ],
+      "fqn": "Qatlib.Papers.DoubleBracket25.CompiledWord.evaluate_copies"
+    },
     {
       "claims": [
         "c006"

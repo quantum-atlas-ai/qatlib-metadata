@@ -43,6 +43,15 @@
       "id": "c004",
       "locator": "Section 2: at most log2|I| iterations and poly(log|R|) cost",
       "statement": "In the above procedure, the number of trials needed to obtain each additive generator is at most $| \\tilde { R } | \\cdot | \\tilde { B } _ { k } |$ since in the worst case we have to test $r b$ for all pairs $r \\in { \\tilde { R } }$ and $b \\in \\tilde { B } _ { k }$ . Furthermore, every time we add another generator, we increase the size of the generated group by at least a factor of two. Thus, we need to perform the above iteration at most $\\log _ { 2 } | I |$ times. The resulting overall cost is poly $\\left( \\log | R | \\right)$ ."
+    },
+    {
+      "aspects": [
+        "circuit"
+      ],
+      "id": "c005",
+      "kind": "circuit",
+      "locator": "§4，PDF 第 4–5 页",
+      "statement": "Translate an ideal superposition to test a coset by controlled swap and evaluate the colon-ideal hiding function through multiplication by generators."
     }
   ],
   "coverage_claims": {
@@ -72,8 +81,26 @@
       "target": "In the black-box ring model with m=O(log|R|), prove the additive-basis algorithm and the advertised ideal-processing primitives run in poly(log|R|) quantum time, including at most log₂|I| enlargement iterations and the stated classical Diophantine post-processing costs."
     },
     "circuit": {
-      "boundary": "The fixed Public declarations contain algebraic subgroup, ideal and ring-homomorphism statements only. No black-box ring gate interface, coherent state-preparation word, Hadamard/swap-test circuit, HSP adapter or composed register process is implemented for this paper.",
-      "rank": "D",
+      "boundary": "Coherent addition, the swap test and the colon oracle are verified given a uniform ideal state. The hidden-subgroup solver and order-finding composition remain open.",
+      "covered_by": [
+        {
+          "file": "Qatlib/Papers/FiniteRing09/IdealCircuits.lean",
+          "fqn": "Qatlib.Papers.FiniteRing09.IdealCircuits.coset_preparation"
+        },
+        {
+          "file": "Qatlib/Papers/FiniteRing09/IdealCircuits.lean",
+          "fqn": "Qatlib.Papers.FiniteRing09.IdealCircuits.swap_membership_readout"
+        },
+        {
+          "file": "Qatlib/Papers/FiniteRing09/IdealCircuits.lean",
+          "fqn": "Qatlib.Papers.FiniteRing09.IdealCircuits.colon_oracle_fibre"
+        },
+        {
+          "file": "Qatlib/Papers/FiniteRing09/IdealCircuits.lean",
+          "fqn": "Qatlib.Papers.FiniteRing09.IdealCircuits.colon_from_generators"
+        }
+      ],
+      "rank": "C",
       "target": "Construct and verify the uniform ideal/coset state preparation, Hadamard tests, swap tests, reversible addition, the colon-ideal unitary U, HSP/order-finding oracle calls and the register-level algorithms of Sections 2-4."
     },
     "math": {
@@ -158,7 +185,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "0ae9afdef24c4066f776192bf2fecfd6312feefd",
     "status": "reviewed"
   },
   "errata": [
@@ -362,8 +389,73 @@
     "url": "https://arxiv.org/abs/0908.0022"
   },
   "summary": "研究黑箱访问下的有限环（可不交换）理想问题：环元素由任意单射编码给出，只可查询加法与乘法黑箱 f₊、f×，理想 I 由 m=O(log|R|) 个生成元给出。核心方法是把问题归约到阿贝尔隐子群问题：先用 Hadamard/交换测试在均匀叠加态 |B_k⟩ 上迭代检测 r b ∉ B_k，每次加入新加法生成元使 |B_k| 至少翻倍，故至多 log₂|I| 轮；再用 [CM01,Wat01] 的有限阿贝尔群算法把加法生成集转成不变因子基，并通过隐子群分解元素、计算乘法张量，得到 I 的 basis representation。据此论文给出理想判等、交、商（colon ideal）、成员判定、单位性与求逆、加法/乘法单位元、理想阶、线性方程 a x = b、极大性/素性、左零化子以及环同态单射/满射判定的量子算法，并声称总代价为 poly(log|R|)；§5 另给出“量子求 R 的基 + 经典线性 Diophantine 后处理”的替代路线。形式化侧（Qatlib）已覆盖 Lemma 1 的两种代数形式、循环因子分解与乘法张量的存在性、若干理想/单位/同态代数判据，以及迭代轮数与候选检查数的计数上界；量子线路、态制备、oracle 查询与端到端 poly(log|R|) 时间界尚未形式化。",
-  "supplemental_results": [],
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "§4，PDF 第 4–5 页",
+        "note": "Supporting result for the formal model. Coherent addition, the swap test and the colon oracle are verified given a uniform ideal state. The hidden-subgroup solver and order-finding composition remain open."
+      },
+      "id": "s001",
+      "scope": "theorem colon_unitary : ∀ {R : Type} [inst : Ring R] [inst_1 : Fintype R] [inst_2 : DecidableEq R] {m : ℕ} (j : Fin m → R), Qatlib.Papers.FiniteRing09.IdealCircuits.colonWord j ∈ 𝐔[R × (Fin m → R)]",
+      "statement": "The colon oracle is a unitary without any success postselection."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "§4，PDF 第 4–5 页",
+        "note": "Supporting result for the formal model. Coherent addition, the swap test and the colon oracle are verified given a uniform ideal state. The hidden-subgroup solver and order-finding composition remain open."
+      },
+      "id": "s002",
+      "scope": "theorem ideal_state_normalized : ∀ {R : Type} [inst : Ring R] [inst_1 : Fintype R] [inst_2 : DecidableEq R] (I : Ideal R), Qatlib.Foundations.PureStateMath.Normalized (Qatlib.Papers.FiniteRing09.IdealCircuits.idealState I)",
+      "statement": "The ideal state has norm one, since the ideal contains zero."
+    }
+  ],
   "theorem_bindings": [
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.FiniteRing09.IdealCircuits.colon_from_generators"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.FiniteRing09.IdealCircuits.colon_oracle_fibre"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.FiniteRing09.IdealCircuits.colon_unitary",
+      "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.FiniteRing09.IdealCircuits.coset_overlap"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.FiniteRing09.IdealCircuits.coset_preparation"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.FiniteRing09.IdealCircuits.ideal_state_normalized",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.FiniteRing09.IdealCircuits.swap_membership_readout"
+    },
     {
       "claims": [
         "c003"

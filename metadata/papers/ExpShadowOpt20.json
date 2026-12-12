@@ -69,6 +69,15 @@
       "id": "c010",
       "locator": "Physical PDF p. 9, Appendix B, Eqs. (B4)–(B6), especially (B5).",
       "statement": "Separate the actual median of disjoint block means from the printed constant, the floor in block sizes and the prescribed choice of block count. Verify any proposed confidence and sample budget on the same probability law."
+    },
+    {
+      "aspects": [
+        "circuit"
+      ],
+      "id": "c011",
+      "kind": "circuit",
+      "locator": "§III Fig. 1、pp. 2–3；Appendix A Eq. (A4)，p. 7",
+      "statement": "The optical readout projects a spatial-mode state onto a stabilizer mode with an affine binary support and a compensated propagation phase."
     }
   ],
   "coverage_claims": {
@@ -92,8 +101,22 @@
       "target": "Bound the work of the explicit stabilizer sampler and the accuracy-dependent sample size in Appendix B. Separate the cited single-shot result from repeated optical exposures."
     },
     "circuit": {
-      "boundary": "The paper deliberately replaces Clifford gates by explicit state vectors because the optical setup has no gate decomposition; no gate-level sampler, optical acquisition or calibration model is formalized.",
-      "rank": "D",
+      "boundary": "The affine-support amplitudes and compensated fiber projection are verified for full-column-rank data. Sampling the settings and propagating and detecting the optical field remain open.",
+      "covered_by": [
+        {
+          "file": "Qatlib/Papers/ExpShadowOpt20/SpatialReadout.lean",
+          "fqn": "Qatlib.Papers.ExpShadowOpt20.spatial_vector_on_support"
+        },
+        {
+          "file": "Qatlib/Papers/ExpShadowOpt20/SpatialReadout.lean",
+          "fqn": "Qatlib.Papers.ExpShadowOpt20.spatial_vector_off_support"
+        },
+        {
+          "file": "Qatlib/Papers/ExpShadowOpt20/SpatialReadout.lean",
+          "fqn": "Qatlib.Papers.ExpShadowOpt20.compensated_overlap"
+        }
+      ],
+      "rank": "C",
       "target": "Circuit-level model of the stabilizer measurement: explicit random stabilizer vectors, projective measurement of spatial modes via the SLM setup, and the classical post-processing chain."
     },
     "math": {
@@ -148,7 +171,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
+    "library_commit": "0ae9afdef24c4066f776192bf2fecfd6312feefd",
     "status": "reviewed"
   },
   "doi": "10.1103/prxquantum.2.010307",
@@ -382,7 +405,20 @@
     "version": "v1"
   },
   "summary": "The paper reports an experimental realization of classical-shadow property estimation for high-dimensional spatial states of photons. It reformulates the linear-inversion shadow protocol for a photonic setting: random stabilizer outcomes are treated as projectors onto explicit state vectors, measurement data are collected as normalized frequencies f_i over P chosen projectors with N total detections, and the classical shadow rho-hat = (2^n + 1) sum_i f_i |psi_i><psi_i| - I is substituted into Tr(O_i rho-hat) to predict M observable means. Because several photons can be detected per chosen projector, the experiment runs with P < N, and the authors note that the original single-shot guarantees must then be rejustified. Experiments with Hermite-Gaussian modes up to dimension 32 compare shadow estimates of observable means and preparation fidelity against maximum-likelihood tomography, finding the shadow estimator essentially unbiased even when P is far below D^2. Appendix A gives an explicit uniform sampler of n-qubit stabilizer states, with cardinality 2^(n + k(k+1)/2) times the Gaussian binomial [n choose k]_2 and O(2^n poly(n)) classical cost; Appendix B derives Chebyshev, Gaussian-limit and median-of-means sample budgets.",
-  "supplemental_results": [],
+  "supplemental_results": [
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "§III Fig. 1、pp. 2–3；Appendix A Eq. (A4)，p. 7",
+        "note": "Supporting result for the formal model. The affine-support amplitudes and compensated fiber projection are verified for full-column-rank data. Sampling the settings and propagating and detecting the optical field remain open."
+      },
+      "id": "s001",
+      "scope": "theorem affine_point_injective : ∀ {n k : ℕ} (R : Matrix (Fin n) (Fin k) (ZMod 2)) (t : Qatlib.Papers.ExpShadowOpt20.Bits n), Function.Injective R.mulVec → Function.Injective (Qatlib.Papers.ExpShadowOpt20.affinePoint R t)",
+      "statement": "The support coordinates do not collide when the sampled matrix has full column rank."
+    }
+  ],
   "theorem_bindings": [
     {
       "claims": [
@@ -433,10 +469,39 @@
       "fqn": "Qatlib.Papers.ExpShadowOpt20.MedianBoundary.printed_failure"
     },
     {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ExpShadowOpt20.affine_point_injective",
+      "supplemental": "s001"
+    },
+    {
       "claims": [
-        "c009"
+        "c011"
       ],
-      "fqn": "Qatlib.Papers.ThermalRate98.MainResults.sampleMean_expect"
+      "fqn": "Qatlib.Papers.ExpShadowOpt20.compensated_overlap"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.ExpShadowOpt20.spatial_vector_off_support"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.ExpShadowOpt20.spatial_vector_on_support"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.ExpShadowOpt20.spatial_vector_weight"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.ExpShadowOpt20.stabilizer_phase_norm"
     },
     {
       "claims": [
@@ -449,6 +514,12 @@
         "c009"
       ],
       "fqn": "Qatlib.Papers.ThermalRate98.MainResults.repetition_bound"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.ThermalRate98.MainResults.sampleMean_expect"
     }
   ],
   "title": "Experimental Estimation of Quantum State Properties from Classical Shadows",
