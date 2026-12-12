@@ -54,16 +54,12 @@ theorems can support one claim. A result must not be invented to fill a gap.
 A theorem entry has the exact compiled Lean statement, a natural-language
 Note, provenance of that Note (source docstring or curated description),
 module and source file, and direct Paper/Claim or Supplemental references.
-An unlinked public declaration remains indexed. Only the paper-level
-coverage is graded A/B/C/D (with applicable modifiers or N/A), across
-mathematical, asymptotic, circuit and resource dimensions. These are
-coverage assessments, not proof-validation scores.
+An unlinked public declaration remains indexed.
 
-An erratum propagation edge must resolve to an active Paper or Claim ID:
-Paper:c001 is preferred, Paper.c001 is supported for existing records, and
-a bare c001 is local to its paper. The validator rejects dangling propagation
-targets and non-existent Lean evidence. Historical calibration, Zoo and
-internal review records are not active v4 data.
+An erratum propagation edge must resolve to a Paper or Claim ID. Use
+``Paper:c001`` for a claim in another paper. The validator also accepts
+``Paper.c001`` and treats a bare ``c001`` as local to the containing paper.
+It rejects dangling references and checks that cited Lean declarations exist.
 
 .. code-block:: json
 
@@ -74,6 +70,109 @@ internal review records are not active v4 data.
 
 The example illustrates a binding shape, not an actual published declaration.
 The normative constraints are the JSON schemas in metadata/schemas/v4.
+
+Paper coverage in four dimensions
+---------------------------------
+
+Grades describe which of a paper's results the public Lean declarations cover.
+The Lean kernel checks proof correctness. Identify the paper's own claims
+in the pinned edition, excluding heuristics, open questions and results
+merely cited from prior work. For a source error, retain the original claim,
+location and erratum evidence, then assess the remaining valid results.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+
+   * - Dimension
+     - What to check against the source
+   * - ``math``
+     - Theorems, correctness, success probabilities, errors, models and
+       general limits or convergence. Check assumptions, quantifiers and conclusions.
+   * - ``asymptotic``
+     - Upper, lower or tight complexity bounds as size or precision varies
+       in the stated model. Preserve the direction and parameter range.
+   * - ``circuit``
+     - Interfaces, order of composition and semantics or error guarantees
+       for actual gate sequences, oracles, register operations or compilation schemes.
+   * - ``resource``
+     - Queries, gates, samples, space, communication or other costs in the
+       paper's units. Distinguish expected costs from worst-case costs.
+
+One result can support several dimensions. Assess each independently.
+For example, an error bound for continuous evolution supports ``math``.
+To establish circuit implementation error, also identify the operations
+and prove how they implement the evolution. A query complexity lower bound
+can support ``asymptotic`` while ``resource`` can be N/A if the paper makes
+no claim about an algorithm's resource use.
+
+Identify the **main results** in each dimension from the paper's principal
+theorems and algorithmic guarantees. Include every claim whose omission would
+change those results. For a **key prerequisite**, say which main result it
+supports, which step it establishes and what remains to be proved.
+A generic identity, a bare definition, a copied budget or a conclusion taken
+as an assumption cannot by itself raise the grade. Claim ``aspects``, the
+``coverage`` of a single piece of evidence and theorem counts do not determine grades.
+
+If source material is missing or evidence cannot be verified, report the
+blocker and leave the official record unchanged. Otherwise, first decide
+whether the dimension applies. If it does, choose the first grade that
+fits, starting at A and working down to D.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 12 88
+
+   * - Grade
+     - Criterion
+   * - N/A
+     - A review of the paper confirms that it makes no relevant claim in
+       this dimension. Set ``rank`` to ``not_applicable``, explain why in
+       ``reason`` and list no evidence.
+   * - A
+     - The proofs faithfully establish every valid result in this dimension
+       under the paper's assumptions and across its full scope, either as
+       stated or in a rigorously equivalent form. All necessary connections
+       between models and interfaces are in place.
+   * - B
+     - All main results in this dimension follow under the paper's assumptions.
+       Only specific secondary results or local connections remain open.
+       A missing direction, parameter range, operation semantics or cost
+       model essential to a main result rules out B.
+   * - C
+     - At least one main result remains open, but the proofs establish a
+       directly relevant partial result, restricted case or key prerequisite.
+       Specify which step has been proved.
+   * - D
+     - The paper makes a relevant claim, but no direct result or key
+       prerequisite has a verifiable proof. Mention any supporting models
+       or definitions already in place if useful.
+
+For each applicable dimension in ``coverage_claims``, state the paper's claims
+in ``target``. In ``boundary``, describe the proved scope followed by any gaps.
+A, B and C, including modified grades, require at least one actual
+``covered_by[].fqn``. Evidence is optional for D.
+Prefer the base grade. Use ``+`` only to explain what is missing for the next
+higher grade, and ``-`` only to name the evidence that just clears the lower
+grade. Use the base grade if there is no such neighbor. Modifiers preserve
+the base criteria and never express uncertainty.
+
+Trust by reuse
+~~~~~~~~~~~~~~
+
+Keep the fidelity check brief when reviewing and grading a paper. Compare
+the mathematical objects, input assumptions and promised results with the
+Lean statements. Describe what the proofs cover and where gaps remain.
+There is no need for a separate fidelity score for each statement.
+
+In a shared formal library, we build confidence in definitions and statements
+primarily through their use in other papers and downstream projects. An
+overly strong assumption may exclude an input that another proof needs,
+or a weak conclusion may leave the next construction without a required
+guarantee. Such uses help reveal and correct discrepancies that affect the
+mathematical meaning. For this idea of *trust by reuse*, see
+*The Future of AI-assisted Physics*
+(`arXiv:2610.14059v1, p. 9, §II.B.a <https://arxiv.org/pdf/2610.14059v1#page=9>`_).
 
 Reader and release
 ------------------
@@ -89,5 +188,4 @@ Before publication, regenerate indexes, validate source and reference
 integrity, compare compiled declaration inventory, check all generated
 reader projections, and create a release receipt. Explicit excluded paper
 IDs identify unavailable original sources and are never silently marked
-complete. Historical/internal task, archive and planning records are not
-part of the public repository.
+complete.
