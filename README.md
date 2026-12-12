@@ -1,7 +1,8 @@
 <div align="center">
-<img src="docs/_static/metadata-wordmark.svg" alt="Qatlib Metadata" width="320">
-
-# Qatlib Metadata
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/qatlib-metadata-wordmark-dark.svg" />
+  <img src="./.github/assets/qatlib-metadata-wordmark.svg" alt="Qatlib Metadata" width="480" />
+</picture>
 
 **Qatlib 的结构化数学研究索引**
 
