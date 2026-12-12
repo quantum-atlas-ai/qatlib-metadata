@@ -74,8 +74,8 @@ The normative constraints are the JSON schemas in metadata/schemas/v4.
 Paper coverage in four dimensions
 ---------------------------------
 
-Grades describe how much of a paper the public Lean declarations cover.
-The Lean kernel checks proof correctness. Identify the paper's own targets
+Grades describe which of a paper's results the public Lean declarations cover.
+The Lean kernel checks proof correctness. Identify the paper's own claims
 in the pinned edition, excluding heuristics, open questions and results
 merely cited from prior work. For a source error, retain the original claim,
 location and erratum evidence, then assess the remaining valid results.
@@ -106,18 +106,18 @@ and prove how they implement the evolution. A query complexity lower bound
 can support ``asymptotic`` while ``resource`` can be N/A if the paper makes
 no claim about an algorithm's resource use.
 
-A **core target** is one whose removal would change the main guarantee in
-that dimension. Consider all such targets together. For a **key prerequisite**,
-identify the core target, the step it proves and the missing link.
+Identify the **main results** in each dimension from the paper's principal
+theorems and algorithmic guarantees. Include every claim whose omission would
+change those results. For a **key prerequisite**, say which main result it
+supports, which step it establishes and what remains to be proved.
 A generic identity, a bare definition, a copied budget or a conclusion taken
 as an assumption cannot by itself raise the grade. Claim ``aspects``, the
 ``coverage`` of a single piece of evidence and theorem counts do not determine grades.
 
-Use ``not_applicable`` (N/A) for ``rank`` only if the source has no target in
-that dimension. Explain why in ``reason`` and list no evidence. If source
-material is missing or evidence cannot be verified, report the blocker
-and leave the official record unchanged. For an applicable dimension with
-verifiable inputs, choose the first grade that fits, starting at A.
+If source material is missing or evidence cannot be verified, report the
+blocker and leave the official record unchanged. Otherwise, first decide
+whether the dimension applies. If it does, choose the first grade that
+fits, starting at A and working down to D.
 
 .. list-table::
    :header-rows: 1
@@ -125,23 +125,30 @@ verifiable inputs, choose the first grade that fits, starting at A.
 
    * - Grade
      - Criterion
+   * - N/A
+     - A review of the paper confirms that it makes no relevant claim in
+       this dimension. Set ``rank`` to ``not_applicable``, explain why in
+       ``reason`` and list no evidence.
    * - A
-     - Proofs cover every applicable target with the original meaning,
-       assumptions and scope or a rigorously equivalent formulation.
-       All necessary model and interface connections are in place.
+     - The proofs faithfully establish every valid result in this dimension
+       under the paper's assumptions and across its full scope, either as
+       stated or in a rigorously equivalent form. All necessary connections
+       between models and interfaces are in place.
    * - B
-     - All core guarantees follow under the source assumptions. Only specific
-       secondary results or connections remain open. A missing direction,
-       parameter range, operation semantics or cost model essential to a core
-       guarantee rules out B.
+     - All main results in this dimension follow under the paper's assumptions.
+       Only specific secondary results or local connections remain open.
+       A missing direction, parameter range, operation semantics or cost
+       model essential to a main result rules out B.
    * - C
-     - At least one core guarantee remains open. Identify the partial result,
-       restricted case or key prerequisite already proved.
+     - At least one main result remains open, but the proofs establish a
+       directly relevant partial result, restricted case or key prerequisite.
+       Specify which step has been proved.
    * - D
-     - The dimension applies but there is no verifiable direct result or key
-       prerequisite. Describe any supporting work if useful.
+     - The paper makes a relevant claim, but no direct result or key
+       prerequisite has a verifiable proof. Mention any supporting models
+       or definitions already in place if useful.
 
-For each applicable dimension in ``coverage_claims``, state the source goal
+For each applicable dimension in ``coverage_claims``, state the paper's claims
 in ``target``. In ``boundary``, describe the proved scope followed by any gaps.
 A, B and C, including modified grades, require at least one actual
 ``covered_by[].fqn``. Evidence is optional for D.
@@ -149,6 +156,23 @@ Prefer the base grade. Use ``+`` only to explain what is missing for the next
 higher grade, and ``-`` only to name the evidence that just clears the lower
 grade. Use the base grade if there is no such neighbor. Modifiers preserve
 the base criteria and never express uncertainty.
+
+Trust by reuse
+~~~~~~~~~~~~~~
+
+Keep the fidelity check brief when reviewing and grading a paper. Compare
+the mathematical objects, input assumptions and promised results with the
+Lean statements. Describe what the proofs cover and where gaps remain.
+There is no need for a separate fidelity score for each statement.
+
+In a shared formal library, we build confidence in definitions and statements
+primarily through their use in other papers and downstream projects. An
+overly strong assumption may exclude an input that another proof needs,
+or a weak conclusion may leave the next construction without a required
+guarantee. Such uses help reveal and correct discrepancies that affect the
+mathematical meaning. For this idea of *trust by reuse*, see
+*The Future of AI-assisted Physics*
+(`arXiv:2610.14059v1, p. 9, §II.B.a <https://arxiv.org/pdf/2610.14059v1#page=9>`_).
 
 Reader and release
 ------------------
