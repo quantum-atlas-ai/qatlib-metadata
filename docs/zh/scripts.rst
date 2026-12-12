@@ -18,6 +18,8 @@
      - 查询特定 Paper、Unit 或定理。
    * - qatlib-metadata propose / apply
      - 验证并执行结构化数据提案。
+   * - qatlib-metadata transition
+     - 确定受影响论文，核验独立复审和发布配对，写入经验证的数据。
    * - python -m qatlib_metadata.web_reader
      - 生成按归属分组的浏览器阅读索引；--check 拒绝陈旧数据。
    * - scripts/v4/build_theorem_index.py
@@ -27,9 +29,9 @@
    * - scripts/v4/package_reader_release.py
      - 打包经过验证的阅读发行产物。
 
-scripts/v4 还包括库存、原文、初始数据、收集及最终装配等维护工具。
-它们通过显式输入输出路径操作，不隐式发布或修改远端仓库。
-公开数据不得包含任务状态、原文下载件或私有来源记录。
+用 ``MetadataStore`` 的 ``papers_index()`` 和 ``paper(id)`` 读取固定版本的论文及四维记录。
+``scripts/v4`` 中的原文、任务和收集工具按指定路径处理材料。填写任务只补指定缺项，
+保留锁定字段。公开数据不得包含任务状态、原文下载件或私有来源记录。
 
 .. code-block:: bash
 
@@ -46,49 +48,52 @@ Staging 可在实际编译 runner 中直接导出定理库存。首次完整导�
 `--previous-registry`、`--previous-snapshot` 和 `--previous-manifest-sha256`。
 摘要必须来自独立验证的历史 CI 证据，不能取下载文件自己的摘要作为信任依据。
 仅源码、三个编译伴随文件、传递 Lake depHash、依赖锁、工具链、导出器代码完全一致时
-才复用。历史版本身份字段缺失或输入变化则重新导出；历史 manifest 或 registry 损坏则拒绝。
+才复用。身份字段缺失或输入变化则重新导出。前次 manifest 或 registry 损坏则拒绝。
 删除模块不保留。manifest 记录复用、重导模块数和逐模块声明数，
 零声明模块也明确计入库存。此过程不替代 Build、Lint 或 Axiom Audit。
 
 增量发版转换
 ~~~~~~~~~~~~~~
 
-新正式版本须通过增量转换门禁。固定上一个正式 Metadata tag、旧编译
+新正式版本须通过增量转换门禁。将 ``BASE_TAG`` 设为上一正式 Metadata tag，固定该版本的编译
 registry 与对应源码检出、候选 registry 与源码检出、完整策展记录提案及共享
 模块影响判断。每个新增或变化的共享模块须在 impact JSON 中以模块名为键，
 填入 papers（受影响 Paper ID 数组，确无影响可为空）及非空 reason。
 
 授权的 Metadata 工作树中运行以下命令。changes JSON 按稳定 ID 保存完整
 Paper、Unit 提案，并可提供 manifest、domains、theorem_notes、references
-的完整替换值。先更新新增/变化的真实定理关联再审阅。普通 propose 允许准备
-草案；普通 apply 只允许非语义编辑，不能换库 pin。
+的完整替换值。先更新新增或变化的真实定理关联再审阅。用 ``propose`` 准备草案。
+普通 ``apply`` 不能更改库版本、评分或审核记录。对已绑定转换回执的发行数据，
+任何编辑都必须经过新的转换核验。
 
 .. code-block:: bash
 
-   qatlib-metadata transition plan --root . --base-tag v4.0.0 \
+   qatlib-metadata transition plan --root . --base-tag "$BASE_TAG" \
      --old-registry old.jsonl --old-code OLD_CODE \
      --candidate-registry candidate.jsonl --candidate-code STAGE_CODE \
      --changes changes.json --shared-impact impact.json --out plan.json
 
-计划明确 affected 和确定性 reused Paper。独立评估者必须核对已固定原件、
-实际声明及四维全部等级；等级不变也写明本次判断依据。复审 JSON 按 Paper ID
-为键，包含 plan_sha256、source_sha256、dimensions。每个维度含 reason、
-source_location 及完整拟定评价记录的规范 JSON SHA-256 assessment_sha256。
-本地原件映射以受影响 Paper ID 为键，含 source 实际原件路径和 supplements
-路径数组，校验实际字节摘要但不把路径写入回执。语义正确性由独立审阅及
-Collector 核定，摘要不代替数学核验。
+计划列出受影响的 ``affected`` 和可复用的 ``reused`` 论文。只改 ``coverage_claims``
+也会触发 ``coverage_change``，包括等级不变而只改边界或证据。
+独立评估者按 :doc:`design` 的四维判据，逐篇核对固定原件及实际声明，四维都要给出依据。
+复审和本地原件映射中的 Paper ID 集合都必须恰好等于 ``affected``。
 
-转换 v2 将全局 manifest 的数学库配对与每篇 Paper 的实际最近审核版本拆开。
-仅 affected 论文的 coverage_review.library_commit 绑定本次已审核正式版本；
-reused 论文原记录尽量字节不变，审核版本原样保留。manifest 的
-coverage_review_bases 由本次可验证复用记录自动导出，不允许手填任意 SHA。
-若真实源、依赖和编译工件身份完全相同，仅定理显示/记号有差别，则计划将其
-列为 declaration_delta.rendered_only，更新定理索引但不重复做论文语义评级；
-任何实际声明库存、源码或编译身份变化仍进入适用审查。旧 v1 回执仍可验证与重算。
+* ``reviews.json`` 每篇含 ``plan_sha256``、``source_sha256`` 和 ``dimensions``。
+  每维含 ``reason``、``source_location`` 及该维完整拟定记录的规范 JSON 摘要
+  ``assessment_sha256``。
+* ``sources.json`` 每篇含原件路径 ``source`` 和补充材料路径数组 ``supplements``。
+  工具核对实际文件的字节摘要，回执不记录本地路径。数学对应关系由审阅者判断。
+
+受影响论文的 ``coverage_review.library_commit`` 在核验时指向受测候选，正式写入时
+绑定通过配对核验的正式提交。复用论文必须保留原评分和审核记录。转换工具从这些记录
+推导 ``manifest.coverage_review_bases``，不能手填任意 SHA。
+若源码、依赖和编译工件身份完全相同，仅定理显示或记号有差别，计划将其列为
+``declaration_delta.rendered_only``，只更新索引。实际声明库存、源码或编译身份变化
+仍进入适用审查。
 
 .. code-block:: bash
 
-   qatlib-metadata transition check --root . --base-tag v4.0.0 \
+   qatlib-metadata transition check --root . --base-tag "$BASE_TAG" \
      --old-registry old.jsonl --old-code OLD_CODE \
      --candidate-registry candidate.jsonl --candidate-code STAGE_CODE \
      --changes changes.json --shared-impact impact.json \
@@ -101,7 +106,7 @@ Public 实际落地前只允许 transition check。候选完整树、编译
 registry、工具链及模块依赖身份必须严格一致。写入器校验独立暂存树并生成
 定理与阅读索引，将回执摘要绑定至新 manifest，并保留前一树本地备份。
 
-新正式版导出必须提供 scripts/export_public.py --help 所列全部
---transition-* 证据。导出器从旧正式记录、实际原件以及旧、候选、实际
-Public 三份固定 registry 独立重算计划与回执。初版 v4 的唯一历史精确配对
-可以回放；历史队列 finalize 仅用于迁移回放，不能作为新正式发版门禁。
+新正式版导出必须提供 ``scripts/export_public.py --help`` 所列全部
+``--transition-*`` 证据。导出器根据前一正式版本、实际原件以及前一版、候选版、
+最终 Public 版的三份固定 registry 独立重算计划与回执。
+``finalize`` 仅用于复现队列结果，不能授权发布。

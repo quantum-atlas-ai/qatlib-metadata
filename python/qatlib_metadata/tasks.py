@@ -178,7 +178,7 @@ def plan_paper_tasks(seed: dict[str, Any], registry: dict[str, Any], source: dic
     pid=seed["id"];remaining=sorted(set(seed.get("missing_fqns",seed.get("expected_fqns",[]))))
     fields=_required_fields(seed);dims=seed.get("dims_required",[]);errata=seed.get("errata_required",[])
     claim_complete=seed.get("claim_complete",False)
-    # Historical test fixture may be a completed simple seed without wrapper.
+    # A complete seed without a record wrapper needs no work.
     if "record" not in seed and not remaining and not fields and not dims:return []
     if not source.get("text"):return []
     from .common import registry_map
@@ -256,7 +256,7 @@ def _input_digest(paths: list[Path],task=None,schema_paths=None) -> str:
 
 
 def verify_bundle_input(task_dir: Path, task: dict[str, Any]) -> str:
-    """Recompute the immutable contract using its exact archived schema version."""
+    """Recompute the immutable contract using the exact schemas for this bundle."""
     names=task["input_files"]
     if len(set(names))!=len(names) or any(Path(n).name!=n for n in names):
         raise ValueError("invalid frozen file inventory")
@@ -266,8 +266,8 @@ def verify_bundle_input(task_dir: Path, task: dict[str, Any]) -> str:
         actual={f.name:sha256_file(f) for f in schemas}
         if actual!=task["schema_sha256"]:raise ValueError("frozen schema snapshot changed")
         return _input_digest(paths,task,schemas)
-    # Pre-snapshot migration bundles can be checked against a retained exact
-    # schema revision. The original cryptographic digest must still match.
+    # Without a bundled snapshot, accept a schema set only if it reproduces
+    # the full input digest.
     candidates=[None]
     history=task_dir.parent.parent/"schema-history"
     if history.is_dir():candidates.extend(sorted(p.glob("*.json")) for p in history.iterdir() if p.is_dir())
@@ -278,14 +278,18 @@ def verify_bundle_input(task_dir: Path, task: dict[str, Any]) -> str:
 
 
 def make_prompt(task: dict[str, Any]) -> str:
-    role=task["role"]
-    files={"PAPER_FILL":"paper.txt","CLAIM_SECTION":"claim-section.txt","BIND_FOREST":"bind.txt","PAPER_ASSESS":"assessment.txt","UNIT_FILL":"unit.txt","SOURCE_IDENTITY":"source-identity.txt"}
-    root=Path(__file__).with_name("prompts")
-    if not root.is_dir():root=Path(__file__).resolve().parents[2]/"docs/metadata-v4/worker-prompts"
-    return (root/"00-common-data.txt").read_text()+"\n"+(root/files[role]).read_text()+"""
-只处理 task.json 中的固定输入清单与 expected 集合。实际声明来自已编译 declarations.jsonl；其中可能同时包含已锁定的证据，不得重复输出不在 expected_fqns 中的绑定。评级/errata 只引用 allowed_evidence_fqns 中存在的真实 FQN。aspects 只能是 math/asymptotic/circuit/resource（多个可以，但禁止自定义枚举），不要把额外字段写入结果。旧 c/s 键必须来自 seed，局部新键只可用 new-c-### / new-s-###。空任务数组必须明确返回；若从完整原文确认不适用，不要编造。
-不得提供可操作攻击、漏洞利用或危险实验步骤；只整理抽象数学声明。
-"""
+    """Embed the applicable guidance in each self-contained task bundle."""
+    files = {
+        "PAPER_FILL": ("dimensions.txt", "coverage.txt", "paper.txt"),
+        "PAPER_ASSESS": ("dimensions.txt", "coverage.txt", "assessment.txt"),
+        "CLAIM_SECTION": ("dimensions.txt", "claim-section.txt"),
+        "BIND_FOREST": ("dimensions.txt", "bind.txt"),
+        "UNIT_FILL": ("unit.txt",),
+        "SOURCE_IDENTITY": ("source-identity.txt",),
+    }
+    root = Path(__file__).with_name("prompts")
+    parts = ("00-common-data.txt", *files[task["role"]])
+    return "\n".join((root / name).read_text(encoding="utf-8") for name in parts)
 
 
 def write_task_bundle(task: dict[str, Any], out: str | Path) -> dict[str, Any]:
