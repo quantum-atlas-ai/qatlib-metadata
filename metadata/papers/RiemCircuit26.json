@@ -253,35 +253,22 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "对任意 K 已证同一幺正回缩所用字母列表的长度恰为 K，取 K=d 直接给出每次更新的线性宏门用量。移位式给出单项求值，尚缺跨轮累计、全部系数循环、4^N 枚举及完整 Hessian 规模证明。数值收敛观察不作复杂度承诺。",
+      "boundary": "The full Pauli word has 4ⁿ directions. Parameter shifts give 2d gradient evaluations and at most four per off-diagonal Hessian pair given the current cost. Shot overhead, line search and the classical solve are separate.",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/RiemCircuit26/Retraction.lean",
-          "fqn": "Qatlib.Papers.RiemCircuit26.Retraction.Word.pauliLetters_length"
+          "file": "Qatlib/Papers/RiemCircuit26/ShiftBudget.lean",
+          "fqn": "Qatlib.Papers.RiemCircuit26.ShiftBudget.full_word_length"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/RiemCircuit26/Retraction.lean",
-          "fqn": "Qatlib.Papers.RiemCircuit26.Retraction.Word.pauli_curve_unitary"
+          "file": "Qatlib/Papers/RiemCircuit26/ShiftBudget.lean",
+          "fqn": "Qatlib.Papers.RiemCircuit26.ShiftBudget.evaluation_budget"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/RiemCircuit26/ShiftRules/GradientCoefficient.lean",
-          "fqn": "Qatlib.Papers.RiemCircuit26.ShiftRules.parameter_shift"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/RiemCircuit26/ShiftRules/NewtonCoeffs.lean",
-          "fqn": "Qatlib.Papers.RiemCircuit26.ShiftRules.diagonal_corrected"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/RiemCircuit26/ShiftRules/NewtonCoeffs.lean",
-          "fqn": "Qatlib.Papers.RiemCircuit26.ShiftRules.newtonEntry_measured"
+          "file": "Qatlib/Papers/RiemCircuit26/ShiftBudget.lean",
+          "fqn": "Qatlib.Papers.RiemCircuit26.ShiftBudget.full_hessian_calls"
         }
       ],
-      "rank": "C",
+      "rank": "B",
       "target": "以 N、d 和轮数 T 计 Pauli 演化门与期望求值，比较全基每步 4^N 及完整 Hessian O(16^N)，与随机子空间的每步 d 门、O(d) 梯度和 O(d²) Hessian。"
     },
     "circuit": {
@@ -442,13 +429,13 @@
     }
   },
   "coverage_review": {
-    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
+    "library_commit": "0ae9afdef24c4066f776192bf2fecfd6312feefd",
     "status": "reviewed"
   },
   "errata": [
     {
       "assessment": {
-        "basis": "The active claim c018 records the printed misprint and the corrected form used by the algorithms. An independent symbolic check on O = P = 1 and the maximally mixed ψ = 1/p gives left side 0, printed single-baseline form 2 and double-baseline form 0, so only the double-baseline form can hold; this matches the verified diagonal_corrected theorem. No local transcription exists, so the printed text itself was not re-read.",
+        "basis": "For O = P = 1 and the maximally mixed state I/p the left side vanishes. A single baseline subtraction leaves two. The double subtraction gives zero, in agreement with the corrected diagonal formula.",
         "status": "documented"
       },
       "claims": [
@@ -880,6 +867,18 @@
       ],
       "id": "s011",
       "statement": "For a Hermitian matrix P, (I - iP)† = I + iP."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Eqs. (18)、(43)、(52)–(53)；§3.2.2–3.2.3",
+        "note": "Supporting result for the formal model. The full Pauli word has 4ⁿ directions. Parameter shifts give 2d gradient evaluations and at most four per off-diagonal Hessian pair given the current cost. Shot overhead, line search and the classical solve are separate."
+      },
+      "id": "s012",
+      "scope": "theorem direction_laws : ∀ {n : ℕ} (w : Qatlib.Papers.RiemCircuit26.ShiftBudget.Direction n), Matrix.conjTranspose (Qatlib.Papers.RiemCircuit26.ShiftBudget.directionMatrix w) = Qatlib.Papers.RiemCircuit26.ShiftBudget.directionMatrix w ∧ Qatlib.Papers.RiemCircuit26.ShiftBudget.directionMatrix w * Qatlib.Papers.RiemCircuit26.ShiftBudget.directionMatrix w = 1",
+      "statement": "Reindexing preserves the Hermitian involution required by parameter shifting."
     }
   ],
   "theorem_bindings": [
@@ -1365,6 +1364,41 @@
         "c012"
       ],
       "fqn": "Qatlib.Papers.RiemCircuit26.Retraction.Word.word_unitary"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemCircuit26.ShiftBudget.direction_laws",
+      "supplemental": "s012"
+    },
+    {
+      "claims": [
+        "c034"
+      ],
+      "fqn": "Qatlib.Papers.RiemCircuit26.ShiftBudget.evaluation_budget"
+    },
+    {
+      "claims": [
+        "c034"
+      ],
+      "fqn": "Qatlib.Papers.RiemCircuit26.ShiftBudget.four_calls"
+    },
+    {
+      "claims": [
+        "c034"
+      ],
+      "fqn": "Qatlib.Papers.RiemCircuit26.ShiftBudget.full_hessian_calls"
+    },
+    {
+      "claims": [
+        "c034"
+      ],
+      "fqn": "Qatlib.Papers.RiemCircuit26.ShiftBudget.full_word_length"
+    },
+    {
+      "claims": [
+        "c034"
+      ],
+      "fqn": "Qatlib.Papers.RiemCircuit26.ShiftBudget.two_calls"
     },
     {
       "claims": [

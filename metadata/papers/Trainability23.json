@@ -193,6 +193,15 @@
       "id": "c020",
       "locator": "Supplemental Proposition 4",
       "statement": "Supplemental Proposition 4. Consider a parametrized ansatz of the form U (α) = ∏M             k=1 e            Vk such that the\ngenerators {Gk }k=1 are some n-qubit Pauli strings Gk ∈ {1, X, Y, Z} and {Vk }k=1 is a set of non-parametrized Clifford\n                 M                                                     n            M\n\ngates, as well as another tensor product ansatz of the form Utensor (β) = ⊗ni=1 Ui (βi ). Also, consider Pauli strings B\nand B ′ which are not identities i.e., B, B ′ ⊆ {1, X, Y, Z}⊗n /1⊗n . Then, if all parameters are uncorrelated, we have the\nfollowing quantities related to higher moments expressed as\n\n                                                                Eα (U † (α))⊗2 B ⊗2 (U (α))⊗2 =Eαc ∼Dc (Bαc ⊗ Bαc )                     (312)\n                                                                                                                             ∆B (αc )\n                                           †                                                       1\n          Eα,β Tr [(Utensor (β))⊗2 ρ⊗2                 ⊗2    †      ⊗2        ′          ⊗2\n                                     0 (Utensor (β)) (U (α)) (B ⊗ B )(U (α)) ] =δB,B ′ Eαc ∼Dc ( )                                      (313)\n                                                                                                   3\n                                        †\n        Eα,β Tr [(Utensor (β))⊗3 ρ⊗3\n                                  0  (U tensor (β)) ⊗3\n                                                       (U †\n                                                            (α)) ⊗3\n                                                                    (B ⊗2\n                                                                          ⊗ B ′\n                                                                                )(U (α)) ⊗3\n                                                                                            ] =0 ,                                      (314)\n\nwhere δB,B ′ is the Kronecker delta of B and B ′ , αc ∈ {0, π/2}M is a Clifford angle, Bαc = U † (αc )BU (αc ), ∆B (αc ) is\na light cone associated with Bαc , and Dc is a uniform distribution over all possible αc ."
+    },
+    {
+      "aspects": [
+        "circuit"
+      ],
+      "id": "c021",
+      "kind": "circuit",
+      "locator": "Eq. (53)，p. 18；Supplementary Note V Eqs. (458)–(462)，p. 69",
+      "statement": "Pairwise training losses can be measured with a selector, input-bit flips, the training word and its inverse, and a local Pauli insertion."
     }
   ],
   "coverage_claims": {
@@ -216,9 +225,30 @@
       "target": "建立高斯核带宽与 MMD 可训练性的二分：σ∈O(1) 时 Varθ[L_MMD]∈O(1/bⁿ)（b>1）；σ∈Θ(n) 时 Var=B_σ+4C_σ(P̃)，并在 Σ_{|A|≤k} z_A²∈Ω(1/poly(n))、k∈O(1) 下给出 B_σ∈Ω(1/n)、C_σ∈Ω(1/poly(n))；Pauli 旋转 ansatz 在平均光锥 O(log n)、z_A²∈Ω(1/poly) 时给出 Ω(1/poly(n))。"
     },
     "circuit": {
-      "boundary": "未开始。库内只有通用 2×2 Hadamard 矩阵及其酉性（Qatlib/Papers/Trainability23/HaarAverages/HaarMeasure.lean 的 hadamard、hadamard_mem）与 Haar/Born 概率基础设施；没有 Ũ 的线路语义、受控 U、ancilla 测量律、x/x' 寄存器绑定，也没有任何 Hadamard 测试的门序或计数声明。",
-      "covered_by": [],
-      "rank": "D",
+      "boundary": "The selector readouts have the correct real and imaginary signs, including the layer-specific training word with ideal controls. The hardware decomposition and sampling confidence are separate.",
+      "covered_by": [
+        {
+          "file": "Qatlib/Papers/Trainability23/PairwiseReadout.lean",
+          "fqn": "Qatlib.Papers.Trainability23.flip_word_transports"
+        },
+        {
+          "file": "Qatlib/Papers/Trainability23/PairwiseReadout.lean",
+          "fqn": "Qatlib.Papers.Trainability23.selector_score"
+        },
+        {
+          "file": "Qatlib/Papers/Trainability23/PairwiseReadout.lean",
+          "fqn": "Qatlib.Papers.Trainability23.pairwise_loss_readout"
+        },
+        {
+          "file": "Qatlib/Papers/Trainability23/PairwiseReadout.lean",
+          "fqn": "Qatlib.Papers.Trainability23.local_pauli_loss_readout"
+        },
+        {
+          "file": "Qatlib/Papers/Trainability23/PairwiseReadout.lean",
+          "fqn": "Qatlib.Papers.Trainability23.training_local_readout"
+        }
+      ],
+      "rank": "B",
       "target": "用 Supp Note V 的成对 Hadamard 测试估计局部量子保真度损失 L_QF^(L)：对每个 (i,x,x') 实现 Ũ(θ,i,x,x')=U(θ)Z_iU†(θ)U_{x',x}，一次测试取实部、一次取虚部；并实现 Eq.(53) 的训练线路 R(θ_l)W_l(α_l)（含 CX-RY-CX 纠缠门）。"
     },
     "math": {
@@ -294,7 +324,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "0ae9afdef24c4066f776192bf2fecfd6312feefd",
     "status": "reviewed"
   },
   "errata": [],
@@ -3387,6 +3417,42 @@
         "c011"
       ],
       "fqn": "Qatlib.Papers.Trainability23.binomial_choose_moment"
+    },
+    {
+      "claims": [
+        "c021"
+      ],
+      "fqn": "Qatlib.Papers.Trainability23.flip_word_transports"
+    },
+    {
+      "claims": [
+        "c021"
+      ],
+      "fqn": "Qatlib.Papers.Trainability23.local_pauli_loss_readout"
+    },
+    {
+      "claims": [
+        "c021"
+      ],
+      "fqn": "Qatlib.Papers.Trainability23.loss_word_diagonal"
+    },
+    {
+      "claims": [
+        "c021"
+      ],
+      "fqn": "Qatlib.Papers.Trainability23.pairwise_loss_readout"
+    },
+    {
+      "claims": [
+        "c021"
+      ],
+      "fqn": "Qatlib.Papers.Trainability23.selector_score"
+    },
+    {
+      "claims": [
+        "c021"
+      ],
+      "fqn": "Qatlib.Papers.Trainability23.training_local_readout"
     },
     {
       "claims": [

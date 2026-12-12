@@ -37,6 +37,15 @@
       "id": "c005",
       "locator": "Supplemental high-probability oracle-query cap, Eq.(12)",
       "statement": "For the sparse Hamiltonian simulation model of Theorem1, write tau=||H||t and tau_prime=||H_prime||t with interval-maximum norms. In the asymptotic regime with logarithms bounded below by constants, the source algorithm can cap oracle queries at O([d^2 tau log(d tau/epsilon)/loglog(d tau/epsilon)+log(1/epsilon)log(d tau/epsilon)] log_star n), while extra gates are capped at O([d^2 tau+log(1/epsilon)] log^3[d(tau+tau_prime)/epsilon] n^c). The probability of exceeding these caps is O(epsilon); aborting on cap exceedance adds only O(epsilon) error. The log_star n factor comes from the sparse decomposition oracle overhead."
+    },
+    {
+      "aspects": [
+        "circuit"
+      ],
+      "id": "c006",
+      "kind": "circuit",
+      "locator": "算法步骤 4、式 (5)–(6) 和 Fig. 1，PDF p. 3",
+      "statement": "The short-evolution ancilla circuit alternates rotations, a phase and a controlled unitary. Its successful branch implements the scaled linear combination in Eq. (5)."
     }
   ],
   "coverage_claims": {
@@ -66,9 +75,18 @@
       "target": "核定 Eq. (1) 随 d、τ、τ′、ε、n 的 oracle 与额外门联合上界，Appendix Eq. (12)-(13) 的高概率查询/门封顶，以及 Lemma 1 的 O(‖G‖max/γ) 项数。"
     },
     "circuit": {
-      "boundary": "现有 Lean 只有矩阵层分解、块自逆与投影恒等式；没有寄存器/ancilla 词、oracle 接口实例化、测量结果语义或失败概率的实际线路模型，故线路维直接证明尚未开始。",
-      "covered_by": [],
-      "rank": "D",
+      "boundary": "Both branch amplitudes and normalization of the short-angle successful branch are verified. Hamming-weight compression and failure correction remain open.",
+      "covered_by": [
+        {
+          "file": "Qatlib/Papers/HamEvoPrec13/ControlCircuit.lean",
+          "fqn": "Qatlib.Papers.HamEvoPrec13.ControlCircuit.runControl_branches"
+        },
+        {
+          "file": "Qatlib/Papers/HamEvoPrec13/ControlCircuit.lean",
+          "fqn": "Qatlib.Papers.HamEvoPrec13.ControlCircuit.normalized_success"
+        }
+      ],
+      "rank": "C",
       "target": "实现并验证原文步骤 1-6：稀疏分解、Lie-Trotter 词、Eq. (5)-(6) 的 R/P 单控制位与 controlled-U_l、段内 Hamming 权截断/压缩，以及失败段的递归撤销与重做。"
     },
     "math": {
@@ -123,7 +141,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
+    "library_commit": "0ae9afdef24c4066f776192bf2fecfd6312feefd",
     "status": "reviewed"
   },
   "errata": [],
@@ -229,6 +247,18 @@
   "summary": "Berry, Cleve and Somma give a quantum algorithm for sparse Hamiltonian simulation whose cost in oracle calls and additional one- and two-qubit gates is polynomial in log(1/epsilon), an exponential improvement in precision over earlier methods, with near-linear scaling in time and only logarithmic dependence on the norm of the time derivative of H. The algorithm decomposes a d-sparse, time-dependent H into O(d^2) 1-sparse real or imaginary pieces, approximates the time-ordered exponential by a low-order Lie-Trotter product over r = Theta((M t)^2 (||H||^2 + ||H'||)/epsilon) intervals, and replaces each 1-sparse piece by an equally weighted sum of O(||G||max/gamma) commuting self-inverse Hamiltonians (Lemma 1), each simulated with a single ancilla qubit, a controlled operation and a measurement. Segment-wise concentration bounds, Hamming-weight truncation and compression, and a recursive fault-correction procedure cap the oracle queries at Eq. (12) and the additional gates at Eq. (13) with probability O(epsilon) of exceeding the caps. Theorem 1 states the combined bound O([d^2 tau + log(1/epsilon)] log^3[d(tau + tau')/epsilon] n^c) with tau = ||H|| t and tau' = ||H'|| t.",
   "supplemental_results": [],
   "theorem_bindings": [
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.ControlCircuit.normalized_success"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.HamEvoPrec13.ControlCircuit.runControl_branches"
+    },
     {
       "claims": [
         "c004"

@@ -8,7 +8,8 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "resource",
+        "circuit"
       ],
       "id": "c001",
       "kind": "theorem",
@@ -54,15 +55,22 @@
       "target": "核定二次识别和大 U3 隐藏移位的 O(n) 量子查询、Algorithm 3.1 的 O(n) 量子时间、经典识别 Θ(n²) 与精确二次移位经典 Θ(n)；原文对近二次经典指数复杂度的内容仅为猜想，不作为已证目标。"
     },
     "circuit": {
-      "boundary": "固定 Public 中这些论文算法没有实际门词、副本制备、oracle 调用程序或寄存器级语义；Fourier 系数恒等式不能替代线路。通用 SwapReadout 已存在但尚未接入 Algorithm 4.1，因此论文线路维直接证明仍未开始。 待核逐态、近似恢复和真实读出。",
+      "boundary": "Algorithm 3.1 returns the shift exactly with the bent dual phase oracle. The Gauss, candidate-recovery and verification stages of the other algorithms are unresolved.",
       "covered_by": [
         {
-          "coverage": "partial_support",
-          "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.normalized_outcome_weights",
-          "note": "Generic SWAP-test outcome weights exist as a foundation lemma but are not wired to Algorithm 4.1."
+          "file": "Qatlib/Papers/HidShiftQuad09/BentCircuit.lean",
+          "fqn": "Qatlib.Papers.HidShiftQuad09.BentCircuit.shifted_spectrum"
+        },
+        {
+          "file": "Qatlib/Papers/HidShiftQuad09/BentCircuit.lean",
+          "fqn": "Qatlib.Papers.HidShiftQuad09.BentCircuit.hadamardN_involutive"
+        },
+        {
+          "file": "Qatlib/Papers/HidShiftQuad09/BentCircuit.lean",
+          "fqn": "Qatlib.Papers.HidShiftQuad09.BentCircuit.hidden_shift_circuit"
         }
       ],
-      "rank": "D",
+      "rank": "C",
       "target": "实现 Algorithm 3.1 的 H^{⊗n}/相位 oracle/对偶相位词，Algorithm 3.2 的 2k 副本、T=CNOT^{⊗n}后 H^{⊗n}、寄存器重排、可逆 Gauss 与 Fourier sampling，以及 Algorithm 4.1 的对偶计算、候选恢复和 SWAP 验证。"
     },
     "math": {
@@ -111,7 +119,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "0ae9afdef24c4066f776192bf2fecfd6312feefd",
     "status": "reviewed"
   },
   "errata": [],
@@ -303,6 +311,30 @@
       ],
       "id": "s009",
       "statement": "Every product over the eight subsets S of {1,2,3} of the phases phase(f, x + sum_{i in S} h_i) has modulus 1, the normalization entering the Gowers U3 average."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Algorithm 3.1，PDF 第 5–6 页",
+        "note": "Supporting result for the formal model. Algorithm 3.1 returns the shift exactly with the bent dual phase oracle. The Gauss, candidate-recovery and verification stages of the other algorithms are unresolved."
+      },
+      "id": "s010",
+      "scope": "theorem hadamard_shift : ∀ {n : ℕ} (s x y : Qatlib.Foundations.PureStateMath.Reg n), Qatlib.Foundations.PureStateMath.HadamardN n y (Qatlib.Papers.HidShiftQuad09.BentCircuit.shift s x) = Qatlib.Papers.HidShiftQuad09.BentCircuit.character s y * Qatlib.Foundations.PureStateMath.HadamardN n y x",
+      "statement": "A Walsh column at a translated input differs by the shift character."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Algorithm 3.1，PDF 第 5–6 页",
+        "note": "Supporting result for the formal model. Algorithm 3.1 returns the shift exactly with the bent dual phase oracle. The Gauss, candidate-recovery and verification stages of the other algorithms are unresolved."
+      },
+      "id": "s011",
+      "scope": "theorem shift_twice : ∀ {n : ℕ} (s : Qatlib.Foundations.PureStateMath.Reg n), Function.Involutive (Qatlib.Papers.HidShiftQuad09.BentCircuit.shift s)",
+      "statement": "Translation is an involution even when the shift contains several nonzero bits."
     }
   ],
   "theorem_bindings": [
@@ -310,6 +342,34 @@
       "claims": [],
       "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.normalized_outcome_weights",
       "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.HidShiftQuad09.BentCircuit.hadamardN_involutive"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HidShiftQuad09.BentCircuit.hadamard_shift",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.HidShiftQuad09.BentCircuit.hidden_shift_circuit"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.HidShiftQuad09.BentCircuit.shift_twice",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.HidShiftQuad09.BentCircuit.shifted_spectrum"
     },
     {
       "claims": [],

@@ -675,16 +675,91 @@
       "target": "按 §3.1 的设计准则与 §4–§5、附录 C 的算符恒等式，核验 QAOAp 的数学骨架：式(1)–(2) 的交替算子族与状态族；混合器保持可行子空间并对任意两个可行基态提供非零跃迁；one-hot/binary 编码下的计数恒等式与目标函数改写（式(15)–(17)、式(25)、式(33)、式(40)、式(59)–(62)）；以及 SWAP、XY、广义 Pauli 算符的关系（式(79)–(80)）。"
     },
     "resource": {
-      "boundary": "Lean 侧目前只有独立集经典可行性、混合器矩阵作用、XY/SWAP 保持 Hamming 重量等局部代数结果，没有任何关于量子位计数、两比特门计数或深度的定理；附录的资源数字仍是人类可读声明。原文明确这些是上界而非最优编译，未做硬件原生门集与连通性约束下的端到端计数，深度只对理想门模型成立，ancilla 只在部分映射中计数。",
-      "rank": "D",
+      "boundary": "The one-hot ring schedule, phase counts with a supplied edge coloring, mixer supports and noncyclic swap counts are proved. Routing, a full edge-coloring construction and tour depth in the paper’s gate model remain open.",
+      "covered_by": [
+        {
+          "file": "Qatlib/Papers/AltQAOAHad19/ParitySchedule.lean",
+          "fqn": "Qatlib.Papers.AltQAOAHad19.parallel_ring_wires"
+        },
+        {
+          "file": "Qatlib/Papers/AltQAOAHad19/ParitySchedule.lean",
+          "fqn": "Qatlib.Papers.AltQAOAHad19.phase_gate_count"
+        },
+        {
+          "file": "Qatlib/Papers/AltQAOAHad19/ParitySchedule.lean",
+          "fqn": "Qatlib.Papers.AltQAOAHad19.parallel_phase_wires"
+        },
+        {
+          "file": "Qatlib/Papers/AltQAOAHad19/ParitySchedule.lean",
+          "fqn": "Qatlib.Papers.AltQAOAHad19.independent_mixer_counts"
+        },
+        {
+          "file": "Qatlib/Papers/AltQAOAHad19/ParitySchedule.lean",
+          "fqn": "Qatlib.Papers.AltQAOAHad19.null_and_color_swap_support"
+        },
+        {
+          "file": "Qatlib/Papers/AltQAOAHad19/ParitySchedule.lean",
+          "fqn": "Qatlib.Papers.AltQAOAHad19.partial_swap_counts"
+        }
+      ],
+      "rank": "C",
       "target": "按附录 A 前言（p.32）的计费口径核验各映射的资源上界：把单比特操作并入相邻两比特门后计任意两比特门数、计 computational 与 ancilla 量子位数，并给出该门模型下的深度（原文说明这只是近邻硬件深度的下界）。具体目标：Max-κ-ColorableSubgraph 用 nκ 个量子位，parity 环混合器 nκ 个 XY 门、深度 2（κ 偶）或 3（κ 奇），相位分离器 mκ 个两比特 ZZ 门、深度 ≤ D_G+1（§4.1.2 pp.14–15；附录 A.3.1 p.38）；MIS 用 n 个 partial mixer，每个至多 D_G+1 个控制位，相位分离器为深度 1 的 n 个单比特 Z 旋转（§4.2.2 p.17，式(25)）；部分着色用 κn 个 partial mixer、单个受控门至多 D_G+2 个控制位（§4.3.2 p.19）；最小着色用 κ(κ−1)n/2 个受控门、至多 D_G+2 个控制位（§4.4.3 p.21）；TSP 相位分离器 n²(n−1) 个互相对易的两比特门、深度 2κ≤2n，color-parity 混合器 (n−1)·C(n,2) 个四比特门、深度 2κ≤2n（§5.1.2 p.24）。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "0ae9afdef24c4066f776192bf2fecfd6312feefd",
     "status": "reviewed"
   },
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "The schedule contains one phase gate per edge and color, giving mκ. The nκ count in the same table applies to the ring mixer.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c010"
+      ],
+      "classification": "typo",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/AltQAOAHad19/ParitySchedule.lean",
+          "fqn": "Qatlib.Papers.AltQAOAHad19.phase_gate_count"
+        }
+      ],
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1709.03489v2"
+        ],
+        "locator": "§4.1.2, Eq. (17) and Appendix A.3.1, resource count"
+      },
+      "summary": "The appendix counts the ZZ phase gates by vertices, whereas Eq. (17) indexes them by edges and colors."
+    },
+    {
+      "assessment": {
+        "basis": "In the given encoding a degree-d vertex contributes two distinct targets and each neighbor contributes two distinct controls. The support is 2d + 2 for a loop-free neighborhood, compared with d + 2 when only one color is read.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c020"
+      ],
+      "classification": "boundary",
+      "id": "e002",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/AltQAOAHad19/ParitySchedule.lean",
+          "fqn": "Qatlib.Papers.AltQAOAHad19.null_and_color_swap_support"
+        }
+      ],
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1709.03489v2"
+        ],
+        "locator": "§4.4.3, Eq. (42) and mixer compilation, p. 21"
+      },
+      "summary": "The support bound following Eq. (42) omits one control bit per neighbor for a two-color swap."
+    }
+  ],
   "id": "AltQAOAHad19",
   "relations": [
     {
@@ -1335,6 +1410,70 @@
         "c060"
       ],
       "fqn": "Qatlib.Papers.AltQAOAHad19.QuditMix.xy_mixer_preserves_weight"
+    },
+    {
+      "claims": [
+        "c016",
+        "c020"
+      ],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.coloring_support_count"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.independent_mixer_counts"
+    },
+    {
+      "claims": [
+        "c016",
+        "c020"
+      ],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.null_and_color_swap_support"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.parallel_phase_wires"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.parallel_ring_wires"
+    },
+    {
+      "claims": [
+        "c016",
+        "c020",
+        "c024"
+      ],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.partial_swap_counts"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.phase_gate_count"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.ring_gate_count"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.ring_layer_disjoint"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.AltQAOAHad19.ring_layer_lt"
     }
   ],
   "title": "From the Quantum Approximate Optimization Algorithm to a Quantum Alternating Operator Ansatz",

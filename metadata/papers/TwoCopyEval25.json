@@ -138,21 +138,35 @@
       "target": "The two-copy Bell-score identity E[signed joint score on ρ⊗ρ] = |tr(Pρ)|², the deterministic ε²→ε square-root error bound for magnitude estimates, and the Pauli (anti)commutation and doubled-word self-inverse facts underpinning joint measurability."
     },
     "resource": {
-      "boundary": "Budgets are recorded only as paper claims and algorithm text; copies of ρ, per-update measurement counts, Gibbs-state preparation cost and classical optimization cost are not formally accounted.",
-      "rank": "D",
+      "boundary": "The event schedule counts unknown and simulated copies, rejected Gibbs attempts and the per-update shot cap. The bound uses the printed loop window. Simultaneous confidence and classical processing are still open.",
+      "covered_by": [
+        {
+          "file": "Qatlib/Papers/TwoCopyEval25/ProtocolBudget.lean",
+          "fqn": "Qatlib.Papers.TwoCopyEval25.gibbs_attempts_rejected_prefix"
+        },
+        {
+          "file": "Qatlib/Papers/TwoCopyEval25/ProtocolBudget.lean",
+          "fqn": "Qatlib.Papers.TwoCopyEval25.protocol_cost"
+        },
+        {
+          "file": "Qatlib/Papers/TwoCopyEval25/ProtocolBudget.lean",
+          "fqn": "Qatlib.Papers.TwoCopyEval25.update_shot_cap"
+        }
+      ],
+      "rank": "C",
       "target": "Resource accounting across the three stages: independent Bell repetitions for magnitudes and signs, per-update single-copy Pauli measurements, T = ⌈64n/ε²⌉ Hamiltonian updates, additional Gibbs-state computations per adaptive step, and classical postprocessing."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "0ae9afdef24c4066f776192bf2fecfd6312feefd",
     "status": "reviewed"
   },
   "doi": "10.1109/qce65121.2025.00177",
   "errata": [
     {
       "assessment": {
-        "basis": "The known-mistakes record m001 (source_defect_confirmed) documents the defect; the fixed PDF is not available locally, so the printed sentence was not re-read here. The algebra was re-checked independently: a Pauli word commutes with X ⊗ X exactly when an even number of its two letters anticommute with X, giving 2·2 + 2·2 = 8 words, and the general count for a nonidentity word of weight at least one is 4^n / 2, which coincides with the printed formula only at weight one. The doubled-word identity of Eq. (2) and the square in Eq. (3) are unaffected because both rely on the even cancellation of the sign.",
-        "status": "documented"
+        "basis": "For P=X⊗X the two local signs cancel when both sites anticommute. The four pairs from {Y,Z}² therefore commute globally, in addition to the four from {I,X}². A sitewise test counts only the latter four.",
+        "status": "confirmed"
       },
       "claims": [
         "c003"
@@ -166,9 +180,34 @@
         "evidence_urls": [
           "https://arxiv.org/pdf/2508.11744v1#page=3"
         ],
-        "locator": "§II-A introductory commutation-count sentence (fixed arXiv:2508.11744v1, PDF p. 3)"
+        "locator": "Section II A, counting argument immediately following Eq. (1), PDF p. 3"
       },
       "summary": "The displayed count 4^n / 2^(weight P) of Pauli words commuting with P is the strict sitewise count and is wrong for every nonidentity P of weight at least two: for P = X ⊗ X eight words commute (I⊗I, I⊗X, X⊗I, X⊗X, Y⊗Y, Y⊗Z, Z⊗Y, Z⊗Z) while the formula gives four, and Z ⊗ Z commutes with X ⊗ X."
+    },
+    {
+      "assessment": {
+        "basis": "The discussion gives the ceiling of 64n/ε². The displayed algorithm adds one. The shot bound uses the larger window and counts attempted updates.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c004",
+        "c007"
+      ],
+      "classification": "boundary",
+      "id": "e002",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/TwoCopyEval25/ProtocolBudget.lean",
+          "fqn": "Qatlib.Papers.TwoCopyEval25.update_shot_cap"
+        }
+      ],
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2508.11744v1"
+        ],
+        "locator": "§II, stopping time, and Algorithm 1, p. 6"
+      },
+      "summary": "The stopping time in the text and the update window in Algorithm 1 differ by one."
     }
   ],
   "id": "TwoCopyEval25",
@@ -397,6 +436,27 @@
         "c001"
       ],
       "fqn": "Qatlib.Papers.TwoCopyEval25.MainResults.paired_magnitude"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.TwoCopyEval25.gibbs_attempts_rejected_prefix"
+    },
+    {
+      "claims": [
+        "c002",
+        "c004",
+        "c005",
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.TwoCopyEval25.protocol_cost"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.TwoCopyEval25.update_shot_cap"
     }
   ],
   "title": "One, Two, Three: One Empirical Evaluation of a Two-Copy Shadow Tomography Scheme with Triple Efficiency",

@@ -18,7 +18,8 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "resource",
+        "circuit"
       ],
       "id": "c002",
       "locator": "Section IV (Quantum-Train with batched parameter generation), p.3: m parameters are divided into nch chunks of nnlp parameters each, nch = ceil(m/nnlp)",
@@ -49,9 +50,26 @@
       "target": "The qubit count N = ceil(log2 ceil(m/nnlp)) as a function of the parameter count m, the O(polylog(m)) trainable-parameter budget of theta and beta (Section III p.2), and the claim that fewer qubits mitigate the exponential measurement-shot requirement (Section IV p.3); scale variable m."
     },
     "circuit": {
-      "boundary": "No gate, register or semantic declaration exists in the library; only the qubit-count arithmetic is formalised, so the direct proof of this target has not started.",
-      "covered_by": [],
-      "rank": "D",
+      "boundary": "The periodic U3 and controlled-U3 word preserves normalization and sends Born weights to the shared batch decoder. The classical training, finite-shot estimator and aggregation are outside this ideal circuit calculation.",
+      "covered_by": [
+        {
+          "file": "Qatlib/Papers/FedQTrain24/QuantumTrain.lean",
+          "fqn": "Qatlib.Papers.FedQTrain24.QuantumTrain.cu3_unitary"
+        },
+        {
+          "file": "Qatlib/Papers/FedQTrain24/QuantumTrain.lean",
+          "fqn": "Qatlib.Papers.FedQTrain24.QuantumTrain.run_normalized"
+        },
+        {
+          "file": "Qatlib/Papers/FedQTrain24/QuantumTrain.lean",
+          "fqn": "Qatlib.Papers.FedQTrain24.QuantumTrain.batch_readout"
+        },
+        {
+          "file": "Qatlib/Papers/FedQTrain24/QuantumTrain.lean",
+          "fqn": "Qatlib.Papers.FedQTrain24.QuantumTrain.trained_readout"
+        }
+      ],
+      "rank": "B",
       "target": "Circuit target (Eqs. (1)-(3), p.2; Eqs. (5)-(6), p.3): the VQC word |psi(theta)> = (prod_i CU3_{i,i+1} prod_j U3_j)^L |0>^(x)N with U3(mu,phi,lambda) and CU3 = I (x)|0><0| + U3 (x)|1><1|, plus the register process in which one basis-measurement probability is decoded by the MLP into a batch of nnlp parameters."
     },
     "math": {
@@ -88,7 +106,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "0ae9afdef24c4066f776192bf2fecfd6312feefd",
     "status": "reviewed"
   },
   "errata": [],
@@ -108,6 +126,30 @@
       ],
       "id": "s001",
       "statement": "Auxiliary arithmetic fact used to evaluate the ceiling logarithm: for natural numbers n and k, if 2^(k-1) < n and n <= 2^k then Nat.clog 2 n = k; this identifies the bit-length of a ceiling count and is not itself a result stated in the paper."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "§III–IV，式 (1)–(3)、(5)–(6)，图 1，PDF 第 2–3 页",
+        "note": "Supporting result for the formal model. The periodic U3 and controlled-U3 word preserves normalization and sends Born weights to the shared batch decoder. The classical training, finite-shot estimator and aggregation are outside this ideal circuit calculation."
+      },
+      "id": "s002",
+      "scope": "theorem unitary : ∀ {n : ℕ} (g : Qatlib.Papers.FedQTrain24.QuantumTrain.WordGate n), g.matrix ∈ 𝐔[Qatlib.Foundations.PureStateMath.Reg n]",
+      "statement": "Each letter in the source layer word is a unitary operation."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "§III–IV，式 (1)–(3)、(5)–(6)，图 1，PDF 第 2–3 页",
+        "note": "Supporting result for the formal model. The periodic U3 and controlled-U3 word preserves normalization and sends Born weights to the shared batch decoder. The classical training, finite-shot estimator and aggregation are outside this ideal circuit calculation."
+      },
+      "id": "s003",
+      "scope": "theorem u3_entries : ∀ (μ φ lam : ℝ) (i j : Bool), Qatlib.Papers.FedQTrain24.QuantumTrain.u3 μ φ lam i j = if i = true then if j = true then Complex.exp (↑(φ + lam) * Complex.I) * ↑(Real.cos (μ / 2)) else Complex.exp (↑φ * Complex.I) * ↑(Real.sin (μ / 2)) else if j = true then -(Complex.exp (↑lam * Complex.I) * ↑(Real.sin (μ / 2))) else ↑(Real.cos (μ / 2))",
+      "statement": "All four entries in the original U3 matrix, with the sign of the upper entry."
     }
   ],
   "theorem_bindings": [
@@ -214,6 +256,40 @@
         "c001"
       ],
       "fqn": "Qatlib.Papers.FedQTrain24.MainResults.BatchedQubitBound.qubit_reduction_general"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.FedQTrain24.QuantumTrain.WordGate.unitary",
+      "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.FedQTrain24.QuantumTrain.batch_readout"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.FedQTrain24.QuantumTrain.cu3_unitary"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.FedQTrain24.QuantumTrain.run_normalized"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.FedQTrain24.QuantumTrain.trained_readout"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.FedQTrain24.QuantumTrain.u3_entries",
+      "supplemental": "s003"
     }
   ],
   "title": "Federated Quantum-Train with Batched Parameter Generation",

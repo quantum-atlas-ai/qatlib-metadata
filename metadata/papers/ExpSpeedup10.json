@@ -175,7 +175,8 @@
     {
       "aspects": [
         "math",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c019",
       "locator": "Section II.A, Eqs. (4)-(6), pp. 7-8",
@@ -233,22 +234,18 @@
       "target": "Fixed version: the 2^{Theta(C(U))} query bound of Theorem V (§V p.13), polynomial queries for Theorem VI, 5n log(1/eps) gate complexity giving an eps-approximate 3-design (Theorem III), 5n^2 log(1/eps) for Prop VI.5, and the O(n^2)-gate, 2^{-Omega(n)} tail statement of Theorem IV."
     },
     "circuit": {
-      "boundary": "Proved only at the level of definitions of sign vectors and acceptance: p_U(f,g)=|<g|U|f>|^2 (Eqs.(4)-(6), via acceptanceRaw/sourceAmplitude), plus some operator equations and projector properties. There is no circuit construction, measurement semantics, or Haar average over U(4) (Mathlib has no Haar measure on U(4)); convergence of the moment walk is not formalized.",
+      "boundary": "The two phase calls and acceptance overlap are verified for a supplied unitary. The random-circuit design construction, general gate costs and the other query bounds remain open.",
       "covered_by": [
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/ExpSpeedup10/MainResults/UniformMean.lean",
-          "fqn": "Qatlib.Papers.ExpSpeedup10.MainResults.UniformMean.acceptanceRaw",
-          "note": "Type: sourceAcceptance U f g = ‖rawAmplitude U f g‖^2 / N^2. Records the acceptance-probability expression behind Eq.(6) but no state preparation, oracle query or measurement semantics."
+          "file": "Qatlib/Papers/ExpSpeedup10/CheckingCircuit.lean",
+          "fqn": "Qatlib.Papers.ExpSpeedup10.CheckingCircuit.check_probability_overlap"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/ExpSpeedup10/MainResults/TheoremIII/SourceTheoremIII.lean",
-          "fqn": "Qatlib.Papers.ExpSpeedup10.MainResults.TheoremIII.theorem_III_local_random_circuits",
-          "note": "Only the final closed-form residual bound for the local random circuit model; the model itself and the moment-walk operator M_{t,n} are not formalized."
+          "file": "Qatlib/Papers/ExpSpeedup10/CheckingCircuit.lean",
+          "fqn": "Qatlib.Papers.ExpSpeedup10.CheckingCircuit.phase_query_count"
         }
       ],
-      "rank": "D",
+      "rank": "C",
       "target": "Fixed version: the U-CIRCUIT CHECKING protocol of §II.A (prepare |+>^{tensor n}, query f, apply U, query g, Hadamard-basis measurement accepting all +; p.5, pp.7-8); the local and uniform random circuit models of §VI with moment-walk operators M_{t,n}, M_{t,3} (Eqs.(56),(70)) and local Haar twirl projectors (Eqs.(57),(71)); the twirl superoperators G_{mu,t} of §III (Eqs.(15)-(17))."
     },
     "math": {
@@ -277,39 +274,23 @@
       "target": "Fixed version: Prop II.1 Eq.(7) E[p_U]=2^{-n} for independent uniform sign pairs and Eq.(8) E[p_U]>=0.07 for U-correlated Gaussian signs; Theorem II(i) C(U_QFT(G))>=1/2 log|G| (Eqs.(21)-(22)); II(ii) Pr[C(U)<=beta n]<=2^{-(t(1-beta)-2)n+1} on 2^{-3tn}-approximate t-designs; Lemma III.1 Eq.(23); Prop IV.3 (6k^3 2^{-C(U)/2})-almost k-wise independence; spectral results Lemma VI.1 Eq.(60), VI.3 Eq.(68), VI.4 Eq.(69)."
     },
     "resource": {
-      "boundary": "Proved: only sourceQuantumQueryCost = 4 and the unfolding/comparison of several closed-form budget definitions (sourceIndependentQueryUpperBound/LowerBound, sourceSparseQueryBound). No circuit or algorithm is shown to achieve these counts, no model connects size with gate count, and Theorem VI yields only existence of some q <= sourceSparseQueryBound.",
+      "boundary": "The two phase calls and acceptance overlap are verified for a supplied unitary. The random-circuit design construction, general gate costs and the other query bounds remain open.",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/ExpSpeedup10/MainResults/TheoremI/SourceTheoremI.lean",
-          "fqn": "Qatlib.Papers.ExpSpeedup10.MainResults.TheoremI.theorem_I_exponential_separation",
-          "note": "Concludes sourceQuantumQueryCost = 4 by definition; no query-counting argument."
+          "file": "Qatlib/Papers/ExpSpeedup10/CheckingCircuit.lean",
+          "fqn": "Qatlib.Papers.ExpSpeedup10.CheckingCircuit.check_probability_overlap"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/ExpSpeedup10/MainResults/TheoremV/SourceTheoremV.lean",
-          "fqn": "Qatlib.Papers.ExpSpeedup10.MainResults.TheoremV.theorem_V_independent_query_model",
-          "note": "Only compares the two closed-form query budgets; no estimator with the claimed sample complexity."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/ExpSpeedup10/MainResults/TheoremVI/SourceTheoremVI.lean",
-          "fqn": "Qatlib.Papers.ExpSpeedup10.MainResults.TheoremVI.theorem_VI_approximately_sparse",
-          "note": "Asserts existence of q <= sourceSparseQueryBound n s; no classical algorithm realizing it."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/ExpSpeedup10/MainResults/PropVI5/SourcePropVI5.lean",
-          "fqn": "Qatlib.Papers.ExpSpeedup10.MainResults.PropVI5.proposition_VI_5_uniform_random_circuits",
-          "note": "Relates gate count k to residual via the closed form (1-1/(5n^2))^k; does not model gates or circuits."
+          "file": "Qatlib/Papers/ExpSpeedup10/CheckingCircuit.lean",
+          "fqn": "Qatlib.Papers.ExpSpeedup10.CheckingCircuit.phase_query_count"
         }
       ],
-      "rank": "D",
-      "target": "Fixed version: the constant number of oracle queries of the §II.A quantum algorithm (sourceQuantumQueryCost = 4); Theorem V upper bound 2^{C(U)+2} log(1/eps) and lower bound 2^{C(U)/7} in the independent query model; poly(n,s) queries for Theorem VI; 5n log(1/eps) and 5n^2 log(1/eps) gate counts of Theorem III and Prop VI.5; the abstract contrast that an explicit N x N unitary needs O~(N^2) elementary gates."
+      "rank": "C",
+      "target": "Fixed version: the constant number of oracle queries of the §II.A quantum algorithm (one phase call to each of f and g, with one application of U); Theorem V upper bound 2^{C(U)+2} log(1/eps) and lower bound 2^{C(U)/7} in the independent query model; poly(n,s) queries for Theorem VI; 5n log(1/eps) and 5n^2 log(1/eps) gate counts of Theorem III and Prop VI.5; the abstract contrast that an explicit N x N unitary needs O~(N^2) elementary gates."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "0ae9afdef24c4066f776192bf2fecfd6312feefd",
     "status": "reviewed"
   },
   "errata": [],
@@ -624,6 +605,19 @@
     }
   ],
   "theorem_bindings": [
+    {
+      "claims": [
+        "c019",
+        "c020"
+      ],
+      "fqn": "Qatlib.Papers.ExpSpeedup10.CheckingCircuit.check_probability_overlap"
+    },
+    {
+      "claims": [
+        "c020"
+      ],
+      "fqn": "Qatlib.Papers.ExpSpeedup10.CheckingCircuit.phase_query_count"
+    },
     {
       "claims": [
         "c002",

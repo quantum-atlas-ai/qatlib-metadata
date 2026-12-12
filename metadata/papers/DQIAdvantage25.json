@@ -40,7 +40,7 @@
       "id": "c004",
       "kind": "algorithm",
       "locator": "Theorem 1",
-      "statement": "Algorithm 2 is claimed to output the specified QFS distribution in polynomial time, combining girth computation, coefficients, reversible decoding and sampling. The printed girth proof and forest boundary are recorded in m001–m002."
+      "statement": "Algorithm 2 is claimed to output the specified QFS distribution in polynomial time, combining girth computation, coefficients, reversible decoding and sampling. The girth argument requires separate treatment of forests."
     },
     {
       "aspects": [
@@ -129,6 +129,15 @@
       "id": "c014",
       "locator": "Section 4, Discussion (p.10)",
       "statement": "The classical approaches of Section 3 only require the cycle rank \\mu = m-n+1 to be O(1), and some of them still work when \\mu = \\Theta(\\log n); consequently MaxCut on any graph with a logarithmic number of cycles (of any size), and in particular with a fundamental cycle basis of size \\mu = \\Theta(\\log n), can be solved efficiently, and some instances with polynomially many cycles may also be solvable."
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "c015",
+      "kind": "bound",
+      "locator": "Algorithm 1、Lemma 1",
+      "statement": "Algorithm 1 stores edge and vertex strings, writes their parity incidence and applies one Hadamard per vertex."
     }
   ],
   "coverage_claims": {
@@ -204,25 +213,27 @@
       "target": "核验 DQI 的代数与图论链条：奇偶映射的线性与注入性、三对角矩阵的谱界、诱导树分解及圈秩常数结论。"
     },
     "resource": {
-      "boundary": "目前只有 dqiStepCount = N^6 + 1 的多项式上界及其桥接定理；没有实际门数、可逆解码的辅助工作空间或端到端步骤计数。",
+      "boundary": "The edge and vertex registers, parity write and n Hadamards are counted. Dicke-state preparation, coherent decoding and total runtime remain open.",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "fqn": "Qatlib.Papers.DQIAdvantage25.MainResults.Theorem1.polyBounded_dqiStepCount",
-          "note": "证明所提出的步数包络 N^6+1 是多项式有界的。"
+          "file": "Qatlib/Papers/DQIAdvantage25/ParityResources.lean",
+          "fqn": "Qatlib.Papers.DQIAdvantage25.ParityResources.live_wires"
         },
         {
-          "coverage": "partial_support",
-          "fqn": "Qatlib.Papers.DQIAdvantage25.MainResults.Theorem1.theorem1_from_decoder_and_cost_bridge",
-          "note": "把注入性、期望割公式与步数多项式界组合为定理 1 的桥接形式，三者仍作为假设。"
+          "file": "Qatlib/Papers/DQIAdvantage25/ParityResources.lean",
+          "fqn": "Qatlib.Papers.DQIAdvantage25.ParityResources.write_parity_zero"
+        },
+        {
+          "file": "Qatlib/Papers/DQIAdvantage25/ParityResources.lean",
+          "fqn": "Qatlib.Papers.DQIAdvantage25.ParityResources.vertex_hadamard_count"
         }
       ],
-      "rank": "D",
+      "rank": "C",
       "target": "核验 m 个边量子位与 n 个顶点量子位的工作空间、顶点寄存器上的 n 个 Hadamard，以及多项式步数界。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "0ae9afdef24c4066f776192bf2fecfd6312feefd",
     "status": "reviewed"
   },
   "errata": [
@@ -425,6 +436,18 @@
       ],
       "id": "s005",
       "statement": "The Hamming weight on F_2^E is nonnegative, is positive on every nonzero vector, and is subadditive: hwt(β + β′) ≤ hwt(β) + hwt(β′)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Algorithm 1、Lemma 1",
+        "note": "Supporting result for the formal model. The edge and vertex registers, parity write and n Hadamards are counted. Dicke-state preparation, coherent decoding and total runtime remain open."
+      },
+      "id": "s006",
+      "scope": "theorem write_parity_involutive : ∀ {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] (G : SimpleGraph V) [inst_2 : DecidableRel G.Adj] (β : Finset (Sym2 V)), Function.Involutive (Qatlib.Papers.DQIAdvantage25.ParityResources.writeParity G β)",
+      "statement": "For each fixed edge string the parity write is a reversible basis operation."
     }
   ],
   "theorem_bindings": [
@@ -610,6 +633,29 @@
       "claims": [],
       "fqn": "Qatlib.Papers.DQIAdvantage25.MainResults.ztwo_add_self",
       "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c015"
+      ],
+      "fqn": "Qatlib.Papers.DQIAdvantage25.ParityResources.live_wires"
+    },
+    {
+      "claims": [
+        "c015"
+      ],
+      "fqn": "Qatlib.Papers.DQIAdvantage25.ParityResources.vertex_hadamard_count"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DQIAdvantage25.ParityResources.write_parity_involutive",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [
+        "c015"
+      ],
+      "fqn": "Qatlib.Papers.DQIAdvantage25.ParityResources.write_parity_zero"
     }
   ],
   "title": "No Quantum Advantage in Decoded Quantum Interferometry for MaxCut",

@@ -63,7 +63,8 @@
     {
       "aspects": [
         "math",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c007",
       "locator": "Section III, Eqs. (12)–(15) and Section IV, p. 4",
@@ -142,18 +143,27 @@
       "target": "有限维数字耗散周期：复位、对角热态制备与联合酉给出 CPTP Kraus 通道并等于酉演化后取浴偏迹；扫频通道在矩阵量子细致平衡下以 Gibbs 密度为不动点；给定严格收缩时固定点唯一、稳态偏差受控。"
     },
     "resource": {
-      "boundary": "仅核算周期/通道调用计数；物理门数、复位频率、浴规模及 (NT, Ncycle) 的实际门费未核算。",
+      "boundary": "Repeating a specified sweep gives the exact channel count and one local bath wire per system wire under one-to-one coupling. This uses the step convention in the text. More general bath layouts remain open.",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.DigitDissip21.thermalization_cycle_budget"
+          "file": "Qatlib/Papers/DigitDissip21/SweepSchedule.lean",
+          "fqn": "Qatlib.Papers.DigitDissip21.SweepSchedule.execute_repeated_sweep"
+        },
+        {
+          "file": "Qatlib/Papers/DigitDissip21/SweepSchedule.lean",
+          "fqn": "Qatlib.Papers.DigitDissip21.SweepSchedule.execute_with_cycle_count"
+        },
+        {
+          "file": "Qatlib/Papers/DigitDissip21/SweepSchedule.lean",
+          "fqn": "Qatlib.Papers.DigitDissip21.SweepSchedule.local_bath_register"
         }
       ],
-      "rank": "D",
+      "rank": "B",
       "target": "每个扫频周期含 Ncycle 个数字周期，n 次扫频共 n·|cycles| 次通道调用；ancilla 数目 M 与系统局域耦合，规模随系统线性增长。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "0ae9afdef24c4066f776192bf2fecfd6312feefd",
     "status": "reviewed"
   },
   "errata": [
@@ -177,6 +187,30 @@
         "locator": "Section IV, Transverse Field Ising Model, p. 5"
       },
       "summary": "The low-field TFIM paragraph prints g/J < 1 where it means h/J < 1."
+    },
+    {
+      "assessment": {
+        "basis": "The text uses duration equal to N step durations. The product from zero through N has both endpoints. The execution count multiplies repetitions by the actual list length.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c007"
+      ],
+      "classification": "boundary",
+      "id": "e002",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/DigitDissip21/SweepSchedule.lean",
+          "fqn": "Qatlib.Papers.DigitDissip21.SweepSchedule.execute_with_cycle_count"
+        }
+      ],
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2103.03207v1"
+        ],
+        "locator": "§III, sweep duration and Eqs. (15)–(16)"
+      },
+      "summary": "A sweep described as N steps is displayed as a product with N + 1 indices."
     }
   ],
   "id": "DigitDissip21",
@@ -256,6 +290,18 @@
       ],
       "id": "s009",
       "statement": "A list of per-cycle approximations whose channels deviate from the ideal cycles by tolerances $\\epsilon_k$ composes into a sweep whose channel deviates from the ideal sweep by at most $\\sum_k\\epsilon_k$; the sweep error is the sum of the individual cycle tolerances."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Eq. (7)、Sections III–IV",
+        "note": "Supporting result for the formal model. Repeating a specified sweep gives the exact channel count and one local bath wire per system wire under one-to-one coupling. This uses the step convention in the text. More general bath layouts remain open."
+      },
+      "id": "s010",
+      "scope": "theorem sweep_append_apply : ∀ {D : ℕ} (front back : List (Qatlib.Concepts.AdaptiveCP.BranchTrace.QuantumChannel D D)) (ρ : Qatlib.Foundations.PureStateMath.Operator D), (Qatlib.Papers.DigitDissip21.sweep D (front ++ back)).map ρ = (Qatlib.Papers.DigitDissip21.sweep D back).map ((Qatlib.Papers.DigitDissip21.sweep D front).map ρ)",
+      "statement": "Appending two lists of cycles executes their two sweeps in chronological order."
     }
   ],
   "theorem_bindings": [
@@ -265,6 +311,29 @@
         "c007"
       ],
       "fqn": "Qatlib.Papers.DigitDissip21.CycleApproximation.accurate"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.DigitDissip21.SweepSchedule.execute_repeated_sweep"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.DigitDissip21.SweepSchedule.execute_with_cycle_count"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.DigitDissip21.SweepSchedule.local_bath_register"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DigitDissip21.SweepSchedule.sweep_append_apply",
+      "supplemental": "s010"
     },
     {
       "claims": [],
