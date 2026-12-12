@@ -181,7 +181,7 @@
       "target": "Short-range lattice: Trotter step count O~(t^{3/2} sqrt(n/delta)), hence N_T in O(sqrt(n)/Delta^2) for t >> 1/Delta and delta << Delta, with total generic-rotation cost O(n^{3/2}/Delta^2); the paper's scheme uses O(N/Delta)=O(n/Delta) rotations and O(nN/Delta)=O(n^2/Delta) third-level gates. Chemistry: O(n^4) parameters, O(n^9/Delta^2) versus O(n^8/Delta)."
     },
     "circuit": {
-      "boundary": "Matrix-level semantics are proved: actual embedding/select/walk constructions, frame^H select frame = normalized H, walk unitarity, paired-state eigen-action, signal projection and branch recovery. No gate-level word is built: the K generic rotations of B, the sqrt(SWAP) binary tree and its phases, identity padding and renormalization for non-power-of-two registers, the Clifford multi-control decomposition of V, and controlled-W disabled-branch identities are missing; UnaryPrepare remains low-tier, so the source's claim of roughly one Trotter step of gates is not closed.",
+      "boundary": "已证实际系数嵌入、SELECT 与 walk 的矩阵语义，以及内点两模态的一次 Hadamard test 与有限相位读出的条件向量。原文迭代流程、二进制和 unary 的实际门词、sqrt(SWAP) 树、padding 和禁用控制分支的语义仍缺。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -206,13 +206,19 @@
           "file": "Qatlib/Papers/SpectralMeas17/CoherentPhase/NativePhaseReadout.lean",
           "fqn": "Qatlib.Papers.SpectralMeas17.CoherentPhase.NativePhaseReadout.conditioned_vector",
           "note": "Gives the coherent QPE output vectors, not the full controlled circuit."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SpectralMeas17/CoherentPhase/NativePhaseReadout.lean",
+          "fqn": "Qatlib.Papers.SpectralMeas17.CoherentPhase.NativePhaseReadout.hadamard_readout",
+          "note": "实际一次 Hadamard test 作用于给定内点本征态的正负模态，证明控制位 Born 权重及模态保留。"
         }
       ],
       "rank": "C",
       "target": "Construct the circuit semantics of B (coefficient-amplitude preparation), V=sum_j |j><j| tensor P_j, S=B(I-2|0><0|)B^dagger, and W=S V e^{i pi}, and verify compression and eigen-action on given Hamiltonian inputs; the source further requires binary (log N control qubits) and unary (N control qubits, K generic rotations plus a sqrt(SWAP) tree) register implementations."
     },
     "math": {
-      "boundary": "Proved: two paired states of unit norm and the e^{i arccos E} eigen-equations, cos(arccos E)=E, the Eq. (8) two-sign identity with Gamma computed from actual symplectic commutation signs, signal Born mass 1/2 and exact recovery of phi on the normalized branch. Not proved: the full QPE law giving +/-theta_k with probability |<phi_k|phi0>|^2 and the post-measurement state, the joint endpoint readout law, or the Zeno overlap-product success probability. The Eq. (8) inversion of every static expectation requires the response F=(1+Gamma-2E^2)/(2(1-E^2)) to be nonzero; recorded F=0 counterexamples mean the source sentence is not treated as unconditional.",
+      "boundary": "已证实际压缩、双模态本征作用、Eq. (8) 的物理期望恒等式和单模态信号恢复。对任一归一化内点本征态，有限分辨率 QPE 已给出两个核的等权混合及未归一条件向量，一次 Hadamard 读出亦已证。升 B 仍需把这些单本征态结果拼成任意输入的联合读出与条件态，处理端点和简并、重复恢复及 Zeno 的重叠积。",
       "covered_by": [
         {
           "coverage": "full",
@@ -287,8 +293,8 @@
           "note": "Hadamard controlled readout returns bit probabilities (1 +/- E)/2."
         }
       ],
-      "rank": "B",
-      "target": "On the fixed v3 interior E^2<1, prove from real Pauli coefficients that the frame is an isometry compressing SELECT to the normalized Hamiltonian; that the reflections S,V have the printed two-dimensional block form on the paired states; that W=S V e^{i pi} is unitary with eigenphases +/- arccos(E_k) and cos theta_k = E_k; and that Eq. (8) transports static Pauli expectations in the true Hilbert inner product. Hypotheses are a normalized Hamiltonian eigenvector phi, positive coefficient scale, and Hermitian involutive Pauli words."
+      "rank": "C+",
+      "target": "由实际 Pauli 系数构造归一化 walk，并给出任意初态的相位读出和条件态、从信号投影恢复原本征态、Eq. (8) 的 Pauli 期望及原文的 Zeno 地面态制备。Eq. (6) 的双模态要求 E²<1，Eq. (8) 反演要求响应系数非零。"
     },
     "resource": {
       "boundary": "Only combinatorial counts and budget scalars are present: sum(N_k-1)<=2N, number of nonempty registers K<=N, and 2N<=N(log2 N+1); none is bound to actual B/V/W gate words, so these are not source-level gate counts. Missing are sqrt(SWAP) tree gate counts and phase conventions, Hamiltonian shift/renormalization and energy decoding after padding with identity terms, controlled-gate accounting, C_D/C_S allocation at a common delta, and an Omega(N) parameter-counting lower bound.",
@@ -317,7 +323,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/physrevlett.121.010501",

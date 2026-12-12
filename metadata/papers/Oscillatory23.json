@@ -151,16 +151,30 @@
       "target": "Fourth-order h accuracy, accumulated exact-operator error, amplitude/time/oscillation/coupling scaling and dense/sparse step and depth bounds."
     },
     "circuit": {
-      "boundary": "Specify no mixed couplings for this compiled word, native orientation and angle precision, and separate abstract qubitization access.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Exact rotation gates, Ising gadgets, three-axis Yoshida words with directed local pre/post rotation, and actual within-/between-step fusion."
+      "boundary": "The native Z-axis two-wire Ising factor is proved on arbitrary registers, with angle 2c giving the half-angle exponent of Fig. 2. The X/Y factors, elementary decomposition, action of the full three-axis word, local control rotations and fusion remain open.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QAOAScaling23/PhaseCircuit/FourBody.lean",
+          "fqn": "Qatlib.Papers.QAOAScaling23.PhaseCircuit.rzz_eq_exp",
+          "note": "For arbitrary register width, real θ and selected wires, the diagonal rzz matrix is exp(−i θ Z_j Z_k/2); set θ=2c on distinct wires for the native Z-axis block."
+        }
+      ],
+      "rank": "C",
+      "target": "§3.2 and §5, Eqs. (39)–(50), (78)–(80) and Figs. 1–3: implement commuting Pauli factors in the three-axis Yoshida word and the control rotations around W."
     },
     "math": {
-      "boundary": "Preserve source printed errors with explicit derived propositions and verify smoothness, local interval and branch conditions.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Magnus moments and error, support bounds, exact commuting exponentials, conjugation correction and collective symmetry."
+      "boundary": "The universal real-coefficient Pauli ℓ¹-to-operator-norm inequality gives the direct pointwise norm estimate used in Eq. (12) before grouping one- and two-spin coefficients. The exact source grouping, time maximum, Magnus estimates, conjugation and global error remain open.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GWSpeedupYuan25/MainResults/PauliNormBound.lean",
+          "fqn": "Qatlib.Papers.GWSpeedupYuan25.MainResults.pauliExpand_opNorm_le_pauliL1",
+          "note": "All finite register sizes and all real coefficients over the tensor-product Pauli basis; applies at any fixed time before the source coefficient grouping."
+        }
+      ],
+      "rank": "C",
+      "target": "§2.1, Eq. (12): bound the Hamiltonian operator norm using Pauli coefficients. Theorems 1–5: Magnus terms, conjugation, spin symmetry and local-to-global fourth-order error."
     },
     "resource": {
       "boundary": "Use actual edge and layer schedules and retain the throughput and precision costs of acquisition where modeled.",
@@ -170,7 +184,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -695,7 +709,20 @@
   },
   "summary": "This paper develops a fourth-order Magnus-expansion algorithm for quantum simulation of many-body two-level (spin-1/2) systems governed by time-dependent, highly oscillatory Hamiltonians, motivated by liquid-state NMR control. The modeled Hamiltonian combines local real control fields with static two-site Pauli couplings. The first Magnus term is the mean Hamiltonian and yields second-order stepping; the second term adds a commutator whose O(M^3) Pauli expansion would make direct Trotterization or qubitization prohibitively deep. The authors make the two-term exponent explicit as an oriented sitewise cross-product integral plus a commutator of a weighted local vector with the coupling sum, and then eliminate the interaction commutator by conjugating a static block with a local exponential E = -2i(u.S)/h and a modified local coefficient r + 4(u x r)/h while keeping static couplings unchanged. The resulting effective Hamiltonian retains the 3M + 12|C_in| structure of the time-independent case, so existing access models apply. The paper specifies first-order Lie, second-order Strang, and fourth-order Yoshida three-axis words, compiles them into R_alpha and R_{alpha alpha} rotations with adjacent-factor fusion, and sums Magnus truncation, conjugation, and Yoshida local errors to obtain global fourth-order accuracy. Control integrals are evaluated classically to high precision, decoupling pulse resolution from the step size and allowing steps longer than the oscillation wavelength. For symmetric isotropic couplings with identical transverse controls and constant longitudinal offsets, collective-spin symmetry removes the interaction commutator, so the fourth-order circuit matches the time-independent Trotter cost; the general case needs only three additional single-qubit layers from two O(M) computed terms. Numerical NMR benchmarks report shorter depths than first-, second-, and other commutator-free fourth-order methods, with compression improving for more oscillatory pulses, although time-dependent circuits remain roughly two orders of magnitude deeper than time-independent ones. The source's norm power and time-cancellation estimates require repair, and numerical comparisons do not establish frequency-uniform constants; no proof-level audit is claimed here.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.GWSpeedupYuan25.MainResults.pauliExpand_opNorm_le_pauliL1"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Papers.QAOAScaling23.PhaseCircuit.rzz_eq_exp"
+    }
+  ],
   "title": "Quantum simulation of highly-oscillatory many-body Hamiltonians for near-term devices",
   "venue": "arXiv preprint; publication venue not separately verified",
   "year": "2023"

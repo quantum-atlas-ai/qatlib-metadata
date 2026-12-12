@@ -12,6 +12,7 @@
       "aspects": [
         "math",
         "asymptotic",
+        "circuit",
         "resource"
       ],
       "id": "c001",
@@ -72,6 +73,7 @@
       "aspects": [
         "math",
         "asymptotic",
+        "circuit",
         "resource"
       ],
       "id": "c007",
@@ -80,7 +82,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c008",
       "locator": "Section 4, Lemma 4.10 (proved in Appendix A)",
@@ -151,7 +154,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "An explicit 6/δ + 4 query cap is proved for k = ⌈2/δ⌉ repetitions, but the source-level linearity-test bound δ = Ω(min(ε, 1/12)) is kept external rather than derived.",
+      "boundary": "A model query cap of 6/δ + 4 follows for ⌈2/δ⌉ trials in Lemma 3.3. The relation δ = Ω(min(ε, 1/12)), the periodicity complexity, and the paper's classical and quantum lower bounds are unproved.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -160,22 +163,28 @@
         }
       ],
       "rank": "C-",
-      "target": "Lemma 3.3: O(1/ε) quantum queries for constant confidence."
+      "target": "Theorems 3.1 and 4.1 and their component bounds in §§3–4, including the O(1/ε) and O(log N log log N) testing bounds and classical separations, and the quantum lower bounds of Theorems 5.1–5.2."
     },
     "circuit": {
-      "boundary": "Only the involution of the reversible bit oracle is established; the coherent conditional XOR/Hadamard stages and the derived decoder law are not formalized.",
+      "boundary": "The bit oracle is involutive. On exact parity inputs the public Bernstein–Vazirani circuit implements the decoder with one query. The law for non-codewords, source §4's constrained Fourier sampling and its register semantics remain open. The three-query linearity trials in §3 are classical.",
       "covered_by": [
         {
           "coverage": "partial_support",
           "fqn": "Qatlib.Papers.QuantumProp02.bit_oracle_involutive",
           "note": "Proves that the basis action of the reversible bit oracle is self-inverse."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QAlgorithms97/MainResults/BernsteinVazirani.lean",
+          "fqn": "Qatlib.Papers.QAlgorithms97.MainResults.BernsteinVazirani.bernstein_vazirani_single_query",
+          "note": "Executes the one-query decoder on exact parity inputs and prepares the correct secret basis state."
         }
       ],
       "rank": "C-",
-      "target": "The reversible bit oracle, the linearity-check stages and the Bernstein–Vazirani decoding circuit."
+      "target": "Lemma 3.3's reversible bit-oracle and one-query Bernstein–Vazirani decoder, and §4's subroutine Q with Hadamards, value query and parity registers (Theorem 4.3 and Lemma 4.10)."
     },
     "math": {
-      "boundary": "The amplified acceptance, far-input soundness and one-sidedness are proved from a supplied one-trial rejection lower bound; the linearity-test rejection law and the Bernstein–Vazirani decoding distribution remain inputs rather than formalized derivations.",
+      "boundary": "The Hadamard-code tester's perfect acceptance and far-input soundness follow from an assumed single-trial linearity rejection bound and decoder distribution. The one-query decoder is available on exact parity inputs. The linearity estimate, general decoding law, periodicity tester and the classical and quantum lower bounds remain open.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -186,26 +195,38 @@
           "coverage": "restricted",
           "fqn": "Qatlib.Papers.QuantumProp02.hadamard_tester_correct",
           "note": "Packages the base acceptance-probability correctness statement for the Hadamard tester."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QAlgorithms97/MainResults/BernsteinVazirani.lean",
+          "fqn": "Qatlib.Papers.QAlgorithms97.MainResults.BernsteinVazirani.bernstein_vazirani_single_query",
+          "note": "Executes the one-query decoder on exact parity inputs and prepares the correct secret basis state."
         }
       ],
       "rank": "C",
-      "target": "Definitions 2.1–2.2 and Lemma 3.3: a one-sided tester for a set of Hadamard codewords under strict relative Hamming farness."
+      "target": "Definitions 2.1–2.2 and §3 Hadamard code testing and separation, §4 XOR-periodicity tester and separation, and §5 lower bounds for quantum property testing."
     },
     "resource": {
-      "boundary": "The formal budget 6/δ + 4 follows from the chosen repetition count; the per-trial rejection constant δ is supplied by the source argument rather than derived.",
+      "boundary": "The scalar cap 6/δ + 4 follows for the modeled repetition count and a supplied rejection parameter. The one-query decoder has an actual counted word on exact codewords. Queries for the full hybrid tester and the periodicity budget are not yet tied to actual executions.",
       "covered_by": [
         {
           "coverage": "restricted",
           "fqn": "Qatlib.Papers.QuantumProp02.amplified_hadamard_tester",
           "note": "States the query budget in the same acceptance model as the one-sided and far-input guarantees."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QAlgorithms97/MainResults/BernsteinVazirani.lean",
+          "fqn": "Qatlib.Papers.QAlgorithms97.MainResults.BernsteinVazirani.bernstein_vazirani_single_query",
+          "note": "The actual decoder word makes exactly one call on the exact-parity oracle interface."
         }
       ],
       "rank": "C-",
-      "target": "Count three oracle calls per linearity trial and one call for the Bernstein–Vazirani decoder in Lemma 3.3."
+      "target": "Count the classical linearity queries and one quantum decoder call of Lemma 3.3, and verify the nonadaptive query budget of the periodicity tester in Theorem 4.3 and the original property-testing query bounds."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -235,6 +256,24 @@
         "locator": "Lemma 3.3 proof, steps 1-2"
       },
       "summary": "Lemma 3.3 的证明只给出独立线性性检查次数的阶，并引用 Bernstein-Vazirani 解码；单次拒绝常数与显式放大预算保持隐含，因此论文陈述的单边检验与远输入拒绝保证在定量层面未被完整建立。"
+    },
+    {
+      "assessment": {
+        "basis": "The quantified set includes s = 0, where n₀ = N for every f. Even for fixed nonzero s, n_s is twice a Binomial(N/2, 1/2) draw, so n_s ≥ N/8 is typical. The relevant rare event for the claimed distance is some nonzero s with n_s > 3N/4, since the distance to s-periodicity is (N−n_s)/2.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c012"
+      ],
+      "classification": "counterexample",
+      "id": "e002",
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/quant-ph/0201117v1#page=5"
+        ],
+        "locator": "Definition 4.4 and Lemma 4.5, PDF p. 5"
+      },
+      "summary": "With agreement count n_s as in Definition 4.4, the event in Lemma 4.5 has probability one."
     }
   ],
   "id": "QuantumProp02",
@@ -273,6 +312,13 @@
         "c001"
       ],
       "fqn": "Qatlib.Papers.QuantumProp02.hadamard_tester_correct"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QAlgorithms97.MainResults.BernsteinVazirani.bernstein_vazirani_single_query",
+      "note": "The one-query Bernstein–Vazirani branch on a genuine Hadamard codeword."
     }
   ],
   "title": "Quantum Property Testing",

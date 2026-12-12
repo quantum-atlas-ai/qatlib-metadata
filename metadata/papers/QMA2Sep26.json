@@ -60,6 +60,7 @@
     {
       "aspects": [
         "math",
+        "circuit",
         "resource"
       ],
       "id": "c006",
@@ -129,13 +130,26 @@
       "target": "Theorem 5.4: any QMA verifier deciding AES_D with 0 <= s < c <= 1, an m-qubit witness and q queries satisfies q^2(m+1) = Omega(sqrt D); Corollary 6.2: m = Omega_{eps,delta}(sqrt D) when eps + delta < 2/3; Corollary 6.3: m = Omega_{eps,delta}(D^{1/ceil(log_{4/3}(2/eta))}) when 2/3 < eps + delta < 1 and eta = 1 - eps - delta; Lemma B.1: k = ceil(log_{4/3}(1/s)) queries with witness dimension D^k give soundness s."
     },
     "circuit": {
-      "boundary": "No permitted evidence FQN covers this dimension: the allowed declarations contain no verifier, query-model, gate or measurement objects. Only the numeric product-value bound supplying the soundness 1/3 appears; there is no formalization of the Hadamard test, the control register, the measurement {P, I - P} or the promise problem AES_D.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Proposition 5.3: AES_D has a one-query QMA(2) verifier that receives a product state and measures P via the Hadamard test on U_P = |0><0| (tensor) I + |1><1| (tensor) (I - 2P) (Eq. (8)), the control-qubit measurement realizing {P, I - P}, with completeness 1 and soundness at most 1/3."
+      "boundary": "共享矩阵线路 H–受控反射–H 对正交投影有任意大小的块语义和酉性。令其参数为 I−P，受控块恰为 I−2P，标志位 1 分支为 P。缺 AESD 见证接线、Born 概率桥、反复测试和查询运行语义。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ChannelTheory/Naimark/ProjectionControl.lean",
+          "fqn": "Qatlib.Concepts.ChannelTheory.Naimark.ProjectionControl.program_blocks",
+          "note": "取参数 I−P 后，受控项化为 I−2P，初始标志位 0 的输出块为 (I−P,P)。覆盖式 (8) 的通用矩阵子过程。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ChannelTheory/Naimark/ProjectionControl.lean",
+          "fqn": "Qatlib.Concepts.ChannelTheory.Naimark.ProjectionControl.program_unitary",
+          "note": "任意 Hermitian 幂等输入的受控反射和 Hadamard 复合是酉矩阵。适用于互补投影 I−P。"
+        }
+      ],
+      "rank": "C",
+      "target": "按式 (8) 以单个受控反射 U_P 和前后 Hadamard 实现 {P,I−P} 读出，接到 Prop. 5.3 的 AES_D 双见证线路以及 App. B 的重复验证。"
     },
     "math": {
-      "boundary": "Verified: the numeric core of Lemma 4.1 for the definition-given antisymProjector d, supported by reducedForm_numeric_bound (6v = 1 - 4t + s with 0 <= t, s <= 1 gives v <= 1/3), the membership lemma realQuadForm_mem_productValue_range and the supremum bridge productValue_le_of_bound, with tensorPair_apply fixing the product-state coordinates. Not covered: that antisymProjector is Hermitian and idempotent, hence the orthogonal projector onto the fourth exterior power; that the real-part supremum equals the source hSep; Lemmas 4.2 and 4.3; Lemma 5.5; Theorem 5.4; Lemma 6.1; Corollaries 6.2 and 6.3.",
+      "boundary": "d≥4 的四寄存器反对称矩阵在归一化乘积态上的实二次型 ≤1/3，且已接 supremum。缺正交投影与源 hSep 的接口、多项式法、分离和解纠缠器推论。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.QMA2Sep26.MainResults.lemma41_antisymmetric_productValue"
@@ -157,20 +171,42 @@
         }
       ],
       "rank": "C",
-      "target": "Lemma 4.1: for every d >= 4 the product value hSep(Pi_d^-) of the 4-copy antisymmetric projector across the (12|34) bipartition is at most 1/3; in the formalization this is both the supremum form productValue (antisymProjector d) <= 1/3 and the pointwise form realQuadForm (antisymProjector d) (tensorPair alpha beta) <= 1/3 for all normalized alpha, beta."
+      "target": "Thm. 5.1 的量子预言机分离，Thm. 5.4 的 AES_D 单见证下界，Prop. 5.3 的双见证完备性与健全性，Lemma 4.1–4.3 的反对称投影产品值和不变量，以及 §6、App. B 的解纠缠器推论。"
     },
     "resource": {
-      "boundary": "No permitted evidence FQN covers this dimension: the allowed declarations are 4-register product-value estimates over Fin 4 -> Fin d. There is no verifier record, no oracle-call accounting, and no qubit-versus-dimension convention; no realized protocol is counted.",
+      "boundary": "原文有一查、两份见证及 q/m 联合约束。canonicalAESDVerifier2 写入一查数值，RealizesQMA2 仍是接口，未证明实际调用数。",
       "covered_by": [],
       "rank": "D",
       "target": "All source cost claims are in oracle queries and witness qubits: Proposition 5.3 uses a single query and two n-qubit witnesses; Theorem 5.4 bounds q queries against an m-qubit witness; Corollaries 6.2 and 6.3 lower-bound the number m of input qubits of an (eps, delta)-disentangler; Lemma B.1 uses k queries and witness dimension D^k."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "The displayed maximum admits j=1 at D=16; the formula printed on p. 16 yields zero. Solving 5j−1≤√D gives the corrected offset +1.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c007"
+      ],
+      "classification": "typo",
+      "id": "e001",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2609.02865v1"
+        ],
+        "locator": "arXiv:2609.02865v1, Eq. (7), p. 13; proof of Theorem 5.4, p. 16, last paragraph"
+      },
+      "summary": "The proof of Theorem 5.4 prints a floor formula for the number of NO instances with the opposite sign of the offset. Equation (7) gives floor((√D+1)/5). The asymptotic estimate is unaffected."
+    }
+  ],
   "id": "QMA2Sep26",
   "relations": [],
   "source": {
@@ -242,6 +278,20 @@
       "claims": [],
       "fqn": "Qatlib.Papers.QMA2Sep26.MainResults.tensorPair_apply",
       "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.ChannelTheory.Naimark.ProjectionControl.program_blocks",
+      "note": "式 (8) 的 Hadamard 测试矩阵子过程，取互补投影并读标志位 1。"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.ChannelTheory.Naimark.ProjectionControl.program_unitary",
+      "note": "式 (8) 的通用酉性前置，仍需 AES_D 源投影及实际查询接线。"
     }
   ],
   "title": "A quantum oracle separation between QMA(2) and QMA",

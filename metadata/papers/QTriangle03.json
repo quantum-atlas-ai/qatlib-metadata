@@ -268,7 +268,7 @@
           "note": "Corollary 2 的 Õ(s(k)+(n/k)(c(k)+√k·u(k))) 打包。"
         }
       ],
-      "rank": "B-",
+      "rank": "C",
       "target": "查询复杂度随 n 的规模函数（邻接矩阵 oracle，每次 f 访问计 1 次查询）：Theorem 1 的 Õ(n^{1+ε}+n^{1+δ+ε′}+√(n^{3−ε′})+√(n^{3−min(δ,ε−δ−ε′)})) 及其 dense 特化 Õ(n^{10/7})；Theorem 4 的 Õ(n^{13/10})；Theorem 3 的 Õ(n^{2/3})；Theorem 5 与 Corollary 3 的 Õ(n^{2−2/k})；Lemma 1/2/5 的子预算。"
     },
     "circuit": {
@@ -309,7 +309,7 @@
       "target": "原文给出的 oracle 线路与寄存器过程：Generic Algorithm 的三寄存器 |A⟩|D(A)⟩|x⟩、Θ((n/r)^{k/2}) 次外层迭代与每轮 Θ(√r) 次量子行走更新、Safe Grover Search(t) 的 t 次迭代加标记校验，以及组合算法在 G′/T/E 上的查询序与递归调用；要求这些过程在指定输入上的语义与原文一致。"
     },
     "math": {
-      "boundary": "已证：sourceCombAlg 对所有 tape 的输出必为 G 的真三角形（全称声音性，无概率前提）；Theorem 1 在 0<ε<1、δ+ε′≤ε、dLo≥1 的显式窗口下给出拒绝 card·n ≤ 2·card 的联合界，即 1−O(1/n) 的 tape 质量形式；Fact 1 四支（sound / 空集必拒绝 / 失败 card 界 / 费用）与 Fact 2 双侧坏 card 界·n³ ≤ card 均已闭合；Lemma 3 的无重复 union bound 与 Lemma 4 的精确避开计数 C(n−|X|,m)/C(n,m) 成立。未闭合：Theorem 3/4/5 的『positive constant probability』在 cExp=0 时退化为右端 ≤1 的平凡失败界，库内没有把 cExp≥1 作为结构字段的定理；Theorem 5 原 hAlg 只保证 hCandRel，候选到完整 H-copy 的读出（含 n<k 必拒绝、正失败指数下至少半数种子成功）不属于原文编号陈述，由本任务补充结果 new-s-001 记录；Corollary 3 的证书族实例化仍缺；Lemma 4 印本式 (1−pq)^{n(1±O(p³+q³+1/n))} 与精确计数不符，库内以 O(p+q) 更正并记入 e003（c023），不能读作原式成立。",
+      "boundary": "组合算法已证明逐 tape 声音性，并在指定规模窗口和安全 Grover、promised-edge 搜索能力输入下给出拒绝概率界。Theorem 3 的图碰撞在 n>0、求解器失败指数至少为 1 且存在标记边时，均匀种子成功率至少 1/2。Theorem 5 的补充读出在相同的正失败指数条件下可返回完整图样。仍缺原模型中供 Theorems 1、3–5 使用的通用求解器及其成功保证、Theorem 4 的无条件常数成功率和 Corollary 3 的证书族实例。Lemma 4 的精确比率与印本估计的差异见 e003。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -345,13 +345,18 @@
           "coverage": "restricted",
           "fqn": "Qatlib.Concepts.WalkSearch.Primitives.emptyProb_eq_choose_ratio",
           "note": "Lemma 4 的精确避开概率恒等式，用于更正印本误差指数。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QTriangle03.CollisionSearch.gc_uniform_success_probability_ge_half",
+          "note": "定理 3 的成功概率支。统一常数 1/2 条件于 n>0、存在标记边及求解器正失败指数。"
         }
       ],
-      "rank": "B-",
+      "rank": "C",
       "target": "对 n 结点无向图 G 的 Triangle 判定/搜索（oracle 为邻接矩阵 f，输出一个三角形或拒绝）：G 无三角形时必拒绝，有三角形时以 1−O(1/n)（组合算法）或正常数概率（行走算法）输出 G 的真三角形；并覆盖 Theorem 3/4/5 的碰撞与图样副本能力端点，以及 Fact 1–6、Lemma 1–5 的声音性与概率界。"
     },
     "resource": {
-      "boundary": "计费已核对到逐 tape：CombOut.queries(sourceCombAlg …) ≤ sourceCombinatorialBudget（sourceCombAlg_allocated_cost），preparationScan_cost 给 |vs|·(n+neighborhoodFee n sgs) 的逐点账，classifyScanBudgeted_cost 给两层费，Theorem 3/4/5 与 Corollary 2 给 κ·polylog·n^α 的显式常数（2、2^16、2^16），third_vertex_readout_guarantee 给第三点读出的单步费用。缺口：原文的 qubit 工作空间 O(log n) / O(n) 没有任何 Lean 声明（库内只访问经典查询，不建量子寄存器空间账）；Theorem 5 的费用含固定 qH，不是源 headline 计费；能力常数 κ 与 cExp 未固定，Õ 的隐藏常数只能读到 2^24 等具体因子；Lemma 1 的 EdgeTriSearch 是能力记录，未给原生振幅放大实现，其 √|E|+√(n|G∩E|) 计费条件于能力提供的 charges 字段。",
+      "boundary": "已有组合算法和若干子程序的逐 tape 查询账，稠密图特化与行走程序给出含能力常数的显式查询上界。EdgeTriSearch 和碰撞子程序的原生实现仍缺，Theorem 5 当前查询账含 qH，尚未闭合源复杂度。两种算法的工作空间均无执行账本。图样候选读出的加性查询账属于补充结果。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -384,12 +389,12 @@
           "note": "Corollary 2 的显式查询费用。"
         }
       ],
-      "rank": "B-",
-      "target": "按 oracle 查询计数：Theorem 1 每个 tape 的查询总账（四项之和 × polylog 与能力常数）、Lemma 1 的 Õ(√|E|+√(n|G∩E|))、Lemma 2 的 Õ(n)/点、分类两步的 Õ(n^{1+δ+ε′})、Theorem 3/4/5 的查询预算，以及候选读出的加性 (k−1)²+n(2(k−1)+1)；另含源文声明的量子工作空间：第一算法 O(log n) qubits（另 O(n²) 经典位），第二算法 O(n) qubits。"
+      "rank": "C",
+      "target": "按邻接矩阵预言机每次访问计一次查询，核对 Theorems 1、3–5 及其子程序的查询预算。另核对摘要与 §1 的空间预算，组合算法 O(log n) 量子比特和 O(n²) 经典位，行走算法 O(n) 量子比特。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [

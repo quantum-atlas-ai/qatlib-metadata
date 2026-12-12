@@ -209,14 +209,29 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The only asymptotic statement with an actual algorithm behind it is the Lemma 1 subroutine: its expected oracle-call rate is bounded by an explicit constant times sqrt(|I|/|A|), i.e. the source's O(sqrt(n/t)) in the same unit. Nothing asymptotic is proved for formula evaluation: mainBound and pruningBound are defined real functions and the four lemmas only record min-arithmetic, so they confer no operational credit. The Theta(min{n,S,n^{1/2}G^{1/4}}) characterisation, the depth refinements and the lower-bound composition are all absent; the lower-bound side additionally lacks the adversary product bound required by Lemma 4.",
+      "boundary": "Lemma 1 是已有实际算法与规模查询界的子任务。最小预算组合接受三个算法作为假设。已证的负权对抗分块下界缺同一查询模型与电路组装。公式及定深主要界仍未闭合。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.ReadManyQry11.MainResults.lemma1_search_conclusions"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ReadManyQry11/MainResults/UnknownCountSearch.lean",
+          "fqn": "Qatlib.Papers.ReadManyQry11.MainResults.lemma1_search_conclusions",
+          "note": "For a nonempty marked set, genuine terminal probability and expected query clock ≤ (29/2)√(N/t)."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ReadManyQry11/MainResults/QueryTransfer.lean",
+          "fqn": "Qatlib.Papers.ReadManyQry11.MainResults.query_budget_min",
+          "note": "Combines three genuine bounded-error program witnesses into the minimum of n, √S, and n^(1/2)G^(1/4). Existence of the three candidates is assumed."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/AdversaryBounds/AdvDuality/GeneralAdversaryNegativeWeightComposition.lean",
+          "fqn": "Qatlib.Concepts.AdversaryBounds.AdvDuality.source_negative_adversary_composition_lower",
+          "note": "Lower bound for the negative adversary value on actual block inputs at positive costs and nonconstant observable inner outputs. A bridge to the source formula circuit and Q remains."
         }
       ],
       "rank": "C-",
-      "target": "Scaling of query complexity in the paper's parameters with its computational model: O(sqrt(n/t)) expected queries for unknown-count marked-item search (Lemma 1); O(min{n, S, n^{1/2}G^{1/4}}) for read-many formula evaluation (Theorem 2) and the matching Omega (Theorem 3); O-tilde refinements for fixed depth k >= 3 and depth 2 (Theorem 4, Corollary 1), and O(min{n, n^{1/2}G^{1/4}}) for bounded-fanout AC0 (Corollary 2)."
+      "target": "Expected O(√(n/t)) marked-item search, matching O/Ω(min{n, √S, n^(1/2)G^(1/4)}) formula evaluation in Theorems 2–3, and depth-dependent bounds."
     },
     "circuit": {
       "boundary": "The model vocabulary exists and is faithful to the paper: a topologically ordered gate list with well-formedness, eval/evalAll, gateCount counting only and/or gates, depth, gate fanout, formula and monotonicity predicates, top-gate predicates, double-input encoding and formula size with multiplicity. No construction theorem is proved: De Morgan normalisation with cost preservation, wire substitution and gate merging, and the onto / element-distinctness circuit families are all missing. The only proved circuit statements are negative domain diagnostics: no_top_at_zero shows a monotone zero-gate circuit cannot carry a prescribed top gate, and zero_normal_fail exhibits the valid zero-gate input circuit on which the legacy Lemma 3 contract fails. Rank D+ rather than C because no partial construction result of the source is closed.",
@@ -232,40 +247,52 @@
       "target": "The paper's circuit-level constructions on its DAG model (source vertices are input bits, internal vertices are and/or/not gates, inputs may fan out but gates may not): Lemma 3 monotone normal form giving f' with 2n_f inputs, size at most 2G, same depth k, a prescribed top gate, and Q(f) <= Q(f'); Lemma 4 composition with n_h = 4 n_f n_g, depth k_f + k_g - 1, size at most 2G_f + 4 n_f G_g and Q(h) = Omega(Q(f)Q(g)), plus formula size S_f S_g when k_g = 1; and the depth-2 / AC0b circuit families of Theorem 5, Corollary 1 and Corollary 2."
     },
     "math": {
-      "boundary": "Proved and reusable: the model of read-many formulas with size/gateCount/depth and the paper's G < S convention; Lemma 1 in full substance by reuse of the BBHT contract, with uniform output on the marked set, expected Grover-iteration cost at most (9/2)sqrt(|I|/|A|) and expected Boolean-query clock at most (29/2)sqrt(|I|/|A|), plus a finite-budget timeout replacing 'runs indefinitely' when nothing is marked; Lemma 2's correctness clause up to a free size bound; the Boolean matrix product decision predicate over the three matrices; and the four closed min-arithmetic inequalities behind Theorem 2's min. Not proved: any operational formula-evaluation algorithm achieving Theorem 2's bound, any query lower bound (Theorem 3, the Lemma 4 composition, Theorem 4-5, Corollary 1), the bmpv verifier and the Omega(n^{19/18}) bound (Theorem 7), and Lemma 2's query cost (its Lean record stores cost in a free real field and is satisfiable with zero queries).",
+      "boundary": "已证真实的 BBHT 终止分布及期望查询界、给定三种真实算法的最小预算组合，以及带费用负权对抗值的分块下界。旧剪枝接口可预知 f.eval 并填零查询，不能证明 Lemma 2 的算法。缺实际剪枝、公式上下界的模型衔接、固定深度及矩阵乘积承诺。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.ReadManyQry11.MainResults.lemma1_search_conclusions"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ReadManyQry11/MainResults/UnknownCountSearch.lean",
+          "fqn": "Qatlib.Papers.ReadManyQry11.MainResults.lemma1_search_conclusions",
+          "note": "For a nonempty marked set, genuine terminal probability and expected query clock ≤ (29/2)√(N/t)."
         },
         {
-          "fqn": "Qatlib.Papers.ReadManyQry11.MainResults.lemma1_empty_set_timeout"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ReadManyQry11/MainResults/QueryTransfer.lean",
+          "fqn": "Qatlib.Papers.ReadManyQry11.MainResults.query_budget_min",
+          "note": "Combines three genuine bounded-error program witnesses into the minimum of n, √S, and n^(1/2)G^(1/4). Existence of the three candidates is assumed."
         },
         {
-          "fqn": "Qatlib.Papers.ReadManyQry11.MainResults.Formula.gateCount_lt_size"
-        },
-        {
-          "fqn": "Qatlib.Papers.ReadManyQry11.MainResults.Formula.size_ge_two_of_gateCount_pos"
-        },
-        {
-          "fqn": "Qatlib.Papers.ReadManyQry11.MainResults.lemma2_formula_pruning"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/AdversaryBounds/AdvDuality/GeneralAdversaryNegativeWeightComposition.lean",
+          "fqn": "Qatlib.Concepts.AdversaryBounds.AdvDuality.source_negative_adversary_composition_lower",
+          "note": "Lower bound for the negative adversary value on actual block inputs at positive costs and nonconstant observable inner outputs. A bridge to the source formula circuit and Q remains."
         }
       ],
       "rank": "C",
-      "target": "Bounded-error quantum query complexity Q(f) (error 1/3) of read-many formulas over {and,or,not} with unbounded fan-in: the upper bound O(min{n, S, n^{1/2}G^{1/4}}) of Theorem 2, its matching lower bound of Theorem 3, the depth-3/depth-2 refinements (Theorem 4, Theorem 5, Corollary 1), and the bmpv application (Theorem 6). Sub-targets: Lemma 1's high-probability marked-index output with O(sqrt(n/t)) expected queries, and Lemma 2's pruning correctness f'(x) = f(x) with formula size O(n sqrt(G))."
+      "target": "Nonempty marked-item search (Lemma 1), operational formula pruning (Lemma 2), matching formula query bounds (Theorems 2–3), constant-depth refinements and Boolean matrix product verification."
     },
     "resource": {
-      "boundary": "Only the search subroutine has an exact count: expected Boolean-query clock (29/2)sqrt(N/t) and expected Grover iterations (9/2)sqrt(N/t), in oracle calls. The pruning stage has no honest count: its Lean record stores queries as a free real field with a pointwise existential output chosen with knowledge of f.eval, so the literal theorem is discharged with queries = 0 and sizeBound = 1 and cannot be read as the source's O(n^{1/2}G^{1/4}). No gate-count lower bound (Corollary 3, Theorem 8) is proved, and no budget for the min of Theorem 2 is derived.",
+      "boundary": "Lemma 1 对非空标记集给出两个期望上界，(29/2)√(N/t) 布尔查询与 (9/2)√(N/t) Grover 轮。给定三套算法可合并预算。缺剪枝的实际查询账和输出大小证明，以及门数下界。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.ReadManyQry11.MainResults.lemma1_search_conclusions"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ReadManyQry11/MainResults/UnknownCountSearch.lean",
+          "fqn": "Qatlib.Papers.ReadManyQry11.MainResults.lemma1_search_conclusions",
+          "note": "For a nonempty marked set, genuine terminal probability and expected query clock ≤ (29/2)√(N/t)."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ReadManyQry11/MainResults/QueryTransfer.lean",
+          "fqn": "Qatlib.Papers.ReadManyQry11.MainResults.query_budget_min",
+          "note": "Combines three genuine bounded-error program witnesses into the minimum of n, √S, and n^(1/2)G^(1/4). Existence of the three candidates is assumed."
         }
       ],
       "rank": "C-",
-      "target": "The paper's billed costs in oracle calls: Lemma 2's O(n^{1/2}G^{1/4}) queries for pruning plus O(n sqrt(G)) returned formula size; Lemma 1's O(sqrt(n/t)) expected queries; Theorem 2's min over the three budgets {n, sqrt(S), n^{1/2}G^{1/4}}; and the classical gate-count lower bounds of Corollary 3 and Theorem 8, which count and/or gates of formulas."
+      "target": "Paid calls in Lemmas 1–2 and Theorem 2, and the classical AND/OR gate lower bounds of Corollary 3 and Theorem 8."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -698,6 +725,13 @@
       "claims": [],
       "fqn": "Qatlib.Papers.ReadManyQry11.MainResults.zero_normal_fail",
       "supplemental": "s009"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.AdversaryBounds.AdvDuality.source_negative_adversary_composition_lower",
+      "note": "Negative adversary composition lower bound is a supporting step. The Boolean-Q and circuit construction of Lemma 4 are not part of its type."
     }
   ],
   "title": "The quantum query complexity of read-many formulas",

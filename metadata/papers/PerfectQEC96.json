@@ -37,7 +37,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "resource"
       ],
       "id": "c004",
       "locator": "p.2, Eq. (4) and surrounding discussion",
@@ -86,7 +87,8 @@
     {
       "aspects": [
         "math",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c010",
       "locator": "p.3-4, decoding discussion, Table 1 and Figures 1a-1b",
@@ -108,23 +110,35 @@
       "reason": "The source states no time, query, gate, sample or space complexity as a function of input size or precision; the p -> 0 fidelity 1 - c p^2 + ... on p. 4 is a physical error/fidelity statement belonging to math, not an algorithmic asymptotic claim."
     },
     "circuit": {
-      "boundary": "A concrete stabilizer lookup decoder and recovery channel are proved for weight-at-most-one Pauli inputs. No Lean gate word models the Figure 1 rotations, the controlled-NOT and conditional phase gates, the inverse encoder stage, or the four-bit Table 1 output register process.",
+      "boundary": "实际五线整数门词包含 Hadamard、CNOT 和条件相位。两逻辑基输入上的码字、十六行逆序解码、四位 syndrome 与条件恢复均已验证，另已核对与印刷表格的整体分支符号差异。仍缺把共同归一化、任意复振幅的线性扩张及测量反馈写成一个物理信道定理。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.PerfectQEC96.five_decode"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/PerfectQEC96/Construction/SourceSyndromes.lean",
+          "fqn": "Qatlib.Papers.PerfectQEC96.Construction.source_encoder_codewords",
+          "note": "Fig. 1a 的整数门词在两个逻辑基输入上分别产生 Eq. (6) 的码字，省略统一 Hadamard 归一化。"
         },
         {
-          "fqn": "Qatlib.Papers.PerfectQEC96.Construction.source_encoder_codewords"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/PerfectQEC96/Construction/SourceSyndromes.lean",
+          "fqn": "Qatlib.Papers.PerfectQEC96.Construction.source_syndrome_table",
+          "note": "按 Fig. 1b 逆序执行门词，逐项验证 Table 1 的四位标签和逻辑动作。"
         },
         {
-          "fqn": "Qatlib.Papers.PerfectQEC96.Construction.source_syndrome_table"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/PerfectQEC96/Construction/SourceSyndromes.lean",
+          "fqn": "Qatlib.Papers.PerfectQEC96.Construction.source_recovery_table",
+          "note": "对两逻辑基输入和全部误差行，按 syndrome 选择局部修正后恢复逻辑位，显式保留公共比例与分支整体符号。"
         },
         {
-          "fqn": "Qatlib.Papers.PerfectQEC96.Construction.source_recovery_table"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/PerfectQEC96/Construction/SourceSyndromes.lean",
+          "fqn": "Qatlib.Papers.PerfectQEC96.Construction.source_syndromes_distinct",
+          "note": "十六个错误行映入互异的四位 syndrome。"
         }
       ],
-      "rank": "C",
-      "target": "Implement and verify the Figure 1a encoder, its inverse Figure 1b decoder, all sixteen Table 1 syndromes and the five possible final unitary corrections for arbitrary alpha|0> + beta|1>."
+      "rank": "B",
+      "target": "验证 Fig. 1a 编码、Fig. 1b 逆序解码与 Table 1 syndrome 读出和条件恢复，适用于任意逻辑输入。"
     },
     "math": {
       "boundary": "The formal development covers a signed stabilizer presentation, exact code-space dimension and distance, and recovery of each fixed signed weight-at-most-one Pauli error on a pure code-state outer product. It does not cover arbitrary complex linear combinations of errors, mixed or environment channels, reference systems, the Eq. (5) support and uniqueness analysis, or the small-p fidelity expansion.",
@@ -143,27 +157,30 @@
       "target": "Verify the five-qubit encoding for the general one-qubit environment interaction of Eqs. (2)-(3), coherent recovery of the logical two-dimensional space, the orthogonality conditions of Eq. (5), and the perfect-fidelity and 1 - c p^2 + ... discussion on pp. 2-4."
     },
     "resource": {
-      "boundary": "The fixed construction has five physical register indices, four independent stabilizer generators, logical dimension two and distance three. There is no universal-n proof of Eq. (4) or of five-qubit minimality in Lean.",
+      "boundary": "已构造五线、逻辑维数二、距离三的代码。实际门词经四位 syndrome 区分全部十六个误差行。尚缺从一般正交误差子空间推出 Eq. (4) 及五比特最小性的证明。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.PerfectQEC96.five_params"
         },
         {
-          "fqn": "Qatlib.Papers.PerfectQEC96.five_dim"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/PerfectQEC96/Construction/SourceSyndromes.lean",
+          "fqn": "Qatlib.Papers.PerfectQEC96.Construction.source_syndrome_table",
+          "note": "按 Fig. 1b 逆序执行门词，逐项验证 Table 1 的四位标签和逻辑动作。"
         },
         {
-          "fqn": "Qatlib.Papers.PerfectQEC96.five_dist"
-        },
-        {
-          "fqn": "Qatlib.Papers.PerfectQEC96.five_indep"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/PerfectQEC96/Construction/SourceSyndromes.lean",
+          "fqn": "Qatlib.Papers.PerfectQEC96.Construction.source_syndromes_distinct",
+          "note": "十六个错误行映入互异的四位 syndrome。"
         }
       ],
       "rank": "C",
-      "target": "Verify the physical-qubit accounting in Eq. (4): 2(3n+1) <= 2^n, with n = 5 the least n saturating the bound, and exhibit the code using five qubits."
+      "target": "核对 Eq. (4) 的物理比特下界与五比特实现，以及 Fig. 1/Table 1 的四位 syndrome 读出。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -201,12 +218,12 @@
         "circuit"
       ],
       "basis": {
-        "locator": "arXiv:quant-ph/9602019v1, Fig. 1a/1b and Table 1",
-        "note": "Finite decoder certificate of the printed syndrome table rather than a proof of the encoder circuit semantics for general amplitudes."
+        "locator": "arXiv:quant-ph/9602019v1, Figs. 1a–1b and Table 1",
+        "note": "在两逻辑基输入上逐行比较逆序门词与印刷符号。"
       },
       "id": "s001",
-      "scope": "Sixteen fixed weight-at-most-one error labels on the two logical basis inputs; integer-amplitude normalization convention; no general input state, no gate-level word.",
-      "statement": "For the original five-wire encoder and its inverse decoder, the sixteen syndrome rows, logical recovery, and the printed global phase difference are verified on the two logical basis inputs with integer amplitudes (three Hadamards share a common normalization extracted from the integer amplitudes; fixed single-wire Pauli and identity errors)."
+      "scope": "差异针对固定 Pauli 误差行及整数门系数约定，逐行整体符号不改变该行的物理 syndrome 或恢复后的逻辑态。",
+      "statement": "按 Fig. 1 的门词计算，Table 1 中 syndrome 15、5、3、8、4、2、14、9 的分支整体符号与印刷表不同。"
     },
     {
       "aspects": [
@@ -258,14 +275,19 @@
       "supplemental": "s002"
     },
     {
-      "claims": [],
+      "claims": [
+        "c007",
+        "c010"
+      ],
       "fqn": "Qatlib.Papers.PerfectQEC96.Construction.source_encoder_codewords",
-      "supplemental": "s001"
+      "note": "Fig. 1a 的整数门词在两个逻辑基输入上分别产生 Eq. (6) 的码字，省略统一 Hadamard 归一化。"
     },
     {
-      "claims": [],
+      "claims": [
+        "c010"
+      ],
       "fqn": "Qatlib.Papers.PerfectQEC96.Construction.source_errors_complete",
-      "supplemental": "s001"
+      "note": "五条物理线上的全部非平凡单线 Pauli 均在表中。"
     },
     {
       "claims": [],
@@ -273,19 +295,25 @@
       "supplemental": "s001"
     },
     {
-      "claims": [],
+      "claims": [
+        "c010"
+      ],
       "fqn": "Qatlib.Papers.PerfectQEC96.Construction.source_recovery_table",
-      "supplemental": "s001"
+      "note": "对两逻辑基输入和全部误差行，按 syndrome 选择局部修正后恢复逻辑位，显式保留公共比例与分支整体符号。"
     },
     {
-      "claims": [],
+      "claims": [
+        "c010"
+      ],
       "fqn": "Qatlib.Papers.PerfectQEC96.Construction.source_syndrome_table",
-      "supplemental": "s001"
+      "note": "按 Fig. 1b 逆序执行门词，逐项验证 Table 1 的四位标签和逻辑动作。"
     },
     {
-      "claims": [],
+      "claims": [
+        "c010"
+      ],
       "fqn": "Qatlib.Papers.PerfectQEC96.Construction.source_syndromes_distinct",
-      "supplemental": "s001"
+      "note": "十六个错误行映入互异的四位 syndrome。"
     },
     {
       "claims": [],

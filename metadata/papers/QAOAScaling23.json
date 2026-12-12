@@ -175,7 +175,8 @@
     {
       "aspects": [
         "math",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c017",
       "locator": "Four-body Z rotation compilation",
@@ -319,7 +320,7 @@
       "target": "Theorem 1's gate complexity O(poly(N) log(1/delta) M); the main-text TTS definitions 1/popt direct shots and Theta(N^2)/popt including the phase-oracle prefactor; and Table 1's fitted bases 1.46^N for QAOA, 1.21^N for QAOA+QMF, 1.34^N for memetic tabu and 1.73^N for branch-and-bound, with depth saturation beyond p about 12."
     },
     "circuit": {
-      "boundary": "Substantial circuit-level results exist: the LABS phase operator is diagonal with phase exp(-i*gamma*printedEnergy(s)) and unitary; each four-body rotation equals CNOT-conjugation of an RZZ and is realized by a 5-gate unitary word (4 CNOT + 1 RZZ, zero queries); phase terms commute, any permutation preserves the word matrix, and greedy ordering emits a permutation with the same matrix; the mixer is a product of site rotations, preparation is unitary, and every non-identity single-qubit Pauli is detected by at least one global parity check. Not covered: assembling all phase terms into one circuit word equal to labsPhaseOperator, the full QAOA circuit with total gate counts, the coherent ancilla sandwich and density-state readout (c021, c024), the printed blanket odd-weight detection guarantee (the library's commutation results include odd-weight Paulis commuting with both checks), and hardware transpilation.",
+      "boundary": "公开证明包括混合器分解、对角相位定义、Fig. S14 四体局部门词、贪心排序的项级置换，以及 Pauli 检查的对易判据与单位置检错。完整相位门词与目标 LABS 相位的等价、完整算法的阈值预言机组合、Fig. S16 双检查的相干门词和密度态读出仍缺。印刷的奇重量普适声明有公开反例。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -382,7 +383,7 @@
           "note": "Every non-identity single-qubit Pauli anticommutes with at least one global parity check."
         }
       ],
-      "rank": "B-",
+      "rank": "C",
       "target": "Fig. 1D and Eq. (5): |+>^N preparation followed by p alternating diagonal phase layers and mixer layers, then computational-basis measurement; SI §B: each four-body Z rotation as four CNOTs plus one native RZZ, with diagonal-term reordering, CNOT cancellation and greedy ordering (Algorithm 2); SI §C: coherent global-X/global-Z parity-check sandwich with ancilla readout for error detection."
     },
     "math": {
@@ -441,7 +442,7 @@
       "target": "Fixed source Theorem 1 (Methods §I, pp. 10-11) with Algorithm 1: a constant-depth QAOA state whose overlap with the optimal LABS string is at least 1/sqrt(popt), fed to thresholded exponential search with a paid query cap and fresh outer repetition, outputs a global minimizer with probability at least 1-delta using O(poly(N) log(1/delta) M) calls to U_QAOA and V_LABS; plus the LABS objective definitions Eqs. (1)-(3) and the biased-descent visit law q_j/Q_j (Eqs. S5-S6)."
     },
     "resource": {
-      "boundary": "Proved in the library's macro/word units: B >= 15*C*N/sqrt(popt q) (LABS 37500*N/sqrt(q0)) gives failure at most delta with pathwise totalPaid at most ceil(log2(1/delta))*B; expected initialized paid cost at most 4*C*N/sqrt(popt); the five ledgers are each at most 1000/sqrt(Q) with aggregate at most 5000/sqrt(Q); the amplification word has exact query/gate counts; and direct-shot mean 1/popt and tail (1-popt)^m are derived. The source's 3CMN inner cap is replaced by 15CMN with an explicit initial fee at most C*N. Not covered: basic-gate/T-count accounting, the Theta(N^2) phase-oracle prefactor, and the hardware about 7.5*10^5 two-qubit-gate estimate.",
+      "boundary": "已证有限 PMF 下按计费树的路径上界与置信放大、五类搜索账本期望、直接 shots 的期望与尾界，以及 Fig. S14 局部词的 5 个门与零查询。仍缺阈值 LABS 可逆 oracle 的实际门账本、总门复杂度 O(poly(N)log(1/δ)M)、Θ(N²) 每轮相位成本与真机两比特预算。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -484,14 +485,20 @@
           "file": "Qatlib/Papers/QAOAScaling23/QuantumPrep/SourcePreparation.lean",
           "fqn": "Qatlib.Papers.QAOAScaling23.qaoaSampling_tts",
           "note": "Independent direct shots from the actual prepared state have mean 1/popt and tail (1-popt)^m."
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/QAOAScaling23/PhaseCircuit/FourBody.lean",
+          "fqn": "Qatlib.Papers.QAOAScaling23.PhaseCircuit.figureS14_resources",
+          "note": "局部四体块计 4 个 CNOT 和 1 个 RZZ，零查询。"
         }
       ],
-      "rank": "B",
+      "rank": "C",
       "target": "Algorithm 1's resource contract: M >= 1/sqrt(popt) with O(log(1/delta) M) calls to U_QAOA/V_LABS and inner-loop cap 3CMN; main-text TTS 1/popt direct shots and Theta(N^2)/popt; five-ledger query/bit/validation/preparation/macro accounting; hardware estimates about 10^3 two-qubit gates at N = 18 and about 7.5*10^5 at N = 67, p = 12."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1126/sciadv.adm6761",
@@ -556,6 +563,33 @@
         "locator": "c001: Theorem1: QAOA-assisted minimum finding；c004: Expected merit factor versus shifted Hamiltonian inverse；c008: Lemma1: exponential quantum search；c010: Biased-descent visit probability；c011: Actual expected paid search cost；c013: Independent outer amplification of success"
       },
       "summary": "振幅与概率、LABS 能量平移/缩放及局部搜索常数需区分，属局部数值/分析修正；不把实验经验优势冒充普适证明，也未证实际实验受损。"
+    },
+    {
+      "assessment": {
+        "basis": "对 X⊗4，Y 和 Z 各贡献一次反对易。对 Z⊗4，X 和 Y 各贡献一次反对易。两个全局检查在宽度 4 本身也对易。固定公开声明同时证明重量和三条对易关系。",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c023"
+      ],
+      "classification": "counterexample",
+      "id": "e002",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/QAOAScaling23/ParityChecks/GlobalPauli.lean",
+          "fqn": "Qatlib.Papers.QAOAScaling23.ParityChecks.xyzi_commutes_both"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2308.02342v2"
+        ],
+        "locator": "SI §C, Fig. S16 and final parity-check claim, PDF pp. 30–31"
+      },
+      "summary": "重量为 3 的 X⊗Y⊗Z⊗I 与偶数宽度的两个全局检查均对易，推翻所有奇重量 Pauli 必可检测的断言。"
     }
   ],
   "id": "QAOAScaling23",

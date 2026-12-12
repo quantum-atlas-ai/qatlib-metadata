@@ -150,7 +150,7 @@
       ],
       "id": "c015",
       "locator": "Appendix K, PDF pp. 28–29, Eqs. (88)–(90)",
-      "statement": "Draw global Clifford U, measure rotated copies in the computational basis and store a stabilizer snapshot. Average snapshots form the global shadow channel, and applying its affine inverse to trace-one snapshots gives (d+1)U†|b⟩⟨b|U−I."
+      "statement": "Draw global Clifford U, measure rotated copies in the computational basis and store a stabilizer snapshot. Average snapshots form the global shadow channel, and applying its affine inverse to trace-one snapshots gives (d+1)U†|b⟩⟨b|U−I. Appendix K prints an extra factor d=2^n in the denominator of Eq. (89). The Born-weighted snapshot and the trace-one inverse given immediately below require (ρ+Tr(ρ)I)/(d+1)."
     },
     {
       "aspects": [
@@ -193,35 +193,97 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Holds in the weak-noise regime p=O(1/n) with polylog depth, compact beta domain and stated confidence budgets; constants, cluster factors and iteration caps are not audited.",
+      "boundary": "The one-snapshot model proves a normalized channel and an unbiased score. No QCA approximation, simultaneous concentration in this learning pipeline, optimization-runtime estimate or noisy-depth lower bound is instantiated for the source.",
       "covered_by": [],
       "rank": "D",
-      "target": "Shadow approximation error sqrt(LR n^2 log n/N) with N=LR n^2 log n/eps^2, logarithmic binary-search depth decisions, and GP-UCB average regret O(sqrt((N^2 log^2 T+N log T log(1/delta))/T))."
+      "target": "Prove the QCA approximation and size bounds of Theorem 1, the learning-time and target-copy upper bounds of Theorem 2, and the weak-noise copy lower bound of Theorem 3."
     },
     "circuit": {
-      "boundary": "Would need the acyclic wire graph, the noisy-Ising program instance and an independent ideal/noisy pair at each shared gate; no such formalization is present.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "QCA causal-slice witness family, one shared target shadow reused across all candidate projectors, single-copy global-Clifford shadow with inverse (d+1)U^dagger|b><b|U-I, and the LS gate-count upper bound."
+      "boundary": "The actual joint law of a sampled unitary and its Born outcome is normalized, and its averaged back-conjugated register projector has a proved channel formula under the moment hypothesis. No concrete n-qubit Clifford sampler, QCA gate schedule, multi-shot reuse algorithm or composed depth decision is proved.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/CliffordBasisShadowChannelSubgoalHuan.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.clifford_basis_record_mass_one",
+          "note": "Normalizes the rotation-plus-basis-measurement record law."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/CliffordBasisShadowChannelSubgoalHuan.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.clifford_actual_channel",
+          "note": "Derives snapshot-channel semantics from the same actual measurement law under the moment identity."
+        }
+      ],
+      "rank": "C-",
+      "target": "Realize the QCA causal slices and Algorithm 1's shared measurement of copies of the unknown state: unitary rotation, computational-basis readout and the back-conjugated snapshot."
     },
     "math": {
-      "boundary": "Assumes gate-independent time-invariant Pauli noise, QCA two-in/two-out acyclic architecture, a shared ideal reference copy and 1<F<d^2; no paper-scoped formal entry exists yet.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Exact projector-bias witness 1-1/d, two-copy overlap recurrence s_r-1/d=[(F-1)/(d^2-1)](s_{r-1}-1/d) with F=sum_l|Tr K_l|^2, and the D_2 contraction lower bound m>=(1-p)^(-2cR)(1-delta)^2/(2n)."
+      "boundary": "The shared public model gives the normalized one-copy Born shadow channel and the unbiased observable estimate, conditional on the ensemble moment identity. This is the one-snapshot expectation step used to score QCA candidate projectors. The global Clifford ensemble instantiation, simultaneous confidence, causal-slice witness, and source weak-noise depth guarantees remain open.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/CliffordBasisShadowChannelSubgoalHuan.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.clifford_actual_channel",
+          "note": "Identifies the normalized Born-weighted channel under the second-moment identity."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/CliffordBasisShadowChannelSubgoalHuan.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.clifford_unbiased_of_actual_channel",
+          "note": "Proves the inverse snapshot gives an unbiased trace estimate for any observable under the normalized channel."
+        }
+      ],
+      "rank": "C-",
+      "target": "Formalize the QCA witness and depth classification, the paired ideal/noisy overlap and Rényi-2 contraction, and the normalized shadow estimator used jointly across candidate projectors."
     },
     "resource": {
-      "boundary": "Counts are asymptotic and leave state draws, matrix operations and subroutine calls implicit; the lower bound relies on the stated per-layer noise convention.",
+      "boundary": "The shared model verifies one rotation and basis measurement at the level of its Born record. It supplies no ledger for QCA training circuits, shared target copies, depth decisions or worst-case sample use in the source learner.",
       "covered_by": [],
       "rank": "D",
       "target": "N=LR n^2 log n/eps^2 labelled candidate circuits, O(n^2 L Rtilde log n log(1/delta)/eps^4) target copies, poly(n,Rtilde,1/eps) quantum and classical time, and O(log n) binary-search calls."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "For every sampled unitary the normalized input has Born weights summing to one and each rotated basis projector has trace one. The displayed RHS instead has trace 1/d for d=2^n>1. Removing the extra factor d agrees with the displayed trace-one inverse and the existing Lean model subject to its ensemble hypotheses.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c015"
+      ],
+      "classification": "typo",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/CliffordBasisShadowChannelSubgoalHuan.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.clifford_actual_channel"
+        },
+        {
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/CliffordBasisShadowChannelSubgoalHuan.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.clifford_basis_record_mass_one"
+        },
+        {
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/CliffordBasisShadowChannelSubgoalHuan.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.clifford_unbiased_of_actual_channel"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2303.17813v4#page=29"
+        ],
+        "locator": "Appendix K, PDF p. 29, Eqs. (88)–(90) and the inverse directly below Eq. (89)"
+      },
+      "summary": "Eq. (89) prints an extra factor 2^n in the denominator of the Born-averaged shadow channel."
+    }
+  ],
   "id": "WeakNoisy23",
   "relations": [
     {
@@ -588,7 +650,29 @@
   },
   "summary": "The paper asks how to predict the circuit complexity of a weakly noisy n-qubit state, given poly(n) copies, when the state is produced by a polylog-depth circuit subject to gate-independent Pauli noise of strength O(1/n). It transfers the strong state-complexity witness of Brandao et al. to a limited-structured (LS) notion: a state is simple when some projector generated by a depth-R circuit in a fixed quantum cellular automaton (QCA) architecture has trace-distance bias at least 1-1/d-eps from the maximally mixed state. The central structural result approximates the exponentially large QCA projector family by beta-weighted statistics of N=LR n^2 log n/eps^2 random training circuits, so the decision problem becomes optimization of a linear risk over a compact beta set. Combining this with a single shared classical-shadow representation of the target state, kernel ridge regression and GP-UCB search, the authors obtain a poly(n,Rtilde,1/eps) quantum and classical learning algorithm that binary-searches the depth and certifies an LS gate-count upper bound or rejects on a separated lower promise. A matching lower bound m >= (1-p)^(-2cR)(1-delta)^2/(2n), derived from D_2 relative-entropy contraction under local Pauli noise, shows the sample cost grows linearly in the noisy depth, making the algorithm near-optimal in Rtilde. The guarantees are asymptotic and rest on the weak-noise, polylog-depth, fixed-architecture and compact-witness assumptions; they address the abstract complexity-prediction task rather than benchmarking a physical device.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c015"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.clifford_actual_channel",
+      "note": "Restricted to a finite unitary ensemble satisfying its second-moment hypothesis. Proves the normalized form of Eq. (89)."
+    },
+    {
+      "claims": [
+        "c015"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.clifford_basis_record_mass_one",
+      "note": "Proves total mass one for the sampled basis-measurement record, with unitary support."
+    },
+    {
+      "claims": [
+        "c015"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.clifford_unbiased_of_actual_channel",
+      "note": "Proves unbiased reconstruction under the normalized channel for each observable."
+    }
+  ],
   "title": "Learning the Complexity of Weakly Noisy Quantum States",
   "venue": "ICLR 2025",
   "year": "2023"

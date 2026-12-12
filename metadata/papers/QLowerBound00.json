@@ -104,7 +104,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Theorems 2, 4 and 6 are available as explicit integer inequalities that directly yield the corresponding Ω bounds, with the constant 1-2√(ε(1-ε)) retained and the query unit being the standard phase/XOR oracle query, not gates or time. The Ω conclusions of Theorems 1, 3, 5 and 7 are not formalized, and the paper's headline permutation-inversion bound is missing.",
+      "boundary": "两个关系界、AND of ORs 及固定成功率的单标记检索有参数化二次或根式查询不等式。未推出置换求逆、块敏感度、近似计数的对应下界。",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -129,9 +129,15 @@
           "file": "Qatlib/Papers/QLowerBound00/MainResults/AdversaryCore.lean",
           "fqn": "Qatlib.Papers.QLowerBound00.MainResults.AdversaryCore.adversary_lower_bound",
           "note": "Endpoint-plus-step assembly that converts the endpoint and per-query inequalities into the T lower bound used by all asymptotic conclusions."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/QueryComplexity/AdversarySearch/WorkspaceQueryLowerBounds.lean",
+          "fqn": "Qatlib.Concepts.QueryComplexity.AdversarySearch.workspace_search_query_lower_bound",
+          "note": "任意带工作区的酉 bit-oracle 词，N≥6、对每个唯一标记读出的成功率至少 2/3 时，N≤64Q²。覆盖定理 1 的固定误差实例。"
         }
       ],
-      "rank": "B",
+      "rank": "C",
       "target": "Verify the paper's asymptotic query lower bounds: Ω(√(mm′/(ll′))) for Theorem 2, Ω(√(mm′/lmax)) for Theorem 6, Ω(√N) for AND of ORs (Theorem 4), plus the Ω(√N) search bound (Theorem 1), Ω(√bs(f)) (Theorem 3), Ω(1/α) approximate counting (Theorem 5) and Ω(√N) permutation inversion (Theorem 7)."
     },
     "circuit": {
@@ -178,7 +184,7 @@
       "target": "Verify the oracle and register process of Sections 2–3: the XOR oracle O|i,b,z⟩=|i,b⊕x_i,z⟩ and phase oracle O|i,b,z⟩=(-1)^{b·x_i}|i,b,z⟩ and their constant-factor equivalence, together with the coherent simulation that lifts each algorithm unitary U_j to U_j⊗I and each query to a label-controlled oracle on H_A⊗H_I, leaving the reduced input density α_x*ᾱ_y⟨ψ_y|ψ_x⟩."
     },
     "math": {
-      "boundary": "Lemma 1, Theorem 2, Theorem 4 and Theorem 6 are formalized as complete relation-counting, per-query progress and telescoping arguments with the explicit constant (1-2√(ε(1-ε)))/2. The applications in Theorems 1, 3, 5 and 7 are not derived; for permutation inversion only elementary facts about the unique position of 1 and the input swap are available, so the paper's headline Theorem 7 lower bound is missing.",
+      "boundary": "密度矩阵方法、一般关系界和 AND of ORs 已证。现有共享定理补固定误差的单标记检索。另一项摘要并列的置换求逆只有交换和唯一位置引理，块敏感度与计数实例也未接上。",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -221,9 +227,15 @@
           "file": "Qatlib/Papers/QLowerBound00/MainResults/AdversaryCore.lean",
           "fqn": "Qatlib.Papers.QLowerBound00.MainResults.AdversaryCore.adversary_lower_bound",
           "note": "Abstract assembly of an endpoint bound and a per-query step bound into an integer query lower bound shared by Theorems 2, 4 and 6."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/QueryComplexity/AdversarySearch/WorkspaceQueryLowerBounds.lean",
+          "fqn": "Qatlib.Concepts.QueryComplexity.AdversarySearch.workspace_search_query_lower_bound",
+          "note": "任意带工作区的酉 bit-oracle 词，N≥6、对每个唯一标记读出的成功率至少 2/3 时，N≤64Q²。覆盖定理 1 的固定误差实例。"
         }
       ],
-      "rank": "B",
+      "rank": "C",
       "target": "Verify the paper's quantum-adversary mathematical core: Lemma 1's final-state reduced-density entry bound, the general relation lower bounds of Theorem 2 and Theorem 6, the AND-of-ORs bound of Theorem 4, and the derived bounds for search (Theorem 1), block sensitivity (Theorem 3), approximate counting (Theorem 5) and permutation inversion (Theorem 7)."
     },
     "resource": {
@@ -232,7 +244,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -275,8 +287,8 @@
     },
     {
       "assessment": {
-        "basis": "The old claim binding note records the two printed forms and states that they are false for normalized complex states; no local transcription was available to re-read them. The corrected identity is machine-checked as CoherentLabel.dist_sq_eq, and the corrected factor is CoherentLabel.rhoEntry_jointState.",
-        "status": "documented"
+        "basis": "The fixed arXiv v1 PDF, pp. 11–12, prints both forms. For orthogonal unit vectors the printed distance is 1 while the squared Euclidean distance is 2. The two normalized uniform class amplitudes give the cross coefficient 1/(2√(|X||Y|)). The corrections are formalized by dist_sq_eq and rhoEntry_jointState.",
+        "status": "confirmed"
       },
       "claims": [
         "c009"
@@ -888,6 +900,13 @@
         "c005"
       ],
       "fqn": "Qatlib.Papers.QLowerBound00.MainResults.Theorem7.swapInput_bijective"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.QueryComplexity.AdversarySearch.workspace_search_query_lower_bound",
+      "note": "固定成功率 2/3、N≥6 的等阶单标记搜索下界，使用任意工作区的 XOR 查询线路与 Born 读出。"
     }
   ],
   "title": "Quantum lower bounds by quantum arguments",

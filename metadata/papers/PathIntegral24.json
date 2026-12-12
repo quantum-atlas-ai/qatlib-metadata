@@ -15,7 +15,9 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit",
+        "resource"
       ],
       "id": "c002",
       "locator": "Eq. (3.11), Sec. III B",
@@ -23,7 +25,10 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
       ],
       "id": "c003",
       "locator": "Eqs. (3.12)-(3.14), Sec. III B",
@@ -31,7 +36,8 @@
     },
     {
       "aspects": [
-        "math"
+        "asymptotic",
+        "resource"
       ],
       "id": "c004",
       "locator": "Sec. III D",
@@ -39,7 +45,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c005",
       "locator": "Sec. III C, Figs. 1-2",
@@ -72,17 +79,17 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "式 (3.14) 的 n-扩张结构与由稀疏性推出多项式编译规模的论证尚未形式化。",
+      "boundary": "No established propagator compiler connects the block layout to the claimed scaling. Generic compilation and any savings from sparsity require an explicit access and gate model.",
       "rank": "D",
-      "target": "n-扩张传播子的量子位与门数估计（d ~ 2N log2 m，O(d 4^d) 门）及与经典 O(m^{4N}) 代价的对比。"
+      "target": "Assess the register size and gate cost versus memory length and system dimension in §III.D, together with the dependence on the number of propagation steps in Eq. (3.14)."
     },
     "circuit": {
-      "boundary": "扩张、重标与测量线路均未在库内形式化，仅有原文描述。",
+      "boundary": "The shared contraction theorem supplies the one-step compression of some doubled-register unitary. The propagator-specific block operations, norm rescaling and circuits preparing and reading the intended reduced density-matrix components remain unimplemented.",
       "rank": "D",
-      "target": "Sz.-Nagy 1-/2-/n-扩张、按最大奇异值重标，以及改进 Hadamard 测试读取约化密度矩阵的线路。"
+      "target": "Implement the specific Sz.-Nagy 1-, 2- and n-dilations, rescaling by the largest singular value, and the modified Hadamard test of Figs. 1–2."
     },
     "math": {
-      "boundary": "已形式化指数分解、影响泛函尾积、裸权重伴随项与端点误差合成（受限范围）；浴关联衰减给出截断的依据、Sz.-Nagy 扩张的数学性质与扩张误差尚未形式化。",
+      "boundary": "The path exponent splits at the cutoff, the influence product factors, the backward bare weight has the adjoint entries, and the endpoint error propagates a supplied pathwise bound. A generic contraction has a unitary on the doubled register whose compression is the original operator. Bath decay, the exact Eq. (3.11) blocks, and the finite-power compression and measured readout for the paper's propagator remain unproved.",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.PathIntegral24.exponent_eq_add_tail"
@@ -95,19 +102,24 @@
         },
         {
           "fqn": "Qatlib.Papers.PathIntegral24.endpoint_error_le"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QueryComplexity/NormObstruction/Lemma33FactorizationToAlgorithmQuan.lean",
+          "fqn": "Qatlib.Concepts.QueryComplexity.NormObstruction.contraction_unitary_dilation"
         }
       ],
       "rank": "C",
-      "target": "端点条件化的离散前向与反向路径积分，以及基于三角浴耦合的有限记忆截断构造。"
+      "target": "Cover endpoint-conditioned discrete forward and backward sums and finite-memory cutoff, together with the contraction dilation and measurement/readout identities in §III."
     },
     "resource": {
-      "boundary": "误差合成定理把编码误差与尾项界作为前提，未给出达到目标精度所需的样本数与门数总量。",
+      "boundary": "The endpoint error theorem assumes both tail and encoding errors. There is no complete register, gate or rescaling ledger for the propagated state. The memory estimate in §III.D requires counting the actual dilation blocks and taking an integer qubit capacity.",
       "rank": "D",
-      "target": "Hadamard 测试采样次数、编译门数与经典奇异值分解 O(d^3) 成本的核算。"
+      "target": "Account for the quantum register capacity and native-gate cost in §III.D and the classical singular-value decomposition in §V."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/PhysRevResearch.6.013135",
@@ -175,6 +187,13 @@
     }
   ],
   "theorem_bindings": [
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.QueryComplexity.NormObstruction.contraction_unitary_dilation",
+      "note": "The general contraction dilation gives the doubled-register compression in Eq. (3.11). The exact Sz.-Nagy defect-operator blocks are outside this theorem."
+    },
     {
       "claims": [
         "c001"

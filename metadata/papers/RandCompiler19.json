@@ -218,29 +218,26 @@
       "target": "Table I and Appendix E asymptotics: qDRIFT uses O((λt)²/ε) gates independently of L and Λ; O(L²(Λt)²/ε) for λ=ΛL and O(L(Λt)²/ε) for λ=Λ√L; comparison with first-order deterministic Trotter (4/L factor) and 2k-order deterministic versus random Suzuki (L^{1/(2k)} ratio); QPE scalings N∼133λ²/(δ_E²P_f³) and N∼69L²Λ^{3/2}/(δ_E^{3/2}P_f²), plus the critical-time crossover beyond which higher-order Trotter wins."
     },
     "circuit": {
-      "boundary": "Actual circuit semantics are closed: capped fair-bit sampling over integer weights yields a unitary circuit with QueryCount=0 and GateCount=n; the sampled component word folds exactly to the circuit run with length n and total evolution time n|s|; and the controlled-component version is likewise unitary with GateCount=N. Real weights pass through the digit/effective-quantizer layer into the same program. Remaining: the Fig.1 while-loop and SAMPLE() are not packaged as a single algorithm object, only the sampling word and circuit semantics; e^{iτH_j} is not synthesized into one- and two-qubit primitive gates (the source also assumes it native), so no T-count; and the Fig.3 two-Z-rotation/two-CNOT identity was not located.",
+      "boundary": "基线和受控抽样词的执行与宏门账已证。Fig. 3(i) 的二 CNOT、二 Z 旋转矩阵等式可复用，Rz(2τ)=exp(iτZ) 用同一符号规范。Fig. 3(ii) 的通用 Q_j 条件分解和完整 QPE 门词仍缺。",
       "covered_by": [
         {
-          "coverage": "equivalent",
-          "file": "Qatlib/Concepts/RandCompile/FairBitSampling/FairBitQDrift.lean",
-          "fqn": "Qatlib.Concepts.RandCompile.FairBitSampling.fair_bit_qdrift_actual_quantum_and_classical_path_counts",
-          "note": "Unitary sampled circuit with QueryCount=0, GateCount=n, and per-path bit/comparison counts."
-        },
-        {
-          "coverage": "equivalent",
+          "coverage": "restricted",
           "file": "Qatlib/Concepts/RandCompile/ReferenceModel/QDriftReferenceSimulation.lean",
-          "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.qdrift_actual_fresh_path_and_component_cost",
-          "note": "The length-n component word folds exactly to the circuit run with total time n|s|."
+          "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.qdrift_actual_fresh_path_and_component_cost"
         },
         {
-          "coverage": "partial_support",
+          "coverage": "restricted",
           "file": "Qatlib/Papers/RandCompiler19/ControlledDrift.lean",
-          "fqn": "Qatlib.Papers.RandCompiler19.ControlledDrift.source_controlled_path_cost",
-          "note": "Controlled-component word of length N with GateCount=N and a unitary circuit."
+          "fqn": "Qatlib.Papers.RandCompiler19.ControlledDrift.source_controlled_path_cost"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ReactionMech16/MainResults/Source/Lemma1ControlledRz.lean",
+          "fqn": "Qatlib.Papers.ReactionMech16.MainResults.Source.lemma1_low_depth_controlled_rz"
         }
       ],
       "rank": "B+",
-      "target": "Fig.1 qDRIFT protocol: input H=Σ_j h_j H_j, SAMPLE() returns j∼p_j=h_j/λ, N=⌈2λ²t²/ε⌉ iterations append e^{i(λt/N)H_j}, output the ordered word V_j=∏_k e^{iτH_{j_k}}; plus Appendix D controlled evolution exp(i|1⟩⟨1|⊗H t) and the Fig.3 decomposition of controlled-exp(iτZ)."
+      "target": "核验 Fig. 1 的实际独立 qDRIFT 样本词，附录 D 的受控模拟及 Fig. 3 的控制块实现。"
     },
     "math": {
       "boundary": "The all-finite-reference semi-diamond core is closed and in places stronger than the source: the N-step total error is ≤2λ²t²/N without the source's e^{2λt/N} factor, raw trace ≤4λ²t²/N, N=max 1 ⌈2λ²t²/ε⌉ with N≤2λ²t²/ε+1, exact first-order cancellation for the weighted generator, and a controlled lift with the same bound. Remaining gaps: the source's fixed-reference diamond norm is not yet proved equivalent to the library finiteDiamondDistance stabilization, so the A1/A3 transfer is partial; the QPE failure probability P_f=p_f+2Σ_j ε_j (E4) is not derived from measurement failure probabilities, leaving P_f free; and the B11 factorial tail bound for all x≥0 has an independent check but no registered declaration. Two Appendix E source issues are recorded as errata: the finite-P_f (1+p_f)² factor and the E19/E20 2^{m+2} versus 2^{m+1} slip.",
@@ -298,45 +295,40 @@
       "target": "Fixed 1811.08017v2 qDRIFT error analysis: H=Σ_j h_j H_j with Hermitian ‖H_j‖=1; the one-step average channel E(ρ)=Σ_j p_j e^{iτH_j}ρe^{−iτH_j}, p_j=h_j/λ, τ=λt/N, has diamond distance δ≤(2λ²t²/N²)e^{2λt/N} from U_N=e^{itH/N} (Eq.10), so N fresh repetitions give total error ε=Nδ≲2λ²t²/N (Eq.11); Appendix A diamond-norm tools (A1–A4), Appendix B Liouvillian expansion and tail bounds (B6–B13), and the Appendix E failure-probability/energy-precision budget."
     },
     "resource": {
-      "boundary": "The source's accounting units are realized exactly: GateCount counts component-exponential macros, N≤2λ²t²/ε+1 with qdriftSteps lam t (2ε)=⌈2λ²t²/ε⌉, and the controlled path also has GateCount=N; fair-bit sampling additionally gives per-path bits≤n·clog₂(W)·R and comparisons≤n·L·R. Per-power QPE query counts, the optimal allocation, and the total bound are proved. Remaining: the QPE total is a real-valued upper bound, without integer rounding or a fully integer-counted QPE circuit; the Discussion's adder-circuit catalysis and T-count reduction are cited prose and not modeled; and Fig.3's '2N physical rotations' are not counted.",
+      "boundary": "主体 N 次分量宏门计数、受控版本及附录 E 的实值成本分配已有。Fig. 3(i) 的四因子给单个受控 Z 块的分解。完整 QPE 中逐幂整数门词、误差事件与总费用尚未合成。",
       "covered_by": [
         {
-          "coverage": "equivalent",
+          "coverage": "restricted",
           "file": "Qatlib/Concepts/RandCompile/ChannelBudget/FiniteDiamondQdriftCore.lean",
-          "fqn": "Qatlib.Concepts.RandCompile.ChannelBudget.exact_qdrift_actual_finite_diamond_budget",
-          "note": "The N=max 1 ⌈2λ²t²/ε⌉ resource count with error ≤ε."
+          "fqn": "Qatlib.Concepts.RandCompile.ChannelBudget.exact_qdrift_actual_finite_diamond_budget"
         },
         {
-          "coverage": "generalization",
-          "file": "Qatlib/Concepts/RandCompile/FairBitSampling/CappedWeightedCoinPath.lean",
-          "fqn": "Qatlib.Concepts.RandCompile.FairBitSampling.fair_bit_qdrift_actual_coin_path_cost",
-          "note": "Per-path bits≤bR and comparisons≤LR, with expected values ≤2b and ≤2L."
-        },
-        {
-          "coverage": "equivalent",
+          "coverage": "restricted",
           "file": "Qatlib/Papers/RandCompiler19/ControlledDrift.lean",
-          "fqn": "Qatlib.Papers.RandCompiler19.ControlledDrift.source_controlled_path_cost",
-          "note": "Controlled path uses the same N component exponentials."
+          "fqn": "Qatlib.Papers.RandCompiler19.ControlledDrift.source_controlled_path_cost"
         },
         {
-          "coverage": "full",
+          "coverage": "restricted",
           "file": "Qatlib/Papers/RandCompiler19/PhaseCosts/QdriftPhaseCost.lean",
-          "fqn": "Qatlib.Papers.RandCompiler19.PhaseCosts.QdriftPhaseCost.peChainGates_at_share",
-          "note": "Optimal-allocation QPE chain count 4π²(2^m−1)²/ε_total."
+          "fqn": "Qatlib.Papers.RandCompiler19.PhaseCosts.QdriftPhaseCost.peChainGates_at_share"
         },
         {
-          "coverage": "full",
+          "coverage": "restricted",
           "file": "Qatlib/Papers/RandCompiler19/PhaseCosts/QdriftPhaseCost.lean",
-          "fqn": "Qatlib.Papers.RandCompiler19.PhaseCosts.QdriftPhaseCost.peChainGates_le_of_allocation",
-          "note": "The proportional allocation is the optimal lower bound for the chain count."
+          "fqn": "Qatlib.Papers.RandCompiler19.PhaseCosts.QdriftPhaseCost.peChainGates_le_of_allocation"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ReactionMech16/MainResults/Source/Lemma1ControlledRz.lean",
+          "fqn": "Qatlib.Papers.ReactionMech16.MainResults.Source.lemma1_low_depth_controlled_rz"
         }
       ],
-      "rank": "A-",
-      "target": "Resource accounting in units of e^{iτH_j} applications: Fig.1 N=⌈2λ²t²/ε⌉; Table I and QPE gate counts including the E14/E28 sums and constants; the controlled version at the same N; and the Discussion's Pauli-rotation and T-count resource claims."
+      "rank": "B",
+      "target": "核验 Fig. 1 与 Table I 的宏门用量、Fig. 3 的物理旋转和控制门，以及 Appendix E 在目标精度和失败率下的 QPE 用量。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/PhysRevLett.123.070503",
@@ -1106,6 +1098,13 @@
       "claims": [],
       "fqn": "Qatlib.Papers.RandCompiler19.SimCompare.RandomTrotterPeCost.trotterY_sqrt_at_three_quarters",
       "supplemental": "s016"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.ReactionMech16.MainResults.Source.lemma1_low_depth_controlled_rz",
+      "note": "Fig. 3(i) 的受控 Z 特例，代入 θ=τ；Fig. 3(ii) 未由该等式覆盖。"
     }
   ],
   "title": "A random compiler for fast Hamiltonian simulation",

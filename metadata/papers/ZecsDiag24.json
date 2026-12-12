@@ -26,26 +26,52 @@
     },
     {
       "aspects": [
+        "asymptotic",
         "resource"
       ],
       "id": "c003",
       "kind": "bound",
-      "locator": "arXiv:2408.17317v3, p. 3, Sec. II (complexity discussion after Eq. (10))",
-      "statement": "Classical post-processing cost of the ZECS entropy computation: forming the reduced state rho_a = Tr_B(rho) from a d_a·d_b-dimensional representation costs O(d_a² d_b) arithmetic operations and obtaining its spectrum (eigen-decomposition/SVD of the d_a × d_a reduction) costs O(d_a³), so the entanglement-entropy computation of Eq. (10) is cubic in the smaller subsystem dimension and quadratic in the larger one."
+      "locator": "PDF p. 4, §II C, cost paragraph after Eq. (10)",
+      "statement": "Forming the reduced matrix ρ_a = Tr_b ρ from a dense representation costs O(d_a²d_b) arithmetic operations. Obtaining the spectrum of the d_a × d_a reduction costs O(d_a³). For the smaller marginal these total O(d_min²d_max+d_min³)."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c004",
+      "kind": "algorithm",
+      "locator": "PDF pp. 2–3, Fig. 1(c), §II A, Eqs. (1)–(6)",
+      "statement": "The classical-shadow stage of ZECS applies local X, Y or Z basis changes to copies of the input, measures the computational basis, forms the tensor product of local inverse snapshots, and averages the snapshots before spectral truncation."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Finite spectral approximation and entropy identities do not imply quoted shadow/QST asymptotic bounds.",
+      "boundary": "The paper gives O(d_a²d_b) for the dense partial trace and O(d_a³) for the reduced spectrum. The library does not implement either operation with that complexity. The tomography and classical-shadow sample scalings in §I are attributed background.",
       "rank": "D",
-      "target": "Formal account of the asymptotic scalings quoted for the method: QST sample cost O(4^{n_q}/eps^2) against the O(3^{n_q}/eps^2) lower bound, classical-shadow settings O(d log^2 d), required samples O(n_q^2 2^{n_q}/eps^2), and entropy post-processing O(d_a^2 d_b) + O(d_a^3)."
+      "target": "Establish the arithmetic complexity of forming the reduced matrix and computing its spectrum for ZECS entropy (PDF p. 4, §II C)."
     },
     "circuit": {
-      "rank": "not_applicable",
-      "reason": "The fixed source contains no circuit-level formal conclusion: the EfficientSU2 and random-circuit descriptions, two-qubit crosstalk gates and depolarizing-noise simulations are experimental methodology for the hardware study, while the paper's mathematical assertions concern state reconstruction, entanglement entropy and classical post-processing cost."
+      "boundary": "The ideal register measurement and its Born record law are verified. Device-specific basis gates, noise, experimental input preparation and the acquisition-to-diagnostic workflow remain open.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+          "note": "Observed register program realizing the local projectors for each fixed axis assignment."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law",
+          "note": "Uniform product-axis Born record probability equals the weighted observed branch probability."
+        }
+      ],
+      "rank": "C",
+      "target": "Implement the random local Pauli basis change and computational-basis record acquisition used by ZECS (Fig. 1(c), §II A, Eqs. (1)–(6))."
     },
     "math": {
-      "boundary": "For an assumed normalized dominant spectral pair the exact rank-one ZECS state/density, normalization, signed Frobenius optimum and nonnegative-eigenvalue displayed optimum are established; an unconditional |λ| counterexample is verified. Marginal entropy equality and zero iff normalized tensor product are also established. General unitarily-invariant norm/quantitative renormalization losses and actual dominant-pair construction/algorithmic cost remain uncovered.",
+      "boundary": "The ideal uniform local Pauli inverse is unbiased. For a normalized dominant spectral pair the signed Frobenius optimum holds, with the printed unsigned optimum under a nonnegative dominant eigenvalue. The pure reconstruction has equal scalar marginal entropies and vanishing entropy exactly for product states. General norm optimality, quantitative normalization loss and hardware diagnostic guarantees remain open.",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -58,26 +84,32 @@
           "file": "Qatlib/Papers/ZecsDiag24/SourceStatements.lean",
           "fqn": "Qatlib.Papers.ZecsDiag24.SourceStatements.zecs_entropy_exact",
           "note": "The module proofs of `ZecsEntropy` establish the entire versioned proposition. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_snapshot_reconstructs_entangled_input",
+          "note": "The ideal uniform local Pauli inverse snapshot reconstructs arbitrary density input in expectation."
         }
       ],
       "rank": "B",
-      "target": "Formal account of the ZECS rank-one density reconstruction and its optimality: the dominant-eigenvector state rho_zecs = |psi_1><psi_1| is positive semidefinite with unit trace, the signed candidate lambda_1*rho_zecs is the closest rank-one Hermitian approximation in Frobenius norm, and the reconstructed entanglement entropy equals the von Neumann entropy of either reduced state, S_ab = -tr(rho_a log rho_a) = -tr(rho_b log rho_b)."
+      "target": "Establish the local shadow inverse, the dominant-eigenvector ZECS density and best rank-one approximation, and the marginal entropies of the pure reconstruction."
     },
     "resource": {
-      "boundary": "No actual partial-trace or eigenspectrum computation complexity is established.",
+      "boundary": "There is no source-matched dense partial-trace or spectral cost ledger or experiment-specific shot accounting. Choosing the smaller marginal gives O(d_min²d_max+d_min³).",
       "rank": "D",
-      "target": "Formal account of the classical post-processing bound for the ZECS entanglement entropy: forming rho_a = Tr_b(rho) costs O(d_a^2 d_b) arithmetic operations and obtaining its spectrum costs O(d_a^3), so the computation is cubic in the smaller and quadratic in the larger subsystem dimension (claim c003)."
+      "target": "Account for arithmetic operations in ZECS entropy post-processing and for measurement shots in the reported diagnostics."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.48550/arXiv.2408.17317",
   "errata": [
     {
       "assessment": {
-        "basis": "The one-dimensional witness H = -1 (Hermitian, dominant eigenvalue -1, dominant eigenvector the constant 1) gives squared Frobenius distance 4 to |lambda_1|*rho_zecs = 1 and distance 0 to the rank-one competitor -1*|1><1| = H, so the displayed inequality of Eq. (9) fails; the signed optimality holds unconditionally and the displayed form holds whenever lambda_1 >= 0. The defect is confirmed from the fixed source text.",
+        "basis": "Ten two-qubit ZZ snapshots with records 01 three times, 10 three times and 11 four times give diag(−4/5, 7/10, 7/10, 2/5) by Eq. (5). This has positive probability on the maximally mixed state in the ideal sampling model. The unique largest absolute eigenvalue is −4/5. The signed candidate reduces the squared Frobenius error by 64/25. The linked Lean counterexample uses a general Hermitian input.",
         "status": "confirmed"
       },
       "claims": [
@@ -102,9 +134,33 @@
         "evidence_urls": [
           "https://arxiv.org/pdf/2408.17317v3#page=3"
         ],
-        "locator": "PDF p. 3, Sec. II B, Eq. (9)."
+        "locator": "PDF p. 3, §II B, Eq. (9)"
       },
-      "summary": "Eq. (9) displays the Eckart-Young-Mirsky optimality of |lambda_1|*rho_zecs unconditionally, but when the dominant eigenvalue lambda_1 of the Hermitian shadow average is negative the displayed candidate is not the closest rank-one approximation: in dimension one, rho_cs = -1 gives the displayed candidate |lambda_1|*rho_zecs = 1 at squared Frobenius distance 4, while the rank-one Hermitian competitor A = -1 attains distance 0. The unconditional optimality holds for the signed truncation lambda_1*rho_zecs; the displayed form requires lambda_1 >= 0."
+      "summary": "With a negative dominant eigenvalue, the signed rank-one approximation is closer than Eq. (9)'s unsigned candidate even for a trace-one empirical Pauli shadow."
+    },
+    {
+      "assessment": {
+        "basis": "The displayed matrix products are operators, and the two spaces can even have different dimensions. The scalar entropy equality for a pure reconstruction uses the trace of each product.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c002"
+      ],
+      "classification": "typo",
+      "id": "e002",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/ZecsDiag24/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.ZecsDiag24.SourceStatements.zecs_entropy_exact"
+        }
+      ],
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2408.17317v3#page=4"
+        ],
+        "locator": "PDF p. 4, §II C, Eq. (10)"
+      },
+      "summary": "Eq. (10) omits the traces in the scalar marginal von Neumann entropies."
     }
   ],
   "id": "ZecsDiag24",
@@ -306,6 +362,27 @@
         "c002"
       ],
       "fqn": "Qatlib.Papers.ZecsDiag24.ZecsEntropy.zecs_entropy_zero_iff_product"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+      "note": "Realizes the ideal register measurement in each local Pauli setting."
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law",
+      "note": "Matches the uniformly randomized ideal local Pauli record law."
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_snapshot_reconstructs_entangled_input",
+      "note": "Matches the ideal local inverse expectation before truncation."
     }
   ],
   "title": "Diagnosing crosstalk in large-scale QPUs using zero-entropy classical shadows",

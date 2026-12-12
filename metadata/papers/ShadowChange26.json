@@ -81,6 +81,14 @@
       "id": "c008",
       "locator": "PDF p. 19, Appendix B, Eqs. (58)-(61) and the closing sentence of the appendix",
       "statement": "The CUSUM variant eSCD-CU: aggregating the baseline increment process (24) with the CUSUM rule (58) and threshold 1/α (60)-(61) yields a detector that enjoys the same ARL and efficiency guarantees as the SR-based eSCD of Theorems 1 and 2 (proved as Eqs. (63), (69)-(70) of Appendix C); it is empirically less efficient than the SR counterpart."
+    },
+    {
+      "aspects": [
+        "circuit"
+      ],
+      "id": "c009",
+      "locator": "§3.1, local and joint Clifford measurement alternatives, preceding Eqs. (15)–(19)",
+      "statement": "The local universal measurement device independently and uniformly chooses each wire's basis rotation from I, H and HS† before computational-basis readout. The source separately permits a joint measurement from the full multiqubit Clifford group."
     }
   ],
   "coverage_claims": {
@@ -90,11 +98,26 @@
       "target": "Theorem 2 的渐近效率：在强自适应后悔（式(35)）次线性的可预测下注序列下，最坏情况期望检测时延满足 lim_{alpha→0+} tau*(rho_1)/log(1/alpha)=1/D*(rho_1)，其中 D*(rho_1)=max_i max_{lambda∈Lambda_i} E_{rho_1}[log(1+lambda o_hat_1^i)]；Corollary 1 进一步给出 CBCE 下注下的非渐近界（式(41)）并在 alpha→0+、delta→0 时恢复式(36)，CUSUM 变体（附录 B）享有同类保证。"
     },
     "circuit": {
-      "rank": "not_applicable",
-      "reason": "原文没有电路级定理：Sec. 3.1 只说明 local Clifford 测量可由单 qubit 门 {I,H,HS†} 实现、joint Clifford 采样一般需要更深的纠缠线路，Sec. 4.3 仅以实验/定性方式比较两者检测时延（d=3 时 local 约为 joint 的两倍），未给出可形式化的线路构造、深度或门数结论，故本维度无适用原文结论。"
+      "boundary": "The local I/H/HS† basis-change and computational readout have an observed circuit at arbitrary width and a verified uniform-axis Born law. Joint Clifford sampling and the complete online detector have not been coupled to a verified circuit.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+          "note": "For each axis tuple and arbitrary width the observed Pauli program uses the I/H/HS† basis changes, followed by computational readout and optional inverse rotations with the same measurement law. Together with the Born record law this covers the local branch."
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law",
+          "note": "The record probability is 3^(-n) times the conditional circuit branch Born weight, and each axis tuple has mass 1/3^n."
+        }
+      ],
+      "rank": "C",
+      "target": "Realize the local and joint Clifford universal measurement devices in §3.1 and connect their measurement records to the detector."
     },
     "math": {
-      "boundary": "The one-step increment is nonnegative for bounded scalar observations and admissible betting range. The expectation equality is only for zero mean; it does not establish the source prechange inequality when the mean is negative and betting can be negative. The existing e001 issue and downstream ARL/efficiency guarantees remain unresolved.",
+      "boundary": "The local inverse snapshot is proved unbiased on arbitrary density operators and the conditional joint Clifford frame formula is available. Scalar nonnegativity and zero-mean one-step expectation are proved. A concrete joint Clifford ensemble proof, the complete stopped process, and the detection-delay theorem remain open. The unrestricted sign in the printed ARL theorem has a pathwise counterexample (e001).",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -107,34 +130,46 @@
           "file": "Qatlib/Papers/ShadowChange26/SourceStatements.lean",
           "fqn": "Qatlib.Papers.ShadowChange26.SourceStatements.capital_increment_mean_exact",
           "note": "The expected one-step capital increment of Eq. (24) is exactly one for a\nzero-mean estimate under a probability law. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_snapshot_reconstructs_entangled_input",
+          "note": "For every n and density operator on 2^n dimensions, including entangled states, the exact expectation of the local tensor snapshot under the physical record law is the input state."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/CliffordBasisShadowChannelSubgoalHuan.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.clifford_actual_channel",
+          "note": "Under the corrected unitary moment hypothesis V2, the true Born-weighted conjugated-projector expectation is (ρ+I)/(d+1). The concrete full Clifford ensemble must still be shown to satisfy the hypothesis."
         }
       ],
-      "rank": "C-",
+      "rank": "C",
       "target": "eSCD 的估计数学：随机化测量通道 R(rho)=E_{U,X}[U†|X><X|U] 在 local/joint Clifford 系综下线性可逆，逆通道显式给出 rho_hat=⊗_k(3U_k†|X_k><X_k|U_k−I)（式(18)）与 rho_hat=(2^d+1)sigma−I（式(19)），snapshot 估计无偏（式(22)），o_hat_t=Tr(O rho_hat_t) 无偏且几乎必然落在 [l,u]（Proposition 1），以及下注增量 L_t^i=1+lambda_t^i o_hat_t^i 在 Lambda_i=(−u_i^{−1},−l_i^{−1}) 上的非负性（式(24)）。"
     },
     "resource": {
-      "boundary": "No full false-alarm ARL or detection-delay stopping-time guarantee is proved.",
+      "boundary": "The corrected ARL and stopping-delay bounds are not proved. The published unrestricted-sign ARL claims for both SR and CUSUM fail (e001).",
       "rank": "D",
       "target": "统计资源与检测效率保证：Theorem 1 的 ARL 控制 sup_{rho_0∈S0} E_{rho_0}[T_eSCD]>=1/alpha（式(30)，SR 统计量 M^t_SR 与停止规则 T_eSCD=inf{t:M^t_SR>=1/alpha}），以及 Theorem 2/Corollary 1 给出的最坏情况期望检测时延上界，即固定误报约束下所需的测量轮数/样本效率；实验上比较 local 与 joint Clifford 的方差—实现代价取舍。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
     {
       "assessment": {
-        "basis": "Reviewer analysis of the fixed source (arXiv:2602.11846v1): step (68) needs λ·E[ô|H^{τ−1}] ≤ 0; with E[ô|H] ≤ 0 this forces λ ≥ 0, but Λ_i spans both signs (l_i < 0 < u_i). Counterexample to the generalization: n = 1, traceless O with spectrum in [−1, 1] (l = −1, u = 1), pre-change state with Tr(ρ0 O) = −1/2, constant predictable bet λ = −1/2 ∈ Λ: E[L_t|H] = 1 + 1/4 = 5/4 > 1, the SR statistic grows like (5/4)^t and T ≈ log(1/α)/log(5/4) ≪ 1/α. No machine-checked counterexample has been run; classification boundary, status documented pending Lean evidence.",
-        "status": "documented"
+        "basis": "For one qubit use observables Z−I/2 and −Z−I/2, equal mixture weights, and two constant bets −1/16. A local Pauli Z shadow has score y∈{−3,0,3} and every snapshot has trace one. Both bets lie in (−2/5,2/7). On every path the two multipliers have product (33/32)²−(y/16)²≥1053/1024. Both statistics contain or dominate the equal-weight mean of the two products started at round 1. AM–GM gives a lower bound (1053/1024)^(t/2). At t=800 this exceeds 2^10>1000 since (1053/1024)^40≥1+40·29/1024>2. Both stopping times are therefore ≤800 for α=1/1000 on every path, including every fixed pre-change state with |Tr(ρZ)|≤1/2. The pre- and post-change sets are both nonempty. Nonnegative bets would make the conditional-mean step valid.",
+        "status": "confirmed"
       },
       "claims": [
         "c004",
-        "c005"
+        "c005",
+        "c008"
       ],
-      "classification": "boundary",
+      "classification": "counterexample",
       "id": "e001",
-      "propagation": [],
       "repair": {
         "status": "unrepaired"
       },
@@ -142,9 +177,9 @@
         "evidence_urls": [
           "https://arxiv.org/pdf/2602.11846v1"
         ],
-        "locator": "PDF p. 9, text after Theorem 1; Appendix C, Eqs. (66)-(68); compare the betting range at PDF p. 8, Eq. (24)"
+        "locator": "§2 Eqs. (4)–(5); §3.3 Eqs. (24)–(27); §3.4.1 Theorem 1 Eq. (30); Appendix B Eqs. (58)–(61); Appendix C Eq. (68)"
       },
-      "summary": "The generalized ARL claim stated after Theorem 1 and proven in Appendix C (ARL control for any sequence of pre-change states in S0, and for arbitrary predictable betting parameters in Λ_i) requires the betting parameters to be nonnegative: the proof step (68) uses E[(1 + λ^i_τ ô^i_τ)|H^{τ−1}] ≤ 1, which under the pre-change constraint E[ô|H^{τ−1}] = ⟨O_i⟩_{ρ} ≤ 0 holds only for λ ≥ 0, while Λ_i = (−u_i^{−1}, −l_i^{−1}) contains negative values. A constant negative betting parameter with a strictly negative pre-change mean makes E[L_t|H^{t−1}] = 1 + λ⟨O_i⟩_{ρ} > 1, so the increment is no longer an e-increment and the any-sequence ARL bound fails. The printed Theorem 1 itself (the sup over ρ0 ∈ S0 form, Eq. (30)) remains true: the zero-mean boundary states of S0 witness E[T] ≥ 1/α because E[L_t|H] = 1 exactly there."
+      "summary": "The printed ARL guarantee under arbitrary signed bets fails for SR and CUSUM, even for the supremum over fixed pre-change states."
     }
   ],
   "id": "ShadowChange26",
@@ -158,6 +193,31 @@
   "summary": "Sequential (quickest) changepoint detection for quantum observables: the pre-change and post-change regimes are defined by sign constraints on the expectation values of a finite observable set known only to the detector, while the measurement device stays agnostic. The eSCD protocol pairs a universal randomized-measurement policy (local or joint Clifford classical shadows, whose inverse channel makes rho_hat an unbiased state estimate, Proposition 1) with nonparametric e-detectors: one-step betting increments L = 1 + lambda*o_hat over the admissible range, accumulated multiplicatively into Shiryaev-Roberts statistics and stopped at a threshold. The paper proves ARL control (Theorem 1: worst-case average run length at least 1/alpha), an asymptotic efficiency guarantee (Theorem 2: worst-case delay ~ log(1/alpha)/D*(rho1) under betting strategies with sublinear strongly adaptive regret, e.g. the CBCE coin-betting scheme of Corollary 1), and a CUSUM variant (Appendix B) with the same guarantees. Numerical experiments on d-qubit Pauli observables validate the theory.",
   "supplemental_results": [],
   "theorem_bindings": [
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.clifford_actual_channel"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program"
+    },
+    {
+      "claims": [
+        "c001",
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_snapshot_reconstructs_entangled_input"
+    },
     {
       "claims": [
         "c004"

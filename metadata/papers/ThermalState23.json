@@ -634,8 +634,8 @@
       ],
       "id": "c065",
       "kind": "proposition",
-      "locator": "Proposition G.4",
-      "statement": "Proposition G.4(Lower-bound on simulation time). A circuit implementing the reflection operator\nRβ,H :=I−\n⏐⏐√ρβ,H\n⟩⟨√ρβ,H\n⏐⏐\nusing Hamiltonian simulation forH as a black-box must use Hamiltonian simulation timeT = Ω(β)."
+      "locator": "Appendix G, PDF p. 77, Proposition G.4",
+      "statement": "A circuit implementing the purified Gibbs-state reflection with Hamiltonian simulation for H as a black box must use total simulation time Ω(β). The printed formula for the claimed reflection is I−P with P the rank-one projector onto the normalized purified Gibbs state."
     },
     {
       "aspects": [
@@ -809,19 +809,13 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已证的是两条受限 Ω(β) 下界：两能级困难族、冻结的合法 Hamiltonian 查询程序、β≥1、0<ε≤1、δ≥0，T=Σ|t| 只计演化时间，得 exp(−2)/8·ε−δ ≤ T·(ε/β) 与 ε/8−2δ ≤ T·(ε/β)，即 T=Ω(β)。未证：I.2/III.1/III.2 的全部上界与 ancilla/双比特门口径、III.2 的 loglog 加速、III.1 与 III.2 的 diamond 范数语义、G.3 的退火总调用数、G.4 的酉反射一般模型（现有形式只到二能级 purified reflection），以及更大寄存器、受控/纯化副本访问的模型运输；下界本身不含查询数、基本门与 bit 计费。",
+      "boundary": "G.5 is supported on a two-level hard family for a fixed valid query program with a common normalized input and trace-norm output error at most δ on both instances. It proves exp(−2)ε/8−δ ≤ T(ε/β), so at a fixed sufficiently small δ/ε the simulation time is Ω(β). The unitary correction of the printed G.4 operator has a separate restricted proof. Missing are the source upper bounds of I.2, III.1–III.2 and G.3 and general model transport for the lower bounds.",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Concepts/QuantumGibbs/SamplingCost/GibbsPreparationTimeLowerBoundQuan.lean",
           "fqn": "Qatlib.Concepts.QuantumGibbs.SamplingCost.gibbsPreparationTimeLowerBound",
-          "note": "Frozen Hamiltonian-query program on a two-level hard family with β≥1, 0<ε≤1, δ≥0: exp(−2)/8·ε−δ ≤ T·(ε/β), i.e. T=Ω(β), where T sums |t| over evolution instructions only. No query/gate/bit cost."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Concepts/QuantumGibbs/SamplingCost/PurifiedGibbsReflectionLowerBoundQuan.lean",
-          "fqn": "Qatlib.Concepts.QuantumGibbs.SamplingCost.purifiedGibbsReflectionLowerBound",
-          "note": "Two-qubit, input-wise L2 error δ‖ψ‖ approximation of the unitary reflection 2P−I: ε/8−2δ ≤ T·(ε/β). No implementation upper bound, no larger register, no controlled/purified copy access."
+          "note": "For the two-level hard family and one fixed valid query program, if both trace-norm output errors are at most δ, then exp(−2)ε/8−δ ≤ T(ε/β), with β≥1 and 0<ε≤1. A fixed sufficiently small ratio δ/ε yields an Ω(β) bound for total Hamiltonian evolution time."
         }
       ],
       "rank": "C",
@@ -833,7 +827,7 @@
       "target": "验证 §I 与 §III 的线路构造：Lemma I.1–I.3 的 U（Prep、W、Vjump、QFT 与受控 Hamiltonian 模拟的组合，n+1+⌈log₂|A|⌉+⌈log₂N⌉ 与 2n+⌈log₂|A|⌉+Õ(1) qubit 布局）；Lemma III.1 的显式 U (3.9)–(3.10) 实现 (⟨0|⊗I_ω̄⊗⟨0_b|⊗I_a⊗I_sys)U(|0⟩⊗|0̄⟩⊗|0_c⟩⊗I_sys)=∑√γ(ω̄)|ω̄⟩|a⟩Â_a(ω̄)；Proposition III.1 的 V=(Y^{1/2}⊗U†)(2|0_{b+1}⟩⟨0_{b+1}|⊗I−I)(Y^{1/2}⊗U)；Proposition III.5 的 U_{D(P,{L_j})}=U′†RU′；Theorem III.1 的弱测量 gadget；Proposition A.5 的 k+1 个 Hadamard 加 n−k−1 个 CNOT 制备均匀权重。要求给出寄存器、指令、组合顺序及指定输入上的语义或原文误差保证。"
     },
     "math": {
-      "boundary": "Dev 证明 Lemma II.1 固定点偏移与 Proposition E.4 收缩率比较的单步算子估计，混合收缩和 Duhamel 误差作为输入。其他既有覆盖：(1) g2 在 KMS 自伴与 KMS gap γ 下给出 GKSL 演化到 ρ 的 trace 距离指数衰减；(2) quantumDetailedBalanceFixedPoint 在有限维量子信道与精确 QDB 下证 σ 为固定点；(3) quantumDetailedBalanceCriterion 给出基下精确 QDB 判据。三者都不涉及近似 ρ-细节平衡、箱窗/Gaussian 滤波的不动点偏差、判别代理谱隙与顶端特征向量误差，也没有 I.1–I.4、II.2–II.3、III.2–III.6 的任何数值界。Paper 层 Model.lean 只有定义（discriminantOf、operatorFourier、IsBoxFilteredFixedPoint 等）而无定理；旧合同 LegacyE2、LegacyH1 被 opposite_phase、zero_refutes_H1 反驳，说明其全称形式为假，不能当原文覆盖。ThermalThI1Spec/ThermalThI3Spec/ThermalThI4Spec 是未证 Prop 合同，Model.lean 模块注释还声明三者在缺少附加条件下有反例。",
+      "boundary": "公开声明证明了 Lemma II.1、式 (E4) 的固定点偏移步骤和 Proposition E.4 的单步收缩比较，混合与 Duhamel 估计仍作输入。共享定理另证明精确 KMS 谱隙到迹距离衰减、精确细节平衡的固定点与基下判据。箱窗与 Gaussian 过滤、近似细节平衡的固定点偏差、判别代理的谱隙与特征向量误差以及显式混合时间仍待验证。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -876,10 +870,61 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "Pψ = ψ for the normalized purified state ψ, so (I−P)ψ = 0. The corrected unitary is the subject of the restricted public lower-bound theorem.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c065"
+      ],
+      "classification": "typo",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Concepts/QuantumGibbs/SamplingCost/PurifiedGibbsReflectionLowerBoundQuan.lean",
+          "fqn": "Qatlib.Concepts.QuantumGibbs.SamplingCost.purifiedGibbsReflectionLowerBound"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2303.18224v2#page=77"
+        ],
+        "locator": "Appendix G, Proposition G.4, PDF p. 77, displayed definition of R_{β,H}"
+      },
+      "summary": "Proposition G.4 calls I−P a reflection, with P the rank-one projector onto a normalized purified Gibbs state. The displayed operator kills that state. A unitary reflection uses I−2P or its global negative 2P−I."
+    },
+    {
+      "assessment": {
+        "basis": "After factoring the common Boltzmann factor, the relative |11⟩ amplitude is exp(−βε/2) and the relative |1⟩⟨1| weight is exp(−βε). Their linear terms are −βε/2 and −βε respectively. The absolute difference still has order βε.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c065",
+        "c066"
+      ],
+      "classification": "typo",
+      "id": "e002",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2303.18224v2#page=77",
+          "https://arxiv.org/pdf/2303.18224v2#page=78"
+        ],
+        "locator": "Appendix G, proofs of Propositions G.4–G.5, PDF pp. 77–78"
+      },
+      "summary": "The first-order expansions in the proofs of G.4 and G.5 print a plus sign for the correction to the second basis coefficient. For the displayed H′ and positive inverse temperature the correction has a minus sign."
+    }
+  ],
   "id": "ThermalState23",
   "relations": [
     {
@@ -1363,16 +1408,15 @@
   "supplemental_results": [
     {
       "aspects": [
-        "asymptotic",
-        "resource"
+        "asymptotic"
       ],
       "basis": {
-        "locator": "Propositions G.4–G.5: Ω(β) Hamiltonian-simulation time lower bounds",
-        "note": "由口径外 claim c069（extraction_verdict=not_mentioned）转换，保留其已核实的 Lean 证明：statement-level: the entry is a Chinese coverage note listing the frozen-program and two-level hard families; it has no verbatim occurrence in data/papers/314.md and is not a paper statement."
+        "locator": "Appendix G, Proposition G.4, PDF p. 77",
+        "note": "The printed I−P is an orthogonal projector. The library provides the corresponding estimate for the corrected unitary on two qubits."
       },
       "id": "s001",
-      "scope": "原文未声明该结论；由库侧证明补充，不计入原文覆盖。",
-      "statement": "只登记已证明的冻结演化程序/二能级困难族与更正酉反射模型；Introduction主保证仍未覆盖。更大寄存器、受控/纯化副本访问和通用算法模型运输仍须另证。"
+      "scope": "Two-level Hamiltonians, fixed valid query program, and uniform input-wise approximation in Euclidean norm.",
+      "statement": "The corrected purified-state reflection 2P−I has a Hamiltonian evolution-time lower bound on the specified two-level family. A hybrid estimate bounds the output vector change of a fixed program by its total evolution time times the operator-norm change in the Hamiltonian."
     },
     {
       "aspects": [
@@ -1409,9 +1453,11 @@
       "fqn": "Qatlib.Concepts.QuantumGibbs.DetailedBalance.quantumDetailedBalanceFixedPoint"
     },
     {
-      "claims": [],
+      "claims": [
+        "c066"
+      ],
       "fqn": "Qatlib.Concepts.QuantumGibbs.SamplingCost.gibbsPreparationTimeLowerBound",
-      "supplemental": "s001"
+      "note": "Restricted to a two-level hard family, a fixed legal query program and common normalized input, with reduced-state trace-norm error on both inputs. A positive lower-bound constant requires the error to be sufficiently small relative to ε."
     },
     {
       "claims": [],

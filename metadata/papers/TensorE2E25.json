@@ -229,15 +229,16 @@
     },
     {
       "aspects": [
-        "math"
+        "resource"
       ],
       "id": "c028",
-      "locator": "Appendix A.1, Equations (A.15)–(A.17) and (C.4)",
-      "statement": "The Dicke-state preparation circuit on 2^l qubits uses N_resource = 2^l + Σ_{i=2}^{l}(2^{i−1}−1) = 2^l + l − 1 resource states, counting both Toffoli and T gates, and its depth is given in the source as D = 2 + (2^l + l − 1), reported as 2^l − l + 1."
+      "locator": "Appendix A.1, PDF p. 46, Eqs. (A.15)–(A.17); Appendix C, PDF p. 52, Eq. (C.4)",
+      "statement": "Appendix A.1 counts the Dicke-state preparation resources (Toffoli and T states) as 2l + Σ_{i=2}^l (2^(i−1)−1) = 2^l + l − 1. Appendix C separately prints the guiding-state preparation depth as 2 + (2^l + l − 1) = 2^l − l + 1."
     },
     {
       "aspects": [
-        "math"
+        "circuit",
+        "resource"
       ],
       "id": "c029",
       "locator": "Appendix A.2, Figures 5–7",
@@ -253,7 +254,7 @@
     },
     {
       "aspects": [
-        "math"
+        "resource"
       ],
       "id": "c031",
       "locator": "Appendix C, Equations (C.5)–(C.8) and Tables 2–3",
@@ -297,19 +298,19 @@
       "target": "Sparse-access oracles of Equations (2.7)-(2.8), the high-energy spectral-mass bound used for detection, and the symmetric voting matrix of Equation (4.1)."
     },
     "resource": {
-      "boundary": "No paper resource estimate is formalized; the related Lean result is a conditional bookkeeping lower bound on observation count, not the circuit resource ledger.",
+      "boundary": "A conditional ledger charges at least two units per observation when sampling and loading each cost at least one. The logical qubit, gate, depth and repetition estimates from the actual protocol remain unproved. Equation (C.4) prints two different guiding-state depth values, so the depth needs a derivation from the circuit.",
       "rank": "D",
       "target": "Section 3.2 and Table 1 non-asymptotic logical-qubit, gate, depth and repetition estimates with the classical full-Kikuchi power-method FLOP baseline."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
     {
       "assessment": {
-        "basis": "Taken from known-mistakes m001 (verification_status source_boundary_documented, mechanism implicit_assumption_or_boundary). The source text was not available locally, so this review cannot independently recheck the table; the boundary is recorded as documented. The module Qatlib.Papers.TensorE2E25.DetectRecover is absent from the sanctioned roots, so no Lean evidence is attached.",
+        "basis": "Section 3.2 and Table 1 compare specified logical estimates for detection against power iteration on the full Kikuchi matrix. Work.input_lower_bound charges sample acquisition and loading under unit lower bounds in a declared cost model. It provides no lower bound on other classical detectors.",
         "status": "documented"
       },
       "claims": [],
@@ -331,6 +332,27 @@
         "locator": "Section 3.2 and Table 1, p. 20"
       },
       "summary": "Table 1 estimates one specific detection workflow (spectral threshold, guiding-state overlap and QSP sequence length) and compares it with power iteration on the full Kikuchi matrix; those classical FLOP counts are not a lower bound for alternative detectors, so the comparison is workflow-specific rather than a complexity separation."
+    },
+    {
+      "assessment": {
+        "basis": "The fixed PDF displays 2 + (2^l + l − 1) on the left and 2^l − l + 1 on the right. At l = 3 these are 12 and 6. This establishes a discrepancy between the printed depth formulas. The actual depth requires the circuit's schedule.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c028"
+      ],
+      "classification": "typo",
+      "id": "e002",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2510.07273v1#page=52"
+        ],
+        "locator": "Appendix C, PDF p. 52, Eq. (C.4)"
+      },
+      "summary": "The two expressions for guiding-state preparation depth in (C.4) differ by 2l for l > 0. Appendix A.1's separate resource-state count (A.15)–(A.17) is arithmetically consistent."
     }
   ],
   "id": "TensorE2E25",

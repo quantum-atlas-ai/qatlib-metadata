@@ -277,26 +277,29 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已证仅为标量模型代数：步数-累积误差恒等式、相对特征值误差界、runtime = κ²/ε³·log(MN) 与重复 runtime 的代数重排，以及 d·log N 的特征空间维数；这些恒等式把 log(MN) 与 κ 当作输入实数，并非由门、查询或样本计数推出，缺少 Trotter/相位估计的 polylog 因子、整数调度和最坏情形修正。",
+      "boundary": "已证明独立 Bernoulli 读出在 N 次重复后的尾概率上界 P(1−P)/(Nε²)，因此分类读出子步骤具有实际统计模型内的精度依赖。已读的训练成本声明是实数预算模型的化简及张量特征空间维数。整体量子 SVM 的 qRAM、相位估计、后选择和训练时间渐近界仍缺实际步骤推导。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.QuantumSVM13.CostModels.modeledStepCount_achieves_epsilon"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ManyBodyFermi97/MainResults/SampleVariance.lean",
+          "fqn": "Qatlib.Papers.ManyBodyFermi97.MainResults.SampleVariance.sample_tail_le_variance",
+          "note": "独立重制的二值读出满足尾界 P(1−P)/(Nε²)，锁定分类概率估计的精度依赖。"
         },
         {
-          "fqn": "Qatlib.Papers.QuantumSVM13.CostModels.modeledRelativeEigenvalueError_le"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QuantumSVM13/CostModels/Runtime.lean",
+          "fqn": "Qatlib.Papers.QuantumSVM13.CostModels.modeledRunTime_eq",
+          "note": "辅助标量模型的公式化简。"
         },
         {
-          "fqn": "Qatlib.Papers.QuantumSVM13.CostModels.modeledRunTime_eq"
-        },
-        {
-          "fqn": "Qatlib.Papers.QuantumSVM13.CostModels.modeledRepeatedRunTime_kappa"
-        },
-        {
-          "fqn": "Qatlib.Papers.QuantumSVM13.PolyKernel.log_featureSpace"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QuantumSVM13/PolyKernel.lean",
+          "fqn": "Qatlib.Papers.QuantumSVM13.PolyKernel.log_featureSpace",
+          "note": "张量特征空间仅有维数账，尚缺访问费用。"
         }
       ],
-      "rank": "C",
-      "target": "论文的训练与分类复杂度：摘要与引言给出 O(log NM)；正文给出 Δt=t0/T、T=O(t0²/ε)、t0=O(κ_eff/ε)、单次 O~(εK⁻²ε⁻³ log MN)、重复 O(κ_eff) 次后 O(κ_eff³ε⁻³ log MN)，以及 d 次多项式核在只计向量维数时的 O(d log N/ε)。"
+      "rank": "C-",
+      "target": "论文的训练与分类复杂度：摘要与引言给出 O(log NM)；正文给出 Δt=t0/T、T=O(t0²/ε)、t0=O(κ_eff/ε)、单次 O~(εK⁻²ε⁻³ log MN)、重复 O(κ_eff) 次后 O(κ_eff³ε⁻³ log MN)，以及 d 次多项式核在只计向量维数时的 O(d log N/ε)。 式 (9) 之后另给分类读出概率估计的重复次数随精度变化的预算。"
     },
     "circuit": {
       "boundary": "已覆盖部分/约化/受限的矩阵-通道级语义：部分交换通道的实际完全正保迹性与精确约化输出、附录 A 块对角 Pauli-X 演化的显式矩阵与归一化作用、minus 分支到有限 Born 测量的桥接；但训练数据 oracle、受控 propagator 与相位估计、star 图模拟与 Lie 乘积误差、受控 1/λ 旋转与 uncompute、|ũ⟩/|x̃⟩ 分类态制备和 swap-test 干涉线路等门级构造尚未建立。",
@@ -373,27 +376,33 @@
       "target": "论文的核心数学链：核矩阵的密度矩阵表示（训练数据态对训练寄存器的偏迹）、非稀疏核的单步 swap 指数化及 O(Δt²) 截断误差、最小二乘 SVM 的岭正则化与增广矩阵求逆、swap test 分类判据，以及附录的迹估计与低秩截断误差。"
     },
     "resource": {
-      "boundary": "仅有标量预算：swap test 重复次数 O(P(1-P)/ε²) 及 P(1-P)≤1/4、步数与累积误差的对应、2×2 模型的具体参数值，以及一个名为 query 但实为基态分支方差预算的不等式；缺 qRAM 存储/访问计数、样本与门计数、工作空间和通信计数，附录 A 的统计估计量与分类的有限重复置信界也未构造。",
+      "boundary": "有限实态的 minus 分支有 Born 概率表达。若每次独立重制同一状态，公开的 Bernoulli 乘积分布尾界给出 Var(P̂)=P(1−P)/N 所对应的重复次数界，可作为分类读出的资源前置。尚待对实际重复寄存器程序证明乘积律。qRAM、相位估计精度调度、逆谱与后选择也缺实际门及查询计数。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.QuantumSVM13.MinusReadout.swapTest_repetitions"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QuantumSVM13/MinusReadout.lean",
+          "fqn": "Qatlib.Papers.QuantumSVM13.MinusReadout.swapTest_repetitions",
+          "note": "P(1−P)≤1/4 的方差预算，配合独立重复尾界。"
         },
         {
-          "fqn": "Qatlib.Papers.QuantumSVM13.CostModels.modeledStepCount_achieves_epsilon"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QuantumSVM13/MinusReadout/SwapTest.lean",
+          "fqn": "Qatlib.Papers.QuantumSVM13.MinusReadout.minusBranchWeight_eq_measureProb_univ",
+          "note": "有限实态 minus 分支的 Born 权重。"
         },
         {
-          "fqn": "Qatlib.Papers.QuantumSVM13.CostModels.classical_basis_query_budget_le"
-        },
-        {
-          "fqn": "Qatlib.Papers.QuantumSVM13.CostModels.modeledQuantumSVM_two_by_two_consumer"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ManyBodyFermi97/MainResults/SampleVariance.lean",
+          "fqn": "Qatlib.Papers.ManyBodyFermi97.MainResults.SampleVariance.sample_tail_le_variance",
+          "note": "独立 Bernoulli(P) 的 N 次样本均值尾概率至多 P(1−P)/(Nε²)，可将 P 实例化为 Eq. (9) 后的 minus 分支概率。"
         }
       ],
-      "rank": "C-",
+      "rank": "C",
       "target": "按原文计费口径核对资源：qRAM 的 O(MN) 存储与 O(log MN) 访问、相位估计步数 T=O(t0²/ε) 与总演化时间 t0=O(κ_eff/ε)、后选择重复 O(κ_eff) 次、swap test 估 P 到精度 ε 需 O(P(1-P)/ε²) 次、附录 A 的成功概率与 t 的选取，以及 d 次多项式核需 d 份数据访问。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -1212,6 +1221,20 @@
         "c008"
       ],
       "fqn": "Qatlib.Papers.QuantumSVM13.Truncation.truncationError_uniform"
+    },
+    {
+      "claims": [
+        "c022"
+      ],
+      "fqn": "Qatlib.Papers.ManyBodyFermi97.MainResults.SampleVariance.sample_tail_le_variance",
+      "note": "This gives the readout budget under independent Bernoulli repetitions. Deriving the product law from a concrete repeated SVM word remains a separate obligation."
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.CopyEvolution.Discriminate.partial_swap_actual_output_formula",
+      "note": "Exact reduced output for the shared partial-swap channel used in Eq. (3)."
     }
   ],
   "title": "Quantum support vector machine for big data classification",

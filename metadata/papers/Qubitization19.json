@@ -368,7 +368,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已证：Theorem 1 的显式非渐近预算 n ≤ 4|tα| + 8·log(8/min(ε,1)) + 8，以及两词查询账本 2n / 2n+1，故 Q = O(tα + log(1/ε)) 的上界在矩阵模型内成立；Cor. 16 的 n ≤ 4|t·∑w| + 8·log(8/ε) + 8、Cor. 17 的 n ≤ 4|t| + 8·log(8/ε) + 8；Cor. 15 的相位长度 2·(lcCorrectedQ (t·d·b) (ε/8) − 1)，配合 3τ ≤ lcCorrectedQ τ ε ≤ 3τ + 3·log(32/ε) + 8 得 O(dt‖H‖max + log(1/ε))。未证：Θ(Q) 与匹配下界（正文 p.16 的最优性仅引用 [21] 的 PARITY 下界，库内无对应声明）；Eq. (1) 的最小性；一次成功输出模拟的复杂度口径。",
+      "boundary": "Taylor 截断证明 n≤4|tα|+8 log(8/min(ε,1))+8，按两个矩阵词分别计 2n 和 2n+1 次控制访问。矩阵编码下能组合出部分 Cor. 15–17 的规模上界前置。相位次数的显式上界另有证明。Theorem 1 的同一成功线路、Eq. (1) 的最小 Q 与匹配查询下界均未闭合。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -381,13 +381,19 @@
           "file": "Qatlib/Concepts/LcuQsvtApprox/PhaseRecovery/LcuQsvtShared.lean",
           "fqn": "Qatlib.Concepts.LcuQsvtApprox.PhaseRecovery.LcuQsvtShared.lcCorrectedQ_bounds",
           "note": "类型：3τ ≤ (lcCorrectedQ τ ε : ℝ) ∧ (lcCorrectedQ τ ε : ℝ) ≤ 3τ + 3·log(32/ε) + 8 ∧ (lcCorrectedQ τ ε : ℝ) ≤ 4·(log(32/ε)/log(1 + log(32/ε)/max τ 1) + 2)，前提 0 ≤ τ、0 < ε ≤ 1。与 corollary15_sparse_simulation 的相位长度 2·(lcCorrectedQ (t·d·b) (ε/8) − 1) 合并给出 Cor. 15 的 O(dt‖H‖max + log(1/ε)) 上界。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/Qubitization19/MainResults/SourceTheorem1.lean",
+          "fqn": "Qatlib.Papers.Qubitization19.MainResults.theorem1_operator_core",
+          "note": "在给定 cutoff 的投影式编码下计两个近似词及相应算子误差。"
         }
       ],
-      "rank": "B",
+      "rank": "C",
       "target": "Theorem 1 的 Q = min{q ∈ ℤ⁺ : ε ≥ 4|t|^q/(q!·2^q)}（Eq. (1)）= O(t + log(1/ε))、Θ(Q) 次 oracle 查询；Cor. 15 O(dt‖Ĥ‖max + log(1/ε))、Cor. 16 O(‖α‖₁t + log(1/ε))、Cor. 17 O(t + log(1/ε))，并主张对所有参数在渐近与非渐近区间均最优。"
     },
     "circuit": {
-      "boundary": "已证：Lemma 11 的 2×2 相位迭代恒等式；Cor. 9 的反射迭代矩阵语义（FiberReflection j₀ * V）；Lemma 5 的 LCU 复合角 IsBlockEncoding (LCUWorkspace U P)；Lemma 7 的实际 SWAP 词（WellFormedAdjointCircuit，2 次制备方向访问 + 1 SWAP 宏）；实多项式 QSP 词 hermitian_same_word_actual_qsvt_frobenius_stability（d 次 parallelOracle 查询、d+1 个抽象固定门，投影编码 p[A]）。未证：Theorem 2 以 Ĝ/controlled-Û 为原语的迭代线路（Lemma 10 只给 ½(V+Vᴴ) 分块矩阵，不是受控 oracle 词）；Theorem 3/4 的 (A,B)/(A,C) 词语义（Dev 只定义 qspWord2/fiberQSPWord/singleAncillaWord/singleAncillaQubitizationWord，无压缩角定理）；O(log dim H_a) 门合成；|G⟩ 固定为基 fiber j₀，故一般 Ĝ 不作为线路原语出现。",
+      "boundary": "已证反射迭代、LCU 角、纯化 SWAP 词和实同奇偶多项式 QSVT 词。相干 Taylor 替代词另有实际组合、投影误差和失败质量。Theorem 2 的一般 Ĝ/controlled-Û 构造、Theorems 3–4 的完整处理器、固定门的基本门综合和成功条件化输出语义仍缺。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -424,13 +430,19 @@
           "file": "Qatlib/Papers/Qubitization19/MainResults/HermitianLift.lean",
           "fqn": "Qatlib.Papers.Qubitization19.MainResults.lemma10_existence_of_qubitization",
           "note": "类型：∃ j₀' V' S, V' ∈ unitaryGroup ∧ S ∈ unitaryGroup ∧ S*S = 1 ∧ Sᴴ = S ∧ QubitizationConditionsEq17 V' S j₀' A ∧ BlockCorner V' j₀' = A ∧ card (Bool × J) = 2·card J。只给矩阵级 U′ = ½•fromBlocks (V+Vᴴ) (Vᴴ−V) (V−Vᴴ) −(V+Vᴴ)；不构造 controlled-Û/controlled-Û† 线路，也不验证任何输入上的线路语义。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/Qubitization19/MainResults/CoherentTaylor.lean",
+          "fqn": "Qatlib.Papers.Qubitization19.MainResults.CoherentTaylor.counted_simulation_and_failure",
+          "note": "实际相干 Taylor 指令词带投影角误差和失败质量；使用控制后的投影编码原语，工作空间与源 Theorem 1 有别。"
         }
       ],
       "rank": "C",
       "target": "原文构造的门词与线路：Theorem 2 以各至多一次 Ĝ、controlled-Û 及其逆、至多一个额外量子位和 O(log dim H_a) 门构造迭代 Ŵ；Lemma 10 的 controlled-Û/controlled-Û† 单辅助位线路；Theorem 3 的 Q 次 Ŵ 查询、零额外量子位词；Theorem 4 的 Q 次 controlled-Ŵ 查询、单辅助位词；Lemma 5 的 PREPARE/SELECT 词与 Lemma 7 的 SWAP 词，并验证其在指定输入上的语义或误差保证。"
     },
     "math": {
-      "boundary": "已证：Def. 1 的矩阵角形等价（basis fiber j₀）；Eq. (5)–(7) 的单本征支旋转与 cos/sin 恒等式；Cor. 9 在 V²=1、scale 1 的全矩阵作用；Lemma 8 的 Eq. (17) 两条角块条件等价于反射迭代保持信号压缩并在信号子空间满足二阶递推；Lemma 10 的矩阵级 U′ 满足 Eq. (17)；Thm. 2 在 LCU/Hermitian 和子类（平方 walk、倍角 2θ）的不变子空间；Lemma 5/6/7 的编码角（Lemma 6 为 frame 形式）；Thm. 1 的算子误差核和 Taylor 截断；Appendix A Eq. (36)。未证：Lemma 8 的完整旋转模型充要性（现有一般充分方向已证，逆向的二阶递推以原信号子空间为定义域，未约束信号向量的 Eq5RotationAction 仍不足）；Thm. 3/4 处理器结论与 Lemma 12/13/14 的可实现域与稳定性（QatlibDev/Papers/Qubitization19/MainResults/SourceQSP.lean 只有 def ... : Prop 陈述，无证明）；Thm. 1 的失败概率 O(ε) 与标准形输出语义（SourceTheorem1.lean 的 CostSpec 是未证规格）；Appendix A Eq. (40) 的 NormalPhasedIterateForm 只有定义。 独立的相干 Taylor 实现在显式截断误差和放大前提下，对同一编译程序给出压缩算子误差及归一输入的投影失败质量。",
+      "boundary": "已证标准形/基 fiber 块编码、条件 (17) 与信号二阶递推、反射及扩张矩阵的局部旋转、LCU/稀疏/纯化编码，以及 Taylor 算子近似。替代的相干 Taylor 词在投影式幺正编码下给投影角误差 ≤3375ε 和归一输入的失败质量 ≤6750ε。原 Theorem 1 的同一标准形算法和条件化成功输出仍缺。Theorem 2 的一般受控 oracle 构造、Theorems 3–4 的完整 (A,B)/(A,C) 可实现性以及 Lemma 8 对原旋转条件的全范围逆向均待证。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -517,11 +529,11 @@
           "note": "任意给定同帧投影酉编码的有限 Hermitian 矩阵。实际放大词的压缩误差 ≤3375ε，规范输入投影失败质量 ≤6750ε；ε 为初始近似误差。该构造使用附加衰减位。"
         }
       ],
-      "rank": "B",
+      "rank": "C",
       "target": "固定 arXiv:1610.06546v3：对标准形 Ĥ = (⟨G|_a ⊗ I_s)Û(|G⟩_a ⊗ I_s)、‖Ĥ‖ ≤ 1（缩放形 ‖H‖ ≤ α），证明 Eq. (4)–(7) 的本征支旋转与本征相 θ_λ = cos⁻¹λ、Theorem 2 的 qubitization 迭代、Lemma 8 的充要条件 (17)、Corollary 9 的反射迭代、Lemma 10 的存在性、Lemma 5/6/7 的标准形编码、Theorem 3/4 的 (A,B)/(A,C) 可实现域，以及 Theorem 1 的谱范数误差 ≤ ε 与失败概率 O(ε)。"
     },
     "resource": {
-      "boundary": "既有两词查询、相位门及纯化 SWAP 账。新增同一相干 Taylor 词的控制 oracle 费用 27(4n+1)、固定门 27(4n+6)+79 和原 oracle 寄存器外三个布尔位。这里的 n 通过正精度存在结果给出，原文最优 Q、两个额外位、分开核算 controlled-Ĝ 和 controlled-Û 与两比特门综合仍待证明。",
+      "boundary": "纯化词明确计两次制备方向查询和一个 SWAP 宏。相干 Taylor 词计 27(4n+1) 次控制查询、27(4n+6)+79 个固定矩阵门和三个工作位。Theorem 2 的一位矩阵扩张也已证明。源 Theorem 1 的最优查询数、两个额外位、分列 controlled-Ĝ 与 controlled-Û 以及二比特门预算仍缺。",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -547,7 +559,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

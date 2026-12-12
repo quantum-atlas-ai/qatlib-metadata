@@ -11,7 +11,8 @@
   "claims": [
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c001",
       "locator": "§I–II.A pp.1–4 Eqs.(1)–(4), Figs.1a,b and 2",
@@ -19,7 +20,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c002",
       "locator": "§II.B pp.4–5 Eqs.(5),(6); App.A p.9 Eqs.(A1)–(A6)",
@@ -52,8 +54,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c006",
       "locator": "§V p.8; App.G pp.12–13 Eqs.(G1)–(G4)",
@@ -62,30 +63,35 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No asymptotic statement is formalized; the Lean declarations are exact finite-dimensional identities and contain no growth rates, limits or error scaling.",
+      "boundary": "The public global correlation result concerns exact ensemble averages. The setting-count and finite-shot error scaling have no formal proof.",
       "rank": "D",
-      "target": "Sample-complexity asymptotics: typical required projective measurements of order 2^N for global settings and 2^{L(t)} at low local resolution, with a setting-limited error of order 1/sqrt(N_u) after the shot-convergence plateau (c004), plus the first-order high-temperature expansion O_S = O - (beta/(2 c0 N_H)) C~ of the symmetrized thermal OTOC (c006)."
+      "target": "In §IV.A and App. E, bound the typical required shots per setting by the source's global 2^N or low-resolution local 2^L(t) scales, and the post-plateau setting error by the 1/√N_u scale within the stated models."
     },
     "circuit": {
-      "boundary": "No circuit-level formalization: no gate decomposition, random-unitary sampling cost, depth or hardware-native compilation is derived.",
-      "rank": "D",
-      "target": "Randomized-measurement circuits implementing the global protocol (one global random unitary per setting shared by both arms, with and without the local V) and the local protocol (independent product 2-designs per site over the 2^n initial configurations)."
-    },
-    "math": {
-      "boundary": "Formalized for a finite setting distribution with the two-copy projective moment supplied as a hypothesis: the Haar/CUE or exact 2-design moment computation itself, the local product-design reconstruction of c002, the disorder-model derivations of c003 and the finite-temperature 3-design expansion of c006 are not formalized.",
+      "boundary": "The finite-design global protocol has scored POVM semantics after U_s then T and after U_s then V then T, with conditional independence between arms sharing U_s. The cross- and same-arm correlation formulas apply under the supplied projective moment. The local-design process, the moment instantiation and implementation of the random-unitary settings remain open.",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.VermOTOC18.GlobalProtocol.evolved_density"
-        },
-        {
-          "fqn": "Qatlib.Papers.VermOTOC18.GlobalProtocol.global_born_otoc"
-        },
-        {
-          "fqn": "Qatlib.Papers.VermOTOC18.GlobalProtocol.unitary_mul"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/VermOTOC18/GlobalProtocol/FiniteDesign.lean",
+          "fqn": "Qatlib.Papers.VermOTOC18.GlobalProtocol.global_born_otoc",
+          "note": "Gives actual per-arm Born laws composed into the global protocol's shared-setting correlation."
         }
       ],
-      "rank": "B-",
-      "target": "Global randomized-measurement protocol: with one shared random setting the cross-arm ensemble mean of the two readouts is Tr(W(t)V†W(t)V)/[D(D+1)] and the same-arm normalizer is Tr(W(t)^2)/[D(D+1)], so their ratio is the infinite-temperature OTOC (c001); unitary evolution preserves density operators and the unitary matrices are closed under multiplication."
+      "rank": "C",
+      "target": "Give semantics to Fig. 1a,c and §II.A–B: shared random setting, reference preparation, forward evolution with or without insertion of V, scored measurement, and the product local-design protocol with its weighted initial configurations."
+    },
+    "math": {
+      "boundary": "For a finite setting distribution having the two-copy projective moment, the actual cross- and same-arm Born means give the global OTOC ratio. The Haar or unitary-design moment instantiation, the local-design reconstruction, the model-specific calculations and the thermal 3-design extension remain open.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/VermOTOC18/GlobalProtocol/FiniteDesign.lean",
+          "fqn": "Qatlib.Papers.VermOTOC18.GlobalProtocol.global_born_otoc",
+          "note": "Global trace ratio for a finite setting ensemble with supplied two-copy projective moment and nonzero traceless Hermitian readout."
+        }
+      ],
+      "rank": "C",
+      "target": "Reconstruct the ordinary infinite-temperature OTOC from the global protocol in Eq. (2), and the modified OTOC from the independent local design protocol in Eqs. (5)–(6) and App. A. The scoped model calculations and the first-order thermal extension are additional mathematical results."
     },
     "resource": {
       "boundary": "The source gives only parameter counting together with numerical and phenomenological scaling; there is no formal resource theorem, and the quoted scalings are model-restricted finite-size examples.",
@@ -94,7 +100,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/physrevx.9.021061",

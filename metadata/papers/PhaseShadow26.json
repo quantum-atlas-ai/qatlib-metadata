@@ -36,7 +36,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c004",
       "locator": "PDF p. 9, Sec. 3, Eqs. (5)-(7)",
@@ -62,6 +63,7 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c007",
@@ -71,6 +73,7 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c008",
@@ -85,40 +88,104 @@
       "id": "c010",
       "locator": "PDF pp. 12-16, Secs. 4 and 4.3, Figs. 5-10",
       "statement": "Describe the unsupervised pipeline: persistent-homology feature inspection, Lloyd's K-means with inertia O(k*M*d*i), feature reduction making d linear in N, and PCA projection onto the first two components."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c011",
+      "kind": "circuit",
+      "locator": "PDF p. 11, Section 3, derandomization discussion immediately after Eq. (11); pp. 11–12, Fig. 4 and plaquette comparison",
+      "statement": "Use a derandomized sequence of local Pauli measurement bases tailored to the target correlators, and compare it with the randomized protocol and direct measurements."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Snapshot algebra identities do not prove logarithmic observable-count/accuracy scaling.",
-      "rank": "D",
+      "boundary": "For Pauli words of bounded support weight, the public block-size condition is proportional to 3^weight/epsilon^2, with joint failure at most M * 3^floor(K/2)/2^K for K independent blocks. This implies logarithmic block scaling for fixed confidence. The exact printed shot choices, application-specific feature counts and derandomized schedule remain open.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_word_exact_moments",
+          "note": "Exact one-shot second moment 3^weight for a Pauli word."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_many_words_same_record_concentration",
+          "note": "Explicit exponential-in-block-count joint tail on the shared independent Pauli records for Eq. (10)."
+        }
+      ],
+      "rank": "C",
       "target": "Gives the snapshot-count scaling for estimating M observables that act non-trivially on l qubits, T proportional to log(M) * 3^l / epsilon^2 in Eq. (10), and instantiates it for pair-correlation features as T = 36 log(6N - 9) / epsilon^2 on the ANNNI chain (Eq. (12)) and T = 36 log(3(5L - 4)) / epsilon^2 for the corrected ladder count (Eq. (13))."
     },
     "circuit": {
-      "boundary": "The local snapshot identity alone supplies no gate synthesis of the measurement circuits.",
-      "rank": "D",
-      "target": "Describes the classical-shadows data-generation circuit: the randomized-measurement channel of Eq. (5), the inverse snapshot of Eq. (6), the tensor-product Clifford snapshot of Eq. (7), and per-shot estimation of local Pauli correlations and the six-spin plaquette operator from randomized measurements rather than state tomography."
+      "boundary": "For a fixed list of axes the actual all-wire observed circuit produces the Pauli branches; averaging the uniform axis law gives their Born distribution, and the tensor inverse snapshot is verified. The literal Clifford-label-to-axis bridge and the derandomized schedules selected for the paper's features remain open.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+          "note": "Actual observed gate-and-measurement program for each local Pauli axis choice."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law",
+          "note": "Uniform axis law and Born outcomes for the actual circuit."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_snapshot_reconstructs_entangled_input",
+          "note": "Tensor inverse-snapshot semantics for those records."
+        }
+      ],
+      "rank": "C+",
+      "target": "Realize the local random-basis record generation and inverse snapshots in Section 3, Eqs. (5)–(9), and the deterministic basis schedule used for feature and plaquette acquisition in Sections 3 and 4.2."
     },
     "math": {
-      "boundary": "The exact two-factor complex matrix Kronecker trace product is proved; full multi-qubit snapshot/unbiasedness, spin-model phase statements, feature enumeration and shot-complexity derivations are not. The existing ladder-count erratum remains source-analysed, not newly kernel-proved.",
+      "boundary": "On the uniform local Pauli record law, the tensor inverse snapshot reconstructs any n-qubit density operator, including entangled inputs. Pauli-word scores equal the snapshot trace pairing and are unbiased. The Kronecker trace identity covers the algebraic factorization. There is no formal link to the phase diagrams, feature enumeration, or deterministic shadow schedule.",
       "covered_by": [
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/PhaseShadow26/SourceStatements.lean",
           "fqn": "Qatlib.Papers.PhaseShadow26.SourceStatements.local_trace_product_exact",
           "note": "The two-factor Kronecker trace identity recursively covers the product of local\noperators in Eq. (9). The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_snapshot_reconstructs_entangled_input",
+          "note": "Reconstruction for the induced uniform local-Pauli projective experiment in Eqs. (5)–(8)."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_word_exact_moments",
+          "note": "Actual tensor-Pauli record estimator agrees with the trace pairing in Eq. (9) and is unbiased."
         }
       ],
-      "rank": "C-",
+      "rank": "C",
       "target": "States the one-dimensional ANNNI Hamiltonian in Eq. (1) with ferromagnetic nearest-neighbour Ising coupling, antiferromagnetic next-nearest-neighbour coupling and transverse field, its ferromagnetic, paramagnetic, antiphase and gapless floating phases in (k, g); the bond-dependent Kitaev-Heisenberg ladder Hamiltonian and two-leg decomposition in Eqs. (2)-(3) over the six-phase phi parametrization K = sin(phi), J = cos(phi); the six-site plaquette operator of Eq. (4); and the randomized-measurement channel, inverse snapshot and linear estimator of Eqs. (5)-(9), including factorization of a product observable's trace into local traces."
     },
     "resource": {
-      "boundary": "No ANNNI/ladder feature cardinality, shot guarantee or K-means resource proof is supplied.",
-      "rank": "D",
+      "boundary": "The independent local-Pauli block protocol has a direct simultaneous shot guarantee with K blocks of L records. No automatic substitution of the paper's feature-family cardinalities, claimed constants 36, deterministic schedule cost, or Lloyd work bound is verified.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_many_words_same_record_concentration",
+          "note": "Counts L records in each of K independent blocks by the actual joint experiment law."
+        }
+      ],
+      "rank": "C",
       "target": "Accounts for measurement and classical resources: N_O = 3(2N - 3) two-local ANNNI observables, rung/leg/diagonal ladder pair count L + 2(L-1) + 2(L-1) = 5L - 4 giving 3(5L - 4) observables (erratum e001 corrects the printed 3N - 6), the resulting shot counts, and Lloyd's K-means inertia O(k * M * d * i) with feature reduction making d linear in N."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.48550/arxiv.2501.17837",
@@ -474,6 +541,38 @@
         "c005"
       ],
       "fqn": "Qatlib.Papers.PhaseShadow26.SourceStatements.local_trace_product_exact"
+    },
+    {
+      "claims": [
+        "c004",
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_snapshot_reconstructs_entangled_input"
+    },
+    {
+      "claims": [
+        "c005",
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_word_exact_moments"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_many_words_same_record_concentration"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law"
     }
   ],
   "title": "Distinguishing Ordered Phases using Machine Learning and Classical Shadows",

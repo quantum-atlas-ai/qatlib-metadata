@@ -25,7 +25,7 @@
         "math"
       ],
       "id": "c002",
-      "locator": "PDF p. 3, Eq. (2) and the pure-state specialization after Eq. (3)",
+      "locator": "PDF p. 2, Eq. (2) and the pure-state specialization after Eq. (3)",
       "statement": "Define the superfidelity g(ρ1, ρ2) = Tr(ρ1ρ2) + √((1 − Tr ρ1²)(1 − Tr ρ2²)); for two pure states it reduces to the ordinary overlap Tr(ρ1ρ2), the equality case behind the exact pure-state QFI."
     },
     {
@@ -33,7 +33,7 @@
         "math"
       ],
       "id": "c003",
-      "locator": "PDF p. 3, Eq. (3) with DG(ρ1, ρ2) = 8[1 − g(ρ1, ρ2)]",
+      "locator": "PDF p. 2, Eq. (3)",
       "statement": "Introduce the sub-quantum Fisher information lower bound Fθ(ρθ) ≥ FG(ρθ) = DG(ρθ, ρθ+dθ)/(dθ)², where DG = 8[1 − g] is the modified Bures distance reversing the fidelity order; the inequality becomes an equality for pure states, so the exact QFI of a pure state is obtained through the superfidelity."
     },
     {
@@ -42,7 +42,7 @@
         "circuit"
       ],
       "id": "c004",
-      "locator": "PDF pp. 3–4, Eqs. (4)–(5) and Fig. 1(a)",
+      "locator": "PDF pp. 2–3, Fig. 1(a) and Eqs. (4)–(5)",
       "statement": "Realize the NV-center Ramsey sensing protocol: prepare |ψφ(0)⟩ = cos(φ/2)|0⟩ + sin(φ/2)|−1⟩ by a microwave pulse Ŷφ, evolve ρ(t) with θ = Δt and Gaussian dephasing of time T2*, and implement randomized measurements by three microwave pulses giving U = Rx(α)Ry(β)Rx(γ) drawn from the circular unitary ensemble, with spin-dependent fluorescence readout p(t) = ⟨u|ρ(t)|u⟩."
     },
     {
@@ -50,7 +50,7 @@
         "math"
       ],
       "id": "c005",
-      "locator": "PDF pp. 4–5, Figs. 1(b)–(c) and the Taylor expansion of the superfidelity",
+      "locator": "PDF pp. 2–3, Figs. 1(b)–(c), derivation after Eq. (5)",
       "statement": "Estimate the fidelity F(t) = Tr(ρ(t)ρ(0)) = 6⟨p(t)p(0)⟩ − 1, the overlaps Tr(ρθρθ+dθ) and the purities Tr(ρθ²), Tr(ρ²θ+dθ) from randomized measurements, assemble DG via Eq. (2), and extract FG from the quadratic coefficient of DG(ρθ, ρθ+dθ) = FG(ρθ)dθ² + O(dθ³); in the single-qubit case the superfidelity equals the Uhlmann-Jozsa fidelity, so Fθ = FG(ρθ)."
     },
     {
@@ -76,23 +76,43 @@
       "id": "c012",
       "locator": "Supplementary S.2, Eqs. (S.19)–(S.27)",
       "statement": "Derive the Bures-metric identity DB²(ρθ, ρθ+dθ) = 2[1 − f(ρθ, ρθ+dθ)] = (Fθ/4)(dθ)² by matching the Taylor expansion of the state with the square-root ansatz; since the Uhlmann-Jozsa fidelity f is upper bounded by the superfidelity g, this yields the sub-QFI bound Fθ ≥ DG(ρθ, ρθ+dθ)/(dθ)², saturated when one of the two states is pure or the Hilbert-space dimension is 2."
+    },
+    {
+      "aspects": [
+        "circuit"
+      ],
+      "id": "c013",
+      "kind": "circuit",
+      "locator": "PDF p. 3, Fig. 2(a) and its caption",
+      "statement": "Prepare a four-qubit GHZ state with a Hadamard gate and CNOTs, encode the unknown parameter with Rz(θ), and apply local random unitaries before computational-basis measurement."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Swap/overlap identities do not quantify numerical measurement-scaling regressions.",
-      "rank": "D",
-      "reason": "The paper only reports fitted scaling laws; no formalized asymptotic result exists in this task's evidence set.",
-      "target": "Numerically observed scaling of the number of randomized measurements needed for a 9% average relative error on the (sub-)QFI: about 2^(0.54+/-0.19)N for pure states and 2^(0.29+/-0.15)N for mixed states, versus about 2^(2N) for full quantum state tomography, for an N-qubit open GHZ-type many-body system."
+      "rank": "not_applicable",
+      "reason": "PDF p. 4, Fig. 3(a) fits the finite open-GHZ numerical data at 9% mean relative error. The full-tomography comparison is a baseline. The paper gives no analytic complexity bound for its randomized method."
     },
     "circuit": {
-      "boundary": "No Ramsey preparation, dephasing evolution or randomized rotation circuit construction.",
-      "rank": "D",
-      "reason": "Circuit-level descriptions exist in the paper, but no formalized circuit result is bound in this task.",
-      "target": "Concrete measurement protocols: NV-center Ramsey sensing with initial state cos(phi/2)|0> + sin(phi/2)|-1>, dephasing at rate 1/T2*, and randomized readout via U = Rx(alpha)Ry(beta)Rx(gamma) drawn from the circular unitary ensemble; and a 4-qubit GHZ circuit on ibmq_belem with local random unitaries u_j from the classical compact group."
+      "boundary": "已构造并验证独立选定的局域酉在寄存器上的张量积，且局域旋转后的真实 Born 记录进入 Hamming 估计器。缺 Fig. 2 的 GHZ 制备和参数门序列，以及 Fig. 1 Ramsey/CUE 脉冲和去相位的语义。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ElbenRandMeas19/MainResults/ProductMeasurement.lean",
+          "fqn": "Qatlib.Papers.ElbenRandMeas19.MainResults.LocalKernel.local_unitary_valid",
+          "note": "Tensor product of the selected local unitaries on the encoded register is unitary. Fig. 2(a) preparation and parameter encoding are outside the statement."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ElbenRandMeas19/MainResults/ProductMeasurement.lean",
+          "fqn": "Qatlib.Papers.ElbenRandMeas19.MainResults.LocalKernel.measured_hamming_overlap",
+          "note": "Product of independent finite local settings with the stated second moments. Two fresh Born outcomes share the setting. The Hamming statistic has mean Re Tr(ρσ)."
+        }
+      ],
+      "rank": "C",
+      "target": "Ramsey preparation, dephasing and CUE pulse/readout in Fig. 1(a), and GHZ preparation, phase encoding, local random rotations and basis readout in Fig. 2(a)."
     },
     "math": {
-      "boundary": "The scalar superfidelity formula with both purities set to one reduces to overlap; the affine modified-Bures function reverses order. Neither proves the mixed-state spectral QFI, fidelity comparison, Taylor derivative or randomized measurement estimator and sensing circuit.",
+      "boundary": "有纯态标量化简、距离反单调、二阶矩的迹收缩和有限二阶矩设计下的真实随机读出重叠与纯度期望。缺 CUE 实例、集体可观测量、保真度不等式与导出 sub-QFI 的状态路径二阶展开。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -105,11 +125,28 @@
           "file": "Qatlib/Papers/RandomQFI21/SourceStatements.lean",
           "fqn": "Qatlib.Papers.RandomQFI21.SourceStatements.modifiedBures_antitone_exact",
           "note": "The paper's Eq. (3) establishes the entire antitone versioned proposition. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/MonteCarloMean/FinDistBounds/ProjectiveMoment.lean",
+          "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.projective_moment_traces",
+          "note": "Under the stated projective second moment, contracts two trace observables. At d=2, trace-one states give the fixed-outcome 6 E[pρ pσ]−1 identity."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ElbenRandMeas19/MainResults/GlobalOverlap.lean",
+          "fqn": "Qatlib.Papers.ElbenRandMeas19.MainResults.global_born_purity",
+          "note": "On two fresh preparations of the same density state, a finite global projective second-moment ensemble gives the exact purity mean."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ElbenRandMeas19/MainResults/ProductMeasurement.lean",
+          "fqn": "Qatlib.Papers.ElbenRandMeas19.MainResults.LocalKernel.measured_hamming_overlap",
+          "note": "Product of independent finite local settings with the stated second moments. Two fresh Born outcomes share the setting. The Hamming statistic has mean Re Tr(ρσ)."
         }
       ],
-      "rank": "C-",
-      "reason": "Direct mathematical content exists in the paper, but no library declaration covers it in this task; formalization not started.",
-      "target": "Estimate the QFI of a general (pure or mixed) state from the superfidelity g(rho1,rho2) = Tr(rho1 rho2) + sqrt((1-Tr rho1^2)(1-Tr rho2^2)); the sub-QFI bound F_theta >= F_G = D_G/(d theta)^2 with D_G = 8(1-g), with equality for pure states and for single-qubit states via the Uhlmann-Jozsa fidelity, plus the CUE moment identities behind the estimators."
+      "rank": "C",
+      "target": "Superfidelity and the sub-QFI comparison, shared-setting estimates of overlap and purity, and the pure-state and single-qubit equalities."
     },
     "resource": {
       "boundary": "Single/multi-qubit shot and tomography comparison is not derived by the algebraic reductions.",
@@ -119,7 +156,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/physrevresearch.3.043122",
@@ -414,6 +451,36 @@
         "c002"
       ],
       "fqn": "Qatlib.Papers.RandomQFI21.Superfidelity.superfidelity_pure"
+    },
+    {
+      "claims": [
+        "c005",
+        "c010"
+      ],
+      "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.projective_moment_traces",
+      "note": "Fixed-outcome overlap/purity second-moment contraction, conditional on the projective moment."
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.ElbenRandMeas19.MainResults.global_born_purity",
+      "note": "Global finite design and fresh preparations, at the level of the expectation."
+    },
+    {
+      "claims": [
+        "c010",
+        "c013"
+      ],
+      "fqn": "Qatlib.Papers.ElbenRandMeas19.MainResults.LocalKernel.measured_hamming_overlap",
+      "note": "Local design overlap estimator on physical Born outcomes of the product rotation."
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Papers.ElbenRandMeas19.MainResults.LocalKernel.local_unitary_valid",
+      "note": "Local rotation layer on the full register, with no GHZ preparation or phase encoding."
     }
   ],
   "title": "Experimental estimation of the quantum Fisher information from randomized measurements",

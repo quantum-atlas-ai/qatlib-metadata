@@ -115,32 +115,71 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Preserve the actual large-N and fixed-K conditions and separate estimated asymptotic sampling from finite confidence.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Macro evolution and correction counts under fixed λt and precision ε, total systematic error at each K and quantitative samples/shot scaling."
+      "boundary": "基线精度预算 N≤2(λt)²/ε+1 支持 K=1 的反步数阶。缺 K≥2 的 N⁻ᴷ 界、联合参数限制和带置信度的总运行数。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/RandCompile/ChannelBudget/FiniteDiamondQdriftCore.lean",
+          "fqn": "Qatlib.Concepts.RandCompile.ChannelBudget.exact_qdrift_actual_finite_diamond_budget"
+        }
+      ],
+      "rank": "C",
+      "target": "Verify error versus N, λt and K and the associated precision and repetition budgets in the source regimes."
     },
     "circuit": {
-      "boundary": "Requires a true controlled H_j gate model and exact placement, off-diagonal semantics and normalized measurement weights.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Actual qDRIFT plus Swift control/ancilla words, correction placement and measured X⊗Q. Also audit the separate all-order branch and LCU comparison."
+      "boundary": "每个基线历史实现 N 个按顺序相乘的普通演化，新鲜独立历史平均为迭代通道。缺 Swift 算子、辅助位、插入位置及 X⊗Q 的分支读出。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/RandCompile/ReferenceModel/QDriftReferenceSimulation.lean",
+          "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.qdrift_actual_fresh_path_and_component_cost"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ReferenceError/MixturePaths.lean",
+          "fqn": "Qatlib.Concepts.ReferenceError.MixturePaths.mixture_fresh_paths_actual_output"
+        }
+      ],
+      "rank": "C",
+      "target": "Verify Algorithm 2's baseline and the randomly placed Swift insertions, ancilla branches and X⊗Q estimator."
     },
     "math": {
-      "boundary": "Correct source range, signs, stated unitarity conditions, and all-order normalization and representation before assigning Lean evidence.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Exact qDRIFT and higher-order linear-map expansions, diamond remainder, swift ancilla measurement and weighted estimator with statistical bounds."
+      "boundary": "在 K=1 时修正和为空。以 Lean 的时间取 −t，符合同版 e^{+iHt}；任意有限维 Hermitian 收缩及精确有限采样下，基线半 diamond 误差 ≤2(λt)²/N，并有实际平均输出的可观测量界。缺 K≥2 的插入展开、余项和有符号测量。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/RandCompile/ChannelBudget/FiniteDiamondQdriftCore.lean",
+          "fqn": "Qatlib.Concepts.RandCompile.ChannelBudget.exact_qdrift_actual_finite_diamond_budget"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/TrotterFormula/GeneralOrder/QDriftObservableConsumers.lean",
+          "fqn": "Qatlib.Concepts.TrotterFormula.GeneralOrder.qdrift_signed_observable_consumer"
+        }
+      ],
+      "rank": "C",
+      "target": "Verify the baseline and higher-order qSWIFT maps, their half-diamond remainder, and the observable estimate with signed correction terms."
     },
     "resource": {
-      "boundary": "Use the same sampled word whose average is verified, and distinguish molecular estimates and unbounded all-order worst-case depth.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Ordinary evolutions, bounded finite-order Swift insertions, one ancilla, controlled operations and actual circuit versus repeated-measurement costs."
+      "boundary": "基线每个历史精确计 N 次分量指数宏门，可选择达到指定基线误差的 N。缺修正线路的控门、辅助位、各分支采样以及全阶随机深度费用。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/RandCompile/ReferenceModel/QDriftReferenceSimulation.lean",
+          "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.qdrift_actual_fresh_path_and_component_cost"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/RandCompile/ChannelBudget/FiniteDiamondQdriftCore.lean",
+          "fqn": "Qatlib.Concepts.RandCompile.ChannelBudget.exact_qdrift_actual_finite_diamond_budget"
+        }
+      ],
+      "rank": "C",
+      "target": "Count term exponentials, controlled macros and ancillas on the realized word and the runs needed by the baseline, corrected and all-order estimators."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/prxquantum.5.020330",
@@ -266,7 +305,38 @@
   },
   "summary": "qSWIFT is a high-order randomized compiler for Hamiltonian simulation. Setting: a time-independent Hamiltonian H = sum_l h_l H_l with h_l > 0 and Hermitian ||H_l|| = 1, target channel U(t): rho -> e^{iHt} rho e^{-iHt}, and the goal is a product-formula circuit whose gate count is independent of the number of terms L while its systematic error falls exponentially in an order parameter K. Method: the exact qDRIFT channel over N sampled exponentials e^{iH_l tau} (tau = lambda t/N, lambda = sum_l h_l) is reorganized through ordered binomial shuffles, and correction maps L^(n) = L^n - sum_l p_l L_l^n (with L_l(rho) = i[H_l, rho]) are inserted at up to K-1 positions. The resulting mixture is a signed sum over interleavings weighted by binom(N,k) tau^xi / prod_j n_j!, with each correction realized as a commutator in off-diagonal blocks of a single |+> ancilla embedding and estimated by measuring X (x) Q on sampled swift circuits, so the circuit stays close to qDRIFT (at most about 2K swift operators). Main results: a diamond-norm bound of order O(((lambda t)^2/N)^K) on the qSWIFT channel (Lemma III.3, Lemma IV.2, Appendix A), explicit second- and higher-order circuit constructions with sampling algorithms (Secs. III.C and IV.B), and an all-order LCU-based variant with no truncation error but no finite worst-case word bound (Appendix C). Numerical experiments on molecular Hamiltonians (about 50 qubits, plus an eight-qubit circuit simulation) report that third-order (sixth-order) qSWIFT requires about 10^3 (10^4) fewer gates than qDRIFT at relative systematic error 10^-6. Boundaries: the qSWIFT channel is not CPTP, the accuracy statement combines systematic diamond-norm error with statistical sampling cost, the scaling with lambda t remains quadratic, and comparisons with multi-ancilla LCU algorithms are left as future work. Claims are extracted from the fixed source; the paper record carries no theorem or Lean bindings, so this summary does not assert formal proof coverage.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c001",
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.RandCompile.ChannelBudget.exact_qdrift_actual_finite_diamond_budget",
+      "note": "K=1 空修正的实际基线半 diamond 和精度预算。"
+    },
+    {
+      "claims": [
+        "c001",
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.TrotterFormula.GeneralOrder.qdrift_signed_observable_consumer",
+      "note": "基线实际平均的可观测量误差。"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.qdrift_actual_fresh_path_and_component_cost",
+      "note": "Algorithm 2 的基线演化词和宏门数。"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Concepts.ReferenceError.MixturePaths.mixture_fresh_paths_actual_output",
+      "note": "Algorithm 2 基线的独立历史平均。"
+    }
+  ],
   "title": "qSWIFT: High-order randomized compiler for Hamiltonian simulation",
   "venue": "PRX Quantum (2024)",
   "year": "2023"

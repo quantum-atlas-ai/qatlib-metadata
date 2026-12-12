@@ -295,7 +295,7 @@
       "target": "Fixed v1 asymptotic targets in the paper's stated unit (section 2, p.6: the runtime of a quantum circuit is its maximum depth in arithmetic gates on w-bit words with w = O(log(mn)), plus queries to O_A): Theorem 3 (p.14) max(T_samp, T_update) = O((1 + sqrt n) * T eta * log^4(mn/delta) * (sqrt(eta log(n eta T/alpha)) + eta log(n eta T/alpha))), i.e. Otilde(sqrt n * T * eta^1.5), with additive initialization cost O(eta^3 T^3 log^4(n eta T/delta) + log^7(n eta T/delta)); Theorem 4 (p.8) total time O(sqrt(m+n) epsilon^-2.5 log^4(mn/epsilon) log^2.5(mn/(alpha epsilon)) + sqrt(m+n) epsilon^-2 log^4(mn/epsilon) log^3(mn/(alpha epsilon)) + epsilon^-3 log^7(mn/epsilon)); Proposition 1 (p.8) T = Theta(epsilon^-2 log(mn/alpha)) iterations at eta = epsilon/60; Proposition 2 (p.9) query cost O(sqrt(rho C) * beta * log^4(Cmn/delta)) and Corollary 1 (p.13) T_samp = O(sqrt(n/k) * T eta * log^4(mn/delta))."
     },
     "circuit": {
-      "boundary": "The pinned sources contain only target amplitude vectors, their normalisation, and one conditional corner identity: samplerTreeAmp / tree_normalized (Lemma 7's amplitudes and squared-norm 1, under x >= 0 and norm x l1 <= beta); cor4Amp / loaded_sq / load_normalized (Corollary 4's amplitudes carrying the sign of A_ij, with squared moduli equal to the tree state weighted by |A_ij| x_i); and block_corner (if U is already Qatlib.Concepts.BlockEncoding.StateBlockEncoding.IsBlockEncoding U (0,0,0) (cor6Diag A x beta) 1 then its |00> corner is delta_jj' (A^T x)_j/beta). There is no gate word, no unitary construction and no register process: no application theorem for O_SamplerTree or O_{A^T x}, no SWAP composite, no construction of U1, U2 or O_q, no polynomial implementation with the O(Delta) count, no post-selection, no amplification wrapper and no O(log m) application time. Under the strict reading of section 12.3 ('a circuit target needs the actual process and a representation bridge') this dimension would read D; it is graded C minus here because the amplitude identities and the conditional corner identity are exactly the key prerequisites of the source's two oracle constructions, and no part of the source's circuit target is closed.",
+      "boundary": "The prepared amplitudes and their norms are verified. The block-corner statement assumes the block encoding. The oracle action, two-loader circuit and quantum Gibbs sampler with the source depth and query model remain to be constructed.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -322,8 +322,8 @@
           "note": "theorem block_corner (U : Matrix ((Fin 2 x Fin 2 x Fin m) x Fin n) ((Fin 2 x Fin 2 x Fin m) x Fin n) C) (A : Matrix (Fin m) (Fin n) R) (x : Fin m -> R) (beta : R) (hm : 0 < m) (hU : IsBlockEncoding U ((0,0,<0,hm>)) (cor6Diag A x beta) 1) (j j' : Fin n) : U (((0,0,<0,hm>), j)) (((0,0,<0,hm>), j')) = if j = j' then (colSum A x j / beta) else 0. Exposes the corner identity Corollary 6 must establish, but only from the block-encoding hypothesis: the SWAP composite and its construction are not built."
         }
       ],
-      "rank": "C-",
-      "target": "Fixed v1 circuit-level targets: Lemma 7 (p.22) the maintained oracle O_SamplerTree with O_SamplerTree |0>^(a+1) = sum_i sqrt(x_i/beta) |0>|i> + sqrt(1 - norm x l1/beta) |1>|g>, applicable in O(log m) time with total build cost O(T log m) after T Updates; Corollary 4 (p.22) O_{A^T x} |0>^(a+2)|j> = |0>(sum_i sqrt(A_ij x_i/beta)|0>|i> + |1>|g>)|j>; Corollary 6 (p.24) U = O*_{A^T x} (SWAP12 tensor I) O_{A^T x} is a block-encoding of diag(A^T x/beta) applicable in O(log m) time, with the explicit left/right sign choice that makes the cross terms cancel; Proposition 2's circuit (pp.25-26): block-encodings U1 of diag(A^T x/(2B)) and U2 of diag(-log(Ztilde q)/(2B)), their Proposition 5 combination, the Corollary 5 polynomial block-encoding U' via QSVT (Proposition 6, O(Delta) uses of U and U*), the gate O_q |0>^(b+1) = |0> sum_j sqrt(q_j/rho)|j> + |1>|g>, post-selection, and the amplitude-amplification wrapper of Proposition 4; and Algorithm 1 (p.7) as a register process with the two +/-A^T x oracles."
+      "rank": "D",
+      "target": "Realize the Lemma 7 SamplerTree oracle, the Corollary 4 controlled signed loading, the Corollary 6 two-loader SWAP block encoding, and the Proposition 2 polynomial transformation, postselection and amplification."
     },
     "math": {
       "boundary": "The pinned sources prove the SamplerTree interface and its update accounting (lemma1_sampler_tree, stRuntime, two-level tree with m+1 nodes rather than a balanced tree); Lemma 2 in both a general exponential form requiring only norm x'-x l1 <= eta*s (gibbs_stability_exp) and the printed-constant form with the extra explicit hypothesis exp(eta*s) <= 3 (lemma2_gibbs_stability); Lemma 5 coordinatewise (gradient_error); the deterministic replacement core of Lemma 6 giving epsilon + 2 delta for exactly delta-close substitutes (replace_ne), with average_close and isDist_avg; the rejection sampler of Proposition 2's proof, namely accepted mass Z/Ztilde, exact accepted law p and acceptance probability >= 1/(C rho) (accepted_mass, accepted_dist, acceptance_ge); the deterministic reduction of Lemma 3 from the two Chernoff events to (2) and (3) (hint_dominates) and the norm-q l1 <= 36 n/k half (hint_l1_bound); the terminal numerical budgets of Proposition 3 and Corollary 3 (prop3_arith, cor3_arithmetic); and the equivalence of the epsilon-approximate NE with the pure-strategy check used in Lemma 6's proof (approxNE_of_pure, pure_check_of_approxNE). The sampled mirror descent proof establishes the log-partition increment, uniform cumulative regret, and equation (11) for every finite action history, with its auxiliary-trajectory residual explicit. The conditional mean of that residual is at most 4 delta for fixed states and sampling marginals within delta in L1. The full adaptive sampling law, the expected bound (7) and the martingale tail bound of Corollary 3 remain open, as do the Chernoff concentration behind Lemma 3, the Ztilde estimation and tester constants of Lemma 4, Corollary 5's (14) together with the degree bound and max |P| <= 1/2 (only the exact-weight endpoint exact_weights and the cor5u/cor5w/cor5z definitions exist), Proposition 1, Corollaries 1-2, and Lemma 8 / Proposition 7. The pathwise convergence core is formalized. The probabilistic output guarantees remain open.",
@@ -467,13 +467,13 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
     {
       "assessment": {
-        "basis": "本评审独立复核：Lemma 2 的证明使用 exp(eta s) ∈ [1/3, 3]，而 s <= ceil(1/eta) 只给出 exp(eta s) <= exp(1 + eta)，需要 eta <= 1/12 才能得到 3 上界；原证明与定理陈述都未写该条件。上述 eta = 0.9、s = 2 的显式算例满足 Lemma 2 的全部前提（‖A‖max = 1，两次步长 0.9 的 Update 使 l1 位移为 1.8 = eta s）却违反 Z 的上界，故为真实边界缺陷。库内 lemma2_gibbs_stability 正是把 exp(eta s) <= 3 作为显式假设 hreg 加入的修正形式。",
+        "basis": "At η=0.9, s=2 and scalar A=1, starting from x=0 gives the partition-function ratio exp(1.8)>3. For positive η, s≤⌈1/η⌉ gives ηs≤1+η. The Lean theorem uses exp(ηs)≤3, which does not require η≤1/12.",
         "status": "confirmed"
       },
       "claims": [
@@ -492,12 +492,11 @@
       },
       "source": {
         "evidence_urls": [
-          "https://arxiv.org/abs/2301.03763v1",
-          "https://arxiv.org/pdf/2301.03763v1"
+          "https://arxiv.org/pdf/2301.03763v1#page=13"
         ],
-        "locator": "Section 4.1, Lemma 2 (308.md lines 710-720)"
+        "locator": "PDF p. 13, §4.1, Lemma 2"
       },
-      "summary": "引理 2 对所有 s <= ceil(1/eta) 断言 Z_{tau+s} 在 [Z_tau/3, 3 Z_tau] 内，但该结论只在 exp(eta s) <= 3（等价地小步长 eta <= 1/12）时成立；原文未给出这一条件。取 eta = 0.9、s = 2（= ceil(1/eta)）、n = m = 1、A = (1)、x_tau = 0、两次 Update 后 x_{tau+2} = 1.8，则 Z_{tau+2}/Z_tau = exp(1.8) ≈ 6.05 > 3，结论失效。"
+      "summary": "Lemma 2's constant-factor Gibbs stability can fail for s≤⌈1/η⌉. The explicit condition exp(ηs)≤3 suffices. The uniform restriction η≤1/12 is sufficient."
     },
     {
       "assessment": {
@@ -520,6 +519,24 @@
         "locator": "Appendix A, Lemma 6 (308.md lines 1420-1444) and its proof at lines 1446-1468"
       },
       "summary": "引理 6 的假设写成 \"for all 0 <= t < T - 1\"，漏掉最后一个迭代 t = T - 1；但结论中的 u_hat、v_hat 是对全部 T 个 t 取平均，证明用凸性对 t = 0,...,T-1 求和，需要含 t = T - 1 在内的全部 T 项距离界。按原文范围，末项可任意远，凸性只给出 ||u_tilde_avg - u_bar||_1 <= delta + 2/T，结论只能恢复到 (2 epsilon + 2 delta + 4/T) 量级，与印刷常数不符；正确范围应为 0 <= t <= T - 1。"
+    },
+    {
+      "assessment": {
+        "basis": "For m=n=1, x=β=1 and A=(-1), the displayed good branch has unit norm in any normalized realization and occupies the |00⟩ flag. SWAP fixes it, so a single loader and its adjoint give corner +1 instead of −1. The proof's separate loaders supply a relative sign.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c020"
+      ],
+      "classification": "boundary",
+      "id": "e003",
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2301.03763v1#page=26"
+        ],
+        "locator": "PDF p. 26, Appendix B, Corollary 6 and its proof"
+      },
+      "summary": "The same-loader SWAP formula in Corollary 6 loses the sign of a negative good-branch entry. The proof specifies distinct left and right loaders."
     }
   ],
   "id": "ZeroSumGibbs23",

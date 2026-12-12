@@ -128,8 +128,28 @@
       "reason": "The paper analyzes measurement statistics, estimation error and sample complexity of Haar-random projective measurements; it makes no circuit-level claim (no gate counts, circuit depth or circuit constructions), with circuit and Clifford terminology appearing only in related-work discussion."
     },
     "math": {
-      "boundary": "The proved general nearest-point projection triangle bound is a useful preliminary estimate, but the actual paper Eq. (B2) uses a restricted Frobenius norm and empirical supremum, not this ordinary norm bound. Thus do not associate this theorem as a full paper claim. No concentration, covering-number or rank/MPO recovery result is proved.",
-      "rank": "D",
+      "boundary": "已证明一比特无权 Haar 下单列投影的至多四拷贝张量矩条目及确切二阶矩。这给出 Appendix B 小维矩估计所需的原始积分。已证明最近点的普通全范数因子 2 界。任意 n 的 Haar–Born 采样、修正的非凸受限范数估计、网覆盖集中及低秩/MPO 结论仍缺。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/Trainability23/HaarAverages/HaarMeasure.lean",
+          "fqn": "Qatlib.Papers.Trainability23.HaarAverages.haarTensorAverage_zeroProj_apply_eq",
+          "note": "对 Fin 2 厄米投影经 Haar 酉共轭，至多四拷贝的条目由重量与具体混合矩确定。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/Trainability23/HaarAverages/HaarMeasure.lean",
+          "fqn": "Qatlib.Papers.Trainability23.HaarAverages.symMoment_two",
+          "note": "一比特单 Haar 列的二阶矩为 1/3、1/6、1/3。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ProjectedCS25/ProjectionError.lean",
+          "fqn": "Qatlib.Papers.ProjectedCS25.ProjectionError.projection_error_twice",
+          "note": "辅助结果。任意赋范加法群内需要已存在的最近点映射，结论为普通范数的因子 2 上界。"
+        }
+      ],
+      "rank": "C",
       "target": "Projected classical shadows (PCS): rho_PCS = P_X(rho_CS), the Frobenius-nearest point of the unbiased CS estimator in a Hermitian unit-trace class X containing rho*, with Theorem 1's bound ||rho_PCS - rho*||_F <= O(sqrt(log N_{1/2}(X)/M)) holding with probability at least 1 - e^{-Omega(log N_{1/2}(X))}, the alpha-approximate-projection extension of Theorem 2, and the restricted-norm/eps-net concentration argument of Appendix B."
     },
     "resource": {
@@ -139,11 +159,55 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.48550/arXiv.2501.03144",
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "取一个量子比特、ρ₀=diag(1,0)、ρ₁=diag(1−1/√2,1/√2)、X={ρ₀,ρ₁}，真态 ρ₀。记录 |+⟩ 的 Born 权重为 1/2，快照 Y=3|+⟩⟨+|−I 的两个对角元均为 1/2。ρ₁ 是唯一最近点，投影误差为 1。差集单位方向 ±(ρ₁−ρ₀) 上的最大配对为 1/√2。严格不等式在邻域内保持。对一般非凸最近点，展开距离平方给出因子 2 的单位割线支撑界。",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c004",
+        "c010"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2501.03144v2"
+        ],
+        "locator": "PDF p. 9, Appendix B, Eqs. (B1)–(B2)"
+      },
+      "summary": "非凸 X 时 Eq. (B2) 的系数 1 失败，即使该例的单位割线方向已在差集里。"
+    },
+    {
+      "assessment": {
+        "basis": "在一比特真态 ρ₀=diag(1,0) 下，未选列的 T=|⟨0|φ⟩|² 均匀于 [0,1]。两个输出按各自 Born 权重选中后，T 的密度为 2T。取 ρ⁽ᵖ⁾=diag(1,−1)/√2，则 Eq. (B6) 定义的 |D| 为 diag(2,4)/(3√2)。其投影配对为 (4−2T)/(3√2)，平方的选中期望为 11/27，无权 Haar 期望为 14/27。须在原始 Haar 积分里保留额外的 Born 因子。",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c011"
+      ],
+      "classification": "boundary",
+      "id": "e002",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2501.03144v2"
+        ],
+        "locator": "PDF p. 10, Appendix B, Eqs. (B5)–(B7)"
+      },
+      "summary": "Eq. (B7) 把按 Born 选中的投影子当作无权 Haar 列，故其期望等式需要修正。"
+    }
+  ],
   "id": "ProjectedCS25",
   "relations": [
     {
@@ -188,6 +252,18 @@
       "claims": [],
       "fqn": "Qatlib.Papers.ProjectedCS25.SourceStatements.projection_error_twice_exact",
       "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.Trainability23.HaarAverages.haarTensorAverage_zeroProj_apply_eq"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.Trainability23.HaarAverages.symMoment_two"
     }
   ],
   "title": "Enhancing Quantum State Reconstruction with Structured Classical Shadows",

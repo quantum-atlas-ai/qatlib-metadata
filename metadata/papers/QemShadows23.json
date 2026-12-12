@@ -43,6 +43,7 @@
       "aspects": [
         "math",
         "asymptotic",
+        "circuit",
         "resource"
       ],
       "id": "c005",
@@ -101,91 +102,90 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Only the per-snapshot variance input to concentration is available; the independent-batch median-of-means aggregation, finite batch rounding, positive precision and confidence bookkeeping, and the degree-dependent nonlinear scaling are absent.",
+      "boundary": "Signed variance and single-observable independent-block median-of-means already share the same finite record law type, providing the linear ε and confidence scaling. The source's multi-observable signed end theorem, integer block choices and the nonlinear degree-dependent rate remain open.",
       "covered_by": [
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/QemShadows23/MainResults/SignedPovm.lean",
-          "fqn": "Qatlib.Papers.QemShadows23.MainResults.SignedPovm.signed_score_variance_le"
+          "fqn": "Qatlib.Papers.QemShadows23.MainResults.SignedPovm.signed_score_variance_le",
+          "note": "Provides the variance premise for the signed record law."
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/QemShadows23/MainResults/SignedPovm.lean",
-          "fqn": "Qatlib.Papers.QemShadows23.MainResults.SignedPovm.signed_score_second_moment"
+          "file": "Qatlib/Concepts/MonteCarloMean/FinDistBounds/Estimator.lean",
+          "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.FinDist.median_of_means_concentration",
+          "note": "Directly accepts the same FinDist record law and supplies a finite exponential tail for one observable with sufficiently large blocks."
         }
       ],
       "rank": "C+",
-      "target": "Sample-complexity guarantee for simultaneously predicting many linear properties: accuracy epsilon and confidence delta with the conventional 1/epsilon^2 log(M/delta) scaling multiplied by the largest shadow norm and the squared l1 overhead."
+      "target": "Obtain simultaneous linear prediction at precision ε and confidence 1−δ with shadow norm times squared PEC overhead and ε⁻² log(M/δ) samples, and the degree-sensitive nonlinear bound."
     },
     "circuit": {
-      "boundary": "The gate-wise quasiprobability composition into the circuit-level channel identity, the physical term-drawing procedure, the Heisenberg causal cone with active-factor truncation, and estimated-versus-actual frame mismatch are not covered.",
+      "boundary": "The normalized term/Born joint record law is proved for a supplied finite POVM and specified realizable preparations. Derivation of the noisy measurement effects, a gate sequence giving the signed channel identity, term execution and causal-cone truncation remain open.",
       "covered_by": [
         {
-          "coverage": "partial_support",
+          "coverage": "restricted",
           "file": "Qatlib/Papers/QemShadows23/MainResults/SignedPovm.lean",
-          "fqn": "Qatlib.Papers.QemShadows23.MainResults.SignedPovm.pec_record_prob"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/QemShadows23/MainResults/SignedPovm.lean",
-          "fqn": "Qatlib.Papers.QemShadows23.MainResults.SignedPovm.signed_score_trace"
+          "fqn": "Qatlib.Papers.QemShadows23.MainResults.SignedPovm.pec_record_prob",
+          "note": "Exact joint probability of one term/outcome on the supplied finite POVM."
         }
       ],
       "rank": "C",
-      "target": "Actual finite measurement effects and the PEC record law: the sampled preparation is measured with the same realizable POVM on the true noisy readout, and the joint term/outcome probability is the normalized absolute weight times the Born probability of that effect."
+      "target": "Implement the measurement and signed sampling protocol, including the gatewise PEC composition and the support-local causal-cone reduction."
     },
     "math": {
-      "boundary": "The shadow norm is only used as an opaque bound: its extremal characterization as a maximum eigenvalue, the 3^q value for uniform local Pauli axes and the calibrated-readout modification are not covered, nor is the nonlinear U-statistic variance theorem.",
+      "boundary": "The finite exact signed-state decomposition yields unbiased reconstruction and linear scores with the squared-overhead variance bound. The standard uniform noiseless Pauli-word score has exact second moment 3^q. The general maximum-eigenvalue identity, calibrated-readout transport and nonlinear U-statistic variance theorem remain open.",
       "covered_by": [
         {
-          "coverage": "full",
+          "coverage": "restricted",
           "file": "Qatlib/Papers/QemShadows23/MainResults/SignedPovm.lean",
-          "fqn": "Qatlib.Papers.QemShadows23.MainResults.SignedPovm.average_preparation_density"
+          "fqn": "Qatlib.Papers.QemShadows23.MainResults.SignedPovm.signed_snapshot_mean",
+          "note": "Unbiased density reconstruction under an exact signed preparation identity and the invertible finite POVM."
         },
         {
-          "coverage": "equivalent",
+          "coverage": "restricted",
           "file": "Qatlib/Papers/QemShadows23/MainResults/SignedPovm.lean",
-          "fqn": "Qatlib.Papers.QemShadows23.MainResults.SignedPovm.signed_score_mean"
+          "fqn": "Qatlib.Papers.QemShadows23.MainResults.SignedPovm.signed_score_variance_le",
+          "note": "Finite signed-score variance bound in terms of a density-state second-moment supremum."
         },
         {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/QemShadows23/MainResults/SignedPovm.lean",
-          "fqn": "Qatlib.Papers.QemShadows23.MainResults.SignedPovm.signed_score_second_moment"
-        },
-        {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/QemShadows23/MainResults/SignedPovm.lean",
-          "fqn": "Qatlib.Papers.QemShadows23.MainResults.SignedPovm.signed_score_variance_le"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensorPauliValue_second_moment",
+          "note": "For every density input under uniform noiseless Pauli measurements, the Pauli snapshot score has second moment exactly 3^q."
         }
       ],
-      "rank": "B-",
-      "target": "Signed-POVM estimator core: sampling a realizable preparation by normalized absolute weight, drawing a snapshot from the same true finite POVM and inverting its frame, gives an exactly unbiased density recovery and unbiased linear observable means, together with the exact second moment on the positive sampling mixture and the variance bound by the squared l1 overhead times the shadow norm."
+      "rank": "C",
+      "target": "Establish signed-POVM reconstruction and linear and nonlinear property guarantees, including the shadow norm, calibrated readout and U-statistic variance."
     },
     "resource": {
-      "boundary": "No accounting of the product of per-gate l1 costs, growth of the overhead with the number of noisy gates, block/batch allocation, or record and classical post-processing runtime and accepted-shot costs.",
+      "boundary": "The squared ℓ₁ factor is proved at the level of single-shot variance, and a compatible independent-block tail is available. Explicit integer shot budgets for the signed end-to-end protocol, accumulation across noisy gates, nonlinear overhead and classical processing bounds remain open.",
       "covered_by": [
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/QemShadows23/MainResults/SignedPovm.lean",
-          "fqn": "Qatlib.Papers.QemShadows23.MainResults.SignedPovm.term_prob_mul_gain"
+          "fqn": "Qatlib.Papers.QemShadows23.MainResults.SignedPovm.term_prob_mul_gain_sq",
+          "note": "The probability weighted squared gain equals the squared overhead times term probability."
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/QemShadows23/MainResults/SignedPovm.lean",
-          "fqn": "Qatlib.Papers.QemShadows23.MainResults.SignedPovm.term_prob_mul_gain_sq"
+          "fqn": "Qatlib.Papers.QemShadows23.MainResults.SignedPovm.signed_score_variance_le",
+          "note": "The squared overhead multiplies the single-record variance bound."
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/QemShadows23/MainResults/SignedPovm.lean",
-          "fqn": "Qatlib.Papers.QemShadows23.MainResults.SignedPovm.signed_score_variance_le"
+          "file": "Qatlib/Concepts/MonteCarloMean/FinDistBounds/Estimator.lean",
+          "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.FinDist.median_of_means_concentration",
+          "note": "A finite tape of K blocks provides a geometric conditional tail after selecting an adequate block size."
         }
       ],
-      "rank": "C+",
-      "target": "Squared l1 measurement overhead carried through the term-sampling law: term weight times gain reproduces the signed coefficient and weight times squared gain reproduces the squared overhead times the sampling probability, giving the multiplicative shot overhead of PEC shadows."
+      "rank": "C",
+      "target": "Bound PEC repetitions and processing costs for linear and nonlinear observables, including the gatewise signed overhead and support-local execution."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/prxquantum.5.010324",
@@ -751,6 +751,18 @@
         "c001"
       ],
       "fqn": "Qatlib.Papers.QemShadows23.MainResults.SignedPovm.term_prob_mul_gain_sq"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.FinDist.median_of_means_concentration"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensorPauliValue_second_moment"
     }
   ],
   "title": "Quantum Error Mitigated Classical Shadows",

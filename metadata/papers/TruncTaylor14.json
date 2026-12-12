@@ -19,7 +19,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c002",
       "locator": "Eq. (12)",
@@ -35,7 +36,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c004",
       "locator": "Eq. (14)",
@@ -44,7 +46,8 @@
     {
       "aspects": [
         "math",
-        "asymptotic"
+        "asymptotic",
+        "circuit"
       ],
       "id": "c005",
       "locator": "Eq. (15)",
@@ -60,7 +63,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c007",
       "locator": "Main result: overall simulation error ≤ ε",
@@ -78,7 +82,8 @@
     {
       "aspects": [
         "resource",
-        "asymptotic"
+        "asymptotic",
+        "circuit"
       ],
       "id": "c009",
       "locator": "Eq. (23)",
@@ -87,7 +92,8 @@
     {
       "aspects": [
         "resource",
-        "asymptotic"
+        "asymptotic",
+        "circuit"
       ],
       "id": "c010",
       "locator": "Eq. (24)",
@@ -115,7 +121,8 @@
       "aspects": [
         "math",
         "asymptotic",
-        "resource"
+        "resource",
+        "circuit"
       ],
       "id": "c013",
       "locator": "Main result: truncated-Taylor Hamiltonian simulation",
@@ -148,7 +155,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c017",
       "locator": "Eqs. (9)-(10)",
@@ -176,7 +184,8 @@
       "aspects": [
         "math",
         "asymptotic",
-        "resource"
+        "resource",
+        "circuit"
       ],
       "id": "c020",
       "locator": "Eqs. (26)-(28), time-dependent extension",
@@ -229,7 +238,7 @@
       "target": "Prove the source's scaling laws with T=(Σαℓ)t: K=O(log(T/ε)/loglog(T/ε)), ancilla Eq. (22), PREPARE gates Eq. (23), Pauli SELECT gates Eq. (24), sparse segment gates Eq. (25), and the headline sparse query/gate bounds O(τ log(τ/ε)/loglog(τ/ε)) and O(nτ log²(τ/ε)/loglog(τ/ε)); preserve the sparse oracle and elementary one-/two-qubit-gate models."
     },
     "circuit": {
-      "boundary": "B: the main time-independent LCU/OAA construction and reset/discard channel are realized by an actual adjoint circuit with well-formedness and exact instruction counts; the order-register cascade has explicit exact-real angles and correct amplitudes. Remaining gaps are finite-bit/one-/two-qubit synthesis, general index-state loading, the Pauli generalized-Toffoli decomposition, sparse-oracle implementation, and the source time-dependent repeated-time grid and OAA circuit.",
+      "boundary": "已证时不变 LCU/OAA 和 reset/discard 的实际 adjoint word、显式 order-register 旋转振幅。对给定 Clifford+T 局部替换及其误差，已有全工作空间的组合误差界。生成这些近似词、一般加载、Pauli 多控门/稀疏 oracle 的编译与时变网格线路仍缺。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -242,13 +251,18 @@
           "file": "Qatlib/Papers/TruncTaylor14/PrepareSelectTaylor.lean",
           "fqn": "Qatlib.Papers.TruncTaylor14.PrepareSelectTaylor.taylor_prepared_entry",
           "note": "完整类型：`taylor_prepared_entry {t : ℝ} (ht : 0 < t) (K : ℕ) (k : Fin (K + 1)) : cascadePrepared K (fun i => taylorAngle t K i.val) (unaryReg K k) = (taylorAmplitude t K k.val : ℂ)`。证明 Eq. (23) 一元 order-register 级联在 `t>0` 时的精确阶乘振幅；不包括零时间运行、任意 ℓ-index 加载或有限精度旋转合成。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.TruncTaylor14.RotationLedger.synthesized_segment_workspace_error",
+          "note": "要求每个替换词及误差已有，并要求目标指令列表乘积等于实际放大词。"
         }
       ],
       "rank": "B",
       "target": "Construct and verify the source's Taylor PREPARE/SELECT word, W=(B†⊗1)select(V)(B⊗1), robust OAA word A=−WRW†RW, fresh-ancilla reset/discard iteration, the unary preparation cascade, and the Pauli/sparse and time-dependent circuit variants with their specified semantics."
     },
     "math": {
-      "boundary": "B: the time-independent core is proved for finite real-coefficient unitary decompositions whose weighted sum is Hermitian, including an actual reset/discard channel, finite diamond error at most 2⁻ᵏ, and explicit robust-OAA error. Signed real coefficients generalize the source's positive-coefficient normalization. The time-dependent evidence is restricted to the strict-time-subsequence grid model; it does not prove the source Eq. (28) cube sum with repeated times, the derivative-based choice of M, or the complete time-dependent OAA simulation.",
+      "boundary": "有限实系数酉分解且加权和 Hermitian 时，时不变重置/丢弃模拟通道具二进制精度有限钻石距保证。Taylor 标量尾项与干净输入帧上的实际放大段误差已有定量界。时变扩展仅覆盖严格时间子序列网格；Eq. (28) 含重复时间下标的立方求和、导数选 M 与整个时变 OAA 尚缺。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -267,13 +281,18 @@
           "file": "Qatlib/Concepts/CoherentSim/TimeDependent/Equation28UnitarySumSimu.lean",
           "fqn": "Qatlib.Concepts.CoherentSim.TimeDependent.equation28UnitarySum",
           "note": "完整类型：`equation28UnitarySum : Equation28UnitarySum`，其中 `Equation28UnitarySum : Prop := ∀ (I : Type) [Fintype I] [DecidableEq I] (L : ℕ) (α : Fin L → ℝ → ℝ) (Hl : Fin L → Matrix I I ℂ) (H : ℝ → Matrix I I ℂ) (τ Λ : ℝ) (M K : ℕ), (∀ ℓ, Hl ℓ ∈ Matrix.unitaryGroup I ℂ) → (∀ (ℓ : Fin L) (u : ℝ), 0 ≤ α ℓ u) → (∀ u ∈ Set.Icc 0 τ, H u = ∑ ℓ, (α ℓ u : ℂ) • Hl ℓ) → (∀ u ∈ Set.Icc 0 τ, ∑ ℓ, α ℓ u ≤ Λ) → 0 < M → 0 ≤ τ → ∃ (D : Type) (_ : Fintype D) (_ : DecidableEq D) (β : D → ℝ) (V : D → Matrix I I ℂ), (∀ d, 0 ≤ β d) ∧ (∀ d, V d ∈ Matrix.unitaryGroup I ℂ) ∧ equation28Segment H τ M K = ∑ d, (β d : ℂ) • V d ∧ 1 ≤ ∑ d, β d ∧ ∑ d, β d ≤ ∑ k ∈ Finset.range (K + 1), (Λ * τ)^k / (k.factorial : ℝ)`，定义见 `Qatlib/Concepts/CoherentSim/TimeDependent/Equation28UnitarySumStat.lean:39-51`。只证明当前严格子列 `equation28Segment` 的正系数酉和与重量界，不是原 Eq. (28) 含重复时刻的全和，也不含 M 的误差选择或 OAA 消费者。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.CoherentSim.FactorialTaylor.factorial_taylor_tail_and_coherent_precision",
+          "note": "在归一化段范数参数 θ≤1 给出可求和的尾项上界和二进制精度预算。"
         }
       ],
       "rank": "B",
       "target": "Cover Eqs. (1)–(21): LCU/PREPARE/SELECT semantics, robust oblivious amplitude amplification for a nonunitary truncated Taylor polynomial, factorial-tail control, and the time-independent reset/discard simulation with total error at most ε; also cover the time-ordered Eqs. (26)–(28) and the time-dependent final-error claim."
     },
     "resource": {
-      "boundary": "C: the actual time-independent program has exactly 3rK controlled-SELECT calls and r(6K+12) known-matrix macros. Eq. (22) has a discrete ancilla-width bound and Eq. (23) a prescribed preparation-gate rate; Eqs. (24)–(25) have only prescribed scalar ledgers. No compiled elementary-gate count, finite-bit PREPARE cost, actual sparse oracle, source T/ε total-gate bound, or time-dependent resource total has been proved.",
+      "boundary": "时不变 OAA 重复词的 3rK 次 controlled-SELECT 和 r(6K+12) 个宏门为实词计数。单 PREPARE/SELECT/反射模型另有 sK 个 term-oracle 查询及跨段价目总式，外部单价是前提。Eqs. (22)–(25) 的离散界不提供一般加载、Pauli 或稀疏 oracle 的实际基本门分解或时变总开销。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -292,6 +311,16 @@
           "file": "Qatlib/Papers/TruncTaylor14/ResourceCount/ResourceCount.lean",
           "fqn": "Qatlib.Papers.TruncTaylor14.ResourceCount.eq23_prep_rate",
           "note": "完整类型：`eq23_prep_rate : ∃ C m₀ : ℕ, 0 < C ∧ 2 ≤ m₀ ∧ ∀ (L s k : ℕ), 1 ≤ L → m₀ ≤ factorialTaylorPrecision s k → (prepGates (factorialTaylorCutoff (factorialTaylorPrecision s k)) L : ℝ) ≤ (C : ℝ) * (L : ℝ) * ((factorialTaylorPrecision s k : ℝ) / (Nat.log 2 (factorialTaylorPrecision s k) : ℝ))`。`prepGates=K+K*L` 是预设门模型；精确一元级联另行证明，任意 index 加载和有限位旋转成本未闭合。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.TruncTaylor14.PrepareSelectOracle.repeated_fine_segment_cost",
+          "note": "s 次重复给 sK 个细项 oracle 调用，位置相关 oracle 未合并成同一个静态 oracle。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.TruncTaylor14.PrepareSelectOracle.repeated_priced_segment_cost",
+          "note": "在旋转、加载、反射与 term-oracle 明示单价下，给实际词的跨段总账。"
         }
       ],
       "rank": "C",
@@ -299,7 +328,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -926,6 +955,7 @@
     {
       "claims": [
         "c006",
+        "c015",
         "c019"
       ],
       "fqn": "Qatlib.Concepts.CoherentSim.FactorialTaylor.factorial_taylor_tail_and_coherent_precision"
@@ -1092,6 +1122,7 @@
     },
     {
       "claims": [
+        "c007",
         "c018"
       ],
       "fqn": "Qatlib.Papers.TruncTaylor14.DiscardCore.sourceDiscardFiniteDiamond"
@@ -2466,7 +2497,8 @@
     },
     {
       "claims": [
-        "c005"
+        "c005",
+        "c015"
       ],
       "fqn": "Qatlib.Papers.TruncTaylor14.RotationLedger.segment_workspace_error"
     },

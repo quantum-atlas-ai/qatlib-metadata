@@ -75,8 +75,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c008",
       "locator": "Section 2.1, Eq. (3): short-time Green's function",
@@ -140,7 +139,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已有局部 QFT 的二次门数上界（l + l(l−1)/2 + l/2 ≤ (l+1)²）与 T·d 步费用模型：当前后相位各不超过一个 classicalStepCost 时，量子费用不超过 3 倍经典费用，多寄存器 QFT 费用也不超过 d 倍 classicalStepCost。该比较仍是带显式假设的抽象账本，未证明一般值函数 F 的多项式可逆计算，也未统一全流程渐近费用与精度/误差标度。",
+      "boundary": "The QFT call count is quadratic in register width, and an abstract T-step comparison has a factor-three bound if the pre- and post-phase costs are each already at most a classical-step budget. There is no derivation of the full simulation comparison from the actual reversible value computation and controlled grid/time-step approximation.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -167,11 +166,11 @@
           "note": "d 个寄存器的 QFT 费用 ≤ d × classicalStepCost n。"
         }
       ],
-      "rank": "B-",
+      "rank": "C",
       "target": "以寄存器位宽 l、自由度 d 与时间步 T 为规模，验证 QFT 约 l²/2 的局部操作上界以及量子模拟费用与同一网格经典模拟可比较的主目标。"
     },
     "circuit": {
-      "boundary": "已有 local QFT、逐位相位与 compute–phase–uncompute。对两个各自满足共振条件的网格，供给正确的前后相位词时，实际多步线路实现带非可分联合势能的离散核；给定酉装载词后，最终事件概率等于以实际装载态起步的该离散核概率，而不是参考末态的精确概率。装载与联合相位的一般综合、连续近似和一般指针生成元仍缺。",
+      "boundary": "Local QFT and reversible compute–phase–uncompute have word semantics. The coupled-grid schedule implements a finite kernel given legal phase/compute words and a suitable loader; the explicit kernel comparison covers two resonant axes. There is no joint general-dimension phase compiler and loader for the source workflow or an implementation of the observable-pointer generator in its continuous model.",
       "covered_by": [
         {
           "coverage": "full",
@@ -204,11 +203,11 @@
           "note": "给定酉装载词与正确前后相位词，线路保持归一，事件概率与从实际装载态出发的离散核演化一致。"
         }
       ],
-      "rank": "B-",
+      "rank": "C",
       "target": "实现短步演化的对角–QFT–对角过程、式(7)–(10) 的可逆相位词、多寄存器推广、§3.2 条件旋转装载和式(17) 指针耦合，并验证实际线路语义。"
     },
     "math": {
-      "boundary": "短步矩阵、QFT 编码和给定计算词后的相位语义已证；两轴各满足共振条件（A=1）的有限网格上，可用任意联合实势能，离散核酉且累计欧氏误差不超过起始误差与逐步核缺陷之和。参考态由调用者给定，缺陷未与连续 Schrödinger 方程、网格细化或时步误差衔接；任意维数统一模拟、一般装载和连续指针生成元仍未完成。",
+      "boundary": "The finite-grid factorization is unitary when the residue A is a unit, and the two-axis A=1 model handles a coupled discrete potential with a telescoping stability estimate. Loader and pointer results are for restricted models. Short-time and grid approximation of a continuous many-particle Schrödinger evolution, general loading, and the continuous pointer interaction are still open.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -239,13 +238,19 @@
           "file": "Qatlib/Papers/QSystemSim96/MainResults/CoupledGridCircuit.lean",
           "fqn": "Qatlib.Papers.QSystemSim96.MainResults.coupled_evolution_error",
           "note": "两轴共振网格上，酉传播后的欧氏误差不超过起始误差与逐步核缺陷之和。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QSystemSim96/MainResults/ShortTimeStepFactorization.lean",
+          "fqn": "Qatlib.Papers.QSystemSim96.MainResults.stepMatrix_mem_unitaryGroup",
+          "note": "Unitary finite grid step when the residue A is a unit modulo N."
         }
       ],
-      "rank": "B-",
+      "rank": "C",
       "target": "以有限网格与寄存器编码验证多体波函数演化：式(4)–(6) 的两对角–Fourier 分解与酉性、式(7)–(10) 的相干相位子程序、§3.2 装载的振幅/归一化，以及式(17) 指针读出的离散模型。"
     },
     "resource": {
-      "boundary": "有逐位相位、QFT 三明治和离散多步调度的精确账本：两轴共振核线路总门数为装载词长度、各段前后词长度与每段两个本地 QFT 费用之和；QFT 不计 oracle 查询，供给词各自有多少查询就计多少。另有不调用 oracle 的联合值计算方案；不能无条件推广为任意装载与相位词都零查询。通用值函数编译、连续精度和指针成本仍缺。",
+      "boundary": "The local phase and QFT words and coupled-grid schedules count their actual gates. Some schedules require externally supplied loader and phase words, and the zero-query theorem applies to its particular reversible gate alphabet. The general cost of reversible value computation, state loading and pointer readout and the resource-to-precision comparison remain open.",
       "covered_by": [
         {
           "coverage": "full",
@@ -272,12 +277,12 @@
           "note": "两轴步门数 = |pre| + qftGateCost n + qftGateCost k + |post|，query 数按供给词相加。"
         }
       ],
-      "rank": "B-",
+      "rank": "C",
       "target": "按 local unitary transformations、QFT/FFT 步、值位相位、时间步与寄存器量子位核算 §§2–3 的费用；理想相位门按原文计一个局部步骤。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -304,7 +309,7 @@
         "evidence_urls": [
           "https://arxiv.org/pdf/quant-ph/9603026v2"
         ],
-        "locator": "445.md lines 47-67, Eqs. (4)-(6)"
+        "locator": "quant-ph/9603026v2, §2.1, printed pp. 2–3, Eqs. (4)–(6)"
       },
       "summary": "Eqs. (4)-(6) assert that proper normalization makes the finite-grid step unitary for every integer A. The Fourier factor is the twisted DFT with u = A in Z/N; for N = 4 and A = 2 the entries (-1)^(a b) give two pairs of identical rows, so the factor is singular and the normalized step is not unitary. Unitarity needs A coprime to N, which the Lean development records as IsUnit (A : ZMod N)."
     }

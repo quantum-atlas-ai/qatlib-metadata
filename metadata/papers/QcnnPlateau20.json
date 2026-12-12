@@ -213,10 +213,10 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No Lean development of these asymptotics exists; the log-depth hypothesis, the observable/state non-identity condition and the numerical sub-exponential scaling evidence are stated only in the fixed source.",
+      "boundary": "The inverse-polynomial variance and pooling-only expected-gradient laws are mathematical targets. Their computational implications require the layered circuit and a measurement estimation model. The depth and precision consequences have no checked Lean derivation.",
       "covered_by": [],
       "rank": "D",
-      "target": "Establish the Omega(1/poly(n)) gradient-variance scaling: Theorem 1's lower bound, Corollary 1's use of L = O(log n) to show Var[d_mu C] vanishes at most polynomially when Tr[H_mu^2] eps_O eps_sigma_w is in Omega(1/poly(n)), and Theorem 2's polynomial scaling for the pooling-only QCNN."
+      "target": "Account for QCNN depth under repeated halving and the precision burden in measuring a parameter-shift gradient as the input register grows."
     },
     "circuit": {
       "boundary": "No circuit or channel semantics are formalized in Lean for this paper; the independent 2-design and linear-cost hypotheses, including the pooling-only specialization W_ij = 1, remain untranslated prose.",
@@ -225,10 +225,23 @@
       "target": "Formalize the QCNN circuit model: alternating nearest-neighbour two-qubit convolution rows, the measurement-controlled pooling channel (Eqs. 29-30), the final fully connected readout, and the forward/backward light-cone gate groupings to which the 2-design averages apply."
     },
     "math": {
-      "boundary": "No Lean declaration is bound to any of the 22 source claims (declarations.jsonl is empty), so the moment identities, graph-recursion coefficients and variance bounds exist only as source prose; Chebyshev and finite 2-design arguments are likewise unformalized.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Formalize the paper's algebraic core: Haar/Weingarten first- and second-moment contractions (Appendix 1 Lemmas 1-5), the graph recursion integration method, Proposition 1's path-weighted lower bound, the Theorem 1 variance bound, and the pooling-only Theorem 2 bound under independent 2-design hypotheses."
+      "boundary": "For Hermitian matrices on finite tensor-product registers the trace norm contracts under partial trace, covering the physical case needed in the variance proof. The rank bound on trace versus Hilbert–Schmidt norm supplies the dimension factor in the norm comparison. The composite Lemma 5 marginal bound, Haar contractions, GRIM path coefficients and Theorems 1–2 remain open.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/Thermalize11/MainResults/SourceModel/SourceMicrocanonical.lean",
+          "fqn": "Qatlib.Papers.Thermalize11.MainResults.SourceModel.traceNorm_partialTrace_le",
+          "note": "Hermitian case of Appendix 1 Lemma 4 using the library's partial trace on a product of two finite registers."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/MixedFidelity/TraceNormRankBound.lean",
+          "fqn": "Qatlib.Foundations.MixedFidelity.TraceNormRankBound.traceNorm_sq_le_rank_hilbertSchmidt",
+          "note": "Rank is at most the register dimension, supplying the squared upper norm comparison of Eq. (69)."
+        }
+      ],
+      "rank": "C",
+      "target": "Establish the partial-trace and Haar-moment estimates, the GRIM trace contraction and path bounds, and the independent-2-design and pooling-only gradient results."
     },
     "resource": {
       "boundary": "No resource accounting or simulation schedule is represented in Lean; the numerics are heuristic verification of variance scaling rather than a formal cost model, and no declarations are bound.",
@@ -238,7 +251,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/physrevx.11.041011",
@@ -599,7 +612,20 @@
   },
   "summary": "QCNNs interleave nearest-neighbour two-qubit convolutions with measurement-controlled pooling that halves the register at each layer, ending in a small fully connected readout. The paper asks whether randomly initialized QCNNs suffer barren plateaus, i.e. exponentially vanishing cost gradients, as many QNN architectures do. Under the assumptions that the convolution, pooling and readout unitaries form independent 2-designs and that the cost is linear in the input state, the authors develop a graph recursion integration method (GRIM): Weingarten/Haar moment identities turn the variance of a cost partial derivative into a weighted path sum over an oriented graph assembled from forward and backward light cones. Proposition 1 and Theorem 1 give the lower bound Var[d_mu C] >= Tr[H_mu^2] eps_O eps_sigma_w (sum_g Lambda_g) / (9 * 50^(L-l+1)), where eps_O and eps_sigma_w are Hilbert-Schmidt distances to the scaled identity. Because a QCNN has L = O(log n) layers, Corollary 1 makes this Omega(1/poly(n)) whenever Tr[H_mu^2] eps_O eps_sigma_w is itself Omega(1/poly(n)), so no barren plateau occurs. Theorem 2 gives a closed-form training guarantee for the pooling-only QCNN. TensorFlow Quantum simulations on 4-26 qubits show sub-exponential variance scaling, with correlated layer-identical gates giving larger variances. The analysis covers independent 2-design gates with linear costs; non-2-design and nonlinear settings are left as extensions.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.Thermalize11.MainResults.SourceModel.traceNorm_partialTrace_le"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Foundations.MixedFidelity.TraceNormRankBound.traceNorm_sq_le_rank_hilbertSchmidt"
+    }
+  ],
   "title": "Absence of Barren Plateaus in Quantum Convolutional Neural Networks",
   "venue": "LA-UR-20-29031",
   "year": "2020"

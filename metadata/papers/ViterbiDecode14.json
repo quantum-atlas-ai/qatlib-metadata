@@ -36,7 +36,8 @@
     {
       "aspects": [
         "math",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c004",
       "locator": "Two-level real-state preparation, corrected rotation coordinates",
@@ -90,23 +91,29 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "总时间以显式不等式 decodeTime N f <= (pi/4+1) sqrt(F^N) N log F 给出，并保留 ceiling 多出的一层；iterationGateCost_eq 给出与源同一计量单位的计数恒等式；layerDepth_eq 只是 log(F^N)=N f 的算术恒等式，依赖源自己的假设「|Q| 个量子系统可同时操作」，不是线路深度定理。未覆盖：跨 HMM 族的渐近陈述、pi/4 sqrt(L) 迭代数的成功概率依据（源亦只援引 Grover），以及 |Q| 并行因子的成本核销。",
+      "boundary": "For power-of-two fanout the given iteration price has the expected algebraic form. The prescribed ceiling iteration count times the assumed depth Nf satisfies the finite numerical upper bound. The abstract two-level rotations provide a state-preparation component. The gate lowering, feasible parallel schedule and successful amplification for the specified path phases remain open.",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.iterationGateCost_eq"
-        },
-        {
-          "coverage": "restricted",
-          "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.decodeTime_le_const"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ViterbiDecode14/MainResults/ResourceCount.lean",
+          "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.decodeTime_le_const",
+          "note": "Upper bound for the stipulated numerical schedule with F=2^f."
         },
         {
           "coverage": "partial_support",
-          "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.layerDepth_eq"
+          "file": "Qatlib/Papers/ViterbiDecode14/MainResults/ResourceCount.lean",
+          "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.iterationGateCost_eq",
+          "note": "Arithmetic identity multiplying preassigned macro costs."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ViterbiDecode14/MainResults/SphericalColumn.lean",
+          "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.exists_angles_prefixProd",
+          "note": "Constructs the real-state preparation from K two-level factors, without basic-gate lowering."
         }
       ],
-      "rank": "B",
-      "target": "验证 §1 与 §2.2 的每轮 gate O(N|Q|F(log F)^2)、在 |Q| 个系统可并行时的每轮时间 O(N log F)，以及最大并行下总时间 O(sqrt(F^N) N log F)（L=F^N）。"
+      "rank": "C",
+      "target": "Per-iteration gate complexity O(N|Q|F(log F)^2), per-iteration depth O(N log F) with source parallelism, and total depth O(√(F^N) N log F) under the stated amplification and regular branching assumptions."
     },
     "circuit": {
       "boundary": "已证 §2.3 的矩阵层子线路恒等式：twoLevelRy 属 unitaryGroup，prefixProd 首列实现任意实单位向量；prop1_ampAfter_eq_prod 提供逐路径振幅的态语义。未覆盖：V_y 的受控门词与寄存器接口、|Q| 分支控制的组合顺序、G_phi 的 N 块级联、G_{F^N} 的正确反射（源式非酉）、N=4 有限码的具体线路；没有任何 gate-word 表示桥把上述矩阵与寄存器序列相连。",
@@ -155,27 +162,33 @@
       "target": "验证固定 v2 的 §2.2 Proposition 1（顺序执行 (6) 后路径态 |psi_f> 的振幅与相位）、§2.3 两级旋转制备引理、§3.1 首次迭代成功概率与经验众数 Lemma 1；计量口径为逐路径振幅与测量概率。"
     },
     "resource": {
-      "boundary": "gate 计数与总时间预算按源计量单位精确给出（每块 |Q| 个受控 U_psi，每个 U_psi 记 f^2 2^f 即 F(log F)^2）；iterationCount 保留 ceiling 层。未覆盖：|Q| 并行调度的 depth 计费、状态标签寄存器的 N log|Q| qubit 预算（源的 Q qubits 不足）、修正 Lemma 1 后的 trial 数，以及并行试验所需的等比硬件。",
+      "boundary": "The real-state preparation has K two-level rotation factors. The arithmetic ledger multiplies the stipulated Gray-code block price by the number of blocks and bounds the prescribed rounded search schedule. The basic gate counts, physical width and parallel scheduling, and independent trial counts based on a valid success guarantee remain open.",
       "covered_by": [
         {
           "coverage": "restricted",
-          "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.iterationGateCost_eq"
-        },
-        {
-          "coverage": "restricted",
-          "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.decodeTime_le_const"
+          "file": "Qatlib/Papers/ViterbiDecode14/MainResults/SphericalColumn.lean",
+          "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.exists_angles_prefixProd",
+          "note": "Witnesses real vector preparation by a product of K two-level rotations."
         },
         {
           "coverage": "partial_support",
-          "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.iterationCount_le"
+          "file": "Qatlib/Papers/ViterbiDecode14/MainResults/ResourceCount.lean",
+          "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.iterationGateCost_eq",
+          "note": "Counts the abstract prescribed blocks, pricing Gray-code synthesis by definition."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ViterbiDecode14/MainResults/ResourceCount.lean",
+          "fqn": "Qatlib.Papers.ViterbiDecode14.MainResults.iterationCount_le",
+          "note": "Bounds the defined ceiling iteration count before any success-probability linkage."
         }
       ],
-      "rank": "B-",
-      "target": "验证 §1/§2.2/§2.3 的 gate 计数 N|Q|F(log F)^2、每轮时间 O(N log F)、总时间 O(sqrt(F^N) N log F)，以及 §3.1 的 trial 数与 qubit 预算（源 p.12 称每个系统 Q qubits）。"
+      "rank": "C",
+      "target": "Account for actual gates and depth in §§1–2.3, including two-level preparation and state-register encoding, and bound trial and hardware costs in §3.1 for a valid success criterion."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [

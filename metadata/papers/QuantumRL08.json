@@ -46,11 +46,13 @@
       ],
       "id": "c005",
       "locator": "§III.C, equation (27)",
-      "statement": "By quantum parallelism, a single unitary transformation on the m-qubit state representation can simultaneously process all 2^m states with the TD(0) value updating rule V(s) ← V(s) + α(r + γV(s′) − V(s)), where α is the learning rate and r and V have the same meaning as in traditional RL. This amounts to parallel value updating of traditional RL over all states, providing an exponential-scale computation space in the m-qubit linear physical space."
+      "statement": "§III.C supposes that a unitary can process all states in superposition by TD(0), then argues that this offers exponential-size configuration space in m qubits. The text leaves the required gate realization as future work and supplies no value-table or environment access contract."
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit",
+        "resource"
       ],
       "id": "c006",
       "locator": "§III.D, equations (28)–(35), (37)",
@@ -58,7 +60,9 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit",
+        "resource"
       ],
       "id": "c007",
       "locator": "§III.D, equation (40) and Fig. 2",
@@ -91,14 +95,34 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "原文仅定性宣称 m 量子比特线性空间中的指数级并行及概率 1 收敛，未给与环境查询相容的复杂度模型、收敛速率或误差界，也无对应形式化。",
+      "boundary": "库内有对单次动作子程序的计数。尚未把原文状态、值表及环境访问接入同一复杂度模型并建立学习加速。原文将相关门级实现留为未来工作。",
       "rank": "D",
-      "target": "§III.C、§III.E、§IV.A 的量子并行学习加速与式 (41) 收敛条件主张。"
+      "target": "§III.A 的状态与动作编码位宽随集合大小的变化，以及 §III.C、§III.E 所讨论的并行学习加速。式 (41) 的几乎必然收敛属于数学维。"
     },
     "circuit": {
-      "boundary": "二维实振幅旋转与幅度公式已证；缺访问环境、奖励、后继态与值表的可逆线路，§III.E 仅定性描述寄存器。",
-      "rank": "D",
-      "target": "TD(0) 值表更新的相干实现与动作双反射 Grover 迭代的线路。"
+      "boundary": "已证 n 位输入的实际 Hadamard 字与 Grover 门词的矩阵语义。将标记集合取为单例，非退化时 Born 概率为 sin²((2L+1)θ)，对应式 (40)。尚缺按奖励选择 L、环境访问、状态与值表的可逆更新。",
+      "covered_by": [
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localHadamard_actual_implementation",
+          "note": "任意位宽从全零寄存器制备均匀态，对应 (29)。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/CircuitExport/Grover.lean",
+          "fqn": "Qatlib.Concepts.CircuitExport.grover_matrix",
+          "note": "真实门词的矩阵为 (Diffusion × 标记相位)^L H^⊗n，对应 (35)。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/CircuitExport/Grover.lean",
+          "fqn": "Qatlib.Concepts.CircuitExport.grover_success",
+          "note": "绑定单标记动作且 sin θ、cos θ 非零时得到指定门词的 Born 概率。"
+        }
+      ],
+      "rank": "C",
+      "target": "§III.D 式 (28)–(40) 的均匀制备、标记相位和双反射动作迭代，以及 §III.C/E 的值表及环境接口。"
     },
     "math": {
       "boundary": "已证 TD 残差与未访问态不变、任意初始角的一步 2θ 与 k 步 2kθ 相位递推、二维读出归一及首段单调；尚缺 Proposition 2 的收敛证明与全状态并行值更新。",
@@ -143,13 +167,27 @@
       "target": "§III.C–D 的采样态 TD(0) 更新、二维 Grover 迭代角度递推与动作幅度读出。"
     },
     "resource": {
-      "boundary": "仅定性给出寄存器数量与 L 的选取规则，未给门数、查询次数或空间上界。",
-      "rank": "D",
-      "target": "按式 (40) 迭代调度计数的环境查询、动作 oracle 与基本门资源。"
+      "boundary": "已证制备使用 n 个局域 Hadamard，零查询。同一 Grover 迭代的抽象相位预言机词每轮查询一次。此部分直接对应动作子程序，尚缺数据、奖励和后继态接口的成本，以及完整存储和基本门账。",
+      "covered_by": [
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localHadamard_actual_implementation",
+          "note": "(29) 的实际门词计 n 个单量子位门和零次查询。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/SearchStopping/KnownCount/PreparedSearch.lean",
+          "fqn": "Qatlib.Concepts.SearchStopping.KnownCount.queryCount_preparedGroverCircuit",
+          "note": "固定 L 后，对动作标记相位预言机恰有 L 次调用。"
+        }
+      ],
+      "rank": "C-",
+      "target": "§III.D 的 n 个 Hadamard 门和 L 轮相位预言机调用，以及 §III.E 所列状态、值及动作寄存器。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1109/TSMCB.2008.925743",
@@ -232,6 +270,31 @@
         "c001"
       ],
       "fqn": "Qatlib.Papers.QuantumRL08.tdUpdate_residual"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localHadamard_actual_implementation"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.CircuitExport.grover_matrix"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Concepts.CircuitExport.grover_success"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Concepts.SearchStopping.KnownCount.queryCount_preparedGroverCircuit",
+      "note": "Counts the phase-query side of the source's L-round word."
     }
   ],
   "title": "Quantum reinforcement learning",

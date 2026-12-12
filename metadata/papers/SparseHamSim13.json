@@ -42,7 +42,8 @@
     {
       "aspects": [
         "circuit",
-        "math"
+        "math",
+        "resource"
       ],
       "id": "c004",
       "locator": "Theorem 3.1 (Equivalence of continuous- and fractional-query models)",
@@ -228,7 +229,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Only the bounding functions and their positivity in the regimes exp 1 < τ/ε (and 1 ≤ n for the gate bound) are formalised (`queryBound`, `gateBound`, `lowerBoundRate`). No theorem relates a counted word to these functions, and the cost identities proved only equate `fracCost` with weighted time. Every asymptotic statement and the ε-dependent lower bound are unproved.",
+      "boundary": "已有目标率函数为正，未建立任何按 τ、T 或 ε 变化的源算法查询/门界，或任何 ε 依赖的源下界。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -249,11 +250,11 @@
           "note": "Positivity of log(1/ε)/log log(1/ε) in its regime; the lower bound itself is not formalised."
         }
       ],
-      "rank": "D+",
+      "rank": "D",
       "target": "The paper's stated complexities in τ = d²‖H‖max t ≥ 1: O(τ log(τ/ε)/log log(τ/ε)) queries and O(τ log²(τ/ε)/log log(τ/ε)·n) gates (Theorem 1.1, p. 2), the T-parameterised bounds of Theorem 1.3, Lemma 3.8 and Theorem 4.1, and the Ω(log(1/ε)/log log(1/ε)) lower bounds (Theorem 1.2, p. 3; Theorem 6.1)."
     },
     "circuit": {
-      "boundary": "Interface and rotation core only: oracle unitarity, exact row action on encoded basis records, a well-formed counted body, error-ε approximation on the data register, the 2-dimensional subspace and range-reflection identities, Lemma 3.6's rotation, and the exact continuous -> fractional translation. Missing: any register-level gadget or gate synthesis, the Chernoff/segment estimate, control-register bookkeeping with the V_j gates, the decomposition and colouring, and error accumulation over segments.",
+      "boundary": "已有邻居索引 oracle 动作与条件性的 OAA 旋转。`SparseSimulationWord` 中的 `v` 参数没有出现在 oracle 规格，矩阵元素未通过酉 oracle 送入工作寄存器。Fig. 1 门词、截断、多个 oracle 的控制与清理仍缺。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -290,7 +291,7 @@
       "target": "The constructed processes and their semantics: the counted discrete-query word over the sparse row oracle implementing e^{-iHt} on the data register with clean ancillas (`SparseSimulationWord`); the segment/gadget circuit of Lemmas 3.3-3.5 giving O(log(1/ε)/log log(1/ε)) discrete queries with |0^{m+1}⟩|ψ⟩ -> (1/2)|0^{m+1}⟩ e^{iϑ} V|ψ⟩ + (√3/2)|Φ⊥⟩; the multiple-oracle control-register construction of Theorem 4.1 with Q = Σ_j |j⟩⟨j| ⊗ Q_j; and the decomposition/colouring stage of Lemmas 4.3-4.4."
     },
     "math": {
-      "boundary": "The word interface is fully specified (`SparseSimulationWord`: well-formed counted body, unitary oracle with exact row action, and approximation to e^{-iHt} within ε on the data register). Lemma 3.7's two conclusions hold for abstract complex inner-product spaces with the range projection and reflection derived, Lemma 3.6's Eq. (7) holds for every integer ℓ, and every finite continuous program is exactly a fractional word. No inhabitant of the target word is constructed, so the simulation theorem itself, error accumulation over segments, the ε-dependent lower bounds and the decomposition lemmas remain unproved; paper-layer results are only negative (refutations of retired pointwise forms, model gaps).",
+      "boundary": "矩阵级有限分段恒等式、OAA 旋转及其二维不变量已有。公开库还有 d² 个 1-sparse 分项的 entry partition，分项可非 Hermitian，只支撑 Lemma 4.4 的代数步骤。真实稀疏模拟、精度下界、Hermitian 二部着色仍缺。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -309,13 +310,18 @@
           "file": "Qatlib/Papers/SparseHamSim13/MainResults/BoundProbe.lean",
           "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.continuous_frac_exact",
           "note": "Exact matrix identity continuous program -> fractional word; asserts no normalised query cost or discretisation bound."
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.SparseHam05.MainResults.one_sparse_decomposition_with_entry_partition",
+          "note": "d² 个逐条目分色的一稀疏分项；允许非 Hermitian，且无源 oracle 计数。"
         }
       ],
       "rank": "C",
       "target": "Correctness and error semantics of the sparse-Hamiltonian simulation: e^{-iHt} implemented on the data register to error ε in operator norm (Theorem 1.1, p. 2), the oblivious-amplification identities of Lemmas 3.6-3.7 (p. 9, Eqs. 6-11), and the exact continuous/fractional equivalence of Theorem 3.1 (p. 7)."
     },
     "resource": {
-      "boundary": "The counting apparatus (`adjointQueryCount`, `fracQueryCount`, `fracGateCount`, `fracCost`, `ContinuousProgram.queryCount`) and exact cost identities (weighted time, and time for unit weights) exist, but no count of any source algorithm is bounded. The model cannot yet support a resource claim: `free_gate_bypass` makes every unitary a well-formed word with zero counted queries (gate cost untracked), and `no_half_budget`, `sparse_refuted` and `multi_refuted` refute the retired pointwise budgets at ε = 1/2, so any future count must be asymptotic.",
+      "boundary": "加权分段时间恒等式与成本接口已有。原文固定输入 oracle 的分数门数、离散查询与额外两比特门均未计。允许按输入实例选取任意酉矩阵的 `free_gate_bypass` 会绕开了固定 oracle 模型的计费。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -328,14 +334,19 @@
           "file": "Qatlib/Papers/SparseHamSim13/MainResults/WeightedBudget.lean",
           "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.frac_cost_eq_time_of_unit_weights",
           "note": "For unit max-entry weights the fractional cost equals total time; the normalisation used by Theorem 3.1, still without a complexity bound."
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.free_gate_bypass",
+          "note": "可构造等于任意指定酉矩阵的零计数词，展示固定门选择目前可以依赖实例。"
         }
       ],
-      "rank": "D+",
+      "rank": "D",
       "target": "The paper's billed costs in its own units: O(τ log(τ/ε)/log log(τ/ε)) oracle queries and O(τ log²(τ/ε)/log log(τ/ε)·n) additional 2-qubit gates (Theorem 1.1, p. 2); O(log(1/ε)/log log(1/ε)) discrete queries per one-query fractional algorithm (Lemma 3.2, p. 7); m = O(ℏT²/ε) fractional-query gates (Theorem 3.1, p. 7); O(T log(T/ε)/log log(T/ε)) queries to Q (Theorem 4.1, p. 12); O(‖G‖max/γ) Hamiltonians (Lemma 4.3) and d² or 2^k M 1-sparse terms (Lemma 4.4, pp. 13-14)."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -834,6 +845,13 @@
         "c009"
       ],
       "fqn": "Qatlib.Papers.SparseHamSim13.MainResults.twoD_subspace_lemma"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.SparseHam05.MainResults.one_sparse_decomposition_with_entry_partition",
+      "note": "与 Lemma 4.4 的 d² 项代数分解相关，一稀疏分项未保证 Hermitian，缺原文二部化和某色查询回放的常数界。"
     }
   ],
   "title": "Exponential improvement in precision for simulating sparse Hamiltonians",

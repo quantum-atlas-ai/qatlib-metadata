@@ -36,7 +36,7 @@
         "math"
       ],
       "id": "c005",
-      "locator": "p. 2, Eqs. (3), (6), (14), p. 3 Eq. (18)",
+      "locator": "PDF p. 2 Eqs. (3), (6), (14); p. 4 Eq. (18)",
       "statement": "Relate the fixed Haar setting's physical diagonal expectation to a linear functional of the unrotated density. The printed scalar formula repeats two indices and the printed matrix equations use a right transpose. The complex law requires a right adjoint."
     },
     {
@@ -75,84 +75,117 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Only set inclusion is formalized; no convergence rate, limiting m -> m* statement, logarithmic-in-shadows behavior or large-r scaling law is proved.",
-      "covered_by": [
-        {
-          "coverage": "partial_support",
-          "fqn": "Qatlib.Papers.RdmFewMeas23.MainResults.shadow_windows_antitone"
-        },
-        {
-          "coverage": "partial_support",
-          "fqn": "Qatlib.Papers.RdmFewMeas23.MainResults.true_in_constrained_windows"
-        }
-      ],
-      "rank": "C",
-      "target": "Monotone shrinking of the shadow-feasible set as more rotation settings are retained, i.e. S_m' subset of S_m when the retained setting set grows (Eq. 4)."
+      "boundary": "窗口嵌套与条件变分单调性属于数学。正文将 r⁴ 内存、r⁶ FLOP 作为所采用求解机制的计费说明，未找到该具体 SDP 实现的规模界。Fig. 3 的拟合属于数值观察。",
+      "rank": "D",
+      "target": "Polynomial classical post-processing in number of orbitals r, as attributed to the DQG boundary-point solver in the p. 3 cost discussion."
     },
     "circuit": {
-      "boundary": "Concept-level rotation and commutation only; no gate decomposition, circuit depth, or hardware shot schedule is modeled.",
+      "boundary": "双模四分之一相位给出具体的 Fock 指数作用及物理读出，另有任意已实现的酉提升的整组 Born 记录和同设定对占据可交换。缺一般生成元的酉提升证明及线路分解。",
       "covered_by": [
         {
-          "coverage": "partial_support",
-          "fqn": "Qatlib.Concepts.FermionAlgebra.CarJordanWigner.WeightedModes.occupation_idempotent"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/RdmFewMeas23/MainResults/SettingRecords.lean",
+          "fqn": "Qatlib.Papers.RdmFewMeas23.MainResults.quarter_fock_exponential",
+          "note": "Explicit two-mode Fock exponential for the quarter-phase first-mode generator."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/RdmFewMeas23/MainResults/ExcitedShadowLaws.lean",
+          "fqn": "Qatlib.Papers.RdmFewMeas23.MainResults.rotated_pair_record_law",
+          "note": "For a normalized mixed state and a realized unitary lift satisfying ActsOnCreation, one joint record supplies the corrected adjoint-based diagonal means."
         },
         {
           "coverage": "partial_support",
-          "fqn": "Qatlib.Concepts.FermionAlgebra.CarJordanWigner.WeightedModes.reflection_unitary"
-        },
-        {
-          "coverage": "partial_support",
-          "fqn": "Qatlib.Papers.RdmFewMeas23.MainResults.occupation_pairs_commute"
+          "file": "Qatlib/Papers/RdmFewMeas23/MainResults/SettingRecords.lean",
+          "fqn": "Qatlib.Papers.RdmFewMeas23.MainResults.occupation_pairs_commute",
+          "note": "Distinct-pair number effects commute in the common occupation basis."
         }
       ],
       "rank": "C",
-      "target": "Number-preserving one-body orbital rotation U = exp(A) and its Fock-space lift exp(sum A_uv a^dag_u a_v), together with simultaneous readout of commuting diagonal ordered-pair occupations."
+      "target": "Number-preserving one-body rotations lifted to the Fock register and simultaneous readout of pair occupations, Eqs. (1)–(3)."
     },
     "math": {
-      "boundary": "Finite-dimensional matrix model at fixed orbital count; the D/Q/G semidefinite conditions, the N(N-1)-normalized SDP optimum and the numerical v2RDM/FCI comparisons are not formalized.",
+      "boundary": "已证修正后的 Born 读出和条件性的变分夹界。变分律量化抽象的 valid、predict、energy，在真实对象已满足所有窗口时成立。缺 D/Q/G 条件与迹归一化的物理态实例、实际 SDP 的可行性与重构保证。",
       "covered_by": [
-        {
-          "coverage": "equivalent",
-          "fqn": "Qatlib.Papers.RdmFewMeas23.MainResults.shadow_diagonal_adjoint"
-        },
         {
           "coverage": "equivalent",
           "fqn": "Qatlib.Papers.RdmFewMeas23.MainResults.shadow_diagonal_coefficients"
         },
         {
           "coverage": "restricted",
-          "fqn": "Qatlib.Papers.RdmFewMeas23.MainResults.occupation_pairs_means"
+          "file": "Qatlib/Papers/RdmFewMeas23/MainResults/ExcitedShadowLaws.lean",
+          "fqn": "Qatlib.Papers.RdmFewMeas23.MainResults.rotated_pair_record_law",
+          "note": "For a normalized mixed state and a realized unitary lift satisfying ActsOnCreation, one joint record supplies the corrected adjoint-based diagonal means."
         },
         {
           "coverage": "restricted",
-          "fqn": "Qatlib.Papers.RdmFewMeas23.MainResults.true_in_constrained_windows"
-        },
-        {
-          "coverage": "restricted",
-          "fqn": "Qatlib.Papers.RdmFewMeas23.MainResults.ordered_pair_slot_count"
-        }
-      ],
-      "rank": "B",
-      "target": "Rotation readout law S_n(pq) = ((U (x) U) 2D (U (x) U)^dagger)_pq in its corrected coefficient form, the ordered-pair occupation record of one setting, and the feasible sets defined by exact equations and nonnegative error windows (Eqs. 1-6, 14-18)."
-    },
-    "resource": {
-      "boundary": "Only the N(N-1) slot count is formalized; the r^4 memory / r^6 floating-point SDP cost, shadow counts and shot requirements remain cited prose.",
-      "covered_by": [
-        {
-          "coverage": "partial_support",
-          "fqn": "Qatlib.Papers.RdmFewMeas23.MainResults.ordered_pair_slot_count"
+          "file": "Qatlib/Papers/RdmFewMeas23/MainResults/ExcitedShadowLaws.lean",
+          "fqn": "Qatlib.Papers.RdmFewMeas23.MainResults.variational_window_law",
+          "note": "If the target is valid and fits every selected window, tightening the windows increases the energy infimum while keeping it below the target energy."
         }
       ],
       "rank": "C",
-      "target": "Per-setting measurement cost fixed by the N(N-1) ordered-pair slots, alongside the polynomial 2-positivity scaling cited for the SDP."
+      "target": "Physical rotation and shadow readout, exact or noisy shadow constraints, and D/Q/G variational 2-RDM reconstruction normalized by the particle number."
+    },
+    "resource": {
+      "boundary": "一个共同占据记录给出 r(r−1) 个有序不同轨道对位置。Eq. (11) 的 N(N−1) 衡量电子数归一化。缺指定精度的重复 shots、达到精度的设定数和求解器实际操作计费。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RdmFewMeas23/MainResults/SettingRecords.lean",
+          "fqn": "Qatlib.Papers.RdmFewMeas23.MainResults.ordered_pair_slot_count",
+          "note": "Counts r(r−1) distinct ordered orbital-pair slots in one record, with r the number of orbitals. Does not count shots or electrons."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/RdmFewMeas23/MainResults/ExcitedShadowLaws.lean",
+          "fqn": "Qatlib.Papers.RdmFewMeas23.MainResults.rotated_pair_record_law",
+          "note": "For a normalized mixed state and a realized unitary lift satisfying ActsOnCreation, one joint record supplies the corrected adjoint-based diagonal means."
+        }
+      ],
+      "rank": "C",
+      "target": "Per-setting parallel observable readout and the stated classical DQG SDP memory and floating-point cost."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/physrevlett.132.220802",
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "At the identity, the printed scalar expression uses repeated pairs and vanishes for the occupied (0,1) pair of the full two-mode example, whose measured value is one. Under the common complex quarter-phase generator, the literal right transpose also disagrees with the physical measured value. The adjoint law restores the physical readout.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c005"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/RdmFewMeas23/MainResults/SettingRecords.lean",
+          "fqn": "Qatlib.Papers.RdmFewMeas23.MainResults.printed_index_counterexample"
+        },
+        {
+          "file": "Qatlib/Papers/RdmFewMeas23/MainResults/SettingRecords.lean",
+          "fqn": "Qatlib.Papers.RdmFewMeas23.MainResults.quarter_phase_printed_transpose"
+        },
+        {
+          "file": "Qatlib/Papers/RdmFewMeas23/MainResults/SettingRecords.lean",
+          "fqn": "Qatlib.Papers.RdmFewMeas23.MainResults.shadow_diagonal_adjoint"
+        }
+      ],
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2312.11715v1"
+        ],
+        "locator": "PDF p. 2 Eqs. (3), (6), (14), and p. 4 Eq. (18)"
+      },
+      "summary": "The scalar index placement in Eq. (3) and ordinary right transpose in Eqs. (6), (14), (18) do not in general give the physical shadow for complex orbital rotations."
+    }
+  ],
   "id": "RdmFewMeas23",
   "relations": [
     {

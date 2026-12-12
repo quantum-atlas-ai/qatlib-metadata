@@ -193,7 +193,7 @@
       ],
       "id": "c020",
       "locator": "Section 8.1, Eqs. (8.5)-(8.6)",
-      "statement": "For any (D+1)-regular q-uniform hypergraph with girth greater than 2p+1 and any coupling signs J ∈ {±1}^E, the QAOA expectation on each hyperedge is independent of J: (1/|E|) ⟨γ,β|C_J^XOR|γ,β⟩_J = 1/2 − (1/2)⟨γ,β|Z_1Z_2⋯Z_q|γ,β⟩, where the right-hand state has all couplings set to −1. Defining ν_p^[q](D,γ,β) = −√(D/2^q) ⟨γ,β|Z_1⋯Z_q|γ,β⟩, the satisfied-clause fraction is 1/2 + ν_p^[q](D,γ,β)√(q/(2D))."
+      "statement": "In Eqs. (8.5)–(8.6), for (D+1)-regular q-uniform, sufficiently large-girth hypergraphs, the expected satisfied fraction is 1/2 − ⟨Z₁⋯Z_q⟩/2 with the all-−1 phase convention. The paper defines ν_p^[q](D,γ,β) = −√(D/(2q))⟨Z₁⋯Z_q⟩, so the fraction is 1/2 + ν_p^[q]√(q/(2D))."
     },
     {
       "aspects": [
@@ -214,7 +214,7 @@
       ],
       "id": "c022",
       "locator": "Section 8.2, Eqs. (8.7)-(8.8)",
-      "statement": "Let H_D^(0)(a) = 1 and, for 1 ≤ m ≤ p, H_D^(m)(a) = (Σ_{b^1,…,b^{q−1}} cos(Γ·(ab^1⋯b^{q−1})/√D) Π_{i=1}^{q−1} [f(b^i) H_D^(m−1)(b^i)])^D. Then ν_p^[q](D,γ,β) = i√(D/2^q) Σ_{a^1,…,a^q} sin(Γ·(a^1⋯a^q)/√D) a^1_0 Π_{i=1}^{q} [f(a^i) H_D^(p)(a^i)]. This iteration has time complexity O(p 4^{pq}) and memory complexity O(4^p)."
+      "statement": "H_D^(0)(a)=1. Each next H_D^(m)(a) is [Σ_{b¹,…,b^(q−1)} cos(Γ·(ab¹⋯b^(q−1))/√D) ∏_{i=1}^{q−1}(f(bⁱ)H_D^(m−1)(bⁱ))]^D. Eq. (8.8) multiplies the sum over a¹,…,a^q of sin(Γ·(a¹⋯a^q)/√D) ∏_{i=1}^q(aⁱ₀ f(aⁱ)H_D^(p)(aⁱ)) by i√(D/(2q)). The stated time is O(p 4^(pq)) and memory is O(4^p)."
     },
     {
       "aspects": [
@@ -224,7 +224,7 @@
       ],
       "id": "c023",
       "locator": "Section 8.3, Eqs. (8.9)-(8.10)",
-      "statement": "With G^(0)_{j,k} = Σ_a f(a)a_j a_k and G^(m)_{j,k} = Σ_a f(a)a_j a_k exp(−(1/2)Σ_{j',k'} (G^(m−1)_{j',k'})^{q−1} Γ_{j'}Γ_{k'} a_{j'}a_{k'}) for 1 ≤ m ≤ p, one has ν_p^[q](γ,β) := lim_{D→∞} ν_p^[q](D,γ,β) = (i/√(2^q)) Σ_{j=−p}^{p} Γ_j (G^(p)_{0,j})^q. This takes O(p^2 4^p) time and O(p^2) memory for any q, polynomially faster and exponentially more memory-efficient than the finite-D iteration; the only change from MaxCut (q=2) is raising the relevant G entries to the power q."
+      "statement": "The update in Eq. (8.9) replaces each previous matrix entry in the MaxCut iteration by its (q−1)-st power. Eq. (8.10) gives lim_{D→∞}ν_p^[q](D,γ,β) = i/√(2q) Σ_{j=−p}^p Γ_j (G^(p)_{0,j})^q. For fixed q the source gives O(p² 4^p) time and O(p²) memory."
     },
     {
       "aspects": [
@@ -295,10 +295,10 @@
       "target": "Eq. (2.1)+(2.3) 的深度 p QAOA 寄存器过程：初态 |s⟩=|+⟩^{⊗n}，交替作用 e^{-iγ_jĈ}（Ĉ = -(1/√D)Σ_{(u,v)∈E}Z_uZ_v，Eq. (2.3)）与 e^{-iβ_jB}（B=Σ_j X_j）；目标是其在 (D+1)-正则且 girth>2p+1 图的单边 D-ary 树邻域上的语义，即 Eq. (2.4)-(2.6) 的 ⟨Z_uZ_v⟩ 与割比例 1/2 + ν_p(D,γ,β)/√D（Eq. (3.1)），以及 q-一致超图的 Eq. (8.4)。原文未做门分解或编译，故本维目标止于该寄存器过程及其两点函数，不含门数主张。"
     },
     "math": {
-      "boundary": "已验证范围：Public 固定 pin 上只有定义层 Qatlib/Papers/QAOADepthCut22/MainResults/Definitions/MessageObjects.lean，逐项对应 Eq. (A.1)-(A.8) 与 (3.3)-(3.11)：`Bits`、`InB0`、`T`、`flips`、`prime`、`rev`、`Gamma`、`edgeAngle`、`q`、`f`、`sgn`、`dot`、`HD`、`G`、`nuPInf`、`nuPF`。该文件不含任何 theorem/lemma，V_p 未被定义，Eq. (6.3) 的等式、Eq. (3.7)-(3.8)/(3.10)-(3.11) 的正确性、Eq. (A.9)-(A.20) 与结构性质 (a)-(c) 全无证明，故该维直接证明尚未开始。",
+      "boundary": "公开模块提供位串、消息 f、有限 D 递推 HD 和极限矩阵 G 定义。nuPF 沿用 Eq. (3.8) 与源推导冲突的系数。附录 A 的消息恒等式、真实演化等价、两个主定理与 SK 极限尚未证明。",
       "covered_by": [],
       "rank": "D",
-      "target": "Theorem 1（Eq. (6.3)，layout.txt:762）：对任意深度 p 与参数 (γ,β)，SK 模型极限值 V_p(γ,β)（Eq. (6.2)，先 n→∞）等于 (D+1)-正则大 girth 图 D→∞ 极限的树迭代值 ν_p(γ,β)（Eq. (3.11)）；Theorem 2（Eq. (8.4)，layout.txt:1090）：(D+1)-正则 q-一致超图（girth>2p+1）上 (1/|E|)⟨γ,β|Ĉ^XOR_J|γ,β⟩_J = 1/2 + ν_p^[q](D,γ,β)√(q/2D) 且 ν_p^[q] 与 J 无关；连同 §4.1/§4.2 两个迭代的正确性、附录 A 的消息恒等式 Eq. (A.9)-(A.20) 与 G^(m) 的三组结构性质。"
+      "target": "证明 §3–4 的图两点函数与有限 D、D→∞ 迭代的联系，§6 Theorem 1 的 SK 等价，以及 §8 Theorem 2 的超图和符号独立性。有限 D 采用 Eqs. (2.6)、(4.16)–(4.18) 一致的系数。"
     },
     "resource": {
       "boundary": "已验证范围：只有 `HD`/`G` 的递归定义，无 Bit-string 计数的基数引理（如 Fintype.card (Bits p) = 2^{2p+1}），无求和项数或存储量的证明。上述预算全部未证。",
@@ -308,10 +308,33 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "Eq. (3.8) 印刷为 i√(2D)，Eq. (4.16) 由两点函数给出 −i 乘同一正弦和。代入 Eq. (2.6) 得 Eq. (4.17) 的 i√D/2，此值也见于 Eq. (4.18) 和 Eq. (8.8) 的 q=2 情形。两系数相差 2√2，p=1、D=1、γ=β=π/8 时八种串的配对和为 −i/2。",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c010",
+        "c011"
+      ],
+      "classification": "typo",
+      "id": "e001",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2110.14206v3"
+        ],
+        "locator": "PDF pp. 5–6, 10, 21, Eqs. (2.6), (3.8), (4.16)–(4.18), (8.8)"
+      },
+      "summary": "有限 D 的 Eq. (3.8) 系数与定义和推导冲突。与割比例及 q=2 特化一致的系数是 i√D/2。"
+    }
+  ],
   "id": "QAOADepthCut22",
   "relations": [
     {

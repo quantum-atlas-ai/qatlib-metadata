@@ -221,16 +221,42 @@
       "target": "Validate agnostic and realizable information-theoretic rates in ε, δ, VC dimension and state/measurement distinguishability assumptions."
     },
     "circuit": {
-      "boundary": "The paper specifies operators and their product measurement. It does not specify an elementary-gate synthesis for arbitrary label matrices or bound its depth.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Match the stated local two-outcome spectral-projector measurement on each retained label register and its recorded classical output distribution."
+      "boundary": "An actual single-register finite POVM gives the Born probabilities of both spectral outcomes. It assigns the zero eigenspace to the complementary effect, whereas §4.1 assigns it to outcome zero. The exact tie convention, independent product measurement and transport to the learner's records and noise rates remain open.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/CryptoDisting99/Equivalence/Proposition1/HelstromAchievability.lean",
+          "fqn": "Qatlib.Papers.CryptoDisting99.Equivalence.helstrom_record_zero",
+          "note": "The readout of a single positive spectral effect has its trace probability."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/CryptoDisting99/Equivalence/Proposition1/HelstromAchievability.lean",
+          "fqn": "Qatlib.Papers.CryptoDisting99.Equivalence.helstrom_record_one",
+          "note": "The complementary outcome has the complementary trace probability."
+        }
+      ],
+      "rank": "C",
+      "target": "Implement the spectral-projector measurement in §4.1 and its independent repetition on each retained label, with the recorded classical outcomes and correct class-conditional flip rates."
     },
     "math": {
-      "boundary": "Relevant Qatlib Helstrom and fidelity results can close subclaims only after aligning actual measurement/readout and trace conventions.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Verify the cq label law, corrected and uncorrected risks, conditional realizable guarantees and information-theoretic lower-bound reductions for the fixed states."
+      "boundary": "The two-outcome local distinction attains trace distance for finite density operators. Root fidelity multiplies over actual tensor powers, supporting the confidence lower-bound arguments. The paper's classical-instance register and label law, class-conditional noise correction, VC analysis, and biased and rare-example reductions remain open.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/CryptoDisting99/Equivalence/Proposition1/HelstromAchievability.lean",
+          "fqn": "Qatlib.Papers.CryptoDisting99.Equivalence.helstrom_recordLaw_tv",
+          "note": "Establishes the single-label discrimination and trace-distance ingredient."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/MixedFidelity/FidelityMetric/QuantumCopies.lean",
+          "fqn": "Qatlib.Concepts.MixedFidelity.FidelityMetric.fidelity_npow",
+          "note": "Establishes the tensor-power identity used after choosing the source's cq hypotheses."
+        }
+      ],
+      "rank": "C",
+      "target": "Prove the risk and noise laws for fixed cq label pairs, the agnostic and realizable learning guarantees, and the confidence and VC sample lower bounds."
     },
     "resource": {
       "boundary": "The number of copies and classical optimization cost use different units. Joint measurements permitted by the lower bound do not alter its sample accounting.",
@@ -240,7 +266,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1007/s42484-021-00043-z",
@@ -471,7 +497,38 @@
   },
   "summary": "This paper introduces and analyzes a quantum variant of PAC binary classification in which inputs are classical but labels are quantum states: a target map f: X -> {sigma_0, sigma_1} assigns one of two known density matrices, and training data is a classical-quantum state of independent classical flags paired with label registers. Accuracy is measured by trace distance. For the agnostic case the author measures each label with the Holevo-Helstrom two-outcome POVM, inverts the induced two-sided label-noise channel to define a corrected empirical loss, and runs empirical risk minimization over the induced Boolean class; a coordinatewise Rademacher-complexity contraction argument yields an upper bound of O((d + log(1/delta))/epsilon^2) copies, where d is the VC dimension of the induced class. For the realizable case the paper combines split-sample minimum-disagreement learning with recursive overlapping subsampling and a majority vote, giving O((d + log(1/delta))/(epsilon (1 - 2 max{eta_0, eta_1})^2)) copies, where the eta_b are the Helstrom error rates. As a byproduct it establishes an O((d + log(1/delta))/(epsilon (1 - 2 eta_b)^2)) classical noisy-learning bound for two-sided classification noise. Information-theoretic lower bounds built from two-point and many-hypothesis classical-quantum state arguments give Omega((d + log(1/delta))/epsilon^2) and Omega((d + log(1/delta))/epsilon), matching the upper bounds up to constants for fixed pure label pairs. The results show the same VC-dimensional dependence as classical binary classification; they concern information-theoretic sample complexity and do not provide gate-level circuit synthesis, depth, or runtime guarantees.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c004",
+        "c021"
+      ],
+      "fqn": "Qatlib.Papers.CryptoDisting99.Equivalence.helstrom_recordLaw_tv",
+      "note": "The two-outcome distinction attains trace distance for finite density operators."
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.CryptoDisting99.Equivalence.helstrom_record_zero",
+      "note": "Born law for the positive spectrum outcome; the source puts the zero eigenspace in outcome zero."
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.CryptoDisting99.Equivalence.helstrom_record_one",
+      "note": "Born law for the complement of the positive spectral effect."
+    },
+    {
+      "claims": [
+        "c013",
+        "c018"
+      ],
+      "fqn": "Qatlib.Concepts.MixedFidelity.FidelityMetric.fidelity_npow",
+      "note": "Root fidelity on actual tensor powers is the corresponding power of single-copy fidelity."
+    }
+  ],
   "title": "Binary Classification with Classical Instances and Quantum Labels",
   "venue": "Quantum Mach. Intell. 3, 18 (2021)",
   "year": "2020"

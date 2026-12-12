@@ -41,7 +41,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic"
       ],
       "id": "c005",
       "locator": "Eqs. (8)–(10), §3.1",
@@ -49,7 +50,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c006",
       "locator": "Eqs. (13)–(15), §3.2",
@@ -57,15 +59,18 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic",
+        "resource"
       ],
       "id": "c007",
       "locator": "Eqs. (11), (16), §3.2",
-      "statement": "With M = 2^m phase-estimation bits and N_r = M·L repetitions, the phase precision is ε_θ ≤ 2π/M, so the conversion error ε_Q = cos((θ̂+ε_θ/2)/2) − cos(θ̂/2) is O(1/M) = O(L/N_r) when ε_θ ≪ 1; hence ε_Q scales as 1/N_r versus the classical 1/√N_r, giving a quadratic quantum speedup, while increasing L raises only the confidence level, not the precision."
+      "statement": "Let m be the number of phase-estimation bits, M=2^m and N_r=M L the number of state-preparation calls under Eq. (11). For phase precision ε_θ≤2π/M, the signed difference in Eq. (16) is cos((θ̂+ε_θ/2)/2)−cos(θ̂/2), of magnitude O(1/M)=O(L/N_r). At fixed L, the paper contrasts that precision with classical O(N_r^−1/2) and uses repeated runs to raise confidence."
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "resource"
       ],
       "id": "c008",
       "locator": "Eqs. (17)–(18), §3.2",
@@ -82,9 +87,16 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Lean 侧无任何渐近速率陈述：1/N_r 与 1/√N_r 的标度、L 固定时精度不随 L 提升、以及交叉点均为原文解析/数值论证，PhaseReadout.lean 只给出单次读出的误差上界，不含速率比较。",
-      "rank": "D",
-      "target": "ε_Q=O(1/M)=O(L/N_r) 对 ε_C=O(1/√N_r) 的二次加速，以及 N_r≥2^17×24 后 ε_Q≤ε_C 的交叉（式 (16) 后的标度论述，Figs. 4–5）。"
+      "boundary": "公开定理对任意 m，在 z∈[0,1] 且绝对相位偏差 ≤2π/2^m 的前提下，给出实际余弦读出误差 ≤π/2^m，覆盖 Eq. (16) 的核心误差转换。相位估计线路达到此前提的概率、固定 L 的中位数保证、实际 V 调用总数及经典样本均值误差仍未证。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.TurbReactive19.conversion_error_of_phase_grid",
+          "note": "真实余弦读出在明确相位网格输入界下满足 π/2^m；无相位产生或样本独立性假设的推导。"
+        }
+      ],
+      "rank": "C",
+      "target": "§3.1–3.2 的标度比较。M=2^m 下单次相位精度到转化率误差的 O(1/M)，固定 L 且 N_r=ML 的制备口径，与经典独立样本均值标准误的 O(N_r^−1/2)。"
     },
     "circuit": {
       "boundary": "Lean 侧无门级/线路级模型：无 V 的态制备线路、无 U 及其受控幂、无辅助比特测量与逐位概率式 (14)–(15)；PhaseReadout.lean 仅形式化实数读出映射 cos(θ̂/2) 及其误差，不对应量子线路。",
@@ -125,7 +137,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1080/13647830.2019.1626025",
@@ -184,6 +196,25 @@
         "locator": "Eqs. (16)–(18) (p.11)"
       },
       "summary": "Eq. (16) is a signed difference. Translating Eqs. (17)–(18) into an absolute-confidence claim needs the repetition law and a median convention."
+    },
+    {
+      "assessment": {
+        "basis": "在独立同分布模型中，均值的方差是单次方差除以 N_r。由 Eq. (8) 估计均值标准误需再除 √N_r。这个修正支持正文的平方根标度，具体覆盖率还取决于分布或近似条件。",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c005"
+      ],
+      "classification": "typo",
+      "id": "e003",
+      "lean_evidence": [],
+      "source": {
+        "evidence_urls": [
+          "https://strathprints.strath.ac.uk/69395/1/Xu_etal_CTM_2019_Quantum_algorithm_for_the_computation_of_the_reactant_conversion_rate.pdf"
+        ],
+        "locator": "§3.1 pp. 7–8, Eqs. (8)–(9)"
+      },
+      "summary": "Eq. (8) 给出单次 MC 结果的样本标准差，正文将其称为均值的标准差并在 Eq. (9) 直接使用。"
     }
   ],
   "id": "TurbReactive19",
@@ -198,7 +229,8 @@
   "theorem_bindings": [
     {
       "claims": [
-        "c001"
+        "c001",
+        "c007"
       ],
       "fqn": "Qatlib.Papers.TurbReactive19.conversion_error_of_phase_grid"
     },

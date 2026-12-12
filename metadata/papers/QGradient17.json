@@ -325,161 +325,59 @@
       "target": "Query and gate complexity as functions of d, epsilon and delta: Theorem 25's O~(c*sqrt(d)/epsilon * log(d/delta)) phase queries; Theorem 21's O(log(d/rho)) queries and its O(d*log(d/rho)*log(M/epsilon)*loglog(d/rho)*loglog(M/epsilon)) gate count; Theorem 23's O((max(sqrt(d)/epsilon*(B*sqrt(d)/epsilon)^(1/2m), m/(epsilon R))*log(2m)+m)*log(d/rho)) and its polynomial-case O~(k*log(d/rho)/epsilon); Theorem 31's Omega(sqrt(d)/epsilon) lower bound; Theorem 14's O(log(1/epsilon)), Lemma 16's O(log(1/epsilon)/delta) and Corollary 15's O((|t|+1)*log(|t|/epsilon)) overheads; and Corollary 32's O~(sqrt(d)/epsilon) application cost."
     },
     "circuit": {
-      "boundary": "Closed: the actual gradient word is a unitary circuit with one query and 2d gates and maps |0>^d to the gradient readout; the phase oracle is a diagonal unitary; a one-query value-oracle kickback consumer produces the phase-gradient readout while preserving Born events; and the two-subspace iterate holds with the global sign (-1)^k, with the unsigned orbit supplied by the negated product. Open: the shifted QFT_{G_n} = U*QFT_n*U^dagger identity with centred output labels (currently a standard coordinate QFT plus the signedGridValue decoder), the LCU truncated-series circuit of Theorem 14, Corollary 15's Hamiltonian-simulation circuit, the reverse conversion of Lemma 16, and the robust OAA circuits of Lemma 41/Corollary 42. zero_angle_counterexample shows the global sign (-1)^k cannot be dropped.",
+      "boundary": "The actual Algorithm 2 word is unitary at the grid/QFT level and has the intended readout with a supplied phase; the value-oracle consumer gives a one-query special interface. The original f-phase to central-difference phase synthesis, and the truncated LCU, phase-to-probability and robust amplification constructions remain open.",
       "covered_by": [
         {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/QGradient17/ReadoutTools/Algorithm/SourceAlgorithm2.lean",
-          "fqn": "Qatlib.Papers.QGradient17.ReadoutTools.Algorithm.source_algorithm_two",
-          "note": "gradientWord d M is a unitary circuit with QueryCount = 1, GateCount = 2*d, phase oracle unitary, and Run on |0>^d equal to gradientReadout; the forward step is a coordinate QFT and the inverse is the standard QFT rather than QFT_{G_n}."
+          "fqn": "Qatlib.Papers.QGradient17.ReadoutTools.Algorithm.source_algorithm_two"
         },
         {
-          "coverage": "equivalent",
-          "file": "Qatlib/Concepts/SignalPrimitive/GridGradient/Basic.lean",
-          "fqn": "Qatlib.Concepts.SignalPrimitive.GridGradient.gradient_coordinate_qft_word_unitarity",
-          "note": "The word gradientQFTWord ++ [query] ++ adjoint(reverse gradientQFTWord) is unitary with 1 query and 2d gate instructions, where each coordinateQFT counts as one macro rather than an elementary-gate decomposition."
+          "fqn": "Qatlib.Concepts.SignalPrimitive.GridGradient.gradient_coordinate_qft_word_unitarity"
         },
         {
-          "coverage": "equivalent",
-          "file": "Qatlib/Concepts/SignalPrimitive/GridGradient/Basic.lean",
-          "fqn": "Qatlib.Concepts.SignalPrimitive.GridGradient.gradientPhase_unitary",
-          "note": "gradientPhase d M phi = diagonal (fun x => exp(2*pi*I*phi x)) lies in the unitary group, realising the source phase oracle O_f: |x> -> e^{2*pi*i*f(x)}|x> on the finite grid."
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Concepts/GradientOracle/ValueKickback.lean",
-          "fqn": "Qatlib.Concepts.GradientOracle.ValueKickback.gradient_value_one_query_clean_fourier_consumer",
-          "note": "One value-oracle query and 2d gates give the phase-gradient readout with a clean character register and Born probabilities on the data register preserved; the exact one-query step of oracle conversion, without LCU/Taylor truncation."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QGradient17/GradientAlgo/RobustOAA/TwoSubspaceLemma.lean",
-          "fqn": "Qatlib.Papers.QGradient17.GradientAlgo.RobustOAA.two_subspace_iterate",
-          "note": "Iterate identity (W(2P1-1)W^H(2P2-1))^k W psi = (-1)^k*sin((2k+1)theta) phi + (-1)^k*cos((2k+1)theta) psi under the stated unitarity, normality and orthogonality hypotheses; it carries the global sign (-1)^k that the un-signed card form omits, and does not build the robust OAA circuits."
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Concepts/AEMeanReadout/RankOneSubspace/Lemma4RestrictedQuan.lean",
-          "fqn": "Qatlib.Concepts.AEMeanReadout.RankOneSubspace.zoo_counting_two_dimensional_sign_action",
-          "note": "Sign-action instance of the 2D rotation formula behind Lemma 40 on a single qubit-like subspace; not the general Pi_1/Pi_2 statement."
+          "fqn": "Qatlib.Concepts.GradientOracle.ValueKickback.gradient_value_one_query_clean_fourier_consumer"
         }
       ],
-      "rank": "B",
-      "target": "Circuit-level realisation of the gradient routine: Algorithm 2's Hadamards on the d input registers, one modified phase-oracle call, per-register inverse QFT over the centred grid, and measurement of (k_1,...,k_d); the G_U = (2*Pi_1-I)*U_p^dagger*(2*Pi_2-I)*U_p iteration with its LCU-truncated series circuit (Theorem 14); the e^{itH} simulation circuit of Corollary 15; the phase-to-probability conversion of Lemma 16; and the two-subspace iterate and robust oblivious amplitude amplification circuits of Lemma 40 / Lemma 41 / Corollary 42."
+      "rank": "C",
+      "target": "Realize Algorithm 2 and the gradient circuit of Theorems 23 and 25 starting from the original phase oracle, with the source oracle-interconversion circuits."
     },
     "math": {
-      "boundary": "Closed: Lemma 20's 1/3 per-coordinate failure bound on the actual single-query word; the epsilon / 1-delta guarantee with its exact ledger in the almost-affine table model (Theorem 21); Theorem 24's geometric tail; the Definition 7 coefficients and monomial exactness; Lemma 22 Eqs. (23)-(24); Lemma 34 Eq. (46); Corollary 35; Lemma 36; Lemma 29; the product growth bound of Lemma 27; and the Taylor truncation order of Theorem 14. Open: the Theorem 25 assembly, the Theorem 23 (2m+1)-differentiable version, the finite-family lower bounds behind Theorem 31 (only a two-point scalar hybrid bound is available), the general controlled-rotation derivative bound of Lemma 26, and the Theorem 14 / Corollary 15 / Lemma 16 correctness proofs. The core gradient chain is therefore substantially proved, but the headline Theorem 25 and the Omega(sqrt(d)/epsilon) lower bound have no declaration.",
+      "boundary": "The almost-affine theorem proves accuracy ε and success at least 1−δ. The analytic theorem already derives the same actual joint readout guarantee from the source derivative bound at the origin with the exact central-difference phase supplied. That phase still has to be synthesized to the requisite accuracy from calls to f. The finite-smoothness algorithm, oracle interconversions and dimension-dependent lower bound remain open.",
       "covered_by": [
         {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/QGradient17/ReadoutTools/Readout/SourceLemma20.lean",
-          "fqn": "Qatlib.Papers.QGradient17.ReadoutTools.Readout.source_lemma_twenty",
-          "note": "Single-query word readout: on the good set S (bad fraction <= 1/1000) with affinity error 1/(42*pi*2^n), every coordinate satisfies Pr[4/2^n < |signedGridValue z_j - g_j|] <= 1/3. The centred grid is encoded by sourceGradientGridPoint and the affine constant c is absorbed into the reparametrisation, so the statement matches Lemma 20 in the paper's units."
+          "fqn": "Qatlib.Papers.QGradient17.GradientAlgo.SourcePipeline.source_theorem_twentyone"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QGradient17/GradientAlgo/SourcePipeline/SourceTheorem21.lean",
-          "fqn": "Qatlib.Papers.QGradient17.GradientAlgo.SourcePipeline.source_theorem_twentyone",
-          "note": "Theorem 21's epsilon accuracy and 1-delta success with exact ledger, but with rational delta in (0,1], epsilon < L, and gates counted as 2d coordinate-QFT macros per copy rather than O(n log n) elementary gates."
+          "fqn": "Qatlib.Papers.QGradient17.analytic_gradient_readout"
         },
         {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/QGradient17/GradientAlgo/AnalyticGrid/SourceAnalyticGrid.lean",
-          "fqn": "Qatlib.Papers.QGradient17.GradientAlgo.AnalyticGrid.source_theorem_twentyfour",
-          "note": "Geometric error tail T^(2m+1)/(1-T) with T = 8*R*c*m*sqrt(d) on all but 1/1000 of a finite Fin M grid; the source sum over k >= 2m+1 equals this tail under T < 1."
+          "fqn": "Qatlib.Papers.QGradient17.GradientAlgo.AnalyticGrid.source_theorem_twentyfour"
         },
         {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/QGradient17/GradientAlgo/CentralDifference/SourceCentralDifference.lean",
-          "fqn": "Qatlib.Papers.QGradient17.GradientAlgo.CentralDifference.source_definition_seven_exactness",
-          "note": "Definition 7 exactness: sum_l a_l^(2m) * l^j = 1 for j = 1 and 0 for other j <= 2m, i.e. exact on all monomials of degree at most 2m up to the linear term."
-        },
-        {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/QGradient17/GradientAlgo/CentralDifference/SourceCentralDifference.lean",
-          "fqn": "Qatlib.Papers.QGradient17.GradientAlgo.CentralDifference.source_lemma_twentytwo_error",
-          "note": "Eq. (23): |f'(0)*delta - sum_l a_l f(l*delta)| <= exp(-m/2)*B*|delta|^(2m+1) for (2m+1)-times differentiable f with bounded derivative; Eq. (24) is source_lemma_twentytwo_lone in the same file."
-        },
-        {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/QGradient17/GradientAlgo/CentralDifference/SourceCentralDifference.lean",
-          "fqn": "Qatlib.Papers.QGradient17.GradientAlgo.CentralDifference.source_lemma_thirtyfour",
-          "note": "Eq. (46): sum_l |a_l^(2m) * l^(k+1)| <= 6*exp(-7m/6)*m^(k+3/2) for k >= 2m, matching the paper's bound."
-        },
-        {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/QGradient17/GradientAlgo/CentralDifference/SourceCentralDifference.lean",
-          "fqn": "Qatlib.Papers.QGradient17.GradientAlgo.CentralDifference.source_corollary_thirtyfive",
-          "note": "Directional remainder |centralDiffApply m f x - (fderiv f 0) x| <= B*exp(-m/2)*||x||^(2m+1) along x != 0."
-        },
-        {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/QGradient17/GradientAlgo/AnalyticGrid/SourceAnalyticGrid.lean",
-          "fqn": "Qatlib.Papers.QGradient17.GradientAlgo.AnalyticGrid.source_lemma_thirtysix",
-          "note": "Order-k tensor bound with failure fraction r^(-2k) over a finite symmetric coordinate set S in [-1/2,1/2] replacing the source's i.i.d. uniform coordinates; conclusion is the same."
-        },
-        {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/QGradient17/ReadoutTools/Bumps.lean",
-          "fqn": "Qatlib.Papers.QGradient17.ReadoutTools.source_lemma_twentynine",
-          "note": "Gaussian-bump mass bound sum_j (2*eps*x_j*exp(-c^2||x||^2/2))^2 <= 4*eps^2/(e*c^2), the finite-family input of the Theorem 31 reduction."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QGradient17/ReadoutTools/Algorithm/TaylorTruncation.lean",
-          "fqn": "Qatlib.Papers.QGradient17.ReadoutTools.Algorithm.inv_factorial_le_of_log_truncation",
-          "note": "Scalar Taylor-order estimate 1/M! <= eps_0 for M >= 2*ln(1/eps_0)/ln ln(1/eps_0) and eps_0 < 1/3 (Eqs. (11)-(13)); it does not include the LCU truncated-series circuit or the finite-time exponential accuracy of Theorem 14."
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Concepts/NonNormalSpec/ResolventWord/OracleBlockHybridLowerBound.lean",
-          "fqn": "Qatlib.Concepts.NonNormalSpec.ResolventWord.scalarBlockFunctionValue_query_lower_bound",
-          "note": "Two-point scalar hybrid separation bound adjointQueryCount >= max 0 (|f x - f y| - 2 eps)/(2|x-y|): a reusable lower-bound ingredient, not the finite-family ||F||-based bound of Theorem 2 nor the Omega(sqrt(d)/epsilon) reduction of Theorem 31."
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/QGradient17/GradientAlgo/AnalyticGrid/AnalyticGradient.lean",
-          "fqn": "Qatlib.Papers.QGradient17.analytic_gradient_readout",
-          "note": "Chooses radius and difference order from d, the derivative scale and the accuracy, and combines Theorem 24's good set with Theorem 21's coordinate accuracy under global analyticity and the origin derivative bound; it assumes access to the exact central-difference phase and does not formalise the final Theorem 25 statement with its O~(c*sqrt(d)/epsilon) count."
+          "fqn": "Qatlib.Papers.QGradient17.GradientAlgo.CentralDifference.source_lemma_twentytwo_error"
         }
       ],
-      "rank": "B-",
-      "target": "Phase-oracle mathematics of epsilon-accurate gradients: the per-coordinate readout of Lemma 20, the full-vector guarantee of Theorem 21, the Definition 7 / Lemma 22 / Lemma 34 / Corollary 35 central-difference algebra and remainder bounds, the analytic (Gevrey-type) error control of Theorem 24 and its assembly into Theorem 25, the smoothness lemmas 26/27 for parameterised circuits, the oracle-interconversion correctness of Theorem 14, Corollary 15 and Lemma 16, and the hybrid and gradient query lower bounds of Theorem 2 and Theorem 31."
+      "rank": "C",
+      "target": "Verify the vector accuracy and confidence of the phase-oracle gradient algorithm, the central-difference estimates and the oracle reductions of Theorems 14 and 23–25, and the query lower bound of Theorem 31."
     },
     "resource": {
-      "boundary": "The exact ledger for the gradient pipeline is proved: freshDataQueries = 2k+1, freshInputQueries = 0, freshFixedGates = 2d(2k+1), per-branch native median comparisons <= d*10^4*(2k+1), with k explicit, and 1 query / 2d gates per single copy. Billing units are coordinate-QFT macros and native qSelect comparisons, not the source's O(n log n) elementary gates. Unproved: Theorem 21's gate-complexity formula, the Theorem 25/23 query counts, the Theorem 14 / Lemma 16 / Corollary 15 protocol budgets, and the section 7 application training costs. The gradient algorithm's own query and macro-gate budgets are exact, hence B.",
+      "boundary": "The counted near-affine and analytic readouts use 2k+1 calls to a supplied table or central-difference phase and 2d(2k+1) coordinate macros. The near-affine proof also bounds native median comparisons. The phase synthesis bill, elementary gate expansion and oracle-interconversion budgets remain open.",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QGradient17/GradientAlgo/SourcePipeline/SourceTheorem21.lean",
-          "fqn": "Qatlib.Papers.QGradient17.GradientAlgo.SourcePipeline.source_theorem_twentyone",
-          "note": "Quantified ledger: freshDataQueries = 2*k+1, freshInputQueries = 0, freshFixedGates = 2*d*(2*k+1), and at most d*10000*(2*k+1) comparisons per branch, with k = gradientMedianRepetitions d delta; the source's elementary-gate formula is not derived."
+          "fqn": "Qatlib.Papers.QGradient17.ReadoutTools.Algorithm.source_algorithm_two"
         },
         {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/QGradient17/ReadoutTools/Algorithm/SourceAlgorithm2.lean",
-          "fqn": "Qatlib.Papers.QGradient17.ReadoutTools.Algorithm.source_algorithm_two",
-          "note": "QueryCount = 1 and GateCount = 2*d for every d and M > 0, matching the paper's single-call-plus-d-QFT accounting at the macro level."
+          "fqn": "Qatlib.Papers.QGradient17.GradientAlgo.SourcePipeline.source_theorem_twentyone"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Concepts/GradientOracle/ReadoutTools/AlmostAffineVectorMedianOpti.lean",
-          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutTools.almostAffineVectorMedian",
-          "note": "Vector-median protocol: normalised fresh output, product Born masses summing to 1, success mass >= 1 - d*(143/144)^r, exact query/gate counts and native comparison budget, plus the delta choice r = gradientMedianRepetitions d delta with d*(143/144)^r <= delta; a comparison-count model rather than a sorting circuit."
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Concepts/GradientOracle/ValueKickback.lean",
-          "fqn": "Qatlib.Concepts.GradientOracle.ValueKickback.gradient_value_one_query_clean_fourier_consumer",
-          "note": "One value-oracle query and 2d fixed gates for the readout, with the same file's precision-transfer lemma bounding readout event differences by 4*pi*delta; a concrete one-query billing inside oracle conversion, not the O(log(1/epsilon)) LCU budget of Theorem 14."
+          "fqn": "Qatlib.Papers.QGradient17.analytic_gradient_readout"
         }
       ],
-      "rank": "B",
-      "target": "Costs in the paper's accounting: Theorem 21's O(log(d/rho)) phase-oracle queries plus its gate complexity; one Algorithm 2 copy's single oracle call and 2d fixed gates; Theorem 14's O(log(1/epsilon)) applications of U_p and U_p^dagger with O(loglog(1/epsilon)) ancillas; Lemma 16's O(log(1/epsilon)/delta) applications of O_p and O_p^dagger; Corollary 15's O((|t|+1)*log(|t|/epsilon)) applications of U; and the Theorem 23/25/Corollary 32 query counts."
+      "rank": "C",
+      "target": "Account for phase-oracle calls, gates, comparison work and ancillas in Algorithm 2 and the main gradient and oracle-conversion theorems. Theorem 25 charges queries to the original phase oracle."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

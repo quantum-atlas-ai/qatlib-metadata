@@ -382,7 +382,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已证：r=⌊N^{k/(k+1)}⌋ 时，对每个固定 k-元目标集 I，显式阈值与常数 C_k 下的查询界 (r+2t1·jwT2) ≤ C_k·N^{k/(k+1)}，以及 r+2t1t2 的迭代账本。未证：任意 r≥k、r=o(N) 的 Theorem 4 权衡；Theorem 9(a) 的树查询界；Theorem 3 所需的正确随机算法（Theorem3Statement）与一般输入闭合。核心指数已在受限的固定目标集/矩阵模型中证明，整维算法级目标未闭合。",
+      "boundary": "优化 r 下已证固定目标集模型的 n^{k/(k+1)} 显式查询上界。有效收缩且逐帧收费为 B√(帧大小) 的树具有几何总账；初始帧且 r≥√N 时已有费用与成功概率的联合条件结论。仍缺把 B 接到真实的子调用费、覆盖原文 r 范围的构造，以及 §6 比较与运行时间模型的实际实现。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -407,10 +407,20 @@
           "file": "Qatlib/Concepts/WalkFind/UniqueCollision/ElementDistinctnessAlgorithmQuan.lean",
           "fqn": "Qatlib.Concepts.WalkFind.UniqueCollision.elementDistinctnessAlgorithm_answer",
           "note": "Type: ElementDistinctnessAlgorithm = ∀ k N r, 1≤k → k≤r → 2k≤r+1 → (8π²k³(r+1)2^{k+4}(k+1)k:ℝ)≤N−r → ∀ I, I.card=k → ∃t1, t1≤8/(jwEpsArc·jwAlpha) ∧ jwEpsArc³/1000≤‖jwMarkedAmplitude‖ ∧ (r+2t1·jwT2)≤r+16·jwT2/(jwEpsArc·jwAlpha). It supplies the reduced search ledger, not the source’s general-r theorem statement."
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QWalkAmbainis03.Algorithm3.GeometricQueryCost.tree_queries_le",
+          "note": "把收缩因子 a<1 与逐帧 WalkChargeLE 组合为显式几何查询界。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QWalkAmbainis03.Algorithm3.GeometricQueryCost.collision_search_queries_and_success",
+          "note": "初始帧且 r≥√N 时，把查询总界与成功概率配对。"
         }
       ],
       "rank": "C+",
-      "target": "固定 v9 的查询复杂度目标：Theorem 3 的 O(N^{k/(k+1)})（k=2 时 O(N^{2/3})）、Theorem 4 在 r≥k, r=o(N) 时的 O(max(N/√r,r))（element distinctness）与 O(max(N^{k/2}/r^{(k-1)/2},r))（k-distinctness）、Theorem 9(a) 的 O(r+N^{k/2}/r^{(k-1)/2})；模型为 value-oracle 查询模型，规模变量 N、r、k 按原文。"
+      "target": "固定 v9 的查询复杂度目标：Theorem 3 的 O(N^{k/(k+1)})（k=2 时 O(N^{2/3})）、Theorem 4 在 r≥k, r=o(N) 时的 O(max(N/√r,r))（element distinctness）与 O(max(N^{k/2}/r^{(k-1)/2},r))（k-distinctness）、Theorem 9(a) 的 O(r+N^{k/2}/r^{(k-1)/2})；模型为 value-oracle 查询模型，规模变量 N、r、k 按原文。 核对 §6.1 比较模型和 §6.2 的运行时间上界。"
     },
     "circuit": {
       "boundary": "已证：NativeJohnsonData（r 查询 setup、2 查询 walk、0 查询 flip，任意相干 loaded state 的精确语义）；algorithm2 的精确词；NativeSingleSolution 的 native 执行与测量事件；Lemma 5 的 hybrid 误差；Algorithm 3 仅 r=N 的 read-all 端点。未证：紧凑 r 内存 QRAM/有限门编译、hash/skip-list 数据结构的操作与失败界、Algorithm 3 中间内存递归构造与 near-prime-power 选择、Theorem 1/2 族的求值线路（仅 Theorem 2 的 d=q 端点有付费正反词）。",
@@ -474,7 +484,7 @@
       "target": "固定 v9 的线路目标：Algorithm 1 的 Johnson walk 寄存器过程（setup、插入/删除、条件相位翻转）、Algorithm 2 的 setup ++ (flip ++ walk^{t2})^{t1} 词、Algorithm 3 的递归树（数据结构、near-prime-power 置换、hash/Grover 叶子）及其 QRAM/有限门语义；按原文步骤、接口和组合顺序核对。"
     },
     "math": {
-      "boundary": "已证：Theorem 5（native SingleSolution，唯一 k-collision 下成功概率 ≥ε^6/10^6，无碰撞精确 0）；Lemma 1/2/3/5；Theorem 6/7/8（Theorem 8 在正规矩阵域，原文打印省略正规性已在 literature_errata 记录）；Claim 2/3/7/8；Theorem 9(b) 对任意满足 algorithm3Valid/uniqueCallProbability 的树成立。Lemma 4 在给定近似独立置换族的保留前缀模型中达到严格 o(N^{-1/4}) 误差。Lemma 6 由每型失败比例 ≤N^-3 得到 Euclidean 范数 ≤N^-3/2，仍需从 hash/skip-list 推出该比例。Claim 5 对按相位配对索引的正交归一输入给出 β>0 归一化谱向量的精确两向量系数分解与 3β/ε 残差界；未假设共轭关系或 Claim 4 的根，也未证明 u2 或与 Claim 4 预解向量的等同。Claim 6 的 Johnson 特征基实例化未单列，一般 Algorithm 3 树和所需的高效近似独立族仍需构造。",
+      "boundary": "Theorem 5 的原生单碰撞执行给出正的统一成功界。Theorem 9(b) 已对有效、具有约定单碰撞调用成功率的树给出成功下界，并有与查询上界联立的条件版本。谱、扰动和若干隔离引理已证。一般输入的近独立置换和隔离步骤仍未组装为可执行随机树，也未由哈希/skip-list 实现推出可用的失败率。",
       "covered_by": [
         {
           "coverage": "full",
@@ -583,13 +593,18 @@
           "file": "Qatlib/Papers/QWalkAmbainis03/Algorithm3/CollisionPackingLog.lean",
           "fqn": "Qatlib.Papers.QWalkAmbainis03.Algorithm3.CollisionPackingLog.collisionSupport_card_lt_log",
           "note": "The absence of a ceil(log N) packing expresses the source case of fewer than log N disjoint k-collisions. The conclusion is the strict support bound |S| < 2k log N."
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QWalkAmbainis03.Algorithm3.GeometricQueryCost.collision_search_queries_and_success",
+          "note": "对满足有效性、单碰撞调用成功率和收费假设的树，同时给出正例成功率及无碰撞零成功。"
         }
       ],
-      "rank": "B",
+      "rank": "C",
       "target": "固定 v9 的数学目标：Theorem 5（唯一 k-collision 下 Algorithm 2 以常数概率输出包含该碰撞的 S）、Theorem 9(b)（一般输入成功概率 ≥(1−o(1))p/2），以及支撑谱分析、Grover 插值、扰动和隔离的 Lemma 1–6、Theorem 6–8、Claim 1–8；保留原文的 k、r、N、M 前提与物理域。"
     },
     "resource": {
-      "boundary": "已证：Algorithm 2 的精确查询数 r+2t·jwT2 与成功概率同 run；优化规模的显式常数查询界；r+2t1t2 ≤ r+16t2/(εα)；N≤2r 时的 2·queryScale 与 2r·dataBits 内存。未证：Theorem 4 的 r=o(N) 主区间 O(r(log M+log N)) qubits；Theorem 9(a) 查询账本；Theorem 1 的 O(N^{⌈d/2⌉}) seed 与 O(d log²N) 求值（现有 2^{d·clog(N+1)} seed）；Theorem 2 的小 d 近独立族与 poly 求值；hash/skip-list 失败率与 c log^4 N 操作成本。",
+      "boundary": "Algorithm 2 的原生执行已把查询数与测量成功率联系起来，优化规模有显式查询上界，N≤2r 有内存账。Algorithm 3 对满足收费前提的树有几何总账，尚无真实递归构造及子调用收费实例。r=o(N) 主区间的内存界、哈希/skip-list 操作费用和失败率仍缺。",
       "covered_by": [
         {
           "coverage": "full",
@@ -656,14 +671,19 @@
           "file": "Qatlib/Concepts/WalkFind/SearchAlgorithm/Algorithm3Native.lean",
           "fqn": "Qatlib.Concepts.WalkFind.SearchAlgorithm.algorithm3Native_full_memory",
           "note": "Type: r=N tree with (treeQueries P:ℝ)≤2·queryScale k N N and (treeQubits P:ℝ)≤2·N·dataBits N M. This is a read-all memory endpoint, not the source’s r(log M+log N) intermediate-memory budget."
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QWalkAmbainis03.Algorithm3.GeometricQueryCost.tree_queries_le",
+          "note": "实际树的 `treeQueries` 有条件几何上界；逐帧收费与算法实例需另证。"
         }
       ],
       "rank": "C+",
-      "target": "按原文计费口径：每次 value-oracle 查询计 1；Algorithm 2 的 r+2t1t2；Theorem 3/4/9(a) 的查询数；Theorem 4/Algorithm 3 的 O(r(log M+log N)) qubits；Theorem 1 的 R=O(N^{⌈d/2⌉}) seed 与 O(d log²N) 求值；Theorem 2 的族规模与正反求值；数据结构的 c log^4 N 操作。"
+      "target": "按每次 value-oracle 访问计一次查询，核对 Algorithm 2 的 r+2t1t2、Theorems 3、4、9(a) 的查询、Theorem 4 与 Algorithm 3 的 O(r(log M+log N)) 工作量子比特及 §6 的数据结构操作预算。引用的独立哈希与置换族作为构造依赖。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [

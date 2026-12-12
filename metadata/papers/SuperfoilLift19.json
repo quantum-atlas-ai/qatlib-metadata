@@ -41,8 +41,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c007",
       "locator": "VoR p. 154502-4, Eq. (4); p. 154502-3, Fig. 3(b)",
@@ -87,40 +86,28 @@
       "id": "c013",
       "locator": "VoR p. 154502-4, Fig. 5(b)",
       "statement": "在远离翼型、流速较低处，速度场的可压缩分量 u_C 只含密度波或声波，不可压缩分量 u_I≡u−u_C 等于绕翼型的理想速度场 u_ideal 与已发射涡的速度场之和。以 u_I 替换 u 并按稳态 Bernoulli 方程取密度 ρ(u_I) 重算升阻：升力呈量子化台阶且台阶与涡成核对应，阻力近零；该计算与理想流体中翼型升阻的唯一差别是允许密度 ρ(u_I) 随空间变化。"
+    },
+    {
+      "aspects": [
+        "math",
+        "resource"
+      ],
+      "id": "c014",
+      "locator": "Supplement §II, combined PDF pp. 9–10, Eqs. (9)–(10)",
+      "statement": "The spectral split-step GPE update applies a forward and inverse FFT to the wavefunction and integrates the time-dependent airfoil potential once in each step. The translation of the moving potential is a separate spectral operation."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "仅有尾端首阶 Taylor 项与同型 Big-O 余项控制；未覆盖愈合层高阶修正（原文 [26] 明确留待更高阶展开），也未从翼型几何解析导出 C(α)。",
-      "covered_by": [
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/SuperfoilLift19/Nucleation/TailExpansion.lean",
-          "fqn": "Qatlib.Papers.SuperfoilLift19.Nucleation.tendsto_tailDisplacement_norm_sq_mul_idealComplexVelocity_norm_sq",
-          "note": "尾端位移与理想复速度之积的速度平方首阶渐近。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/SuperfoilLift19/Nucleation/TailExpansion.lean",
-          "fqn": "Qatlib.Papers.SuperfoilLift19.Nucleation.isBigO_outerTailInverse_scaled_speed_sq_sub",
-          "note": "缩放速度平方与截断模型之差的 Big-O 余项估计。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/SuperfoilLift19/Nucleation/NucleationNumber.lean",
-          "fqn": "Qatlib.Papers.SuperfoilLift19.Nucleation.nucleationDefectSqEstimate_eq_fitConstant",
-          "note": "把成核数平方偏差写作 C L/(3ξ) 的代数形式。"
-        }
-      ],
-      "rank": "C+",
-      "target": "尾缘理想流速度的发散主项与成核数标度 Δn²≈C(α)L/(3ξ)，以及长波/短波极限下 Bogoliubov 色散与相速的标度行为。"
+      "rank": "not_applicable",
+      "reason": "The tail singularity, the vortex-count law in Eq. (4), the dispersion limits and the local split-step truncation error are physical or numerical approximation results. The source gives no time, query, memory or other computational scaling bound for the simulation."
     },
     "circuit": {
       "rank": "not_applicable",
       "reason": "出版版正文与图 1–5 讨论超流体流场、量子涡与 Joukowski 翼型；没有量子线路、门或编译主张。"
     },
     "math": {
-      "boundary": "已有实际 GPE 局部质量/动量守恒、非零波函数回路环流量子化、定态压缩判据、尾端速度主项、固定壁与运动壁冲量簿记及理想升力桥；整数舍入的成核数预测、全套数值模拟、失速边界与滤波后升力的定量比较仍待核验。",
+      "boundary": "Local conservation, quantized circulation of nonvanishing loops, the steady speed criterion, tail leading terms, the zero-speed thin-model fit, and conditional stress/impulse identities are proved. The fitted effective cutoff and integer prediction have yet to be justified for the modeled geometry and velocity. The application of the ideal lift identity to the sound-filtered GPE flow and the stall predictions remain open.",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -169,18 +156,44 @@
           "file": "Qatlib/Papers/SuperfoilLift19/LiftForce/WallImpulse.lean",
           "fqn": "Qatlib.Papers.SuperfoilLift19.LiftForce.fixed_wall_impulse_at_infinity",
           "note": "固定壁应力冲量在无穷远极限等于内部动量变化加远场冲量，补足式(5) 轮廓积分的簿记。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SuperfoilLift19/LiftForce/DynamicContinuity.lean",
+          "fqn": "Qatlib.Papers.SuperfoilLift19.LiftForce.gpe_local_mass_balance",
+          "note": "Derives local continuity for the time-dependent GPE."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SuperfoilLift19/LiftForce/DynamicMomentum.lean",
+          "fqn": "Qatlib.Papers.SuperfoilLift19.LiftForce.gpe_local_momentum_balance",
+          "note": "Derives local momentum balance for the time-dependent GPE."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SuperfoilLift19/Nucleation/NucleationNumber.lean",
+          "fqn": "Qatlib.Papers.SuperfoilLift19.Nucleation.nucleationFitConstant_zero_speed_thin",
+          "note": "Gives C=r/ξ under zero speed, R=a, L=4a and the stated κ² relation."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SuperfoilLift19/Nucleation/NucleationNumber.lean",
+          "fqn": "Qatlib.Papers.SuperfoilLift19.Nucleation.analyticVortexNumberPrediction_of_exact",
+          "note": "The rounding expression returns an integer when the unrounded model value already equals that integer."
         }
       ],
-      "rank": "B-",
-      "target": "核验二维 GPE 方程与 Madelung 流体形式、单值相位回路环流量子化、应力–能量张量与冲量升力、Joukowski 尾缘速度主项及压缩判据下的成核数估计。"
+      "rank": "C",
+      "target": "Prove the GPE hydrodynamic, circulation and stress identities, the Joukowski-cutoff nucleation prediction, and the relation between the sound-filtered flow and acquired lift (Eqs. (1)–(5), Figs. 3 and 5)."
     },
     "resource": {
-      "rank": "not_applicable",
-      "reason": "正文只给出 1024ξ×1024ξ 等模拟网格与计算域设置，没有程序级资源界、复杂度或量子资源估算。"
+      "boundary": "The source specifies one forward and one inverse wavefunction transform in the displayed update and one time integral of the moving potential per step. There is no verified Lean operation trace for that discretization or accounting for the separately translated potential.",
+      "covered_by": [],
+      "rank": "D",
+      "target": "Account for the wavefunction FFT and inverse FFT, the moving-potential time integral per step, and the separate spectral translation in the split-step update (supplement §II, Eqs. (9)–(10))."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/physrevlett.123.154502",

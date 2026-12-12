@@ -141,9 +141,17 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Lean 中没有任何渐近陈述：无规模变量、无 Ω/Θ 关系、无统一适用范围，也没有 Theorem 3 的 [n,k,d]₂ 线性码存在性。已证的 Fourier 系数非负、Gram 本征方程、重叠数与奇偶计数只是这些下界的中间量，不构成规模结论。",
-      "rank": "D",
-      "target": "样本数 T 关于 VC 维 d、精度 ε、置信参数 δ（以及噪声参数 (1−2η)⁻²、码长 k）的渐近下界：T = Ω(d/ε + log(1/δ)/ε)（PAC）、Ω(d/ε² + log(1/δ)/ε²)（agnostic）、信息论近似界 Ω(d/(ε log(d/ε)) + log(1/δ)/ε) 与 Ω(d/(ε² log(d/ε)) + log(1/δ)/ε²)、随机分类噪声 Ω(d/((1−2η)²ε) + log(1/δ)/((1−2η)²ε))，以及 Ω(k) 拷贝的码字态判别下界。"
+      "boundary": "For the two-point agnostic instance, the exact T-copy overlap as a function of the bias and copy count is proved. It is the quantitative input to the binary discrimination step of Lemma 11. The QAEX state representation, the excess-error-to-discrimination implication, the logarithmic lower bound, and the VC-dimension, noise and code-dependent bounds remain open.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SampleComplex16/MainResults/FourierTransfer/CubeFourier.lean",
+          "fqn": "Qatlib.Papers.SampleComplex16.MainResults.FourierTransfer.realInner_agnosticState_tensor",
+          "note": "Exact overlap of the two reflected Boolean amplitude vectors after T copies in the proof of Lemma 11, equal to (sqrt(1−β²))^T for 0≤β≤1. The operational learning-to-discrimination conversion is separate."
+        }
+      ],
+      "rank": "C-",
+      "target": "Prove the confidence- and VC-dimension-dependent sample lower bounds for quantum PAC and agnostic learning, including random classification noise and encoded-state identification (Lemma 11, Theorems 15–16, 22, 24, 26–27)."
     },
     "circuit": {
       "rank": "not_applicable",
@@ -192,10 +200,33 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "On the single supported input, reversing the more likely label under probabilities (1±ε)/2 increases expected error by exactly ε. The learner is required to attain error at most opt_D(C)+ε, so this guarantee alone does not distinguish the printed pair. Replacing the bias by 2ε makes the excess 2ε and keeps the overlap (1−4ε²)^{T/2}, which has the same ε² scaling in the stated interval.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c020"
+      ],
+      "classification": "boundary",
+      "id": "e001",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1607.00932v3#page=11",
+          "https://arxiv.org/pdf/1607.00932v3#page=14"
+        ],
+        "locator": "PDF pp. 11 and 14, §2.5 agnostic quantum learner definition and proof of Lemma 11"
+      },
+      "summary": "The bias used in the proof of Lemma 11 leaves the wrong label exactly within the allowed excess error. A bias strictly greater than the learning tolerance, for example twice the tolerance, restores the discrimination step with the same asymptotic scaling."
+    }
+  ],
   "id": "SampleComplex16",
   "relations": [
     {
@@ -495,20 +526,6 @@
       "aspects": [
         "math"
       ],
-      "id": "s003",
-      "statement": "For 0 <= epsilon <= 1, the real inner product of the agnostic state vector with parameter epsilon and its mirror vector equals sqrt(1 - epsilon^2)."
-    },
-    {
-      "aspects": [
-        "math"
-      ],
-      "id": "s004",
-      "statement": "For 0 <= epsilon <= 1 and every natural number T, the real inner product of the T-fold tensor powers of the agnostic state vector and its mirror vector equals (sqrt(1 - epsilon^2))^T."
-    },
-    {
-      "aspects": [
-        "math"
-      ],
       "id": "s005",
       "statement": "For m > 0, 0 <= beta <= 1 and x,y in {0,1}^m, the real inner product of the kernel Gram vectors g_beta(x) and g_beta(y) equals 1 - beta * d_H(x,y) / m, where d_H is Hamming distance."
     },
@@ -578,14 +595,18 @@
       "fqn": "Qatlib.Papers.SampleComplex16.MainResults.FourierTransfer.gramMatrix_mulVec_cubeChar_fourier"
     },
     {
-      "claims": [],
+      "claims": [
+        "c020"
+      ],
       "fqn": "Qatlib.Papers.SampleComplex16.MainResults.FourierTransfer.realInner_agnosticState",
-      "supplemental": "s003"
+      "note": "One-copy overlap for the same pair in the proof of Lemma 11, obtained by taking the two square-root amplitudes."
     },
     {
-      "claims": [],
+      "claims": [
+        "c020"
+      ],
       "fqn": "Qatlib.Papers.SampleComplex16.MainResults.FourierTransfer.realInner_agnosticState_tensor",
-      "supplemental": "s004"
+      "note": "Exact overlap of the two reflected Boolean amplitude vectors after T copies in the proof of Lemma 11, equal to (sqrt(1−β²))^T for 0≤β≤1. The operational learning-to-discrimination conversion is separate."
     },
     {
       "claims": [],

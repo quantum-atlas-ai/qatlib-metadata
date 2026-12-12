@@ -173,10 +173,17 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Conditional sample complexity does not provide polynomial running time for a generic Gibbs oracle.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Validate the stated m, precision, confidence, curvature and δ₀ scaling of SGD and Gibbs-copy usage, as well as generalization with a sampled ansatz."
+      "boundary": "For one fixed Gibbs state viewed as a density input, the local Pauli shadow theorem proves the 3^k/κ² block-size dependence and a geometric multi-observable tail giving a logarithmic confidence factor. The adaptive smooth and strongly convex SGD conclusions, full joint confidence and generic Gibbs preparation time remain open.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_many_words_same_record_concentration",
+          "note": "One shared iid record tape yields simultaneous concentration with per-word weight 3^k and a tail m·3^(K/2)/2^K."
+        }
+      ],
+      "rank": "C",
+      "target": "Establish the Gibbs-copy and SGD iteration scaling in Theorems 1–2 and the stated sampled-ansatz and pre-training scalings."
     },
     "circuit": {
       "covered_by": [],
@@ -184,7 +191,7 @@
       "reason": "Page 2 explicitly leaves Gibbs-sampling implementation outside scope. The fixed source gives a Gibbs-state oracle and cited shadow sample protocols, with no concrete gate-level Gibbs sampler or selected composite state-preparation and readout circuit whose semantics are a result of this paper."
     },
     "math": {
-      "boundary": "The finite-dimensional log-partition derivative is checked for a differentiable Hermitian exponent model with continuous derivative at the point. Target-loss normalization, stochastic convergence, sample complexity and optimizer attainment require separate arguments.",
+      "boundary": "The finite-dimensional log-partition derivative holds for a positive-dimensional differentiable Hermitian family with continuous derivative at the point. Substituting H=−ΣθᵢHᵢ gives the positive-exponent Gibbs moment term. The target relative-entropy derivative, Hessian, unbiased adaptive gradient construction, convergence and optimizer attainment remain open.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -197,24 +204,66 @@
           "file": "Qatlib/Concepts/MatrixExpTrace/GibbsNorm.lean",
           "fqn": "Qatlib.Concepts.MatrixExpTrace.GibbsNorm.exp_trace_re_pos",
           "note": "For the same nonempty Hermitian matrix model, the positive real trace makes the normalization and logarithm derivative valid."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QBoltzmann16/MainResults/DiscriminativeQBM.lean",
+          "fqn": "Qatlib.Papers.QBoltzmann16.MainResults.log_gibbs_hasDerivAt",
+          "note": "The real-log derivative is already a library theorem with the negative-exponent Hamiltonian convention. Sign substitution yields the logarithmic term of Eq. (32)."
         }
       ],
       "rank": "C",
       "target": "Validate Gibbs moment/entropy differential identities, convexity and attainable minima, stochastic guarantees, model projection, preprocessing and moment calculations."
     },
     "resource": {
-      "boundary": "Each sample is a caller-supplied preparation. Include estimator failures, adaptive operation and Gibbs approximation if a real implementation is selected.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Audit target records, gradient iterations, per-iteration Gibbs copies and simultaneous estimation statistics, and pre-training cost inputs."
+      "boundary": "The local Pauli stage at one fixed Gibbs state supports a shared K-block, L-record-per-block budget for all measured words. Its word count and precision side condition are explicit. Total Gibbs preparations over adaptive updates, the global shadow alternative and target-data collection remain open.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_many_words_same_record_concentration",
+          "note": "Counts the independent record slots by Fin K × Fin L and gives the simultaneous confidence bound for this tape."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensorPauliFreshResourceCounts_spec",
+          "note": "Counts K·L fresh local Pauli records and their measured-site operations, conditional on one supplied state copy per record."
+        }
+      ],
+      "rank": "C",
+      "target": "Account for Gibbs-state copies, target data and the number of gradient updates in Theorems 1–2, including the local Pauli shadow alternative."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1038/s42005-024-01763-x",
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "For one coordinate, take model estimation error κ and target estimation error −ξ with κ, ξ > 0. Their difference has square (κ+ξ)^2 > κ²+ξ². Both coordinate errors meet the assumed separate bounds. A bound with the printed constant requires a zero cross term or another assumption. Bias must be treated separately before using the unbiased-gradient SGD lemma.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c012",
+        "c013"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2306.14969v4"
+        ],
+        "locator": "Supplementary Note 3, PDF p. 20, Eq. (53) and the following SGD variance substitution"
+      },
+      "summary": "Equation (53) drops the cross term from the model-minus-target estimation error. Separate absolute error bounds do not imply the displayed squared-error bound, and a stored approximate target need not give a conditionally unbiased gradient."
+    }
+  ],
   "id": "QbmSamples23",
   "relations": [
     {
@@ -598,6 +647,26 @@
         "c007"
       ],
       "fqn": "Qatlib.Papers.QBoltzmann16.MainResults.gibbsPartition_hasDerivAt"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.QBoltzmann16.MainResults.log_gibbs_hasDerivAt"
+    },
+    {
+      "claims": [
+        "c012",
+        "c013"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_many_words_same_record_concentration"
+    },
+    {
+      "claims": [
+        "c012",
+        "c013"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensorPauliFreshResourceCounts_spec"
     }
   ],
   "title": "On the Sample Complexity of Quantum Boltzmann Machine Learning",

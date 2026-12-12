@@ -106,6 +106,7 @@
     },
     {
       "aspects": [
+        "asymptotic",
         "circuit",
         "resource"
       ],
@@ -141,12 +142,24 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Qatlib/Papers/OverlapGapGoh26 内没有任何 QAOA 幅度、I_N(p)、拟合族或 p(N) 标度声明（该目录 grep QAOA/qaoa 无命中）；Public 其他单元仅有不同论文的单层 QAOA 态与算术界，不构成本论文的深度标度证据。原文自身声明 N=50 的线性拟合是 optimistic finite-size extrapolation、不得当渐近律（p.21–22、p.24）；式(38) 只报两个有限 N 区间的 RMSE 比，原文未证明任何渐近上/下界，也把超多项式与次指数混用（metadata c020 的 source audit 已指出超多项式不自动推出次指数）。因此本维只能记 D：目标可定位且整维适用，但「先固定 p(N) 模型再证上下界」的直接建设尚未开始；现有数值证据连模型定义都未进入 Lean。",
-      "rank": "D",
-      "target": "原文 §4.3–§4.4 与 §5 的深度标度目标：对 OGP Max-4-XORSAT 实例，用 I_N(p) = −log₂P_p/N（式(34)–(35)）比较多项式拟合 c₁/(p^{c₂}+c₃) 与超多项式拟合 c₁/log(p+c₃)^{c₂}（式(37)），并以 RMSE 比 0.44（N=23,24,26）与 10.95（N=27,28,29）主张所需 QAOA 深度随 N 超多项式增长；另对 N=15,…,22 的 barrier-crossing depth 作线性外推得 N=50 约 250 层。计量单位为层数 p 与系统规模 N，结论方向是所需深度的增长/下界式证据。"
+      "boundary": "The flattened sequence of the displayed clause gadgets has exactly 6mp two-qubit gates for m clauses and p layers. The hypergraph incidence identity gives 4m = Nd in the 4-uniform d-regular case. The model does not supply a uniform complexity guarantee for reaching the barrier. The RMSE comparison and the estimate at N = 50 are finite-size observations.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/OverlapGapGoh26/Resources/ClauseBudget.lean",
+          "fqn": "Qatlib.Papers.OverlapGapGoh26.Resources.program_twoQCount"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/OverlapGapGoh26/TensorModel/SparseXorsat.lean",
+          "fqn": "Qatlib.Papers.OverlapGapGoh26.TensorModel.SparseXorsat.actual_incidence_sum"
+        }
+      ],
+      "rank": "C",
+      "target": "Quantify the CNOT gate cost as a function of the number of clauses and circuit layers (§4.5). Sections 4.3–4.4 separately report finite-size evidence about the depth required to reach the barrier."
     },
     "circuit": {
-      "boundary": "已证（4 比特计算基上，restricted 范围）：实际词 `word θ = [cnot 0, cnot 1, cnot 2, phase θ, cnot 2, cnot 1, cnot 0]` 逐个基幅乘 phaseFactor θ (parityZ b)，保持 Born mass 总和，并把 quartic reward 的相位精确分解为常量相位 phaseFactor (γ/2) 1 乘奇偶相位 phaseFactor (γ*J/2) (parityZ b)；相应 6 个 CNOT 的成分与顺序逐条固定。Fourier 侧只证到半整数正弦/余弦展开是从 2r 系数到 2p 角的实线性映射，且每层控制矩阵属于 O(3)。缺口：全文无 N 比特 p 层 QAOA 态、Ĉ 的 N 比特对角相位算符、B̂ 的乘积实现、层间复合、计算基测量分布、逐 clause 装配与路由/编译；Fourier 控制落到经典 3D 旋转（spinControl），不是量子线路语义。原文的 QAOA 主线路引自 [5] 而非本文构造，故不能以「引用构造」补足。",
+      "boundary": "The typed N-qubit word applies each cost phase followed by every mixer-wire X rotation from the uniform superposition. The last-layer recursion and computational-basis probabilities are proved. A problem phase factors across all clauses, and the explicit four-wire parity word realizes each clause phase up to the displayed constant phase. The remaining implementation bridge lifts each four-wire word to its selected N-qubit wires and assembles a single native circuit for all layers.",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -168,16 +181,30 @@
         },
         {
           "coverage": "restricted",
-          "file": "Qatlib/Papers/OverlapGapGoh26/Resources/FourierSchedules.lean",
-          "fqn": "Qatlib.Papers.OverlapGapGoh26.Resources.Fourier.spinControl_unitary",
-          "note": "类型：`theorem spinControl_unitary {r p : ℕ} (c : Coefficients r) (j : Fin p) : spinControl c j ∈ Matrix.unitaryGroup (Fin 3) ℝ`，`spinControl c j = driverAngle (mixerAngle c j) * problemAngle (problemAngle c j)`。这是 §4.3 参数表到 3D 经典自旋控制的桥，不是 N 比特 QAOA 层的实现。"
+          "file": "Qatlib/Papers/OverlapGapGoh26/MainResults/QuantumAnsatz.lean",
+          "fqn": "Qatlib.Papers.OverlapGapGoh26.MainResults.qaoa_amplitude_succ"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/OverlapGapGoh26/MainResults/QuantumAnsatz.lean",
+          "fqn": "Qatlib.Papers.OverlapGapGoh26.MainResults.qaoa_basis_prob_sum_one"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/OverlapGapGoh26/MainResults/QuantumAnsatz.lean",
+          "fqn": "Qatlib.Papers.OverlapGapGoh26.MainResults.xorsat_problem_factor"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/OverlapGapGoh26/MainResults/QuantumAnsatz.lean",
+          "fqn": "Qatlib.Papers.OverlapGapGoh26.MainResults.xorsat_clause_gadget"
         }
       ],
-      "rank": "C+",
-      "target": "原文 §2.1 式(5) 的 p 层 QAOA 线路（从 |+⟩^N 交替施加 e^{−iγ_k Ĉ} 与 e^{−iβ_k B̂}，B̂ = ∑_j X̂_j，Ĉ 在计算基对角且特征值 C(z)）、§4 式(33) 的 Max-4-XORSAT 代价，以及 §4.5 明确构造的每 clause parity gadget（3 个 CNOT 计算四变量奇偶、1 个单比特 Z 旋转、3 个 CNOT 反计算）的寄存器级语义；§4.3/附录 B 的 Fourier 参数表给出每层实际角。"
+      "rank": "B",
+      "target": "Formalize the alternating QAOA circuit of Eq. (5), its Max-4-XORSAT problem layers, and the clause parity circuit of §4.5."
     },
     "math": {
-      "boundary": "已证：`actual_source_mf_nogo` 对任意奇数 r、固定 T>0、任意 μ>0 与 0<ν₁<ν₂<1，在 `modelOgp` 失败概率趋零的假设下，给出源 schedule 达到 binaryMaximum−μ/16 的概率趋零；`actual_raw_binary_nogo_bound` 给出同一结论的显式有限 N 上界（modelOGP 失败项 + 8exp(−N) + 方差项 + endpoint 项 + optimum-gap 项）；`actual_raw_good_events_obstruct` 证明 densityEnsembleOGP、范数良域、能量/ground 偏差与 endpoint decorrelation 不能同时成立；`nearBinary_subset` 把 binary 事件归约为 cube 事件加 input optimum gap。AMP 表示与 Assumption 2.1 在任意 seed、M≥1 下闭合（`source_actual_bounded_contract`），`step_difference_norm`、`phi_difference_l2` 与式(29)、(30) 逐字对应；F 侧已按真实 ℓ² 算子范数证明式（32）的尖锐界 sqrt(1+(4/27)^2)。`nearSigned_probability_le` 对 z*=sign(n^z) 的二元能量给出有限 N 比较；渐近结论另需 RMS 幅度缺陷尾趋零，且深度一时缺陷恒为一。其余边界：(i) relaxed OGP 只是假设，Lean 的 `densityEnsembleOGP` 是张量对沿插值路径、覆盖整个 Hilbert cube 的更强条件，既未从 [2] 的 Conjecture 3.2 推出，也无 1−exp(−cN) 速率；(ii) 结论是 ensemble 概率陈述而非逐实例条件；(iii) Public 的 `Odd r` 额外含 r=1（q=2），是超出原文 q≥4 的推广。",
+      "boundary": "The source schedule has a bounded finite-memory AMP representation and satisfies the coordinate regularity contract. The raw binary optimum gap event has a finite probability bound and tends to zero under the failure-probability hypothesis on modelOgp. Reaching B requires the source's relaxed OGP and initialization assumptions to imply the formal obstruction conditions, the claimed exponential rate, and the required bridge for the binary projection. The Lean OGP assumption quantifies over pairs in the full Hilbert cube along the interpolation.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -246,11 +273,11 @@
           "note": "类型：`theorem feedbackState_eq_product {r N : ℕ} (κ : ℝ → ℝ) (J : Fin N → (Fin r → Fin N) → ℝ) (seed : Fin N → ℝ) (s : ℕ → ℝ) (t : ℕ) : feedbackState κ J seed s t = fun i => historyProduct s t (fun a => fieldHistory κ J seed s t a.succ i) *ᵥ initialSpin`。真实式(14) 的三维旋转历史乘积表示，保留负角约定与初始 e_x。"
         }
       ],
-      "rank": "B+",
-      "target": "原文 §2.2–§3 与所引 Theorem 2.4 的数学目标：在 iid 中心 Gaussian 有序张量（每项方差 N^−(q−1)，q = r+1 为偶数，即 r 为奇数）的 mean-field q-spin glass 上，对固定 M>1、固定步数 T 与有界独立初始化验证 Assumption 2.1 的坐标 Lipschitz 与零点合同，并证明 MF-AOA 的有效场动力学精确落在有限记忆 AMP 内（式(22)–(27)、式(29)–(32)），从而在 relaxed OGP（Assumption 2.3，引 [2] Conjecture 3.2）下与 OGP 能级分离。参数范围：任意 seed、线性 schedule s(t)=t/T∈[0,1]、margins μ>0 与 0<ν₁<ν₂<1；计量口径是相对 Gaussian ensemble 的概率（原文口径 1−exp(−cN)）。"
+      "rank": "C+",
+      "target": "Cover the finite-memory AMP representation and OGP energy obstruction for MF-AOA under the source assumptions (§§2.4 and 3), and the QAOA objective and probability model (§2.1)."
     },
     "resource": {
-      "boundary": "已证（同一 CNOT 计费单位，restricted）：单个 clause 词的两比特门数精确为 6（`actual_word_twoQCount` 是 rfl 级等式）；独立 Bernoulli 故障模型的 no-fault 概率精确为 ENNReal.ofReal ((1−e)^G)（`actual_no_fault_probability`、`actual_word_no_fault`）；Fourier 参数位置精确为 2r 与 2p，给出从 2p 到 2r 的计数。未证：m 个 clause 的每层 6m 与 p 层 6mp 的聚合、整线路 no-fault 概率、式(41) 的 D_p（原文自身只是乐观调度代理，χ′≤Δ+1 的边着色不是宽度的定理）、p_T2、式(39) 的有限 argmin、Fig.11 的数值比较与 N=50 的 250 层对应；Public 中无 TTS/coherence 账本。故记 C：有真实且精确的前置计数，端到端预算仍未闭合；不是 not_applicable，因为原文明确给出 CNOT 与层数的费用主张。",
+      "boundary": "The explicit clause word costs six CNOTs and the composed clause program costs 6mp. Under independent two-qubit faults the probability of no fault in that program is (1−e)^(6mp). The effective-depth and coherence expressions have the stated algebraic relation, and the Fourier coefficient budget is 2r. The effective-depth expression is a scheduling proxy. Routing, the observed time-to-solution optimum, and the numerical hardware/barrier comparison remain outside the proof.",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -275,14 +302,34 @@
           "file": "Qatlib/Papers/OverlapGapGoh26/Resources/FourierSchedules.lean",
           "fqn": "Qatlib.Papers.OverlapGapGoh26.Resources.Fourier.coefficient_positions",
           "note": "类型：`theorem coefficient_positions (r : ℕ) : Fintype.card (Fin 2×Fin r)=2*r`；配套 `angle_positions (p : ℕ) : Fintype.card (Fin 2×Fin p)=2*p`。对应原文 2r 个优化变量替代 2p 个角的计数主张，不含优化效果。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/OverlapGapGoh26/Resources/ClauseBudget.lean",
+          "fqn": "Qatlib.Papers.OverlapGapGoh26.Resources.layer_twoQCount"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/OverlapGapGoh26/Resources/ClauseBudget.lean",
+          "fqn": "Qatlib.Papers.OverlapGapGoh26.Resources.program_twoQCount"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/OverlapGapGoh26/Resources/ClauseBudget.lean",
+          "fqn": "Qatlib.Papers.OverlapGapGoh26.Resources.program_no_fault"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/OverlapGapGoh26/Resources/Coherence.lean",
+          "fqn": "Qatlib.Papers.OverlapGapGoh26.Resources.coherence_depth_eq"
         }
       ],
       "rank": "C",
-      "target": "原文 §4.5 的计费目标（单位：两比特 CNOT 与层数 p）：每个 clause 每层 3 个 CNOT 计算奇偶 + 1 个单比特 Z 旋转 + 3 个 CNOT 反计算，故每层 G_p = 6m（m = Nd/q）、总 G_t = 6mp；独立两比特错误模型 F_2Q = ∏_{i≤G_t}(1−e_2Q)（式(40)）；调度代理 D_p = G_p/(Δ+1)（式(41)）与 coherence 深度 p_T2 = T2/(D_p t2Q)（式(42)）；TTS 代理 TTS_p = p/P_p（式(39)）的有限最优深度；以及在作者选定的 IBM Heron 参数（两比特保真度 99.7%、门时 200 ns、相干 300 µs）下 N=20,30,50 的 p_T2 约 33,22,13 对 p_OGP 约 60,150,250 的比较。"
+      "target": "Cover the clause and layer CNOT totals, the independent-fault model, effective depth and coherence estimates, and the finite time-to-solution comparisons of §4.5 and Eqs. (39)–(42)."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -2905,9 +2952,10 @@
       "fqn": "Qatlib.Papers.OverlapGapGoh26.Resources.layer_twoQCount"
     },
     {
-      "claims": [],
-      "fqn": "Qatlib.Papers.OverlapGapGoh26.Resources.program_no_fault",
-      "supplemental": "s004"
+      "claims": [
+        "c023"
+      ],
+      "fqn": "Qatlib.Papers.OverlapGapGoh26.Resources.program_no_fault"
     },
     {
       "claims": [

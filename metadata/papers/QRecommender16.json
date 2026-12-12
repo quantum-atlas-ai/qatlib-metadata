@@ -142,19 +142,13 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "运行时界目前以存在性标量合同给出，可由退化见证满足；尚未把相位估计、阈值投影、幅度放大与 QRAM 加载组合为可计算的有限字成本模型，端到端复杂度只得到受限覆盖。",
+      "boundary": "有限地址 QRAM 树中的一次矩阵改写精确写入 rows+columns+1 个树单元，缓存节点增量受树深限制。这覆盖 Theorem 5.1 更新界的树节点前置。Theorems 5.1／5.2／5.4／6.1 的若干存在命题允许预先写入目标输出或自由选取时间数，因此未给出实现费用。行态加载、字宽、奇异估计、阈值重试及 Algorithm 6.1 的端到端期望时间仍缺。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.QRecommender16.MainResults.RecommendationRuntime.source_theorem_6_1"
+          "fqn": "Qatlib.Papers.QRecommender16.QramMatrix.entry_write_cells"
         },
         {
-          "fqn": "Qatlib.Papers.QRecommender16.MainResults.DataStructure.source_theorem_5_1"
-        },
-        {
-          "fqn": "Qatlib.Papers.QRecommender16.MainResults.SpectralEstimation.source_theorem_5_2"
-        },
-        {
-          "fqn": "Qatlib.Papers.QRecommender16.MainResults.SpectralEstimation.source_theorem_5_4"
+          "fqn": "Qatlib.Foundations.QramData.SquaredNormTree.stored_cells_write_le"
         }
       ],
       "rank": "C-",
@@ -183,7 +177,7 @@
       "target": "§5.2–6 的量子奇异值估计、阈值投影、幅度放大与双反射游走 W 的寄存器/线路语义，包括阈值标志位、反计算和成功分支振幅。"
     },
     "math": {
-      "boundary": "坏推荐概率的有限质量形式、典型用户平均界、双反射与奇异值/奇异向量的算子恒等式、阈值投影概率界均已形式化；Theorem 4.1 Eq.(8) 尚未绑定，子采样集中界与完整端到端近似保证仍是缺口。",
+      "boundary": "已证坏推荐的有限质量界、给定逐人误差时的典型用户平均界、双反射／奇异空间的关键恒等式和给定特征分解时的阈值条件测量误差。Theorems 4.2–4.3 的真实 Bernoulli 子采样集中、以及与 Algorithm 6.1 推荐质量的闭合仍缺。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.QRecommender16.MainResults.PreferenceSampling.bad_recommendation_probability_le"
@@ -192,29 +186,26 @@
           "fqn": "Qatlib.Papers.QRecommender16.MainResults.PreferenceSampling.source_theorem_3_3"
         },
         {
-          "fqn": "Qatlib.Papers.QRecommender16.MainResults.SpectralEstimation.source_theorem_5_2"
-        },
-        {
-          "fqn": "Qatlib.Papers.QRecommender16.MainResults.SpectralEstimation.source_theorem_5_4"
-        },
-        {
           "fqn": "Qatlib.Papers.QRecommender16.MainResults.SpectralEstimation.singular_cosine_relation"
+        },
+        {
+          "fqn": "Qatlib.Papers.QRecommender16.Recommendations.spectral_threshold_recommendation_error"
         }
       ],
       "rank": "C-",
-      "target": "在 m×n 偏好矩阵与 Frobenius 误差模型下，证明坏推荐概率界（Lemma 3.2、Theorem 3.3）、子采样低秩近似界（Theorem 4.1–4.3）、SVD/双反射游走恒等式（Theorem 5.2）与阈值投影保证（Theorem 5.4），计量为概率、Frobenius 误差与范数。"
+      "target": "核对 Lemma 3.2／Theorem 3.3 的坏推荐概率，Theorems 4.2–4.3 的子采样低秩近似，Theorem 5.2／Lemma 5.3 的奇异值估计及 Theorem 5.4、§6 的阈值与推荐质量。Theorem 4.1（Eq. (8)）是引用的采样工具。"
     },
     "resource": {
-      "boundary": "已按树单元核对逐条覆盖的写次数与稀疏缓存增长，并形式化存储与插入代价界；位宽、寻址延迟和受控旋转成本尚未接入，论文的有限字资源账本未闭合。",
+      "boundary": "已证任意有限行、列地址树上的实际单元写入数和稀疏缓存节点增长。论文的 bit 空间和插入时间还取决于单元字宽及寻址。行态／行范数态制备的受控旋转和真实访问计数仍缺。",
       "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.QRecommender16.QramMatrix.entry_write_cells"
+        },
         {
           "fqn": "Qatlib.Foundations.QramData.SquaredNormTree.write_cell_count"
         },
         {
           "fqn": "Qatlib.Foundations.QramData.SquaredNormTree.stored_cells_write_le"
-        },
-        {
-          "fqn": "Qatlib.Papers.QRecommender16.MainResults.DataStructure.source_theorem_5_1"
         }
       ],
       "rank": "C-",
@@ -222,7 +213,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.4230/LIPIcs.ITCS.2017.49",
@@ -370,6 +361,13 @@
       ],
       "id": "s003",
       "statement": "对任意接受标签集合 accepted，翻转阈值标志位的操作 toggleThresholdFlag accepted 是对合（自逆），即连续应用两次等于恒等映射。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s004",
+      "statement": "On a one-point probability space, an arbitrary proposed approximation of the zero matrix can be the constant nonzero matrix, even with the stated positive parameters. The scalar contracts that omit the relation between the approximation and the Bernoulli-subsampling law therefore fail. This leaves the actual subsampling model of Theorems 4.2–4.3 open."
     }
   ],
   "theorem_bindings": [
@@ -460,60 +458,49 @@
       "fqn": "Qatlib.Papers.QRecommender16.MainResults.RecommendationRuntime.source_theorem_6_1"
     },
     {
-      "claims": [
-        "c003"
-      ],
-      "fqn": "Qatlib.Papers.QRecommender16.MainResults.SamplingRefute.bad_event_empty"
+      "claims": [],
+      "fqn": "Qatlib.Papers.QRecommender16.MainResults.SamplingRefute.bad_event_empty",
+      "supplemental": "s004"
     },
     {
-      "claims": [
-        "c003"
-      ],
-      "fqn": "Qatlib.Papers.QRecommender16.MainResults.SamplingRefute.bad_matrix_ne_zero"
+      "claims": [],
+      "fqn": "Qatlib.Papers.QRecommender16.MainResults.SamplingRefute.bad_matrix_ne_zero",
+      "supplemental": "s004"
     },
     {
-      "claims": [
-        "c003"
-      ],
-      "fqn": "Qatlib.Papers.QRecommender16.MainResults.SamplingRefute.bad_matrix_norm_pos"
+      "claims": [],
+      "fqn": "Qatlib.Papers.QRecommender16.MainResults.SamplingRefute.bad_matrix_norm_pos",
+      "supplemental": "s004"
     },
     {
-      "claims": [
-        "c003",
-        "c004"
-      ],
-      "fqn": "Qatlib.Papers.QRecommender16.MainResults.SamplingRefute.confidence_pos"
+      "claims": [],
+      "fqn": "Qatlib.Papers.QRecommender16.MainResults.SamplingRefute.confidence_pos",
+      "supplemental": "s004"
     },
     {
-      "claims": [
-        "c003",
-        "c004"
-      ],
-      "fqn": "Qatlib.Papers.QRecommender16.MainResults.SamplingRefute.point_probability"
+      "claims": [],
+      "fqn": "Qatlib.Papers.QRecommender16.MainResults.SamplingRefute.point_probability",
+      "supplemental": "s004"
     },
     {
-      "claims": [
-        "c003"
-      ],
-      "fqn": "Qatlib.Papers.QRecommender16.MainResults.SamplingRefute.theorem42_contract_false"
+      "claims": [],
+      "fqn": "Qatlib.Papers.QRecommender16.MainResults.SamplingRefute.theorem42_contract_false",
+      "supplemental": "s004"
     },
     {
-      "claims": [
-        "c003"
-      ],
-      "fqn": "Qatlib.Papers.QRecommender16.MainResults.SamplingRefute.theorem42_cor_contract_false"
+      "claims": [],
+      "fqn": "Qatlib.Papers.QRecommender16.MainResults.SamplingRefute.theorem42_cor_contract_false",
+      "supplemental": "s004"
     },
     {
-      "claims": [
-        "c004"
-      ],
-      "fqn": "Qatlib.Papers.QRecommender16.MainResults.SamplingRefute.theorem43_contract_false"
+      "claims": [],
+      "fqn": "Qatlib.Papers.QRecommender16.MainResults.SamplingRefute.theorem43_contract_false",
+      "supplemental": "s004"
     },
     {
-      "claims": [
-        "c004"
-      ],
-      "fqn": "Qatlib.Papers.QRecommender16.MainResults.SamplingRefute.theorem43_cor_contract_false"
+      "claims": [],
+      "fqn": "Qatlib.Papers.QRecommender16.MainResults.SamplingRefute.theorem43_cor_contract_false",
+      "supplemental": "s004"
     },
     {
       "claims": [
@@ -595,6 +582,7 @@
     },
     {
       "claims": [
+        "c005",
         "c010"
       ],
       "fqn": "Qatlib.Papers.QRecommender16.QramMatrix.entry_write_cells"

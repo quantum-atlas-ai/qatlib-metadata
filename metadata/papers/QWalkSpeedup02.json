@@ -85,7 +85,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic"
       ],
       "id": "c009",
       "kind": "theorem",
@@ -136,7 +137,10 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
       ],
       "id": "c015",
       "locator": "Section III B, Eqs. (10), (13)-(24)",
@@ -152,7 +156,9 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic",
+        "resource"
       ],
       "id": "c017",
       "locator": "Appendix A",
@@ -160,7 +166,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic"
       ],
       "id": "c018",
       "locator": "Section V (Discussion)",
@@ -169,7 +176,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Formalized: the n^4 time scaling of Theorem 3 from an assumed 8/n^3 gap, the n^-3 root-gap transfer with constant 8/((1+sqrt 2)), and the constant comparison 8 < 2*pi^2/(1+sqrt 2). Missing: the source constant 2*pi^2 and the O(1/n^4) remainder, so the source Lemma 2 statement is not proved as stated; also missing are the actual spectrum of G'_n and the polynomial total query count.",
+      "boundary": "The library proves the n^4 traversal-time estimate conditional on an abstract spectral walk with gap at least 8/n^3 and a conditional classical success bound of 4·2^(−n/6) under the two game estimates. It also has a conditional root-gap transfer. The concrete glued-trees spectrum, a source-scale root-spacing proof, the game simulators, and the end-to-end polynomial quantum query bound remain open.",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.QWalkSpeedup02.MainResults.QuantumWalk.UniformTimeHitting.theorem3_uniform_time_hitting"
@@ -179,15 +186,22 @@
         },
         {
           "fqn": "Qatlib.Papers.QWalkSpeedup02.MainResults.QuantumWalk.MinGap.eight_lt_two_pi_sq"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QWalkSpeedup02/MainResults/ClassicalGames/ClassicalLowerBound.lean",
+          "fqn": "Qatlib.Papers.QWalkSpeedup02.MainResults.ClassicalGames.ClassicalLowerBound.theorem9_classical_query_lower_bound",
+          "note": "Assembles the size-dependent classical success bound at the source query threshold from two assumed event-mass inequalities."
         }
       ],
       "rank": "C",
       "target": "Spectral gap Delta E > 2*pi^2/((1+sqrt 2)n^3) + O(1/n^4) (Lemma 2); averaging time tau = 4n/(epsilon*Delta E), hence n^4/(2 epsilon) (Theorem 3); polynomial total oracle-call count for the quantum algorithm (Section III D); classical query lower bound t <= 2^(n/6) with success at most 4*2^(-n/6) (Theorem 9)."
     },
     "circuit": {
-      "boundary": "No Lean declaration formalizes registers, gates, oracle unitaries or the Fig. 3 simulation, and the Section III B source claim has no theorem binding; the aspect is applicable but unbuilt, hence D.",
+      "boundary": "The public proofs cover spectral and probability arguments. The register-level oracle, swap-projector evolution, and simulation word semantics are absent.",
+      "covered_by": [],
       "rank": "D",
-      "target": "The Section III B simulation circuit: registers |a,b,r> with two 2n-bit vertex names and one bit; T = tensor_l S^(l,2n+l) tensor |0><0|; e^(-iTt) implemented by the Fig. 3 sequence of O(n) one- and two-qubit gates; H = sum_c V_c^dagger T V_c assembled by oracle conjugation and the Lie product formula, with V_c the oracle of Eq. (8)."
+      "target": "Realize the colored adjacency-oracle unitary, the Fig. 3 simulation of exp(−itT), and its composition into an approximation of exp(−itH)."
     },
     "math": {
       "boundary": "Formalized: Lemma 1 for an abstract SpectralWalk, a conditional Theorem 3, the probability inequalities of the Game 1-5 reductions, the Lemma 8 arithmetic and the Theorem 9 assembly. Missing: the concrete G'_n construction, its column-subspace spectrum, the real-root count and spacing underlying Lemma 2, the source constant 2*pi^2 with its O(1/n^4) remainder, and explicit Game 1->2, 2->3 and 4->5 simulators preserving query counts.",
@@ -209,13 +223,14 @@
       "target": "Lemma 1 gives time-averaged exit probability at least (1/(2n))(1-epsilon); Lemma 2 bounds the spectral gap and Theorem 3 gives traversal in time n^4/(2 epsilon); Lemmas 4-8 reduce the classical game chain to a rooted-tree embedding bound; Theorem 9 bounds classical success by 4*2^(-n/6) with at most 2^(n/6) queries."
     },
     "resource": {
-      "boundary": "No declaration counts gates, oracle calls, qubits or workspace. The Theorem 9 assembly treats t <= 2^(n/6) as a hypothesis and proves a probability bound, which is not a cost ledger; the aspect is applicable but unbuilt, hence D.",
+      "boundary": "The spectral hitting probability yields a conditional repetition strategy. The source's query and gate counts have no public circuit or oracle trace derivation.",
+      "covered_by": [],
       "rank": "D",
-      "target": "Resource targets in source units: O(n) one- and two-qubit gates per simulation of e^(-iTt); poly(n) oracle calls and poly(n) gates for e^(-iHt); poly(n) total oracle calls for the algorithm (Sections III B-D); classical query budget t <= 2^(n/6) with success at most 4*2^(-n/6) (Theorem 9)."
+      "target": "Account for the Fig. 3 one- and two-qubit gate count, the total quantum oracle and gate budgets of Hamiltonian simulation and traversal, and the Appendix A classical hypercube query upper bound."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

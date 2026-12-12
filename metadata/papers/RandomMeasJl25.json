@@ -19,7 +19,8 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "resource",
+        "asymptotic"
       ],
       "id": "c002",
       "locator": "§§3.3–3.4 pp.6–7 Eq. (2) and jackknife",
@@ -37,33 +38,60 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No asymptotic consistency, convergence-rate, or variance theorem is formalized; the Lean development contains only exact finite counts and arithmetic identities.",
-      "rank": "D",
-      "target": "Statistical scaling of randomized-measurement estimators, including retention of the leading 1/N_U variance under batching and sample-complexity growth with N_U, N_M, and k."
-    },
-    "circuit": {
-      "boundary": "The Lean development contains no circuit, quantum-channel, or measurement-ensemble semantics; circuit-level statements are only described in the source.",
-      "rank": "D",
-      "target": "Randomized measurement circuits: independent local Haar or Pauli settings, shallow random-circuit settings, and the learned approximate inverse shadow map."
-    },
-    "math": {
-      "boundary": "Restricted to the finite counting and averaging identities; the development does not formalize shadow unbiasedness, estimator variance, jackknife bias correction, or general polynomial-functional statistics.",
+      "boundary": "局部 Pauli、单次读出、k=2 非分批的实际 U-statistic 具 MSE ≤4·5ⁿ/N_U+2·25ⁿ/[N_U(N_U−1)]。缺批量后首阶 1/N_U 方差项保留、N_M 增长及高阶 k 的分析。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.RandomMeasJl25.TraceTerms.trace_call_count"
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowVariance/QuadraticPauliShadows.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowVariance.tensor_purity_derived_moment_and_variance_bounds"
+        }
+      ],
+      "rank": "C",
+      "target": "Verify variance and sample-size dependence on N_U, N_M and k, including preservation of the leading 1/N_U contribution after batching."
+    },
+    "circuit": {
+      "boundary": "实际局部 Pauli 程序和任意态的均匀轴/Born 记录已证，覆盖 N_M=1 的有限测量分支。缺同一设置下 N_M 次读出的分组连接和浅线路近似逆。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program"
         },
         {
-          "fqn": "Qatlib.Papers.RandomMeasJl25.TraceTerms.batch_trace_call_count"
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law"
+        }
+      ],
+      "rank": "C",
+      "target": "Verify local Haar/Pauli and shallow-circuit acquisition, including setting/outcome laws and inverse shadows."
+    },
+    "math": {
+      "boundary": "直接和批量的组合计数之外，局部 Pauli 逆影子均值重构任意态，并已证明独立单读出设置的二阶 trace kernel 均值。缺一般 k、多读出按同设定分组、批量与 jackknife 的统一偏差和方差分析。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/RandomMeasJl25/TraceTerms.lean",
+          "fqn": "Qatlib.Papers.RandomMeasJl25.TraceTerms.trace_enumeration"
         },
         {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/RandomMeasJl25/TraceTerms.lean",
           "fqn": "Qatlib.Papers.RandomMeasJl25.TraceTerms.nested_mean_eq"
         },
         {
-          "fqn": "Qatlib.Papers.RandomMeasJl25.TraceTerms.trace_enumeration"
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_snapshot_reconstructs_entangled_input"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowVariance/QuadraticPauliShadows.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowVariance.tensor_purity_actual_pair_kernel_and_mean"
         }
       ],
       "rank": "C+",
-      "target": "Exact combinatorics of trace-moment U-statistics: distinct-setting enumeration, nested versus flat averaging, and direct and batched trace-product term counts."
+      "target": "Verify local shadow reconstruction, independent-setting trace-moment U-statistics and batching, including variance and jackknife corrections."
     },
     "resource": {
       "boundary": "Covers term-count arithmetic only; memory footprints, tensor-network contraction costs, dense-versus-factorized tradeoffs, and benchmark runtimes are not formalized.",
@@ -89,7 +117,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.22331/q-2026-04-28-2086",
@@ -498,6 +526,41 @@
         "c002"
       ],
       "fqn": "Qatlib.Papers.RandomMeasJl25.TraceTerms.trace_enumeration"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_snapshot_reconstructs_entangled_input",
+      "note": "Eq. (1) 局部均匀 Pauli 方案的张量逆影子。"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+      "note": "局部 Pauli 线路与逐位读出。"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law",
+      "note": "单读出设置的联合轴与 Born 记录。"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowVariance.tensor_purity_actual_pair_kernel_and_mean",
+      "note": "Eq. (2) 的 k=2、N_M=1、未分批特例。"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowVariance.tensor_purity_derived_moment_and_variance_bounds",
+      "note": "实际二阶单读出 Pauli U-statistic 的设置数收敛界。"
     }
   ],
   "title": "RandomMeas.jl: A Julia Package for Randomized Measurements in Quantum Devices",

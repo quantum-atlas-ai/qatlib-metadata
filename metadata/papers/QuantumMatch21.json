@@ -73,7 +73,8 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "resource",
+        "asymptotic"
       ],
       "id": "c008",
       "locator": "Time complexity subsection; Discussion",
@@ -82,7 +83,8 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "resource",
+        "asymptotic"
       ],
       "id": "c009",
       "locator": "Space complexity subsection",
@@ -95,7 +97,7 @@
       ],
       "id": "c010",
       "locator": "Gate counts subsection, Equation (12)",
-      "statement": "The cyclic-shift operator costs at most $(8N-9)\\log N$ CNOT gates and $7(N-1)\\log N$ T gates (with at most $N-1$ transpositions and 7 CNOT plus 7 T per Fredkin gate), the XOR operation takes $M$ CNOT gates, and the Grover oracle can be implemented with $6M-12$ CNOT gates and $8M-17$ T gates with ancilla overhead linear in $M$; repeating $2\\sqrt N$ times for amplitude amplification gives the total counts $\\#\\mathrm{CNOT}=(7M-12+(8N-9)\\log N)\\cdot 2\\sqrt N$ and $\\#T=(8M-17+7(N-1)\\log N)\\cdot 2\\sqrt N$."
+      "statement": "Equation (12) estimates the separate CNOT and T totals as (7M−12+(8N−9)log N)·2√N and (8M−17+7(N−1)log N)·2√N. The prefactors combine the per-block rotation, XOR and mark estimates. The paragraph after Eq. (12) explains the factor 2 by the forward and inverse applications of the state-preparation unitary."
     },
     {
       "aspects": [
@@ -109,7 +111,8 @@
       "aspects": [
         "math",
         "circuit",
-        "resource"
+        "resource",
+        "asymptotic"
       ],
       "id": "c012",
       "locator": "Introduction; Table 1",
@@ -127,19 +130,26 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "仅以实数乘法核对「轮数 × 单轮深度 ≤ 放大因子 × 深度因子 × √N(log²N+log M+1)」这一预算合成；未形式化渐近记号、Grover 轮数调度与成功概率界。",
+      "boundary": "For the logical layout with N/2 fanout ancillas, index width at most N, and marking workspace at most M, width is bounded by 3N+2M. The depth composition uses supplied amplification and single-round bounds. Actual workspace allocation, a marking and diffusion schedule, and the query and depth guarantees with a success criterion remain open.",
       "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumMatch21/ShiftCompare.lean",
+          "fqn": "Qatlib.Papers.QuantumMatch21.logical_wires_le",
+          "note": "Linear width holds uniformly in the stipulated range of index and workspace sizes."
+        },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/QuantumMatch21/ShiftCompare.lean",
-          "fqn": "Qatlib.Papers.QuantumMatch21.depth_budget_le"
+          "fqn": "Qatlib.Papers.QuantumMatch21.depth_budget_le",
+          "note": "Multiplies supplied per-round depth and amplification budgets."
         }
       ],
-      "rank": "D",
-      "target": "总深度 O(√N((log N)²+log M))，空间 O(N+M)，查询复杂度 O(√N)。"
+      "rank": "C-",
+      "target": "Total circuit depth O(√N((log N)²+log M)), space O(N+M), and O(√N) phase-oracle queries."
     },
     "circuit": {
-      "boundary": "已证基标签层面的功能语义（移位=循环旋转、XOR 对合、相位标记）；未建实际门序列、并行 SWAP 深度 log N−1 的线路实现、Fredkin 分解与补充材料中的 oracle 构造。",
+      "boundary": "The library proves staged controlled rotations, XOR and the exact-match phase predicate on basis labels. The shift's fanout and swap word, the Fredkin and oracle implementations of Supplementary Notes 1–2, clean uncomputation, diffusion and the composed register-level unitary remain open.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -162,7 +172,7 @@
           "fqn": "Qatlib.Papers.QuantumMatch21.rotate_add"
         }
       ],
-      "rank": "C+",
+      "rank": "C",
       "target": "式 (9) 受控移位的乘积分解、式 (7) CNOT 比较、式 (11) oracle 的门级构造，以及 Fredkin 7 CNOT/7 T 分解。"
     },
     "math": {
@@ -231,15 +241,15 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1038/s41534-021-00369-3",
   "errata": [
     {
       "assessment": {
-        "basis": "Old known-mistakes record m001 (source_boundary_documented) with the explicit witness text 1000 and pattern 01 matching cyclically at offset 3 while no linear occurrence exists. The source PDF was not re-read in this review, so the defect is recorded from the pinned metadata record, not independently re-verified.",
-        "status": "documented"
+        "basis": "The fixed publisher PDF uses a modulo-N rotation in Step 2 and compares the resulting prefix in Eq. (7). For N=4, text 1000 and pattern 01, shift k=3 presents 01 in the first two positions, while all three linear windows are 10, 00 and 00. The source circuit therefore needs a nonwrapping guard to implement the linear-substring specification.",
+        "status": "confirmed"
       },
       "claims": [
         "c001"
@@ -321,19 +331,22 @@
     },
     {
       "claims": [
-        "c001"
+        "c001",
+        "c008"
       ],
       "fqn": "Qatlib.Papers.QuantumMatch21.depth_budget_le"
     },
     {
       "claims": [
-        "c001"
+        "c001",
+        "c010"
       ],
       "fqn": "Qatlib.Papers.QuantumMatch21.gate_budget_eq"
     },
     {
       "claims": [
-        "c001"
+        "c001",
+        "c009"
       ],
       "fqn": "Qatlib.Papers.QuantumMatch21.logical_wires_le"
     },

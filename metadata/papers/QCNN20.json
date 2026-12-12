@@ -274,26 +274,29 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已给出若干显式参数依赖：单补丁—滤波器 capReLU 估计误差不超过 2ε‖A_p‖‖F_q‖、反传估计经范数与坐标误差传播后满足 2δ·真值范数界、中位数读出成功率的质量下界，以及层析样本量随容差与失败预算的显式关系。但没有任何定理以 O/Õ 形式陈述单层或反传的整体运行时间，也没有与经典 CNN 的渐近加速比较；η、采样比例 σ 与输出维数的复杂度关系尚未形式化。",
+      "boundary": "地址受控振幅估计有随 M 线性变化的精确宏查询数与门数。双阶段层析的两类样本数各按维度、容差平方倒数和失败预算给出显式界，并证明联合误差。尚缺将受控 U 和经验参考态的制备、放大、QRAM 更新、写回及池化接到相同运行时间模型，亦缺前向和反向端到端界。",
       "covered_by": [
-        {
-          "fqn": "Qatlib.Papers.QCNN20.Forward.capped_convolution_error_le"
-        },
         {
           "fqn": "Qatlib.Papers.QCNN20.Forward.capped_convolution_estimation_success"
         },
         {
-          "fqn": "Qatlib.Papers.QCNN20.Forward.convolution_median_success_lower"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QCNN20/Forward/AddressedAmplitudeEstimation.lean",
+          "fqn": "Qatlib.Papers.QCNN20.Forward.addressed_ae_counts",
+          "note": "真实地址 AE 词恰计 M−1 次查询与 5(M−1)+3 个模型门，给出前向估计的线性子费用。"
         },
         {
-          "fqn": "Qatlib.Papers.QCNN20.Backprop.gradient_readout_error"
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/QRAM/SignedReadout/JointError.lean",
+          "fqn": "Qatlib.Concepts.QRAM.SignedReadout.signed_tomography_failure_le_budget",
+          "note": "两种独立样本批次各用 tomographyShots，定义按 ceil(16 log(5d/failure)/tolerance²)（至少 1）配置，给出 Theorem 4.5 的样本尺度及联合错误证明。"
         }
       ],
       "rank": "C-",
-      "target": "论文的运行时与误差依赖：前向层 Õ((M/(εη²))·√(C/E f(X)))（Eqs. (41)-(42)）、ℓ∞ 层析 O(T(U) log(d/δ²))（Theorem 4.5）、反传按 µ、κ 与 1/δ² 的代价（Eq. (3)），以及经典层 O(H^{l+1}W^{l+1}D^{l+1}·HWD^l) 对照。"
+      "target": "前向层 Eqs. (41)–(42) 的运行时间，Theorem 4.5 在制备及受控制备时间 T(U) 下的 O(T(U)·log(d)/δ²) 层析，Theorem 6.1 与 Eq. (3) 的反传 µ、κ、δ 依赖，以及 §5.3 的经典整层运行时间对照。"
     },
     "circuit": {
-      "boundary": "已验证受控质量分裂酉、地址控制卷积制备酉、重复地址估计线路酉、中位数反计算与后选择读出线路、反传乘积算子的矩阵语义，并给出相应查询/门计数。缺少把各子线路组合成完整单层线路的端到端酉性证明、受控层析制备与独立尺度估计的实际线路、有限字门综合，以及线路深度与门数上界。",
+      "boundary": "已证 QRAM 路径下的受控分裂、地址估计词酉性、中位数反计算与后选，以及在理想激活质量条件下的放大后读出保证。层析具有两阶段测量记录的 Born 公式，反传已有矩阵积语义。仍缺从动态 QRAM 及估计参考态制备构造完整层析、把阈值写回与池化接进整层，并把真实反传、位精度和计数纳入同一可执行过程。",
       "covered_by": [
         {
           "fqn": "Qatlib.Concepts.QRAM.AmplitudeAccess.controlled_split_unitary"
@@ -312,13 +315,25 @@
         },
         {
           "fqn": "Qatlib.Papers.QCNN20.Backprop.qram_gradient_products"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QCNN20/Forward/MedianAmplification.lean",
+          "fqn": "Qatlib.Papers.QCNN20.Forward.convolution_median_certified_mixed_amplification",
+          "note": "在归一地址制备与正激活质量裕量下验证随机幅度放大和实际后选地址语义。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QRAM/SignedReadout/Sampling.lean",
+          "fqn": "Qatlib.Concepts.QRAM.SignedReadout.signed_tomography_law_born",
+          "note": "Algo. 3 两批测量记录的联合概率等于对应独立副本的 Born 概率乘积，第二批以第一批记录为条件。尚无经验参考态制备的整体门词。"
         }
       ],
-      "rank": "C-",
+      "rank": "C",
       "target": "以 QRAM 为输入的前向与反向量子线路：带符号差分支制备、地址控制振幅估计、中位数标签写入与后选择读出、标志条件旋转与幅度放大、反传的相干矩阵乘积线路及其酉性。"
     },
     "math": {
-      "boundary": "已验证补丁/滤波器范数乘归一化内积恢复经典 im2col 值、激活概率等于该激活值占总激活、capReLU 的 Lipschitz 界、池化在线更新、梯度散射伴随性与滤波器梯度写回关系，以及带符号层析对全部坐标的联合误差尾界。精确约定下端到端层输出（2Mε 界）与反传逐坐标误差（2δ 二范数界）尚未作为整体定理闭合，有限精度实现与真实梯度受控制备待覆盖。",
+      "boundary": "已证补丁与滤波器内积还原 im2col、单次地址估计的成功率、中位数后选地址律与理想激活律之差、池化在线更新、QRAM 矩阵积归一化梯度、散射伴随及有限实向量带符号层析的联合误差。仍缺把这些定理合成原文的整层阈值输出、全坐标幅值或梯度误差和动态写回。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.QCNN20.Forward.preactivation_eq_im2col"
@@ -340,6 +355,24 @@
         },
         {
           "fqn": "Qatlib.Concepts.QRAM.SignedReadout.signed_tomography_failure_le_budget"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QCNN20/Forward/AddressedAmplitudeEstimation.lean",
+          "fqn": "Qatlib.Papers.QCNN20.Forward.convolution_ae_activation_success",
+          "note": "有效 QRAM 数据与归一地址叠加下，实际地址 AE 的准确事件有 8/π² 的成功下界。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QCNN20/Forward/MedianAccuracy.lean",
+          "fqn": "Qatlib.Papers.QCNN20.Forward.convolution_median_readout_accuracy",
+          "note": "在中位数质量误差小于理想激活总质量时，后选概率与理想激活地址概率有显式偏差界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QCNN20/Backprop/QramProducts.lean",
+          "fqn": "Qatlib.Papers.QCNN20.Backprop.qram_gradient_readout",
+          "note": "固定有效 QRAM 树中的两种矩阵积读出等于对应梯度除以二范数。"
         }
       ],
       "rank": "C",
@@ -366,7 +399,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

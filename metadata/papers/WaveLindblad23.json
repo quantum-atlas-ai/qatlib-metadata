@@ -16,7 +16,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c002",
       "locator": "Algorithm 1, Eqs. (2.1)–(2.2), and Appendix A, Lemma 4, pp. 8–10, 18–21",
@@ -50,7 +51,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c006",
       "locator": "Section 2.2, Eq. (2.23) and Figure 7, p. 15",
@@ -60,6 +62,7 @@
       "aspects": [
         "math",
         "asymptotic",
+        "circuit",
         "resource"
       ],
       "id": "c007",
@@ -77,7 +80,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "界以固定参考维数上的归一化迹距离表述；定理 1 所需的维数无关钻石距离统一界与最优常数未形式化。",
+      "boundary": "For the single normalized jump, the concrete repeated channel has fixed-reference error at most sampleCost(r,L)·t²/n, for positive n with t≤n. The dimension/reference dependence of the constant and the Hamiltonian-plus-jump Algorithm 2 are not discharged.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -96,10 +99,10 @@
         }
       ],
       "rank": "C",
-      "target": "在固定维数下用 n 份新程序态实现误差随步长二次、随步数线性下降的样本预算 n = O(t²/ε)。"
+      "target": "Prove the O(t²/ε) program-copy bounds in Theorems 1 and 3 in the normalized diamond-distance model."
     },
     "circuit": {
-      "boundary": "联合 GKSL 步按精确通道处理；程序态制备与联合半群的门级线路及其实现容差作为外部成本，未给出门数界。",
+      "boundary": "The pure-program single-jump process is modeled as appending a program, applying an exact joint GKSL channel and tracing out the program. The error bound for substituting an approximate step assumes its tolerance. The combined program and its SWAP interaction remain to be connected; gate synthesis of the joint step is an open question in §3 of the source.",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -118,10 +121,10 @@
         }
       ],
       "rank": "C",
-      "target": "实现算法 1 的程序态追加、联合 GKSL 演化与丢弃所对应的通道级操作。"
+      "target": "Realize the Algorithm 1 append/evolve/discard channel and the corresponding SWAP Hamiltonian-plus-jump channel in Algorithm 2."
     },
     "math": {
-      "boundary": "恒等式与误差界在固定有限程序维数与任意有限参考寄存器上成立；钻石距离及维数无关的常数记账尚未完全形式化。",
+      "boundary": "The public single-jump model proves the reduced dissipator identity and finite-reference trace-distance error after repeating the sample channel. The normalized diamond bound uniformly in simulator/reference dimensions, the combined SWAP Hamiltonian/jump step with a σ ⊗ ψ program, and Theorem 3 remain open.",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -145,10 +148,10 @@
         }
       ],
       "rank": "C+",
-      "target": "程序态编码、带参考寄存器的单跳跃生成元恒等式，以及有限步欧拉迭代的二次步长误差界。"
+      "target": "Verify the program encodings, the single-jump channel identity and finite-time error of Algorithm 1, and the Hamiltonian-plus-jump extension in Algorithm 2."
     },
     "resource": {
-      "boundary": "样本数公式含模拟器维数因子；程序态制备与联合半群实现的门数成本未计入。",
+      "boundary": "The single-jump model has an explicit integer repeat budget using a size-dependent constant, and a conditional allowance for a substitute step. No corresponding mixed-program guarantee is proved. The theorems charge program copies and take joint GKSL evolution as available; §3 leaves its implementation cost open.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -167,17 +170,17 @@
         }
       ],
       "rank": "C+",
-      "target": "每步消耗一份程序态，并给出达到请求容差所需的整数样本数公式。"
+      "target": "Count fresh ψ or ω program copies needed for the accuracy of Theorems 1 and 3; each repetition uses one copy."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
     {
       "assessment": {
-        "basis": "Replicates the pinned known-mistakes record m001 (verification_status source_boundary_documented, mechanism implicit_assumption_or_boundary, impact local_tightening): a per-step O(Delta^3) remainder accumulates to O(n*Delta^3), which is absorbed by O(n*Delta^2) only for Delta <= 1, and the copy count omits the cost of the joint GKSL step. No local transcription of arXiv:2307.14932v1 exists in this workspace to re-read the fixed text, so the boundary is recorded from the metadata record. The legacy Sampling.lean declaration that would encode the finite-step estimate lives only in a non-sanctioned clone and is not cited.",
+        "basis": "Appendix B, (B.26)–(B.28), uses a small-step expansion and suppresses the dependence of its remainder on the repetition count. The fixed Public declaration sample_run_error proves an explicit bound for 0 < n and t ≤ n, which is Δ=t/n≤1, with a reference-size-dependent constant. Section 3 explicitly asks about efficient implementation of the joint step.",
         "status": "documented"
       },
       "claims": [
@@ -200,7 +203,7 @@
         ],
         "locator": "Theorem 1 and Appendix B, Eqs. (B.11)-(B.28)"
       },
-      "summary": "Theorem 1's error accounting starts from a per-step cubic remainder that the n-step expansion turns into an O(n*Delta^3) contribution, absorbed into O(n*Delta^2) only after the step-size cap Delta <= 1; the theorem also charges program copies while treating the joint Lindblad evolution as a freely available operation, so the simulation cost excludes implementing that evolution."
+      "summary": "The displayed n-step Taylor remainder needs uniform bookkeeping when n grows. The copy budget treats the joint evolution as available and is distinct from its implementation cost."
     }
   ],
   "id": "WaveLindblad23",

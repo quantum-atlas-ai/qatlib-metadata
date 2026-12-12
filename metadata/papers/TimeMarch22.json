@@ -90,7 +90,6 @@
     },
     {
       "aspects": [
-        "asymptotic",
         "math"
       ],
       "id": "c010",
@@ -264,16 +263,36 @@
       "target": "Step, Q, α, norm, error, time and variation scaling with two integrator choices, plus the oracle lower-bound family."
     },
     "circuit": {
-      "boundary": "The same circuit, inverse and coefficient normalization must realize the stated block and heralded branch.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Clocked MAT input, QSVT local amplification, coherent counter compression, sparse oracle, Magnus Hadamard and contour PREP/SELECT/flag output."
+      "boundary": "独立标签的两段块编码可组成近似乘积。抽象双制备态 LCU 已给出精确块语义，适用于 Eq. (74) 在归一化权重和正确逆 SELECT 的条件下。尚缺源共享计数器、MAT、轮廓权重实际制备和完整电路。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/OperatorAccess/EncodedAccess/RectangularTagFilter.lean",
+          "fqn": "Qatlib.Concepts.OperatorAccess.EncodedAccess.rectangularTagFilter_approximate_block_product",
+          "note": "两级块编码利用分别标记的工作空间组成近似乘积，覆盖早期直接乘积的局部步骤。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/BlockEncoding/LCU.lean",
+          "fqn": "Qatlib.Concepts.BlockEncoding.LCU.lcu_factorized_projectedUnitaryEncoding",
+          "note": "给定归一化双系数态、逐点系数分解和酉 SELECT 时，投影块等于复加权酉和。"
+        }
+      ],
+      "rank": "C",
+      "target": "实现 Definition 1 的 MAT、Lemma 3 与 Theorem 4 的共享计数器压缩、Dyson/Magnus 短步和轮廓 PREP/SELECT。"
     },
     "math": {
-      "boundary": "Treat source perturbation and PREP errors at the actual word level. Tie correctness to established flags, regularity and exact target operator.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "BV propagator, operator normalization, compressed block word, inverse/contour synthesis, and proof-relevant search reduction."
+      "boundary": "Lemma 7 的非零输出归一化误差由公开一般引理支持。正则性、实际传播算子误差、长程压缩及查找归约仍缺。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/PureStateMath/RayDistance/PhaseGeometry.lean",
+          "fqn": "Qatlib.Foundations.PureStateMath.RayDistance.PhaseGeometry.normalize_sub_le",
+          "note": "对两个非零输入给出归一化向量距离的 2‖u−v‖/‖u‖ 上界，强于原 Lemma 7 的因子 4。源半相对误差条件可排除近似输出为零。"
+        }
+      ],
+      "rank": "C",
+      "target": "核对 BV 非正规传播的归一化终态误差、顺序 Dyson 和 Magnus 误差、长区间压缩、逆及轮廓指数构造。"
     },
     "resource": {
       "boundary": "Charge the actual prepared block, all amplifier iterations, successful and failed branches, and finite-precision coefficients.",
@@ -283,15 +302,15 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.22331/q-2023-03-20-955",
   "errata": [
     {
       "assessment": {
-        "basis": "Relies on the pinned known-mistakes record m001 (version 2208.06941v2, sha256 43b5881c, verification_status source_defect_confirmed, mechanism proof_chain_gap). The recorded norm computation was re-derived independently: for a coefficient vector whose entries sum in modulus to AK, the squared norm with prefactor 1/AK is 1/AK, so unit norm requires AK = 1, which the construction does not assume. No local PDF is available for a verbatim check of Eq. (72), so the assessment stays documented. The earlier contour quadrature and direct-sum inverse steps are unaffected.",
-        "status": "documented"
+        "basis": "SHA-256 相符的 v2 PDF p. 44 Eq. (72) 的根号覆盖单个系数，外部因子为 1/(AK)，且 AK=Σ_k |e^{z_k}z_k|。因此每个系数态的平方范数为 1/(AK)。Eq. (73) 对一般 AK 的 PREP 酉性需要 1/√(AK)。",
+        "status": "confirmed"
       },
       "claims": [
         "c026"
@@ -662,7 +681,29 @@
   },
   "summary": "This paper studies quantum solvers for time-dependent linear homogeneous ordinary differential equations d/dt|psi(t)> = A(t)|psi(t)> with prescribed initial state, where earlier time-marching approaches lose the solution with a success probability that decays exponentially in the number of time steps. The authors argue that time marching can nevertheless be efficient: they combine uniform singular value amplification, a compression gadget that coerces all short-step blocks into one coherent long-time product without duplicating ancilla registers, and amplitude amplification, so that the overall success probability is lower bounded independently of the step count. Two concrete integrators are analyzed: a high-order truncated Dyson series, giving a near-optimal short-step block encoding with log(1/eps)/loglog(1/eps) query dependence, and a first-order truncated Magnus series whose implementation avoids time-ordering control logic at the cost of higher powers of T and inverse accuracy. The central complexity parameter is the amplification ratio Q, the product of short-step propagation norms divided by the terminal-state norm. The main results bound the algorithm by O(Q (alpha T)^2 log(1/eps)) coefficient-matrix queries for the Dyson approach and only O(Q) queries to the initial state, with explicit block-encoding, counter, and qubit overheads and an extension to sparse input models. A matching argument reduces unstructured search to the normalized output of exp(TA) and shows that the linear-in-Q worst-case dependence is unavoidable. The framework handles non-diagonalizable, bounded-variation (possibly discontinuous) coefficients, which is weaker than QLSA-based solvers require, and the paper closes with a discussion of inhomogeneous sources and open questions comparing time-marching with QLSA-based differential-equation solvers.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Foundations.PureStateMath.RayDistance.PhaseGeometry.normalize_sub_le",
+      "note": "对两个非零输入给出归一化向量距离的 2‖u−v‖/‖u‖ 上界，强于原 Lemma 7 的因子 4。源半相对误差条件可排除近似输出为零。"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.OperatorAccess.EncodedAccess.rectangularTagFilter_approximate_block_product",
+      "note": "两级块编码利用分别标记的工作空间组成近似乘积，覆盖早期直接乘积的局部步骤。"
+    },
+    {
+      "claims": [
+        "c026"
+      ],
+      "fqn": "Qatlib.Concepts.BlockEncoding.LCU.lcu_factorized_projectedUnitaryEncoding",
+      "note": "给定归一化双系数态、逐点系数分解和酉 SELECT 时，投影块等于复加权酉和。"
+    }
+  ],
   "title": "Time-marching based quantum solvers for time-dependent linear differential equations",
   "venue": "Quantum (2023)",
   "year": "2022"

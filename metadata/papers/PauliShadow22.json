@@ -68,7 +68,8 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "resource",
+        "asymptotic"
       ],
       "id": "c008",
       "locator": "§III.A, fixed PDF p. 3, Eq. (12) and paragraph preceding Proposition 3",
@@ -93,7 +94,8 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "resource",
+        "asymptotic"
       ],
       "id": "c011",
       "locator": "§III.A, fixed PDF p. 3, Eq. (15)",
@@ -174,7 +176,8 @@
     {
       "aspects": [
         "math",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c021",
       "locator": "§IV.B, fixed PDF p. 6, Eq. (29)",
@@ -199,7 +202,8 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "resource",
+        "asymptotic"
       ],
       "id": "c024",
       "locator": "Example 2, §IV.B, fixed PDF p. 6",
@@ -208,32 +212,90 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The source states these as big-O upper bounds (plus one heuristic lower bound) expressed through state-dependent shadow norms and ensemble coefficients, with unspecified constants and no explicit finite-sample correction; the library binds no asymptotic declaration for this paper, so precision/confidence scaling and the lower-bound reading remain unformalized.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Recover the paper's sample-complexity statements for expectation estimation with Pauli-invariant ensembles: the O(epsilon^-2 log(N/delta) max_i ||O_i - 2^-n tr(O_i) I||^2_{E rho}) bound from the shadow norm, the Pauli shadow norm W_E[a]^-1, the average-shadow-norm lower bound in Eq. (15), and the O(epsilon^-2 (n + log(1/delta)) max_a W_Eo[a]^-1 W_Ei[a]^-1) cost stated for Pauli-channel parameter estimation."
+      "boundary": "有限、可逆无噪酉系综的实际记录已支持按迹中心化二阶矩算符范数选择组大小，并以指数依赖于组数的联合失败概率界处理多可观测量。原文指定输入态的最小二阶矩控制、通道样本复杂度及 Eq. (15) 的下界解释仍待核实。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/FiniteEnsembleShadows.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.finite_ensemble_same_records_many_observables",
+          "note": "对有限、可逆的无噪酉系综，在迹中心化的算符二阶矩上界下，证明同一记录的多可观测量 median-of-means 失败概率界。"
+        }
+      ],
+      "rank": "C",
+      "target": "核实 §III.A 的精度、置信度与可观测量数量的态影子样本界，以及 §IV.B Example 2 的 Pauli 通道样本界。"
     },
     "circuit": {
-      "boundary": "The paper specifies these rounds only at the level of unitary ensembles and full-register computational-basis measurements; it gives no gate-level compilation or sampling algorithm for the ensembles, no ancilla or mid-circuit interfaces, and no circuit representation of the reconstruction map. The library contains no circuit-level declaration for either round.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Formalize one round of the state-shadow circuit (sample U from the Pauli-invariant ensemble, apply U to rho, optionally the known CPTP noise Lambda, measure all n qubits in the Z basis, store the inverted projector M^-1(U^dagger |b><b| U)) and one round of the channel-shadow circuit (uniform basis label, independent input-ensemble unitary, one application of the target channel T, output-ensemble unitary, Z readout)."
+      "boundary": "已证明均匀局部 Pauli 无噪特例的逐线程序及其 Born 记录律，覆盖相应的酉基读出。仍缺一般系综线路接口、插入固定噪声的读出及含一次目标通道调用的双系综程序。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+          "note": "逐线测量程序良构，输出分支与局部 Pauli 的 Kraus 算子相符。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law",
+          "note": "均匀局部轴选择与逐线计算基读出的完整 Born 记录律。"
+        }
+      ],
+      "rank": "C",
+      "target": "核对 Fig. 1/§II 的酉系综态读出、§III.B 的带噪读出以及 §IV.B Eq. (29) 的一次目标通道调用与输出读出。"
     },
     "math": {
-      "boundary": "Check listed source normalizations and signed or singular-noise cases. Existing tensor-Pauli declarations cover a structured special case pending model transport.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Diagonalize state, noisy state and channel-shadow maps, compute the corresponding support/purity and second-moment formulas, and recover the target linear function from the actual record."
+      "boundary": "已证明有限无噪酉系综在实际记录律下的逆快照无偏性，均匀局部 Pauli 的具体快照无偏与精确二阶矩，以及通道示例所用的 Pauli 混合谱恒等式。一般右 Pauli 不变系综的对角化和可逆性判据、支撑集纯度展开、带噪和通道影子论证仍缺。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/FiniteEnsembleShadows.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.finite_ensemble_inverse_snapshot_reconstruction",
+          "note": "对有限酉系综与可逆测量映射，逐记录逆快照在实际 Born 记录律下无偏。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_word_exact_moments",
+          "note": "均匀局部 Pauli 读出的快照统计量无偏，二阶矩为 3^权重。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/PauliChen21/ChannelSpectrum/PauliMixture.lean",
+          "fqn": "Qatlib.Papers.PauliChen21.ChannelSpectrum.pauli_mixture_on_word",
+          "note": "实际 Pauli 共轭混合对 Pauli 字的特征值是共轭符号的加权和。"
+        }
+      ],
+      "rank": "C",
+      "target": "分析无噪和有噪态影子映射及双系综通道影子映射的 Pauli 对角化、可逆性、纯度关系、重建与二阶矩（§§II–IV、Appendices A–E）。"
     },
     "resource": {
-      "boundary": "Count the actual channel use once per source process round. The paper gives no elementary gate synthesis budget.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Bound repeated independent rounds and shared-record estimators in original units, with state copies/readouts for state shadows and channel calls for process shadows."
+      "boundary": "有限无噪酉系综的共享记录采样界和均匀局部 Pauli 特例的分组成本已有证明。局部特例使用 K·L 个独立态读出轮和 nK·L 次逐位测量。仍缺通道影子每轮一次调用的操作计数及总查询预算。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/FiniteEnsembleShadows.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.finite_ensemble_same_records_many_observables",
+          "note": "对有限、可逆的无噪酉系综，在迹中心化的算符二阶矩上界下，证明同一记录的多可观测量 median-of-means 失败概率界。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_fresh_born_and_cost",
+          "note": "K×L 份新鲜局部 Pauli 记录的 Born 分布因子化，并对实际程序分支累加门与逐位测量次数。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensorPauliFreshResourceCounts_spec",
+          "note": "局部 Pauli 分组记录有 K·L 个读出分支，逐位测量 nK·L 次。"
+        }
+      ],
+      "rank": "C",
+      "target": "核对 §III.A 的共享态记录所需副本与读出轮数，以及 §IV.B 的逐轮通道调用与 Example 2 的总轮数。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1038/s41534-023-00801-w",
@@ -494,7 +556,64 @@
   },
   "summary": "Classical shadow estimation predicts many properties of an unknown quantum state from few randomized measurements, but closed-form reconstruction maps were known only for a handful of unitary ensembles. This paper singles out Pauli-invariant unitary ensembles, distributions invariant under right multiplication by every n-qubit Pauli operator, a class containing the Pauli group, local and global Clifford ensembles, and locally scrambled ensembles. For this class the shadow channel diagonalizes in the Pauli basis; the authors identify its eigenvalues W_E[a] with average squared Pauli coefficients, give the inverse reconstruction map whenever all coefficients are positive, and express the support sums through second entanglement features. They derive shadow-norm and sample-complexity bounds for expectation estimation, extend the analysis to a fixed known CPTP noise channel and to shadow process tomography of quantum channels with independent Pauli-invariant input and output ensembles, and specialize to locally scrambled ensembles, where an alternating subset (Mobius) inversion replaces solving an exponential-sized linear system. A worked Pauli-channel example estimates all 4^n channel parameters from input/output Pauli observables.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.finite_ensemble_inverse_snapshot_reconstruction",
+      "note": "对有限酉系综与可逆测量映射，逐记录逆快照在实际 Born 记录律下无偏。"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+      "note": "逐线测量程序良构，输出分支与局部 Pauli 的 Kraus 算子相符。"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law",
+      "note": "均匀局部轴选择与逐线计算基读出的完整 Born 记录律。"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_word_exact_moments",
+      "note": "均匀局部 Pauli 读出的快照统计量无偏，二阶矩为 3^权重。"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.finite_ensemble_same_records_many_observables",
+      "note": "对有限、可逆的无噪酉系综，在迹中心化的算符二阶矩上界下，证明同一记录的多可观测量 median-of-means 失败概率界。"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_fresh_born_and_cost",
+      "note": "K×L 份新鲜局部 Pauli 记录的 Born 分布因子化，并对实际程序分支累加门与逐位测量次数。"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensorPauliFreshResourceCounts_spec",
+      "note": "局部 Pauli 分组记录有 K·L 个读出分支，逐位测量 nK·L 次。"
+    },
+    {
+      "claims": [
+        "c024"
+      ],
+      "fqn": "Qatlib.Papers.PauliChen21.ChannelSpectrum.pauli_mixture_on_word",
+      "note": "实际 Pauli 共轭混合对 Pauli 字的特征值是共轭符号的加权和。"
+    }
+  ],
   "title": "Classical shadows with Pauli-invariant unitary ensembles",
   "venue": "npj Quantum Inf 10, 6 (2024)",
   "year": "2022"

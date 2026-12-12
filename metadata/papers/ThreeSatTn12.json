@@ -43,6 +43,7 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c006",
@@ -61,6 +62,7 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c008",
@@ -78,6 +80,7 @@
     {
       "aspects": [
         "math",
+        "circuit",
         "resource"
       ],
       "id": "c010",
@@ -95,22 +98,25 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No formalization of entropy scaling or of any quantitative asymptotic limit; the capacity estimate is a source-side argument only and is distinct from saturation by every represented 3SAT state.",
-      "rank": "D",
-      "target": "For suitable nonlocal bipartite cuts the network supports a volume-order entropy capacity S_A ~ (n/2) log2 χ, argued from at least n/2 crossing ancillary indices."
-    },
-    "circuit": {
-      "boundary": "No gate-level circuit, tensor preparation procedure or conditioned measurement readout is formalized; the physical preparation and readout discussion remains prose.",
+      "boundary": "The fixed bond-dimension-two incidence contraction computes #3SAT exactly, supplying the value-preservation step of a counting reduction. An explicit polynomial-size input translation, complexity-class membership for a specified encoding, and the adaptive query and rank-search bounds remain open. The volume-order entropy capacity belongs to the math dimension.",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.ThreeSatTn12.MainResults.copy_weight_eq_product"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ThreeSatTn12/MainResults/ClauseTensor.lean",
+          "fqn": "Qatlib.Papers.ThreeSatTn12.MainResults.corrected_contractions",
+          "note": "For arbitrary finite Boolean incidence data, squared-norm and all-ones contractions equal the satisfying-assignment count for the allowed-word tensor. The theorem supplies the numerical correctness of the reduction."
         }
       ],
       "rank": "C",
-      "target": "Wire-level semantics of the construction: each clause carries three dimension-two internal wires, and the copy weight factorizes into one indicator per wire testing equality with the variable's assigned bit."
+      "target": "Complexity of exact Boolean-incidence contraction, the n-query solution-recovery procedure, and the relation of exact bond-rank reduction to search, as stated in Sections 3–5."
+    },
+    "circuit": {
+      "boundary": "The public copy-factor and coefficient theorems formalize classical tensor incidences. The quantum preparation procedure and the Born-law readout guarantee on the normalized state remain open.",
+      "rank": "D",
+      "target": "Section 5 discusses preparing the normalized encoded solution state and measuring its n computational-basis registers to obtain a solution, conditional on state preparation."
     },
     "math": {
-      "boundary": "The entropy/volume-law capacity argument, the gauge classification of equivalent tensor representatives, the Euclidean-evolution fixed-point discussion and complexity-class membership beyond the finite counting identity are not formalized.",
+      "boundary": "The corrected Boolean incidence contraction, both counting contractions, and the characterization of satisfiability by a nonzero common zero vector of the clause penalties are proved. The gauge comparison, Euclidean dynamics, entropy capacity and solution recovery with successive conditioned contractions remain open.",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.ThreeSatTn12.MainResults.coefficient_eq_product"
@@ -123,31 +129,37 @@
         },
         {
           "fqn": "Qatlib.Papers.ThreeSatTn12.MainResults.printed_and_corrected_counts"
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/ThreeSatTn12/MainResults/ClauseTensor.lean",
+          "fqn": "Qatlib.Papers.ThreeSatTn12.MainResults.satisfiable_iff_has_common_zero",
+          "note": "A nonzero vector in the common kernel exists exactly when the Boolean instance is satisfiable. This supplies the hypothesis needed for frustration freeness."
         }
       ],
       "rank": "B",
       "target": "Exact finite Boolean incidence contraction: copy tensors lock wires to bits, clause tensors act as local weights, the corrected coefficient equals the solution indicator, squared norm and all-ones overlap equal the satisfying-assignment count, and the eight rejected-word projectors are idempotent, commuting and sum to the identity with no nonzero common zero."
     },
     "resource": {
-      "boundary": "Complexity-class membership for arbitrary networks, the count of sequential oracle calls for solution recovery, and state-preparation or runtime costs are not formalized; a contraction is treated as one oracle operation.",
+      "boundary": "The exact counting identity supplies the value of the single contraction. The adaptive n-step oracle procedure and the physical readout budget have yet to be derived. The cost of evaluating a contraction and the cost of preparing the state are open.",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.ThreeSatTn12.MainResults.corrected_contractions"
         }
       ],
       "rank": "C",
-      "target": "A single exact contraction of the χ=2 network yields the number p of satisfying assignments through the squared norm or the all-ones overlap, making exact contraction a #3SAT counting primitive."
+      "target": "Exact solution counting uses one contraction as an oracle operation. With positive norm as input, source §3 counts n sequential expectation-value contractions for recovery. Section 5 counts n computational-basis measurements given the prepared state."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
     {
       "assessment": {
-        "basis": "known-mistakes m001（source_defect_confirmed，版本锁定 1105.3201v2，sha256 1fb4273c...）：对 x∨y∨z 的 Eq. (6) 复制张量约束每一根线，印刷 Eq. (7) 只保留 000，平方范数为 1，而 p. 5 的允许词谓词保留其余七词、平方范数为 7。本机无原文转录，无法独立复核，判为 documented；记录中列出的 ClauseTensor.lean 机检声明在工作区任何克隆中都不存在，故不加 lean_evidence。",
-        "status": "documented"
+        "basis": "In the pinned PDF, Eq. (7) is the indicator of the word rejected by the displayed clause, while p. 5 uses the seven allowed words. The public single-clause counting theorem gives 1 with the printed tensor and 7 with the corrected tensor.",
+        "status": "confirmed"
       },
       "claims": [
         "c001"
@@ -187,8 +199,8 @@
     },
     {
       "assessment": {
-        "basis": "known-mistakes m002（source_defect_confirmed，版本锁定 1105.3201v2）：八个 Eq. (5) 映射各自保留一个基坐标，幂等、两两交换且求和为恒等，同时零化强制整个向量为零；修正后非零公共零向量恰在实例可满足时存在。本机无原文转录，无法独立复核，判为 documented；记录中的 all_penalties_sum、no_common_zero、satisfiable_iff_has_common_zero 等机检声明在工作区不存在，故不加 lean_evidence。",
-        "status": "documented"
+        "basis": "The paragraph after Eq. (5) calls the commuting model frustration free. The eight rank-one computational-basis projectors on the three-bit example sum to identity. The public common-kernel characterization gives satisfiability as the required additional hypothesis.",
+        "status": "confirmed"
       },
       "claims": [
         "c002"

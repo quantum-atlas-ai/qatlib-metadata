@@ -328,7 +328,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已证的是声明式成本模型上的标量上界：N≥1、M≥1、M≤(N+1)L*、br≤L*、ℵ≤L*、2≤i≤L*、d≤((N+1)L*)²、λ≥0、ε>0 时存在 QROM 分块参数使 totalToffoli ≤ (πλ/(2ε)+1)·200(N+1)(L*)³，即 Õ(N log³N·λ/ε)。但 stepCost/prepareCost/selectCost 是定义的整数表达式而非从线路数出的门数；没有定理把该界接到 block-encoding 线路，也未形式化 Table I 的 Õ 记号、下界/紧性或与既有算法的比较。",
+      "boundary": "已证的是声明式成本模型上的标量上界：N≥1、M≥1、M≤(N+1)L*、br≤L*、ℵ≤L*、2≤i≤L*、d≤((N+1)L*)²、λ≥0、ε>0 时存在 QROM 分块参数使 totalToffoli ≤ (πλ/(2ε)+1)·200(N+1)(L*)³，即 Õ(N log³N·λ/ε)。但 stepCost/prepareCost/selectCost 是定义的整数表达式而非从线路数出的门数；没有定理把该界接到 block-encoding 线路，也未形式化 Table I 的 Õ 记号、下界/紧性或与既有算法的比较。 另有对 qDRIFT 式 (D14) 的标量成本上界，尚缺由随机演化和相位估计误差导出该成本式。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -347,10 +347,16 @@
           "file": "Qatlib/Papers/TensorHyper20/MainResults/LambdaTHC.lean",
           "fqn": "Qatlib.Papers.TensorHyper20.MainResults.LambdaTHC.lambdaTHC_asymptotic",
           "note": "Eq.(20) λ=O(λ_ζ) 的标量内容，常数 c 为输入且无随 N 的一致有界族。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TensorHyper20/MainResults/QdriftScaling.lean",
+          "fqn": "Qatlib.Papers.TensorHyper20.MainResults.QdriftScaling.d14_scaling",
+          "note": "对定义式 qdriftExponentials 的 8π²λ⁴/ε⁴ 标量界，非通道级 qDRIFT 定理或整数最优/普适下界。"
         }
       ],
       "rank": "C",
-      "target": "按 Toffoli 门计量，在 N 个任意轨道基下给出 block encoding 加相位估计的总复杂度 Õ(N λ/ε)（Table I 的 Present work 行）与 Õ(N) 空间，允许 M=Õ(N)、d=Õ(N²)，并与 sparse/SF/DF 作渐近比较；λ 为系数 1-范数、ε 为 PEA 精度，成本方向为上界。"
+      "target": "按 Toffoli 门计量，在 N 个任意轨道基下给出 block encoding 加相位估计的总复杂度 Õ(N λ/ε)（Table I 的 Present work 行）与 Õ(N) 空间，允许 M=Õ(N)、d=Õ(N²)，并与 sparse/SF/DF 作渐近比较；λ 为系数 1-范数、ε 为 PEA 精度，成本方向为上界。 附录 D 式 (D14) 给出 qDRIFT 的指数演化次数上界。"
     },
     "circuit": {
       "boundary": "已证的是矩阵层 oracle 语义：实际 Jordan–Wigner 模式、SELECT 项酉性与平方为一、plusEmbedding 压缩、两体项对称化和、系数质量与压缩求和。未构造任何 PREPARE 态或制备线路，未给出 SELECT 的 QROM/Givens 门词、寄存器顺序、条件 μ/ν 交换、符号相位与 ancilla 清理，未实现 unary iteration/受控 walk，也未证明 Eq.(43) 的 Toffoli 证书或附录 F/G 的索引/QROM 电路。故门级目标未闭合。",
@@ -433,7 +439,7 @@
       "target": "在固定 arXiv:2011.03494v3 的模型下，对实 THC 因子 χ（各 μ 归一化、彼此一般不正交）与对称 ζ，在 2N 个自旋轨道的 Jordan–Wigner 寄存器上证明 Eq.(12) 的对角库仑算符 G=½Σ_{σ,τ}Σ_{μ,ν}ζ_{μν}n_{μσ}n_{ντ} 与其四指标展开一致，并证明由 PREPARE、自逆 SELECT 与 ancilla 反射构成的 qubitization 线路以 λ=Σ|t|+½Σ|ζ| 为尺度 block encode 该哈密顿量的谱，使 O(λ/ε) 次相位估计可在本征基采样。"
     },
     "resource": {
-      "boundary": "已证：Eq.(44) 三项分解、Eq.(45) total=迭代数×单步、Eq.(46) 部件和=紧凑式（I≥1）、Table III 报告数的时空比、surface-code 代理下 1953 逻辑 qubit 的 4M/1M 预算、固定 483000×13880 Toffoli 与 25000/s 工厂吞吐的四天/两天预算、qDRIFT D14 的 8π² 标量上界。全部是定义式公式或报告数值的算术，没有从已实现线路数出任何门/qubit/时间；physical_qubits_four_million 用 1953 逻辑 qubit，而原文 Fig.10 为 53×36=1908、Table III 为 2142，1953 未在固定原文出现；p.29「3 days」与 483000×13880/25000≈3.10 days 亦不一致。故资源维核心目标未闭合。",
+      "boundary": "已证明式 (44)–(46) 的成本公式代数、Table III 给定数值的时空比、固定 483000×13880 个 Toffoli 与 25000/s 吞吐的两种运行时间预算，以及 qDRIFT (D14) 的 8π² 标量上界。尚无从实际线路导出的门数、逻辑位或物理位账本。Fig. 10 用 1908 个逻辑量子位，Table III 的对应另一组输入数据给出 2142。另有 1953 个逻辑量子位的代理算例。按原文固定吞吐的计算为 3.10 天，支持约 3 天，§IV.C.5 的 3.5 天与之有别。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -462,12 +468,6 @@
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/TensorHyper20/MainResults/SurfaceCodeEstimate.lean",
-          "fqn": "Qatlib.Papers.TensorHyper20.MainResults.SurfaceCodeEstimate.physical_qubits_four_million",
-          "note": "physPerLogical 31·1953≤4e6 与 physPerLogical 15·1953≤1e6 的算术；但 1953 不是原文计数（Fig.10 为 53×36=1908，Table III 为 2142）。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/TensorHyper20/MainResults/SurfaceCodeEstimate.lean",
           "fqn": "Qatlib.Papers.TensorHyper20.MainResults.SurfaceCodeEstimate.runtime_lt_four_days",
           "note": "483000×13880 Toffoli 在 25000/s 下不超过四天；同组数字实为 3.10 天，与 p.29 的 3 天措辞一致、与 p.31 的 3.5 天不一致。"
         },
@@ -489,7 +489,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/prxquantum.2.030305",
@@ -526,7 +526,7 @@
     },
     {
       "assessment": {
-        "basis": "Independent reading of the pinned transcription: the left side of Eq.(3) has the two free indices p,q, while the right side contains the same index r twice inside V_prrs and a free s, so the equation cannot define T_pq. Later equations use the self-contraction V_pqrr (Eq.(18), Eq.(A9)) and T_pq + sum_r V_pqrr is the standard one-body correction, fixing the intended index.",
+        "basis": "In the pinned PDF, Eq. (3) leaves s free on the right while T_pq has only free indices p and q. The later contraction in Eqs. (18) and (A9) uses the two free indices p and q.",
         "status": "confirmed"
       },
       "claims": [],
@@ -541,7 +541,7 @@
           "https://arxiv.org/abs/2011.03494v3",
           "https://doi.org/10.1103/prxquantum.2.030305"
         ],
-        "locator": "509.md lines 123-129, Eqs.(2)-(3) (p.4)"
+        "locator": "PDF p. 3, Eq. (3), compared with Eqs. (18) and (A9)"
       },
       "summary": "Eq.(3) prints T_pq = h_pq - (1/2) sum_r V_prrs, leaving the free index s on the right-hand side although T_pq carries only p and q; the correct Coulomb self-contraction is V_prrq (equivalently the sum_r V_pqrr convention used in Eq.(18) and Eq.(A9))."
     },
@@ -564,9 +564,9 @@
           "https://arxiv.org/abs/2011.03494v3",
           "https://doi.org/10.1103/prxquantum.2.030305"
         ],
-        "locator": "509.md lines 1163-1181 (section IV.C.4-5)"
+        "locator": "§IV.C.4–5, PDF p. 31, consecutive runtime and optimistic-distance paragraphs"
       },
-      "summary": "The surface-code runtime is quoted as 3 days on p.29 but as 3.5 days on p.31 (shrinking to 1.5 days at distance 15); the paper own numbers 483000 x 13880 Toffolis at a 25 kHz factory rate give 3.10 days, and 3.10 x 15/31 = 1.50 days."
+      "summary": "Section IV.C.4 rounds the runtime to 3 days, and §IV.C.5 uses 3.5 days as the baseline for the 1.5-day estimate. The fixed input values 483000 × 13880 Toffolis at 25 kHz give 3.10 days, or 1.50 days after multiplication by 15/31."
     }
   ],
   "id": "TensorHyper20",
@@ -1237,6 +1237,14 @@
       ],
       "id": "s019",
       "statement": "The squared norm sum j, spinVector v spin j ^ 2 of the weighted spin mode equals sum p, v p ^ 2."
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "s020",
+      "scope": "A fixed-input arithmetic example. Figure 10 uses 1908 logical qubits and Table III reports separately parameterized instances.",
+      "statement": "For 1953 logical qubits the proxy 2(d+1)^2 physical qubits per logical qubit gives totals at most four million at distance 31 and one million at distance 15."
     }
   ],
   "theorem_bindings": [
@@ -1380,10 +1388,9 @@
       "fqn": "Qatlib.Papers.TensorHyper20.MainResults.SurfaceCodeEstimate.physical_qubits_factor_four"
     },
     {
-      "claims": [
-        "c007"
-      ],
-      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.SurfaceCodeEstimate.physical_qubits_four_million"
+      "claims": [],
+      "fqn": "Qatlib.Papers.TensorHyper20.MainResults.SurfaceCodeEstimate.physical_qubits_four_million",
+      "supplemental": "s020"
     },
     {
       "claims": [

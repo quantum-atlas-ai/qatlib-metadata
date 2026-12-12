@@ -32,6 +32,7 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c003",
@@ -68,9 +69,9 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Bilinear matrix-element identities do not prove precision-regime sample scaling.",
+      "boundary": "A generic single-tape bounded-kernel U-statistic has an inverse sample-size variance bound. The NOQE two-tape kernel and its trace-proxy/dimension estimates remain open, as do the high-precision all-entry count and the comparison.",
       "rank": "D",
-      "target": "Sample-complexity comparison of the shadow-based and modified-Hadamard-test NOQE, with bilinear estimation at O(1/epsilon^2 + D/epsilon^{1/3}) and O(M/epsilon^2) in the high-precision regime versus O(M^2 polylog(D)/epsilon^2)."
+      "target": "For the distinct-record linear and bilinear estimators establish the source's dimension, precision, trace-proxy and observable-count dependent bounds (Eqs. (26)–(30)), then compare total measurements over M references with the modified Hadamard test in §V."
     },
     "circuit": {
       "boundary": "No Hadamard-test replacement circuit or its gate/width count is constructed.",
@@ -78,16 +79,46 @@
       "target": "An N-qubit shadow-based NOQE circuit that replaces the 2N+1-qubit modified Hadamard test, uses about half the gates, and needs O(M) reference-state preparations by measuring randomized Clifford shadows instead of pairwise superpositions."
     },
     "math": {
-      "boundary": "For an arbitrary complex overlap, the scalar real/imaginary auxiliary magnitude identities recover its real/imaginary parts. The quantum auxiliary states, shadow trace products, Gram/Hamiltonian reconstruction, sample and qubit counts and distillation are not implemented.",
+      "boundary": "Both scalar auxiliary populations recover the corresponding components of any complex overlap. Global Clifford snapshot means are proved conditional on the required moment/channel law. The public ordered statistic has a generic iid unbiasedness and bounded-kernel variance theorem. The actual auxiliary states, concrete moment hypothesis for the measurement ensemble, bilinear two-tape NOQE kernel bounds, Gram/Hamiltonian reconstruction including the zero-overlap case, and distillation remain open.",
       "covered_by": [
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/ShadowNOQE25/SourceStatements.lean",
           "fqn": "Qatlib.Papers.ShadowNOQE25.SourceStatements.imaginary_auxiliary_overlap_exact",
           "note": "The imaginary auxiliary overlap recovers the imaginary part for an arbitrary overlap entry. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ShadowNOQE25/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.ShadowNOQE25.SourceStatements.real_auxiliary_overlap_exact",
+          "note": "For every complex overlap z, the auxiliary population identity of Eq. (22) recovers Re z. The quantum preparation itself is outside the type."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/CliffordBasisShadowChannelSubgoalHuan.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.clifford_actual_channel",
+          "note": "Under the corrected unitary moment hypothesis V2, the true Born-weighted conjugated-projector expectation is (ρ+I)/(d+1). The concrete full Clifford ensemble must still be shown to satisfy the hypothesis."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/CliffordBasisShadowChannelSubgoalHuan.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.clifford_unbiased_of_actual_channel",
+          "note": "For a basis record law with channel (ρ+I)/(d+1), the inverted snapshot gives the correct real expectation of every operator."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/UStatBackend/OrderedHigherUStatistic.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.UStatBackend.higher_u_asymmetric_unbiased_and_empty",
+          "note": "For r ≤ m, the ordered distinct-index statistic has the correct kernel mean under m iid records from one finite law without imposing kernel symmetry."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/UStatBackend/OrderedHigherUStatistic.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.UStatBackend.higher_u_overlap_covariance_and_variance",
+          "note": "For one iid finite record law and a supplied uniform kernel bound B, the ordered U-statistic mean squared error is at most 4r²B²/m. The NOQE-specific dimension and trace-moment bounds are not part of this statement."
         }
       ],
-      "rank": "C-",
+      "rank": "C",
       "target": "Reconstruct NOQE Hamiltonian and overlap matrix elements from classical shadows of reference and vacuum-anchored auxiliary states, reducing pairwise measurement from O(M^2) to O(M) and giving U-statistic precision bounds for linear and bilinear observables."
     },
     "resource": {
@@ -97,7 +128,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/7c5b-3v56",
@@ -364,6 +395,30 @@
   "summary": "Problem: the Non-Orthogonal Quantum Eigensolver (NOQE) projects the electronic Hamiltonian onto M non-orthogonal UCCD-dressed UHF reference states and solves a generalized eigenproblem, but its original modified Hadamard test requires 2N+1 qubits and measures O(M^2) pairwise Hamiltonian and overlap elements. Methods: the paper replaces pairwise tests with classical shadows of each reference state and of vacuum-anchored auxiliary superpositions, reconstructing real and imaginary overlaps and Hamiltonian elements from randomized Clifford measurements plus classical postprocessing, using ordered distinct-index U-statistics of order two and three for linear and bilinear observables, and applying shadow distillation as purely classical error mitigation. Results: reference-state measurement cost drops from O(M^2) to O(M), the qubit count halves from 2N+1 to N with roughly half the gates, bilinear estimation attains O(1/epsilon^2 + D/epsilon^{1/3}) and O(M/epsilon^2) in the high-precision regime, and H2 simulations near the Coulson-Fischer point under Quantinuum H2-inspired noise reach chemical accuracy, with shadow distillation outperforming zero-noise extrapolation.",
   "supplemental_results": [],
   "theorem_bindings": [
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.clifford_actual_channel"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.clifford_unbiased_of_actual_channel"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.UStatBackend.higher_u_asymmetric_unbiased_and_empty"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.UStatBackend.higher_u_overlap_covariance_and_variance"
+    },
     {
       "claims": [
         "c002"

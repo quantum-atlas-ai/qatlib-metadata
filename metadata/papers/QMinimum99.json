@@ -9,11 +9,12 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c004",
-      "locator": "Theorem 1, measured minimum at the original deadline",
-      "statement": "The measured threshold-register procedure succeeds with probability at least one half at the printed cutoff for N>1. A one-item table is solved by the explicit immediate return in m002."
+      "locator": "Theorem 1, PDF p. 1",
+      "statement": "At the stated cutoff, the algorithm finds an index of a minimum with probability at least 1/2 and runs in O(√N) in the source clock. The singleton boundary is documented in e002."
     },
     {
       "aspects": [
@@ -130,13 +131,18 @@
         },
         {
           "fqn": "Qatlib.Concepts.AmplitudeSearch.Amplification.chargedBudget_isBigO_sqrt"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QMinimum99.register_deadline_success",
+          "note": "Supplies the actual output success at the source deadline whose growth is bounded by sourceTimeout_isBigO_sqrt."
         }
       ],
       "rank": "A",
       "target": "The printed O(√N) upper bound and the classical linear and quantum square-root probe lower bounds of §1."
     },
     "circuit": {
-      "boundary": "The unitary comparison and full compiled search give the actual Born marginal at every prefix. Physical rows determine the final law including partial and completed calls. The source specifies an oracle-level construction; its QFT preparation macro carries no elementary-gate count. N=1 returns the unique index directly (m002).",
+      "boundary": "The unitary comparison and full compiled search give the actual Born marginal at every prefix. Physical rows determine the final law including partial and completed calls. The source specifies an oracle-level construction; its QFT preparation macro carries no elementary-gate count. N=1 returns the unique index directly (e002).",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.QMinimum99.initialize_registers"
@@ -158,7 +164,7 @@
       "target": "§2 stages 2(a)–2(c), threshold held in its own register, coherent strict marking, first-address measurement on interruption and classical strict update."
     },
     "math": {
-      "boundary": "Actual half success, full distribution and independent amplification are proved. m001 isolates the false dominance under the source iteration convention. m002 supplies the degenerate singleton return. The remaining valid claims are covered.",
+      "boundary": "Actual half success, the register output law, rank/attainment and independent amplification are proved. The §3 longer-run dominance has the exact counterexample in e001. For N=1 the implementation returns the unique index immediately, resolving the literal source-clock boundary in e002.",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.QMinimum99.InterruptMin.original_deadline_minimum"
@@ -201,7 +207,7 @@
       "target": "Theorem 1, rank visits, expected first attainment, ties, and the §3 amplification comparison."
     },
     "resource": {
-      "boundary": "The printed budget uses lg N per initialization and one per Grover iteration. The extra verification of a completed attempt is a separately countable query. The restart reversal is conditional on the former convention; the singleton clock has the explicit m002 repair. The §1 comparisons count probes of a coherent or classical full table entry.",
+      "boundary": "The printed budget uses lg N per initialization and one per Grover iteration. The extra verification of a completed attempt is a separately countable query. The restart reversal is conditional on the former convention; the singleton clock has the explicit e002 repair. The §1 comparisons count probes of a coherent or classical full table entry. The exact source-clock restart counterexample is e001.",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.QMinimum99.InterruptMin.original_deadline_minimum"
@@ -239,10 +245,70 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "The actual threshold-register output law gives failure (1/16)(1/3)^66 for two restarts and (1/4)(1/3)^66 for the double deadline. Independent amplification remains valid.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c011"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/QMinimum99/InterruptMin/RegisterClock.lean",
+          "fqn": "Qatlib.Papers.QMinimum99.register_restart_comparison"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/quant-ph/9607014v2"
+        ],
+        "locator": "arXiv:quant-ph/9607014v2, §3 first paragraph, PDF p. 2"
+      },
+      "summary": "On the ordered two-entry table under the printed iteration clock, two independent executions have strictly smaller failure probability than one execution with twice the timeout."
+    },
+    {
+      "assessment": {
+        "basis": "No index is strictly marked, lg(1)=0, and every BBHT draw uses zero iterations. Any finite number of attempts spends zero under a strictly positive deadline. The implemented deadline theorem gives actual success on every nonempty table.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c004",
+        "c009"
+      ],
+      "classification": "boundary",
+      "id": "e002",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/QMinimum99/InterruptMin/RegisterClock.lean",
+          "fqn": "Qatlib.Papers.QMinimum99.singleton_clock_stalls"
+        },
+        {
+          "file": "Qatlib/Papers/QMinimum99/InterruptMin/RegisterClock.lean",
+          "fqn": "Qatlib.Papers.QMinimum99.register_deadline_success"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/quant-ph/9607014v2"
+        ],
+        "locator": "arXiv:quant-ph/9607014v2, Theorem 1 and boxed §2 stages 2(a)–2(c), PDF p. 1"
+      },
+      "summary": "With N=1 the boxed algorithm's literal clock can never advance. Returning the unique index immediately handles the singleton."
+    }
+  ],
   "id": "QMinimum99",
   "relations": [
     {

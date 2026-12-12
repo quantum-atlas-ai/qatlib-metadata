@@ -10,7 +10,8 @@
       "aspects": [
         "math",
         "asymptotic",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c001",
       "locator": "Expected value construction via amplitude estimation (Sec. II)",
@@ -51,7 +52,7 @@
         "resource"
       ],
       "id": "c005",
-      "locator": "Polynomial controlled-rotation construction without ancillas (Sec. III)",
+      "locator": "Section III, Figure 2 and the polynomial controlled-rotation discussion",
       "statement": "\u0011        by lα , otherwise we would estimate            Our contribution rests on the fact that an operator\n            X\nCVaRα lα . Even though we replace P[X ≤ lα ] by an                 P : |xin |0i 7→ |xin (cos(p(x)) |0i + sin(p(x)) |1i), for a\n                                                                                             Pk\nestimation, the error bound on CVaR, computed in Ap-               given polynomial p(x) = j=0 pj xj of order k, can be ef-\npendix C, shows that we still achieve a quadratic speed            ficiently constructed using multi- controlled Y-rotations,\nup compared to classical Monte Carlo methods.                      as illustrated in Fig. 2. Single qubit operations with\n   We have shown how to calculate the expected value,              n − 1 control qubits can be exactly constructed, e.g., us-\nvariance, VaR and CVaR of X. However, if we are in-                ing O(n) gates and O(n) ancillas or O(n2 ) gates without\nstead interested in properties of g(X), for a given func-          any ancillas. They can also be approximated with accu-\n                                                      0            racy \u000f > 0 using O(n log(1/\u000f)) gates [28]. For simplicity,\ntion g : {0, ..., N − 1} → {0, ..., N 0 − 1}, N 0 = 2n , n0 ∈ N,\n                                                                   we use O(n) gates and O(n) ancillas. Since the binary\nwe can apply an operator G : |iin |0in0 7→ |iin |g(i)in0\n                                                                   variable representation of p, illustrated in Fig. 2, leads\nand use the previously introduced algorithms on the\n                                                                   to at most nk terms, the operator P can be constructed\nsecond register. Alternatively, as long as we can effi-\n                                                                   using O(nk+1 ) gates and O(n) ancillas."
     }
   ],
@@ -118,7 +119,7 @@
       "target": "验证有限离散分布 Eq.(3)–(4) 的一般 [0,1] payoff Born 期望、AE Eq.(1)–(2) 误差与置信度、均值/二阶矩/方差、Eq.(5) VaR 二分、Eqs.(6)–(7) 与 Appendix C 的 CVaR 比值误差，以及 §III 多项式旋转的 Taylor/AE 联合误差；保留正分母、quantile margin、近似比较和有限精度前提。"
     },
     "resource": {
-      "boundary": "一般 payoff 的重复 AE 恰有 (2r+1)(M−1) 个 QueryCount 和 (2r+1)(5(M−1)+3) 个矩阵宏 GateCount，访问词另有正逆制备计数；expanded Figure 2 还有真实旋转词长上界，native VaR 有 supportwise 查询预算。上述账本区分宏门和基本旋转门，但未合并有限位角加载、QFT 基本门、CVaR 所有分支费用，也未覆盖硬件 shots、物理量子位和 Table I，故为 C+。",
+      "boundary": "Fig. 1 展开后每次有 M−1 个受控 Q，输入制备 A 单列。已证 2r+1 次重复词的 (2r+1)(M−1) QueryCount、(2r+1)(5(M−1)+3) 矩阵宏 GateCount。每次重复的正向制备访问为 2(M−1)+1，反向为 M−1。另已证修正 Fig. 2 旋转词的长度及 native VaR 的支持集查询预算。精度量化、QFT 基本门、完整 CVaR 分支与硬件数据仍缺。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -137,14 +138,39 @@
         }
       ],
       "rank": "C+",
-      "target": "分别按原文计费：AE 的 m 个附加量子位和 M=2^m 次 Q；2r+1 次重复/median 的制备、逆制备、mark query 和矩阵宏；多项式旋转的基本门与 O(n) ancilla；Fig.3 最多五量子位和每线路 8192 shots；§V 的 m+12/m+13 量子位及 Table I 的 all-to-all/IBM Q20 CNOT 精确数。"
+      "target": "核对 §II／Fig. 1 的 m 个附加量子位和以 M=2^m 记的 Q 调用预算、§III 多项式旋转的门与工作位、§IV 每条 T-bill 线路的量子位及 8192 shots，以及 §V／Table I 的硬件量子位和 CNOT 用量。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "Figure 1 controls the powers 2^j for j = 0, …, m−1. Their sum is M−1 with M = 2^m; the figure also charges input preparation A separately. The same count appears per repetition in the counted payoff implementation, before expanding controlled operations into elementary gates.",
+        "status": "documented"
+      },
+      "claims": [
+        "c001"
+      ],
+      "classification": "boundary",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/QRiskWoerner18/PayoffMean.lean",
+          "fqn": "Qatlib.Papers.QRiskWoerner18.PayoffMean.source_payoff_accesses"
+        }
+      ],
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1806.06893v1#page=2"
+        ],
+        "locator": "Section II, p. 2, QPE paragraph and Figure 1"
+      },
+      "summary": "Section II uses M = 2^m as the Q-application budget. Expanding the controlled powers in Figure 1 yields 2^m−1 controlled Q applications in the displayed schedule."
+    }
+  ],
   "id": "QRiskWoerner18",
   "relations": [],
   "source": {
@@ -191,13 +217,6 @@
       ],
       "id": "s005",
       "statement": "CVaR cumulative rotation fees: the controlled-rotation cost of the CVaR readout accumulates additively across the threshold-flag and value stages and is accounted as a separate resource ledger item."
-    },
-    {
-      "aspects": [
-        "resource"
-      ],
-      "id": "s006",
-      "statement": "Payoff access ledger: repeating the counted amplitude-estimation circuit 2r+1 times costs exactly (2r+1)(M−1) queries and (2r+1)(5(M−1)+3) matrix-macro gates, with 2(M−1)+1 forward and M−1 backward preparation accesses per repetition."
     },
     {
       "aspects": [
@@ -457,9 +476,10 @@
       "fqn": "Qatlib.Papers.QRiskWoerner18.PayoffMean.source_mean_flag_probability"
     },
     {
-      "claims": [],
-      "fqn": "Qatlib.Papers.QRiskWoerner18.PayoffMean.source_payoff_accesses",
-      "supplemental": "s006"
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.QRiskWoerner18.PayoffMean.source_payoff_accesses"
     },
     {
       "claims": [],

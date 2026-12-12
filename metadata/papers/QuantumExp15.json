@@ -72,27 +72,57 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Expansion is a source hypothesis; the same estimate need not hold for variable degrees.",
-      "rank": "D",
-      "target": "Prove nonvanishing rate, growing distance and linear classical decoding time under fixed degrees."
+      "boundary": "The finite strict-descent flip bound is a step toward linear decoding time. It bounds the successful iterations of the list decoder by the number of syndrome coordinates. The source's maximal-ratio implementation, the amortized cost of generator revisits, and the rate and distance scaling for the code family remain open.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/CssGreedyDecode/SyndromeGreedy/SyndromeCompleteGreedy.lean",
+          "fqn": "Qatlib.Concepts.CssGreedyDecode.SyndromeGreedy.greedyDecode_flip_budget",
+          "note": "Proves the accepted-flip bound that supplies the iteration component of the time estimate."
+        }
+      ],
+      "rank": "C-",
+      "target": "Fixed-degree, constant-rate quantum expander codes with growing minimum distance and a linear-time decoder up to the radius of Theorem 2."
     },
     "circuit": {
       "rank": "not_applicable",
       "reason": "The paper specifies a classical decoder from an ideal syndrome and does not supply an ordered quantum extraction circuit."
     },
     "math": {
-      "boundary": "Treat stabilizer equivalence and the X/Z decoder symmetry explicitly.",
-      "rank": "D",
-      "target": "Verify the CSS construction, greedy syndrome invariant and adversarial correction guarantee."
+      "boundary": "The zero-noise specialization proves the residual-syndrome update for any chosen correction. The finite list decoder also proves strict descent accounting. The hypergraph-product check matrices, maximal-ratio choice, expansion-based existence of a reducing move, and correction modulo stabilizers at the stated radius remain open.",
+      "covered_by": [
+        {
+          "coverage": "generalization",
+          "file": "Qatlib/Papers/ExpanderFT18/NoisySSF/SyndromeInvariant.lean",
+          "fqn": "Qatlib.Papers.ExpanderFT18.NoisySSF.noisy_residual_syndrome_step",
+          "note": "Setting the fixed syndrome noise to zero recovers the single-step invariant."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/CssGreedyDecode/SyndromeGreedy/SyndromeCompleteGreedy.lean",
+          "fqn": "Qatlib.Concepts.CssGreedyDecode.SyndromeGreedy.greedyDecode_flip_budget",
+          "note": "Bounds the final syndrome weight plus the number of successful flips by the initial syndrome weight."
+        }
+      ],
+      "rank": "C",
+      "target": "CSS construction and correction of adversarial errors up to the radius of Theorem 2, using the syndrome invariant and the small-set-flip decoder of §3."
     },
     "resource": {
-      "boundary": "Use the uniform-cost model and fixed-degree sparse checks.",
-      "rank": "D",
-      "target": "Count the candidate flips and affected generator revisits of the same greedy decoder."
+      "boundary": "The list decoder counts successful flips and bounds them by the initial syndrome weight and fuel. The source's scored candidate selection, incremental list maintenance and accounting for affected generators remain open.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/CssGreedyDecode/SyndromeGreedy/SyndromeCompleteGreedy.lean",
+          "fqn": "Qatlib.Concepts.CssGreedyDecode.SyndromeGreedy.greedyDecode_flip_budget",
+          "note": "Counts accepted corrections in the first-improvement list model."
+        }
+      ],
+      "rank": "C",
+      "target": "Account for successful flips, candidate tests and generator revisits in the fixed-degree uniform-cost implementation of §3 and Theorem 2."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1109/focs.2015.55",
@@ -198,7 +228,23 @@
   },
   "summary": "Quantum Expander Codes (Leverrier, Tillich, Zemor; FOCS 2015) addresses the scarcity of efficient decoders for quantum LDPC codes, focusing on the constant-rate hypergraph-product (HGP) construction of Tillich-Zemor built from a single biregular bipartite graph G. Rather than requiring the quantum factor graph itself to expand, the authors import expansion from G and adapt the Sipser-Spielman bit-flipping decoder to the CSS setting: the decoder works with stabilizer generators (rows of H_X and H_Z) instead of individual qubits, repeatedly flipping a subset of qubits inside one generator that decreases the syndrome weight the most. The main result states that when G is left- and right-expanding with delta_A, delta_B < 1/6 and fixed degrees, the decoder runs in time linear in n = n_A^2 + n_B^2 and corrects every adversarial error pattern of weight below min(gamma_A n_A, gamma_B n_B)/(3(1+Delta_B)), a constant fraction of the Omega(sqrt(n)) minimum distance. Supporting results give the HGP check matrices and [[n_A^2+n_B^2, >=(n_A-n_B)^2, min(d,d_T)]] parameters, the greedy syndrome-update invariant, unique-neighbor distance bounds, a critical-generator flip lemma, and a robustness lower bound |sigma(e)| >= w_R(e)/3. Open questions include breaking the sqrt(n) distance barrier, decoding Omega(n) random errors in linear or quasi-linear time, lowering the 1/6 expansion bound, and constructively realizing the expanding base graph.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.ExpanderFT18.NoisySSF.noisy_residual_syndrome_step",
+      "note": "With zero measurement noise, gives the syndrome update for any selected correction."
+    },
+    {
+      "claims": [
+        "c003",
+        "c007"
+      ],
+      "fqn": "Qatlib.Concepts.CssGreedyDecode.SyndromeGreedy.greedyDecode_flip_budget",
+      "note": "Counts successful strict-decrease flips in the finite first-improvement list decoder."
+    }
+  ],
   "title": "Quantum Expander Codes",
   "venue": "IEEE FOCS 2015",
   "year": "2015"

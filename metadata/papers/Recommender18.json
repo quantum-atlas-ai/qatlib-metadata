@@ -187,9 +187,16 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "没有 Lean 声明给出规模变量、渐近阶或复杂度方向；ColumnRejectionSampling 只含几何分布的期望试验次数恒等式，未连接到任何算法的查询或时间界。",
-      "covered_by": [],
-      "rank": "D",
+      "boundary": "已证 Prop. 4.3 的期望提议轮数恰为 kC(V,w)，这是原文 O(k²C(V,w)) 的一项规模因子。每轮 O(k) 次条目访问和端到端推荐复杂度仍待证明。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/Recommender18/MainResults/ColumnRejectionSampling.lean",
+          "fqn": "Qatlib.Papers.Recommender18.MainResults.expected_trialCount",
+          "note": "For Aᵢⱼ=Vᵢⱼwⱼ with nonzero combined vector, the independent-trial survival sum is exactly kC(V,w). No query or time count is implied."
+        }
+      ],
+      "rank": "C",
       "target": "主定理的规模与复杂度口径：数据结构的 O(w log n)/O(w log mn) 空间与 O(log n)/O(log mn) 操作，ModFKV 的 q 次行/列采样与 q^3 SVD，Theorem 4.4 的 poly(||A||_F^2/sigma^2, 1/epsilon, 1/eta, log(1/delta))，以及 Theorem 1/Theorem 2 的 poly(k, 1/epsilon) polylog(mn)。"
     },
     "circuit": {
@@ -197,20 +204,52 @@
       "reason": "该论文是纯经典算法工作，只把 Kerenidis-Prakash 的量子推荐算法作为对照；全文没有门级线路、量子 oracle、寄存器过程或编译结果。库内相关声明也全是经典概率与线性代数陈述。"
     },
     "math": {
-      "boundary": "Qatlib 目前只给出 Section 2 的 SVD 与 l2 分布模型定义、行嵌入、通用列提议拒绝采样的正确性引理，以及 ModelBoundary 中关于退化索引类型与零奇异值阈值下谱滤波的模型边界反例；原文任何编号的定理、引理或命题都未被形式化。",
-      "covered_by": [],
-      "rank": "D",
+      "boundary": "Proposition 4.3 的加权列提议、接受概率、目标 l2 分布与独立重复首次成功律已证。缺 sample/query access 的实现、内积估计、低秩误差与最终推荐分布界。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/Recommender18/MainResults/ColumnRejectionSampling.lean",
+          "fqn": "Qatlib.Papers.Recommender18.MainResults.rowProposal_eq_columnMixture",
+          "note": "The proposal distribution matches weighted column choice followed by l2 row sampling."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/Recommender18/MainResults/ColumnRejectionSampling.lean",
+          "fqn": "Qatlib.Papers.Recommender18.MainResults.conditional_acceptedLaw_eq_l2Dist",
+          "note": "The accepted row has precisely the l2 law of the nonzero combined vector."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/Recommender18/MainResults/ColumnRejectionSampling.lean",
+          "fqn": "Qatlib.Papers.Recommender18.MainResults.repeated_acceptedLaw",
+          "note": "The survival series yields the same first-success law under independent repetition."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/Recommender18/MainResults/ColumnRejectionSampling.lean",
+          "fqn": "Qatlib.Papers.Recommender18.MainResults.expected_trialCount",
+          "note": "For Aᵢⱼ=Vᵢⱼwⱼ with nonzero combined vector, the independent-trial survival sum is exactly kC(V,w). No query or time count is implied."
+        }
+      ],
+      "rank": "C",
       "target": "原文的经典推荐算法数学结果：Lemma 3.1/Proposition 3.2 的 l2 采样数据结构，Lemma 4.1 的 TV 距离界，Proposition 4.2/4.3 的内积估计与线性组合采样，Theorem 4.4/4.7 与 Corollary 4.8 的低秩逼近保证，Theorem 1 的行采样，以及 Theorem 5.1/5.3 与 Theorem 2 的推荐保证。"
     },
     "resource": {
-      "boundary": "库中没有成本模型、计数定理或运行时间界；现有声明只提供期望试验次数这一无量纲恒等式。",
-      "covered_by": [],
-      "rank": "D",
+      "boundary": "已证 § 4.1 Algorithm 1 的期望提议轮数 kC(V,w)。缺一次提议的列抽样及 k 次条目查询的真实费用，其他数据结构、ModFKV 和全算法费用仍缺。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/Recommender18/MainResults/ColumnRejectionSampling.lean",
+          "fqn": "Qatlib.Papers.Recommender18.MainResults.expected_trialCount",
+          "note": "For Aᵢⱼ=Vᵢⱼwⱼ with nonzero combined vector, the independent-trial survival sum is exactly kC(V,w). No query or time count is implied."
+        }
+      ],
+      "rank": "C",
       "target": "经典计费：Lemma 3.1/Proposition 3.2 的存储与逐项操作成本，Proposition 4.2 的 O(epsilon^-2 log(1/delta)) 查询与样本，Proposition 4.3 的 O(k^2 C(V,w)) 期望查询与时间，Algorithm 3 的 q 次估计、O(Kq) 矩阵-向量乘法和 O(Kq^2) 采样，以及 ModFKV 的 O(q^2) 次条目查询与 O(q^3) SVD 时间。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -399,14 +438,6 @@
     },
     {
       "aspects": [
-        "math",
-        "resource"
-      ],
-      "id": "s007",
-      "statement": "The expected number of trials of the rejection loop is the geometric-series sum sum_t (1 - successProbability)^t = |J| * totalEnergy / combinedEnergy, for positive combinedEnergy."
-    },
-    {
-      "aspects": [
         "math"
       ],
       "id": "s008",
@@ -467,9 +498,11 @@
       "supplemental": "s006"
     },
     {
-      "claims": [],
+      "claims": [
+        "c005"
+      ],
       "fqn": "Qatlib.Papers.Recommender18.MainResults.conditional_acceptedLaw_eq_l2Dist",
-      "supplemental": "s006"
+      "note": "Exact conditional l2 sampling law for the nonzero sum."
     },
     {
       "claims": [],
@@ -482,9 +515,11 @@
       "supplemental": "s008"
     },
     {
-      "claims": [],
+      "claims": [
+        "c005"
+      ],
       "fqn": "Qatlib.Papers.Recommender18.MainResults.expected_trialCount",
-      "supplemental": "s007"
+      "note": "Expected kC(V,w) proposal trials from the source proof, prior to the per-trial query charge."
     },
     {
       "claims": [],
@@ -497,9 +532,11 @@
       "supplemental": "s002"
     },
     {
-      "claims": [],
+      "claims": [
+        "c005"
+      ],
       "fqn": "Qatlib.Papers.Recommender18.MainResults.repeated_acceptedLaw",
-      "supplemental": "s006"
+      "note": "First-success law for the independent repeat loop."
     },
     {
       "claims": [],
@@ -512,9 +549,11 @@
       "supplemental": "s003"
     },
     {
-      "claims": [],
+      "claims": [
+        "c005"
+      ],
       "fqn": "Qatlib.Papers.Recommender18.MainResults.rowProposal_eq_columnMixture",
-      "supplemental": "s004"
+      "note": "Weighted proposal mixture in the proof of Proposition 4.3."
     },
     {
       "claims": [],

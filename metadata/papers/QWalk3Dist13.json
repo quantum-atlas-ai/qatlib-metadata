@@ -208,7 +208,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已证：实数账本 threeDistinctnessCost n s1 s2 在 s1=n^(5/7)、s2=n^(4/7) 且 n≥1 时不超过 4·n^(5/7)，并存在满足条件的正实数参数；由 ε'≥s1²/(nm)、δ'≥1/s1、U'≤1、C'=0 推出 innerWalkCost≤√(nm/s1)；√n ≤ n^(5/7)。未证：整数参数取整、Õ 中 log 因子的统一记账、O/Õ 的形式化定义，以及任何实际算法的查询数或运行时间等于该账本；账本是标量代数，不是复杂度定理。",
+      "boundary": "已证：实数账本 threeDistinctnessCost n s1 s2 在 s1=n^(5/7)、s2=n^(4/7) 且 n≥1 时不超过 4·n^(5/7)，并存在满足条件的正实数参数；由 ε'≥s1²/(nm)、δ'≥1/s1、U'≤1、C'=0 推出 innerWalkCost≤√(nm/s1)；√n ≤ n^(5/7)。未证：整数参数取整、Õ 中 log 因子的统一记账、O/Õ 的形式化定义，以及任何实际算法的查询数或运行时间等于该账本；账本是标量代数，不是复杂度定理。 `threeDistinctnessTimeCost_optimal` 也给出 4·n^(5/7) 的标量界，但 `threeDistinctnessTimeCost` 定义为同一个查询账本，尚未由实际时间账证明带 m 的更新项可吸收。另缺 Theorem 5.4 的分区空间和归属查询时间。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -233,6 +233,11 @@
           "file": "Qatlib/Papers/QWalk3Dist13/MainResults/TimeDataStructure/Section5Time.lean",
           "fqn": "Qatlib.Papers.QWalk3Dist13.MainResults.TimeDataStructure.theorem_5_10_checking_time_dominated",
           "note": "checkingTime n ≤ n^(5/7)·skipListOpTime n（n≥1），即 Õ(√n) 被最终预算支配；支配对象是声明的时间账本。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QWalk3Dist13.MainResults.SourceModel.threeDistinctnessTimeCost_optimal",
+          "note": "定理 5.1 的纯标量最优化，时间账本定义复用查询账本。尚未从执行中推导或吸收带 m 的时间开销。"
         }
       ],
       "rank": "C",
@@ -307,20 +312,8 @@
       "target": "按固定 v1 核对数学目标：Thm 3.1（coin-dependent 数据结构的量化 walk 以有界误差找到 marked 元素，代价 S+ε^(-1/2)(δ^(-1/2)U+C)）；Thm 3.3（嵌套更新组合代价）；Lemma 4.4（|ψ(S2,S2')⟩ 对边对称）；Thm 4.2 的三分划成功概率 Ω(1)；以及 Thm 4.1/5.1 的 3-Distinctness 结论。"
     },
     "resource": {
-      "boundary": "已证：setup、checking、S' 的代价表达式被给出；k≤m 次 O(log m) 操作之和 ≤ m·Õ(1)，由此得到 Thm 5.7/5.8 与 Cor 5.9 的 Õ(m) 形式；setup 时间的 log 因子被吸收为 2(s1+s2√(n/s1))·Õ(1)；inner walk 在参数界下 ≤√(nm/s1)。未证：任何实现的实际查询数或运行时间；零查询结论来自被定义为 0 的计数器而非线路账本；skip-list 的插入/删除与其随机化未实现；Õ 记号与 log 因子未形式化。",
+      "boundary": "对给定反射族和单步符号费用，已证明嵌套放大的求和费用不超过 198 倍原文公式。给定每类至多 m 次的 skip-table 记账，已证明两类操作合计不超过 2m 倍单操作费用。零查询计数来自常数定义。尚缺实际外层与内层步骤的可执行查询账、skip-table 导出的操作上界、分区存储与归属查询账以及带 polylog 的实际总时间。",
       "covered_by": [
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/QWalk3Dist13/MainResults/OuterWalk/Section4Core.lean",
-          "fqn": "Qatlib.Papers.QWalk3Dist13.MainResults.OuterWalk.corollary_4_7_T_eq_zero",
-          "note": "localDiffusionSwapQueries 被定义为 0，因此等式为 rfl；仅记录源文数值，不构成可执行零查询证据。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/QWalk3Dist13/MainResults/OuterWalk/Section4Costs.lean",
-          "fqn": "Qatlib.Papers.QWalk3Dist13.MainResults.OuterWalk.theorem_4_2_setup_queries",
-          "note": "outerSetupQueries 定义为 s1+s2√(n/s1)，定理为 rfl；未实现起始态制备。"
-        },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/QWalk3Dist13/MainResults/TimeDataStructure/Section5Time.lean",
@@ -332,14 +325,19 @@
           "file": "Qatlib/Papers/QWalk3Dist13/MainResults/TimeDataStructure/Section5Time.lean",
           "fqn": "Qatlib.Papers.QWalk3Dist13.MainResults.TimeDataStructure.theorem_5_4_setup_time",
           "note": "在 0<s1≤n、s2≥0 下给出 outerSetupTime ≤ 2(s1+s2√(n/s1))·setupOpTime n，是实数不等式，不是构造出的 setup 过程。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QWalk3Dist13.MainResults.SearchFramework.theorem_3_3",
+          "note": "给定反射与单步费用合同，证明嵌套放大求和费用的统一上界。"
         }
       ],
       "rank": "C-",
-      "target": "按源文单位核对（查询模型与 Section 5 的 skip-table 操作时间）：S_C=Õ(s1+s2√(n/s1))、S'=O(s1)、inner=Õ(√(nm/s1))、C=Õ(√n)、T=0（Thm 4.5/4.6/Cor 4.7）；时间侧 T=Õ(m)、setup Õ(s1+s2√(n/s1))、checking Õ(√n)。"
+      "target": "按源文单位核对（查询模型与 Section 5 的 skip-table 操作时间）：S_C=Õ(s1+s2√(n/s1))、S'=O(s1)、inner=Õ(√(nm/s1))、C=Õ(√n)、T=0（Thm 4.5/4.6/Cor 4.7）；时间侧 T=Õ(m)、setup Õ(s1+s2√(n/s1))、checking Õ(√n)。 计入 Theorem 5.4 的分区存储 Õ(s1) 和单个索引归属查询时间 Õ(1)。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

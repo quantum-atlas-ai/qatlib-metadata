@@ -115,21 +115,25 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit",
+        "resource"
       ],
       "id": "c012",
       "kind": "lemma",
-      "locator": "arXiv:1104.4468v1, Section 2.1, Claim 2.5 (483.md lines 108-112): 'Let f be a function. Then Q_ε(F) ≤ Q^c_ε(F) ≤ 2 Q_{1-√(1-ε)}(F).' (proof follows, ending at line 136)",
-      "statement": "For any function f: Q_ε(F) ≤ Q^c_ε(F) ≤ 2·Q_{1-√(1-ε)}(F)."
+      "locator": "arXiv:1104.4468v3, §2.1, Claim 2.5 and proof, PDF pp. 5–6",
+      "statement": "For any function f: Q_ε(F) ≤ Q^c_ε(F) ≤ 2·Q_{1−√(1−ε)}(F). The proof copies the output into a fresh register and applies the adjoint of the original algorithm, using 2Q calls for an original word with Q calls."
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit",
+        "resource"
       ],
       "id": "c013",
       "kind": "lemma",
-      "locator": "arXiv:1104.4468v1, Section 2.1, Claim 2.6 (483.md lines 140-168): 'Q^c_{(1-√(1-ε))/2+ε/4}(F) ≤ Q^c_ε(σ_f) ≤ 2 Q_{(1-√(1-ε))/2}(F)' (SWAP-test and phase-gate proof)",
-      "statement": "For any boolean function f: Q^c_{(1-√(1-ε))/2+ε/4}(F) ≤ Q^c_ε(σ_f) ≤ 2·Q_{(1-√(1-ε))/2}(F)."
+      "locator": "arXiv:1104.4468v3, §2.1, Claim 2.6 and proof, PDF p. 6",
+      "statement": "For any Boolean function f: Q^c_{(1−√(1−ε))/2+ε/4}(F) ≤ Q^c_ε(σ_f) ≤ 2·Q_{(1−√(1−ε))/2}(F). The upper direction applies an output phase between the original algorithm and its adjoint, using 2Q calls for an original word with Q calls."
     },
     {
       "aspects": [
@@ -212,10 +216,9 @@
       "target": "论文的核心结论是随副本数 k 与参数 δ、μ、K 变化的查询复杂度下界：Q_{1-δ^{k/2}}(f^{(k)}) = Ω(k·Q_{1/4}(f))、XOR 形式 Ω(kδ·Q_{1/4}(f))，以及阈值形式 Pr[|X| ≥ μk] ≤ exp(k/K − k·D(μ‖(1+√δ)/2))；计量单位是 ε-误差量子查询算法的 oracle 调用次数，原文未陈述门数、量子比特或空间复杂度。"
     },
     "circuit": {
-      "boundary": "两处构造均未形式化：Lean 中没有 copy-and-uncompute 寄存器过程、没有相位门夹层与重叠引理；Claim 2.5/2.6 仅作为原文 Claim c012、c013 记录，无定理绑定，故该维度没有形式锚点。",
-      "covered_by": [],
+      "boundary": "The public source-word library evaluates reversed adjoints and concatenations. The output copy into a fresh register, the output-controlled phase and the SWAP-test reductions have yet to be connected to the source functions and their overlap guarantees.",
       "rank": "D",
-      "target": "两处寄存器层构造：Claim 2.5 通过复制输出寄存器并用 A_x^{-1} 反计算把非相干算法（成功 1−η）转为相干算法（成功 (1−η)^2，查询数为 2Q）；Claim 2.6 把输出寄存器上的相位门夹在 A_x 与 A_x^{-1} 之间得到相位计算算法（成功 (1−2η)^2，查询数 2Q），并显式计算寄存器顺序与重叠。"
+      "target": "Claims 2.5 and 2.6 construct the copy-and-uncompute and output-phase-and-uncompute words, and analyze the target-state overlap. Claim 2.6 also uses a SWAP-test reduction for its other direction."
     },
     "math": {
       "boundary": "已形式化：第 3.3 节三条经典矩不等式——lemma_3_11、claim_3_12、corollary_3_13，以及逆矩在乘积分布下的乘性 prod_inv_moment；另有 V=I 情形的 Gram 重叠预算 sourceGram_overlap_budget / sourceGram_unitary_L2_of_cert（常数为 2√(2ε) 与 √(2ε)，弱于原文 2√ε）。未覆盖：Madv 的张量合成与乘性、推论 3.17 的比较、Q ≥ Madv 主线、定理 4.1/4.2、定理 5.5 及推论 5.2/5.3/5.6；原文常数 1/8000 与 1/8 不出现在任何 Lean 陈述中。",
@@ -240,18 +243,21 @@
       "target": "黑盒查询模型下，对有限集 D、E 与 f: D → E（定义域为 D^n 的子集），定理 1.1 给出 Q_{1-δ^{k/2}}(f^{(k)}) ≥ (k ln(3δ/2)/8000)·Q_{1/4}(f)（2/3 ≤ δ ≤ 1）；引理 1.2 与推论 5.3 给出布尔情形的 XOR 形式 Q_{(1-δ^{k/2})/2}(⊕∘f^{(k)}) ≥ (kδ/8000)·Q_{1/4}(f)；定理 5.5 给出阈值界 Pr[|X| ≥ μk] ≤ exp(k/K − k·D(μ‖(1+√δ)/2))；证明主线是 Madv(σ) ≥ λ·Adv*(σ)/2（推论 3.17）与第 4 节合成定理，经第 3.3 节经典矩不等式组合得到。"
     },
     "resource": {
-      "boundary": "Lean 中未建模：Q_ε 是对计数 SourceWord 的 sInf，不存在两倍放大或摊还代价陈述；与该维度最接近的仅是 SourceWord 模型的计数记账（sourceGram_word_cert 以 2·调用次数作为合法字引起的 Gram 变化预算），属形式化装置而非已证代价定理。",
+      "boundary": "The shared counted source-word model proves exact additivity of the call count under concatenation and preservation under adjoint reversal. Inserting a fixed non-query copy or phase letter therefore preserves the sum of the forward and reverse counts, giving 2Q under that accounting. The concrete gates, target-overlap proofs and the corresponding implications for minimal query complexity remain open.",
       "covered_by": [
         {
-          "fqn": "Qatlib.Concepts.GramQueryCore.LowerBoundTools.sourceGram_word_cert"
+          "fqn": "Qatlib.Concepts.GramQueryCore.LowerBoundTools.sourceWordCalls_append"
+        },
+        {
+          "fqn": "Qatlib.Concepts.GramQueryCore.LowerBoundTools.sourceAdjointWord_calls"
         }
       ],
-      "rank": "D",
-      "target": "原文只计 oracle 调用：Claim 2.5/2.6 断言相干化把查询数恰好乘 2，成功概率换算为 η ≥ 1−√(1−ε) 与 η ≥ (1−√(1−ε))/2；未给出逻辑门、量子比特或工作空间预算，时间-空间权衡只以引用 [KSdW07]、[ASdW06] 形式出现。"
+      "rank": "C-",
+      "target": "Count the oracle calls in the compute–copy/phase–uncompute constructions of Claims 2.5–2.6 and couple each doubled count to the corresponding coherent error bound."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -272,6 +278,24 @@
         "locator": "§3.4, Claim 3.14 proof, final sentence (483.md line 438; PDF p.11)"
       },
       "summary": "v1 §3.4 Claim 3.14 证明末句印作 “The right hand side tends to b = Adv*(σ) in the limit γ → 1”：显示式 ln((1+γd)/(1+γ(d−b)))/ln(1+γ) 在 γ→0（即 c=1+γ→1）时一阶展开为 γb/γ → b；取 γ=1 时该值等于 ln((1+d)/(1+d−b))/ln2，一般并不等于 b（例如 d=2、b=1 时 ≈ 0.585）。正确极限应为 γ→0；紧随其后的正文 “we can only use this statement in the limit c → 1” 亦印证原意为 c→1 即 γ→0。"
+    },
+    {
+      "assessment": {
+        "basis": "The next display uses (−1)^{j+f(x)} on |j⊕f(x)⟩. Multiplication by (−1)^b yields that coefficient, whereas a global (−1)^{f(x)} would have the same sign for both output values and would itself depend on the oracle input.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c013"
+      ],
+      "classification": "typo",
+      "id": "e002",
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1104.4468v3#page=6"
+        ],
+        "locator": "arXiv:1104.4468v3, §2.1, Claim 2.6, PDF p. 6"
+      },
+      "summary": "The phase-gate description uses f(x) in the phase of every output basis state. The intended fixed output gate applies (−1)^b to the basis state |b⟩."
     }
   ],
   "id": "QDirectProd11",
@@ -508,6 +532,22 @@
       "claims": [],
       "fqn": "Qatlib.Papers.QDirectProd11.MainResults.Model.StateGenerationProblem.targetNormalized",
       "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c012",
+        "c013"
+      ],
+      "fqn": "Qatlib.Concepts.GramQueryCore.LowerBoundTools.sourceWordCalls_append",
+      "note": "Counted-word ingredient for summing the forward and reverse oracle ledgers around a fixed gate."
+    },
+    {
+      "claims": [
+        "c012",
+        "c013"
+      ],
+      "fqn": "Qatlib.Concepts.GramQueryCore.LowerBoundTools.sourceAdjointWord_calls",
+      "note": "The adjoint word has exactly the forward word's oracle count, supplying the second contribution to the 2Q budget."
     }
   ],
   "title": "A strong direct product theorem for quantum query complexity",

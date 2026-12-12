@@ -171,19 +171,13 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Theorem 1.3 已在 source-word 模型证真上下界。已有任意有限输入和输出字母表的常数比较、及分块输入的负权对抗组合方向。仍缺把这些声明接到 Cor. 1.4 的印刷对数预算、Theorem 1.5 的同一非加权全布尔查询接口、以及三个源算法各自的计费与成功保证。",
+      "boundary": "真正双向的 Adv 与 Q 比较来自共享 source-word 定理。另有公式输入位模型的真实 O(W) 上界及共享的带费用 adversary 组合两方向。有限候选列表的最小值性质只证明自身低于某成员，未给任意程序的 Ω(Adv)；同源组合、Cor. 1.4 接口与三算法逐项计费仍缺。",
       "covered_by": [
         {
           "coverage": "equivalent",
           "file": "Qatlib/Concepts/ConversionCore/WitnessCompile/FunctionEvaluationAdversaryAlgQuan.lean",
           "fqn": "Qatlib.Concepts.ConversionCore.WitnessCompile.functionEvaluationAdversaryAlgorithm",
           "note": "类型见 math 维：sourceAdversary ≤ c*sourceFunctionQ 且 sourceFunctionQ ≤ c*sourceAdversary，统一常数 c，对所有有限输入/输出字母表成立。即 Theorem 1.3 的 Θ，且对有限字母表强于 Cor 1.4 的 log 因子界。"
-        },
-        {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/ReflectQuery10/MainResults/QueryComparisonReflection.lean",
-          "fqn": "Qatlib.Papers.ReflectQuery10.MainResults.thresholdGoal_complete",
-          "note": "类型：∀ (n m : ℕ) (hn : 0 < n) (input : X → Fin n → Bool) (f : X → Bool) (v : X → Fin n → Fin m → ℂ) (W : ℝ), SourceDualFeasible input f v W → 1 ≤ W → (∃ r>0 P : SourceProgram X, QueryCount P.circuit ≤ 1000000*Nat.ceil W ∧ P.DecidesWithSuccess (2/3)) ∧ (∀ (r : ℕ) (M : List (SourceProgram X)) (P : SourceProgram X), P ∈ M → P.DecidesWithSuccess (2/3) → ∀ h : ∃ k, k ∈ sourceQueryCounts M (2/3), sourceMinQueries M (2/3) h ≤ QueryCount P.circuit)。算法上界与所有程序最小查询下界同时落地，即查询复杂度的 Θ 计价形式。"
         },
         {
           "coverage": "restricted",
@@ -208,13 +202,19 @@
           "file": "Qatlib/Concepts/AdversaryBounds/AdvDuality/GeneralAdversarySdpDuality.lean",
           "fqn": "Qatlib.Concepts.AdversaryBounds.AdvDuality.source_adversary_composition_upper",
           "note": "实矩阵负权对抗值在正成本、非恒定与有限权重条件下的组合上界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ReflectQuery10/MainResults/QueryComparisonReflection.lean",
+          "fqn": "Qatlib.Papers.ReflectQuery10.MainResults.clause85_complete",
+          "note": "From a feasible Boolean witness with W≥1, returns an actual 2/3-correct program with explicit O(W) query and macro-gate bounds."
         }
       ],
       "rank": "B",
       "target": "Theorem 1.3 的 Q(f)=Θ(Adv±(f))；Corollary 1.4 的 Q=Ω(Adv±) 与 Q=O(Adv±·log|C|·log|E|)；Theorem 1.5 的 Q(f∘g)=Θ(Q(f)Q(g))；§2 三个算法各 O(W) 查询。"
     },
     "circuit": {
-      "boundary": "构造与 Algorithm 2 的完整计数线路已闭合：sourceTrial 构造酉 bit-query 线路，QueryCount=2⌈100W⌉、GateCount=2⌈100W⌉+2，且每个 x 上 Run 精确等于源均匀受控 power 的 Hadamard 读出，true≥9/10、false≤3/5。剩余：Algorithm 3 只有 barePowerScore 的 Born 分数模型（true 界），无 QueryCount 线路；Algorithm 1 无相位估计 instrument 消费者；Δ 的 CS 正规形只给结构，不给门分解（与原文边界一致）。",
+      "boundary": "已构造两反射与 Algorithm 2 的实际酉 bit-oracle 线路、随机幂读出和保证。Algorithm 1 的相位估计 instrument 尚缺，Algorithm 3 只有 Born 测量模型及真输入界，缺实际计数线路与非平凡函数的假输入正确性。",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -233,19 +233,13 @@
           "file": "Qatlib/Concepts/QueryComplexity/Reflections/ReflectionsPhaseBridge.lean",
           "fqn": "Qatlib.Concepts.QueryComplexity.Reflections.reflections_source_full_cs",
           "note": "类型：∀ (input : X → Fin n → Bool) (f : X → Bool) (v : X → Fin n → Fin m → ℂ) (W : ℝ), ∃ Δ, IsOrthogonalProjector Δ ∧ (∀ z, adjacency input f v W *ᵥ z = 0 ↔ Δ *ᵥ z = z) ∧ ∀ x, ∃ (a b c d k : ℕ) (t : Fin k → ℝ) (V : Matrix (Vertex X f n m) (CSIndex a b c d k) ℂ), (∀ i, 0 < t i ∧ t i < 1) ∧ IsIsometry V ∧ V*Vᴴ = 1 ∧ pixProj input f x = V*csCanonicalP a b c d k*Vᴴ ∧ Δ = V*csCanonicalQ a b c d k t*Vᴴ。给 Lemma 3.5 所需的实际 1D/2D CS 分块，但不含任意两投影的特征向量/相位公式。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/ReflectQuery10/MainResults/BarePowerTest.lean",
-          "fqn": "Qatlib.Papers.ReflectQuery10.MainResults.barePower_true",
-          "note": "类型见 math 维：barePowerScore 定义为 (τ⁻¹)∑_{t<τ}‖(U^{t+1} *ᵥ Ket z) z‖²，对应 Algorithm 3 的 root 态、均匀 power 与顶点测量；只覆盖 true 子句，未形成 Circuit 对象。"
         }
       ],
-      "rank": "B",
+      "rank": "C",
       "target": "§2 的两反射构造（Eq.2.2–2.6）与 Algorithm 1–3 的 oracle 线路：受控 U_x^T（T 均匀于 [⌈100W⌉]）、相位估计 U_x、以及 U_x^T 作用后测顶点；Δ 的线路实现原文明确称 time unclear，不计入线路目标。"
     },
     "math": {
-      "boundary": "核心谱与见证结论已完整：KernelWitnessCorrected 给两条真实非零见证与精确 9/10、1/(9W(W+1))；BipartiteEffectiveGapCorrected 给真输入零特征向量与假输入任意完备正交帧上的 72(1+1/W)c²；ReflectionsPhaseBridge 给真输入固定向量 9/10 与假输入 (2√(6ΘW)+Θ/2)²。剩余：Theorem 3.2 只在补充 ψ≠0 的修正下证明（印刷接口容许零见证反例）；Lemma 3.5 仅有 CS 分解结构块，未给 |v⟩、|v^⊥⟩ 与 e^{±iθ} 的公式；Prop 3.6 假输入的 ≤61% 与 Cor 1.4/Thm 1.5 未证。 已定位源组合上下界所用的有成本负权对抗定理。布尔分块、统一成本及原文查询复杂度的组合仍待接通。",
+      "boundary": "核心两反射构造、源见证、低谱/低相位界及 source-word 中的真实双向对抗复杂度比较已有证明。印刷 Thm. 3.2 须要求见证非零。Lemma 3.5 完整谱公式、Prop. 3.6 非平凡函数的假输入界和布尔组合衔接仍缺。常数零函数下印刷使用的裸幂接受判据存在退化反例。",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -288,43 +282,25 @@
           "file": "Qatlib/Papers/ReflectQuery10/MainResults/BarePowerTest.lean",
           "fqn": "Qatlib.Papers.ReflectQuery10.MainResults.barePower_true",
           "note": "类型：∀ {X : Type} [Fintype X] [DecidableEq X] {n m : ℕ} (input : X → Fin n → Bool) (f : X → Bool) (v : X → Fin n → Fin m → ℂ) (W : ℝ), SourceDualFeasible input f v W → 1 ≤ W → ∀ (Δ : Matrix (Vertex X f n m) (Vertex X f n m) ℂ), IsOrthogonalProjector Δ → (∀ z, adjacency input f v W *ᵥ z = 0 ↔ Δ *ᵥ z = z) → ∀ x, f x=true → (64/100:ℝ) ≤ barePowerScore (twoReflectionUnitary input f x Δ) (Sum.inr (Sum.inl ())) (Nat.ceil (100000*W))。即 Prop 3.6 的 true 子句（第三算法）。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Concepts/AdversaryBounds/AdvDuality/GeneralAdversaryNegativeWeightComposition.lean",
-          "fqn": "Qatlib.Concepts.AdversaryBounds.AdvDuality.source_negative_adversary_composition_lower",
-          "note": "实际分块输入上，非恒定、可观测且坐标成本正时的负权对抗组合下界。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Concepts/AdversaryBounds/AdvDuality/GeneralAdversarySdpDuality.lean",
-          "fqn": "Qatlib.Concepts.AdversaryBounds.AdvDuality.source_adversary_composition_upper",
-          "note": "实矩阵负权对抗值在正成本、非恒定与有限权重条件下的组合上界。"
         }
       ],
-      "rank": "B+",
+      "rank": "B",
       "target": "固定 1005.1601v1：Lemma 2.1 的 signed general-adversary 对偶形式（Eq.2.1）、Lemma 3.1 的 9/10 与 1/(9W(W+1)) 见证、Lemma 3.3 的零特征向量与 72(1+1/W)c² 低谱质量界、Lemma 3.4 的 (2√(6ΘW)+Θ/2)² 相位界、Lemma 3.5 的两投影 Jordan 形式、Theorem 3.2 的 8γ²/δ 谱隙界、Prop 3.6 的 64%/61% 成功概率、Theorem 1.3 的 Θ(Adv±)。"
     },
     "resource": {
-      "boundary": "Algorithm 2 的精确付费计数已证（2⌈100W⌉ oracle calls、2⌈100W⌉+2 gates，且相干存储均匀 power 得到源的平均读出）；source-word 双侧 Θ 给出统一常数的调用计数与所有程序的最小查询下界。剩余：Algorithm 1 的相位估计查询数（含 log(1/δe) 因子）未打包；Algorithm 3 的 ⌈10⁵W⌉ 只在 Born 分数模型中出现，未形成带 QueryCount 的线路；原文称 10⁵ 可降三个数量级，该参数化未形式化。",
+      "boundary": "Algorithm 2 的相干实现恰用 2⌈100W⌉ bit-oracle queries 与 2⌈100W⌉+2 个宏门，另有真实程序的 O(W) 调用上界。源随机 T 的迭代数和受控实现的 bit-oracle 次数分开。Algorithms 1、3 的各自源计费及正确性没有接通。",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/ReflectQuery10/MainResults/RandSchedule.lean",
           "fqn": "Qatlib.Papers.ReflectQuery10.MainResults.RandSchedule.sourceTrial",
-          "note": "类型见 circuit 维：QueryCount C = 2*⌈100W⌉、GateCount C = 2*⌈100W⌉+2。相对源 Algorithm 2 的随机 T（平均 50W、最大 100W 查询），库以 2 倍常数实现相干平均；属 restricted 而非逐字 same-unit 等价。"
-        },
-        {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/ReflectQuery10/MainResults/QueryComparisonReflection.lean",
-          "fqn": "Qatlib.Papers.ReflectQuery10.MainResults.thresholdGoal_complete",
-          "note": "类型见 asymptotic 维：给出 QueryCount ≤ 1000000*⌈W⌉ 的算法与 sourceMinQueries 的下界，即查询复杂度的双侧计价；常数 10⁶ 是显式常数，非源 §2 的 O(W)。"
+          "note": "The coherent uniform-power implementation uses exactly 2⌈100W⌉ bit-oracle calls and 2⌈100W⌉+2 macro gates. The source random exponent is sampled from 1…⌈100W⌉; this is a different schedule and unit."
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Concepts/QueryComplexity/Reflections/TwoReflectionQueryAlgorithmRefl.lean",
-          "fqn": "Qatlib.Concepts.QueryComplexity.Reflections.twoReflectionQueryAlgorithm",
-          "note": "类型见 asymptotic 维：QueryCount C ≤ 1000000*⌈W⌉、GateCount C ≤ 10000000*⌈W⌉。给出 O(W) 查询/门计费的常数形式，但未覆盖 Alg1 的 log(1/δe) 与 Alg3 的 10⁵W。"
+          "file": "Qatlib/Papers/ReflectQuery10/MainResults/QueryComparisonReflection.lean",
+          "fqn": "Qatlib.Papers.ReflectQuery10.MainResults.clause85_complete",
+          "note": "From a feasible Boolean witness with W≥1, returns an actual 2/3-correct program with explicit O(W) query and macro-gate bounds."
         },
         {
           "coverage": "equivalent",
@@ -333,12 +309,12 @@
           "note": "类型见 math 维：第三分量为 sourceWordCalls C ≤ Nat.ceil (c*W) 且成功概率≥2/3 的合法 source word，对应 'Q(f) 由 Adv± 计费' 的通用上界。"
         }
       ],
-      "rank": "B-",
+      "rank": "C",
       "target": "以 oracle 查询计数：三个算法各 O(W) 查询；Algorithm 1 为 O((1/δp)log(1/δe)) 次受控 V 应用（δp=1/(100W), δe=1/10），Algorithm 2 的 T≤⌈100W⌉，Algorithm 3 的 T≤⌈10⁵W⌉；以及 Q(f) 作为查询复杂度的计量。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -372,6 +348,35 @@
         "locator": "Theorem 3.2 ([Rei09a, Theorem 8.7]), Eqs. (3.2)-(3.3), arXiv:1005.1601v1"
       },
       "summary": "Theorem 3.2 as printed omits any nondegeneracy hypothesis on the witness psi. With psi = 0 and any delta > 0 the hypotheses hold vacuously (the overlap inequality reads 0 >= 0) while the conclusion fails on the zero graph, so the printed interface has a false boundary case. Adding psi != 0 restores the true 8 gamma^2 / delta bound; the paper applies the theorem only with a genuine nonzero witness from Lemma 3.1, so its own use is unaffected."
+    },
+    {
+      "assessment": {
+        "basis": "With a constant-zero one-bit instance, null witness space, and W=1, the cross-output feasibility conditions are vacuous. The actual graph has an invertible two-vertex adjacency and Δ=0; Π_x=I. Thus U_x=−I and the normalized root returns with probability one for every sampled power, including the written horizon. The audited interface includes this degenerate case.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c014",
+        "c019"
+      ],
+      "classification": "counterexample",
+      "id": "e002",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/ReflectQuery10/MainResults/BareAudit.lean",
+          "fqn": "Qatlib.Papers.ReflectQuery10.MainResults.BareAudit.falseBoundFails"
+        },
+        {
+          "file": "Qatlib/Papers/ReflectQuery10/MainResults/BareAudit.lean",
+          "fqn": "Qatlib.Papers.ReflectQuery10.MainResults.BareAudit.univFalseBound"
+        }
+      ],
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1005.1601v1"
+        ],
+        "locator": "PDF pp. 4–5, Lemma 2.1, Eqs. (2.2)–(2.6) and Algorithm 3; p. 9 Proposition 3.6"
+      },
+      "summary": "The false-input bound of Proposition 3.6 needs a separate constant-zero case."
     }
   ],
   "id": "ReflectQuery10",
@@ -821,7 +826,30 @@
         "c008",
         "c022"
       ],
-      "fqn": "Qatlib.Papers.ReflectQuery10.MainResults.thresholdGoal_complete"
+      "fqn": "Qatlib.Papers.ReflectQuery10.MainResults.thresholdGoal_complete",
+      "note": "The first conjunct is a feasible-witness O(W) algorithm. The second compares a finite list minimum to a member and does not supply an adversary query lower bound."
+    },
+    {
+      "claims": [
+        "c008",
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.StateConvLee10.QueryEval.source_function_queries",
+      "note": "Genuine two-sided comparison for finite alphabet queries in the shared source-word model."
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Concepts.AdversaryBounds.AdvDuality.source_negative_adversary_composition_lower",
+      "note": "Lower bound for the negative-adversary composition at positive block costs."
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Concepts.AdversaryBounds.AdvDuality.source_adversary_composition_upper",
+      "note": "Upper bound for the negative-adversary composition at positive block costs."
     }
   ],
   "title": "Reflections for quantum query algorithms",

@@ -556,19 +556,19 @@
       "target": "Theorem 1.1：对 Λ ⊂ Z^D（n≥1 站点，固定 D、每站点 qubit 数、support 大小 κ、diam∞ r_*、incidence d_inc、jump 重数 μ_*）上的静态有限程 GKSL 生成元 L(ρ) = −i[H,ρ] + Σ_{e,μ}(L_{eμ}ρL_{eμ}† − ½{L_{eμ}†L_{eμ},ρ})，H = Σ_e H_e，元素属 Q+iQ、跳跃可非对易；λ = max_x Σ_{e∋x} λ_e、a = λT、X = max{2, n(1+a)/ϵ}。目标：任意有理 T>0 与 0<ϵ<1，经典构造 CPTP 信道 Φ̃_T 使 ‖Φ̃_T − e^{TL}‖_⋄ ≤ ϵ；配套 Theorem 3.4（共享真空 Gram 界 ‖I−M‖ ≤ e^ζ−1 及列界 ≤ √(2(e^ζ−1))）、Theorem 3.7（ν = 2·7^D+4、Σ_* = νλτv_*、Σ_b a_b² ≤ νΣ_*/4）、Theorem 5.1（‖[(Ŵ_C)^c − W_C^c] I_P Y‖ ≤ η）与 Theorem 6.1（三类 Ω_D 下界）。⋄ 范数为有限维算子代数上的完全有界范数，误差对未触碰参考一致。"
     },
     "resource": {
-      "boundary": "唯一完整覆盖是 Lemma C.1 的计费核心：MultiplicityAccounting.expanded_error_le 给出展开电路误差 Σ_ℓ n_ℓη_ℓ，gate_count_eq 给出 G = Σ_ℓ n_ℓ s_ℓ（以 List.count 表示 n_ℓ），二者均为条件于给定 s_ℓ、η_ℓ 的精确计数。其余全部未开始：Theorem 1.1 的四项预算、Theorem 5.1 的 Z_*^10/Z_*^6/H_host Z_*^10、Eq. (11)/(15)/(43) 的 N_0、M、r、u、q、K_call、C_cap 预算、Lemma 5.2 的 O(C_cap²(w_b+1)+(C_cap+1)P_C(w_b+1))、Lemma 5.3 的 O(s+t)、Lemma 5.8 的 (6H+1)g、Lemma C.2 的 O((1+log(1/ξ))⁴)、Table 8 的 6H+1 路由乘子，以及 Theorem 6.1 的门数下界。",
+      "boundary": "Lemma C.1 的现有声明证明给定替换长度时的精确门数小计 ∑ℓ nℓsℓ 和给定单次误差时的展开词误差界。原文门数另加 G_exact。具体旋转合成、最近邻路由以及整体 G、d_NN、Q_peak、N_fresh 预算和门数下界尚缺。",
       "covered_by": [
         {
-          "coverage": "full",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/ShallowLind26/ShallowSim/MultiplicityAccounting.lean",
           "fqn": "Qatlib.Papers.ShallowLind26.ShallowSim.MultiplicityAccounting.expanded_error_le",
-          "note": "类型: {σ : Type*} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (A C : σ → E →L[ℂ] E) (η : σ → ℝ) (hA : ∀ (l : σ) (v : E), ‖A l v‖ = ‖v‖) (hC : ∀ (l : σ) (v : E), ‖C l v‖ = ‖v‖) (herror : ∀ (l : σ) (v : E), ‖A l v - C l v‖ ≤ η l * ‖v‖) : ∀ (L : List σ) (v : E), ‖actualProd A L v - idealProd C L v‖ ≤ (L.map η).sum * ‖v‖。原文: Lemma C.1 误差半，p.55。边界: 每类型单次误差为假设；路由与控制的 G_exact 计数不在其中。"
+          "note": "Lemma C.1 error half on given per-type errors. The statement is a pointwise product-norm estimate and does not count gates."
         },
         {
-          "coverage": "full",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/ShallowLind26/ShallowSim/MultiplicityAccounting.lean",
           "fqn": "Qatlib.Papers.ShallowLind26.ShallowSim.MultiplicityAccounting.gate_count_eq",
-          "note": "类型: {σ : Type*} [Fintype σ] [DecidableEq σ] (s : σ → ℕ) (L : List σ) : (L.map s).sum = ∑ l : σ, L.count l * s l。原文: Lemma C.1 门数半，p.55。边界: 精确计数身份；未提供任何具体 s_ℓ 或分层预算。"
+          "note": "Exact replacement-gate subtotal from the list of rotation occurrences, given saved per-type lengths. Lemma C.1 adds G_exact for unchanged exact gates, which is outside this declaration."
         }
       ],
       "rank": "C-",
@@ -576,7 +576,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -589,20 +589,7 @@
     "version": "v1"
   },
   "summary": "研究问题：如何设计量子算法高效模拟常数维格点上的时间无关、有限程 Lindblad 动力学（允许非对易跳跃算符），在 diamond 范数下以 ϵ 精度近似整段演化信道 Φ̃_T（‖Φ̃_T − e^{TL}‖_⋄ ≤ ϵ），并使门数与空间–时间体积成正比、深度与演化时间成正比，仅多出 polylog 因子。\n\n方法：把 HHKL 型空间分解推广到开放系统。核心障碍是耗散演化没有系统上的物理逆，因此酉情形中用于修正重叠的可逆修正失去意义；作者改为在每一短时段共同的酉膨胀中做修正，并用永久 bath 标签保证重叠限制及其伴随作用于同一环境寄存器。从共同真空出发、对碰撞网格一致的局部性估计给出在对数直径区域上的常数层并行分解；前期修正会使后续 bath 被占据并与系统纠缠，作者用环境态占据数的指数界控制这些实际输入，使局部因子可在其上相干模拟；再借助量子转导器与二进制周期地址压缩含大量周期的碰撞表示，把局部代价降到 polylog。\n\n主要结果：Theorem 1.1 给出构造性信道与资源上界 G ≤ C_D n(1+λT)(1+log X)^{16D+4}、d_NN ≤ C_D(1+λT)(1+log X)^{16D+4}、Q_peak ≤ C_D n(1+log X)^{6D}、N_fresh ≤ C_D n(1+λT)(1+log X)^{6D}，其中 X = max{2, n(1+λT)/ϵ}，C_D 仅依赖固定的局部参数与门集；证明链的关键中间结果是共享环境局部性（Theorem 3.4）、局部模拟输入的占据界（Theorem 3.7）与单个局部因子的相干模拟（Theorem 5.1）。下界方面，Theorem 6.1 用 H = 0 的纯耗散静态有理生成元族给出 d_wc = Ω_D(min{L_side, R_1(θ,E)})、G_wc^adaptive = Ω_D(n min{L_side, θ})、G_wc^fixed = Ω_D(n min{L_side, R_{D+1}(θ,E)})，在达到格点直径之前与上界的时间与体积主项在 polylog 因子内匹配。",
-  "supplemental_results": [
-    {
-      "aspects": [
-        "resource"
-      ],
-      "basis": {
-        "locator": "arXiv:2610.05362v1, Lemma C.1 (p.55)",
-        "note": "The counting half of Lemma C.1; the operator-norm half is recorded on claim c042. The Lean statement is pure list arithmetic and does not include the additive G_exact term."
-      },
-      "id": "s001",
-      "scope": "Exact count identity only; no concrete per-type lengths and no total circuit budget are supplied.",
-      "statement": "For a list L of rotation types with per-type saved gate length s, the total saved gate count equals the sum over types of the occurrence count times the length, (L.map s).sum = sum_l List.count l * s l."
-    }
-  ],
+  "supplemental_results": [],
   "theorem_bindings": [
     {
       "claims": [
@@ -815,9 +802,10 @@
       "fqn": "Qatlib.Papers.ShallowLind26.ShallowSim.MultiplicityAccounting.expanded_error_le"
     },
     {
-      "claims": [],
-      "fqn": "Qatlib.Papers.ShallowLind26.ShallowSim.MultiplicityAccounting.gate_count_eq",
-      "supplemental": "s001"
+      "claims": [
+        "c042"
+      ],
+      "fqn": "Qatlib.Papers.ShallowLind26.ShallowSim.MultiplicityAccounting.gate_count_eq"
     },
     {
       "claims": [
