@@ -11,7 +11,8 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "resource",
+        "asymptotic"
       ],
       "id": "c001",
       "locator": "Main result: parity requires at least N/2 applications of U_f",
@@ -21,7 +22,8 @@
       "aspects": [
         "math",
         "circuit",
-        "resource"
+        "resource",
+        "asymptotic"
       ],
       "id": "c002",
       "locator": "Main result: optimal parity algorithm (N/2 queries; (N+1)/2 for odd N)",
@@ -30,7 +32,8 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "resource",
+        "asymptotic"
       ],
       "id": "c003",
       "locator": "Main result: N-th iterate requires at least N/2 queries",
@@ -56,32 +59,47 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "resource",
+        "asymptotic"
       ],
       "id": "c006",
       "locator": "Section I, p.1: classical exact parity requires N evaluations",
       "statement": "Without information about f, a classical exact evaluation of its parity requires all N function values: an unread address can be changed while preserving the observed transcript and reversing parity."
+    },
+    {
+      "aspects": [
+        "resource",
+        "circuit"
+      ],
+      "id": "c007",
+      "kind": "bound",
+      "locator": "§II, p. 2, last paragraph following Eq. (7)",
+      "statement": "If the output is copied and the work is reset by running the evaluation in reverse, one application of U_f can be charged as two evaluations of f."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "以原文给定的 U_f 为量子查询单位，正偏差也要求至少 ⌈N/2⌉ 次，精确量子构造达到该值。",
+      "boundary": "任意正 N 的量子正偏差下界、同数零误差上界、经典逐输入下界，以及对置换族的迭代下界均成立。后者以困难置换子族给出最坏情形下界。",
       "covered_by": [
         {
+          "file": "Qatlib/Papers/ParityLimit98/MainResults/LowerBound/PhysicalReadout.lean",
           "fqn": "Qatlib.Papers.ParityLimit98.MainResults.LowerBound.physical_positive_bias_query_bound"
         },
         {
+          "file": "Qatlib/Papers/ParityLimit98/MainResults/OptimalAlgorithm.lean",
           "fqn": "Qatlib.Papers.ParityLimit98.MainResults.OptimalAlgorithm.parity_sharp_query_complexity"
         },
         {
+          "file": "Qatlib/Papers/ParityLimit98/MainResults/IteratedFunction/ActualLowerBound.lean",
           "fqn": "Qatlib.Papers.ParityLimit98.MainResults.IteratedFunction.iterate_computation_requires_half_queries"
         },
         {
+          "file": "Qatlib/Papers/ParityLimit98/MainResults/LowerBound/ClassicalComparator.lean",
           "fqn": "Qatlib.Papers.ParityLimit98.MainResults.LowerBound.classical_parity_query_lower"
         }
       ],
       "rank": "A",
-      "target": "验证输入规模 N 下的最优奇偶性查询界、置换迭代的线性查询下界及经典下界。"
+      "target": "N 个输入的量子奇偶性紧查询数为 ⌈N/2⌉，经典确定性至少 N 次。2N 点上的 N 次迭代需要至少 ⌈N/2⌉ 次置换查询。"
     },
     "circuit": {
       "boundary": "锁定库给出完整 bit/phase 框架语义、对任意 N 的零误差成对算法，以及 §V 的已知移位代换。待核验的是 §IV 式 (22)–(24) 的指定双循环和其末态等式。",
@@ -131,24 +149,39 @@
       "target": "验证奇偶性判定的量子下界、可达构造、置换迭代归约和确定性经典对照。"
     },
     "resource": {
-      "boundary": "同一实际正确量子词中，偶数 N 用 N/2 次，奇数 N 用 (N+1)/2 次。§II 的可逆实现说明涉及另一层的 f 求值口径。",
+      "boundary": "同一正确门词在偶 N 用 N/2 次、奇 N 用 (N+1)/2 次 U_f。共享模块给出可逆块的复位语义，尚缺将该块替换到实际奇偶性词并按正逆各一次计 f 求值的费用证明。",
       "covered_by": [
         {
+          "file": "Qatlib/Papers/ParityLimit98/MainResults/OptimalAlgorithm.lean",
           "fqn": "Qatlib.Papers.ParityLimit98.MainResults.OptimalAlgorithm.parity_optimal_construction"
         },
         {
+          "file": "Qatlib/Papers/ParityLimit98/MainResults/OptimalAlgorithm.lean",
           "fqn": "Qatlib.Papers.ParityLimit98.MainResults.OptimalAlgorithm.parity_optimal_even_half"
         },
         {
+          "file": "Qatlib/Papers/ParityLimit98/MainResults/OptimalAlgorithm.lean",
           "fqn": "Qatlib.Papers.ParityLimit98.MainResults.OptimalAlgorithm.parity_optimal_odd_half"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/GateArtifacts/CleanReset.lean",
+          "fqn": "Qatlib.Concepts.GateArtifacts.CleanReset.bennett_apply",
+          "note": "Shared result. Only the part described in the dimension boundary is used."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/GateArtifacts/CleanReset.lean",
+          "fqn": "Qatlib.Concepts.GateArtifacts.CleanReset.clean_oracle_run",
+          "note": "Shared result. Only the part described in the dimension boundary is used."
         }
       ],
-      "rank": "A",
-      "target": "按原文 §IV 的标准 U_f 接口，精确计数实现奇偶性的量子查询。"
+      "rank": "B",
+      "target": "分别计奇偶性线路中的 U_f 和采用计算、复制、逆计算复位时的底层 f 求值次数。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/physrevlett.81.5442",

@@ -102,7 +102,7 @@
         "math"
       ],
       "id": "c010",
-      "locator": "Eq. (15) and eq. (C4), pp. 5 and 14",
+      "locator": "Eq. (15), PDF p. 5 and Eq. (C4), PDF p. 15",
       "statement": "In GEQAE the data expectation satisfies $\\langle v_i h_j\\rangle_{\\mathrm{data}} = P([x_p]_i = h_j = 1 \\mid \\chi = 1) = P([x_p]_i = h_j = \\chi = 1)/P(\\chi = 1)$, where $\\chi$ is the ancilla success bit of the coherent state preparation and $x_p$ is the training vector in the uniform superposition."
     },
     {
@@ -119,19 +119,21 @@
       "aspects": [
         "math",
         "asymptotic",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c012",
-      "locator": "Eqs. (19)-(21), p. 5",
+      "locator": "Eqs. (19)–(21), PDF p. 5",
       "statement": "The circuit depth of GEQS is $O\\big(\\log([\\kappa+\\max_x \\kappa_x]\\,M\\ell N_{\\mathrm{train}})\\big)$ and the depth of GEQAE is $O\\big(\\sqrt{N_{\\mathrm{train}}[\\kappa+\\max_x \\kappa_x]}\\log(M\\ell)\\big)$, where $\\ell$ is the number of dRBM layers and $M$ is the model size parameter with $\\log M = O(\\max(n_v,n_h)\\log\\max(n_v,n_h))$; by contrast $k$-step contrastive divergence requires depth $O(k\\ell^2\\log(MN_{\\mathrm{train}}))$."
     },
     {
       "aspects": [
         "math",
-        "asymptotic"
+        "asymptotic",
+        "resource"
       ],
       "id": "c013",
-      "locator": "Eqs. (B1)-(B2), Appendix B, p. 13",
+      "locator": "Eqs. (B1)–(B2), PDF p. 13",
       "statement": "The mean number of repetitions of the state-preparation subroutine before a success is the mean of a geometric distribution with success probability $\\min\\{Z/(\\kappa Z_Q),\\ \\min_x Z_x/(\\kappa_x Z_{x,Q})\\}$, and since Lemma 1 gives $Z_Q \\le Z$ this success probability is at least $1/(\\kappa+\\max_v \\kappa_v)$."
     },
     {
@@ -139,16 +141,17 @@
         "math"
       ],
       "id": "c014",
-      "locator": "Eq. (C5) and proof of Theorem 2, p. 14",
+      "locator": "Eq. (C5), proof of Theorem 2, PDF p. 15",
       "statement": "If $0 \\le P(11) \\le P(1)$ with $P(1)>0$ and the numerator and denominator are each estimated to relative error $\\Delta/8$ with $0 \\le \\Delta \\le 1$, then the quotient estimate differs from $P(11)/P(1)$ by at most $\\Delta$. The triangle inequality then bounds the error in $\\langle v_i h_j\\rangle_{\\mathrm{data}}-\\langle v_i h_j\\rangle_{\\mathrm{model}}$ by $2\\Delta$, so with learning rate $r$ and $\\Delta = \\delta/(2r)$ the overall gradient error is at most $\\delta$."
     },
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c015",
-      "locator": "Main text, p. 4 and Table I",
+      "locator": "Table I and GEQS space discussion, PDF p. 4",
       "statement": "If $P(v,h)$ is computed with $\\lceil\\log(1/\\epsilon)\\rceil$ bits of precision and can be accessed as an oracle, GEQS requires only $O(n_h+n_v+\\log(1/\\epsilon))$ logical qubits, with no quantum database of the training data, whereas the QRAM variant of GEQAE requires $O(N_{\\mathrm{train}}+n_h+n_v+\\log(1/\\epsilon))$ qubits."
     },
     {
@@ -202,13 +205,12 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已有 √(κ+maxκ) ≤ √κ+√maxκ、几何重复次数的期望界 1/p ≤ κ+maxκ，以及成本因子的代数恒等式（含 E 倍乘与 δ/P_u 重写）；Corollary 3 另给出 Tendsto 形式的极限结论。但没有任何 Big-O/˜O 记号、极限或递推把整条线路的期望操作数或查询数形式化，κ 与 partition ratio 的界也未接入算法，故核心渐近目标未闭合。",
+      "boundary": "在 Z_Q≤Z 及逐配置 Zₓ,Q≤Zₓ 等条件下，两类制备成功率公式均有 1/(κ+K) 下界。取 1/p 得未放大重复因子，另有根号因子估计。尚缺从实际采样、放大和振幅估计的精度选择推得统一的查询、工作量与深度上界。",
       "covered_by": [
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/QDeepLearn14/MainResults/GradientSampling/SourceGradientSampling.lean",
-          "fqn": "Qatlib.Papers.QDeepLearn14.MainResults.GradientSampling.theorem1_operationCost",
-          "note": "完整类型：(Ntrain E κ maxκ : ℝ) → 0 ≤ Ntrain → 0 ≤ E → 0 ≤ κ → 0 ≤ maxκ → Ntrain*E*sqrt(κ+maxκ) ≤ Ntrain*E*(sqrt κ + sqrt maxκ)。只给 Theorem 1 中的单步因子不等式。"
+          "fqn": "Qatlib.Papers.QDeepLearn14.MainResults.GradientSampling.theorem1_successLowerBound"
         },
         {
           "coverage": "partial_support",
@@ -218,21 +220,47 @@
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/QDeepLearn14/MainResults/GradientEstimation/SourceGradientEstimation.lean",
-          "fqn": "Qatlib.Papers.QDeepLearn14.MainResults.GradientEstimation.theorem2_operationScaling",
-          "note": "完整类型：(E κ maxκ δ : ℝ) → δ ≠ 0 → E*((κ+maxκ)/δ) = E*(κ+maxκ)/δ。仅重写 Theorem 2 操作数的表达式。"
+          "file": "Qatlib/Papers/QDeepLearn14/MainResults/GradientSampling/SourceGradientSampling.lean",
+          "fqn": "Qatlib.Papers.QDeepLearn14.MainResults.GradientSampling.theorem1_operationCost",
+          "note": "完整类型：(Ntrain E κ maxκ : ℝ) → 0 ≤ Ntrain → 0 ≤ E → 0 ≤ κ → 0 ≤ maxκ → Ntrain*E*sqrt(κ+maxκ) ≤ Ntrain*E*(sqrt κ + sqrt maxκ)。只给 Theorem 1 中的单步因子不等式。"
         }
       ],
       "rank": "C-",
-      "target": "以 N_train、E 与精度 δ 为规模，核对 Theorem 1 的 Õ(N_train·E·(√κ+√max_v κ_v)) 平均量子操作数、Theorem 2 的 Õ((κ+max_v κ_v)/δ) 次 U_O 查询与 Õ(E(κ+max_v κ_v)/δ) 次量子操作、Corollary 1 在 δ ≤ P_u 下的同阶界，以及 Corollary 2 的 Õ(E·N_op)。"
+      "target": "令 K=maxᵥ κᵥ。核验 GEQS 平均操作 Õ(N_train E(√κ+√K))、GEQAE 期望查询 Õ((κ+K)/δ) 及 E 倍操作，在已知成功率常数倍上界且 δ≤Pᵤ 时的 Õ((√κ+√K)/(δ/Pᵤ)) 查询、全梯度 Õ(E·N_op)、并行深度和逻辑比特规模。"
     },
     "circuit": {
-      "boundary": "现有 Lean 只有标量函数 amplifiedProbability、groverFactor、successProbability、relaxedSuccessProbability 与成本恒等式，没有任何酉、寄存器、测量或 qRAM 结构；该维的直接证明尚未开始。",
-      "rank": "D",
-      "target": "实现 Algorithm 1–5 的相干流程：mean-field 态制备、受控旋转与后选择（Eqs.(A5)–(A11)）、GradientSampling、振幅放大（Eq.(C6)）以及 qRAM 数据访问 U_O，并核对寄存器接口与组合顺序。"
+      "boundary": "地址取 Fin N_train、表项取 BitVec nᵥ 时，U_O 的异或酉、任意振幅上的读出及同表反计算已证。给定制备酉 A 和成功集合的振幅估计也有完整计数寄存器输出语义。未把能量计算、接受位和钳制数据组装成 A，也未实例化两次估计的标记集合。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QRAM/WordAccess/Lookup.lean",
+          "fqn": "Qatlib.Concepts.QRAM.WordAccess.query_unitary",
+          "note": "Definition 4 and Eq. (C1). With the training vectors as fixed-width words this realizes the addressed XOR unitary and its inverse. No memory construction cost is included."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QRAM/WordAccess/Lookup.lean",
+          "fqn": "Qatlib.Concepts.QRAM.WordAccess.query_mulVec",
+          "note": "Definition 4 and Eq. (C1). With the training vectors as fixed-width words this realizes the addressed XOR unitary and its inverse. No memory construction cost is included."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QRAM/WordAccess/Lookup.lean",
+          "fqn": "Qatlib.Concepts.QRAM.WordAccess.query_mul_self",
+          "note": "Definition 4 and Eq. (C1). With the training vectors as fixed-width words this realizes the addressed XOR unitary and its inverse. No memory construction cost is included."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/PreparedAmplitudeEstimation.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.prepared_ae_expanded_access_and_output",
+          "note": "Algorithm 4 uses amplitude estimation for the joint and marginal events. These results count and describe one invocation given a preparation unitary. They do not identify a preparation or marking call with a training-data lookup."
+        }
+      ],
+      "rank": "C",
+      "target": "验证平均场制备、受控旋转和后选、GEQS 抽样、训练表 U_O 的相干异或读取和 GEQAE 的两次概率估计。"
     },
     "math": {
-      "boundary": "Lemma 1 的下界由 Jensen 不等式对任意有限配置空间与归一化正 Q 严格证明（meanFieldPartition ≤ boltzmannPartition）；上界作为 Definition 2 中 κ 的承诺保留为前提。Lemma 2/3 把成功概率与保真度写成标量函数，并证明其在 [0,1] 及给定 excess-mass 预算下的不等式，但没有构造受控旋转、后选择分支或实际根重叠保真度。Theorem 1/2 的“存在量子算法”与误差保证尚未建立，Theorem 2 的误差只化为 2Δr ≤ δ 的标量代数；Corollary 3 只证给定比值与 κ 收敛时的极限代数。因此该维核心目标（算法正确性与成功概率）仍未闭合。",
+      "boundary": "按 e001 取指数定义后有 Jensen 下界。在 0≤P₁₁≤P₁、P₁>0、0≤Δ≤1 且两项相对误差均≤Δ/8 时，已证商的绝对误差≤Δ。也有放大逆映射和局部误差传播界。仍须将实际制备和估计的联合测量分布接到这些假设，推导真实保真度及由耦合消失得到的极限前提。",
       "covered_by": [
         {
           "coverage": "full",
@@ -254,9 +282,34 @@
         },
         {
           "coverage": "partial_support",
+          "file": "Qatlib/Papers/QDeepLearn14/MainResults/RejectionSampling/SourceRejectionRewind.lean",
+          "fqn": "Qatlib.Papers.QDeepLearn14.MainResults.RejectionSampling.lemma2_clampedSuccessProbability"
+        },
+        {
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/QDeepLearn14/MainResults/RejectionSampling/SourceFidelityRelaxation.lean",
           "fqn": "Qatlib.Papers.QDeepLearn14.MainResults.RejectionSampling.lemma3_fidelityProbability",
           "note": "完整类型：(Z κ ZQ badExcess ε : ℝ) → 0 < Z → 0 < κ → 0 < ZQ → 0 ≤ ε → ε ≤ 1 → 0 ≤ badExcess → badExcess ≤ ε * Z → Z ≤ κ * ZQ → Z*(1-ε)/(κ*ZQ) ≤ relaxedSuccessProbability Z κ ZQ badExcess ∧ relaxedSuccessProbability … ≤ 1 ∧ (1-ε) ≤ sqrt(relaxedFidelitySq Z badExcess)。成功概率与保真度都是预设公式。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QDeepLearn14/MainResults/GradientEstimation/SourceGradientEstimation.lean",
+          "fqn": "Qatlib.Papers.QDeepLearn14.MainResults.GradientEstimation.theorem2_quotientError"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QDeepLearn14/MainResults/GradientEstimation/SourceGradientEstimation.lean",
+          "fqn": "Qatlib.Papers.QDeepLearn14.MainResults.GradientEstimation.theorem2_gradientError"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QDeepLearn14/MainResults/AmplifiedGradient/SourceAmplifiedGradient.lean",
+          "fqn": "Qatlib.Papers.QDeepLearn14.MainResults.AmplifiedGradient.corollary1_amplificationInverse"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QDeepLearn14/MainResults/AmplifiedGradient/SourceAmplifiedGradient.lean",
+          "fqn": "Qatlib.Papers.QDeepLearn14.MainResults.AmplifiedGradient.corollary1_errorPropagation"
         },
         {
           "coverage": "restricted",
@@ -266,11 +319,33 @@
         }
       ],
       "rank": "C+",
-      "target": "验证 Lemma 1 的 mean-field 夹逼 P(v,h) ≤ e^{-E}/Z_Q ≤ κQ(v,h)，Lemma 2 的相干 Gibbs 制备成功概率 Z/(κZ_Q) 与 clamped 情形的 Z_x/(κ_xZ_{x,Q})，Lemma 3 在放宽接受条件下的成功概率与保真度下界，以及 Theorem 1/2、Corollary 1/2/3 所断言的梯度估计正确性与误差保证。"
+      "target": "检验平均场配分函数夹逼、自由及钳制 Gibbs 分支、放宽接受时的保真度、梯度误差与消耦极限。"
     },
     "resource": {
-      "boundary": "仅证 Corollary 2 的有限和恒等式 Σ_{i<E} N_op = E·N_op 与 Corollary 1 查询/操作因子的代数重排；E 因子与每分量成本都是输入，未从实际线路计数，也未覆盖 polylog 因子、失败概率或 qRAM 访问费用。",
+      "boundary": "一次 M 点振幅估计的展开序列实际使用 M 次正向、M−1 次逆向制备和 M−1 次标记查询。式 (B2) 给出未放大制备的成功率因子。尚缺算法 4 中数据分支每次制备对 U_O 的调用证明、逆向读取、模型分支与失败重试合计，亦未导出空间和深度费用。",
       "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/PreparedAmplitudeEstimation.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.prepared_ae_access_ledger",
+          "note": "Algorithm 4 uses amplitude estimation for the joint and marginal events. These results count and describe one invocation given a preparation unitary. They do not identify a preparation or marking call with a training-data lookup."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/PreparedAmplitudeEstimation.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.prepared_ae_separate_access_counts",
+          "note": "Algorithm 4 uses amplitude estimation for the joint and marginal events. These results count and describe one invocation given a preparation unitary. They do not identify a preparation or marking call with a training-data lookup."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QDeepLearn14/MainResults/GradientSampling/SourceGradientSampling.lean",
+          "fqn": "Qatlib.Papers.QDeepLearn14.MainResults.GradientSampling.theorem1_successLowerBound"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QDeepLearn14/MainResults/GradientSampling/SourceGradientSampling.lean",
+          "fqn": "Qatlib.Papers.QDeepLearn14.MainResults.GradientSampling.expectedRepetitions_le"
+        },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/QDeepLearn14/MainResults/GradientCost/SourceLayerwiseCost.lean",
@@ -279,17 +354,16 @@
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/QDeepLearn14/MainResults/AmplifiedGradient/SourceAmplifiedGradient.lean",
-          "fqn": "Qatlib.Papers.QDeepLearn14.MainResults.AmplifiedGradient.corollary1_operationCost",
-          "note": "完整类型：(δ Pu E κ maxκ : ℝ) → Pu ≠ 0 → δ ≠ 0 → E*(Pu/δ*(sqrt κ + sqrt maxκ)) = E*(sqrt κ + sqrt maxκ)/(δ/Pu)。代数重写，不含 Big-O 与计数。"
+          "file": "Qatlib/Papers/QDeepLearn14/MainResults/GradientCost/SourceLayerwiseCost.lean",
+          "fqn": "Qatlib.Papers.QDeepLearn14.MainResults.GradientCost.corollary2_totalOracleCalls"
         }
       ],
-      "rank": "D+",
-      "target": "按原文计费单位核对：Theorem 1 的“平均量子操作数”、Theorem 2 的“期望 U_O 查询数”和“量子操作数”、Corollary 1 的 δ/P_u 缩放，以及 E 个梯度分量的总账。"
+      "rank": "C-",
+      "target": "区分 GEQS 平均操作数与 GEQAE 期望 U_O 查询、量子操作、全梯度 E 个分量、逻辑比特和并行深度。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -768,6 +842,48 @@
         "c008"
       ],
       "fqn": "Qatlib.Papers.QDeepLearn14.MainResults.VanishingCoupling.corollary3_successTendstoOne"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.QRAM.WordAccess.query_unitary",
+      "note": "Definition 4 and Eq. (C1). With the training vectors as fixed-width words this realizes the addressed XOR unitary and its inverse. No memory construction cost is included."
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.QRAM.WordAccess.query_mulVec",
+      "note": "Definition 4 and Eq. (C1). With the training vectors as fixed-width words this realizes the addressed XOR unitary and its inverse. No memory construction cost is included."
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.QRAM.WordAccess.query_mul_self",
+      "note": "Definition 4 and Eq. (C1). With the training vectors as fixed-width words this realizes the addressed XOR unitary and its inverse. No memory construction cost is included."
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.prepared_ae_expanded_access_and_output",
+      "note": "Algorithm 4 uses amplitude estimation for the joint and marginal events. These results count and describe one invocation given a preparation unitary. They do not identify a preparation or marking call with a training-data lookup."
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.prepared_ae_access_ledger",
+      "note": "Algorithm 4 uses amplitude estimation for the joint and marginal events. These results count and describe one invocation given a preparation unitary. They do not identify a preparation or marking call with a training-data lookup."
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.prepared_ae_separate_access_counts",
+      "note": "Algorithm 4 uses amplitude estimation for the joint and marginal events. These results count and describe one invocation given a preparation unitary. They do not identify a preparation or marking call with a training-data lookup."
     }
   ],
   "title": "Quantum Deep Learning",

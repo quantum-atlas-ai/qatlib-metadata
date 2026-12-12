@@ -155,23 +155,51 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "输入仅提供有限查询计数与期望不等式，尚未把每步 oracle 调用数接到各查询模型的渐近指数与成功概率链。",
-      "covered_by": [],
-      "rank": "D",
+      "boundary": "在简单图上，掩码邻接向量可精确解码，相位计算与反计算合计 12⌈log₂(n+1)⌉ 次 cut。有限种子零错误树可将给定证书下界传至期望查询数。尚缺任意整数权的位宽实例化、各模型森林算法的完整上界和从偶环推出的 Ω(n) 下界。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.StarCut22.MainResults.simple_cut_product_readout"
+        },
+        {
+          "fqn": "Qatlib.Papers.StarCut22.MainResults.simple_cut_product_decode"
+        },
+        {
+          "fqn": "Qatlib.Papers.StarCut22.MainResults.simple_cut_product_calls"
+        },
+        {
+          "fqn": "Qatlib.Papers.GlobalConn21.Reductions.le_expected_queries_of_certificate_bound"
+        }
+      ],
+      "rank": "C",
       "target": "矩阵-向量查询 O(log^4 n)、cut 查询 O(log^4 n · log(Mn))、BIS 查询 O(√n · log^5 n) 的生成森林上界，以及零错误线性查询 Ω(n) 下界。"
     },
     "circuit": {
-      "boundary": "仅形式化单步响应等价（三 cut 得 cross、BIS 模拟 OR-master）；不含门级电路规模或深度，也不含完整算法的查询电路。",
+      "boundary": "对不交集合且可解码的 cut 响应，相干矩形查询恢复辅助寄存器。整数权下可读出模 2^w 的掩码向量，在简单图上有无回绕解码。自适应 OR 树换成 BIS 保持输出与路径长度。仍缺完整加权参数选择、相干组测试、误差放大和森林组合。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.GlobalConn21.Reductions.cross_eq_three_cuts"
+          "fqn": "Qatlib.Concepts.GraphQuery.CoherentCutOracle.coherent_rectangle_clean"
+        },
+        {
+          "fqn": "Qatlib.Papers.StarCut22.MainResults.cut_readout_gate_unitary"
+        },
+        {
+          "fqn": "Qatlib.Papers.StarCut22.MainResults.coherent_cut_product_readout"
+        },
+        {
+          "fqn": "Qatlib.Papers.StarCut22.MainResults.simple_cut_product_decode"
         },
         {
           "fqn": "Qatlib.Papers.GlobalConn21.Reductions.MasterOrTree.bis_run_eq"
+        },
+        {
+          "fqn": "Qatlib.Papers.GlobalConn21.Reductions.or_master_iff_bis"
+        },
+        {
+          "fqn": "Qatlib.Papers.GlobalConn21.Reductions.cross_eq_three_cuts"
         }
       ],
-      "rank": "D",
-      "target": "在 master、cut、BIS 与线性查询模型中实现查询算法及其相互模拟。"
+      "rank": "C",
+      "target": "用 cut 与 BIS 模拟掩码邻接查询，核验可逆组合、量子读出、误差及其在生成森林中的使用。"
     },
     "math": {
       "boundary": "已形式化三 cut 响应给出 cross 的恒等式、BIS 与 OR-master 响应等价、阈值化矩阵-向量与布尔 OR 一致，以及线性决策树路径构成证书并导出期望查询下界；τ-cut-rank 特征化（Theorem 24）、环图 n/4 证书下界与生成森林成功概率尚未形式化。",
@@ -199,21 +227,39 @@
       "target": "全局查询模型之间的响应级规约、生成森林算法框架与线性查询证书下界。"
     },
     "resource": {
-      "boundary": "已证给定 OR 树的 BIS 调用与执行步数一致，以及查询路径长度导出证书期望下界；Theorem 1 的 3(log n + 10) 次调用上界与 O(log^4 n) 总查询数、各模型成功概率尚未形式化。",
+      "boundary": "每次布尔 OR 调用对应一次掩码 BIS。经典 cross 使用三个 cut 值，相干矩形清空临时寄存器需三次正向和三次逆向调用，该实现每个位平面计算和反计算共十二次。另有有限种子的证书到期望下界转移。未证 3(log n+10) 次调用保证、森林总预算、成功率与 n/4 数值下界。",
       "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.GlobalConn21.Reductions.MasterOrTree.bis_run_eq"
+        },
         {
           "fqn": "Qatlib.Papers.GlobalConn21.Reductions.le_expected_queries_of_certificate_bound"
         },
         {
-          "fqn": "Qatlib.Papers.GlobalConn21.Reductions.MasterOrTree.bis_run_eq"
+          "fqn": "Qatlib.Papers.GlobalConn21.Reductions.cross_eq_three_cuts"
+        },
+        {
+          "fqn": "Qatlib.Concepts.GraphQuery.CoherentCutOracle.coherent_rectangle_query_count"
+        },
+        {
+          "fqn": "Qatlib.Papers.StarCut22.MainResults.cut_dot_calls"
+        },
+        {
+          "fqn": "Qatlib.Papers.StarCut22.MainResults.simple_cut_product_readout"
+        },
+        {
+          "fqn": "Qatlib.Papers.StarCut22.MainResults.simple_cut_product_decode"
+        },
+        {
+          "fqn": "Qatlib.Papers.StarCut22.MainResults.simple_cut_product_calls"
         }
       ],
-      "rank": "D",
-      "target": "生成森林算法的完整查询预算与错误概率，以及零错误线性查询算法的期望下界。"
+      "rank": "C",
+      "target": "按调用单位核验 RecoverOneFromAll、矩阵向量、cut 和 BIS 的生成森林预算与成功率，并在实线性查询模型中核验零错误期望下界。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -282,6 +328,41 @@
         "c002"
       ],
       "fqn": "Qatlib.Papers.GlobalConn21.Reductions.or_master_iff_bis"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.GraphQuery.CoherentCutOracle.rectangle_decode_eq",
+      "note": "对不交两岸按左、右、并集三项读取并解码非负整数权，属原响应恒等式的执行实例。"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.StarCut22.MainResults.coherent_cut_product_readout",
+      "note": "有无损 cut 编解码的整数权模型，得到模 2^width 的掩码向量并清空辅助位。"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.StarCut22.MainResults.simple_cut_product_readout",
+      "note": "简单图 M=2 的精确量子读出。"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.StarCut22.MainResults.simple_cut_product_decode",
+      "note": "简单图上用 cutWidth n 解码每个坐标，无模回绕。"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.StarCut22.MainResults.simple_cut_product_calls",
+      "note": "与简单图读出合读，整个相位计算与反计算共 12⌈log₂(n+1)⌉ 次 cut。"
     }
   ],
   "title": "On the Query Complexity of Connectivity with Global Queries",

@@ -40,7 +40,7 @@
       "id": "c003",
       "kind": "lemma",
       "locator": "Lemma 2",
-      "statement": "Lemma 2. Given a black-box semigroup $S$ and elements $x , y , g \\in S$ , there is a quantum algorithm to find $a \\in \\mathbb { N }$ such that $x = y g ^ { u }$ in time $2 ^ { O ( { \\sqrt { \\log | S | } } ) }$ . Furthermore, there is an algorithm using only p $\\operatorname { o l y } ( \\log | S | )$ quantum queries."
+      "statement": "Given a black-box semigroup S and x, y, g ∈ S, the shifted equation x = y g^a has a quantum search algorithm running in time 2^{O(√log |S|)} and a possibly different algorithm using poly(log |S|) quantum queries."
     },
     {
       "aspects": [
@@ -76,45 +76,45 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "复杂度只以 PolyLogBudget/SubExpTimeBudget/Theorem3TimeBudget/Theorem3QueryBudget 谓词断言，未给出实际时间估计或查询下界证明；且 everyBudget 表明 PolyLogBudget 对任意预算成立，poly-log 合同不具区分力。",
+      "boundary": "仅凭定理 3 证明第一步的候选盒界跨过 D。字典序首解在交换幺半群满足 ∏(aᵢ+1)≤|S|，无幺元时补幺给 |S|+1。还缺删去一个坐标后的候选数、Grover 与移位算法费用合成及定理 2 的置换求逆归约。任意预算均满足的逐点谓词和零成本查表不支撑复杂度。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.SemigroupLog13.MainResults.ContractAudit.everyBudget"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SemigroupLog13/MainResults/Lemma3Pigeonhole/SourceLemma3.lean",
+          "fqn": "Qatlib.Papers.SemigroupLog13.MainResults.Lemma3Pigeonhole.lemma3_pigeonhole",
+          "note": "Limited to the monoid case of the candidate-box argument in Theorem 3."
         },
         {
-          "fqn": "Qatlib.Papers.SemigroupLog13.MainResults.ContractAudit.indexLookup"
-        },
-        {
-          "fqn": "Qatlib.Papers.SemigroupLog13.MainResults.ContractAudit.dlogLookup"
-        },
-        {
-          "fqn": "Qatlib.Papers.SemigroupLog13.MainResults.ContractAudit.shiftedLookup"
-        },
-        {
-          "fqn": "Qatlib.Papers.SemigroupLog13.MainResults.ContractAudit.memberLookup"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SemigroupLog13/MainResults/Lemma3Pigeonhole/SourceLemma3.lean",
+          "fqn": "Qatlib.Papers.SemigroupLog13.MainResults.Lemma3Pigeonhole.lemma3_pigeonhole_semigroup",
+          "note": "Corrected bound with an adjoined identity. Does not prove the literal inequality in Lemma 3 or the query bound."
         }
       ],
-      "rank": "D",
-      "target": "核验 Lemma 1/Theorem 1 的 poly(log N) 时间与 poly(log|S|) 查询，Lemma 2 的 2^{O(√log|S|)} 时间与 poly(log|S|) 查询，Theorem 2 的 Ω(|S|^{1/2−1/(2k)}) 下界，Theorem 3 的 |S|^{1/2−1/(2k)+o(1)} 时间与查询上界。"
+      "rank": "C-",
+      "target": "黑盒半群索引、周期、离散对数的多对数时间，移位算法的次指数时间与另一多对数查询界。固定 k≥2 的交换半群构造性成员问题，核对 Ω(|S|^(1/2−1/(2k))) 查询下界、|S|^(1/2−1/(2k)+o(1)) 时间和 |S|^(1/2−1/(2k)) polylog|S| 查询上界。"
     },
     "circuit": {
-      "boundary": "仅有乘法 oracle 的单步作用与酉性，以及零查询读出的确定性；周期态、QFT、Grover 与 Kuperberg 线路均未形式化。",
+      "boundary": "MulOracleAccess 的 action 和 unitary 是调用者提交的结构字段。零次查询的非计算读出只检验规格漏洞，尚未给出从乘法访问实现幂态或组合上述过程的证明。",
       "covered_by": [
         {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SemigroupLog13/MainResults/SemigroupAlgorithm/SourceSemigroupAlgorithm.lean",
           "fqn": "Qatlib.Papers.SemigroupLog13.MainResults.MulOracleAccess.action"
         },
         {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SemigroupLog13/MainResults/SemigroupAlgorithm/SourceSemigroupAlgorithm.lean",
           "fqn": "Qatlib.Papers.SemigroupLog13.MainResults.MulOracleAccess.unitary"
         },
         {
-          "fqn": "Qatlib.Papers.SemigroupLog13.MainResults.ContractAudit.freeReadout"
-        },
-        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SemigroupLog13/MainResults/ContractAudit.lean",
           "fqn": "Qatlib.Papers.SemigroupLog13.MainResults.ContractAudit.lookupSuccess"
         }
       ],
       "rank": "D",
-      "target": "核验可逆乘法 oracle、周期态制备与 QFT 读出、Shor 周期/离散对数、Kuperberg DHSP 与嵌套 Grover 的线路实现。"
+      "target": "在黑盒乘法访问下制备周期态，执行 Fourier 读出、循环部分离散对数、移位隐藏子群过程和成员搜索。"
     },
     "math": {
       "boundary": "已形式化索引、周期与 γ 的精确刻划，dlogValue/shiftValue 的规格，Lemma 3 的 monoid 版本与半群 |S|+1 修正；未形式化 Shor 周期/离散对数、DHSP 归约、Grover 合成与查询下界。",
@@ -145,24 +145,30 @@
       "target": "核验 §2 的索引/周期/γ 语义、普通与平移离散对数的最小正指数规格，以及交换半群最小元组盒计数（含 |S|+1 修正）。"
     },
     "resource": {
-      "boundary": "预算谓词形同虚设（everyBudget），查询/门/深度计数未接入实际算法；仅有 powMul 的指数偏移等实现边界记录，查询下界的归约未形式化。",
+      "boundary": "只有逐点预算退化、免费读出及幂偏移的诊断。没有从真实程序导出查询数，亦无相干模拟置换查询的开销证明。宏门数和深度是库中预算字段，原文未独立承诺相应界。",
       "covered_by": [
         {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SemigroupLog13/MainResults/ContractAudit.lean",
           "fqn": "Qatlib.Papers.SemigroupLog13.MainResults.ContractAudit.everyBudget"
         },
         {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SemigroupLog13/MainResults/MemberProbe.lean",
           "fqn": "Qatlib.Papers.SemigroupLog13.MainResults.MemberProbe.legacyOne"
         },
         {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SemigroupLog13/MainResults/MemberProbe.lean",
           "fqn": "Qatlib.Papers.SemigroupLog13.MainResults.MemberProbe.powerOffset"
         }
       ],
       "rank": "D",
-      "target": "按真实黑盒乘法 oracle 核验查询数、宏门数与线路深度，并核对 Theorem 2 下界所用的乘法编码与查询模型。"
+      "target": "按黑盒乘法查询核对移位及构造性成员算法用量和定理 2 编码中一次乘法至多一次置换调用的模拟。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [

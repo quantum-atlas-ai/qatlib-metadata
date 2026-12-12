@@ -549,7 +549,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已证有限规模上的同阶两侧与规模不变量：L=3^m·2^f 及其实数形式 2^(3m+f)(3/8)^m；q_N 的 (L−1)/(LR)≤q_N≤2；g_min 的 1/(8(R+1)√L)≤g_min≤4/√L。缺口：未对 L→∞ 或 N→∞ 取极限，缺 (1+o(1)) 相对误差、把 q_N 与 g_min 合成同一条渐近等式的桥、R³/√L→0 的极限陈述、block-XY 的 exp[−cN log N] 上界，以及 D.1 的深度/失败概率换算与 D.6 的 eigenphase 展开；不据此宣称任何下界、最优深度或加速。",
+      "boundary": "在唯一零态、1≤E≤R、R≥1 且 L≥1+16R² 时，已证实际最小隙下界 1/(8(R+1)√L)，可作为 (D.2) 中逆隙费用的输入。可行空间大小为 3^m·2^f。尚未完成逆隙代入、乘积公式误差、深度选择及最终失败界的组合。该充分条件不证明必要深度或量子加速。",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -574,13 +574,19 @@
           "file": "Qatlib/Papers/ProjectorQAOA26/FeasibleGap/CrossingUpper.lean",
           "fqn": "Qatlib.Papers.ProjectorQAOA26.FeasibleGap.actual_minimumGap_bounds",
           "note": "g_min 的 1/(8(R+1)√L) 与 4/√L 夹逼；给出 1/√L 方向的统一上界与下界，但常数因子未收紧到 2A1/((1+A1)√A2) 的 (1+o(1))。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ProjectorQAOA26/FeasibleGap/EC3MinimumGap.lean",
+          "fqn": "Qatlib.Papers.ProjectorQAOA26.FeasibleGap.ec3_uniform_minimumGap_bounds",
+          "note": "具体唯一解构造在 r≥1、L≥1+16(4r)² 下的有限规模夹逼，作为逆隙估算的输入。"
         }
       ],
-      "rank": "C+",
-      "target": "随 N、L 与深度 p 变化的谱隙与深度上界：Eq. (2.7) 与 Eq. (D.18)–(D.19) 的 g_min=q_N L^(−1/2)(1+o(1))，其中 q_N=2A1/((1+A1)√A2) 且 (L−1)/(LR)≤q_N≤2；Eq. (D.14) 的 R³/√L→0；Eq. (D.37) 的 block-XY 估计 g_min^XY ≲ exp[−cN log N+O(N)]；App. D.1 的深度下界 p ≥ (hT/2+κT²/8)/ε_pf 与失败概率 ≤(A_H/T+ε_pf)²，及 Eq. (D.6) 的 δ_ℓ=Δt g(s_ℓ)+O(κΔt²)。统一规模族取 N=3m+f、L=3^m2^f=2^N(3/8)^m、R≤4(M−m) 至多多项式增长；计量口径为 (1+o(1)) 相对误差与固定划分。"
+      "rank": "C",
+      "target": "在左端点取样的一阶乘积公式下，由最小隙、范数和精度确定充分的绝热时间与 QAOA 深度。核对 T≥A_H/ε 以及 p≥(hT/2+κT²/8)/ε_pf 的充分条件。"
     },
     "circuit": {
-      "boundary": "已证寄存器级语义：chronologicalWord 为真实有序乘积且在一对 Hermitian 生成元下酉；stageWord 把固定/学习 mixer 与公共 cost 组装为酉词；learnedGenerator u=1−|u⟩⟨u| 为 Hermitian、幂等且相位不变；冻结前缀 A_n 酉且 A_n|seed⟩ 等于第 n 步实际状态，actual_prefix_replay 给出 e^{−iβ(I−|Φ_n⟩⟨Φ_n|)}=A_n e^{−iβ(I−|seed⟩⟨seed|)}A_nᴴ。未证：寄存器级 selective phase 的门级/宏门编译、block-XY mixer 与各 phase separator 的具体线路与门数、『前级集中后可省后续约束项』的成本论证、App. D.1 左采样调度线路及其误差；线路语义证据不推出任何门级资源结论。",
+      "boundary": "对有限维寄存器已证有序词酉性、冻结前缀制备实际状态及其酉性，并证明学习型 mixer 等于前缀、种子选择相位和前缀伴随的矩阵乘积。尚未完整实例化 block-XY 与各分相算子、约束项省略和附录 D.1 调度的实现误差。",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -605,13 +611,25 @@
           "file": "Qatlib/Papers/ProjectorQAOA26/StageStability/ActualWord.lean",
           "fqn": "Qatlib.Papers.ProjectorQAOA26.StageStability.learnedGenerator_phase",
           "note": "参考态乘以模方为 1 的标量不改变学习投影生成元，覆盖 (E.15) 所需的相位无关性（全局相位版本另可复用 mixerExp 的 exp 加法）。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ProjectorQAOA26/StageStability/CoherentReplay.lean",
+          "fqn": "Qatlib.Papers.ProjectorQAOA26.StageStability.frozenPreparation_action",
+          "note": "冻结前缀将种子送到实际阶段态。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ProjectorQAOA26/StageStability/CoherentReplay.lean",
+          "fqn": "Qatlib.Papers.ProjectorQAOA26.StageStability.frozenPreparation_unitary",
+          "note": "初始制备酉时，各冻结前缀均酉。"
         }
       ],
-      "rank": "B+",
-      "target": "LP-QAOA 的线路构造与语义：Eq. (2.1)–(2.2) 的逐层 e^{−iβ_j,ℓ M_j}e^{−iγ_j,ℓ C_j} 有序词、Eq. (2.4)/Fig. 1 的 uncompute–selective phase–reprepare 实现，以及 Eq. (E.15) 的互补投影与全局相位关系；语义须对给定输入向量成立并与冻结前缀制备一致。"
+      "rank": "B",
+      "target": "LP-QAOA 的有序 cost 与 mixer 演化、冻结前缀重放、选择相位实现和论文具体阶段的寄存器语义。"
     },
     "math": {
-      "boundary": "已证：Lemma C.1 的 rank-one 投影范数恒等式 ‖|u⟩⟨u|−|v⟩⟨v|‖=√(1−|⟨u,v⟩|²) 及其相位距离上界；Lemma C.2 的有序交替词扰动界 (Σ|β_ℓ|)·‖R−R′‖；带真实递归阶段、前级输出投影与固定返回角的 Theorem 2.1 误差递推 e_j≤(1+B_j)e_{j−1}+ε_j；以及 EC3 物理模型到可行子空间的实际压缩与有限规模夹逼 1/(8(R+1)√L)≤g_min≤4/√L。未证：Eq. (2.7)/(D.17) 的精确前因子 2A1/((1+A1)√(A2L)) 与 (1+o(1)) 相对误差、全局 minimizer 定位、r>1 扇区与 block-XY 超指数上界。稳定性结论保持原文条件性：返回角须在理想前级态与理想 mixer 下达 ε_j，不含优化器收敛保证。",
+      "boundary": "在理想输入和理想 mixer 上返回角满足阶段误差要求时，已证实际递归的相位距离稳定界。唯一零能态、其余能量在 [1,R]、R≥1、L≥1+16R² 时，已证 1/(8(R+1)√L) ≤ g_min ≤ 4/√L。具体 EC3 取 R=4r，r≥1 为剩余子句数。另有 q_N 上下界，尚未证明 g_min=(q_N/√L)(1+o(1)) 及极小点定位。",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -648,13 +666,19 @@
           "file": "Qatlib/Papers/ProjectorQAOA26/FeasibleGap/GlobalLower.lean",
           "fqn": "Qatlib.Papers.ProjectorQAOA26.FeasibleGap.minimumGap_global_lower",
           "note": "全 s∈[0,1]（含端点与重数）的真实下界 1/(8(R+1)√L)：小 s 用原生 Weyl，大 s 用 rank-one secular 根与连续性；对应 Eq. (D.29) 的下半侧，不含 minimizer 定位。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ProjectorQAOA26/StageStability/EC3FeasibleGap.lean",
+          "fqn": "Qatlib.Papers.ProjectorQAOA26.StageStability.ec3_deterministic_core",
+          "note": "给出 (L−1)/(LR) ≤ q_N ≤ 2，尚未把 q_N 与实际谱隙渐近等式相连。"
         }
       ],
-      "rank": "B",
-      "target": "以实际有限维寄存器上的归一复向量为对象，覆盖 §2.1/App. C 的冻结阶段稳定性（Theorem 2.1，含 Lemma C.1、Lemma C.2、Assumption C.1 的条件性前提）与 §2.2/App. D.2 的 EC3 可行子空间最小谱隙（Theorem 2.2，Eq. (2.7)/(D.17)–(D.19)），并使用原文自身的相位商距离 d(ψ,φ)=min_ϑ ‖ψ−e^{iϑ}φ‖ 与最低两特征值 gap 定义。前提保留：归一态、Hermitian 生成元、实角、唯一零 cost 态、1≤E_x≤R。"
+      "rank": "C",
+      "target": "冻结阶段稳定性与 EC3 可行子空间的最低两特征值间隙，含式 (2.7)、(D.17)–(D.19) 的精确主项。"
     },
     "resource": {
-      "boundary": "仅证了式 (F.3)–(F.6) 的固定与学习型 mixer 递推、初始制备重放乘积与单次终局计费，且各操作逻辑 RU 以给定计数为输入。BCST 与 SBM 实例的门账本、MCP 门分解、RTS99 及端到端成本均未形式化，故该维度直接成果尚未开始。",
+      "boundary": "给定整数 RU，已从逐层费用推出固定阶段与学习阶段递推。对任意阶段列表，初始制备加价 r₀ 在每个学习阶段乘以 1+2pⱼ，固定阶段乘以 1，终局费用只加一次。式 (F.7)–(F.16)、(G.11)–(G.16) 的实例账本、独立重复次数及端到端费用尚缺。该模型排除经典训练与硬件开销。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -667,14 +691,26 @@
           "file": "Qatlib/Papers/ProjectorQAOA26/LogicalRU/PreparationLedger.lean",
           "fqn": "Qatlib.Papers.ProjectorQAOA26.perShotCost_initial_charge",
           "note": "式 (F.6) 的有限阶段乘积；固定阶段贡献 1，学习型阶段贡献 1 + 2p。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ProjectorQAOA26/LogicalRU/PreparationLedger.lean",
+          "fqn": "Qatlib.Papers.ProjectorQAOA26.LogicalStage.fixed_costAfter",
+          "note": "固定 mixer 的阶段费用，以给定逻辑 RU 为输入。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ProjectorQAOA26/LogicalRU/PreparationLedger.lean",
+          "fqn": "Qatlib.Papers.ProjectorQAOA26.preparationCost_add",
+          "note": "从逐阶段加价规律归纳到任意长度阶段列表。"
         }
       ],
-      "rank": "D",
-      "target": "论文自定的逻辑 RU 账本与 shot 费用：Eq. (F.3)–(F.6) 的 RU(R_Φ)=2a_(j−1)+RU(MCP_N)、a_j=(1+2p_j)a_(j−1)+p_j(RU(C_j)+RU(MCP_N))（固定 mixer 为 a_(j−1)+p_j(RU(C_j)+RU(M_j))）、per-shot cost a_j+τ_T 与 ΔRU_LP=r0·Π_(j∈H)(1+2p_j)；Eq. (F.7)–(F.11) 的 BCST 计数（P=5、X=Σ_b C(n_b,2)、S=N²、O=14m4+22m6）；Eq. (G.11)–(G.16) 的 RU(Q)=120、O=15,420、PC=1,265、PQ=50,965、RU_LP(p)=66,385+118,250p 与 RU_LP(11)=1,367,135；Eq. (F.12)–(F.16) 的 SBM 与 RTS99=⌈log(1−P_target)/log(1−P_succ)⌉、cost=RTS99×RU。计费口径：每层每项固定 RU 权重、每次 shot 计一次完整制备、terminal verification 恰好一次、排除经典训练与硬件开销。"
+      "rank": "C",
+      "target": "按论文指定逻辑 RU 核算冻结前缀及其逆、各阶段制备和每 shot 一次的终局验证，继而核对 BCST 与 SBM 的实例费用、RTS99 及其连续松弛。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [

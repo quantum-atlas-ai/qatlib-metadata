@@ -39,7 +39,9 @@
     {
       "aspects": [
         "math",
-        "asymptotic"
+        "asymptotic",
+        "circuit",
+        "resource"
       ],
       "id": "c004",
       "kind": "theorem",
@@ -72,24 +74,50 @@
       "kind": "lemma",
       "locator": "Lemma 7",
       "statement": "Lemma 7. Let $S = \\{ O _ { i j } : i , j = 0 , \\dots , N - 1 \\}$ be an orthonormal basis ${ } _ { o f } \\mathbb { C } ^ { N \\times N }$ . Let $\\begin{array} { r } { \\rho = \\sum _ { \\ell } p _ { \\ell } | \\psi _ { \\ell } \\rangle \\langle \\psi _ { \\ell } | } \\end{array}$ and $\\begin{array} { r } { \\sigma = \\sum _ { \\ell } q _ { \\ell } | \\phi _ { \\ell } \\rangle \\langle \\phi _ { \\ell } | } \\end{array}$ be two mixed states in $\\mathbb { C } ^ { N }$ , with $\\begin{array} { r } { \\sum _ { \\ell } p _ { \\ell } = \\sum _ { \\ell } q _ { \\ell } = 1 , p _ { \\ell } > 0 _ { \\ell } } \\end{array}$ and $q _ { \\ell } > 0$ . Consider the subnormalized states $\\begin{array} { r } { | \\tilde { \\rho } ; S \\rangle : = V _ { S } \\sum _ { \\ell } p _ { \\ell } | \\psi _ { \\ell } \\rangle \\otimes | \\overline { { \\psi _ { \\ell } } } \\rangle } \\end{array}$ and $\\begin{array} { r } { \\vert \\tilde { \\sigma } _ { \\mathcal { V } } \\rangle : = \\bar { V _ { S } } \\sum _ { \\ell } q _ { \\ell } \\vert \\phi _ { \\ell } \\rangle \\otimes \\vert \\overline { { \\phi _ { \\ell } } } \\rangle } \\end{array}$ . The amplitudes of these states coincide with the expectations of $O _ { i j }$ on $\\rho$ and $\\sigma _ { . }$ , respectively. Then, if U is a unitary acting on $\\mathbb { C } ^ { N }$\n\n$$\n\\mathrm{tr} (\\rho U \\sigma U ^ {\\dagger}) = \\langle \\tilde {\\rho} _ {\\mathcal {V}} | \\tilde {U} | \\tilde {\\sigma} _ {\\mathcal {V}} \\rangle ,\\tag{51}\n$$\n\nwhere $\\tilde { U } : = V _ { S } ( U \\otimes \\overline { { U } } ) ( V _ { S } ) ^ { \\dagger }$ is a unitary acting on $\\mathbb { C } ^ { N ^ { 2 } }$ . In particular, $i f \\rho = \\sigma = | \\psi \\rangle \\langle \\psi |$ are pure states,\n\n$$\n| \\langle \\psi | U | \\psi \\rangle | ^ {2} = \\langle \\rho ; S | \\tilde {U} | \\rho ; S \\rangle ,\\tag{52}\n$$\n\nwhere the shadow state is $| \\rho ; S \\rangle = | \\tilde { \\rho } ; S \\rangle$ in this case, since $| \\tilde { \\rho } ; S \\rangle$ has unit norm."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c008",
+      "kind": "circuit",
+      "locator": "Figure 1 (p. 5), qubit simulation (p. 9), Pauli example after Lemma 5 (p. 18)",
+      "statement": "For the full Pauli family on n qubits the Bell rotation uses n entangling gates, with one CNOT and one Hadamard per pair."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No asymptotic statement of the paper is formalized. The Omega(2^(n/2)) copy lower bound has no Lean theorem in the paper's direction; the only result in the abstract copy model is the negative one noCopyLowerBound, which denies that any constant times sqrt(2^n) lower-bounds the copies of every solver, so that model refutes rather than supports the claim. The QSP query/gate bounds and the poly(t), polylog(M) efficiency definition also have no formal counterpart. What exists is a fixed-n success-probability bound for the constructive side: one conjugate pair and one SWAP test reach success at least 13/24 on both sides of the promise.",
+      "boundary": "For every n the Pauli rotation has n CNOTs and n Hadamards and implements the stated transformation. A single conjugate pair suffices for constant bias uniformly in n. There is no physical copies-only lower bound, nor a costed implementation of the sparse-access and QSP procedure. A model that exposes amplitudes cannot certify the lower bound.",
       "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ShadowHam24/MainResults/PauliShadowRotation.lean",
+          "fqn": "Qatlib.Papers.ShadowHam24.pauliShadowWord_cost"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ShadowHam24/MainResults/PauliShadowRotation.lean",
+          "fqn": "Qatlib.Papers.ShadowHam24.pauliShadowWord_matrix"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ShadowHam24/MainResults/PauliShadowRotation.lean",
+          "fqn": "Qatlib.Papers.ShadowHam24.pauliShadowWord_prepares"
+        },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/ShadowHam24/MainResults/PauliShadowRotation.lean",
           "fqn": "Qatlib.Papers.ShadowHam24.conjugatePair_success",
-          "note": "Only the constant-copy side at fixed n: success at least 13/24 from a single conjugate pair and one SWAP test; no asymptotic content."
+          "note": "The success margin is uniform in n. No copies-only lower bound follows."
         }
       ],
-      "rank": "D",
-      "target": "Theorem 4: deciding |<psi|psi-bar>| <= 1/3 versus >= 2/3 from copies of |psi> alone requires Omega(2^(n/2)) copies, while one copy of |psi> tensor |psi-bar> suffices. Efficiency asymptotics: QSP query complexity O(d' t ||H_S||_max + log(1/eps)) and gate complexity equal to the query count times O(log(n d' t ||H_S||_max / eps)), with efficient meaning poly(t), polylog(M) and polynomial in a norm of H_S."
+      "rank": "C",
+      "target": "For n qubits, verify the O(n) two-qubit gate cost of the Pauli rotation and the one-pair versus Ω(2^(n/2)) copies separation. For sparse access, verify the O(d′t‖H_S‖max + log(1/ε)) QSP query bound and its logarithmic gate overhead."
     },
     "circuit": {
-      "boundary": "Only the Pauli-family Bell-decoding word is an actual legal gate word: n CNOTs and n Hadamards, whose matrix is the shadow transform on the Bell-pair wiring tensored with the identity on idle wires, and which prepares the pure shadow from a supplied conjugate pair. The sparse-access oracles, the block-encoding T, the conditional-rotation preparation, amplitude amplification, the O(log n) bosonic product-state preparation and any circuit realizing V_S for a general orthonormal family (V_S exists there only as a matrix) remain open.",
+      "boundary": "The legal Pauli word implements the transformation and preserves idle wires. The joint SWAP-test ancilla and two fair bits give the stated one-pair decision law. The sparse oracles, block encoding and amplified state preparation still lack corresponding circuits and error proofs.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -108,25 +136,33 @@
           "file": "Qatlib/Papers/ShadowHam24/MainResults/PauliShadowRotation.lean",
           "fqn": "Qatlib.Papers.ShadowHam24.bellPair_decode_pauli",
           "note": "The Bell-pair decoding reproduces the source Pauli convention X^i Z^j, fixing the gate-level action."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ShadowHam24/MainResults/PauliShadowRotation.lean",
+          "fqn": "Qatlib.Papers.ShadowHam24.pairDecisionWeight_eq"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ShadowHam24/MainResults/PauliShadowRotation.lean",
+          "fqn": "Qatlib.Papers.ShadowHam24.conjugatePair_success"
         }
       ],
       "rank": "C",
-      "target": "The paper's circuit constructions: the Bell rotation V_S of Figure 1 mapping n Bell pairs to the operator basis with O(n) two-qubit gates (CNOTs and Hadamards); the sparse-access oracles S_Gamma and S_HS of Eqs. (34)-(36); the block-encoding T of Eq. (37) built from a constant number of oracle calls plus O(log n) and O(log(t d' ||H_S||_max / eps)) two-qubit gates; and preparation of |rho;S> by the conditional rotation of Eq. (12) followed by amplitude amplification."
+      "target": "Implement the Pauli Bell rotation, the conjugate-pair promise test, sparse access, block encoding and state preparation by conditional rotations and amplification."
     },
     "math": {
-      "boundary": "Formalized for finite matrices: Theorems 1-2 take rho and the operator families as differentiable inputs satisfying the Heisenberg-type equations, Lemma 3 assumes orthogonality with positive real lambda, a Hermitian H and the invariance property, Lemma 5 assumes an orthonormal family (completeness unused), and Lemmas 6-7 assume orthonormality plus completeness with U an arbitrary matrix. Open: Theorem 4 in both directions. Its upper-bound side exists only as a predicate-level one-copy solver, and the lower bound has no Lean statement in the paper's direction - the only copy-model theorem is the negative result noCopyLowerBound.",
+      "boundary": "The derivatives are proved for expectation coordinates with the specified equations of motion. This gives the linear dynamics of Supplementary Note 1. The Hermitian case permits fixed nonzero normalization, but the normalized-state bridge is not explicit. Orthogonality, basis rotation and trace identities are covered under their matrix hypotheses. A SWAP test with two fair bits on one conjugate pair gives success at least 13/24 on either promise branch for every n. The copies-only lower bound in the physical measurement model remains open.",
       "covered_by": [
         {
-          "coverage": "full",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/ShadowHam24/MainResults/Theorem1ShadowEvolution.lean",
-          "fqn": "Qatlib.Papers.ShadowHam24.MainResults.shadowState_evolution",
-          "note": "Theorem 1, Eq. (4): derivative of the shadow state is -i H_S applied to it, from the von Neumann equation and the invariance property."
+          "fqn": "Qatlib.Papers.ShadowHam24.MainResults.shadowState_evolution"
         },
         {
-          "coverage": "full",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/ShadowHam24/MainResults/Theorem2TwoTimeCorrelators.lean",
-          "fqn": "Qatlib.Papers.ShadowHam24.MainResults.twoTimeShadow_evolution",
-          "note": "Theorem 2, Eqs. (7)-(8): both partial derivatives of the two-time shadow amplitude matrix."
+          "fqn": "Qatlib.Papers.ShadowHam24.MainResults.twoTimeShadow_evolution"
         },
         {
           "coverage": "full",
@@ -151,10 +187,21 @@
           "file": "Qatlib/Papers/ShadowHam24/MainResults/Lemma7Correlation.lean",
           "fqn": "Qatlib.Papers.ShadowHam24.MainResults.correlation_eq_shadow",
           "note": "Lemma 7, Eq. (51): correlation with U sigma U^dagger equals the shadow inner product with U-tilde."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ShadowHam24/MainResults/PauliShadowRotation.lean",
+          "fqn": "Qatlib.Papers.ShadowHam24.pairDecisionWeight_eq"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ShadowHam24/MainResults/PauliShadowRotation.lean",
+          "fqn": "Qatlib.Papers.ShadowHam24.conjugatePair_success",
+          "note": "Uniform success lower bound for the conjugate-pair algorithm only."
         }
       ],
       "rank": "B",
-      "target": "Theorem 1: the shadow state satisfies d/dt |rho(t);S> = -i H_S |rho(t);S>, a Schroedinger equation when H_S is Hermitian; Theorem 2: the two-time shadow state obeys the two partial equations (7)-(8); Lemma 3: orthogonality of S with positive lambda makes H_S Hermitian; Lemma 5: V_S is unitary and for pure rho the shadow state equals V_S(|psi> tensor |psi-bar>); Lemma 6: tr(rho sigma) equals the shadow-space overlap; Lemma 7: tr(rho U sigma U^dagger) equals the shadow inner product with U-tilde; Theorem 4: the Omega(2^(n/2))-copy versus one-pair separation."
+      "target": "Finite-dimensional shadow evolution and the two-time equations under invariance, Hermiticity for orthogonal families, basis rotations and trace identities, and the conjugate-overlap promise in Theorem 4."
     },
     "resource": {
       "boundary": "Formalized resources are the Figure 1 word's exact size (2n gates: n controlled NOTs and n Hadamards) and the fixed-n 13/24 success bound from one conjugate pair and one SWAP test. Not formalized: the O(p d') oracle count, the QSP query-to-gate relation, the O(1/x) amplification cost, the O(log n) preparation of structured bosonic shadow states, and the O(d' t ||H_S||_max) query counts for free-fermion, free-boson and qubit systems.",
@@ -177,7 +224,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -588,21 +635,27 @@
     },
     {
       "claims": [
-        "c005"
+        "c005",
+        "c008"
       ],
-      "fqn": "Qatlib.Papers.ShadowHam24.pauliShadowWord_cost"
+      "fqn": "Qatlib.Papers.ShadowHam24.pauliShadowWord_cost",
+      "note": "Exact counts for the Pauli example."
     },
     {
       "claims": [
-        "c005"
+        "c005",
+        "c008"
       ],
-      "fqn": "Qatlib.Papers.ShadowHam24.pauliShadowWord_matrix"
+      "fqn": "Qatlib.Papers.ShadowHam24.pauliShadowWord_matrix",
+      "note": "Pauli transform with unchanged idle wires."
     },
     {
       "claims": [
-        "c005"
+        "c005",
+        "c008"
       ],
-      "fqn": "Qatlib.Papers.ShadowHam24.pauliShadowWord_prepares"
+      "fqn": "Qatlib.Papers.ShadowHam24.pauliShadowWord_prepares",
+      "note": "Conjugate-pair input on the Pauli wiring."
     },
     {
       "claims": [

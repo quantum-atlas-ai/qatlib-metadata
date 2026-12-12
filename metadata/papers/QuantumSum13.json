@@ -136,7 +136,7 @@
       ],
       "id": "c014",
       "locator": "Section 5 (New: quantum walks with moduli and representations)",
-      "statement": "Introducing a parameter $r\\le\\binom{n/2}{n/16}$ and taking each $S_{ijk}$ as a random collection of exactly $r$ weight-$n/16$ subsets of $R_{ijk}$ lowers the success probability by the factor $(r/\\binom{n/2}{n/16})^8$; a quantum walk over adjacent 4-tuples then takes $O(\\sqrt{r}\\,(\\binom{n/2}{n/16}/r)^4)$ steps with $O(r)$ setup cost, and these costs balance at $r$ on the scale $\\binom{n/2}{n/16}^{4/4.5}$, giving total cost $\\binom{n/2}{n/16}^{4/4.5}=2^{(0.241\\ldots+o(1))n}$, below $2^{n/4}$."
+      "statement": "For a fixed representation, sampling r entries independently in each of the eight leaf lists of width B = binom(n/2,n/16) incurs a retention factor (r/B)^8. The heuristic analysis balances O(r) setup against O(√r (B/r)^4) walk steps at r on the scale B^(8/9), giving the stated 0.241… exponent under the cost assumptions of §1."
     },
     {
       "aspects": [
@@ -150,7 +150,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已证连续平衡关系与 r/B 幂关系；未推导 0.241… 指数、实际数据结构开销或典型输入成功率。",
+      "boundary": "固定表示的八个独立叶表保留质量为 (r/B)^8。B=t⁹、r=t⁸ 时已证 r+√r(B/r)⁴=2r。给定标记质量、反射日程和费用条件还得到含谱隙的总费用上界。缺整数取整、二项式规模、真实更新和截断分析，不能据此推出文章的启发式总指数或最坏界。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -161,10 +161,15 @@
           "coverage": "restricted",
           "file": "Qatlib/Papers/QuantumSum13/SubsetWalk.lean",
           "fqn": "Qatlib.Papers.QuantumSum13.SubsetWalk.eight_leaf_mass_and_balanced_charge"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QuantumSum13/SubsetWalk.lean",
+          "fqn": "Qatlib.Papers.QuantumSum13.SubsetWalk.retained_representation_walk_spec"
         }
       ],
-      "rank": "D+",
-      "target": "按输入长度估计典型实例的各算法时间指数。"
+      "rank": "C",
+      "target": "在每次随机存取耗费 poly(n) 且忽略多项式因子的模型下，核对模约束与表示游走的条件费用，特别是 B=binom(n/2,n/16) 时 r≈B^(8/9) 的平衡和 0.241… 指数推导。"
     },
     "circuit": {
       "boundary": "已有独立固定大小列表的有限计数与抽象反射日程接口；实际 Johnson 游走和 QRAM 线路尚缺。",
@@ -202,7 +207,7 @@
       "target": "子集和等值拆分、全子集表计数与八叶采样质量。"
     },
     "resource": {
-      "boundary": "经典扫描已给出比较轮数上界 2^|half|+2^|complement|；量子费用使用抽象反射日程、给定谱隙与更新和检查价格；实际 QRAM 门数未计费。",
+      "boundary": "已证明有序且无重复的完整两表扫描轮数上界。量子部分仅凭保留表示的条件反射费用跨过 D，给定标记质量、反射精度与报价后总费用至多 setup+99(B/r)⁴(U/√δ+C)。缺实际基数树操作、谱隙、标记与截断后的更新计费。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -218,14 +223,19 @@
           "coverage": "restricted",
           "file": "Qatlib/Papers/QuantumSum13/SubsetWalk.lean",
           "fqn": "Qatlib.Papers.QuantumSum13.SubsetWalk.eight_leaf_mass_and_balanced_charge"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QuantumSum13/SubsetWalk.lean",
+          "fqn": "Qatlib.Papers.QuantumSum13.SubsetWalk.retained_representation_walk_spec"
         }
       ],
       "rank": "C-",
-      "target": "排序连接比较次数与游走准备和更新费用。"
+      "target": "按比特或量子比特操作核对有序合并、基数树维护、游走准备、标记和更新计费，随机存取采用文中的多项式代价约定。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -253,15 +263,19 @@
     },
     {
       "claims": [
-        "c003"
+        "c003",
+        "c014"
       ],
-      "fqn": "Qatlib.Papers.QuantumSum13.SubsetWalk.eight_leaf_mass_and_balanced_charge"
+      "fqn": "Qatlib.Papers.QuantumSum13.SubsetWalk.eight_leaf_mass_and_balanced_charge",
+      "note": "§5, pp. 15–16. Fixed representation before pruning. Exact balance only at B=t⁹ and r=t⁸."
     },
     {
       "claims": [
-        "c003"
+        "c003",
+        "c014"
       ],
-      "fqn": "Qatlib.Papers.QuantumSum13.SubsetWalk.retained_representation_walk_spec"
+      "fqn": "Qatlib.Papers.QuantumSum13.SubsetWalk.retained_representation_walk_spec",
+      "note": "Conditional bound for a retained representation. Requires a marked-mass comparison, an invariant reflection schedule, a first window and cost hypotheses. Does not implement the radix-tree walk."
     },
     {
       "claims": [

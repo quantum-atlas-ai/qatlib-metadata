@@ -20,12 +20,13 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "circuit",
         "resource"
       ],
       "id": "c002",
       "kind": "theorem",
-      "locator": "Theorem IV.2, Section IV.A, p. 16, eq. (7) (source.txt line 940)",
+      "locator": "Theorem IV.2, Section IV.A, Eqs. (7)–(8) and the update procedure, PDF p. 17",
       "statement": "Theorem IV.2. Let $A \\in \\mathbb{R}^{m \\times n}$ and $M = \\max_{i \\in [m]} \\|a_i\\|^2$. There is an efficient QRAM data structure for storing the matrix entries $(i, j, a_{ij})$ such that access to this data structure allows a quantum algorithm to implement the following unitary in time $\\widetilde{O}(\\log(mn))$: $U|i, 0^{\\lceil \\log(n+1) \\rceil}\\rangle = |i\\rangle \\frac{1}{\\sqrt{M}}\\left(\\sum_{j \\in [n]} a_{ij}|j\\rangle + (M - \\|a_i\\|^2)^{1/2}|n+1\\rangle\\right)$ (eq. (7))."
     },
     {
@@ -146,7 +147,7 @@
         "math"
       ],
       "id": "c013",
-      "locator": "Claim II.3 (p. 10, eq. (6))",
+      "locator": "Claim II.3, Eq. (6), PDF p. 12",
       "statement": "Claim II.3. Let θ be the angle between the unnormalized vectors φ and φ̃, and assume θ < π/2. Then ‖φ − φ̃‖ ≤ ε implies ‖|φ⟩ − |φ̃⟩‖ ≤ √2 ε / ‖φ‖; quantitatively (2 sin(θ/2))² ≤ 2 sin²(θ) ≤ 2ε²/‖φ‖²."
     },
     {
@@ -239,33 +240,45 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "只证了成本表达式的自反支配：SoftBigO f g := ∃ C D, 0 < C ∧ f ≤ C(1+g)^D，且 f 与声明的 μ/δ、κ²μ/δ、κ³log³(κ/δ)·μ/δ 同形。该关系逐点选取常数，不绑定算法存在性、统一前提或规模依赖；真正的 Õ 上界、迭代次数与成功概率的渐近分析尚未建立。",
+      "boundary": "深度 d 的行树更新恰写 d+1 个单元，w 次写入计 w(d+1)。这是 IV.2 证明中树高对更新成本的贡献。尚缺地址查找、动态最大值和其余量子程序的统一时间分析。逐点 SoftBigO 自反式不能给出随规模统一的常数。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.QGradDescent17.MainResults.DataStructure.theorem_IV_2_cost"
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/QramData/SquaredNormTree/Storage.lean",
+          "fqn": "Qatlib.Foundations.QramData.SquaredNormTree.write_cell_count",
+          "note": "Theorem IV.2, update path. Counts written cells and additional storage of the per-row tree, excluding address lookup and maintenance of the maximum row mass."
         },
         {
-          "fqn": "Qatlib.Papers.QGradDescent17.MainResults.SVE.theorem_IV_3_cost"
-        },
-        {
-          "fqn": "Qatlib.Papers.QGradDescent17.MainResults.IterativeStep.prop_IV_9_cost"
-        },
-        {
-          "fqn": "Qatlib.Papers.QGradDescent17.MainResults.MatrixAlgorithms.theorem_IV_7_cost"
-        },
-        {
-          "fqn": "Qatlib.Papers.QGradDescent17.MainResults.Applications.theorem_V_1_cost"
-        },
-        {
-          "fqn": "Qatlib.Papers.QGradDescent17.MainResults.SpectralNorm.prop_IV_8_cost"
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/QramData/SquaredNormTree/Storage.lean",
+          "fqn": "Qatlib.Foundations.QramData.SquaredNormTree.refresh_cell_count",
+          "note": "Theorem IV.2, update path. Counts written cells and additional storage of the per-row tree, excluding address lookup and maintenance of the maximum row mass."
         }
       ],
       "rank": "C-",
-      "target": "QRAM 数据结构模型下的复杂度结论：Thm IV.2 的 Õ(log(mn))、Thm IV.3 的 Õ(μ/δ)、Thm IV.4/IV.5 的 Õ(μ(A)/δ)、Thm IV.7 的 Õ(κ²μ/δ)、Thm V.1/V.2 的 Õ(κ³log³(κ/δ)·μ/δ)、Prop IV.8 的 Õ(log(1/ε)/(εη)) 与 Thm III.3 的 O(T(C_U+log τ))。"
+      "target": "核验 QRAM 建表 O(w log²(mn)) 和读取 Õ(log(mn))、SVE Õ(μ/δ)、矩阵算法 Õ(κ²μ/δ)、谱范数估计、迭代求解 Õ(κ³ log³(κ/δ) μ/δ) 与变矩阵 SGD 的规模界。"
     },
     "circuit": {
-      "boundary": "只形式化了行 qRAM 输出态在计算基与 slack 上的平方和为一（单位范数的必要条件、非查询酉的构造）以及 A/μ 行列范数 ≤ 1 的缩放；查询酉的矩阵表示、行走算子与相位估计接口、history-state 复合、条件旋转与后选择语义均未建立。",
+      "boundary": "对满足缓存不变量的实数树，递归分裂与叶相位构成酉。根质量为正时，零地址输出振幅为条目除以根质量的平方根。论文层还证了补余项后的归一化。未将行号、共同最大值 M、额外标签和零行统一接入式 (7)，也未完成 SVE 与多步组合。",
       "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QRAM/AmplitudeAccess/UnitaryPreparation.lean",
+          "fqn": "Qatlib.Concepts.QRAM.AmplitudeAccess.signed_tree_preparation_unitary",
+          "note": "Theorem IV.2, conditional rotations after Eq. (8). Covers signed preparation of one valid positive-mass row. The common normalization, slack tag and row control are separate obligations."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QRAM/AmplitudeAccess/UnitaryPreparation.lean",
+          "fqn": "Qatlib.Concepts.QRAM.AmplitudeAccess.signed_tree_preparation_entries",
+          "note": "Theorem IV.2, conditional rotations after Eq. (8). Covers signed preparation of one valid positive-mass row. The common normalization, slack tag and row control are separate obligations."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/QramData/SquaredNormTree/Storage.lean",
+          "fqn": "Qatlib.Foundations.QramData.SquaredNormTree.mass_eq_sum",
+          "note": "Theorem IV.2. A write to a signed-entry tree preserves its invariant and the root mass is the sum of squared entries. This does not update the maximum across rows."
+        },
         {
           "fqn": "Qatlib.Papers.QGradDescent17.MainResults.DataStructure.theorem_IV_2_row_state_unit"
         },
@@ -279,11 +292,11 @@
           "fqn": "Qatlib.Papers.QGradDescent17.MainResults.SVE.theorem_IV_3_col_norm_div"
         }
       ],
-      "rank": "C-",
-      "target": "Thm IV.2 的行 qRAM 查询 |i⟩|0⟩ ↦ |i⟩(∑_j a_ij|j⟩ + √(M−‖a_i‖²)|n+1⟩)/√M、Thm IV.3 在稀疏行走算子上做相位估计的 SVE、Claim III.2/Prop IV.10 的 history-state 多步酉 U = Σ_t V^t，以及 Alg IV.2 的条件旋转与后选择。"
+      "rank": "C",
+      "target": "验证行控 QRAM 的带符号制备和 slack 分支、双反射 SVE、条件旋转、后选及按 t 控制的多步过程。"
     },
     "math": {
-      "boundary": "已形式化 Thm III.3 的确定性 ε-误差版本、Claim II.3 的归一化距离与上述误差传播引理，但把 (ε,δ)-近似量子步降为确定性误差并额外保留 0 ≤ ⟪θ_τ,θ̃_τ⟫ 角条件；SVE 的 1/poly(n) 成功概率与谱估计语义、Thm IV.3/IV.7 的端到端误差、Thm V.1/V.2 的解态误差均未建立，行 qRAM 只证了归一化的必要条件。",
+      "boundary": "确定性单步误差给出 αετ² 的累计界。在真值与近似值均非零且内积非负时，可得归一化距离界。还证了收缩迭代的几何衰减、行态归一化和残差恒等式。尚缺带失败概率的步骤、成功率至少 1−1/poly(n) 的奇异值估计及求解器输出保证。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.QGradDescent17.MainResults.Multistep.theorem_III_3"
@@ -295,10 +308,9 @@
           "fqn": "Qatlib.Papers.QGradDescent17.MainResults.Multistep.multistep_error_growth"
         },
         {
-          "fqn": "Qatlib.Papers.QGradDescent17.MainResults.StateNorm.claimII3_normalized_distance"
-        },
-        {
-          "fqn": "Qatlib.Papers.QGradDescent17.MainResults.IterativeStep.prop_IV_9_step_error"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QGradDescent17/MainResults/Applications/SourceLinearSystems.lean",
+          "fqn": "Qatlib.Papers.QGradDescent17.MainResults.Applications.theorem_V_1_contraction"
         },
         {
           "fqn": "Qatlib.Papers.QGradDescent17.MainResults.MatrixAlgorithms.theorem_IV_7_normalized_error"
@@ -308,30 +320,57 @@
         },
         {
           "fqn": "Qatlib.Papers.QGradDescent17.MainResults.DataStructure.theorem_IV_2_row_state_unit"
+        },
+        {
+          "fqn": "Qatlib.Papers.QGradDescent17.MainResults.StateNorm.claimII3_normalized_distance"
+        },
+        {
+          "fqn": "Qatlib.Papers.QGradDescent17.MainResults.IterativeStep.prop_IV_9_step_error"
         }
       ],
       "rank": "C",
-      "target": "论文的核心数学结论：仿射迭代每步误差的累积（第 n 步 ≤ (n+1)ε、τ 步后 ≤ α τ² ε）、归一化态距离界、Thm III.3 的 ‖|θ_τ⟩−|θ̃_τ⟩‖ ≤ √2 α τ² ε/‖θ_τ‖、行 qRAM 输出态的归一化，以及 Thm IV.7 的 κ 倍单步误差传播与 Thm V.2 的加权最小二乘残差恒等式。"
+      "target": "验证仿射迭代与归一化误差、行态、奇异值估计的成功概率和误差、线性系统及加权最小二乘解态。"
     },
     "resource": {
-      "boundary": "仅有成本对象的定义（expectedCost、multistepCost、iterativeCost、sveCost、qlsCost）与其定义展开：theorem_III_3_running_time 为定义展开，prop_IV_10 为定义等式，running_time_bigO 为同式重写；没有任何门/查询计数、幅度放大重复次数或成功概率预算。该维度的直接成果尚未开始。",
+      "boundary": "一次对深度 d 的行树写入会刷新 d+1 个单元，新增已存单元至多 d+1。w 次更新计 w(d+1) 次单元写入，包含重复地址。该计数不包括最大值 M 的动态维护、每节点寻址或量子门。T(C_U+log τ) 与 C_V+log τ 在论文模块中仍是预置费用。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.QGradDescent17.MainResults.Multistep.theorem_III_3_running_time_bigO"
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/QramData/SquaredNormTree/Storage.lean",
+          "fqn": "Qatlib.Foundations.QramData.SquaredNormTree.write_cell_count",
+          "note": "Theorem IV.2, update path. Counts written cells and additional storage of the per-row tree, excluding address lookup and maintenance of the maximum row mass."
         },
         {
-          "fqn": "Qatlib.Papers.QGradDescent17.MainResults.IterativeStep.prop_IV_10"
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/QramData/SquaredNormTree/Storage.lean",
+          "fqn": "Qatlib.Foundations.QramData.SquaredNormTree.refresh_cell_count",
+          "note": "Theorem IV.2, update path. Counts written cells and additional storage of the per-row tree, excluding address lookup and maintenance of the maximum row mass."
         },
         {
-          "fqn": "Qatlib.Papers.QGradDescent17.MainResults.IterativeStep.prop_IV_10_le"
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/QramData/SquaredNormTree/Storage.lean",
+          "fqn": "Qatlib.Foundations.QramData.SquaredNormTree.stored_cells_write_le",
+          "note": "Theorem IV.2, update path. Counts written cells and additional storage of the per-row tree, excluding address lookup and maintenance of the maximum row mass."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/QramData/SquaredNormTree/Storage.lean",
+          "fqn": "Qatlib.Foundations.QramData.SquaredNormTree.valid_write",
+          "note": "Theorem IV.2. A write to a signed-entry tree preserves its invariant and the root mass is the sum of squared entries. This does not update the maximum across rows."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/QramData/SquaredNormTree/Storage.lean",
+          "fqn": "Qatlib.Foundations.QramData.SquaredNormTree.read_write",
+          "note": "Theorem IV.2. A write to a signed-entry tree preserves its invariant and the root mass is the sum of squared entries. This does not update the maximum across rows."
         }
       ],
-      "rank": "D+",
-      "target": "以门/查询计费的资源结论：Thm IV.2 的 Õ(log(mn)) 状态制备、Thm III.3 的期望 T(C_U+log τ)（T=(τ+1)/‖θ̃_τ‖）、Prop IV.9/IV.10 的 μ/δ 与 C_V+log τ，以及 Thm IV.3/IV.7/V.1/V.2 的 Õ 门数。"
+      "rank": "C",
+      "target": "分别核算行树更新节点、地址查找、QRAM 制备与 SVE 的访问和门、放大重试及多步算法的期望和最坏费用。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -836,6 +875,62 @@
         "c013"
       ],
       "fqn": "Qatlib.Papers.QGradDescent17.MainResults.StateNorm.normalizedDistance_sq_le"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Foundations.QramData.SquaredNormTree.write_cell_count",
+      "note": "Theorem IV.2, update path. Counts written cells and additional storage of the per-row tree, excluding address lookup and maintenance of the maximum row mass."
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Foundations.QramData.SquaredNormTree.refresh_cell_count",
+      "note": "Theorem IV.2, update path. Counts written cells and additional storage of the per-row tree, excluding address lookup and maintenance of the maximum row mass."
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Foundations.QramData.SquaredNormTree.stored_cells_write_le",
+      "note": "Theorem IV.2, update path. Counts written cells and additional storage of the per-row tree, excluding address lookup and maintenance of the maximum row mass."
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Foundations.QramData.SquaredNormTree.valid_write",
+      "note": "Theorem IV.2. A write to a signed-entry tree preserves its invariant and the root mass is the sum of squared entries. This does not update the maximum across rows."
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Foundations.QramData.SquaredNormTree.read_write",
+      "note": "Theorem IV.2. A write to a signed-entry tree preserves its invariant and the root mass is the sum of squared entries. This does not update the maximum across rows."
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Foundations.QramData.SquaredNormTree.mass_eq_sum",
+      "note": "Theorem IV.2. A write to a signed-entry tree preserves its invariant and the root mass is the sum of squared entries. This does not update the maximum across rows."
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.QRAM.AmplitudeAccess.signed_tree_preparation_unitary",
+      "note": "Theorem IV.2, conditional rotations after Eq. (8). Covers signed preparation of one valid positive-mass row. The common normalization, slack tag and row control are separate obligations."
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.QRAM.AmplitudeAccess.signed_tree_preparation_entries",
+      "note": "Theorem IV.2, conditional rotations after Eq. (8). Covers signed preparation of one valid positive-mass row. The common normalization, slack tag and row control are separate obligations."
     }
   ],
   "title": "Quantum gradient descent for linear systems and least squares",

@@ -9,8 +9,7 @@
     {
       "aspects": [
         "math",
-        "asymptotic",
-        "resource"
+        "asymptotic"
       ],
       "id": "c001",
       "locator": "Lemma 1",
@@ -19,8 +18,7 @@
     {
       "aspects": [
         "math",
-        "asymptotic",
-        "resource"
+        "asymptotic"
       ],
       "id": "c002",
       "kind": "lemma",
@@ -38,8 +36,7 @@
     {
       "aspects": [
         "math",
-        "asymptotic",
-        "resource"
+        "asymptotic"
       ],
       "id": "c004",
       "locator": "Theorem 1",
@@ -48,8 +45,7 @@
     {
       "aspects": [
         "math",
-        "asymptotic",
-        "resource"
+        "asymptotic"
       ],
       "id": "c005",
       "locator": "Theorem 2",
@@ -66,18 +62,17 @@
     {
       "aspects": [
         "math",
-        "circuit",
-        "resource"
+        "asymptotic",
+        "circuit"
       ],
       "id": "c007",
       "locator": "Section 3.2, Eq. (11): coherent preparation of circulant eigenvalues",
-      "statement": "Given the amplitude-encoded matrix A and its column access, applying F on the first register and F^dagger on the second and coherently keeping the equal-label sector prepares a state proportional to sum_k lambda_k |k,k>. Its successful amplitude is ||C||_F/||A||_F for C=c_F(A), so amplitude amplification yields preparation cost Otilde(||A||_F/||C||_F). The lambda_k can be complex, and this state is used to form the SVE data for C."
+      "statement": "For amplitude-encoded A, applying F and its conjugate to the two registers selects the diagonal entries of F A F† on equal labels. Section 3.2 states that the probability of obtaining the eigenvalue state is ‖C‖_F/‖A‖_F and gives a preparation time Õ(‖A‖_F/‖C‖_F) using measurements."
     },
     {
       "aspects": [
         "math",
-        "asymptotic",
-        "resource"
+        "asymptotic"
       ],
       "id": "c008",
       "locator": "Remark 3: well-conditioned circulant regime",
@@ -127,7 +122,7 @@
       "target": "Theorem 1 的 Õ(κ(C)^{5/2}·κ(C⁻¹A)²·‖A‖_F²/ε^{3/2}) 与 Theorem 2 的 Õ(κ(M)^{5/2}·κ(M⁻¹A)⁴·‖A‖_F·‖M‖_F·‖M⁻¹A‖_F/ε^{9/2})，以及 poly(log n) 依赖。"
     },
     "circuit": {
-      "boundary": "固定 Public 版本没有完整线路、oracle 或寄存器过程：SVETransport 模块头明确 no SVE or HHL circuit is constructed；Model 只记录 ModifiedSVE/LinearSolver/PreconditionedSolver 的输出。已证（restricted）：two_register_transform（矩阵数据态上 F⊗F̄ 的逐坐标作用）、diagonal_input_normalized、equal_index_amplitude、diagonal_fourier_probability（二维实例的真实投影振幅与 Born 概率）、fourier_diagonal_readout（任意维相等标签分支的 Born 总质量）。未证：一般维相位估计、持久输入访问、振幅放大及其逆。",
+      "boundary": "对任意 F、A，双寄存器 F⊗F̄ 作用给出 (FAF†)ᵢⱼ/scale。正 scale 下，Fourier 等标签分支总质量为 Σₖ|(FAF†)ₖₖ|²/scale²。二维归一化实例得到 4/5。未证一般输入访问、显式相等标志与清除、归一化输出、相干放大及逆操作，也未实现完整 SVE 与解算器。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -158,10 +153,15 @@
           "file": "Qatlib/Papers/CirculantPrec18/CirculantBuild/FourierDiagonal.lean",
           "fqn": "Qatlib.Papers.CirculantPrec18.CirculantBuild.fourier_diagonal_readout",
           "note": "任意有限维 QFT 下，相等标签分支的 Born 总质量等于变换对角振幅模平方和除以输入归一尺度平方。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/CirculantPrec18/CirculantBuild/FourierDiagonal.lean",
+          "fqn": "Qatlib.Papers.CirculantPrec18.CirculantBuild.diagonal_probability"
         }
       ],
-      "rank": "D",
-      "target": "§3.1 的映射 UM:|0⟩|j⟩↦|A_j⟩|j⟩、UN、反射 2MM†−I 与 2NN†−I、W 的乘积、相位估计与相位旋转、UN⁻¹ 读出；以及 §3.2 中 |λ⟩ 的相干制备（Eq.10–11）与 C⁻¹A 列态制备。"
+      "rank": "C",
+      "target": "核验列态及列范数访问、双反射 W、相位估计与逆操作、等标签 Fourier 分支和 C⁻¹A 列态制备。"
     },
     "math": {
       "boundary": "已证：sve_sigma_eq_normF_mul_cos_half（0≤σ≤σ_F、0≤θ≤π 下 cosθ=2σ²/σ_F²−1 ⇒ σ=σ_F cos(θ/2)）、sve_sigma_error_le（|θ̂−θ|≤δ ⇒ |σ_F cos(θ̂/2)−σ|≤σ_F δ/2）、source_error_estimate（Eq.(9) 三项界，但需原文未写明的跨族正交与 Z=Σa²‖u‖² 假设）。二维实例 A=diag(3,1)：diagonal_input_normalized、equal_index_amplitude、diagonal_fourier_probability 给出实际相等标签成功概率 4/5，而原文所称概率的 Frobenius 比为 √(4/5)（printed_ratio_exceeds_probability）。任意有限维下 diagonal_probability、fourier_diagonal_readout 给出相等标签 Born 总质量 = Σ_k‖(FAF†)_kk‖²/scale²，two_register_transform 给出该质量的逐坐标来源。未证：Lemma 1 的 SVE 算法存在性、Lemma 2 的解态算法、Theorem 1/2 的整体正确性。",
@@ -225,27 +225,12 @@
       "target": "修正 SVE（列访问 UM/UN，W=(2NN†−I)(2MM†−I)，cosθ=2σ²/‖A‖_F²−1，σ=‖A‖_F cos(θ/2)）、Lemma 3 的态误差 Eq.(9)，以及由 Lemma 2 组合出的 C⁻¹Ax=C⁻¹b 解态精度（Theorem 1/2）。"
     },
     "resource": {
-      "boundary": "cost 字段只在 spec 命题中存在，且注明不是 certified operation count；没有与执行、线路或计数绑定的计费定理，也没有把 Eq.11/12 分项成本相加的证明。已证（restricted）：二维实例的实际相等标签 Born 概率为 4/5（diagonal_fourier_probability），印刷范数比 √(4/5) 严格大于该概率（printed_ratio_exceeds_probability）。普通重复测量按平方概率计，基于振幅放大的路线还需相干制备及其逆；待同一真实算法执行的阶段预算与组成式。",
-      "covered_by": [
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/CirculantPrec18/CirculantBuild/FourierReadout.lean",
-          "fqn": "Qatlib.Papers.CirculantPrec18.CirculantBuild.diagonal_fourier_probability",
-          "note": "实际相等标签后选择的 Born 概率恰 4/5。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/CirculantPrec18/CirculantBuild/FourierReadout.lean",
-          "fqn": "Qatlib.Papers.CirculantPrec18.CirculantBuild.printed_ratio_exceeds_probability",
-          "note": "印刷幅度 √(4/5) 严格大于实际概率。"
-        }
-      ],
-      "rank": "D",
-      "target": "按源查询/门计费：|λ⟩ 制备 Õ(‖A‖_F/‖C‖_F)（Eq.11）、|C⁻¹A_j⟩ 制备 Õ(‖A‖_F·κ(C)²/ε)（Eq.12）、整体 Õ(...)；QRAM 列访问视为给定的 poly(log n) 前提。"
+      "rank": "not_applicable",
+      "reason": "本篇 §3 的数据访问、测量制备和两种解算器均报告时间复杂度，未单列实际门、查询、测量重复或存储用量。p.2 的查询开销和 p.3 的经典构造操作数属于相关工作。式 (11) 的成功概率按数学和线路核验，时间界归渐近。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/PhysRevA.98.062321",
@@ -284,6 +269,34 @@
         "locator": "c003: Lemma 3"
       },
       "summary": "原 Lemma 3 声明两组任意正交基，却把跨基差向量平方和当正交，须加跨指标共同正交扇区；§3.2 实际列态带 j 标签自动提供该性质，不据此判算法精度失效。"
+    },
+    {
+      "assessment": {
+        "basis": "For A = diag(3,1) the two equal-label amplitudes after the two-dimensional Fourier transforms are both 2/√10. Their squared magnitudes sum to 4/5, strictly below ‖C‖_F/‖A‖_F = √(4/5). A linear dependence on the reciprocal amplitude would require a separate algorithmic argument, for example a coherent amplification procedure.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c007"
+      ],
+      "classification": "counterexample",
+      "id": "e002",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/CirculantPrec18/CirculantBuild/FourierReadout.lean",
+          "fqn": "Qatlib.Papers.CirculantPrec18.CirculantBuild.diagonal_fourier_probability"
+        },
+        {
+          "file": "Qatlib/Papers/CirculantPrec18/CirculantBuild/FourierReadout.lean",
+          "fqn": "Qatlib.Papers.CirculantPrec18.CirculantBuild.printed_ratio_exceeds_probability"
+        }
+      ],
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1807.04563v1"
+        ],
+        "locator": "Section 3.2, p. 7, sentence immediately before Eq. (11)"
+      },
+      "summary": "The norm ratio preceding Eq. (11) is the successful amplitude. The probability of measuring equal labels is its square."
     }
   ],
   "id": "CirculantPrec18",

@@ -89,7 +89,7 @@
       ],
       "id": "c009",
       "locator": "Theorem 5.7",
-      "statement": "Set s=2^{2n}√n·D and ν=1/(4n(s√n)^{2n}). For unit-norm elements and the free part Log O*, let t_1,t_2 in R^n and write γ=t_2−t_1−u, where u is the unit closest to t_2−t_1 in Log O*. Then f is a-Lipschitz with a=πn·s/(4ν)+1, and the inner product ⟨e^{t_1}O|e^{t_2}O⟩ is at most 3/4 if for some coordinate i either ln(1−(s√n)^{n−1}·2ν√n) ≥ γ_i or γ_i ≥ ln(1+(s√n)^{n−1}·2ν√n)."
+      "statement": "Set s=2^{2n}√(nD) and ν=1/(4n(s√n)^{2n}). For unit-norm elements and the free part Log O*, let t_1,t_2 in R^n and write γ=t_2−t_1−u, where u is the unit closest to t_2−t_1 in Log O*. Then f is a-Lipschitz with a=√(πn)·s/(4ν)+1, and the inner product ⟨e^{t_1}O|e^{t_2}O⟩ is at most 3/4 if for some coordinate i either ln(1−(s√n)^{n−1}·2ν√n) ≥ γ_i or γ_i ≥ ln(1+(s√n)^{n−1}·2ν√n)."
     },
     {
       "aspects": [
@@ -150,7 +150,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已给出 gaussianWidth、inverseSpacing 与倒格间距的显式 dyadic 指数界（对 n 指数、对 b 线性）；尚未把这些界组合成采样、格恢复与单位群约化的端到端运行时间。",
+      "boundary": "在 0<D<2^b、n>0 下，s≤2^(3n+b)，1/ν≤2^(2+n+2n(4n+b))。对实际数域也有网格间距倒数界。尚未给出制备、采样次数及近似基恢复的多项式运行时间。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.UnitHSP13.UnitArithmetic.gaussianWidth_le"
@@ -163,23 +163,29 @@
         }
       ],
       "rank": "C",
-      "target": "次数 n 与判别式位长 b 的参数界，以及 Theorem 1.2 关于 n 与 log|D| 的多项式时间结论。"
+      "target": "证明单位群算法对次数 n、判别式位长 b 的多项式时间，以及所用近似基计算、连续隐藏子群采样和格恢复的复杂度。"
     },
     "circuit": {
-      "boundary": "仅有窗口态的范数与重叠记账、张量拷贝放大以及测量误差并集界；窗口制备、Fourier 变换和相位估计线路本身未形式化。",
+      "boundary": "有限实振幅下，给定满足 SignaturePromise 的制备接口输出，k 份独立签名按坐标张量相乘，重叠取 k 次幂，参数变为 (√k·a,r,ε^k)。还证明有限格窗口在覆盖全部标签且满足间距条件时归一。尚缺从格基制备签名、酉实现、整数平移及其相位估计读出。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.UnitHSP13.OracleRecovery.basis_window_normalized"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/UnitHSP13/OracleRecovery.lean",
+          "fqn": "Qatlib.Papers.UnitHSP13.OracleRecovery.copies_promise"
         },
         {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/UnitHSP13/OracleRecovery.lean",
           "fqn": "Qatlib.Papers.UnitHSP13.OracleRecovery.copies_overlap"
         },
         {
-          "fqn": "Qatlib.Papers.UnitHSP13.OracleRecovery.measurement_union_bound"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/UnitHSP13/OracleRecovery.lean",
+          "fqn": "Qatlib.Papers.UnitHSP13.OracleRecovery.basis_window_normalized"
         }
       ],
-      "rank": "D",
-      "target": "连续采样所需的有限精度窗口制备、Fourier 变换与相位估计线路。"
+      "rank": "C",
+      "target": "实现格的 straddle 和高斯编码、同一输入的多寄存器签名放大，以及 §6.2 窗口、受控平移和 Fourier 相位读出。"
     },
     "math": {
       "boundary": "已证有限窗口的范数归一、拷贝承诺、倒格配对、判别式位长与单位格秩；式 (6.1) 的采样律、由近似样本重建倒格基以及单位群约化的端到端正确性未形式化。",
@@ -207,24 +213,35 @@
       "target": "单位的算术稳定子、连续 HSP 的 (a,r,eps) 承诺，以及从倒格恢复隐藏格基。"
     },
     "resource": {
-      "boundary": "已界定判别式位长 b、倒格间距参数与相位估计误差概率的位宽界；未计整个连续 HSP 过程的寄存器总数、oracle 调用次数与经典后处理开销。",
+      "boundary": "给出判别式位长、Thm. 5.7 网格间距倒数上界。若各坐标事件质量至多 1/(2^q δν)，则任一坐标失败的质量至多 m/(2^q δν)。尚缺从 Fourier 测量推出前提、按精度选取 q 及整套寄存器和调用计数。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.UnitHSP13.UnitArithmetic.discr_below_dyadic"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/UnitHSP13/UnitArithmetic.lean",
+          "fqn": "Qatlib.Papers.UnitHSP13.UnitArithmetic.field_spacing_bound"
         },
         {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/UnitHSP13/UnitArithmetic.lean",
           "fqn": "Qatlib.Papers.UnitHSP13.UnitArithmetic.inverseSpacing_le"
         },
         {
-          "fqn": "Qatlib.Papers.UnitHSP13.UnitArithmetic.field_spacing_bound"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/UnitHSP13/OracleRecovery.lean",
+          "fqn": "Qatlib.Papers.UnitHSP13.OracleRecovery.measurement_union_bound"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/UnitHSP13/UnitArithmetic.lean",
+          "fqn": "Qatlib.Papers.UnitHSP13.UnitArithmetic.discr_below_dyadic"
         }
       ],
       "rank": "C",
-      "target": "制备、采样与测量所需的寄存器位宽，即判别式位长与倒格间距所需的精度。"
+      "target": "区分格编码的尺度精度与 §6.2 中每坐标 q 位的测量精度，核对 n 份放大、辅助寄存器及总体操作用量。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1145/2591796.2591860",
@@ -368,9 +385,11 @@
     },
     {
       "claims": [
-        "c002"
+        "c002",
+        "c013"
       ],
-      "fqn": "Qatlib.Papers.UnitHSP13.OracleRecovery.measurement_union_bound"
+      "fqn": "Qatlib.Papers.UnitHSP13.OracleRecovery.measurement_union_bound",
+      "note": "The joint failure estimate following Lemma 6.2, conditional on each coordinate bound. The single-coordinate phase-estimation law remains open."
     },
     {
       "claims": [],
@@ -423,9 +442,10 @@
     },
     {
       "claims": [
-        "c004"
+        "c009"
       ],
-      "fqn": "Qatlib.Papers.UnitHSP13.UnitArithmetic.inverseSpacing_le"
+      "fqn": "Qatlib.Papers.UnitHSP13.UnitArithmetic.inverseSpacing_le",
+      "note": "Bounds the inverse straddle grid spacing in Theorem 5.7 given D < 2^b. It does not analyze approximate-generator recovery in Theorem 4.3."
     }
   ],
   "title": "A Quantum Algorithm for Computing the Unit Group of an Arbitrary Degree Number Field",

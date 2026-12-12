@@ -50,7 +50,8 @@
     },
     {
       "aspects": [
-        "circuit",
+        "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c006",
@@ -59,8 +60,7 @@
     },
     {
       "aspects": [
-        "math",
-        "circuit"
+        "math"
       ],
       "id": "c007",
       "locator": "§3.3, separate CSS decoder variant, PDF p. 8",
@@ -76,7 +76,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "resource"
       ],
       "id": "c010",
       "locator": "Proposition 1, §4.3, Eq. (14), PDF p. 11",
@@ -101,7 +102,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "resource"
       ],
       "id": "c014",
       "locator": "§5.2, Examples 5–6 and Eq. (16), PDF p. 14",
@@ -125,7 +127,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "resource"
       ],
       "id": "c017",
       "locator": "Proposition 2, §5.3, PDF pp. 15–16",
@@ -133,7 +136,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "resource"
       ],
       "id": "c018",
       "locator": "§5.3, Eqs. (19)–(21) and sparse construction, PDF p. 16",
@@ -150,7 +154,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The bound starts with the available soft decisions and ordered matrix inputs. It does not give the generalized HP family minimum-distance or the empirical WER threshold.",
+      "boundary": "已排序的 m×n 二元输入在 m≤n 时，行测试、域运算与试探坐标访问之和至多 3(n+1)³+2·2^w·n。原文允许冗余校验。尚需给出 m 与 n 的适用关系，或保留双参数界，并衔接实际评分、二元展开与排序代价。该结果不覆盖任意 score 的运行时间。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -171,15 +175,15 @@
           "note": "Dense trials add at most `2n·2^w` coordinate visits after the shared\nelimination, for `n` information and pivot positions together."
         }
       ],
-      "rank": "B",
-      "target": "Time bounds for the stated OSD variants, recalled HP family scaling and applicable special-case degree bounds."
+      "rank": "C",
+      "target": "在原文校验矩阵和可靠性排序模型下，证明 OSD-0 的 O(n³) 及 OSD-w 的 O(n³+n·2^w) 时间界。"
     },
     "circuit": {
       "rank": "not_applicable",
       "reason": "The source assumes syndrome information and supplies no ordered quantum circuit or gate sequence for encoding, syndrome readout or recovery. Algorithms 1–3 are classical decoder updates."
     },
     "math": {
-      "boundary": "Logical success guarantees, general QC CRT ranks and the numerical distance table remain open.",
+      "boundary": "已证指定排序下候选满足综合征并在试探集内最优、快速 OSD-0 等价性，以及广义自行车码的 k=2 deg g。广义超图乘积码是并列主构造，奇数 ℓ 的 QC 分量秩和 Prop 2 维数公式尚缺。综合征相符不等于逻辑纠错成功，实验 WER 不作普适保证。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -210,13 +214,18 @@
           "file": "Qatlib/Papers/DegenerateQ19/MainResults/BicycleDimension.lean",
           "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.bicycle_css_dimension",
           "note": "The generalized bicycle CSS code has `2n` physical positions and\nits encoded dimension is twice the degree of the common divisor."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/DegenerateQ19/MainResults/FastSyndrome.lean",
+          "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.fast_syndrome_eq_full"
         }
       ],
-      "rank": "B",
-      "target": "Source CSS and parity algebra, syndrome-compatible BP–OSD recovery, product-code rank, source finite distances, and reversible coordinate conventions."
+      "rank": "C",
+      "target": "在可实现综合征下给出 OSD 搜索、快速分支及 BP 后处理保证，并验证广义自行车码与广义超图乘积码的构造及维数。"
     },
     "resource": {
-      "boundary": "BP iteration costs, total sorting costs and Tanner maximum-check/column-degree bounds outside the verified construction remain open.",
+      "boundary": "已证 t 个实际试探位对应 2^t 个候选、消元与坐标访问上界，以及 GB 码长 2ℓ 和编码维数。t=w 需信息位充足。未核齐 GHP 的 (m+n)ℓ 个物理比特、分量维数和稀疏参与度，实验中迭代上限 32 不等于证明了整个译码过程的操作数。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -235,10 +244,15 @@
           "file": "Qatlib/Papers/DegenerateQ19/MainResults/BicycleDimension.lean",
           "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.bicycle_css_dimension",
           "note": "The generalized bicycle CSS code has `2n` physical positions and\nits encoded dimension is twice the degree of the common divisor."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/DegenerateQ19/MainResults/OrderedSearch.lean",
+          "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.osd_candidate_count"
         }
       ],
-      "rank": "B",
-      "target": "Length, encoded dimension, Tanner incidence, and classical decoder work for fixed BP and ordered-statistics implementations."
+      "rank": "C",
+      "target": "核实 OSD 的候选数与译码操作量、两族编码的物理比特数、编码维数及稀疏校验参与度。"
     }
   },
   "coverage_review": {
@@ -1068,12 +1082,14 @@
     },
     {
       "claims": [
+        "c003",
         "c006"
       ],
       "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.echelon_ordered_search_spec"
     },
     {
       "claims": [
+        "c003",
         "c006"
       ],
       "fqn": "Qatlib.Papers.DegenerateQ19.MainResults.echelon_ordered_trial_cost"

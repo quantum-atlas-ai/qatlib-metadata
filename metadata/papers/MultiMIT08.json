@@ -40,8 +40,8 @@
         "math"
       ],
       "id": "c004",
-      "locator": "Lemma 3.4",
-      "statement": "Let R be a finite ring with additive generating set S = {r_1, ..., r_k}, let R-hat < R be a proper additive subgroup, and let T be an additive coset of R-hat in R. For u drawn uniformly from the set S_l of l-element subsets of [k], with r_u = sum_{i in u} r_i, Pr[r_u not in T] >= (1-p)/2, where p = (l(l-1) + (k-l)(k-l-1)) / (k(k-1))."
+      "locator": "pp. 6–7, Lemma 3.4 and the preceding zero-generator convention",
+      "statement": "With r₁ = 0 among k additive generators and 0 < ℓ < k, the sum of a uniform ℓ-subset escapes each coset of a proper additive subgroup with probability at least ℓ(k−ℓ)/(k(k−1))."
     },
     {
       "aspects": [
@@ -57,7 +57,7 @@
     {
       "aspects": [
         "math",
-        "circuit",
+        "asymptotic",
         "resource"
       ],
       "id": "c006",
@@ -67,7 +67,7 @@
     {
       "aspects": [
         "math",
-        "circuit",
+        "asymptotic",
         "resource"
       ],
       "id": "c007",
@@ -104,7 +104,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The leading balance is checked at integer-power sizes with a parametric beta; the rounding, the alpha choice and the combination with the Johnson gap and the Szegedy slot bound are not assembled into one theorem.",
+      "boundary": "The marked-fraction bound feeds a conditional query estimate. For t, β > 0 and p ≥ β/t the relaxed cost √(2t^m/p^m) is at most √(2/β^m)t^m. Integer subset sizes, the α margin, the product-chain gap and an actual detector with the required slot complexity have not been connected. The classical bounds and the reduction are not derived end to end.",
       "covered_by": [
         {
           "fqn": "Qatlib.Concepts.SubsetSumQuery.WalkLedger.balanced_slots"
@@ -117,20 +117,28 @@
         }
       ],
       "rank": "C",
-      "target": "At the prescribed subset size and margin, balanced_slots carries the continuous cost step and query_bounds yields the budget factor / sqrt(gap * p^m), whose m/(m+1) balance gives the Theorem 3.8 exponent."
+      "target": "Bound quantum queries by O(m(1+α)^(m/2) k^(m/(m+1))) for k ≥ (1+1/α)^(m+1) in Theorems 3.8–3.9. Include the classical bounds and distinguish the conditional collision reduction from an explicit quantum lower bound."
     },
     "circuit": {
-      "boundary": "Register-level reversibility of the target action is formalized; no elementary-gate circuit or coherent-walk implementation is constructed.",
+      "boundary": "For every fixed input and bit width the XOR answer-register update is involutive. Addition has an explicit inverse on valid additive labels. A legal exchange preserves cardinality, updates the sum by subtraction and addition, and reverses with the swapped pair. These facts do not yet implement an encoded unitary sequence for the simultaneous coherent walk and its marked test.",
       "covered_by": [
         {
           "fqn": "Qatlib.Concepts.SubsetSumQuery.WalkLedger.xorTarget_involutive"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.SubsetSumQuery.Exchange.exchange_value"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.SubsetSumQuery.Exchange.exchange_reverse"
         }
       ],
-      "rank": "D",
-      "target": "Reversible in-place addition and XOR-target multiplication and polynomial evaluation over black-box ring registers."
+      "rank": "C",
+      "target": "Implement the reversible addition and XOR-target multiplication and evaluation oracles of Section 2 and compose cached-sum preparation, update and checking in the quantum walk."
     },
     "math": {
-      "boundary": "The additive-coset decomposition, the marked-mass lower bound and uniform stationarity are formalized; the Johnson spectral-gap estimate and Szegedy's search theorem remain external.",
+      "boundary": "With a zero generator, additive spanning, 0 < ℓ < k and a nonzero separately affine evaluation, the proof gives marked mass at least (ℓ(k−ℓ)/(k(k−1)))^m. The simultaneous lazy kernel is symmetric and stochastic. A spectral and detection argument for this product walk, end-to-end testing guarantees and the automaton-based reduction are missing.",
       "covered_by": [
         {
           "fqn": "Qatlib.Concepts.SubsetSumQuery.WalkLedger.xorTarget_involutive"
@@ -155,13 +163,25 @@
         },
         {
           "fqn": "Qatlib.Papers.MultiMIT08.JohnsonWalk.productKernel_uniform"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.SubsetSumQuery.Exchange.coset_escape_card"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.SubsetSumQuery.Exchange.oriented_card"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.SubsetSumQuery.Exchange.matching_fraction"
         }
       ],
-      "rank": "C+",
-      "target": "The black-box ring oracle, the generalized Pak marked-fraction bound for separately affine multilinear evaluations and the simultaneous lazy Johnson chain."
+      "rank": "C",
+      "target": "Verify the coset and marked-fraction arguments, classical tests, quantum identity test on rings and additive subgroups, and the m-SPLIT COLLISION reduction."
     },
     "resource": {
-      "boundary": "The counts are parametric in the supplied search gap and factor; the end-to-end query complexity still relies on the external walk theorem and gap bound.",
+      "boundary": "For one list the setup fold computes its sum with length−1 additions. Exchanging elements gives the remove/add update equation. If both slot counts are bounded by R and m > 0, the combined bill is at most m(ℓ−1)+3mR. The separate query bounds still require supplied slot bounds and a positive gap. No coherent execution supplies these assumptions or the full classical counts.",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.MultiMIT08.MarkedWalk.query_bounds"
@@ -171,14 +191,26 @@
         },
         {
           "fqn": "Qatlib.Papers.MultiMIT08.MarkedWalk.markedMass_nonneg"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.SubsetSumQuery.WalkLedger.sumSetup_spec"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.SubsetSumQuery.Exchange.exchange_value"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.SubsetSumQuery.WalkLedger.walkBill_total_le"
         }
       ],
-      "rank": "C-",
-      "target": "Setup m(ℓ−1) additive calls, 2m additive calls per walk update and one polynomial evaluation per check, separated in the walk ledger."
+      "rank": "C",
+      "target": "Count unit-cost ring and evaluation queries. The walk uses m(ℓ−1) setup additions, at most 2m additive operations per simultaneous update and one evaluation per check. Include the k^m deterministic and 4^m m k randomized tests."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.4230/LIPIcs.STACS.2009.1801",
@@ -300,6 +332,56 @@
         "c005"
       ],
       "fqn": "Qatlib.Papers.MultiMIT08.MarkedWalk.query_bounds"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.SubsetSumQuery.Exchange.coset_escape_card",
+      "note": "Given a zero generator and a generator outside the subgroup, the injection lower-bounds the number of escaping subsets for any coset."
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.SubsetSumQuery.Exchange.oriented_card",
+      "note": "For distinct indices and ℓ > 0, the oriented matching side has size choose(k−2,ℓ−1)."
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.SubsetSumQuery.Exchange.matching_fraction",
+      "note": "Normalizes the oriented count by choose(k,ℓ) for 0 < ℓ < k, yielding the one-coordinate margin."
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.SubsetSumQuery.WalkLedger.sumSetup_spec",
+      "note": "One accumulator initialized with the first entry yields the sum using length−1 additions. Apply per coordinate."
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.SubsetSumQuery.Exchange.exchange_value",
+      "note": "For i in the subset and j outside, replacing i by j preserves size and gives the cached-sum update by subtraction and addition."
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.SubsetSumQuery.Exchange.exchange_reverse",
+      "note": "Given the exchanged labels, swapping them back restores the original subset. This is the reversible data update only."
+    },
+    {
+      "claims": [
+        "c003",
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.SubsetSumQuery.WalkLedger.walkBill_total_le",
+      "note": "For positive m and at most R updates and R checks, the ledger gives setup + 3mR. The slot budget is a premise."
     }
   ],
   "title": "Quantum Query Complexity of Multilinear Identity Testing",

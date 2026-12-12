@@ -11,7 +11,8 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "resource",
+        "asymptotic"
       ],
       "id": "c005",
       "locator": "Main result: O(polylog m) PQC parameters generate ≥ m parameters",
@@ -151,142 +152,169 @@
       "id": "c020",
       "locator": "§3.2, memory-factor claim after Eq. (8), p. 6 (source.txt lines 349-352)",
       "statement": "The 1/n_mlp memory claim fails already for m=3 and n_mlp=3: ⌈3/3⌉=1 chunk gives ⌈log₂ 1⌉=0 qubits, and 2⁰·3=3≠4=2², so the exact ratio is not 1/n_mlp."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c021",
+      "kind": "bound",
+      "locator": "§3.1, p. 5, sentence following Eq. (2) and Table 1; §3.2, p. 6",
+      "statement": "With N+1 inputs, the trainable mapping model can be chosen with polylogarithmically many parameters in the target size (printed M). Expanding its output to the batch width increases its parameter count."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已完整证明：对任意 k,C 与 L，m≤C·(qubitCount m)^k 时 ansatzParameterCount(qubitCount m)(L m)=O((log m)^{k+1}) atTop；并单独覆盖 L=O(N)、L=O(N²) 两种原文情形。原文没有更强的渐近结论（如精度/收敛），故该维闭合。",
+      "boundary": "已证对所有 m 满足 L(m)≤C·N(m)^k 的调度，θ 的数量 NL 为 O((log m)^(k+1))，含线性、二次层数。尚未计入 N+1 输入映射网络的权重与偏置，也未证明 θ 与 b 的总界。批宽变化时还要保留输出宽度项。",
       "covered_by": [
         {
+          "file": "Qatlib/Papers/CircCompLiu24/MainResults/ParameterCompression.lean",
           "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.ansatzParameterCount_isBigO_polylog"
         },
         {
+          "file": "Qatlib/Papers/CircCompLiu24/MainResults/ParameterCompression.lean",
           "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.parameterCompression"
         },
         {
+          "file": "Qatlib/Papers/CircCompLiu24/MainResults/ParameterCompression.lean",
           "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.parameterCompression_linear_layers"
         },
         {
+          "file": "Qatlib/Papers/CircCompLiu24/MainResults/ParameterCompression.lean",
           "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.parameterCompression_quadratic_layers"
         }
       ],
-      "rank": "A",
-      "target": "原文 §3.1（source.txt lines 261-266）：当 L 相对 N 为多项式（O(N)、O(N²) 或 O(poly(N))）时，PQC 的可训参数为 O(polylog m)，同时产生 2^⌈log₂ m⌉≥m 个测量概率；规模变量为 m（目标参数量），计算模型为计数而非运行时。"
+      "rank": "C",
+      "target": "多项式层数下量子参数 θ 的规模以及单输出映射参数 b 可控制在 polylog(m)，共同决定训练参数规模。"
     },
     "circuit": {
-      "boundary": "已证原 Eq. (1) 的 RY 与相邻 CNOT 真实线路（按矩阵乘积右因子先作用）、任意输入态的单层等式和逐层归一态；未分批与分批输出使用该实际末态的 Born 权重。待源映射器实例、附录 F 替代线路及附录 G 有限 shot 路径。",
+      "boundary": "已证实际门词酉性、单层作用、逐层状态递推及归一。adaptationValues、adaptationBatched 将同一末态的 Born 权重送入外部映射器。附录 F (12)–(14) 的替代门族与附录 G 有限采样模拟尚未覆盖。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.card_reg_eq_basisStateCount"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/CircCompLiu24/MainResults/AdaptationAnsatz.lean",
+          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.adaptation_word_cost"
         },
         {
-          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.sum_bornProb_reg"
-        },
-        {
-          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.chunk_basis_injective"
-        },
-        {
-          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.born_batch_coordinate"
-        },
-        {
+          "file": "Qatlib/Papers/CircCompLiu24/MainResults/AdaptationAnsatz.lean",
           "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.adaptation_layer_run"
         },
         {
+          "file": "Qatlib/Papers/CircCompLiu24/MainResults/AdaptationAnsatz.lean",
           "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.adaptation_state_succ"
         },
         {
+          "file": "Qatlib/Papers/CircCompLiu24/MainResults/AdaptationAnsatz.lean",
           "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.adaptation_state_normalized"
-        }
-      ],
-      "rank": "C-",
-      "target": "原文 §3.1 Eq. (1)：L 层 RY+CNOT ansatz，每层 N 个 RY 可训角与固定 CNOT 链，作用于 |0⟩^{⊗N}；Eq. (2) 逐槽测量并输入经典 MLP G_b 生成 a_i。线路目标是该 ansatz 的酉语义与测量读出接口。"
-    },
-    "math": {
-      "boundary": "原 Eq. (1) 的逐层酉态与 Eq. (2) 的未分批 Born 输入已相连；Eqs. (5)-(10) 的分批态输入、参数基数与分块地址已证。仍待映射 MLP 及其训练的原梯度与更新、附录 F 的替代线路、附录 G 的有限测量界。",
-      "covered_by": [
-        {
-          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.parameterCompression"
         },
         {
-          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.card_reg_qubitCount_ge"
+          "file": "Qatlib/Papers/CircCompLiu24/MainResults/AdaptationAnsatz.lean",
+          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.adaptation_basis_injective"
         },
         {
-          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.qubitCount_le_log2_succ"
-        },
-        {
-          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.sum_bornProb_reg"
-        },
-        {
-          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.chunk_count_minimal"
-        },
-        {
-          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.chunk_basis_injective"
-        },
-        {
+          "file": "Qatlib/Papers/CircCompLiu24/MainResults/ChunkAddressing.lean",
           "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.born_batch_coordinate"
-        },
-        {
-          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.lora_cell_card"
-        },
-        {
-          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.dora_cell_card"
-        },
-        {
-          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.adaptation_layer_run"
-        },
-        {
-          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.adaptation_state_succ"
-        },
-        {
-          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.adaptation_state_normalized"
         }
       ],
       "rank": "B",
-      "target": "原文 §3.1 Eq. (1)-Eq. (2)：N=⌈log₂ m⌉ 个量子比特的 L 层 RY+CNOT ansatz 从 |0⟩^{⊗N} 产生 2^N≥m 个 Born 概率，逐基态映射 a_i=G_b(|φ_i⟩,|⟨φ_i|ψ(θ)⟩|²) 生成 m 个目标参数；§3.2 Eq. (8)-Eq. (10) 给出分块量子比特数；附录 G Eq. (15) 给出测量 shot 数 n_shot=O((2^N/ε)log(2^N/ε))。数学目标是这些计数与接口恒等式，不是收敛或精度定理。"
+      "target": "验证在零态上交替执行 RY 和相邻 CNOT 的主线路，向未分批与分批映射提供 Born 概率，并检查替代线路。"
     },
-    "resource": {
-      "boundary": "已证原 ansatz 参数预算、Eq. (8) 最小分块及 Eqs. (9)-(10) 对应的 LoRA/DoRA 参数槽计数和分块地址。十亿参数例 30→20 位与精确 1024 倍基态容量保留。精确一般 1/n_mlp 因子在向上取整下不成立（m=7、n_mlp=3 与 m=n_mlp=3 反例）。原 Eq. (1) 的同一实际字恰含 L·(N+(N−1)) 个显式门，额外 oracle 查询为零。待原测量 shot 预算和附录 I 的给定实验运行设置下的资源证据。",
+    "math": {
+      "boundary": "已证旋转与纠缠层、态归一、地址单射、分块覆盖和因子槽数。映射按任意函数处理，未实例化表 1 网络，未证明 (3)–(4) 的梯度与更新。附录 G (15) 引用层析工作作为类比，没有给出本模型的测量误差保证。",
       "covered_by": [
         {
+          "file": "Qatlib/Papers/CircCompLiu24/MainResults/ParameterCompression.lean",
           "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.parameterCompression"
         },
         {
-          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.ansatzParameterCount_isBigO_polylog"
+          "file": "Qatlib/Papers/CircCompLiu24/MainResults/AdaptationAnsatz.lean",
+          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.adaptation_state_succ"
         },
         {
-          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.card_reg_qubitCount_ge"
+          "file": "Qatlib/Papers/CircCompLiu24/MainResults/AdaptationAnsatz.lean",
+          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.adaptation_state_normalized"
         },
         {
+          "file": "Qatlib/Papers/CircCompLiu24/MainResults/AdaptationAnsatz.lean",
+          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.adaptation_basis_injective"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/CircCompLiu24/MainResults/ParameterCompressionModel.lean",
+          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.sum_bornProb_reg"
+        },
+        {
+          "file": "Qatlib/Papers/CircCompLiu24/MainResults/ChunkAddressing.lean",
+          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.chunk_count_covers"
+        },
+        {
+          "file": "Qatlib/Papers/CircCompLiu24/MainResults/ChunkAddressing.lean",
+          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.born_batch_coordinate"
+        },
+        {
+          "file": "Qatlib/Papers/CircCompLiu24/MainResults/ChunkAddressing.lean",
+          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.lora_cell_card"
+        },
+        {
+          "file": "Qatlib/Papers/CircCompLiu24/MainResults/ChunkAddressing.lean",
+          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.dora_cell_card"
+        }
+      ],
+      "rank": "B",
+      "target": "由 N=⌈log₂ m⌉ 位的测量概率按基态标签生成 m 个参数，并核对分批地址、LoRA/DoRA 槽数和训练链式法则。"
+    },
+    "resource": {
+      "boundary": "已证 PQC 参数数、量子门词费用、分块覆盖和最小块数、LoRA 与 DoRA 槽数，及十亿参数例的 30→20 位。缺表 1 映射器对总可训参数的贡献及一般存储比例界。文中 shots、秒数是仿真配置和实测值，不是普遍运行时保证。",
+      "covered_by": [
+        {
+          "file": "Qatlib/Papers/CircCompLiu24/MainResults/ParameterCompression.lean",
+          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.parameterCompression"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/CircCompLiu24/MainResults/AdaptationAnsatz.lean",
+          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.adaptation_word_cost"
+        },
+        {
+          "file": "Qatlib/Papers/CircCompLiu24/MainResults/ChunkAddressing.lean",
+          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.chunk_count_covers"
+        },
+        {
+          "file": "Qatlib/Papers/CircCompLiu24/MainResults/ChunkAddressing.lean",
           "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.chunk_count_minimal"
         },
         {
+          "file": "Qatlib/Papers/CircCompLiu24/MainResults/ChunkAddressing.lean",
+          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.lora_cell_card"
+        },
+        {
+          "file": "Qatlib/Papers/CircCompLiu24/MainResults/ChunkAddressing.lean",
+          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.dora_cell_card"
+        },
+        {
+          "file": "Qatlib/Papers/CircCompLiu24/MainResults/ChunkAddressing.lean",
           "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.quantum_batch_example"
         },
         {
+          "file": "Qatlib/Papers/CircCompLiu24/MainResults/ChunkAddressing.lean",
           "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.quantum_batch_example_size"
         },
         {
-          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.rounded_batch_size_example"
-        },
-        {
+          "file": "Qatlib/Papers/CircCompLiu24/MainResults/ChunkAddressing.lean",
           "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.positive_width_ratio_example"
         },
         {
-          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.lora_cell_card"
-        },
-        {
-          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.dora_cell_card"
-        },
-        {
-          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.adaptation_word_cost"
+          "file": "Qatlib/Papers/CircCompLiu24/MainResults/ChunkAddressing.lean",
+          "fqn": "Qatlib.Papers.CircCompLiu24.MainResults.rounded_batch_size_example"
         }
       ],
-      "rank": "B",
-      "target": "原文 §3.1-§3.3 与附录 G：可训 PQC 参数 O(polylog m)、目标参数 m≤2^N；分块生成 Eq. (8) N=⌈log₂⌈m/n_mlp⌉⌉、LoRA Eq. (9) N=⌈log₂⌈r(d+k)/n_mlp⌉⌉、DoRA Eq. (10) N=⌈log₂⌈(r(d+k)+k)/n_mlp⌉⌉；测量 shot 数 Eq. (15) n_shot=O((2^N/ε)log(2^N/ε))；附录 I 另报 batch 执行时间约 3× LoRA（实验性）。"
+      "rank": "C",
+      "target": "按可训参数、量子位和状态存储计 QPA 的预算，计入 PQC 和映射器两部分及分块输出宽度。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

@@ -225,7 +225,10 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
       ],
       "id": "c026",
       "locator": "Abstract; pp.1-2, p.14",
@@ -306,7 +309,9 @@
     {
       "aspects": [
         "math",
-        "asymptotic"
+        "asymptotic",
+        "circuit",
+        "resource"
       ],
       "id": "c036",
       "locator": "Appendix D.1, pp.25-27, Eq. (18)",
@@ -315,7 +320,9 @@
     {
       "aspects": [
         "math",
-        "asymptotic"
+        "asymptotic",
+        "circuit",
+        "resource"
       ],
       "id": "c037",
       "locator": "Eq. (19), p.29",
@@ -448,29 +455,9 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "没有统一的 L 估计：Theorem 1/2 与 Lemma 3 在 Public 树中未被陈述，Lemma 4 的 `∃ C / L` 因 C 可依赖 L 而空洞（`TwoParticle.source_lemma4` 与 `ContractMath.source_lemma4` 同）。已证的 L 标度构件是 Lemma 5 的两个尾界与 Prop 1 的 N₀ 指数余项，以及 Lemma 6 的精确恒等式；它们都未推进到 L^{−1/4} 传播界或 poly(n,g) 误差-资源权衡，故该维直接目标尚未开始建设。",
-      "covered_by": [
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/UniversalWalk12/MainResults/Fourier/SourceLemma5.lean",
-          "fqn": "Qatlib.Papers.UniversalWalk12.MainResults.Fourier.source_lemma5",
-          "note": "给出 4π/(Lε) 与 16π²/(L²ε²) 的 L 标度尾界，是 L^{−1/4} 估计的输入之一，但只针对 Fourier 核，不是传播误差。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/UniversalWalk12/MainResults/Truncation/SourceProposition1.lean",
-          "fqn": "Qatlib.Papers.UniversalWalk12.MainResults.Truncation.source_prop1_exponential",
-          "note": "给出 2(e‖H‖t/N₀)^{N₀} 的截断余项，可在 N₀ = Ω(L) 时压到 L^{−1/4}，但缺少 «好态在截断前 N₀ 阶无质量» 的几何输入与 Theorem 1/2 的 δ。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/UniversalWalk12/MainResults/TwoParticle/SourceLemma4.lean",
-          "fqn": "Qatlib.Papers.UniversalWalk12.MainResults.TwoParticle.source_lemma4",
-          "note": "`∃ C, |‖α‖² − 1| ≤ C / L`，但 C 依赖 L，故不能作为 1 + O(1/L) 的渐近证据；记录它用于说明现有形式不足以支撑本维。"
-        }
-      ],
+      "boundary": "已证 Fourier 核尾界及有界算子截断估计，未对实际 n、g、L 图族证明式 (18)、(19) 或多项式开销。两条 source_lemma4 都在给定 L 后选 C，不能提供统一的 O(1/L) 输入。一般传播和归一化误差归数学维。",
       "rank": "D",
-      "target": "固定 1205.3782v2 的渐近目标：Theorem 1/Theorem 2 与 Lemma 3 的 O(L^{−1/4}) 波包传播误差（0 ≤ t ≤ c0L，常数含 M 的依赖）、Lemma 7 的 O(log²L/L) 投影质量、式 (19) 的 O(g n ‖H^{(n+1)}‖ L^{−1/4})，以及取 ‖H‖ = O(n²)、L = O(n^12 g^4) 使误差任意小、总顶点数 O(n^13 g^5)、总演化时间 O(n^12 g^5) 的多项式开销权衡。"
+      "target": "固定模拟误差下核定 g 个块的 T=Θ(gL)，用 ‖H‖=O(n²) 与式 (19) 选择 L=O(n¹²g⁴)，得到顶点数 O(n¹³g⁵) 和时间 O(n¹²g⁵)。"
     },
     "circuit": {
       "boundary": "Public 只有振幅表与态装配的定义：`singlePacketAmp`、`singleAlphaAmp`、`psiTwo0Amp`、`twoAlphaAmp`、`twoF`、`chiAmp`、`singleState`、`twoState` 都是 `def`，S-矩阵、θ±、块拼接、门序列顺序与编码/解码映射均未定义；`source_prop2_telescoping` 只是可用的误差传播工具。没有实际过程、接口、寄存器语义或组合顺序，按 §12.3 线路目标未开始建设。",
@@ -478,31 +465,19 @@
       "target": "原文的编译目标（§Computation by multi-particle quantum walk 与 Appendix D）：把 n-qubit、g-gate 线路编译进一个固定时间无关的 Hamiltonian——n 个计算量子比特与 1 个 mediator 采用双轨编码（动量 −π/4 与 −π/2）、type-I 块实现并行单比特酉与 mediator 上的 Hadamard、type-II 块由两粒子在长路径上散射实现 C_θ/CP 门，按 g_I、g_II 块拼接成图，演化时间 T 由式 (18) 给出，最后测量粒子位置读取计算基。"
     },
     "math": {
-      "boundary": "完整：Lemma 5（归一化 1 与尾界 4π/(Lε)、16π²/(L²ε²)）、Lemma 6（D_π 上的二重 Fourier 反演恒等式）、Prop 1（2(e‖H‖t/N₀)^{N₀} 的 Krylov 余项）、Prop 2（原文 eq. (57) 的有序积 telescoping）。受限：Lemma 1 的 `ScatteringAmplitudes` 把振幅表与 `continuous_amp` 作为字段，图到 S-矩阵的构造与 Appendix A 的无极点论证未证；Lemma 2 的 `source_lemma2_truncation` 对 H 与 P H P 同时假设同一 γ 的 δ-近似（原假设只对所选 W 给近似），且未用 (1−P)H^r γ=0 的阶条件；Lemma 4 的 `∃ C` 允许 C 依赖 L、M、t，只是逐点归一化，不含 1+O(L^{-1}) 的 L 估计；`ContractMath.source_lemma4` 与 `TwoParticle.source_lemma4` 是同一空洞形式。未形式化：Theorem 1、Theorem 2、Lemma 3、Lemma 7、§E.1 的有限路径截断与 (23)、Appendix D 的逐门分析、式 (19) 与普适性定理本身；Public 树中不存在 Theorem 1/2 的陈述（没有对应 `def`/`theorem`）。",
+      "boundary": "已证有界自伴 H、正交投影 P、归一初态下的单一 W 截断界，W 取 H 或 PHP，近似态满足 r<N₀ 的 Krylov 灭零。另有 Lemmas 5–6 及 Props. 1–2。Lemma 1 仍假定连续性，Lemma 4 只给逐点常数。仍缺 Thms. 1–2、Lemmas 3、7、一致的归一化估计及式 (19) 的实际图模拟。",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/UniversalWalk12/MainResults/SingleParticle/SourceLemma1.lean",
-          "fqn": "Qatlib.Papers.UniversalWalk12.MainResults.SingleParticle.source_lemma1_bounded_amplitudes",
-          "note": "完整类型 `{ι : Type*} [Fintype ι] {N : ℕ} (A : ScatteringAmplitudes N ι) : ∃ lam : ℝ, ∀ k ∈ Ico (-Real.pi) Real.pi, ∀ j v, ‖A.amp k j v‖ < lam`；`ScatteringAmplitudes` 含 `amp : ℝ → Fin N → ι → ℂ` 与 `continuous_amp : ∀ j v, ContinuousOn (fun k => amp k j v) (Icc (-Real.pi) Real.pi)`，紧区间有界 + 有限并 + 加 1 取严格界。"
+          "coverage": "full",
+          "file": "Qatlib/Papers/UniversalWalk12/MainResults/Truncation/SourceLemma2.lean",
+          "fqn": "Qatlib.Papers.UniversalWalk12.MainResults.Truncation.source_lemma2_truncation",
+          "note": "Lemma 2 for a bounded self-adjoint Hamiltonian, a single chosen trajectory and the required Krylov support hypothesis."
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/UniversalWalk12/MainResults/ContractMath.lean",
           "fqn": "Qatlib.Papers.UniversalWalk12.MainResults.ContractMath.source_lemma2_truncation",
           "note": "完整类型 `{E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] (H P : E →L[ℂ] E) (Φ : E) (T δ : ℝ) (N₀ : ℕ) (hδ : 0 < δ) (γ : ℝ → E) (hγH : ∀ t ∈ Icc (0 : ℝ) T, ‖NormedSpace.exp ((-(t : ℂ) * Complex.I) • H) Φ - γ t‖ ≤ δ) (hγHt : ∀ t ∈ Icc (0 : ℝ) T, ‖NormedSpace.exp ((-(t : ℂ) * Complex.I) • (P * H * P)) Φ - γ t‖ ≤ δ) : ∀ t ∈ Icc (0 : ℝ) T, ‖NormedSpace.exp ((-(t : ℂ) * Complex.I) • H) Φ - NormedSpace.exp ((-(t : ℂ) * Complex.I) • (P * H * P)) Φ‖ ≤ (4 * Real.exp 1 * ‖H‖ * t / (N₀ : ℝ) + 2) * (δ + (2 : ℝ) ^ (-(N₀ : ℝ)) * (1 + δ))`；是原文 Lemma 2 的受限（共同近似）形式。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/UniversalWalk12/MainResults/TwoParticle/SourceLemma4.lean",
-          "fqn": "Qatlib.Papers.UniversalWalk12.MainResults.TwoParticle.source_lemma4",
-          "note": "完整类型 `{E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] (ket : ℤ × ℤ → E) (hket : Orthonormal ℂ ket) (M L : ℕ) (hL : 0 < L) (θ : ℝ) (σ : ℤ) (t : ℝ) : ∃ C : ℝ, 0 ≤ C ∧ |‖twoState ket (twoAlphaAmp M L t θ σ)‖ ^ 2 - 1| ≤ C / (L : ℝ)`；C 可取 `err * L`，依赖 L、M、t，故不构成原文的 O(L^{-1})。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/UniversalWalk12/MainResults/ContractMath.lean",
-          "fqn": "Qatlib.Papers.UniversalWalk12.MainResults.ContractMath.source_lemma4",
-          "note": "`(ket : ℤ × ℤ → E) (M L : ℕ) (hL : 0 < L) (θ : ℝ) (σ : ℤ) (t : ℝ) : ∃ C : ℝ, 0 ≤ C ∧ |‖twoState ket (twoAlphaAmp M L t θ σ)‖ ^ 2 - 1| ≤ C / (L : ℝ)`；与 `TwoParticle.source_lemma4` 同为逐点归一化，C 依赖 L。"
         },
         {
           "coverage": "full",
@@ -527,19 +502,25 @@
           "file": "Qatlib/Papers/UniversalWalk12/MainResults/Truncation/SourceProposition1.lean",
           "fqn": "Qatlib.Papers.UniversalWalk12.MainResults.Truncation.source_prop1_exponential",
           "note": "完整类型 `{E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] (H P : E →L[ℂ] E) (hH : IsSelfAdjoint H) (hPidem : P * P = P) (hPself : star P = P) (Φ : E) (hΦ : ‖Φ‖ = 1) (N₀ : ℕ) (hN₀ : 0 < N₀) (horth : ∀ α : E, (1 - P) α = α → ∀ n : ℕ, n < N₀ → inner (𝕜 := ℂ) α ((H ^ n) Φ) = 0) (t : ℝ) (ht : 0 ≤ t) : ‖NormedSpace.exp ((-(t : ℂ) * Complex.I) • (P * H * P)) Φ - NormedSpace.exp ((-(t : ℂ) * Complex.I) • H) Φ‖ ≤ 2 * ((Real.exp 1 * ‖H‖ * t / (N₀ : ℝ)) ^ N₀)`；与原文 Prop 1 的 Krylov 灭零前提和指数余项一致。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/UniversalWalk12/MainResults/SingleParticle/SourceLemma1.lean",
+          "fqn": "Qatlib.Papers.UniversalWalk12.MainResults.SingleParticle.source_lemma1_bounded_amplitudes",
+          "note": "完整类型 `{ι : Type*} [Fintype ι] {N : ℕ} (A : ScatteringAmplitudes N ι) : ∃ lam : ℝ, ∀ k ∈ Ico (-Real.pi) Real.pi, ∀ j v, ‖A.amp k j v‖ < lam`；`ScatteringAmplitudes` 含 `amp : ℝ → Fin N → ι → ℂ` 与 `continuous_amp : ∀ j v, ContinuousOn (fun k => amp k j v) (Icc (-Real.pi) Real.pi)`，紧区间有界 + 有限并 + 加 1 取严格界。"
         }
       ],
       "rank": "C",
-      "target": "固定 1205.3782v2 的数学目标：Lemma 1（单粒子散射振幅 |⟨v|sc_j(k)⟩| 在 k∈[−π,π) 上一致有界）、Theorem 1（单波包在 0≤t≤c0L 上的 ‖e^{−iH_G^{(1)}t}ψ^j(0) − α^j(t)‖ = O(L^{−1/4})）、Theorem 2（双波包同阶误差与显式 a_xy(t)）、Lemma 2（截断引理）、Lemma 3（有限长路径上的 O(L^{−1/4})）、Lemma 4（⟨α|α⟩ = 1 + O(L^{−1})）、Lemma 5（Fourier 核的 Parseval 归一化与两个尾界）、Lemma 6（a_xy 的二重 Fourier 反演）、Lemma 7（|⟨ψ_A|P₂|ψ_A⟩| = O(log²L/L)）、Prop 1（Krylov 灭零下的指数余项）、Prop 2（有序酉积的 telescoping 界），以及由这些工具得到的普适性结论：任意 n-qubit g-gate 线路可由 O(n) 粒子在 poly(n,g) 时间、最大度 4 的无权平面图上模拟。"
+      "target": "证明单、双粒子传播、截断和有限路径误差估计，结合散射振幅、Fourier 核、分块拼接与门模拟推出普适性。"
     },
     "resource": {
-      "boundary": "Public 未定义粒子数、度数、平面性、顶点数或演化时间；`L`、`M`、`N`、`m` 仅是振幅表的自然数参数，`offWindowMass C amp` 是定义级的窗口外质量，不是资源计数。metadata 的 c001–c011 也未提取普适性资源条款，本维目标取自摘要与 Appendix D 的显式叙述，直接证明尚未开始。原文没有 T-count、容错或硬件工期主张，计费单位是粒子数、图规模与连续演化时间。",
+      "boundary": "目标在 c026、c036、c037 中有明确出处。尚未对拼接后的图证明 n+1 个粒子、最大度 4、顶点数及 T=g_I t_I+g_II t_II 的用量。波包振幅及相位定义没有统计这些量。",
       "rank": "D",
-      "target": "按原文计费口径核定资源主张（摘要、Appendix D p.28–29）：n 个计算量子比特用 O(n) 个粒子（另加 1 个 mediator）、无权平面图最大度 4、顶点数 O(n^13 g^5)、相互作用距离常数 C、总演化时间 O(n^12 g^5)，以及以 L = O(n^12 g^4) 换取任意小模拟误差的权衡。"
+      "target": "按计算粒子、媒介粒子、平面图顶点数和最大度、有限相互作用范围与总演化时间核算模拟开销。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

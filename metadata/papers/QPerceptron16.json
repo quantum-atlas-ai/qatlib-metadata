@@ -75,10 +75,11 @@
     {
       "aspects": [
         "math",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c008",
-      "locator": "Reversible finite-data access and conjunction oracle",
+      "locator": "Eqs. (7)–(10), (12)–(15) and the cost statement following Eq. (15), PDF pp. 5–8",
       "statement": "The paper uses U|j>|blank>=|j>|encoded(phi_j,y_j)> with inverse, computes the classification sign reversibly and uncomputes data to realize F_w; only query complexity is counted, not loading the whole classical dataset or D-bit arithmetic. Building the all-N-constraints predicate for a candidate requires reversible Boolean evaluations or controlled access to the per-datum phase predicate, compute-AND/OR, and uncomputation in O(N) calls. A bare uncontrolled phase oracle alone does not supply a classical output bit or its controlled version for free. Exact strict sign tests need sufficient precision/margin promises."
     },
     {
@@ -115,7 +116,7 @@
       "target": "Theorem 1 的 O(√N/γ²·log(1/(εγ²))) 量子与 O(N/γ²·log(1/(εγ²))) 经典上界；Lemma 2 的 O(√N log(1/δ))；Lemma 1 的 O(N log(1/δ))；Theorem 3 的 O(N/√α·log^{3/2}(1/ε))（原文印为 γ）。"
     },
     "circuit": {
-      "boundary": "UpdateRun.native_mistake_predicate 给出 i∈mistakes 与 y_i⟨w,φ_i⟩≤0 的数学等价，coordinate_score 给出坐标打分恒等式。尚缺给定访问接口下的可逆计算、相位标记、反计算与 O(N) 组合的寄存器级构造。",
+      "boundary": "给定定宽数据表，已有相干异或读取及逆操作。取 A 为当前 mistakes，位预言机配 |−⟩ 辅助位可以实现同查询数的相位作用，搜索后再核验只输出 A 中的索引。尚未从编码样本可逆计算点积符号并清除工作位，也未实现式 (15) 的全数据反射。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -124,15 +125,39 @@
         },
         {
           "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QRAM/WordAccess/Lookup.lean",
+          "fqn": "Qatlib.Concepts.QRAM.WordAccess.query_mulVec",
+          "note": "Eqs. (7)–(10). Encode a labeled example in a fixed-width word. Coherent read and uncomputation do not implement the sign test."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QRAM/WordAccess/Lookup.lean",
+          "fqn": "Qatlib.Concepts.QRAM.WordAccess.query_mul_self",
+          "note": "Eqs. (7)–(10). Encode a labeled example in a fixed-width word. Coherent read and uncomputation do not implement the sign test."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QueryComplexity/AdaptiveQuery/SearchCircuit.lean",
+          "fqn": "Qatlib.Concepts.QueryComplexity.AdaptiveQuery.search_bit_oracle_compile_phase",
+          "note": "Eqs. (8)–(10) and Lemma 2. Compile the Boolean mistake predicate into its phase action on a minus ancilla with unchanged query count. Requires a bit oracle."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QueryComplexity/AdaptiveQuery/SearchAttempt.lean",
+          "fqn": "Qatlib.Concepts.QueryComplexity.AdaptiveQuery.search_checked_attempt",
+          "note": "Algorithm 1 and Lemma 2. Instantiate the marked set with the current mistakes. This is a Boolean-query prefix including verification, not the cost of the entire training run."
+        },
+        {
+          "coverage": "partial_support",
           "fqn": "Qatlib.Papers.QPerceptron16.UpdateRun.coordinate_score",
           "note": "labelSign·Σ w_j·φ_j 的坐标打分恒等式，是 f_w 计算的算术部分。"
         }
       ],
-      "rank": "D+",
-      "target": "Eqs.(7)–(10) 的相干数据访问 U/U†、可逆分类与 F_w 相位标记、反计算，以及 Eqs.(12)–(15) 与 Algorithm 2 由单样本相位测试组装全数据一致性测试 Ĝ 的线路。"
+      "rank": "C",
+      "target": "实现有限数据的 U 与逆、可逆分类、F_w 相位标记及核验，并将单样本测试组合成全部 N 条约束的一致性反射。"
     },
     "math": {
-      "boundary": "已形式化：零初始化有限数据的首停与 1/γ² 前缀更新界、Lemma 1 的 miss 概率尾界、Lemma 2 的 BBHT 重试尾界与空标记分支、正交基数据下最大单位间隔 1/√D 及版本空间质量 2^{−D} 的反例。缺口：Theorem 1/3 的总查询组合、一般数据的真实版本空间质量、可逆谓词与相位标记的线路实现均未闭合。",
+      "boundary": "已经证明单位间隔条件下零初始化首停与最多 1/γ² 次更新、抽样和 BBHT 重试尾界。正交基数据的最大单位间隔为 1/√D，独立标准高斯下正交锥质量为 2⁻ᴰ，两者之比趋零，反驳原印普适 Θ(γ)。一般数据仍须提供实际命中质量 α，并证明随机核验和自适应更新的联合成功率。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -161,15 +186,20 @@
         },
         {
           "coverage": "partial_support",
-          "fqn": "Qatlib.Papers.QPerceptron16.GaussianBand.band_mass_linear_bounds",
-          "note": "一维对称带质量 c₁γ≤mass≤c₂γ；只是原文误推联合版本空间质量的单点分量。"
+          "file": "Qatlib/Papers/QPerceptron16/ConeMass.lean",
+          "fqn": "Qatlib.Papers.QPerceptron16.gaussian_full_basis_cone_mass"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QPerceptron16/ConeMass.lean",
+          "fqn": "Qatlib.Papers.QPerceptron16.gaussian_full_basis_mass_div_margin_tendsto_zero"
         }
       ],
       "rank": "C+",
-      "target": "Theorem 1 的在线训练上界与下界范围、Lemma 1 的均匀抽样枚举、Lemma 2/BBHT 未知解数搜索、Novikoff 感知机 1/γ² 更新界，以及 Theorem 2 的 Gaussian 版本空间质量问题（原文 Θ(γ) 命题为假，须以真实命中质量 α 参数化）。"
+      "target": "核对可分性下的首停和更新、两类搜索及版本空间命中质量，区分固定模型检测与任意分离器输出。"
     },
     "resource": {
-      "boundary": "已证：⌈N log(1/δ)⌉ 次抽样的失败质量 ≤δ、候选数 ⌈log(1/δ)/ρ⌉ 与 (1−ρ)^K≤δ、BBHT 迭代预算。缺口：未把 Grover 迭代计为含 verification 的全部 Boolean 查询，未组装 Theorem 1 总账本与 Theorem 3 的 N·K 级计数。",
+      "boundary": "非空索引域上每个 j 步尝试耗 j+1 次布尔查询。存在公共起点 K₀，使 K₀+k 轮前缀连核验至多 (12+2k)√N 次布尔查询，对非空标记集未命中概率≤(3/4)^k。另有经典抽样及候选池未命中界。尚缺 F_w 与经典读取的分账、跨更新合成，以及每次 Ĝ 的 2N 次测试与 O(√K log(1/ε′)) 次搜索的组合。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -185,14 +215,37 @@
           "coverage": "restricted",
           "fqn": "Qatlib.Papers.QPerceptron16.CandidateBudget.sample_failure",
           "note": "（1−ρ）^(⌈log(1/δ)/ρ⌉)≤δ，以真实候选质量 ρ 而非 γ 计候选数。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QueryComplexity/AdaptiveQuery/SearchAttempt.lean",
+          "fqn": "Qatlib.Concepts.QueryComplexity.AdaptiveQuery.search_checked_attempt",
+          "note": "Algorithm 1 and Lemma 2. Instantiate the marked set with the current mistakes. This is a Boolean-query prefix including verification, not the cost of the entire training run."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SearchStopping/UnknownCount/SearchTimeout.lean",
+          "fqn": "Qatlib.Concepts.SearchStopping.UnknownCount.search_history_worst_bound",
+          "note": "Algorithm 1 and Lemma 2. Instantiate the marked set with the current mistakes. This is a Boolean-query prefix including verification, not the cost of the entire training run."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SearchStopping/UnknownCount/SearchTimeout.lean",
+          "fqn": "Qatlib.Concepts.SearchStopping.UnknownCount.search_uniform_query_timeout",
+          "note": "Algorithm 1 and Lemma 2. Instantiate the marked set with the current mistakes. This is a Boolean-query prefix including verification, not the cost of the entire training run."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QPerceptron16/MistakeSearch.lean",
+          "fqn": "Qatlib.Papers.QPerceptron16.MistakeSearch.retryCount_failure"
         }
       ],
       "rank": "C+",
-      "target": "查询计数（单位：对 f_w 或 F̂_{φ,y} 的调用）：Lemma 1 的 ⌈N log(1/δ)⌉；Lemma 2 的 O(√N log(1/δ))；Theorem 3 的 K=Θ(α^{−1}log(1/ε)) 候选与 N/√α 级分类测试；Theorem 1 的总账本。"
+      "target": "分别核对经典 f_w 抽样、F_w 相位查询和候选核验、全训练总账，以及 K=Θ(log(1/ε)/α) 个候选的搜索和每次 Ĝ 使用的逐样本测试。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -712,6 +765,49 @@
       "claims": [],
       "fqn": "Qatlib.Papers.QPerceptron16.spherical_weights_unit_ae",
       "supplemental": "s002"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.QRAM.WordAccess.query_mulVec",
+      "note": "Eqs. (7)–(10). Encode a labeled example in a fixed-width word. Coherent read and uncomputation do not implement the sign test."
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.QRAM.WordAccess.query_mul_self",
+      "note": "Eqs. (7)–(10). Encode a labeled example in a fixed-width word. Coherent read and uncomputation do not implement the sign test."
+    },
+    {
+      "claims": [
+        "c003",
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.QueryComplexity.AdaptiveQuery.search_bit_oracle_compile_phase",
+      "note": "Eqs. (8)–(10) and Lemma 2. Compile the Boolean mistake predicate into its phase action on a minus ancilla with unchanged query count. Requires a bit oracle."
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.QueryComplexity.AdaptiveQuery.search_checked_attempt",
+      "note": "Algorithm 1 and Lemma 2. Instantiate the marked set with the current mistakes. This is a Boolean-query prefix including verification, not the cost of the entire training run."
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.SearchStopping.UnknownCount.search_history_worst_bound",
+      "note": "Algorithm 1 and Lemma 2. Instantiate the marked set with the current mistakes. This is a Boolean-query prefix including verification, not the cost of the entire training run."
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.SearchStopping.UnknownCount.search_uniform_query_timeout",
+      "note": "Algorithm 1 and Lemma 2. Instantiate the marked set with the current mistakes. This is a Boolean-query prefix including verification, not the cost of the entire training run."
     }
   ],
   "title": "Quantum Perceptron Models",

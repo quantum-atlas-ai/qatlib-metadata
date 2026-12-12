@@ -675,17 +675,17 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Lean 中没有以 ε、d、L、α、β、γ 表述的渐近复杂度定理；仅有一个关于几何费用求和的辅助引理，对数因子、α/β/γ 分档指数与维数多项式均未形式化，故该维直接成果尚未开始。",
+      "boundary": "假设每层对任意 σ>0 均有 cost(i,σ)≤A q^(2i)/σ，已证 n>0 时总标准差预算 τ 对应费用至多 A(Σ q^i)²/τ。若 A≥0 且 0<q<1，进一步得到 A/((1−q)²τ)，与层数无关。尚缺真实查询包络、隐藏对数因子、截断偏差、其余分档和无偏期望复杂度。",
       "covered_by": [
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/GibbsExpect26/MeanEstimation/FiniteMultilevel.lean",
-          "fqn": "Qatlib.Papers.GibbsExpect26.MeanEstimation.exists_uniform_cost_allocation",
-          "note": "仅形式化几何比率 q<1（对应 β>2γ）时总费用上界独立于层数这一结构步骤，不构成 Õ(ε^{−1}) 复杂度定理。"
+          "fqn": "Qatlib.Papers.GibbsExpect26.MeanEstimation.exists_geometric_allocation"
+        },
+        {
+          "fqn": "Qatlib.Papers.GibbsExpect26.MeanEstimation.exists_uniform_cost_allocation"
         }
       ],
-      "rank": "D",
-      "target": "以 ε、目标维数 r、SDE 维数 d 与光滑性参数表述的复杂度渐近：无偏 QA-MLMC 在 L-光滑、L-Hessian 光滑、耗散或较弱单侧 Lipschitz 假设下，以 Õ(ε^{−1}) 期望查询达到加性误差 ε 与 0.99 成功概率（经典 MLMC 对照为 Õ(ε^{−2})）；维数依赖为单侧 Lipschitz 情形 O(d)、变测度耗散情形 O(d^{3/2})，并按偏差/方差/费用衰减指数 α、β、γ 分档刻画 Õ 中的对数因子。"
+      "rank": "C",
+      "target": "核验 QA-MLMC 的精度分档。β≥2γ 时精度指数为 −1，β<2γ 时为 −1−(γ−β/2)/α。β+2α>2γ 时还要核验无偏化同阶，以及 Gibbs 算法对 ε 和 d 的依赖。"
     },
     "circuit": {
       "boundary": "Lean 中没有任何线路、寄存器或过程语义声明；论文本身也只给出 oracle 级描述，明确依赖理想量子 oracle，未给门级编译、门计数或硬件误差分析。该维直接成果尚未开始。",
@@ -693,64 +693,46 @@
       "target": "论文的 oracle 级线路与寄存器过程：公共 oracle O_I、O_{∇f}、O_φ、O_W，算法专属 O_R、O_h、O_a、O_m，level-ℓ 粗细路径耦合采样与 Girsanov 重加权，以及 Algorithm 10 中 |y_{n+1}⟩ = |y_n − h∇f_h(y_n) + √(2h)ξ_{s_n}⟩、|x_{n+1}⟩ = |h(y_{n+1})⟩ 的更新与 Th1 的受控/逆访问过程。"
     },
     "math": {
-      "boundary": "已形式化标量 Chebyshev 尾界与 0.99 成功概率、有限层欧氏均方误差上界（保留末层偏差）、可测双射下 KL 的不变性，以及正 Jacobian 下配分函数与归一化 Gibbs 期望的变量替换；无偏去偏构造、量子均值估计的方差界、具体径向变换的可积性与 Langevin 收敛的 KL 衰减尚未形式化。",
+      "boundary": "有限欧氏层的 MSE 上界保留末层偏差，标量 Chebyshev 结论针对估计量自身均值。另有可测等价下的 KL 不变性与Jacobian 行列式为正时的换元。尚缺一般目标均方误差到成功率的连接、随机去偏、路径耦合及具体重尾变换的收敛证明。",
       "covered_by": [
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/GibbsExpect26/MeanEstimation/Chebyshev.lean",
-          "fqn": "Qatlib.Papers.GibbsExpect26.MeanEstimation.Chebyshev.chebyshev_tail",
-          "note": "标量 Chebyshev 尾概率界，对应 Lemma 3 的尾界形式，不含 r 维推广或采样结论。"
+          "fqn": "Qatlib.Papers.GibbsExpect26.MeanEstimation.Chebyshev.chebyshev_tail"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/GibbsExpect26/MeanEstimation/Chebyshev.lean",
-          "fqn": "Qatlib.Papers.GibbsExpect26.MeanEstimation.Chebyshev.success_probability",
-          "note": "把方差界转为 0.99 成功概率，是多个定理共用的前置步骤，不覆盖估计器构造与假设。"
+          "fqn": "Qatlib.Papers.GibbsExpect26.MeanEstimation.Chebyshev.success_probability"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/GibbsExpect26/MeanEstimation/FiniteMultilevel.lean",
-          "fqn": "Qatlib.Papers.GibbsExpect26.MeanEstimation.multilevel_mse_le",
-          "note": "有限层欧氏均方误差界，允许增量估计相关并保留末层偏差。"
+          "fqn": "Qatlib.Papers.GibbsExpect26.MeanEstimation.multilevel_mse_le"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/GibbsExpect26/TailTransform/GibbsTransport.lean",
-          "fqn": "Qatlib.Papers.GibbsExpect26.TailTransform.klDiv_map_symm_eq",
-          "note": "覆盖可测双射拉回下的 KL 等式；迭代 KL 上界仍需另行证明。"
+          "fqn": "Qatlib.Papers.GibbsExpect26.TailTransform.klDiv_map_symm_eq"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/GibbsExpect26/TailTransform/GibbsTransport.lean",
-          "fqn": "Qatlib.Papers.GibbsExpect26.TailTransform.gibbs_expectation_change_variables",
-          "note": "正 Jacobian 的 C^1 微分同胚下配分函数与归一化 Gibbs 观测积分不变；具体径向映射与可积性未覆盖。"
+          "fqn": "Qatlib.Papers.GibbsExpect26.TailTransform.gibbs_expectation_change_variables"
         }
       ],
       "rank": "C",
-      "target": "对 π ∝ e^{−f}（f 可非凸）且 φ 有界 K-Lipschitz 的 Gibbs 期望 Eπ[φ]，建立无偏估计与正确性保证：均方误差到加性误差/成功概率的转换、有限层 QA-MLMC 的均方误差分解、变测度下的 KL 不变性与 Gibbs 期望的变量替换。"
+      "target": "核验有限层与无偏多层估计、目标均方误差到 0.99 成功率的转换、Langevin 收敛和重尾分布下的 Gibbs 期望。"
     },
     "resource": {
-      "boundary": "已形式化给定每层费用包络下正标准差预算的分配、预算和与有限总费用上界，以及几何比率 q<1 时费用上界独立于层数；但每层费用包络本身、O_P/O_X 查询实现、无限去偏的费用以及全部 Õ(ε^{−1}) 查询复杂度结论均未形式化，故该维直接成果尚未开始。",
+      "boundary": "已由给定费用包络构造总和为 τ 的正标准差分配，并给出有限费用和及几何衰减时的统一上界。还未把抽象 cost 解释为具体期望查询数，未证明每层均值估计和随机截断的调用次数，也无变换梯度的查询轨迹。",
       "covered_by": [
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/GibbsExpect26/MeanEstimation/FiniteMultilevel.lean",
-          "fqn": "Qatlib.Papers.GibbsExpect26.MeanEstimation.exists_geometric_allocation",
-          "note": "在给定几何费用包络下构造正标准差预算，证明预算和与有限总费用上界。"
+          "fqn": "Qatlib.Papers.GibbsExpect26.MeanEstimation.exists_geometric_allocation"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/GibbsExpect26/MeanEstimation/FiniteMultilevel.lean",
-          "fqn": "Qatlib.Papers.GibbsExpect26.MeanEstimation.exists_uniform_cost_allocation",
-          "note": "q<1 时费用上界独立于层数，对应 β>2γ 的费用侧结构；费用包络是前提。"
+          "fqn": "Qatlib.Papers.GibbsExpect26.MeanEstimation.exists_uniform_cost_allocation"
+        },
+        {
+          "fqn": "Qatlib.Papers.GibbsExpect26.MeanEstimation.multilevel_mse_le"
         }
       ],
-      "rank": "D",
-      "target": "按 oracle 查询数计的期望总费用：QA-MLMC 在偏差、方差、单层费用分别按 2^{−αℓ}、2^{−βℓ}、2^{γℓ} 衰减时达到 Õ(r^{1/2}K₂^{1/2}K₃σ̂^{−1})（β<2γ 时指数为 −1−(γ−β/2)/α）；Gibbs 期望各算法在误差 ε、成功概率 0.99 下达到 Õ(ε^{−1})，重尾实例同阶。"
+      "rank": "C",
+      "target": "按 O_P 的查询次数合成各层期望费用，单样本费用按 Õ(K₃ 2^(γℓ)) 增长。核验去偏后的期望总数和变换梯度对 O_h、O_∇f、O_m、O_a 的各一次调用。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -1113,13 +1095,15 @@
       "claims": [
         "c006"
       ],
-      "fqn": "Qatlib.Papers.GibbsExpect26.MeanEstimation.Chebyshev.chebyshev_tail"
+      "fqn": "Qatlib.Papers.GibbsExpect26.MeanEstimation.Chebyshev.chebyshev_tail",
+      "note": "Lemma 3 的无偏标量特例，偏差目标需要直接针对给定目标的均方误差尾界。"
     },
     {
       "claims": [
         "c006"
       ],
-      "fqn": "Qatlib.Papers.GibbsExpect26.MeanEstimation.Chebyshev.success_probability"
+      "fqn": "Qatlib.Papers.GibbsExpect26.MeanEstimation.Chebyshev.success_probability",
+      "note": "Lemma 3 的无偏标量特例，偏差目标需要直接针对给定目标的均方误差尾界。"
     },
     {
       "claims": [

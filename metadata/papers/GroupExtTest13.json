@@ -161,32 +161,10 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Theorem 3.1–3.6 与 QRReductionCert.costPoly 只给出抽象算法/归约的存在性及代价多项式；实际群运算、代表抽样与量子子程序尚未接入可执行算法，具体时间上界未获资源语义支持。",
-      "covered_by": [
-        {
-          "fqn": "Qatlib.Papers.GroupExtTest13.MainResults.theorem31"
-        },
-        {
-          "fqn": "Qatlib.Papers.GroupExtTest13.MainResults.theorem32"
-        },
-        {
-          "fqn": "Qatlib.Papers.GroupExtTest13.MainResults.theorem33"
-        },
-        {
-          "fqn": "Qatlib.Papers.GroupExtTest13.MainResults.theorem34"
-        },
-        {
-          "fqn": "Qatlib.Papers.GroupExtTest13.MainResults.theorem35"
-        },
-        {
-          "fqn": "Qatlib.Papers.GroupExtTest13.MainResults.theorem36"
-        },
-        {
-          "fqn": "Qatlib.Papers.GroupExtTest13.MainResults.QRReductionCert.costPoly"
-        }
-      ],
+      "boundary": "抽象证书允许自由指定成功命题，现有构造选取真命题和零成本。该接口不约束输入、执行或输出，未证明实际判定、计数、归约的时间界，也没有从群运算与周期子程序推导这些界。",
+      "covered_by": [],
       "rank": "D",
-      "target": "核验表输入、混合输入和全黑箱三种模型下扩张判定、计数及原文多项式归约的时间上界。"
+      "target": "证明全表模型 Õ(|G|⁶|A|³)、混合模型 O(|G|⁶ log⁶|A|)、阿贝尔商全黑箱模型 polylog|G|·polylog|A| 的判定时间，并核验计数和二次剩余归约的多项式时间。"
     },
     "circuit": {
       "boundary": "给定加性周期 oracle 时，已有一次 oracle、两次 Fourier 宏与首寄存器读出的实际有限态语义。源合成群的点操作、从实际群幂 oracle 到该抽样接口的语义与最终群阶恢复仍待证。",
@@ -199,8 +177,14 @@
       "target": "点乘、求逆和判等的合成群 oracle，及循环周期抽样从 g^n 原 oracle 至群阶的操作链。"
     },
     "math": {
-      "boundary": "已证 $B^2\\subseteq Z^2$、Lemma 3.8 的进位公式、Lemma 3.7 与 3.10 的反向；正向在模 1 退化参数或非乘积截面上出现形式化反例，中心扩张分类与完整正规形尚未全部形式化。",
+      "boundary": "已证归一余边界是余循环、BF²⊆B²、乘积型进位展开与满足参数条件时差属于 BF²。仍缺真实扩张的分类、正规形构造与正向判据、算法正确性和非中心作用。退化形式模型反例的范围另见补充结果。",
       "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.GroupExtTest13.MainResults.coboundary_mem_Z2"
+        },
+        {
+          "fqn": "Qatlib.Papers.GroupExtTest13.MainResults.FForm_coboundary"
+        },
         {
           "fqn": "Qatlib.Papers.GroupExtTest13.MainResults.lemma38"
         },
@@ -209,16 +193,10 @@
         },
         {
           "fqn": "Qatlib.Papers.GroupExtTest13.MainResults.lemma310_reverse"
-        },
-        {
-          "fqn": "Qatlib.Papers.GroupExtTest13.MainResults.coboundary_mem_Z2"
-        },
-        {
-          "fqn": "Qatlib.Papers.GroupExtTest13.MainResults.FForm_coboundary"
         }
       ],
-      "rank": "C+",
-      "target": "核验实际中心扩张与 H² 的分类、有限循环积因子集的进位/交换子正规形、等价判据和相应判定计数算法。"
+      "rank": "C",
+      "target": "扩张等价与二阶上同调、乘积截面因子集的进位和交换子正规形、判定与计数正确性，以及非中心情形和二次剩余归约。"
     },
     "resource": {
       "boundary": "给定有限加性 oracle，库可核算一次循环抽样的一个 oracle 查询和两个 Fourier 宏。源群幂、周期成功、C² 逐坐标调用、制备陪集代表、坐标分解及整体群运算账均待接入。WeakAlgo 的代价字段无资源语义。",
@@ -232,7 +210,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -339,8 +317,13 @@
       "aspects": [
         "math"
       ],
+      "basis": {
+        "locator": "WeakAlgo.lean, lines 54–57, 85–160",
+        "note": "检验证书字段与所有见证的构造。"
+      },
       "id": "s001",
-      "statement": "形式化辅助定理 all_easy 断言任意 Problem 均为 ClassicallyEasy；该结论在原文中无对应，且与 Theorem 3.4 所述二次剩余归约下的经典困难性方向相反，应视为形式化侧的过强或占位性辅助结论，不作为论文主张。"
+      "scope": "仅描述证书模型的退化性，不给出群扩张算法或二次剩余问题的真实复杂度。",
+      "statement": "在成功命题与费用可自由选取的证书模型中，任意问题均有零成本经典证书，表输入和黑箱问题也满足相应的形式费用上界。归约证书可取两个真命题和零成本，困难性蕴含的前件在此模型中为假。"
     },
     {
       "aspects": [
@@ -391,10 +374,10 @@
       "fqn": "Qatlib.Papers.GroupExtTest13.MainResults.FForm_zero"
     },
     {
-      "claims": [
-        "c005"
-      ],
-      "fqn": "Qatlib.Papers.GroupExtTest13.MainResults.QRReductionCert.costPoly"
+      "claims": [],
+      "fqn": "Qatlib.Papers.GroupExtTest13.MainResults.QRReductionCert.costPoly",
+      "note": "读取已给定的多项式费用字段，不证明归约。",
+      "supplemental": "s001"
     },
     {
       "claims": [],
@@ -456,40 +439,40 @@
       "supplemental": "s005"
     },
     {
-      "claims": [
-        "c002"
-      ],
-      "fqn": "Qatlib.Papers.GroupExtTest13.MainResults.theorem31"
+      "claims": [],
+      "fqn": "Qatlib.Papers.GroupExtTest13.MainResults.theorem31",
+      "note": "存在性见证只含自由选择的成功命题和零费用。",
+      "supplemental": "s001"
     },
     {
-      "claims": [
-        "c003"
-      ],
-      "fqn": "Qatlib.Papers.GroupExtTest13.MainResults.theorem32"
+      "claims": [],
+      "fqn": "Qatlib.Papers.GroupExtTest13.MainResults.theorem32",
+      "note": "存在性见证只含自由选择的成功命题和零费用。",
+      "supplemental": "s001"
     },
     {
-      "claims": [
-        "c004"
-      ],
-      "fqn": "Qatlib.Papers.GroupExtTest13.MainResults.theorem33"
+      "claims": [],
+      "fqn": "Qatlib.Papers.GroupExtTest13.MainResults.theorem33",
+      "note": "存在性见证只含自由选择的成功命题和零费用。",
+      "supplemental": "s001"
     },
     {
-      "claims": [
-        "c005"
-      ],
-      "fqn": "Qatlib.Papers.GroupExtTest13.MainResults.theorem34"
+      "claims": [],
+      "fqn": "Qatlib.Papers.GroupExtTest13.MainResults.theorem34",
+      "note": "存在性取两个真命题，困难性蕴含借助 all_easy 关闭。",
+      "supplemental": "s001"
     },
     {
-      "claims": [
-        "c006"
-      ],
-      "fqn": "Qatlib.Papers.GroupExtTest13.MainResults.theorem35"
+      "claims": [],
+      "fqn": "Qatlib.Papers.GroupExtTest13.MainResults.theorem35",
+      "note": "存在性见证只含自由选择的成功命题和零费用。",
+      "supplemental": "s001"
     },
     {
-      "claims": [
-        "c007"
-      ],
-      "fqn": "Qatlib.Papers.GroupExtTest13.MainResults.theorem36"
+      "claims": [],
+      "fqn": "Qatlib.Papers.GroupExtTest13.MainResults.theorem36",
+      "note": "存在性见证只含自由选择的成功命题和零费用。",
+      "supplemental": "s001"
     },
     {
       "claims": [
