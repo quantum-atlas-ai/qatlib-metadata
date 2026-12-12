@@ -19,6 +19,8 @@ Shared consumers should use MetadataStore rather than introducing their own JSON
      - Inspect an exact Paper, Unit or theorem.
    * - qatlib-metadata propose / apply
      - Validate and apply structured data proposals.
+   * - qatlib-metadata transition
+     - Identify affected papers, verify independent reviews and release pairing, and write checked data.
    * - python -m qatlib_metadata.web_reader
      - Generate owner-scoped browser projections; --check rejects stale files.
    * - scripts/v4/build_theorem_index.py
@@ -28,9 +30,10 @@ Shared consumers should use MetadataStore rather than introducing their own JSON
    * - scripts/v4/package_reader_release.py
      - Package a verified reader release for reproducible consumption.
 
-Additional inventory, sources, seed, collection and finalization tools in
-scripts/v4 support maintainers. They operate on explicit input/output
-paths and do not publish or modify remote repositories implicitly.
+Use ``papers_index()`` and ``paper(id)`` on a pinned ``MetadataStore`` to
+read papers and their four assessments. Source, task and collection tools
+in ``scripts/v4`` operate on explicit paths. Completion tasks fill only the
+requested gaps and preserve locked fields.
 The generated public data must not include task state, raw paper downloads,
 or private provenance.
 
@@ -52,7 +55,7 @@ build runner. The first export is complete. Subsequent exports may provide
 independently verified prior CI evidence, not the downloaded manifest itself.
 Reuse is restricted to exactly matching source bytes, all three compiled
 companions, transitive Lake depHash, dependency lock, toolchain and exporter
-drivers. Missing legacy identity or changed inputs cause re-export; a damaged
+drivers. Missing identity fields or changed inputs cause re-export. A damaged
 prior manifest or registry is rejected. Removed modules are never retained.
 The manifest records separate reused and exported module counts and per-module
 declaration counts. An unchanged module with zero declarations is still
@@ -61,52 +64,55 @@ accounted for. This does not replace Build, Lint or Axiom Audit.
 Incremental release transitions
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-A formal new version must pass the transition gate. The previous released
-Metadata tag, old verified compiled registry and checkout, candidate verified
-registry and checkout, proposed curated changes, and shared-module impact
-decisions are fixed inputs. For every changed shared module, the impact JSON
+A formal new version must pass the transition gate. Set ``BASE_TAG`` to the
+previous Metadata release tag. Pin the registry and checkout for both that
+release and the candidate, the proposed changes and the shared-module
+impact decisions. For every changed shared module, the impact JSON
 contains an entry keyed by module name with a papers array of affected stable
 Paper IDs (possibly empty if justified) and a nonempty reason.
 
 Use the following commands in an authorized Metadata worktree. The changes
 JSON maps Paper and Unit IDs to complete proposed records; optional manifest,
 domains, theorem_notes and references replace those curated inputs. Include
-new and changed bindings before review. Ordinary propose prepares drafts;
-ordinary apply permits only non-semantic editorial changes, not a library
-pin change.
+new and changed bindings before review. Use ``propose`` to prepare a draft.
+Ordinary ``apply`` cannot change the library pin, grades or review records.
+Any edit to release data bound to a transition receipt requires a new
+checked transition.
 
 .. code-block:: bash
 
-   qatlib-metadata transition plan --root . --base-tag v4.0.0 \
+   qatlib-metadata transition plan --root . --base-tag "$BASE_TAG" \
      --old-registry old.jsonl --old-code OLD_CODE \
      --candidate-registry candidate.jsonl --candidate-code STAGE_CODE \
      --changes changes.json --shared-impact impact.json --out plan.json
 
-The plan identifies affected and deterministically reusable papers. An independent
-reviewer evaluates all four dimensions for each affected Paper against the
-fixed source, with a rationale even when a grade remains unchanged. The review
-JSON is keyed by Paper ID, with plan_sha256, source_sha256 and dimensions.
-Each dimension contains reason, source_location and assessment_sha256 (the
-canonical JSON digest of the complete proposed assessment). A private
-source-artifact map is keyed by affected Paper ID, with source (actual local
-file) and supplements (array of actual local files). The paths are never
-included in the receipt. The collector checks the actual review's semantic
-validity; a digest is not a proof of mathematical fidelity.
+The plan lists ``affected`` and ``reused`` papers. A change to
+``coverage_claims`` alone triggers ``coverage_change``, even if only a boundary
+or evidence changes and the grade stays the same. An independent reviewer
+checks the pinned source and actual declarations against the criteria in
+:doc:`design` and justifies all four grades. The Paper IDs in each of the
+following files must match ``affected`` exactly.
 
-Transition v2 separates the release-wide library pairing from each Paper's
-last actual semantic review. Only affected papers are pinned to the newly
-reviewed final commit. Reused papers retain their existing record and
-review revision; unchanged files remain byte-identical. The checked transition
-derives manifest.coverage_review_bases, rather than accepting manually supplied
-historical SHAs. With identical source, locked dependencies and compiled
-artifact identity, a presentation-only statement change is listed under
-declaration_delta.rendered_only: the index can change without regrading papers.
-Actual declaration inventory, source or compiled identity changes still trigger
-review. Existing v1 receipts remain verifiable and recomputable.
+* Each entry in ``reviews.json`` contains ``plan_sha256``, ``source_sha256``
+  and ``dimensions``. Each dimension has a ``reason``, a ``source_location``
+  and the ``assessment_sha256`` digest of the canonical JSON for the complete
+  proposed assessment of that dimension.
+* Each entry in ``sources.json`` contains a local ``source`` file path and an
+  array of ``supplements`` paths. The tool checks the file bytes and keeps
+  paths out of the receipt. Reviewers judge mathematical correspondence.
+
+For affected papers, ``coverage_review.library_commit`` identifies the tested
+candidate at review time and the verified final commit at publication.
+Reused papers retain their grades and review records. The transition derives
+``manifest.coverage_review_bases`` from those records and rejects arbitrary
+SHAs. With identical source, locked dependencies and compiled artifact
+identity, a change in notation or rendering alone appears under
+``declaration_delta.rendered_only`` and only the index changes. Actual changes
+in the declaration inventory, source or compiled identity still trigger review.
 
 .. code-block:: bash
 
-   qatlib-metadata transition check --root . --base-tag v4.0.0 \
+   qatlib-metadata transition check --root . --base-tag "$BASE_TAG" \
      --old-registry old.jsonl --old-code OLD_CODE \
      --candidate-registry candidate.jsonl --candidate-code STAGE_CODE \
      --changes changes.json --shared-impact impact.json \
@@ -122,9 +128,8 @@ identity must match exactly. The writer validates the staged tree, produces
 the theorem and reader indexes, and binds the receipt digest to the manifest.
 The previous tree is retained as a local backup.
 
-Formal export requires every --transition-* option listed by
-scripts/export_public.py --help. The exporter recomputes the discovery and
-receipt using the previous release, source artifacts and verified old,
-candidate and final registries. The first published v4 pair alone may be
-replayed without a transition. Legacy queue finalization is explicitly
-migration-only and cannot confer publication authorization.
+Exporting a new release requires every ``--transition-*`` option listed by
+``scripts/export_public.py --help``. The exporter independently recomputes
+the plan and receipt using the previous release, source artifacts and
+verified registries for the previous, candidate and final Public revisions.
+``finalize`` only reproduces queue results and cannot authorize publication.

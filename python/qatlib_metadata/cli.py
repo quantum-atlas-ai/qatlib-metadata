@@ -6,7 +6,7 @@ from .common import read_json,atomic_write
 from .store import MetadataStore
 from .schema import validate_tree
 from .indexes import write_indexes
-from .proposal import make_proposal,apply_proposal,validate_proposal
+from .proposal import make_proposal,apply_proposal
 from .declarations import load_declarations
 
 def registry_file(path):
@@ -36,30 +36,7 @@ def main(argv=None):
         if name=="propose":
             p.add_argument("--changes",type=Path,required=True);p.add_argument("--out",type=Path,required=True)
         if name=="apply":p.add_argument("--proposal",type=Path,required=True)
-    for name in ("inventory","seed"):
-        p=sub.add_parser(name)
-        p.add_argument("--v2",type=Path,required=True)
-        p.add_argument("--v3",type=Path,required=True)
-        p.add_argument("--registry",type=Path,required=True)
-        p.add_argument("--units",type=Path,required=True)
-        p.add_argument("--out",type=Path,required=True)
-        if name=="seed":
-            p.add_argument("--source-index",type=Path,required=True)
-            p.add_argument("--claims",type=Path)
     args=parser.parse_args(argv)
-    if args.command in {"inventory","seed"}:
-        from .inventory import build_inventory
-        from .seed import build_seeds
-        registry=registry_file(args.registry);units=read_json(args.units)
-        if args.command=="inventory":
-            result=build_inventory(args.v2,args.v3,registry,units)
-            atomic_write(args.out,result)
-        else:
-            expected,result=build_seeds(args.v2,args.v3,registry,read_json(args.source_index),units,args.claims)
-            args.out.mkdir(parents=True,exist_ok=True)
-            atomic_write(args.out/"expected.json",expected)
-            atomic_write(args.out/"seeds.json",result)
-        print(json.dumps({"papers":len(result["papers"]),"units":len(result["units"])}));return 0
     if args.command in {"validate","check"}:
         findings=validate_tree(args.root,read_json(args.expected) if args.expected else None,registry_file(args.registry))
         print(json.dumps({"valid":not findings,"findings":[f.__dict__ for f in findings]},ensure_ascii=False,indent=2));return int(bool(findings))

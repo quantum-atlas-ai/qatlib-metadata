@@ -88,9 +88,8 @@ def _check_relations(record,papers,units,findings):
 def _check_errata_propagation(papers, findings):
     """Resolve all active propagation edges against the current Paper/Claim inventory.
 
-    Dot-qualified historical Paper.c001 and colon-qualified Paper:c001 are
-    both supported. A bare c001 refers only to the containing Paper. Archived
-    calibration/Zoo keys are not active v4 targets.
+    Paper:c001 and Paper.c001 both identify a claim in a named paper.
+    A bare c001 refers only to the containing paper.
     """
     claim_ids={pid:set(_ids(paper["claims"])) for pid,paper in papers.items()}
     for pid,paper in papers.items():

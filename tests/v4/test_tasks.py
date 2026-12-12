@@ -10,15 +10,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
 
 from qatlib_metadata.tasks import (
     create_queue,
+    make_prompt,
     plan_paper_tasks,
     plan_unit_tasks,
     split_fqns,
     split_sections,
+    verify_bundle_input,
     write_task_bundle,
 )
 
 
 class TaskPlanningTests(unittest.TestCase):
+    prompts = Path(__file__).resolve().parents[2] / "python/qatlib_metadata/prompts"
+
     def test_split_sections_is_lossless_and_deterministic(self):
         text = "\n\n".join(f"paragraph {index}" for index in range(20))
         sections = split_sections(text, limit=40)
@@ -37,6 +41,47 @@ class TaskPlanningTests(unittest.TestCase):
         seed = {"id": "Paper05", "missing_fields": [], "expected_fqns": []}
         self.assertEqual(plan_paper_tasks(seed, {"declarations": []}, {"text": "x"}), [])
         self.assertEqual(plan_unit_tasks([{"id": "Unit", "missing_fields": []}]), [])
+
+    def test_paper_bundles_include_the_same_offline_grading_criteria(self):
+        dimensions = (self.prompts / "dimensions.txt").read_text(encoding="utf-8")
+        coverage = (self.prompts / "coverage.txt").read_text(encoding="utf-8")
+        for key in ("math", "asymptotic", "circuit", "resource"):
+            self.assertIn(key, dimensions)
+        for grade in "ABCD":
+            self.assertIn(f"\n{grade} ", coverage)
+        self.assertIn("not_applicable", coverage)
+        self.assertIn("allowed_evidence_fqns", coverage)
+
+        with tempfile.TemporaryDirectory() as temporary:
+            for role, complete in (("PAPER_FILL", False), ("PAPER_ASSESS", True)):
+                with self.subTest(role=role):
+                    seed = {
+                        "id": "Paper05",
+                        "record": {},
+                        "claim_complete": complete,
+                        "dims_required": ["math"],
+                        "expected_fqns": [],
+                    }
+                    (task,) = plan_paper_tasks(seed, {"declarations": []}, {"text": "source"})
+                    self.assertEqual(task["role"], role)
+                    bundle = write_task_bundle(task, temporary)
+                    folder = Path(bundle["task_dir"])
+                    frozen = json.loads((folder / "task.json").read_text(encoding="utf-8"))
+                    self.assertEqual(frozen["dims_required"], ["math"])
+                    self.assertIn("prompt.txt", frozen["input_files"])
+                    self.assertEqual(verify_bundle_input(folder, frozen), bundle["input_sha256"])
+                    prompt = (folder / "prompt.txt").read_text(encoding="utf-8")
+                    self.assertIn(dimensions, prompt)
+                    self.assertIn(coverage, prompt)
+                    self.assertIn(role, prompt)
+
+    def test_only_paper_grading_roles_receive_the_grading_instructions(self):
+        dimensions = (self.prompts / "dimensions.txt").read_text(encoding="utf-8")
+        for role in ("CLAIM_SECTION", "BIND_FOREST", "UNIT_FILL", "SOURCE_IDENTITY"):
+            with self.subTest(role=role):
+                prompt = make_prompt({"role": role})
+                self.assertNotIn("dims_required", prompt)
+                self.assertEqual(dimensions in prompt, role in ("CLAIM_SECTION", "BIND_FOREST"))
 
     def test_write_task_bundle_is_frozen_and_atomic(self):
         with tempfile.TemporaryDirectory() as temporary:
