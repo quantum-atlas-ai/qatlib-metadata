@@ -240,29 +240,33 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "该维目标适用但未开始建设：Qatlib 的 QLattice03 模块没有时间/查询/空间模型，`SolvesDCP`、`SolvesSubsetSum`、`SolvesUniqueSVP` 都是无费用的纯函数谓词（Defs.lean:53,67,92），`ThetaUniqueSVP e` 只记录唯一性因子的幂次（Reductions.lean:60）。原文的 Θ(n^{1/2+2f})/poly(n)/Θ(n^{2.5}) 是唯一性因子而非运行时间，已归入 math 维；此处不重复计入。",
+      "boundary": "已给唯一性因子的条件传递，Θ(n^(1/2+2f)) 和 Θ(n^2.5) 均为承诺间隙。尚无 O(pn²) 组候选、多项式次调用及匹配恢复的运行时间界。",
       "covered_by": [],
       "rank": "D",
-      "target": "原文对自身算法给出的唯一复杂度主张：给定 time poly(log N) 的 DCP 求解器（Definition 2.1，p.3），§3.2/§3.3 的 SVP 算法在 O(pn^2) 个 (l,m,i0) 取值上各调用 Lemma 3.4/3.12 多项式次（pp.6, 11），§4.2 的 DCP 算法在多项式级阶段与 log^{3cm+4} N 次 R1/R2 调用内终止（pp.15-18），即整体 poly(n)/poly(log N) 时间。"
+      "target": "在原文的 DCP 与两点求解模型下，核对候选枚举、匹配和多阶段恢复的 poly(n) 与 poly(log N) 时间。"
     },
     "circuit": {
-      "boundary": "Qatlib 侧无任何线路/酉词：`ballSuperposition_efficient`（Lemma311.lean:51）与 `gridBallIntersection_ratio_statement`（Cor39.lean:50）只是 `Prop` 语句；`lemma47_R1_R2` 只返回两个 `BitRoutine` 概率记录（Lemma47.lean:102-122），不含 Fourier/Hadamard 线路或寄存器桥。该维尚未开始。",
-      "covered_by": [],
-      "rank": "D",
-      "target": "原文明确构造的量子过程：(i) Lemma 3.4/3.12 的寄存器例程（制备 1/√(2M^n)·∑|t,a⟩，计算 F=g∘f 并测量，pp.6-7, 11-12）；(ii) Lemma 3.11 的网格球均匀叠加 |η̃⟩，逐 qubit 由体积估计器旋转、trace distance ≤1/n^c（pp.9-10）；(iii) Lemma 4.7 的 R1/R2：对最后 log N 位做 Fourier、测量 a、相位编码、Hadamard（与 R2 的 diag(1,i)），pp.15-17；(iv) Claim 4.6 的两基态相位提取可逆映射（p.15）。"
-    },
-    "math": {
-      "boundary": "已证：Lemma 3.2 的基数编码/解码正确性及失败参数形式（纯函数逆映射模型）；Lemma 4.1 的纤维计数一阶矩；Lemma 4.7 的两条三角比特概率恒等式。Thm 1.1、Cor 1.2、Cor 1.5 的 Lean 定理是真实合成，但前提 `twoPoint_recovers_coefficient f`（Lemma312.lean:38）本身是未证的 `def … : Prop`。未证：Lemma 3.3（`LLLData` 的 `beta`/`mu` 未与基 `b` 关联）、Lemma 3.4/3.12、Cor 3.9、Lemma 3.11、Lemma 4.1 的≤1/2 概率、Cor 4.2、Lemma 4.3/4.5/4.9、Thm 1.3（仅为 `def subsetSum_implies_dcp : Prop`）。整维处于 C 的下沿（既有 Block 评级 C-）。",
+      "boundary": "共享层在 N=2ⁿ 且反射隐藏预言机给出理想陪集时，证明查询和 Fourier 线路的均匀标签及条件相位态，覆盖引理 4.7 的理想输入前段。尚缺对任意给定好坏寄存器的接口、一般 N、匹配投影、相位提取、实际末端位读出和球制备。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.QLattice03.MainResults.Reduction.dcpToTwoPoint_correct"
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/HspRecovery/RecordExtract/DihedralCosetRecord.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.RecordExtract.dihedralRecordLaw",
+          "note": "反射隐藏下，查询接循环 Fourier 给出每个 k 的质量 1/2ⁿ 与相位量子位分解。"
         },
         {
-          "fqn": "Qatlib.Papers.QLattice03.MainResults.Reduction.dcpToTwoPoint_correctWithFailure"
-        },
-        {
-          "fqn": "Qatlib.Papers.QLattice03.MainResults.Reduction.hasTwoPointSolver_of_hasDCPSolver"
-        },
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/HspRecovery/SieveAlgorithm/DihedralSieveBridge.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.SieveAlgorithm.dihedralActualRecord_family",
+          "note": "实际正概率记录的条件量子位与相位态仅差全局相位。"
+        }
+      ],
+      "rank": "C",
+      "target": "实现两点寄存器变换、球叠加与读出，以及从 DCP 输入经 Fourier 测量、匹配和相位提取得到 R1、R2 的过程。"
+    },
+    "math": {
+      "boundary": "已证 2M 进制差值解码、非空掩码计数和两条相位概率恒等式。现有整型二元组求解器不模拟坏寄存器或失败率，唯一 SVP 目标算入了相反方向的两个输出。缺量子归约、匹配与完整成功概率。",
+      "covered_by": [
         {
           "fqn": "Qatlib.Papers.QLattice03.MainResults.Reduction.decode_enc"
         },
@@ -273,33 +277,21 @@
           "fqn": "Qatlib.Papers.QLattice03.MainResults.R2_bit_prob"
         },
         {
-          "fqn": "Qatlib.Papers.QLattice03.MainResults.lemma47_R1_R2"
-        },
-        {
-          "fqn": "Qatlib.Papers.QLattice03.MainResults.dcp_implies_uniqueSVP"
-        },
-        {
-          "fqn": "Qatlib.Papers.QLattice03.MainResults.dhsp_cosetSampling_implies_polyUniqueSVP"
-        },
-        {
-          "fqn": "Qatlib.Papers.QLattice03.MainResults.subsetSum_implies_uniqueSVP25"
-        },
-        {
           "fqn": "Qatlib.Papers.QLattice03.MainResults.sum_countNonempty"
         }
       ],
       "rank": "C",
-      "target": "固定 cs/0304005v1 的数学目标：DCP→两点问题→唯一 SVP 的归约（Thm 1.1，唯一性因子 Θ(n^{1/2+2f})）、子集和→DCP（Thm 1.3，失败参数 f=1）及 Cor 1.2/1.4/1.5，连同支撑引理 3.2/3.3/3.4/3.9/3.11/3.12 与 4.1/4.2/4.3/4.5/4.7/4.9 的定量结论（成功概率 1/poly(n)、失败参数运输、概率上界 1/2 与 Ω(1/log^c N)）。"
+      "target": "从带失败的二面体陪集求解唯一 SVP，从平均情形子集和恢复隐藏位移，并核验相应成功率。"
     },
     "resource": {
-      "boundary": "目标适用但完全未建设：Lean 侧没有寄存器计数、查询计数、体积 oracle 调用计数或门数；`gridBall`（Cor39.lean:43）是有限集而非可制备态，`BitRoutine` 的 `probFail = 1/2` 是写死的数值（Lemma47.lean:126）而非线路失败费用。",
+      "boundary": "有基数编码值域界、相位概率和理想隐藏预言机的单记录费用。尚未计入给定 DCP 输入的多项式寄存器数、球制备、体积估计、匹配和成功重试。",
       "covered_by": [],
       "rank": "D",
-      "target": "原文的费用主张（按其单位）：Lemma 3.12 调用 Claim 3.11 例程 n^{c1} 次、每轮制 n^{c1} 个两点寄存器（p.11）；§3.2 对 O(pn^2) 个 (l,m,i0) 各调用 poly(n) 次（p.6）；Definition 2.1/3.1 的 poly(log N)、poly(n log M) 寄存器数（pp.3,5）；§4.2 每阶段 log^{3cm+4} N 次 R1/R2 调用、2 log^{cm} N 个匹配（pp.15-18）；Lemma 3.11 每 qubit 一次体积估计。"
+      "target": "按给定寄存器、体积估计器调用、球制备、匹配尝试和每阶段 R1、R2 调用单位核算。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -698,6 +690,18 @@
       "claims": [],
       "fqn": "Qatlib.Papers.QLattice03.MainResults.sum_update_add",
       "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c016"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.RecordExtract.dihedralRecordLaw"
+    },
+    {
+      "claims": [
+        "c016"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.SieveAlgorithm.dihedralActualRecord_family"
     }
   ],
   "title": "Quantum Computation and Lattice Problems",

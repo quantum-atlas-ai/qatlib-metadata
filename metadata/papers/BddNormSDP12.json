@@ -103,7 +103,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已实现的有理 Choi 阈值求解器给出实际对偶可行点、共同最优值的上近似（α ≤ value ≤ α+ε）以及分离调用计数界 2·bObj·(n+1)·(2n·bRad+1)。原输入位长到 bObj/bRad 的统一多项式界、单次调用及其中间字的算术位成本、Stinespring 侧完整的数值算法与位运行时间仍开放；原文引 GLS93/Lov03 的通用多项式时间结论本身未在 Lean 中实现为算法。",
+      "boundary": "有理 Choi 矩阵的求解器给出 α ≤ value ≤ α+ε 及至多 2·bObj·(n+1)·(2n·bRad+1) 次分离调用。尚缺输入位长与精度对各宽度及每次算术成本的统一控制。Stinespring 侧需替代原文失效的固定迹截断，再推导数值算法的位复杂度。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -152,18 +152,6 @@
           "file": "Qatlib/Papers/BddNormSDP12/MainResults/ChoiTraceBound.lean",
           "fqn": "Qatlib.Papers.BddNormSDP12.MainResults.choi_optimum_trace",
           "note": "Choi 对偶最优解的迹不超过 2||J(Φ)||∞ dim(X)dim(Y)，给出椭圆法所需的尺寸上界。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/BddNormSDP12/MainResults/StinespringDualTrace.lean",
-          "fqn": "Qatlib.Papers.BddNormSDP12.MainResults.source_dual_trace_gap",
-          "note": "一维 Stinespring 实例中，迹不超过 3 的可行对偶点其目标值至少 1/12。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/BddNormSDP12/MainResults/StinespringDualTrace.lean",
-          "fqn": "Qatlib.Papers.BddNormSDP12.MainResults.source_dual_small_score",
-          "note": "无迹限制时对偶目标值可任意小，说明 §4 的迹界约束在近似求解中的作用。"
         }
       ],
       "rank": "C",
@@ -174,7 +162,7 @@
       "reason": "全文构造的是矩阵变量、保持 Hermiticity 的映射及原/对偶 SDP，不含量子门词、oracle 线路、寄存器指令序列或编译语义；Stinespring 与 Choi 表示在此作为矩阵表述而非线路。"
     },
     "math": {
-      "boundary": "按固定 v2 源逐项核对：§1 的对偶与秩一达到、§2.1 的保真度 SDP（原/对偶共同最优、逆对偶下确界、Alberti 乘积下确界）、§2.2–2.3 的最大输出保真度表述、§3 的 Choi 表述与严格可行性、§4 的两个内球与 Choi 全迹界均有对应 Lean 证据；保真度与 Choi 主等式以 IsLUB/IsGLB 加存在性算子给出完整形式，内半径与迹界按原文常数（1/(2dimY)、2||J(Φ)||∞dim(X)dim(Y)）以受限形式给出。§2.1 逆对偶在 P 或 Q 退化时用缩放极限处理，另附配对非负与尺度两条辅助事实。原文 §2.1 与 §3.2 的两处维数笔误属既有勘误，不影响所列等式；精确位复杂度归入渐近维。",
+      "boundary": "已证迹谱对偶、秩一最大化、保真度与 Choi 两个 SDP 的最优值及相应强对偶、显式内球和一个达到最优且满足全迹界的 Choi 对偶点。§4 对任意 Choi 对偶最优点的全迹界仍需将可行点迹估计与最优值界合并。Stinespring 固定迹截断存在一维反例，相关勘误与两处维数笔误单列。",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -301,21 +289,9 @@
           "file": "Qatlib/Papers/BddNormSDP12/MainResults/ChoiTraceBound.lean",
           "fqn": "Qatlib.Papers.BddNormSDP12.MainResults.choi_optimum_trace",
           "note": "Choi 对偶取得最优值，且两标量与两矩阵全迹之和不超过原文 R=2||J(Φ)||∞ dim(X)dim(Y)。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/BddNormSDP12/MainResults/StinespringDualTrace.lean",
-          "fqn": "Qatlib.Papers.BddNormSDP12.MainResults.source_dual_trace_gap",
-          "note": "一维实际 Stinespring 对偶的四阶 Hermitian slack，在印刷迹界 R=3 内给目标下界 1/12。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/BddNormSDP12/MainResults/StinespringDualTrace.lean",
-          "fqn": "Qatlib.Papers.BddNormSDP12.MainResults.source_dual_small_score",
-          "note": "去掉迹限制后，任意 δ>0 都可构造实际 PSD slack 的对偶点，其目标值为 δ。"
         }
       ],
-      "rank": "A",
+      "rank": "B+",
       "target": "有限维复空间上完全有界迹/谱范数的两类 SDP 表述：§1 的迹–谱对偶与秩一最大化（式 (1)–(2)）、Theorem 1 的 Slater 强对偶两分支、§2 的 fidelity 与最大输出保真度 SDP、§3 的 Choi SDP 与严格原/对偶可行性、§4 的显式内半径与对偶解迹/尺寸界。"
     },
     "resource": {
@@ -324,7 +300,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -381,6 +357,34 @@
         "locator": "§2.1, positive block display after Eq. (6), printed p.6"
       },
       "summary": "逆对偶论证的二乘二块矩阵，印刷空间错用 X⊗X。"
+    },
+    {
+      "assessment": {
+        "basis": "输入、输出、环境均取一维，A₀=0、A₁=1 时印刷界 R=3。对偶松弛为半正定且全迹不超过 3 时，目标 a+b 至少为 1/12。去掉该迹限制，任意 δ>0 都可取 (a,b,y₀,y₁)=(0,δ,1/(4δ),δ)，得到半正定松弛和目标 δ，故下确界为 0。此反例只针对该迹限制。",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c006"
+      ],
+      "classification": "counterexample",
+      "id": "e004",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/BddNormSDP12/MainResults/StinespringDualTrace.lean",
+          "fqn": "Qatlib.Papers.BddNormSDP12.MainResults.source_dual_trace_gap"
+        },
+        {
+          "file": "Qatlib/Papers/BddNormSDP12/MainResults/StinespringDualTrace.lean",
+          "fqn": "Qatlib.Papers.BddNormSDP12.MainResults.source_dual_small_score"
+        }
+      ],
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1207.5726v2"
+        ],
+        "locator": "§§2.3 and 4, pp. 8–9 and 13–14, first trace cap R on p. 14"
+      },
+      "summary": "最大输出保真度 SDP 的固定迹上界不足以保留任意精度的近最优对偶解。"
     }
   ],
   "id": "BddNormSDP12",

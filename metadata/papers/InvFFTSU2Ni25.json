@@ -234,28 +234,28 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已证：逐层剥离时间恰为 3n²+8n；有限 FFT 逆算法操作计数 ≤ 2048n(⌈log₂n⌉+5)²，二者均对任意 A,B 与 n≥1 成立，不需要正确性前提。未证：两算法的 O(n) 空间（无工作空间/峰值内存计费模型）、Theorem 5.5 的 O(log(n η⁻¹ ε⁻¹)) 位数、Theorem 5.6 的 O(log² n + log n log η⁻¹ + log ε⁻¹) 位数。原文 Table 1 的 Riemann–Hilbert O(n⁴) 与 Half-Cholesky O(n²) 仅为他法引用，不作为本文目标计入。",
+      "boundary": "对任意 n≥1，有限逆变换的递推算术计数 ≤2048n(⌈log₂n⌉+5)²，剥离为 3n²+8n。尚缺式 (42) 的峰值空间模型及定理 5.5、5.6 在 S_η 和外函数条件下的两种位精度界。",
       "covered_by": [
-        {
-          "coverage": "full",
-          "file": "Qatlib/Concepts/NativeNumerics/NlfftPipeline/InverseNLFFTSU2Finite.lean",
-          "fqn": "Qatlib.Concepts.NativeNumerics.NlfftPipeline.inverseNLFFTFiniteSU2_operations",
-          "note": "完整类型：`inverseNLFFTFiniteSU2_operations (A B : Polynomial ℂ) (n : ℕ) (hn : 1 ≤ n) : (inverseNLFFTFiniteSU2 A B n).operations ≤ 2048 * n * (Nat.clog 2 n + 5) ^ 2`。计费口径是 InverseNLFFTRunSU2.operations 的显式递推计数（基元算术/系数操作计 1，多项式乘法按 radix-2 FFT 计数），对任意输入成立，对应原文 O(n log² n) 上界；不含空间与位精度。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Concepts/NativeNumerics/NlfftPipeline/NonlinearFourierSU2.lean",
-          "fqn": "Qatlib.Concepts.NativeNumerics.NlfftPipeline.layerStripSU2_operations",
-          "note": "完整类型：`layerStripSU2_operations (A B : Polynomial ℂ) (n : ℕ) : (layerStripSU2 A B n).operations = 3 * n ^ 2 + 8 * n`。精确计数，直接支撑原文 Table 1 与 §4.1 的 O(n²)；不含空间。"
-        },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/InvFFTSU2Ni25/MainResults/InverseFast/InverseFast.lean",
           "fqn": "Qatlib.Papers.InvFFTSU2Ni25.MainResults.mainResult_inverseFast",
           "note": "完整类型：`mainResult_inverseFast (d : ℕ) (A B : Polynomial ℂ) (hA : A.natDegree ≤ d) (hB : B.natDegree ≤ d) (hid : A * conjRevN d A + B * conjRevN d B = X ^ d) (h0im : (A.coeff 0).im = 0) (h0re : 0 < (A.coeff 0).re) : (inverseNLFFTFiniteSU2 A B (d + 1)).gammas.length = d + 1 ∧ nlftSU2 (inverseNLFFTFiniteSU2 A B (d + 1)).gammas = (A, B) ∧ (inverseNLFFTFiniteSU2 A B (d + 1)).operations ≤ 2048 * (d + 1) * (Nat.clog 2 (d + 1) + 5) ^ 2 ∧ (layerStripSU2 A B (d + 1)).operations = 3 * (d + 1) ^ 2 + 8 * (d + 1)`。把精确反演与两个时间界打包为主结果；不含 Theorem 5.6 稳定性与空间 O(n)。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/NativeNumerics/NlfftPipeline/InverseNLFFTSU2Finite.lean",
+          "fqn": "Qatlib.Concepts.NativeNumerics.NlfftPipeline.inverseNLFFTFiniteSU2_operations",
+          "note": "有限逆变换的算术操作上界，未计舍入误差。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/NativeNumerics/NlfftPipeline/NonlinearFourierSU2.lean",
+          "fqn": "Qatlib.Concepts.NativeNumerics.NlfftPipeline.layerStripSU2_operations",
+          "note": "剥离计数为 3n²+8n。"
         }
       ],
-      "rank": "B-",
+      "rank": "C",
       "target": "原文以序列长度 n、精度 ε 与稳定参数 η 为规模变量：逐层剥离 O(n²)、逆非线性 FFT O(n log² n) 时间，二者 O(n) 空间；浮点位精度 O(log(n η⁻¹ ε⁻¹)) 与 O(log² n + log n log η⁻¹ + log ε⁻¹)。计费模型为浮点算术操作，参数范围见 Eq. (10) 的 S_η 与 a* 外条件。"
     },
     "circuit": {
@@ -278,7 +278,7 @@
       "target": "原文 Eq. (11) 的 QSP 词 U_n(Ψ,x) = e^{iψ0Z} ∏_{k=1}^{n} W(x) e^{iψkZ} 与 Eq. (13) 的 GQSP 词 ∏ R(ψk,ϕk)，及其与 SU(2) NLFT 矩阵的词级语义（Lemma 3.1、Theorem 3.2/3.3）；输出为相位因子序列。"
     },
     "math": {
-      "boundary": "已证（规范多项式模型，精确算术）：NLFT 恒等式 aa*+bb*=X^d、等长单射、受限版 Lemma 2.2 双射、逐层剥离与 Algorithm 1 的正确性、对称 QSP 词到 NLFT 第二多项式的词级恒等式，以及单层/递推误差传播。未证：Lemma 2.3 的 S_η 等价、Lemma 4.1 的谱范数与移位后 1-范数条目、Lemma 5.1–5.10 的浮点误差分析、Theorem 5.5/5.6 的相对误差与位精度保证、Lemma 6.1/6.2 与 Corollary 6.3 的 Lipschitz 估计、Appendix A 的互补多项式纤维结构，以及非对称实参数 QSP（Theorem 3.2）与 GQSP（Theorem 3.3）对应。",
+      "boundary": "精确算术下，若 A、B 次数 ≤ d，满足共轭反转互补恒等式且 A(0) 为正实数，则快速逆变换返回 d+1 项并重建 (A,B)。另有逐层剥离与受限 QSP 词恒等式。仍缺一般 QSP/GQSP、外函数条件下的浮点稳定性、Lipschitz 界和互补多项式纤维。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -339,13 +339,19 @@
           "file": "Qatlib/Concepts/LaurentPolys/FiniteBitCost/FiniteQSPSource.lean",
           "fqn": "Qatlib.Concepts.LaurentPolys.FiniteBitCost.rhw_qsp_bridge_observable_certificate",
           "note": "完整类型：`∀ (ψ : ℕ → ℝ) (d : ℕ) (θ : ℝ), θ ∈ Set.Icc 0 (Real.pi / 2) → (∀ k ≤ d, ψ k ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2)) → let z := Complex.exp (((2 * θ : ℝ) : ℂ) * Complex.I); (rhwQSPBridgeOperator ψ (Real.cos θ) d).transpose = rhwQSPBridgeOperator ψ (Real.cos θ) d ∧ Complex.I * ((rhwQSPBridgeOperator ψ (Real.cos θ) d) false false).im = (z ^ d)⁻¹ * (nlftSU2 (rhwQSPBridgeGammas ψ d)).2.eval z`。这是 Eq. (11) 的对称 QSP 词（2d+1 个回文相位、γ_k = i·tan ψ_k）到 NLFT 第二多项式的词级语义，仅对应 Lemma 3.1(b)/对称特例；原文允许非对称 n+1 相位与实 γ_k = tan ψ_k（Theorem 3.2），且 GQSP 词（Theorem 3.3）未覆盖。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/InvFFTSU2Ni25/MainResults/InverseFast/InverseFast.lean",
+          "fqn": "Qatlib.Papers.InvFFTSU2Ni25.MainResults.mainResult_inverseFast",
+          "note": "在规范多项式输入上同时证明精确反演、输出长度和操作计数。"
         }
       ],
       "rank": "C",
       "target": "固定 arXiv:2505.12615v1 的 SU(2) NLFT 设定：Lemma 2.1/2.2 的像与双射、Lemma 2.3 的 S_η 等价、Lemma 4.1 的剥离性质、Lemma 5.1–5.10 与 Theorem 5.5/5.6 的浮点误差与稳定性、Lemma 6.1/6.2/Corollary 6.3 的 Lipschitz 估计、Appendix A 的互补多项式纤维，以及 Lemma 3.1/Theorem 3.2/3.3 的 QSP/GQSP 对应。"
     },
     "resource": {
-      "boundary": "已证：逐层剥离精确操作费 3n²+8n、有限 FFT 逆算法 2048n(⌈log₂n⌉+5)² 上界、认证剥离运行 4s²+12s 精确费。计费单位都是抽象的算术操作或认证步，不是原文的浮点舍入操作。未证：Theorem 5.5 的 O(log(n η⁻¹ ε⁻¹)) 位数预算、Theorem 5.6 的 O(log² n + log n log η⁻¹ + log ε⁻¹) 位数预算、两算法的 O(n) 峰值工作空间；Lemma 5.3/5.7 的 εma 扰动模型也没有 Lean 定义。",
+      "boundary": "已有两种算法的算术操作账，以及另一个认证剥离模型的 4s²+12s 步计数。未证 §5.1 浮点舍入模型的位数预算，也缺临时多项式、FFT 缓冲和递归栈的峰值空间。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -366,12 +372,12 @@
           "note": "完整类型：`certified_layer_strip_cost_and_error_bounds (η γc M δ0 : ℝ) (hγc : 0 < γc) (A0 B0 Ai0 Bi0 : Polynomial ℂ) (r : CertLayerStrip η γc A0 B0) (hex : LayerStripExact Ai0 Bi0 r.certSteps) (hγcI : ∀ k < r.certSteps, γc ≤ ‖(idealPair Ai0 Bi0 k).1.coeff 0‖) (hmag : ∀ k ≤ r.certSteps, ∀ i, ...四个 ≤ M...) (hdev0 : ∀ i, ...误差 ≤ δ0) : r.certGammas.length = r.certSteps ∧ r.certOps = 4 * r.certSteps ^ 2 + 12 * r.certSteps ∧ (∀ k ≤ r.certSteps, 系数误差 ≤ certRespBound η γc M δ0 k ∧ (k < r.certSteps → 参数误差 ≤ certPhaseBound η γc M δ0 k))`。给出认证剥离运行的精确操作费 4s²+12s 与误差界，但计费单位是认证步（每步 6m+5+2m+3），不是原文的浮点算术操作/位数；空间与位精度均无。"
         }
       ],
-      "rank": "C+",
+      "rank": "C",
       "target": "按原文单位核验：浮点算术操作计数（含 FFT 多项式乘法）、bits of precision（εma 的位数需求 r）、峰值工作空间；口径为原文 §5.1 的确定性浮点模型 fl(a∘b) = (a∘b)(1+δ), |δ| ≤ εma，以及 Table 1 的时间/空间列。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -482,6 +488,27 @@
         "c024"
       ],
       "fqn": "Qatlib.Papers.InvFFTSU2Ni25.NlfftPipeline.lemma2_2"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.NativeNumerics.NlfftPipeline.layerStripSU2_operations",
+      "note": "Exact arithmetic-operation count of the reference layer-stripping routine, to be compared with the fast inverse."
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.LaurentPolys.FiniteBitCost.rhw_qsp_bridge_operator_certificate",
+      "note": "For a palindromic phase list and the imaginary parameter convention only. The real-parameter full-range correspondence is open."
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.LaurentPolys.FiniteBitCost.rhw_qsp_bridge_observable_certificate",
+      "note": "Restricted symmetric observable identity in the imaginary-parameter convention of Lemma 3.1(b). It does not prove Theorem 3.2."
     }
   ],
   "title": "Inverse nonlinear fast Fourier transform on SU(2) with applications to quantum signal processing",

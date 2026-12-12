@@ -57,6 +57,8 @@
     },
     {
       "aspects": [
+        "math",
+        "asymptotic",
         "circuit",
         "resource"
       ],
@@ -260,7 +262,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "核心优势论断已实质证明：比值恒等式与真发散（theorem4_ratio_identity/diverges、theorem5_ratio_identity/log_ratio_diverges、proposition2_query_ratio），充分半径的 rpow 单调性完整。缺口：queryBaseSlow/queryTruncSlow 等均为 ℝ→ℝ 定义而非可达查询数的算法证明，(8) 与 [29] Thm 3.3 以假设引入，shellSumNorm 到 ∥H∥ 及 L_N = Θ(N^{1/D}) 的桥接未证，α > D 缺 Θ(1) 下界，Θ 比值多为恒等式加发散而无双侧常数。",
+      "boundary": "在 D/2<α<D 和固定正归一化因子下，指定查询表达式的比值随 N 发散，T>1 时 log N/log T 亦发散。另有二进制时钟子程序的参数化查询界。尚未由实际全局和局部算法导出两侧界，缺壳层和至算符范数、半径至实际编码归一化的衔接。两个上界不足以确定真实比值为 Θ。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -282,87 +284,59 @@
         },
         {
           "coverage": "restricted",
-          "file": "Qatlib/Papers/DenseOutSim26/FreeTruncation/FreeLightCone/QueryComplexity.lean",
-          "fqn": "Qatlib.Papers.DenseOutSim26.FreeTruncation.FreeLightCone.proposition1_baseline_query",
-          "note": "把 Lemma 1 的 Θ(L^{D−α}) 在 L = Θ(N^{1/D}) 下直接替换为 N^{1−α/D}；该替换与 (8) 的适用均为假设。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/DenseOutSim26/FreeTruncation/FreeLightCone/QueryComplexity.lean",
-          "fqn": "Qatlib.Papers.DenseOutSim26.FreeTruncation.FreeLightCone.theorem3_sufficient_radius",
-          "note": "rpow 单调性完整，给出充分半径；R_ε 的 Θ 标度与 (31) 的定义等式未证。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/DenseOutSim26/FreeTruncation/FreeLightCone/QueryComplexity.lean",
-          "fqn": "Qatlib.Papers.DenseOutSim26.FreeTruncation.FreeLightCone.theorem2_leading_order",
-          "note": "仅由范数上界 K 与单调性得 O(T³log(1/δ)/ε)；(8) 与 ∥H∥,∥H_R∥ ≤ K 为假设，Θ 的下界方向未涉及。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/DenseOutSim26/FreeTruncation/FreeLightCone/QueryComplexity.lean",
-          "fqn": "Qatlib.Papers.DenseOutSim26.FreeTruncation.FreeLightCone.theorem2_finite_size_reduction",
-          "note": "仅查询量的单调性；R_ε 与 N 无关、常数因子比值与严格性均未陈述。"
-        },
-        {
-          "coverage": "restricted",
           "file": "Qatlib/Papers/DenseOutSim26/FreeTruncation/InteractingFermions/TruncationBound.lean",
           "fqn": "Qatlib.Papers.DenseOutSim26.FreeTruncation.InteractingFermions.proposition2_query_ratio",
           "note": "完整给出 (47) 的 poly(N)T³/e^T 比值；两计数为定义，poly(N) 与 e^T 半径 (43)(44) 的来源未证。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/PhysicalHistory/BinaryClockPhysicalTime.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.PhysicalHistory.BinaryClockPhysicalTime.query_bound",
+          "note": "有理参数下按时钟位数、αT 和精度位的模拟子程序上界。"
         }
       ],
-      "rank": "B-",
-      "target": "把空间截断误差翻译为规模依赖的查询复杂度：Thm 2 的自由系统 Θ(1) 归一化与有限尺寸常数因子、Prop 1 的 N^{1−α/D} 基线、Thm 3/4 的慢衰减 R_ε = Θ((T²/ε)^{1/(α−D/2)}) 及 query_base/query_trunc 随 N→∞ 发散、Thm 5 的 log N/log T、Prop 2 的 poly(N)/e^T 优势窗口，以及 Cor 4 的 N 无关局部计费。"
+      "rank": "C",
+      "target": "比较全局与局部查询增长率。覆盖 Thm 2 的常数因子、Prop. 1 的 N^{1−α/D} 基线、D/2<α<D 时式 (31)–(33) 的半径及查询比、α=D 时的 log N/log T、Prop. 2 的相互作用系统窗口和 Cor. 4 的局部规模。"
     },
     "circuit": {
-      "boundary": "无任何线路级形式化：现有模块只有 ℝ→ℝ 信号积分、shellSumNorm、lindbladF、半径等标量与不等式引理，没有寄存器、门词、受控演化、LCU/位移编码或测量语义。库级 BlockEncoding/LCU 接口可复用，路线明确，但本文的 clock、检验与计数目标尚未开始建设。",
-      "rank": "D+",
-      "target": "Appendix F 的线路/寄存器目标：clock 均匀叠加与 W = Σ|k⟩⟨k|⊗e^{−iHt_k} 的调度实现 (F9)-(F12)、块编码 Hamiltonian 模拟 (F13)-(F14)、Hadamard 检验 (F15)-(F17)、振幅估计与中位数放大 (F18)、LCU 槽位编码 (F22)-(F24)、自由费米子位移编码与反对称 M 粒子扇区 (F33)-(F37)、有限精度输入与门数/工作宽度 (F41)-(F43)。"
-    },
-    "math": {
-      "boundary": "已可复核的是骨架层：积分恒等式与半径充分性、壳层和的 Θ(L^{D−α})、Lindblad F(μ,T) 闭式与强隙半径算术、Schwinger 阶乘尾趋零、相互作用绘景代数、紧区间上确界 squeeze。关键缺口是各定理的物理侧估计（光锥界 (14)、单粒子传播子 (B8)-(B12)、LRB、Thm 8、Duhamel 尾、Fourier 窗口 (C13)-(C18)）多以假设进入，shellSumNorm 未与算符范数连接，故核心截断界仍是条件式。",
+      "boundary": "固定有限维 Hermitian H、正有理 α、有理 T 及同一输入输出等距嵌入的 H/α 块编码时，二进制时钟按 (j+1/2)T/2^q 调度。实际指令词对任意输入的误差至多 (q+1)2^(−k) 倍输入范数。另有投影观测的积分估计实例。缺一般 Hermitian O 的受控 U_O 检验、指定精度排程与任意 δ 的放大、局部 LCU 及门级实现。",
       "covered_by": [
         {
           "coverage": "restricted",
-          "file": "Qatlib/Papers/DenseOutSim26/FreeTruncation/FreeLightCone/TruncationError.lean",
-          "fqn": "Qatlib.Papers.DenseOutSim26.FreeTruncation.FreeLightCone.theorem1_integral_bound",
-          "note": "真证 ∫t = T²/2、∫t^{3/2} = (2/5)T^{5/2} 与 4/5 常数，但逐点界、B 与光锥界 (14) 均为假设，集成后的 (16) 不是无条件结论。"
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/PhysicalHistory/BinaryClockProjectorReadout.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.PhysicalHistory.BinaryClockProjectorReadout.target_slice",
+          "note": "含净化环境时，每个时钟分支按中点时间演化，对应 (F11)。"
         },
         {
           "coverage": "restricted",
-          "file": "Qatlib/Papers/DenseOutSim26/FreeTruncation/FreeLightCone/TruncationError.lean",
-          "fqn": "Qatlib.Papers.DenseOutSim26.FreeTruncation.FreeLightCone.theorem1_pointwise_bound",
-          "note": "(17)-(19) 的代数步（交叉项 + 次乘性）；‖c_q‖ ≤ B、H_{≤n} 上的算符语义与 ‖c−c̃‖ 的界全部以假设进入。"
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/PhysicalHistory/BinaryClockSignalWord.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.PhysicalHistory.BinaryClockSignalWord.midpoint_absolute_time",
+          "note": "二进制脉冲总时长为 |τ|(1−1/(2·2^q))，对应 (F12)。"
         },
         {
           "coverage": "restricted",
-          "file": "Qatlib/Papers/DenseOutSim26/FreeTruncation/FreeLightCone/TruncationError.lean",
-          "fqn": "Qatlib.Papers.DenseOutSim26.FreeTruncation.FreeLightCone.corollary2_accuracy_radius_suffices",
-          "note": "完整给出 (21) 的充分方向；只控制第二项，第一项 T²/R^{α−D} 未同时约束，无 Θ 与必要性。"
-        },
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/PhysicalHistory/BinaryClockPhysicalTime.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.PhysicalHistory.BinaryClockPhysicalTime.full_output_error",
+          "note": "求值后的实际门词满足全输出误差界，落实 (F11)–(F15) 的模拟子步骤。"
+        }
+      ],
+      "rank": "C",
+      "target": "Appendix F 的二进制时钟与 W 中点演化、块编码模拟、Hadamard 检验、振幅估计与中位数放大，含局部 LCU、位移编码及有限精度实现，见 (F9)–(F18)、(F22)–(F24)、(F33)–(F43)。"
+    },
+    "math": {
+      "boundary": "已从点态光锥界控制有限矩阵积分误差，证明部分壳层和、半径、Lindblad 闭式、局部收敛与尾项估计。对静态 Hermitian 哈密顿量、投影观测及有理参数，共享估计算法在已知积分上界下以至少 8/π² 的概率达到 7ε/8 误差。仍缺原模型光锥、壳层到算符范数、多体系物理估计，以及一般观测量和任意 δ 的估计保证。",
+      "covered_by": [
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/DenseOutSim26/FreeTruncation/FreeLightCone/TruncationError.lean",
-          "fqn": "Qatlib.Papers.DenseOutSim26.FreeTruncation.FreeLightCone.corollary2_lightcone_radius_suffices",
-          "note": "完整证明 (22) 的充分性（分 3 ≤ α−D−η 与 3 > α−D−η 两支）；只有严格不等式方向。"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/DenseOutSim26/FreeTruncation/FiniteL2.lean",
+          "fqn": "Qatlib.Papers.DenseOutSim26.FreeTruncation.FiniteL2.dense_output_l2_light_cone",
+          "note": "有限维 Euclidean 上 (B12) 的积分步：‖F−G‖ ≤ C t/R^β ⇒ 二次型差的时间积分 ≤ C T²/R^β；B8-B11 的费米尾估计与 β = α−D/2 的识别未证。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/DenseOutSim26/FreeTruncation/FreeLightCone/NormBoundIntegral.lean",
           "fqn": "Qatlib.Papers.DenseOutSim26.FreeTruncation.FreeLightCone.lemma1_shellSumNorm_alpha_lt_D_isTheta",
           "note": "对定义式 shellSumNorm 的真双侧 Θ(L^{D−α})；该定义与 ∥H(t)∥ 的等式及 D 维壳层计数仍是建模假设。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/DenseOutSim26/FreeTruncation/FreeLightCone/NormBoundIntegral.lean",
-          "fqn": "Qatlib.Papers.DenseOutSim26.FreeTruncation.FreeLightCone.lemma1_shellSumNorm_alpha_gt_D",
-          "note": "α > D 的积分恒等式（α−D 分母形式）；对应 Θ(1) 只有上界方向。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/DenseOutSim26/FreeTruncation/FiniteL2.lean",
-          "fqn": "Qatlib.Papers.DenseOutSim26.FreeTruncation.FiniteL2.dense_output_l2_light_cone",
-          "note": "有限维 Euclidean 上 (B12) 的积分步：‖F−G‖ ≤ C t/R^β ⇒ 二次型差的时间积分 ≤ C T²/R^β；B8-B11 的费米尾估计与 β = α−D/2 的识别未证。"
         },
         {
           "coverage": "restricted",
@@ -378,12 +352,6 @@
         },
         {
           "coverage": "restricted",
-          "file": "Qatlib/Papers/DenseOutSim26/FreeTruncation/LongRangeBosons/Truncation.lean",
-          "fqn": "Qatlib.Papers.DenseOutSim26.FreeTruncation.LongRangeBosons.theorem9_dense_output_error",
-          "note": "条件式：Thm 8（[110] Thm 2.2）、(C1) 密度界、(C2) 真空壳与 β = ⌊α−3D−1⌋ 均未陈述。"
-        },
-        {
-          "coverage": "restricted",
           "file": "Qatlib/Papers/DenseOutSim26/FreeTruncation/Lindblad/GapError.lean",
           "fqn": "Qatlib.Papers.DenseOutSim26.FreeTruncation.Lindblad.lindbladF_eq",
           "note": "μ ≠ 0 的分部积分闭式完整；(79) 的 μ = 0 分支（T²/2）与 μ→0 连续性缺失。"
@@ -395,16 +363,16 @@
           "note": "半径算术完整；误差界 (80)、(74) 的 Jordan/谱隙界与 Lindbladian LRB 以假设进入。"
         },
         {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/DenseOutSim26/FreeTruncation/LongRangeBosons/Truncation.lean",
+          "fqn": "Qatlib.Papers.DenseOutSim26.FreeTruncation.LongRangeBosons.theorem9_dense_output_error",
+          "note": "条件式：Thm 8（[110] Thm 2.2）、(C1) 密度界、(C2) 真空壳与 β = ⌊α−3D−1⌋ 均未陈述。"
+        },
+        {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/DenseOutSim26/FreeTruncation/Schwinger/OnSiteDiagonal.lean",
           "fqn": "Qatlib.Papers.DenseOutSim26.FreeTruncation.Schwinger.theorem11_tail_tendsto_zero",
           "note": "真证阶乘尾趋零（tendsto_pow_div_factorial_atTop）；但 A9 的逐 R 误差以假设给出，半径只有存在性无 Θ。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/DenseOutSim26/FreeTruncation/Schwinger/OnSiteDiagonal.lean",
-          "fqn": "Qatlib.Papers.DenseOutSim26.FreeTruncation.Schwinger.corollary3_zk_evolution",
-          "note": "抽象 exp 共轭恒等式完整；D_r 的对角性与 [Z_k,H0]=0 以给定对易关系建模，缺 Jordan-Wigner/link 寄存器桥。"
         },
         {
           "coverage": "partial_support",
@@ -417,63 +385,51 @@
           "file": "Qatlib/Papers/DenseOutSim26/FreeTruncation/TranslationInvariant/Truncation.lean",
           "fqn": "Qatlib.Papers.DenseOutSim26.FreeTruncation.TranslationInvariant.proposition4_local_convergence",
           "note": "紧区间上确界 squeeze 完整；c00 为 core ⇒ 强预解收敛 ⇒ 逐点收敛的谱论链未形式化。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/PhysicalHistory/PhysicalHistoryAE.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.PhysicalHistory.PhysicalHistoryAE.success",
+          "note": "投影观测、有理参数、给定积分上界时的概率保证。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/DenseOutSim26/FreeTruncation/FreeLightCone/QueryComplexity.lean",
+          "fqn": "Qatlib.Papers.DenseOutSim26.FreeTruncation.FreeLightCone.theorem3_sufficient_radius",
+          "note": "rpow 单调性完整，给出充分半径；R_ε 的 Θ 标度与 (31) 的定义等式未证。"
         }
       ],
-      "rank": "C+",
-      "target": "在固定原文模型设定下形式化各体系的稠密输出截断误差：自由费米子（Thm 1/Cor 2、Thm 3）、相互作用费米子（Thm 7）、长程 Bose-Hubbard（Thm 9）、带隙 Lindbladian（Thm 10）、格点 Schwinger（Thm 11）与平移不变系统（Thm 12）的加性绝对误差界与充分半径，以及 Lemma 1 的壳层和范数三 regime 和配套的积分/半径算术。"
+      "rank": "C",
+      "target": "在原文各模型假设下证明自由及相互作用费米子、长程 Bose–Hubbard、带隙 Lindbladian、Schwinger 和平移不变系统的稠密输出截断误差与充分半径，包括 Lemma 1 的范数估计，以及 Lemma 7 和 Thm 13 在给定访问模型下的估计误差和成功事件。"
     },
     "resource": {
-      "boundary": "已证的只有误差合成、半径非负、体积单调算术、Prop 7 的三角不等式步与 Prop 6 在给定 adversary 下界下的算术。缺口：QHest/QpsiEst 只是定义，lemma7 与 theorem13 把计数界、成功概率与 |Ĵ−J_{H_R}| ≤ ε/2 整体作为假设；(F24)/(F32)/(F39) 归一化、(F41)-(F43) 门数预算、(G3)-(G9) 估计均未形式化，故查询/门计数尚不能由算法导出。",
+      "boundary": "共享时钟模拟对同一指令词给出查询计数与参数上界。有理参数、给定上界的投影观测特例中，令 M 为估计网格大小，制备和投影各用 2M−1 次，H 块用 (2M−1) 倍时钟查询数。缺一般 O 与指定 δ 的三类计数、局部归一化构造、基本门分解及最坏情形下界。",
       "covered_by": [
         {
           "coverage": "restricted",
-          "file": "Qatlib/Papers/DenseOutSim26/FreeTruncation/ResourceBounds/Estimation.lean",
-          "fqn": "Qatlib.Papers.DenseOutSim26.FreeTruncation.ResourceBounds.theorem13_triangle",
-          "note": "(F3) 的实质误差合成，完整证明；不含空间界 B(R_ε,T) ≤ ε/2 与 ε_est = ε/2 的预算分配。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/DenseOutSim26/FreeTruncation/ResourceBounds/Estimation.lean",
-          "fqn": "Qatlib.Papers.DenseOutSim26.FreeTruncation.ResourceBounds.lemma7_coherent_estimation",
-          "note": "结论只是假设的合取重排；QHest/QpsiEst 为定义，无 clock、Hadamard 检验或振幅估计内容，不构成 (F6)-(F7)。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/DenseOutSim26/FreeTruncation/ResourceBounds/Estimation.lean",
-          "fqn": "Qatlib.Papers.DenseOutSim26.FreeTruncation.ResourceBounds.theorem13_local_resource_bound",
-          "note": "概率、截断误差与三条计数全为假设；R_ε 选取条件与 (F24) 的 α_H(R_ε) 归一化未出现。"
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/PhysicalHistory/BinaryClockPhysicalTime.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.PhysicalHistory.BinaryClockPhysicalTime.resources",
+          "note": "H 块模拟词的精确查询计数与宏门关系。"
         },
         {
           "coverage": "restricted",
-          "file": "Qatlib/Papers/DenseOutSim26/FreeTruncation/ResourceBounds/Estimation.lean",
-          "fqn": "Qatlib.Papers.DenseOutSim26.FreeTruncation.ResourceBounds.corollary4_radius_nonneg",
-          "note": "只证 (F30) 半径的非负性（良定义）；不含 cap 于全格点分支与空间误差 ≤ ε/2。"
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/PhysicalHistory/BinaryClockPhysicalTime.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.PhysicalHistory.BinaryClockPhysicalTime.query_bound",
+          "note": "给出同一模拟词的显式参数上界。"
         },
         {
           "coverage": "restricted",
-          "file": "Qatlib/Papers/DenseOutSim26/FreeTruncation/ResourceBounds/Estimation.lean",
-          "fqn": "Qatlib.Papers.DenseOutSim26.FreeTruncation.ResourceBounds.corollary4_local_volume_reduction",
-          "note": "真算术（|X_R| ≤ N 的体积单调）；(F31) 的 N 无关性前提 R_ε 与 N 无关未被形式化。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/DenseOutSim26/FreeTruncation/ResourceBounds/Estimation.lean",
-          "fqn": "Qatlib.Papers.DenseOutSim26.FreeTruncation.ResourceBounds.proposition6_hamiltonian_lower_bound",
-          "note": "由假设 Q_H ≥ α_H T²/ε 推出 64α_H T ≤ Q_H；(G3)-(G8) 的迹距离/算符差估计未证。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/DenseOutSim26/FreeTruncation/ResourceBounds/Estimation.lean",
-          "fqn": "Qatlib.Papers.DenseOutSim26.FreeTruncation.ResourceBounds.proposition7_additive_error_impossible",
-          "note": "真三角不等式，是「受限数据无法保证 ε ≤ T/8」的合成步；hdiff 是 Prop 7 末段结论，以假设进入。"
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/PhysicalHistory/PhysicalHistoryAE.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.PhysicalHistory.PhysicalHistoryAE.resources",
+          "note": "投影特例的三源精确调用数，未计任意 δ 的中位数放大。"
         }
       ],
-      "rank": "C-",
-      "target": "固定以块编码/态制备调用为单位的费用主张：Lemma 7 (F6)-(F7) 的 Q_H = Õ((1+α_H T)T log(1/δ)/ε_est) 与 Q_ψ,Q_O = O((T/ε_est)log(1/δ))；Thm 13 (F19)-(F21) 的 ε_est = ε/2 预算与 1−δ 成功概率；Cor 4 (F30)-(F31) 的局部体积与 N 无关性；Prop 6 (G1)-(G2) 的 Ω 下界；Prop 7 (G12) 的弹道必要性。"
+      "rank": "C",
+      "target": "在块编码访问模型下分列 H、制备与观测查询（含受控及逆）。Lemma 7 的 Q_H=Õ((1+α_H T)T log(1/δ)/ε_est)、Q_ψ 和 Q_O 为 O(T log(1/δ)/ε_est)，Thm 13 分配 ε_est=ε/2。核对 Cor. 4 局部体积、(F41)–(F43) 门数和工作位、Props 6–7 的最坏查询下界与空间访问必要性。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -957,7 +913,8 @@
       "claims": [
         "c008"
       ],
-      "fqn": "Qatlib.Papers.DenseOutSim26.FreeTruncation.ResourceBounds.lemma7_coherent_estimation"
+      "fqn": "Qatlib.Papers.DenseOutSim26.FreeTruncation.ResourceBounds.lemma7_coherent_estimation",
+      "note": "将假设合取，无独立算法或查询计数。"
     },
     {
       "claims": [
@@ -1084,6 +1041,55 @@
         "c024"
       ],
       "fqn": "Qatlib.Papers.DenseOutSim26.FreeTruncation.TranslationInvariant.theorem12_observable_convergence"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.PhysicalHistory.BinaryClockProjectorReadout.target_slice",
+      "note": "对应 (F11) 的净化环境下时钟分支。"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.PhysicalHistory.BinaryClockSignalWord.midpoint_absolute_time",
+      "note": "对应 (F12) 的有理总时长。"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.PhysicalHistory.BinaryClockPhysicalTime.full_output_error",
+      "note": "对应 (F11)–(F15) 的静态块编码模拟误差。"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.PhysicalHistory.BinaryClockPhysicalTime.query_bound",
+      "note": "有理参数下模拟指令词的查询上界，不保证 (F14) 同阶对数。"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.PhysicalHistory.BinaryClockPhysicalTime.resources",
+      "note": "同一模拟词的精确受控块查询数。"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.PhysicalHistory.PhysicalHistoryAE.success",
+      "note": "有理参数、投影观测、积分上界及固定置信度下的估计保证。"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.PhysicalHistory.PhysicalHistoryAE.resources",
+      "note": "投影观测估计的三项费用，不对应任意 δ 的完整预算。"
     }
   ],
   "title": "Accelerating Quantum Dense-Output Simulation through Locality",

@@ -118,6 +118,7 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c012",
@@ -173,18 +174,61 @@
       "id": "c018",
       "locator": "Appendix B, Eq. (B6)",
       "statement": "Let $\\Upsilon_\\infty$ be the smallest possible function such that $\\{H_\\mu\\}$ is $\\Upsilon_\\infty$-$\\infty$-pointwise-smooth. Taking the limit $P \\to \\infty$ of the bound $|\\Upsilon'_P(t)| \\le [\\Upsilon_{P+1}(t)]^2$ yields $|\\Upsilon'_\\infty(t)| \\le [\\Upsilon_\\infty(t)]^2$. Hence, if $\\{H_\\mu\\}$ is $\\Upsilon$-$\\infty$-pointwise-smooth, the condition $|\\Upsilon'(t)| \\le [\\Upsilon(t)]^2$ holds for an appropriately (minimally) chosen $\\Upsilon$; it is not implied for an arbitrary poorly chosen $\\Upsilon$."
+    },
+    {
+      "aspects": [
+        "circuit"
+      ],
+      "id": "c019",
+      "kind": "circuit",
+      "locator": "Section V.A, Eqs. (21)–(24), p. 8",
+      "statement": "For fixed classical query parameters the column oracle returns one selected column bit at a row address, and the value oracle returns one selected polar-encoding bit at a row and column address and fixed time index. Each acts coherently on a clean response qubit while retaining the address."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The pinned tree supplies exact composite definitions (nexpTheorem2, queryCostTheorem2, adaptiveStepBound) and conditional multiplicative inequalities such as theorem2_queryCost_le, but no atTop asymptotic statement connecting k, n_H, z_n and the parameter tuple; Corollary 3 and its corrected k(x) choice are not proved. The direct asymptotic proof has not started, so D rather than C.",
-      "rank": "D",
-      "target": "Fixed source Eqs. (16)-(19): QueryCost in O((n log* n + log(k M (5/3)^k d^2 Lambda_max Delta t/epsilon)) N_exp) and N_exp in O(M d^2 k (25/3)^k (d^2 Upsilon_bar Delta t)^(1+1/2k) / epsilon^(1/2k)), plus the Corollary 3 o(1) form, with the parameter tuple (18) tending to infinity."
+      "boundary": "给定 r≤r_g、正误差容限与非负平均平滑度和时长，已证自适应步数的取整与 ε/4 放缩，得到 (48) 的参数化查询上界。给定单指数开销还可代入复合费用。尚未从稀疏演化导出真实步数和费用，未证 zₙ 的迭代对数阶、位宽选择、(18) 的统一常数或 (19) 的 k 选择。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QDynamics10/MainResults/StepAlgebra.lean",
+          "fqn": "Qatlib.Papers.QDynamics10.MainResults.StepAlgebra.leadingCost"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QDynamics10/MainResults/StepAlgebra.lean",
+          "fqn": "Qatlib.Papers.QDynamics10.MainResults.StepAlgebra.queryCount"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QDynamics10/MainResults/StepAlgebra.lean",
+          "fqn": "Qatlib.Papers.QDynamics10.MainResults.StepAlgebra.stepsCeil"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QDynamics10/MainResults/AdaptiveMain/SourceAdaptiveMain.lean",
+          "fqn": "Qatlib.Papers.QDynamics10.MainResults.AdaptiveMain.theorem2_queryCost_le"
+        }
+      ],
+      "rank": "C-",
+      "target": "对 (18) 的多参数范围，证明 (16)–(17) 的预言机查询与一稀疏指数次数上界、基变换费用及 (19) 的近线性阶。"
     },
     "circuit": {
-      "boundary": "Only rotation-count definitions exist: OneSparseExponentialCircuit nH workspaceQubits rotations := workspaceQubits = 1 and rotations = rotationQueryCalls nH, with rotationQueryCalls_eq giving 3nH for even nH. There is no matrix exponential, no polar encoder, no controlled-rotation matrix equality, no ancilla-uncompute proof and no BACS decomposition word.",
-      "rank": "D",
-      "target": "Fixed source Sec. V-VIII: BACS decomposition of a d-sparse Hamiltonian into 6d^2 one-sparse terms, and the Lemma 10 one-sparse exponential circuit using polar encoding, QCol/QMatrixVal oracles and controlled Rz/Rx/Ry rotations on one ancilla (Eqs. 66-70, Fig. 3)."
+      "boundary": "给定正确的一位表，对固定经典参数，已证两种地址对应的干净相干查表及任意叠加态的同表反计算。尚缺从全时域支撑和极坐标编码构造这些表、BACS 分解、实际旋转序列与夹在两次调用之间的受控操作语义。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SparseEvo/RowOracle/FiniteRegisterAccess.lean",
+          "fqn": "Qatlib.Concepts.SparseEvo.RowOracle.coherent_lookup_clean"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SparseEvo/RowOracle/FiniteRegisterAccess.lean",
+          "fqn": "Qatlib.Concepts.SparseEvo.RowOracle.coherent_lookup_twice"
+        }
+      ],
+      "rank": "C-",
+      "target": "实现逐位列号与矩阵值预言机、BACS 一稀疏分解和 Fig.3 的受控旋转与工作位清空。"
     },
     "math": {
       "boundary": "Closed: the precision-bit-to-single-step arithmetic, the step-size condition to epsilon/(2r) algebra, the product telescoping inequality and the two-/three-way triangle assemblies. Still assumed or missing: the Ref. [12] product-formula bound (46), the A6 duration bound, the A10-A12 polar-encoding error, the actual time-ordered evolution and the actual sparse-Hamiltonian program. Hence the source error theorem is not closed even though several genuine sub-results are proved.",
@@ -224,14 +268,8 @@
       "target": "Fixed source arXiv:1011.3489v2: simulate the time-ordered evolution generated by a d-sparse, Lambda-2k-smooth or Upsilon-pointwise-smooth time-dependent Hermitian family within operator-norm error epsilon, including finite-precision roundoff (Lemma 1, Eq. 14) and Lie-Trotter-Suzuki integrator error (Lemmas 4, 7; Theorems 5, 8; Corollary 6)."
     },
     "resource": {
-      "boundary": "Closed as conditional arithmetic: lemma4_queryCost_le, theorem5_queryCost_le, corollary6_queryCost_le and theorem2_queryCost_le derive the displayed query bounds from QueryCost = C*N_exp, a ceiling premise on N_exp and hC; lemma9 proves the recurrence bound from supplied hSmall/hRec; rotationQueryCalls_eq is the even-bit 3n_H count. The counts are not connected to a real oracle circuit or BACS program, and the zStep structural facts are hypotheses.",
+      "boundary": "已证给定次数及成本假设的常步、分段和自适应查询不等式，以及偶数 n_H 时三组读取消除的算术总量。尚缺实际程序计数、迭代费用、基变换与工作空间。现有 Lemma 9 要求所有 m 都满足 ⌈2 log₂ m⌉≤m，在 m=3 不成立，不能用于推出 (65)。",
       "covered_by": [
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/QDynamics10/MainResults/OneSparseCost/SourceOneSparseCost.lean",
-          "fqn": "Qatlib.Papers.QDynamics10.MainResults.OneSparseCost.lemma9",
-          "note": "Proves C n <= 4n(z_n+2)+3n_H from hSmall and hRec; the BACS recursion, the concrete z map decrease and the oracle calls are not constructed."
-        },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/QDynamics10/MainResults/ConstantStep/SourceConstantStep.lean",
@@ -243,6 +281,11 @@
           "file": "Qatlib/Papers/QDynamics10/MainResults/PiecewiseSingular/SourcePiecewiseSingular.lean",
           "fqn": "Qatlib.Papers.QDynamics10.MainResults.PiecewiseSingular.corollary6_queryCost_le",
           "note": "Eq. (32) follows from QueryCost = C*((L+1)+Nexp) and the Nexp ceiling at epsilon/3. No excluded neighbourhood or ordered segment is constructed."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QDynamics10/MainResults/StepAlgebra.lean",
+          "fqn": "Qatlib.Papers.QDynamics10.MainResults.StepAlgebra.queryCount"
         },
         {
           "coverage": "partial_support",
@@ -258,11 +301,11 @@
         }
       ],
       "rank": "C",
-      "target": "Fixed source query accounting in QCol/QMatrixVal calls and T_mu calls: Lemma 4/Theorem 5/Corollary 6 QueryCost bounds, N_T <= QueryCost/(3 C d^2), Lemma 9 C <= 4n(z_n+2)+3n_H and Lemma 10 3n_H."
+      "target": "按 QCol、QMatrixVal 逐位调用和 Tμ 基变换分别计费，核对常步、分段与自适应预算，含单指数的 3n_H 调用与 O(n(log* n)²) 空间。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1088/1751-8113/44/44/445308",
@@ -783,6 +826,18 @@
         "c002"
       ],
       "fqn": "Qatlib.Papers.QDynamics10.MainResults.simulatedWithinError_of_two_halves"
+    },
+    {
+      "claims": [
+        "c019"
+      ],
+      "fqn": "Qatlib.Concepts.SparseEvo.RowOracle.coherent_lookup_clean"
+    },
+    {
+      "claims": [
+        "c019"
+      ],
+      "fqn": "Qatlib.Concepts.SparseEvo.RowOracle.coherent_lookup_twice"
     }
   ],
   "title": "Simulating Quantum Dynamics On A Quantum Computer",

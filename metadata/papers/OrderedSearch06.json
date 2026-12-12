@@ -92,11 +92,20 @@
       "id": "c011",
       "locator": "Introduction: exact ordered-search lower bound and classical benchmark",
       "statement": "The comparison model has deterministic classical worst-case query complexity ceil(log2 N). The cited Hoyer-Neerbek-Shi lower bound says every exact quantum ordered-search algorithm uses at least(ln N-1)/pi queries,approximately0.221*log2 N up to additive constants."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c012",
+      "locator": "§II A, PDF p. 3, Eq. (12)",
+      "statement": "The exact translation-invariant search readout for position j has amplitude 1/√2 at j, (−1)^k/√2 at j+N, and zero at every other coordinate of the doubled register."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已证搜索/排序速率表达式在 N=605^m 处取 4m、对经典界与前界的严格不等式，以及递归计数 k0·⌈log_b N⌉ 在 b^m 处等于 k0·m。未构造分块递归算法与其正确性，未把数值基例 N*=605 变成已验证的可行见证；HNS 下界仍为外部引用。",
+      "boundary": "The source rates and comparisons are proved as real expressions, and the general refinement with exact base procedure proves a conditional, operational recursion on b^h ordered slots. Instantiation at b=605 still needs a certified four-query base and a bridge from the quantum phase-query word to the recursive comparison interface. The Høyer–Neerbek–Shi bound is cited prior work.",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.OrderedSearch06.MainResults.searchQueryBound_pow"
@@ -115,13 +124,19 @@
         },
         {
           "fqn": "Qatlib.Papers.OrderedSearch06.MainResults.quantumLowerBound_lt_classicalBound"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/OrderedInsert99/MainResults/ExactInsertion.lean",
+          "fqn": "Qatlib.Papers.OrderedInsert99.MainResults.refineInsertion_correct",
+          "note": "For m>0 and an exact base with returned count k, the threshold-oracle refinement returns the correct slot and h*k queries for every target below m^h."
         }
       ],
       "rank": "C",
       "target": "§IV 递归查询复杂度：k=4、N*=605 基例给出 4 log_605 N ≈ 0.433 log2 N（式 (40)），排序 4N log_605 N；与经典 log2 N 及此前 3 log_52 N 比较；引言另给 Høyer–Neerbek–Shi 下界 (ln N−1)/π ≈ 0.221 log2 N。"
     },
     "circuit": {
-      "boundary": "已形式化 oracle 的函数层恒等式 g_{j+ℓ}=g_j(·−ℓ)、标签与查询位置的半周期反周期性、与库 ospBit 的一致；program_implies_algorithm 从 Laurent 程序构造实际矩阵族 U_t，并证酉性、与平移对易、对所有 j 读出重叠 ≥1。未桥接式 (25) 的系数重构公式、初态制备与 (±) 末态标签，亦无门级分解。源 SDP 可行证书给出该查询词，并同时给出精确查询与宏数。",
+      "boundary": "The antiperiodic comparison oracle and its shift identity are proved. A prescribed source SDP witness yields an actual unitary word with exact readout and k queries and k unitary macros from the uniform input. The parity-dependent readout vector is proved coordinatewise for the exact shared definition used by that word. The literal coefficient reconstruction in Eq. (25) and the N=605 witness remain open.",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.OrderedSearch06.OracleSymmetry.paperG_shift"
@@ -149,6 +164,12 @@
         },
         {
           "fqn": "Qatlib.Papers.OrderedSearch06.SdpForm.invariantWord_eq_queryWord"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/OrderedSearch25/MainResults/ReadoutBasis.lean",
+          "fqn": "Qatlib.Papers.OrderedSearch25.MainResults.readout_vector_coordinates",
+          "note": "The shared tiPolynomialReadoutVector has precisely the two coordinates and phase of §II Eq. (12)."
         }
       ],
       "rank": "C+",
@@ -192,7 +213,7 @@
       "target": "§II–§III 的数学核心：Lemma 1/2（非负 Laurent 多项式的 PSD/实对称 Gram 表示）、Theorem 2（Fejér–Riesz 谱分解）、Theorem 1（精确平移不变 k-查询算法 ↔ Laurent 多项式程序）、Theorem 3（程序 ↔ S(k,N) SDP 可行）、Lemma 3（J-共轭不变性）以及 Table I 的有限实例结论。"
     },
     "resource": {
-      "boundary": "Table I 仅转录为数据并证 6<7、56<57、605<606；k=2 的 S(2,7) 不可行有精确有理对偶证书，其余行是数值求解器输出。N=605 的 4-查询可行见证未构造，递归只在 605^m 上给出计数恒等式，递归实际查询词仍缺。满足源端点的 SDP 可行证书给出恰 k 次相位查询与 k 个酉门宏，尚未分解初等门。",
+      "boundary": "The source-SDP-to-word theorem counts k actual phase queries and k unitary macros. S(2,7) has a rational infeasibility certificate. The shared recursive threshold procedure counts h·k calls under a suitable exact base on b^h slots. The N=605 witness and quantum composition remain open, as do the remaining numerical rows.",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.OrderedSearch06.MainResults.tableBaseLtInfeasible"
@@ -205,6 +226,12 @@
         },
         {
           "fqn": "Qatlib.Papers.OrderedSearch06.SdpForm.prescribed_sdp_exact_query_readout"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/OrderedInsert99/MainResults/ExactInsertion.lean",
+          "fqn": "Qatlib.Papers.OrderedInsert99.MainResults.refineInsertion_correct",
+          "note": "Returns the exact count, conditional on a threshold base program with a certified count."
         }
       ],
       "rank": "C-",
@@ -212,7 +239,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -981,6 +1008,18 @@
         "c007"
       ],
       "fqn": "Qatlib.Papers.OrderedSearch06.SdpForm.twistedSymmetric_iff_symm"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.OrderedInsert99.MainResults.refineInsertion_correct"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Papers.OrderedSearch25.MainResults.readout_vector_coordinates"
     }
   ],
   "title": "Improved quantum algorithms for the ordered search problem via semidefinite programming",

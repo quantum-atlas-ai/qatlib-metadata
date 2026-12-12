@@ -35,7 +35,6 @@
     {
       "aspects": [
         "math",
-        "asymptotic",
         "circuit"
       ],
       "id": "c004",
@@ -90,8 +89,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c010",
       "kind": "proposition",
@@ -128,8 +126,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c014",
       "kind": "proposition",
@@ -155,7 +152,7 @@
       "id": "c016",
       "kind": "proposition",
       "locator": "Proposition 17",
-      "statement": "Proposition 17 (Approximate pinching). For any ˆJ with sparsityS pinching ∆( ˆJ) can be approximated in\noperator norm up to errorϵ> 0 and with failure probabilityδ >0 using ∆(η)( ˆJ) by independently drawing phase\nflips R = Concepts∥ ˆJ∥2\nmax\nϵ2 log(2S/δ) times from the uniform distribution on{0, 1}×L\nPr\n(‖‖‖∆( ˆJ)− ∆(η)( ˆJ)\n‖‖‖≤ϵ\n)\n≤ 1−δ . (205)"
+      "statement": "Proposition 17 claims operator-norm pinching error at most ε with failure probability δ using R = S²‖J‖max² ε⁻² log(2S/δ) independent uniform phase flips. The printed Eq. (205) states Pr(‖Δ(J)−Δ⁽η⁾(J)‖≤ε) ≤ 1−δ."
     },
     {
       "aspects": [
@@ -195,8 +192,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c021",
       "kind": "proposition",
@@ -205,8 +201,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c022",
       "kind": "proposition",
@@ -329,8 +324,9 @@
     },
     {
       "aspects": [
+        "asymptotic",
         "circuit",
-        "asymptotic"
+        "resource"
       ],
       "id": "c036",
       "locator": "Sec. 2.2, paragraph 'Fewer recursive repetitions'",
@@ -376,13 +372,49 @@
       "id": "c041",
       "locator": "Eqs. (200)-(204)",
       "statement": "For the approximate pinching Delta^{(eta)}(A) = (1/R) sum_{k=1}^{R} Z_{eta^{(k)}} A Z_{eta^{(k)}}^dagger with independent uniform phase flips eta^{(k)} in {0,1}^{x L}, one has Z_mu X_nu Z_mu^dagger = (-1)^{|mu cap nu|} X_nu; for every fixed nu the number of mu with even overlap |mu cap nu| equals the number with odd overlap, so a uniform random phase flip acts as a fair sign and Delta^{(eta)}(X_nu) = (1/R) sum_k (-1)^{|eta^{(k)} cap nu|} X_nu. If R = D and all eta^{(k)} are distinct, Delta^{(eta)} coincides with the exact pinching Delta."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c042",
+      "locator": "§1.6, p. 9, Eq. (49)",
+      "statement": "The reduced GCI step in the input frame is V_{k+1}=V_k exp(i√s_k D_k) V_k† exp(i√s_k H₀) V_k exp(−i√s_k D_k)."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No Lean theorem states an error bound with K, l, s or N as a variable; there is no Filter.Tendsto, IsBigO or HasDerivAt-form asymptotic statement at the level of the discretized flow. The GCI and GWW approximation sequences are defined recursively, but the continuous-limit, discretization-error and convergence guarantees are not formalized, and the exponential factor exp(16||H0||^2 l) in the source constants is not represented.",
-      "rank": "D",
-      "target": "Convergence rates in the scale variables K (number of flow steps), l (flow duration) and s (step size): Prop. 5 Eq. (75), Prop. 11 Eq. (138), Prop. 15 Eqs. (180)-(183), Lemma 13 Eq. (164), and the N-dependent recursions and convergence of Props. 20-22 (Eqs. 240-249)."
+      "boundary": "从实际查询词得到任意 K 下 N=(3^K−1)/2，动态词满足 2N_I+1=(4I+5)^K，故对 I≥1 有 O(I)^K 型上界。尚缺特定稀疏支路的 I 选取及随机翻转的误差和失败概率保证。一般流收敛单列为数学。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/DoubleBracket22/MainResults/GciQueries.lean",
+          "fqn": "Qatlib.Papers.DoubleBracket22.MainResults.eq51_reducedGci_query_recursion"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/DoubleBracket22/MainResults/GciQueries.lean",
+          "fqn": "Qatlib.Papers.DoubleBracket22.MainResults.eq52_reducedGci_query_count"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/DoubleBracket22/MainResults/GciQueries.lean",
+          "fqn": "Qatlib.Papers.DoubleBracket22.MainResults.eq52_reducedGci_query_upper_bound"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/DoubleBracket22/MainResults/DynamicalQueries.lean",
+          "fqn": "Qatlib.Papers.DoubleBracket22.MainResults.dynamic_gci_query_recurrence"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/DoubleBracket22/MainResults/DynamicalQueries.lean",
+          "fqn": "Qatlib.Papers.DoubleBracket22.MainResults.dynamic_gci_query_bound"
+        }
+      ],
+      "rank": "C",
+      "target": "按输入 Hamiltonian 演化查询计算 K 步约化和动态 GCI 的增长，核对稀疏规模 L 的替换和随机相位翻转采样复杂度。"
     },
     "circuit": {
       "boundary": "Covered: the reduced GCI program as a Hamiltonian-query word, its validity and run semantics, the matrix recurrence of Eq. (49), and query words for pinching factors and frame evolution, all at the matrix/query-word level and under Hermitian hypotheses. Not covered: a gate-level transpiler for a general diagonal association, the full unitary equivalence and expectation-value transfer of Eqs. (45) and (50), composition/reversal of arbitrary query lists, and the dynamic/randomized pinching schedule.",
@@ -501,7 +533,7 @@
       "target": "Matrix-level core of the fixed v4 source: commutator identities and trace cyclicity (Lemma 6, Eqs. 76-78), canonical-bracket bounds (Lemma 7, Eqs. 82-83), diagonal/off-diagonal Hilbert-Schmidt orthogonality (Lemma 8, Eq. 89), the affine recursion (Lemma 10, Eqs. 127-128), the sigma-decreasing rotation expansion (Lemma 2, Eq. 26) and GWW-flow monotonicity (Prop. 18, Eq. 217)."
     },
     "resource": {
-      "boundary": "Covered: exact query counts for the reduced GCI word, the (4I+5)^K bound for the dynamic program, adjoint invariance, and per-frame/per-pinching-factor counts. Not covered: the random pinching sampling cost of Prop. 17, the sparse-branch reduction to (poly L)^K, and end-to-end asymptotic cost statements for the full algorithm.",
+      "boundary": "约化、伴随和动态词已有精确计数，I 个翻转因子的子词消耗 I(2N+1) 次输入演化。缺按 S、ε、δ 选择整数样本数的有效证明和稀疏支路组合，不计对角演化为输入查询。",
       "covered_by": [
         {
           "coverage": "full",
@@ -541,11 +573,11 @@
         }
       ],
       "rank": "C",
-      "target": "Query cost under the source accounting: N(k+1)=3N(k)+1 with N(1)=1 and N(K)=(3^K-1)/2 (Eqs. 51-52); the dynamic word bound (4I+5)^K (Eq. 57); and the sampling cost R=O(||J||^2_max eps^{-2} log(2S/delta)) of Prop. 17 with Pr[.>eps] <= 2exp(-R eps^2)."
+      "target": "分别计输入 Hamiltonian 演化查询及随机翻转。命题 17 的印刷预算为 S²‖J‖max² ε⁻² log(2S/δ)，其概率常数和方向有问题。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -1080,9 +1112,10 @@
     },
     {
       "claims": [
-        "c028"
+        "c042"
       ],
-      "fqn": "Qatlib.Papers.DoubleBracket22.MainResults.eq49_reducedGci_matrix_step"
+      "fqn": "Qatlib.Papers.DoubleBracket22.MainResults.eq49_reducedGci_matrix_step",
+      "note": "矩阵递推本身对应式 (49)。式 (45) 的共轭等价另待证明。"
     },
     {
       "claims": [

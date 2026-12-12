@@ -28,6 +28,7 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c012",
@@ -179,8 +180,8 @@
       ],
       "id": "c036",
       "kind": "lemma",
-      "locator": "arXiv:1504.06987v3 §2, Lemma 1 (fixed source waves/missing-v6-group-C-work/mcm15.txt L215)",
-      "statement": "Lemma 1 (Powering lemma [35]). Let A be a (classical or quantum) algorithm which aims to estimate some quantity μ, and whose output μ̃ satisfies |μ − μ̃| ≤ ε except with probability γ, for some fixed γ < 1/2. Then, for any δ > 0, it suffices to repeat A O(log 1/δ) times and take the median to obtain an estimate which is accurate to within ε with probability at least 1 − δ. (Restated from [35] in Section 2 and used inside the proof of Theorem 3 (c010): the median of O(log 1/δ) repetitions lifts amplitude estimation's 8/π² success probability to 1 − δ; it is the success-amplification step assumed by the paper's Algorithms 1-4 analyses.)"
+      "locator": "§2, Lemma 1 (Powering lemma)",
+      "statement": "For an estimator whose additive ε-error event fails with probability at most a fixed γ < 1/2, the median of O(log(1/δ)) independent repetitions has additive error at most ε with probability at least 1 − δ. This lemma is recalled from [35] and used to amplify Algorithm 1."
     },
     {
       "aspects": [
@@ -288,7 +289,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已证：§4 两阶段流水线的精确样本数分解 tvTotalSamples_eq，并在 ε≤1/8、0<δ≤1 下证明 tvTotalSamples ≤ 46 · tvHeadlineSamples（与原文 O((√n/ε^(5/2))log(1/ε)log(1/δ)) 同阶的常数倍支配），并把它与 Theorem 3 阶段的 ε/2 假设合成为 tv_section4_end_to_end。已记录但未证明：theorem5Copies/theorem5Reflections/theorem6Copies/theorem6Reflections/theorem11WalkSteps/theorem11Reflections/theorem11Copies/theorem11Samples 都是 real 值公式定义，clause57_endpoint 只用 rfl 展开它们；clause54_endpoint 的 (σ/ε)log³loglog 也只是定义展开。全库 MCMontanaro15 证据目录与 PayoffMedian/LayeredMean/EstimatorLaws 内未见 IsBigO/Asymptotics 上界定理；没有 ‘∃C ∀σ ε, 总 A/A⁻¹ 使用 ≤ C(σ/ε)polylog’ 或 ℓ²√τ/ε 的走步上界；没有 Nayak–Wu 下界。因此除 §4 外，主算法与配分函数的渐近目标只有精确有限账本与公式记录，核心 Õ 界未闭合。",
+      "boundary": "§4 在 0<ε≤1/8、0<δ≤1 的范围内有两阶段样本账本与同阶上界。Theorem 5 的记录估计器给出 t=max(16,⌈8σ/ε⌉)、k=⌈log₂t⌉ 的显式拷贝和反射预算，ε≤σ 时 t≤16σ/ε。该实现的反射对数幂较原文宽。其余分层与走步的原文复杂度、Nayak–Wu 下界以及 Gibbs 总预算仍缺。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -307,9 +308,21 @@
           "file": "Qatlib/Papers/MCMontanaro15/MonteCarlo/TvEstimation.lean",
           "fqn": "Qatlib.Papers.MCMontanaro15.MonteCarlo.TvEstimation.tv_section4_end_to_end",
           "note": "类型：{n L : ℕ} (p q : FinDist X) (hn : Fintype.card X = n) (hnpos : 1 ≤ n) {eps delta : ℝ} (heps : 0 < eps) (heps8 : eps ≤ 1/8) (hdelta : 0 < delta) (hdelta1 : delta ≤ 1) (A : TvEstimator X L) (hfail : ∀ x, badMass A.seedLaw (fun s => aeGood p q (tvGridIterations n (eps/8)) A x s) ≤ 2*(eps/8)) (muTilde : ℝ) (hthm3 : |muTilde − A.outputMean p q| ≤ eps/2) : |muTilde − tvDist p q| ≤ eps ∧ tvTotalSamples n eps delta ≤ 46 * tvHeadlineSamples n eps delta。边界：Theorem 3 阶段作为显式假设；文件 docstring 自述其自身分析属兄弟块。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/MCMontanaro15/MonteCarlo/VarianceBudget.lean",
+          "fqn": "Qatlib.Papers.MCMontanaro15.MonteCarlo.variance_estimator_accuracy_and_resources",
+          "note": "真实记录上的加性 ε／成功率 ≥2/3，并给出层反射的统一上界 4352t(k+2)^3。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/MCMontanaro15/MonteCarlo/VarianceBudget.lean",
+          "fqn": "Qatlib.Papers.MCMontanaro15.MonteCarlo.variance_precision_target_le",
+          "note": "在 0<ε≤σ 时控制 t 与 σ/ε 的比值。"
         }
       ],
-      "rank": "C-",
+      "rank": "C",
       "target": "按固定原文的复杂度主张与单位核定：Theorem 3 的 t=O(1/(ε√E[v])) 与 O(1/ε)；Lemma 4 的 O(log(1/ε)loglog) 拷贝与 O((1/ε)log^(3/2)(1/ε)loglog) 次 U；Theorem 5 的 O(log(σ/ε)loglog) 拷贝与 O((σ/ε)log^(3/2)(σ/ε)loglog) 次 U；Theorem 6 的 O(B+log(1/ε)loglog) 拷贝与 O((B/ε)log^(3/2)(B/ε)loglog) 次 U；Theorem 8 的 Õ(Bℓ²/ε) π_i 样本；Theorem 11 的 Õ(ℓ²√τ/ε) 走步；Corollary 13 的 Õ((log A)√τ(1/ε+√τ)) 走步加经典调度费用；以及 §4 的 O(√n/ε^(5/2) log(1/ε)log(1/δ))。所有界以 ε,δ,σ,B,ℓ,τ,n 为规模变量，方向均为上界（Nayak–Wu 下界为 Ω(1/ε)）。"
     },
     "circuit": {
@@ -356,7 +369,7 @@
       "target": "按原文构造的寄存器过程与门词核定：Algorithm 1 的 W:|x⟩|0⟩↦|x⟩(√(1−φ(x))|0⟩+√φ(x)|1⟩)、|ψ⟩=(I⊗W)(A⊗I)|0^(n+1)⟩、U=2|ψ⟩⟨ψ|−I（每次一个 A 与 A⁻¹）、V=I−2P、t 次 AE 与 O(log 1/δ) 中位数；Algorithm 2 的分层截断算法 A_{p,q} 与求和；Algorithm 3 的减中心与 ±B 分解；Algorithm 4 的 A/m̃ 缩放；§3.2 的 |π_i⟩ 制备与近似反射 R̃_i（Theorem 9/10）；§4 的 Algorithm 5 子程序。语义须对指定输入给出原文误差保证，接口/寄存器与组合顺序须可核。"
     },
     "math": {
-      "boundary": "已证：Algorithm 1 的 AE 窗 2π√(μ(1−μ))/M+π²/M² 与 ≥8/π²（quantum_mean_actual_ae_accuracy），中位数放大失败 ≤2^(2r+1)(1−8/π²)^(r+1)；Algorithm 2 的 dyadic 分层在 E[f²]≤1 时给出 |est−μ|≤2^(−k) 且成功 ≥1−2^(−k)，并给出 M=2^(k+6)(k+2)、r=8(k+2) 的联合失败预算 ≤2^(−k)；Algorithm 3 在 k≥4、Var≤σ² 时给出 8σ2^(−k) 误差且成功 ≥2/3；Algorithm 4 的相对估计在 3√(B+1)2^(−k)≤ε、N=32B 的 trial 形式下失败 ≤1/4，conditional 形式成功 ≥2/3；Theorem 8 的 exact-sampling 契约在有限末温 β_last 上给出相对 ε、失败 ≤1/4（含 1/|Ω|·Z(0) 因子与显式 (143/144)^r 中位数预算）；B-Chebyshev 的 χ² 恒等式与 overlap²≥1/B 已证；Lemma 18 的相位核 TV 界已证。本轮新增：Theorem 3 的统一存在形式 ∃r≥1，仅依赖 δ，使中位数失败 ≤δ（exists_median_count_for_delta），但仍无 r 的显式 O(log(1/δ)) 上界；Lemma 4 的源常数 (‖v(A)‖₂+1)² 与 4/5 成功率（layered_source_l2_scale_guarantee，EuclideanSpace 范数 L=√(Σ Born·f²)，k≥3、2^(−k)≤ε），但仍无拷贝/U 计数；Theorem 5 的加性 ε 与 2/3 成功率，k 由 σ,ε 选取且 ≥4（theorem5_additive_variance_guarantee），但仍无 O~(σ/ε) 资源界与显式 k 公式。未闭合：(a) Theorem 3 的 t=O(1/(ε√μ)) 与 O(1/ε) 充分性未写；(b) Lemma 4 的显式 ε→k 反解与拷贝/U 资源计数未写；(c) Theorem 5/6 的 dyadic 表述与源 ε/27B/4 域的完全等价语句，以及 O~(σ/ε)、O((B/ε)log^(3/2)(B/ε)loglog) 总预算未写；(d) Theorem 8 只到有限 β_last，β=∞ 仅有 clause51_endpoint_relative 的尾部条件相对界，未与估计器复合；(e) Theorem 11/Corollary 13 的 Thm 9/10 近似采样与近似反射误差合成（≤Rε_r+ε_s、TV≤2γ、失败 3γ）未形式化，故 (1±ε)Z(∞) 概率 ≥1−δ 的走步版本未闭合；(f) Nayak–Wu Ω(1/ε) 下界未形式化。",
+      "boundary": "已证精确酉与实 payoff 模型中的 AE 误差窗、放大失败界、dyadic 分层误差、加性方差估计与相对方差估计。Theorem 8 在精确 Gibbs 抽样、B-Chebyshev 日程与显式尾部前提下已接到零温极限，结论误差 3ε、失败至多 1/4。Lemma 18 的 TV 稳定性已证。源 Theorems 9–11 与 Corollary 13 的走步制备、近似反射与估计误差组合，以及部分源精度域和预算桥接仍缺。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -473,11 +486,11 @@
           "note": "类型：(p : FinDist X) (γ : ℝ) (_hγ : 0 < γ) (T : ℕ) (G : Fin 3 → …) (Gt) (S : Fin 3 → …)：三支内禀失败各 ≤ 1/10、transport 项 ≤ sourceLemma18Transport T (2*γ)、三支近似偏移各 ≤ γ → p.probEvent ((∃ i, G i ω) ∨ Gt ω ∨ (∃ i, S i ω)) ≤ 3/10 + (π²/√6)*T*√(2γ) + 3*γ。边界：union bound 与算术合成，对应 Lemma 18 的 3/10+(π²/√6)T√γ+3γ 预算；R 的显式取值与走步实现不在声明内。"
         }
       ],
-      "rank": "B-",
+      "rank": "C",
       "target": "按固定 v3 原文 §2–§3 与 Appendix A 的目标核定：在有限维精确酉 A、精确实值 payoff φ∈[0,1]、可执行 A⁻¹ 的模型下，(i) Theorem 3 的 |μ̃−E[v(A)]| ≤ C(√E[v]/t + 1/t²) 且概率 ≥1−δ；(ii) Lemma 4 的 ε(‖v(A)‖₂+1)²、成功率 ≥4/5；(iii) Theorem 5 的加性 ε、成功率 ≥2/3；(iv) Theorem 6 的相对 ε、失败 ≤1/4（B≥1, ε<27B/4）；(v) Theorem 8 在 B-Chebyshev 日程与精确 Gibbs 采样下 (1±ε)Z(∞) 概率 ≥3/4；(vi) Theorem 11/Corollary 13 的 (1±ε)Z(∞) 概率 ≥1−δ（含量子走步近似采样与近似反射）；(vii) Lemma 18 的 TV 稳定失败 3/10+(π²/√6)T√γ。"
     },
     "resource": {
-      "boundary": "已证精确账本：单次 AE 电路用 M−1 次标记查询、5(M−1)+3 个宏门、2(M−1)+1 次输入/预备访问、M−1 次源反射；Algorithm 1 的 2r+1 次重复线路为 (2r+1)(M−1) 查询与 (2r+1)(5(M−1)+3) 门；Algorithm 2 的 k+2 层 × (2r+1) 记录为 (k+2)(2r+1)(M−1) 查询；Algorithm 3 的正负层族为 2q(M−1) 查询与七字段 QuantumMeanResources 记录（sourcePreparations, layerCopies, measurements, layerForward, layerInverse, queries, gates），其中 q=(k+2)(2·layerRepetitions k+1)、M=layerGrid k；Algorithm 4 为 32B 次源预备与 q 层线路；fresh 中位数版把每个计数乘 (2r+1)；Theorem 8 的 per-factor ledger 给出 (k+2)(2·layerRepetitions k+1)(layerGrid k−1) 查询与 layerGrid k / layerGrid k−1 的前向/逆向访问。已给出 Algorithm 3 均匀网格实现的近线性显式预算：最多 35(k+2)^2 个预备副本、4352t(k+2)^3 个层反射和 8705t(k+2)^3 次总源访问，t=max(16,⌈8σ/ε⌉)、k=⌈log₂t⌉，在 ε≤σ 时 t≤16σ/ε。未闭合：(a) Algorithm 3 的原文更紧对数因子和 Algorithm 1、4 的源总体预算；(b) Theorem 8 的样本账本统计的是 AE 标记调用与预备访问，未等于从每个 π_i 抽取的独立 Gibbs 样本数，pilot 与各因子的 ℓ 重也未合总；(c) Theorem 11/Cor 13 无任何走步计数定理（WalkLedger 只是参数结构）；(d) gate 是宏门，不是基础门/T-count；qubit/空间只有 Papers 脚手架里的 classicalBitBudget/persistentSpaceBits 定义与 clause58_endpoint 的公式等式，没有算法级空间界；(e) 原文对 W 的 ‘efficient implementation’ 未给出门数，故该处只能按宏门口径记。",
+      "boundary": "真实有计数 AE 字给出查询、宏门、输入访问和反射次数。层、正负 payoff、重复中位数以及加性方差估计的拷贝和层反射已有具体账本。Theorem 8 的对应独立 Gibbs 样本数与整个 ℓ 因子总账、Theorem 11／Corollary 13 的实际走步与调度计数仍缺。当前门计数的单位是宏门。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -522,12 +535,12 @@
           "note": "Actual layered estimator with explicit dyadic precision t and k. The same runs give additive epsilon at success 2/3, at most 35(k+2)^2 copies and 4352t(k+2)^3 controlled layer reflections per pilot outcome, with total source accesses at most 8705t(k+2)^3."
         }
       ],
-      "rank": "B-",
+      "rank": "C",
       "target": "按原文计费单位核定：Algorithm 1 的 O(log 1/δ) 个 A|0^n⟩ 拷贝与 O(t log 1/δ) 次 U（U 每次一个 A 与一个 A⁻¹）；Lemma 4 的拷贝数与 U 次数；Theorem 5/6 的拷贝数与 U 次数；Theorem 8 的 π_i 样本总数 Õ(Bℓ²/ε)；Theorem 11 的量子走步步数 Õ(ℓ²√τ/ε)；Corollary 13 的走步数加 O((log A)((log n)+log log A)^5 τ log(1/δ)) 经典步数。口径为期望/最坏情形下的精确计数或预算，单位分别是 A/A⁻¹ 使用、拷贝、样本、走步。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

@@ -149,7 +149,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "A2 有对输入位数 n 统一的 4n 次受控查询上界，成功率至少一半。O(n²) 初等量子操作、Walsh 的逐位分解、经典消元实现以及 Theorem 8 的多项式与超多项式分离仍缺。",
+      "boundary": "A1 uses exactly two phase queries. A2's independent Born batches have a linear controlled-phase query count and constant unique-recovery probability. The classical lower bounds have restricted access or algorithm scopes. The elementary gate and elimination time bounds, complete query separations, and recursive oracle statement remain open.",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -168,13 +168,19 @@
           "file": "Qatlib/Papers/NonlinBool08/MainResults/MaioranaMcFarland/SqrtQueries.lean",
           "fqn": "Qatlib.Papers.NonlinBool08.MainResults.MaioranaMcFarland.sqrt_lower_bound",
           "note": "阈值型下界 4(2k)²+1 < 2^m，可读成 2^(m/2) 级障碍；不是 Θ(√(2^n)) 的紧界。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/NonlinBool08/MainResults/NoDualFourierSamples.lean",
+          "fqn": "Qatlib.Papers.NonlinBool08.MainResults.no_dual_sample_batch",
+          "note": "For n≥1, 2n independent samples give a good batch with probability at least one half and use 4n controlled phase calls in the modeled interface."
         }
       ],
       "rank": "C",
       "target": "按 n 的增长：A2 的 O(n) 查询与 poly(n) 时间（原文并称 O(n²) 量子操作）、Theorem 8 的 quantum poly(n) 对 classical 超多项式、Theorem 9 的 Θ(√(2^n))，以及 H_{2^n} 的 O(n) 基本操作。"
     },
     "circuit": {
-      "boundary": "A1 有实际块门词，A2 的固定偏移 Walsh 测量也有实际受控相位词和精确 Born 权重。Walsh 和受控相位的初等分解、以及经典高效消元未形式化。",
+      "boundary": "A1 has an evaluated block-level word. A2 has an exact Born law for the word of two controlled phases at any fixed offset followed by the Walsh readout on the vector and branch bit. The source response register and Fredkin/bit-oracle implementation and elementary gate decompositions are still missing.",
       "covered_by": [
         {
           "coverage": "full",
@@ -187,13 +193,19 @@
           "file": "Qatlib/Papers/NonlinBool08/MainResults/HiddenShift/SpectralCircuit.lean",
           "fqn": "Qatlib.Papers.NonlinBool08.MainResults.HiddenShift.progA1_eval_eq",
           "note": "类型：(progA1 g ft).eval (initState n) = fun z => hnorm n * (hnorm n * hnorm n) * (finalAmp ft g z : ℂ)。给出三段 Hadamard 归一因子与实际幅度，是原文 Figure 1(a) 语义的表示桥。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/NonlinBool08/MainResults/NoDualFourierSamples.lean",
+          "fqn": "Qatlib.Papers.NonlinBool08.MainResults.a2_sample_born",
+          "note": "Exact output law for the measured Fig. 1(b) registers in the controlled-phase model."
         }
       ],
       "rank": "B",
       "target": "原文 Figure 1(a) 的 A1 线路（H、U_g、H、U_f̃、H，两次 oracle 调用）与 Figure 1(b) 的 A2 单次迭代线路（重复 O(n) 次，测量上 n+1 个 qubit）。"
     },
     "math": {
-      "boundary": "A1 的精确输出、bent 的群论归约、固定偏移处的 A2 量子采样律和 2n 个独立样本的唯一解概率已证。Theorem 8 的下界覆盖固定置换、零偏移项的强访问子族：允许自适应查询及有限、与输入无关的随机种子；若每个移位成功率严格大于 1/2，则最坏深度至少为总位数 2m。Theorem 9 的下界仍限非自适应确定性最坏情形。经典高效消元实现与完整的 P^O≠BQP^O 仍缺。",
+      "boundary": "Affine and quadratic structure and the Maiorana–McFarland dual are proved. A1 gives the exact shift at the phase-oracle interface. A2 proves the fixed-offset Born law and unique recovery from a good batch, without a verified efficient elimination implementation. Thm. 8 has a fixed-permutation, zero-offset lower bound for bounded-depth randomized adaptive strategies. Thm. 9 has only a deterministic nonadaptive worst-case lower bound, and the full classical query results and relativized separation remain open.",
       "covered_by": [
         {
           "coverage": "full",
@@ -242,13 +254,19 @@
           "file": "Qatlib/Papers/NonlinBool08/MainResults/AdaptiveClassicalQueries.lean",
           "fqn": "Qatlib.Papers.NonlinBool08.MainResults.strong_query_bound_of_success",
           "note": "固定置换的零偏移项强访问子族。每个种子的深度至多 q，种子权重非负、总和为 1 且与移位无关。在每个移位上成功率严格大于 1/2 时得到 q≥2m；不涉及期望查询数或递归 oracle。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/NonlinBool08/MainResults/NoDualFourierSamples.lean",
+          "fqn": "Qatlib.Papers.NonlinBool08.MainResults.a2_sample_born",
+          "note": "Measured Walsh/branch-bit distribution for every fixed supplied offset."
         }
       ],
-      "rank": "B",
-      "target": "原文的数学断言：Lemma 2 仿射变换保持 bent 性与 Walsh 系数公式、Corollary 3 二次 bent 与对偶、Lemma 4 Maiorana–McFarland 对偶；以及 Theorem 6 的零误差、Theorem 7 的常数成功率、Theorem 8 的 Θ(n) 经典复杂度、Theorem 9 的 Θ(√(2^n))。"
+      "rank": "C",
+      "target": "Establish the bent-function structural results, the exact dual-access and bounded-error no-dual hidden-shift algorithms, the classical query guarantees for the Maiorana–McFarland family, and the oracle separation in §4."
     },
     "resource": {
-      "boundary": "A1 恰需两次 oracle 调用。A2 的 2n 个独立样本恰使用 4n 次受控相位查询，实际 Born 分布给出至少一半的唯一解概率。初等门数、经典消元成本和 Theorem 8–9 的全面查询程序仍待完成。Theorem 8 已有固定置换、零偏移项强访问模型的随机自适应最坏查询下界；原文 3m+1 型策略的最后一批查询点含 π⁻¹(eᵢ)，不能把未提供的这些点按零次黑箱查询计入。",
+      "boundary": "A1 counts one query to g and one to the dual. The actual modeled A2 sample word gives 4n controlled phase calls for 2n independent repetitions. There is a restricted classical lower bound in each oracle model. The source-level bit-query conversion, elementary operation counts, and full classical upper and lower counts remain open. In particular, the stated 3m+1 budget requires accounting for the availability of inverse-permutation query locations.",
       "covered_by": [
         {
           "coverage": "full",
@@ -273,14 +291,20 @@
           "file": "Qatlib/Papers/NonlinBool08/MainResults/AdaptiveClassicalQueries.lean",
           "fqn": "Qatlib.Papers.NonlinBool08.MainResults.strong_query_bound_of_success",
           "note": "固定置换的零偏移项强访问子族。每个种子的深度至多 q，种子权重非负、总和为 1 且与移位无关。在每个移位上成功率严格大于 1/2 时得到 q≥2m；不涉及期望查询数或递归 oracle。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/NonlinBool08/MainResults/NoDualFourierSamples.lean",
+          "fqn": "Qatlib.Papers.NonlinBool08.MainResults.no_dual_sample_batch",
+          "note": "Connects A2 counted phase calls to the product of its measured marginal laws."
         }
       ],
-      "rank": "B",
-      "target": "按 oracle 调用计费：A1 恰好 2 次（原文 one query to g and one to f̃）；A2 O(n) 次；Theorem 8 的 Θ(n)（上界型 3m+1）；Theorem 9 的 Θ(√(2^n))。"
+      "rank": "C",
+      "target": "Account for A1 and A2 quantum phase-oracle uses and elementary operation counts, and the separate classical oracle budgets of Theorems 8–9."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

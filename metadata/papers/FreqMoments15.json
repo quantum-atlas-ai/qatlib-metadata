@@ -205,57 +205,52 @@
       "target": "Check the Section 2 query bounds $O(\\sqrt{n}/\\epsilon)$ (Theorem 2), $O(n^{(1-1/k)(1-2^{k-2}/(2^k-1))}/\\epsilon^2 \\cdot \\log(n/\\epsilon))$ (Theorem 5), the $\\Omega$ lower bounds (Theorem 6) and $\\Theta(n)$ (Theorem 7), together with the Section 3 streaming bounds $O(1/\\epsilon)$ and $O(\\sqrt{n})$ passes and the $T\\cdot S$ lower bounds, including their scale variables, constants and uniform hypotheses."
     },
     "circuit": {
-      "boundary": "The value oracle is proved to be a permutation matrix and hence unitary, and the circuit/initial-state structure of QueryProgram together with the per-step unitarity and normalised initial state of PassProgram is available; however there are no gate tables, controlled selections, coefficient extraction or post-measurement processing for Algorithms 1-4, so the gate-level circuit target is not closed and the dimension is recorded as restricted.",
+      "boundary": "公开置换矩阵在模 m 情形已证酉性。按列向量约定其基态作用为减 aᵢ，属于逆向查询，m=2 时与加法一致。尚缺正确正向作用的一般证明、较大模数、实际哈希与多遍程序及输出语义。",
       "covered_by": [
         {
           "coverage": "restricted",
+          "file": "Qatlib/Papers/FreqMoments15/MainResults/FrequencyMomentModel.lean",
           "fqn": "Qatlib.Papers.FreqMoments15.MainResults.streamOracle_unitary",
-          "note": "Membership of the oracle gate word in the unitary group; the only actual circuit-semantic evidence."
-        },
-        {
-          "coverage": "restricted",
-          "fqn": "Qatlib.Papers.FreqMoments15.MainResults.QueryProgram.circuit_unitary",
-          "note": "Each query program's circuit is a unitary circuit, encoding the oracle-based circuit structure of Section 2."
-        },
-        {
-          "coverage": "restricted",
-          "fqn": "Qatlib.Papers.FreqMoments15.MainResults.PassProgram.step_unitary",
-          "note": "Each per-element streaming step is unitary on the stored register, encoding the Section 3 update rule."
+          "note": "模 m 的置换酉性，未证明正向加法 ket 等式。"
         }
       ],
       "rank": "C",
-      "target": "Check the gate words, registers and semantics of the query circuits (Algorithm 1/2 for Theorems 2/5, the reversible $H$-procedure of Lemma 8) and the streaming circuits (Algorithm 3/4, the maximum-finding routine of Theorem 16)."
+      "target": "核对模 m′≥m 的值预言机与查询程序，Algorithms 1–4 的可逆哈希、选择、反计算、多遍更新和输出读出。"
     },
     "math": {
-      "boundary": "The Lemma 4 expectation identity is fully proved for a general alphabet $\\mathrm{ZMod}\\,m$ (with $0<k\\leq\\ell\\leq n$), and the definitional identities $F_1=n$, $F_\\infty\\leq n$ and $\\mathrm{freq}(v)\\leq n$ are proved; the variance bound of Lemma 4 and Theorems 2, 5, 6, 7, 11, 14, 16, 17, 18, 23 exist only as Prop-valued statement definitions, so the dimension stays at C.",
+      "boundary": "已证 F₁=n、频数与最大值上界，以及 0<k≤ℓ≤n 时有放回样本碰撞数的期望。尚缺方差、Thm.2 的 3/5−1/m、Thm.5 的 3/4 与多遍算法的成功概率。",
       "covered_by": [
         {
-          "coverage": "full",
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/FreqMoments15/MainResults/Lemma4CollisionMoments.lean",
           "fqn": "Qatlib.Papers.FreqMoments15.MainResults.lemma4_expectation",
-          "note": "Proves $\\mathbb{E}_{s}[C_k(s)] = \\binom{\\ell}{k} F_k / n^k$ for a stream over $\\mathrm{ZMod}\\,m$ with $0<k\\leq\\ell\\leq n$, i.e. the expectation half of Lemma 4."
+          "note": "有放回抽样的期望式。"
         },
         {
-          "coverage": "partial_support",
-          "fqn": "Qatlib.Papers.FreqMoments15.MainResults.streamOracle_unitary",
-          "note": "The value-lookup oracle is a permutation matrix, hence unitary; supports the mathematical premise of the query model without touching any theorem conclusion."
-        },
-        {
-          "coverage": "partial_support",
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/FreqMoments15/MainResults/FrequencyMomentModel.lean",
           "fqn": "Qatlib.Papers.FreqMoments15.MainResults.Fk_one",
-          "note": "Establishes $F_1 = n$, a definitional baseline identity only."
+          "note": "一阶矩。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/FreqMoments15/MainResults/FrequencyMomentModel.lean",
+          "fqn": "Qatlib.Papers.FreqMoments15.MainResults.Finf_le",
+          "note": "最大频数上界。"
         }
       ],
       "rank": "C",
-      "target": "Verify the mathematical conclusions for estimating $F_0$, $F_k$ and $F_\\infty$ in the Section 2 query model and the Section 3 multi-pass streaming model: the relative-error event with failure probability 1/3, Born-rule success probabilities, and the first and second moments of Lemma 4 that support Theorem 5."
+      "target": "核对频率矩定义、碰撞计数的一二阶矩、查询和流算法的相对误差事件及各定理分别承诺的概率。"
     },
     "resource": {
-      "boundary": "All resource bounds occur only on the right-hand side of Prop-valued statements (e.g. the $\\Omega$ bound on $(P.T : \\mathbb{R}) \\cdot (P.S : \\mathbb{R})$); RevImpl.bits_le only bounds a reversible implementation's workspace by $S$, QueryProgram and PassProgram carry no exact counts, and oracle single-step charging is not wired into any counting theorem, so coverage is D.",
+      "boundary": "有 QueryCount 和 PassProgram.T、S，但没有目标程序的计费推导。Thm.5 仅有固定词长的命题，未对随机停时取期望。RevImpl.bits_le 只投影假设，也未把 AE 的一次访问换算为两遍扫描或 O(nT) 的每遍时间。",
+      "covered_by": [],
       "rank": "D",
-      "target": "Check, in the paper's units, the oracle-call counts in the query model (Theorems 2/5/6/7) and the pass count $T$ and stored-qubit count $S$ in the streaming model (Lemma 8 and the $T\\cdot S$ budgets of Theorems 11/14/16/17/18/23)."
+      "target": "区分 Algorithm 1 的查询上界、Algorithm 2 的期望查询量、Lemma 8 的时间与空间及多遍算法的遍数 T、存储 S 和 TS 权衡。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -582,7 +577,8 @@
       "claims": [
         "c017"
       ],
-      "fqn": "Qatlib.Papers.FreqMoments15.MainResults.streamOracle_unitary"
+      "fqn": "Qatlib.Papers.FreqMoments15.MainResults.streamOracle_unitary",
+      "note": "仅证模 m 置换的酉性，按列向量约定当前实现的是逆向查询。"
     },
     {
       "claims": [],

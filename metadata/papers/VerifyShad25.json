@@ -152,14 +152,38 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No asymptotic or reduction statement is formalized; the available declarations are pointwise finite algebraic facts and do not encode growth rates, promise gaps or completeness.",
-      "rank": "D",
-      "target": "Polynomial-time many-one equivalences and completeness results across SuperQMA, QMA, QMA(2) and qc-Σ2, including inverse-polynomial promise gaps, verifier amplification and the identity SuperQMAexp = qc-Σ2."
+      "boundary": "有限记录上已计出均值中位数恢复步骤的加法和比较次数。对 m 个观测量、K 组各 L 条记录，分别为 mKL 和至多 mK²。尚缺每个快照统计量的计算与位复杂度、相容记录的构造、全局访问代价及分类归约。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/FiniteEnsembleShadows.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.ensemble_shared_records_statistic_work"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/FiniteEnsembleShadows.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.ensembleMedianOfMeansCounted_spec"
+        }
+      ],
+      "rank": "C",
+      "target": "建立影子验证各变体的多项式时间恢复、归约与复杂度分类，特别是 HKP、MYZ 和有抽样及查询访问的全局 Clifford 判定。"
     },
     "circuit": {
-      "boundary": "Only the eigenbasis expectation identity for a supplied basis and eigenvalue function is formalized; snapshot synthesis, basis selection, gate compilation and oracle circuits are absent.",
-      "rank": "D",
-      "target": "Protocol-level constructions: compatible snapshot records for local-Clifford HKP shadows on a spatially sparse hypergraph, qudit snapshots for MYZ shadows, and the measurement with sampling/query access underlying the global-Clifford dequantization."
+      "boundary": "给定密度算子和酉基 U，按 U†ρU 的对角元定义归一化 Born 律，已证由本征值决定的接受均值为 (1+Tr(ρO))/2。|λ|≤1 时偏置落在 [0,1]。尚缺选基与测量的高效实现、随机选择和投币组合、HKP/MYZ 记录生成及乘积测试。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/VerifyShad25/Validity.lean",
+          "fqn": "Qatlib.Papers.VerifyShad25.Validity.spectral_coin"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/VerifyShad25/Validity.lean",
+          "fqn": "Qatlib.Papers.VerifyShad25.Validity.coin_in_unit"
+        }
+      ],
+      "rank": "C",
+      "target": "实现随机选观测量、按其本征基测量并按本征值接受的验证器，以及局部影子协议和乘积见证测试。"
     },
     "math": {
       "boundary": "Only the finite promise-and-coin analysis behind Proposition 3.4 is formalized (consistency/inconsistency, bias identities, promise disjointness, uniform soundness, fixed-recovery equivalence); no complexity-class containment, hardness reduction or protocol classification is present.",
@@ -199,27 +223,25 @@
       "target": "Formalize classical shadow validity (CSV) and its equivalence with observable consistency, then classify the variants: local-Clifford HKP and MYZ shadow validity are QMA-complete, global-Clifford CSV is solvable in randomized polynomial time for low-Frobenius-norm observables, and CSV with exponentially many observables is qc-Σ2-complete."
     },
     "resource": {
-      "boundary": "The finite slack inequality and index-fraction bound are formalized; no sample complexity, gate count, oracle time or input-size accounting is present.",
+      "boundary": "已有有限表恢复的 K·L 次加法与至多 K² 次比较，且输出等于均值中位数。缺生成各快照和计算分值的代价、标签收集所需样本、乘积测试及全局访问费用。",
       "covered_by": [
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/VerifyShad25/Validity.lean",
-          "fqn": "Qatlib.Papers.VerifyShad25.Validity.uniform_sound",
-          "note": "For any NO witness state, at most 1 - 1/count indices pass the relaxed alpha/2 + (beta-alpha)/4 tolerance."
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/FiniteEnsembleShadows.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.ensembleMedianOfMeansCounted_spec"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/VerifyShad25/Validity.lean",
-          "fqn": "Qatlib.Papers.VerifyShad25.Validity.coin_error",
-          "note": "Coin bias halves the error, fixing the per-index tolerance translation."
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/FiniteEnsembleShadows.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.ensemble_shared_records_statistic_work"
         }
       ],
-      "rank": "C-",
-      "target": "Resource guarantees: polynomial snapshot description and recovery time, the 1-1/m fraction of passing indices forced by the (beta-alpha)/4 slack in the NO case, and the sampling/query-access cost of the global-Clifford test."
+      "rank": "C",
+      "target": "核对快照长度、恢复工作量、抽样和查询成本、乘积测试副本数及标签采样的 N=⌈L(ln L+ln(1/δ))⌉ 预算。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.4230/lipics.icalp.2026.123",
@@ -480,6 +502,22 @@
         "c007"
       ],
       "fqn": "Qatlib.Papers.VerifyShad25.Validity.validity_both"
+    },
+    {
+      "claims": [
+        "c003",
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.ensembleMedianOfMeansCounted_spec",
+      "note": "§§4.1–4.2 给定记录的均值中位数恢复步骤。多观测量版本假定有限酉集及可逆测量映射，未计算恢复所用单项统计量的成本。"
+    },
+    {
+      "claims": [
+        "c003",
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.ensemble_shared_records_statistic_work",
+      "note": "§§4.1–4.2 给定记录的均值中位数恢复步骤。多观测量版本假定有限酉集及可逆测量映射，未计算恢复所用单项统计量的成本。"
     }
   ],
   "title": "How hard is it to verify a classical shadow?",

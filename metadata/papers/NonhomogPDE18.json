@@ -119,12 +119,11 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c014",
-      "locator": "Postselection success and paid retries",
-      "statement": "O(Delta²) statement with actual normalized resources, input norm, L and inverse/spectral dependence"
+      "locator": "p. 3, paragraph before Hamiltonian simulation and p. 6, Eq. (A11)",
+      "statement": "The paper claims that the squared norm of the postselected approximate inverse applied to the input, interpreted as success probability, is O(Δ²). This alone gives no upper bound on expected retries."
     },
     {
       "aspects": [
@@ -221,8 +220,8 @@
         "resource"
       ],
       "id": "c025",
-      "locator": "Actual873/1749 recursive gate counts",
-      "statement": "Primitive compilation and gate-library accounting for the full B3 word"
+      "locator": "p. 3, discussion following Eq. (11) and p. 7, Appendix B after Eq. (B8)",
+      "statement": "The paper reports 873 universal gates for the exact decomposition of Eq. (B3), or 1749 using only X operations. At precision 10^(−3) it compares about 28 gates per commutator approximation repeated about 10^6 times, approximately 2.8 × 10^7 gates in total."
     },
     {
       "aspects": [
@@ -272,11 +271,21 @@
       "id": "c039",
       "locator": "Conditional dimensional advantage and access/output task",
       "statement": "Fixed degree, efficient input, bounded support/energy, accuracy and state/sample output vs full classical solution"
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c040",
+      "locator": "p. 4, Fig. 3 and resource-state preparation paragraph, p. 7, Appendix C",
+      "statement": "For the step function with L = 7 and cutoff d = 41, the paper reports a 30-layer network of 150 gates and 99.36% fidelity to the truncated target."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "该维整维适用，但直接渐近证明尚未开始：库内只有 modeledGateCount N K = K(4N+1)、线性界 modeled_linear_bound ≤ 5K(N+1) 与 modeled_polynomial_dimension（存在 c,k 使 K(4N+1) ≤ c(N+1)^k）。这些都是自由设定的算术费用模型，未连接到实际算法、Trotter 误差 O(t²/K)、‖Â‖∞、精度或重复策略；没有下界、紧界或与经典算法对比的定理，因此不能把 modeled_polynomial_dimension 当作 poly(N) 运行时间定理。",
+      "boundary": "对指定的 K(4N+1) 已证 ≤5K(N+1)，故每个固定 K 都有多项式界。没有从式 (8) 的整段乘积模拟、实际编译和制备读出成本导出该表达式，也未由误差条件控制 K 随 N、时间和精度的增长。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.NonhomogPDE18.CostModels.modeled_polynomial_dimension"
@@ -286,7 +295,7 @@
         }
       ],
       "rank": "D",
-      "target": "固定版本的渐近目标：对固定阶微分算子 A，算法运行时间关于维数 N 为多项式，从而相对随维数指数增长的经典 PDE 算法为指数改进；Hamiltonian simulation 的 poly(N) 时间与对算子范数 ‖A‖∞ 的多项式依赖；Trotter–Suzuki 分解误差 O(t²/K)（Eq (8)）；精度 10⁻³ 下 commutator 近似约需 10⁶ 次重复、总计约 10⁷ 个门，而 Eq (11) 的精确词为 873 个通用门。计量口径是随 N、K、t、精度变化的运行时间/门数上界，前提是固定阶与可有效制备的输入。"
+      "target": "对固定阶、稀疏且支撑上范数受控的算子和可有效制备的输入，核实制备解态的维数多项式时间、算子范数与精度依赖。比较经典全解和量子态输出时保留任务差异。"
     },
     "circuit": {
       "boundary": "已证：gates10/gates11 是字面 17 因子词，gates10_wave/gates11_wave 给出 waveWord 解释，actual_eq10/actual_eq11 证明其 L2 nativeWord 等于目标相位等距；blockA–E、b11A–E、eq10/eq11RHS_eq_blocks、eq10/eq11_exponent 证明块的 multOp 形式及其复合/指数记账；pg_wave 与 sg_pos/sg_neg/sg_square_pos/sg_square_neg 给出多项式相位与线性/二次剪切的 primitive 语义；nativeWord_repr 给出 L2 与逐点表示的 a.e. 桥；multOp/subOp/sh/shSq 的代数恒等式提供逐点算子演算。未证：完整三阶段线路、e^{−iÂX̂Ŷ} 的寄存器过程、资源态制备线路、零动量后选择/测量、Fock 或 qumode 寄存器模型、Eq (7) 通用门集的语法与编译、873/1749 的门数展开、QNN 训练与保真度保证。故只覆盖 Eq (10)/(11) 的受限线路子目标。",
@@ -314,7 +323,7 @@
       "target": "固定版本的线路目标：三阶段连续变量线路——制备单光子 |1⟩ 与有限宽度阶跃态 |s_L⟩（Eq (3)、(A4)），施加 e^{−iÂX̂Ŷ}（Eq (4)），再对两个资源模作 p=0 零动量后选择（Eq (5)、(A2)）；Hamiltonian simulation 采用 Eq (7) 的通用门集 {e^{iπ/2(X²+P²)}, e^{it1X²}, e^{it2X³}, e^{it3X⁴}, e^{iτX1⊗X2}} 与 Eq (8) 的 Trotter–Suzuki 分解，并用 Eq (10)/(11) 的精确 phase/shear 词替代 commutator 近似；资源态另由 QNN 的 K D R S R 五门层优化制备。"
     },
     "math": {
-      "boundary": "已证（真实声明）：标量高斯核 fourier_kernel_identity、gaussian_fourier、inner_integral、inner_integral'、outer_integral 给出 Eq (1)/(2) 的 i/√(2π) 半线积分与 a⁻¹ 结论；离散对角模型 modeledInverse_apply/state/solves、diagApply_inv_comp 给出 A⁻¹A=I 的逐分量版本；InverseProfile 三定理给出 Eq (6) 的 2√πΔF(a) 分解与 L→∞、Δ→0 极限；CubicWord/QuarticWord 的 blockA–E/b11A–E、eq10/eq11_exponent、eq10/eq11_decomposition 精确证明 Eq (10)/(11) 的波函数恒等式，actual_eq10/actual_eq11 提升为 L2 复线性等距等价。未证（核心仍空）：Â 的自伴实现与定义域、谱测度与函数演算、A⁻¹|f⟩ 的算子后选择、Eq (A11) 的复积分推导、‖Â⁻¹_approx|f⟩‖²=O(Δ²) 的范数/概率结论、有限 L/Δ 误差界、Poisson 与一维积分例子、齐次/边界完成。故不是算子级定理，也不是完整 PDE 解算器。",
+      "boundary": "已证非零实谱值的标量积分、有限宽度阶跃态的几乎处处表示和 L>0 时的单位范数、标量滤波的顺序极限，以及两条门词在 L² 上的等距恒等式。缺自伴算子的定义域与谱演算、实际投影推导、受限谱区间的误差和归一化成功概率，以及示例的算子化。p. 5 将一般边值问题列为后续工作。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.NonhomogPDE18.ScalarKernel.fourier_kernel_identity"
@@ -330,13 +339,29 @@
         },
         {
           "fqn": "Qatlib.Papers.NonhomogPDE18.QuarticWord.eq11_decomposition"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.NonhomogPDE18.StepResource.step_state_ae"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.NonhomogPDE18.StepResource.norm_step_state"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.NonhomogPDE18.InverseProfile.modeledF_atTop"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.NonhomogPDE18.InverseProfile.modeledF_zero_precision"
         }
       ],
       "rank": "C",
-      "target": "固定 1809.02622v1 的连续变量模型：N 个模的正则坐标 X̂_k、动量 P̂_k（ħ=1/2，P̂=−i/2 ∂_x），A 为 X̂、P̂ 的 Hermitian 多项式；输入 |f⟩ 的波函数为 f(x)，经资源态 |s_L⟩|1⟩、单位时间演化 e^{−iÂX̂Ŷ} 与两个资源模的 p=0 零动量后选择，输出波函数正比于 A⁻¹f 的态（Eq (1)–(5)、(A1)–(A3)）；并含有限宽度 L 与测量精度 Δ 的近似逆 Eq (6)、(A5)–(A11) 及其误差/成功概率，以及 Eq (10)–(11) 的精确门分解恒等式。"
+      "target": "证明连续变量非齐次方程的逆算子态制备、有限宽度与精度近似及后选择概率，验证式 (10)–(11) 分解和文中示例。"
     },
     "resource": {
-      "boundary": "该维整维适用，但直接费用证明尚未开始。库内只有 reportedUniversalGateCount := 873、reportedXOnlyGateCount := 1749 与 reported_gate_counts 的 rfl 核对（两个 def 的取值），以及 CostModels 的自由算术模型（modeledGateCount_eq、modeled_linear_bound、modeled_polynomial_dimension）；没有从 gates11 的 17 因子词递归编译出 873/1749 的门数定理，没有 28×10⁶ 或 2.8×10⁷ 的重复账本，没有 O(Δ²) 成功概率/期望重复次数的 Lean 定理，也未把门数、后选择与运行时间连接到算法。因此不能把报告常数或 modeledGateCount 当作资源证据。",
+      "boundary": "只核对了两个预设常数和自由费用公式。尚未用式 (B4)–(B8) 递归编译实际门词并计数，也未从误差推出重复次数或验证制备网络的门数。后选择概率 O(Δ²) 属于数学保证，单凭概率上界无法导出期望重试次数上界。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.NonhomogPDE18.QuarticWord.reported_gate_counts"
@@ -346,11 +371,11 @@
         }
       ],
       "rank": "D",
-      "target": "固定版本的资源目标与计费口径：Eq (11) 的精确词在通用门集下为 873 个门，若全用 X̂ 门则为 1749 个门；标准 commutator 近似分解原操作需约 28 个门，但在精度 10⁻³ 下约需 10⁶ 次重复、总计约 2.8×10⁷ 个门（Appendix B）；有限精度后选择的成功概率为 O(Δ²)，因此需要按该概率支付重复/采样开销（Eq (A11)）；算法对固定阶算子的运行时间为 poly(N)。计量单位分别是通用门、重复次数/期望采样数和运行时间，概率口径是后选择成功概率而非确定性最坏情形。"
+      "target": "按式 (7) 的通用门和仅用 X 型操作的约定分别核对式 (B3) 展开后的 873、1749 门。核对精度 10⁻³ 的对易子方案约 28 门每次、约 10⁶ 次重复与约 2.8×10⁷ 门，以及阶跃态示例 30 层共 150 门。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/physreva.100.032306",

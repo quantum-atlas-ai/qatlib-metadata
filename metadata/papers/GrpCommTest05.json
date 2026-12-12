@@ -172,7 +172,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已证给定谱参数的查询代数和通用实际探测器的 1/√(δε) 尺度。lazy 耦合的实际下降率为 3/16 而非 d/(2l)=1/4（e002），常数与等待时间需按此重算，但 l log l 的尺度不被推翻。仍缺原文转移谱与标记代数连共同运行，初始化/更新时钟与最优 l 的统一抽取。Unique Collision 外部下界及两层归约未绑定同一实际查询模型。",
+      "boundary": "已证 ℓ≤k/2 时 1−p≥ℓ/k 的代数界、条件谱界、探测器预算和查询表达式的化简。尚缺惰性链的有效谱隙推导、ℓ 的选择及时间开销与实际算法的合并证明。两类下界仍缺同查询模型的归约。单步下降估计的问题见 e002。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -203,6 +203,18 @@
           "file": "Qatlib/Papers/GrpCommTest05/MainResults/SplitCollisionCounting.lean",
           "fqn": "Qatlib.Papers.GrpCommTest05.MainResults.amplification_error_bounds",
           "note": "给定源每轮误差的二次组合算术。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GrpCommTest05/MainResults/CostOptimization.lean",
+          "fqn": "Qatlib.Papers.GrpCommTest05.MainResults.one_sub_pp_ge_l_div_k",
+          "note": "在 2≤k 且 2ℓ≤k 时，控制标记密度因子 1−p。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GrpCommTest05/MainResults/HammingCoupling.lean",
+          "fqn": "Qatlib.Papers.GrpCommTest05.MainResults.spectralGap_ge_of_coupling_time",
+          "note": "谱隙估计仍需实际耦合时间的前提。"
         }
       ],
       "rank": "C",
@@ -240,7 +252,7 @@
       "target": "按原文造群乘法和逆查询、对 `S_l²` 的平衡乘积树 setup/update/check，实现 lazy transition 的 row preparation、Szegedy 的反射与读出，及 §4 的相干 F 模拟。"
     },
     "math": {
-      "boundary": "有序集合的概率与中心化子部件、抽象谱界、实际通用探测概率和 Pauli 块生成元已证。lazy 交换耦合在 k=4、l=2、d=1 的状态对上下降概率实测为 3/16，严格低于印刷的 d/(2l)=1/4（e002，confirmed，未修复），故 Lemma 3 的证明步与 l=1 端点仍缺统一修正。源有序交换耦合与同一状态上的标记密度、常数总体错误、随机归约及源承诺仍未绑定。",
+      "boundary": "已证固定顺序下的子集乘积计数、普通同步替换的 Hamming 更新、给定耦合时间和特征值条件下的谱界，以及通用探测器和碰撞归约的部件。尚缺实际惰性交换链的耦合时间、同一状态空间的标记密度、总错误率和完整归约。e002 只否定证明中的单步下降估计。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -264,7 +276,7 @@
           "coverage": "restricted",
           "file": "Qatlib/Papers/GrpCommTest05/MainResults/HammingCoupling.lean",
           "fqn": "Qatlib.Papers.GrpCommTest05.MainResults.hamming_update_of_ne",
-          "note": "保留普通同步替换的 Hamming 结论。源命中已有索引时的交换和 lazy 分支另证。"
+          "note": "普通同步替换使不同位置数减少一。交换分支与停步分支仍需另证。"
         },
         {
           "coverage": "partial_support",
@@ -297,10 +309,10 @@
           "note": "源零碰撞情形的生成部分闭包交换；切半谓词可任意。"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/GrpCommTest05/MainResults/LazyCouplingExample.lean",
-          "fqn": "Qatlib.Papers.GrpCommTest05.MainResults.lazy_decrease_probability_counterexample",
-          "note": "同一源状态对子在 lazy 交换中恰有 3/16 的下降概率，严格低于印刷界 d/(2l)=1/4。"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GrpCommTest05/MainResults/HammingCoupling.lean",
+          "fqn": "Qatlib.Papers.GrpCommTest05.MainResults.spectralGap_ge_of_coupling_time",
+          "note": "从给定耦合时间与特征值界推出谱隙下界，尚需在实际链上证明前提。"
         }
       ],
       "rank": "C+",
@@ -333,7 +345,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -361,6 +373,40 @@
         "locator": "§2.5 p. 5 Theorem 2; §4 pp. 8–9 Proposition 1 and Theorem 4；Proposition 1 的交换性归约见 PDF pp. 7–9。"
       },
       "summary": "旧记录描述 Unique Split Collision 查询下界的库内覆盖缺口。"
+    },
+    {
+      "assessment": {
+        "basis": "以零基索引写两元组 (0,1) 和 (0,2)，二者均无重复且距离 d=1。同一活动位、位置和生成元产生 16 个等可能选择，只有活动且选位置 1、索引 1、2 或 3 时距离下降。故下降概率 3/16 小于 d/(2ℓ)=1/4。谱隙结论需另行证明。",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c011",
+        "c020"
+      ],
+      "classification": "counterexample",
+      "id": "e002",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/GrpCommTest05/MainResults/LazyCouplingExample.lean",
+          "fqn": "Qatlib.Papers.GrpCommTest05.MainResults.lazy_example_initial"
+        },
+        {
+          "file": "Qatlib/Papers/GrpCommTest05/MainResults/LazyCouplingExample.lean",
+          "fqn": "Qatlib.Papers.GrpCommTest05.MainResults.lazy_example_decreasing_choices"
+        },
+        {
+          "file": "Qatlib/Papers/GrpCommTest05/MainResults/LazyCouplingExample.lean",
+          "fqn": "Qatlib.Papers.GrpCommTest05.MainResults.lazy_decrease_probability_counterexample"
+        }
+      ],
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/quant-ph/0506265v4#page=6",
+          "https://arxiv.org/pdf/quant-ph/0506265v4#page=7"
+        ],
+        "locator": "§3, pp. 6–7, lazy transition on S_ℓ and the synchronous coupling in the proof of Lemma 3"
+      },
+      "summary": "第 6 页含 1/2 停步的同步游走在 k=4、ℓ=2 时有一步 Hamming 距离下降概率为 3/16 的状态对，低于 Lemma 3 证明所用的 1/4。该反例只针对下降概率估计。"
     }
   ],
   "id": "GrpCommTest05",

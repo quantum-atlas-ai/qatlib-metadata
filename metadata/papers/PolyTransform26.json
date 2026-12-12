@@ -362,7 +362,7 @@
       "target": "原文渐近目标（模型与方向固定）：§2 每次无条件前向调用整个 U_A；一般 joint 输入用 O(D/√τ) 次查询、row 输入恰 D 次（Theorem 2.1、Theorem 5.1、Cor 4.9）；经典与已知门成本对有理输入长度、q_o、τ^{-1/2}、log(1/ϵ) 多项式，row 情形只依赖 log(1/τ)；Prop 3.5 与 Thm 3.6 的位复杂度对输入长度、log(1/(1-ν))、log(1/η) 多项式；Cor 4.10 断言非零真度 D 在任意有限正归一化下至少需 D 次前向查询，row 构造达到该界；Lemma 4.2 的 Q=N-1 与 ρ_N=64D²/(N+1)² 支撑 Q=O(D/√τ) 选择。"
     },
     "circuit": {
-      "boundary": "已证：Lemma 4.5 的算子范数级内容对任意复 Hilbert 空间成立（coherent_unitary_target，含 √(2δ) 界、(1-δ)‖x‖≤‖J†UJ x‖、平方形式与 δ=0 的 UJ=JV）；Cor 4.4 的时序乘积 telescoping（query_product_error_le 给 Σ‖A_t-B_t‖，uniform 与加 ε_g 版本）；Lemma 4.6 的逐词配对联科展开与相关系数保持（dot_psi_psi、correlation_preserved）。缺口：寄存器级 Eq.(4.18) 构造与 packing/标记 (J_-, J_+, D_t, F_t, G_t, C_t) 无声明；Theorem 4.3 的全零块等式未证；Cor 4.4 的指定子矩阵版本（现为整层算子范数）未证；Lemma 4.6 的 Eq.(4.28) 重构、Πθ_∅=0 与 degree≤d-1 未证；Thm 4.7 的 frames 计算与 Eq.(B.17) 时序未建；Thm B.1 的 Clifford+T 编译、Thm G.2 的 Gram 历史回路未建。故核心线路目标未闭合，记 C-。",
+      "boundary": "给定传递块、a²+b²+c²=1 和非零 u、z 时，Q=2 的选中路径由三次更新和两次 Δ 作用构成，输出系数为 1、ab+bc、ac。另证相干使用和整层误差累加。缺任意 Q 的实际酉补全、退出标记、指定块误差、行综合与基本门编译。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -380,7 +380,7 @@
           "coverage": "partial_support",
           "file": "Qatlib/Papers/PolyTransform26/ResidualCert/QueryProductError.lean",
           "fqn": "Qatlib.Papers.PolyTransform26.ResidualCert.query_product_error_le_uniform_gate",
-          "note": "均匀误差版：≤Nη_o+ε_g，对应 Cor 4.4 的已知门加项。"
+          "note": "只在整层误差界上加非负 εg，没有另行证明门合成扰动。"
         },
         {
           "coverage": "partial_support",
@@ -392,11 +392,17 @@
           "coverage": "partial_support",
           "file": "Qatlib/Papers/PolyTransform26/RowAccessBound/DegreeStep.lean",
           "fqn": "Qatlib.Papers.PolyTransform26.RowAccessBound.dot_psi_psi",
-          "note": "逐词配对联科展开的内积恒等式，支撑 Eq.(4.28) 的推导但未给重构本身。"
+          "note": "单步系数内积恒等式，未得完整重构。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/PolyTransform26/ResidualCert/TwoQueryTransfer.lean",
+          "fqn": "Qatlib.Papers.PolyTransform26.ResidualCert.two_query_autocorrelation",
+          "note": "Q=2 的三次寄存器更新、两次选中块作用及自相关输出。尚未嵌入完整 oracle。"
         }
       ],
       "rank": "C-",
-      "target": "原文线路目标：Eq.(4.18) 的完整前向查询线路 U_A = (W_Q⊗I_n)Û_A...(W_1⊗I_n)Û_A(W_0⊗I_n)，寄存器 O,M,d,E（q_M=⌈log2 R⌉, q_d=1, q_E=⌈log2(2Q+1)⌉），已知层 W_t = D_t G_t F_t 由矩形容器 Julia completion Eq.(4.17) 与首出口标记组成；Theorem 4.3 断言全零辅助块对每个兼容 oracle 补全等于 Eq.(4.16)，并用 Q 次原始前向查询与 3Q+1 个已知酉原语；Cor 4.4 断言第 t 次指定子矩阵差 ≤η_t 时整电路差 ≤Ση_t（加 ε_g 时 ≤Ση_t+ε_g，均匀时 ≤Qη_o+ε_g）；Lemma 4.5 给出 ‖UJ_0-J_0V_tar‖≤√(2δ)、p_succ≥(1-δ)²、δ=0 精确返回；Lemma 4.6 给出 Eq.(4.27) 的 ψ 与 Eq.(4.28) 的重构/度数下降；Thm 4.7/Cor 4.8 给出 row 域 d 查询回路 Eq.(B.17)。"
+      "target": "验证式 (4.5) 前向传递序列与式 (4.18) 的 Julia 扩张、首出口标记和任意兼容补全下的全零块。核对 Cor 4.4 指定块误差、Lem 4.5 相干使用、Lem 4.6 及 Thm 4.7 的逐次行综合与 App. B 的基础门实现。"
     },
     "math": {
       "boundary": "已证：给定 Eq.(3.1)-(3.2) 形状的复数 residual 数组、完整 q 系数关系与长度 D 词幂零时，residual 响应递推、长度 ≥D 截断与任意有限矩阵 tuple 的 q(A) 截断 transfer 表达（residual_certificate_response、residual_certificate_nc_response）；由 PSD successor Gram 差（及 T=KᴴK 因子）得到收缩 V，满足 successor 方程、初始列/常数角、残差递推、截断与 tail collection 恒等式（compact_certificate_response、source_certificate_response、certificate_successor_defect、compact_successor_blocks）。这些是 Lemma 2.5 与 Eq.(2.24)-(2.25) 的 compact 前向方向。缺口：SA 范数本身无定义；Theorem 3.2 的必要性（hereditary positivity、闭锥、分离子 (3.13)、Cor A.2 有限 witness）与完整 iff 未形式化；Cor 3.3 未证；Lemma 3.1 的 residual 基构造与多项式 bit 界未证；Lemma 3.4 的 V=Y T0^{-1}X†、Moore–Penrose 支撑与 entry evaluator 未证；Prop 3.5 的有理严格证书搜索、Thm 3.6 的范数二分未建；Thm 4.1 的 w_d 恒等式、Thm 4.7/Cor 4.8 的 frame 计算、Thm 5.1/5.2、Prop 5.3/5.4、Cor 5.5、Prop D.2、Thm G.2 均无声明。且现有证据以给定证书数据为输入，不由目标系数算出。整篇 math 还含 §4/§5/G 的全部数学目标，故低于 ResidualCert Block 的 C+，取 C-。",
@@ -454,7 +460,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

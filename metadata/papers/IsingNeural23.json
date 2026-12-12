@@ -21,7 +21,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c003",
       "locator": "QCBO sign-network constraints, Eqs.(3)-(7)",
@@ -29,7 +30,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c004",
       "locator": "Rosenberg primitive and exact local substitution",
@@ -37,7 +39,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c005",
       "locator": "Finite-domain squared penalty exactness",
@@ -62,7 +65,8 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "resource",
+        "circuit"
       ],
       "id": "c008",
       "kind": "algorithm",
@@ -97,7 +101,7 @@
       "target": "按 §II.D、Table II 与 Eqs.(9)-(10) 核定 QCBO 自旋数 O(nH+mN log H+HN log n+H²L+BHN+mH log H+HLN log H)，并在 n,m,B 固定时化简为 O(H²L+HLN log H)。"
     },
     "circuit": {
-      "boundary": "整数网络约束语义、有限域全局惩罚、单次 Rosenberg 替换和若干局部模块约束已证，属于关键编译部件。尚无多项式语法上的最频繁因子选择、每步新鲜变量生成、degree 下降与 while 终止、完整 QCBO/QUBO 全局 argmin 投影及 decode，因此尚不构成完整编译器证明。",
+      "boundary": "按经典编译语义，层约束和有限域惩罚已证，给定足够大的系数可逐点消去一个新辅助位。仍需多项式语法、选对与新鲜性、迭代终止及 decode 的全局最优性保持。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -124,11 +128,11 @@
           "note": "提供 QCBO→HUBO 的全局极小点语义桥，但还需把原文全部约束实例化并接入后续 Rosenberg 循环。"
         }
       ],
-      "rank": "C+",
+      "rank": "C",
       "target": "按 Algorithm 1/2 评估“经典编译流程及其语义”：QNN→带等式约束的 QCBO→平方惩罚 HUBO→反复选取二因子并引入 Rosenberg 辅助位的 QUBO，以及 decode 的投影语义；这里按编译及语义评估，不要求虚构量子门线路。"
     },
     "math": {
-      "boundary": "核心 sign-feedforward 正反方向、有限域惩罚 argmin、单次 Rosenberg 精确替换、selector 与 max-pooling 均有实质证明。完整位打包、所有取值范围的自动可表示性、Algorithm 2 迭代编译及全局投影仍缺；数学结论也不覆盖模拟 Ising 机的 98.3% 准确率与 72% 成功率等实验观察。",
+      "boundary": "已证整数 sign 层约束双向等价、网络见证、给定间隙时的惩罚极小点等价，以及 λ>|p| 时的一次 Rosenberg 替换和局部选择器。缺有限位宽的可表示性及算法 2 迭代终止与最终 QUBO 极小点对原问题的双向投影。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -153,13 +157,31 @@
           "file": "Qatlib/Concepts/BinaryOptEncode/ExactGadgets/MaxPooling.lean",
           "fqn": "Qatlib.Concepts.BinaryOptEncode.ExactGadgets.maxpool_correct",
           "note": "one-hot 选择器与 big-M 不等式强制所选池化值为窗口最大值；条件要求 M 支配全部 a_j，而不只是值域直径。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/IsingNeural23/MainResults/NetworkEncoding.lean",
+          "fqn": "Qatlib.Papers.IsingNeural23.MainResults.layer_constraints_iff",
+          "note": "对 ±1 输出，非负整数松弛量的存在与正确层值等价。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/IsingNeural23/MainResults/NetworkEncoding.lean",
+          "fqn": "Qatlib.Papers.IsingNeural23.MainResults.network_constraints_witness",
+          "note": "逐层给出反向见证，未规定二进制位宽。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/BinaryOptEncode/ExactGadgets/FinitePenalty.lean",
+          "fqn": "Qatlib.Concepts.BinaryOptEncode.ExactGadgets.penalty_argmin_iff",
+          "note": "目标全域有界、可行点存在且罚系数乘间隙大于目标跨度时的极小点等价。"
         }
       ],
-      "rank": "B",
-      "target": "验证 Problem 1→QCBO 的整数符号网络约束（Eqs.(3)-(7)）、有限域平方惩罚的精确极小点（Eq.(8)）、Algorithm 2 的 Rosenberg 局部替换，以及附录 E 的绝对值/ReLU/Leaky-ReLU/PReLU/hinge 与 max-pooling 表示；保留整数范围、有限决策域与 big-M 条件。"
+      "rank": "C",
+      "target": "问题 1 到 QCBO、式 (3)–(8) 和算法 2 到 QUBO 的最优解保持，以及附录 E 的非线性模块。"
     },
     "resource": {
-      "boundary": "归约前 QCBO 逻辑自旋集合及精确 spinCount 已构造，Eq.(9)/(10) 的显式上界已证，覆盖主要理论资源目标。最终 QUBO=QCBO+辅助变量的精确/渐近账本、硬件 embedding 与实验资源观察未形式化，故不记 A。",
+      "boundary": "已建立表 II 的 QCBO 坐标基数及其显式上界。表 III 的三个任务另有辅助位开销，尚未从逐步替换推导。这里不把表 II 计数当作降阶后的总自旋数。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -172,14 +194,20 @@
           "file": "Qatlib/Papers/IsingNeural23/MainResults/SpaceComplexity.lean",
           "fqn": "Qatlib.Papers.IsingNeural23.MainResults.space_complexity_simplified",
           "note": "验证原 QCBO 的空间预算上界，未计 Rosenberg 辅助 spin、硬件耦合嵌入或退火时间。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/IsingNeural23/MainResults/QcboCoordinates.lean",
+          "fqn": "Qatlib.Papers.IsingNeural23.MainResults.qcboBit_bound",
+          "note": "在 n,m,B,N≥1 和 H,L≥2 时直接控制逻辑坐标基数。"
         }
       ],
       "rank": "B",
-      "target": "按原文“每个二进制变量对应一个 Ising spin”的单位核定 Table II 的 QCBO 变量数与 Eqs.(9)-(10) 的空间预算，并区分 Table III 最终 QUBO 的额外 Rosenberg 变量；实验中的 108 spins、700 ms、100 runs 与 TTS=2.53 s 是具体观察而非通用预算。"
+      "target": "按每个二进制变量一枚逻辑自旋，计表 II 和式 (9)–(10) 中 QCBO 的资源，并区分表 III 的具体 QUBO 辅助位开销。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

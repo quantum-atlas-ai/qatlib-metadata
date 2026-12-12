@@ -272,23 +272,32 @@
       "id": "c030",
       "locator": "Problem 4.1: actual biased ensemble phase twist",
       "statement": "Distinguish a biased diagonal unitary V from D*V, where D has d-th-root diagonal phases, using actual forward queries and a uniformly selected branch bit."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c031",
+      "locator": "PDF p. 2, opening paragraph, read with Problem 1.1 and §1.1 on p. 3",
+      "statement": "Repeated forward preparations and measurement of the flag yield the good state after Θ(1/a²) queries in expectation for a > 0. Estimating the amplitude to additive error ε with success probability at least 0.99 takes Θ(1/ε²) queries in the naive protocol. The repeat-until-success procedure does not assert a finite worst-case cutoff."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "普通固定前向、有限测量自适应、固定受控前向及观察式受控模型的两条下界均已形式化；D≥2 时清洁固定词反演的 D²–3D² 二次阶也已接合。缺口是各源参数尚未统一表达，条件缩放依赖 hred，HKOT 前向层析的有限成功与端到端 O(D²/ε)、O(D²/a*) 估计、放大及原迹估计应用仍未闭合。",
+      "boundary": "在 D=2d、标志位分半的输入上已直接得到两条 min 下界，涵盖固定普通和受控查询、有限观测受控查询。普通有限观测版另有大维小参数定理。D 至少为相应逆平方量时已有朴素预算与下界的比较。限制到注 2.1 的双侧承诺后，单侧承诺算法的下界不能直接沿用，这是升至 B 仍需的一步。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.AmpInvReqTang26.ForwardHist.actual_weighted_query_lower_bound"
+          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.forward_amplification_lower_bound_full_promise"
         },
         {
-          "fqn": "Qatlib.Papers.AmpInvReqTang26.ForwardHist.actual_twisted_weighted_lower_bound"
+          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.forward_estimation_lower_bound_at_most_half"
         },
         {
-          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.theorem1_5_forward_estimation"
+          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.controlled_amplification_lower_bound_full_promise"
         },
         {
-          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.theorem1_4_forward_amplification"
+          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.controlled_estimation_lower_bound_at_most_half"
         },
         {
           "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.theorem1_5_observed_forward_estimation"
@@ -297,33 +306,30 @@
           "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.theorem1_4_observed_forward_amplification"
         },
         {
-          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.theorem1_5_controlled_forward_estimation"
+          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.observed_controlled_amplification_lower_bound_full_promise"
         },
         {
-          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.theorem1_4_controlled_forward_amplification"
+          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.observed_controlled_estimation_lower_bound_at_most_half"
         },
         {
-          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.controlled_forward_estimation_lower_bound"
+          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.naive_amplification_large_dimension_matching"
         },
         {
-          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.controlled_forward_amplification_lower_bound"
+          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.naive_estimation_large_dimension_matching"
         },
         {
-          "fqn": "Qatlib.Papers.AmpInvReqTang26.MainResults.conditional_estimation_scaling"
-        },
-        {
-          "fqn": "Qatlib.Papers.AmpInvReqTang26.MainResults.conditional_amplification_scaling"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AmpInvReqTang26/Reductions/NaiveEstimation.lean",
+          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.naive_forward_amplitude_estimation",
+          "note": "估计的实际记录以至少 0.99 的概率达到加性精度，在 ε≤1 时不超过 101/ε² 次。"
         }
       ],
       "rank": "C+",
-      "target": "形式化仅正向访问时振幅估计 Ω(min(d,1/ε²))、振幅放大 Ω(min(d,1/a²)) 两条主下界，以及大维区间与朴素算法匹配、有限测量自适应和受控前向查询模型的扩展。"
+      "target": "核对 §1.1 中以 D 为输入总维数的 Ω(min(D,1/a*²))、Ω(min(D,1/ε²))，受控和有粗略振幅信息时的推广，以及大维时与朴素算法的匹配。"
     },
     "circuit": {
-      "boundary": "已证单标记与双标记制备的酉性及入口振幅、路径直方图展开、twistedAlgorithm_run、Proposition 2.8/4.2 的固定词编译、受控前向编译和观察式自适应填充；双标记完整归一好态与固定放大读出的 0.9 Born 判别也已接合。缺口在坏分支完整向量、n=q 时相位平均的边界反例，以及严格 n<q 相位矩与单槽路由的全局组合。",
+      "boundary": "单、双标记编译保留运行态，双标记好态归一公式与判别读出已证。有限观测树能在承诺内以同预算固定词复现输出约化态，这一步补齐了主要操作语义。仍需将有限观测树与更一般的外层经典循环对齐，并区分严格 n<q 的计数矩与 n=q 的模 q 结果。不同相位阶数的读出差异本身未否定受控下界。",
       "covered_by": [
-        {
-          "fqn": "Qatlib.Papers.AmpInvReqTang26.AccessModel.preparationQuery_unitary"
-        },
         {
           "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.tracePreparation_unitary"
         },
@@ -349,36 +355,27 @@
           "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.compile_two_trace_forward_run"
         },
         {
-          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.controlled_preparation_circuit_unitary"
+          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.observed_forward_routed_word"
         },
         {
-          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.observed_forward_routed_word"
+          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.two_trace_preparation_good_state"
+        },
+        {
+          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.observed_forward_same_output_on_promise"
+        },
+        {
+          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.shared_phase_count_density"
+        },
+        {
+          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.forward_count_phase_moment"
         }
       ],
       "rank": "B-",
-      "target": "验证固定版 Figure 1 的单/双标记制备线路、实际前向 Feynman 路径与直方图展开、相位 twist 恒等式，以及固定查询、受控查询和有限测量自适应填充模型的实际量子词与测量。"
+      "target": "核对命题 2.8、4.2 的单标记与双标记制备，图 1 的前向查询线路及直方图展开，注 3.5 的受控访问和 §4 的自适应转固定词。"
     },
     "math": {
-      "boundary": "核心链已证：Lemma 2.3 的相位均值、Lemma 2.6/2.7 的迹集中、Lemma 3.2 的正交误差、Lemma 3.3/3.6–3.8 的偏置 Fourier 与投影界、Theorem 3.1/4.3 的 1/(12ε²) 下界、Proposition 2.8/4.2 的判别归约。缺口在于主定理仅覆盖固定前向、D=2d、ε<0.025 等受限参数域；端到端 min(d,1/ε²) 与 min(d,1/a²) 缩放仍依赖未证的统一查询归约 hred；HKOT 前向层析与完整酉层析的数学连接、准确已知幅度及 §1.2 猜想仍属原文开放边界。",
+      "boundary": "定理 3.1、4.3 的判别界和两个制备归约已接到带标志位的 2d 维输入。固定词对 d>1、0<a*≤1 的放大及 d>0、0<ε≤1/2 的估计直接给出最小值下界，有限观测受控模型也有相应结果。相对误差读出有事件等式。距 B 还缺注 2.1 的双侧承诺归约，要求算法只在 a*≤a≤Ca* 上正确时仍成立。已知精确幅度的开放问题不计入。",
       "covered_by": [
-        {
-          "fqn": "Qatlib.Papers.AmpInvReqTang26.BiasedFourier.lemma33_biased_fourier_unitary"
-        },
-        {
-          "fqn": "Qatlib.Papers.AmpInvReqTang26.BiasedFourier.lemma36_singular_values"
-        },
-        {
-          "fqn": "Qatlib.Papers.AmpInvReqTang26.BiasedFourier.lemma37_projection_bound"
-        },
-        {
-          "fqn": "Qatlib.Papers.AmpInvReqTang26.BiasedFourier.lemma38_projection_diagonal"
-        },
-        {
-          "fqn": "Qatlib.Papers.AmpInvReqTang26.PurifErrors.actual_lemma32"
-        },
-        {
-          "fqn": "Qatlib.Papers.AmpInvReqTang26.TraceConcent.lemma27_ensemble0"
-        },
         {
           "fqn": "Qatlib.Papers.AmpInvReqTang26.QueryBounds.theorem31_estimation_query_lower_bound"
         },
@@ -390,54 +387,69 @@
         },
         {
           "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.actual_proposition42"
+        },
+        {
+          "fqn": "Qatlib.Papers.AmpInvReqTang26.PurifErrors.actual_lemma32"
+        },
+        {
+          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.forward_amplification_lower_bound_full_promise"
+        },
+        {
+          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.forward_estimation_lower_bound_at_most_half"
+        },
+        {
+          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.observed_controlled_amplification_lower_bound_full_promise"
+        },
+        {
+          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.observed_controlled_estimation_lower_bound_at_most_half"
+        },
+        {
+          "fqn": "Qatlib.Papers.AmpInvReqTang26.ErrorRescale.actual_relative_readout"
         }
       ],
       "rank": "C+",
-      "target": "在固定前向查询模型下形式化两条仅正向访问下界：迹估计的两类随机对角相位系综判别、压缩预言机路径纯化与偏置 Fourier 正交误差，以及由 Theorem 3.1/4.3 得到的振幅估计和振幅放大困难性。"
+      "target": "核对 Problem 1.1、定理 1.4、1.5 的振幅放大与加性估计下界、判别归约，以及给定粗略振幅信息和受控访问时的推广。"
     },
     "resource": {
-      "boundary": "固定普通前向基准、BHMT 普通前向逆替换、D≥2 清洁固定词反演的 D² 下界与 3D² 上界，以及受控/自适应运输的计费已证。缺口是 HKOT 前向层析原算法的实际调用与输出转换、底层随机基测量成本、完整 Q 调用接口和全阶段预算接合；原迹估计应用的端到端费用仍未闭合。",
+      "boundary": "逐次制备至首次成功在 a>0 时的期望为 1/a²。固定样本估计恰用 N 次，所选预算在 ε≤1 时至多 101/ε²。固定词、受控词和承诺内观测式填充均给出实际调用数，带截断的放大另有有限预算保证。仍缺对朴素实现额外工作空间与无额外量子门的逐项核算。重试期望不作最坏界，前人层析与反演的内部成本不单列为本篇目标。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.AmpInvReqTang26.QueryBounds.theorem31_estimation_query_lower_bound"
-        },
-        {
-          "fqn": "Qatlib.Papers.AmpInvReqTang26.QueryBounds.theorem43_amplification_query_lower_bound"
-        },
-        {
-          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.traceEstimator_accuracy"
-        },
-        {
-          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.actual_proposition28"
-        },
-        {
           "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.fixed_forward_word_query_count"
-        },
-        {
-          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.substitute_inverse_query_budget"
         },
         {
           "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.controlled_preparation_circuit_queries"
         },
         {
-          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.qura_query_budget_quadratic"
+          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.observed_forward_same_output_on_promise"
         },
         {
-          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.hkot_power_count"
+          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.naive_amplification_expected_queries"
         },
         {
-          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.prepared_ae_counter_size"
+          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.naive_estimation_exact_query_cost"
         },
         {
-          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.observed_forward_same_output_fixed_budget"
+          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.naive_forward_amplitude_estimation"
+        },
+        {
+          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.naive_amplification_large_dimension_matching"
+        },
+        {
+          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.naive_estimation_large_dimension_matching"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AmpInvReqTang26/Reductions/NaiveCappedAmplification.lean",
+          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.naive_amplification_fixed_budget_accuracy",
+          "note": "作为截断版本的补充对照，a≥a*>0 时每条路径有界，输出迹距离至多 0.01。"
         }
       ],
-      "rank": "C+",
-      "target": "按实际前向查询槽、承诺内最坏预算和 Born 读出计费，验证两条判别任务的归约、相同查询数的模型运输、逆查询替换及大维匹配的查询与副本成本。"
+      "rank": "B",
+      "target": "按 §1、§3–4 的前向调用计费，分别核对朴素重试期望、固定样本估计、承诺内最坏查询预算及受控和观测式编译的调用次数。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -2400,8 +2412,7 @@
     },
     {
       "claims": [
-        "c001",
-        "c024"
+        "c001"
       ],
       "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.forward_amplification_lower_bound_full_promise"
     },
@@ -3871,9 +3882,10 @@
       "supplemental": "s005"
     },
     {
-      "claims": [],
-      "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.naive_amplification_expected_queries",
-      "supplemental": "s005"
+      "claims": [
+        "c031"
+      ],
+      "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.naive_amplification_expected_queries"
     },
     {
       "claims": [],
@@ -3997,9 +4009,10 @@
       "supplemental": "s006"
     },
     {
-      "claims": [],
-      "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.naive_estimation_exact_query_cost",
-      "supplemental": "s006"
+      "claims": [
+        "c031"
+      ],
+      "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.naive_estimation_exact_query_cost"
     },
     {
       "claims": [
@@ -4023,9 +4036,10 @@
       "supplemental": "s006"
     },
     {
-      "claims": [],
-      "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.naive_forward_amplitude_estimation",
-      "supplemental": "s006"
+      "claims": [
+        "c031"
+      ],
+      "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.naive_forward_amplitude_estimation"
     },
     {
       "claims": [],

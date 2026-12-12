@@ -32,65 +32,105 @@
       "id": "c003",
       "locator": "Appendix A 3 pp. 7-8; Experimental demonstration p. 3; Fig. 1 caption",
       "statement": "Measure an informationally complete product POVM built from uniformly randomized single-qubit Pauli-6 measurements: each qubit is measured in X, Y or Z with equal probability, the single-qubit POVM elements are (1/3)|j><j| for |j> in {|0>,|1>,|+>,|->,|i>,|-i>}, and the canonical duals equal the POVM elements, so dual operators keep the product structure and need only single-qubit Pauli traces. One shot is distributed according to p_k = Tr[rho0 M_k] over the 6^N product outcomes, and observables, expansion operators and duals are expanded in Pauli operators."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c004",
+      "locator": "pp.7–8 Table I and Appendix B.1–2",
+      "statement": "The implementation caches single-qubit Pauli traces for reuse in the optimization. The reported trace workload grows roughly quadratically with the expansion dimension L."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c005",
+      "locator": "pp.3, 7, experimental demonstration and Appendix A.3",
+      "statement": "For each state the experiment uses 32,768 randomized product Pauli bases and eight shots at each basis, with a parameterized readout template."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No formal limit theorem or delta-method derivation; only finite per-record unbiasedness of the Pauli-6 mean and finite combinatorial record facts are certified.",
-      "covered_by": [
-        {
-          "coverage": "partial_support",
-          "fqn": "Qatlib.Papers.IcPovmShad21.MainResults.pauli_six_mean"
-        }
-      ],
+      "boundary": "单次快照均值和三记录枚举不计量后处理。尚未建立矩阵元对、Pauli 展开长度和缓存策略到迹求值次数的关系，原文的近似描述也未给出任意输入的紧界。",
+      "covered_by": [],
       "rank": "D",
-      "reason": "The source invokes asymptotic statistics of ratio estimators by citation rather than proving a limit statement.",
-      "target": "Asymptotic unbiasedness and consistency of the ratio-of-means estimator x̄/ȳ for the subspace energy, and the second-order Taylor variance approximation including the Cov[xk,yk] term."
+      "target": "在 Pauli 展开和缓存复用的后处理模型中，核对单比特迹计算量随子空间维数 L 近似二次增长的陈述。"
     },
     "circuit": {
-      "boundary": "No circuit-level formalization: readout-basis randomization, dynamic decoupling, depth bounds and transpiled gate counts are described only in the source text.",
-      "rank": "D",
-      "reason": "Circuit constructions are experimental engineering content with no formalized counterpart.",
-      "target": "Uniformly randomized single-qubit X/Y/Z (Pauli-6) measurement circuits implemented as one parameterized pulse template, and O(log(N/δ))-depth MPS ground-state preparation circuits using 108-540 transpiled CZ gates."
-    },
-    "math": {
-      "boundary": "Formalized results cover only the maximally mixed (1/2)•1 source state and single-qubit trace/dual identities; the general IC-frame ratio-of-means estimator, its covariance/delta-method variance formula (Eqs. 4-5), and the constrained optimization of Eq. 3 are not formalized.",
+      "boundary": "给定任意轴串，已证张量程序合法、2ⁿ 个叶与位串双射，观测算子对应加权 Pauli 投影，均匀基概率为 3⁻ⁿ，Born 律适用于纠缠态。缺硬件脉冲绑定、MPS 制备、XX 解耦与转译等价性。",
       "covered_by": [
         {
-          "coverage": "equivalent",
-          "fqn": "Qatlib.Papers.FischerQSE25.RatioEstimation.half_identity_record"
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+          "note": "轴串到实际叶及算子。"
         },
         {
-          "coverage": "equivalent",
-          "fqn": "Qatlib.Papers.FischerQSE25.RatioEstimation.overlap_snapshot"
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law",
+          "note": "实际叶的概率和均匀轴边缘。"
         },
-        {
-          "coverage": "equivalent",
-          "fqn": "Qatlib.Papers.FischerQSE25.RatioEstimation.zero_snapshot_overlap_iff"
-        },
-        {
-          "coverage": "equivalent",
-          "fqn": "Qatlib.Papers.FischerQSE25.RatioEstimation.zero_snapshot_overlap_mass"
-        }
-      ],
-      "rank": "B",
-      "target": "Single-qubit Pauli-6 shadow algebra: half-identity density and uniform 1/6 record law, canonical-dual snapshot identity components, and enumeration of zero-overlap record triples (216 triples, 51 vanishing, mass 17/72)."
-    },
-    "resource": {
-      "boundary": "No formal resource bound; the only finitely certified fragment is the counting of vanishing-overlap record triples (51 of 216, mass 17/72).",
-      "covered_by": [
         {
           "coverage": "partial_support",
-          "fqn": "Qatlib.Papers.FischerQSE25.RatioEstimation.zero_overlap_count"
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensorPauliKraus_effect",
+          "note": "每个 POVM 因子为投影的 1/3。"
         }
       ],
-      "rank": "D",
-      "reason": "Cost claims are empirical accounting (Table I, Appendix B 2) rather than proven resource theorems.",
-      "target": "Measurement and post-processing cost: 32,768 randomized bases with 8 shots each per state, roughly quadratic growth of Pauli traces in subspace dimension L, and O(10^12)-O(10^14) single-qubit Pauli traces in total."
+      "rank": "C",
+      "target": "核对均匀随机单比特 X/Y/Z 的乘积测量、按基变参的读出模板及实验所用 MPS 制备和解耦操作。"
+    },
+    "math": {
+      "boundary": "对任意 n 量子比特密度算子及任意算子 A，Pauli-6 逆快照的迹配对均值等于 tr(Aρ)，可分别用于固定系数下的分子和分母。尚无比值极限、零分母处理、分组协方差和数据依赖优化的证明。三记录零分母例只说明有限样本风险。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/IcPovmShad21/MainResults/PauliSnapshots.lean",
+          "fqn": "Qatlib.Papers.IcPovmShad21.MainResults.pauli_six_mean",
+          "note": "PauliSixMeanSpec 覆盖任意 n、ρ 和 A 的单次线性均值。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_snapshot_reconstructs_entangled_input",
+          "note": "允许纠缠输入的张量快照重建。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/FischerQSE25/RatioEstimation.lean",
+          "fqn": "Qatlib.Papers.FischerQSE25.RatioEstimation.half_identity_record",
+          "note": "最大混合单比特的特例。"
+        }
+      ],
+      "rank": "C",
+      "target": "证明 IC 记录对投影能量分子和分母的估计、非零归一化下比值的一致性及偏差条件、含协方差的误差近似、同基分组及受约束的 QSE 优化。"
+    },
+    "resource": {
+      "boundary": "对任意 K×L 的轴和结果数组，已证 K·L 份记录、2nKL 个程序门、nKL 次局域测量、0 次查询。取 K=32768、L=8 可核 262144 份记录的读出子账，未证同基重复的联合抽样律、硬件转译 CZ 或后处理迹数。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensorPauliFreshResourceCounts_spec",
+          "note": "计数不要求各记录重新独立抽取测量轴。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+          "note": "每条实际叶的门、测量和查询数。"
+        }
+      ],
+      "rank": "C",
+      "target": "核算每态 32768 个随机基、每基 8 次读出，区分读出门、制备 CZ、单比特迹求值与缓存复用。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -342,14 +382,14 @@
         "math"
       ],
       "id": "s002",
-      "statement": "Among the 216 ordered record triples, exactly 51 have vanishing sum of the three identity-component Pauli traces, and those 51 triples carry total record mass 17/72."
+      "statement": "For three independent records of the maximally mixed qubit, 51 of 216 ordered triples give zero empirical overlap with the first basis projector, with total probability 17/72."
     },
     {
       "aspects": [
         "math"
       ],
       "id": "s003",
-      "statement": "Because each canonical-dual snapshot has real part equal to half its single-qubit twice-overlap value, the sum of the three snapshot real parts of any record triple vanishes if and only if the corresponding sum of twice-overlap values vanishes."
+      "statement": "The real (0,0) entry of a single-qubit inverse snapshot is half the integer overlap score. Three such entries sum to zero exactly when their three integer scores do."
     }
   ],
   "theorem_bindings": [
@@ -390,16 +430,53 @@
       "supplemental": "s003"
     },
     {
-      "claims": [
-        "c001"
-      ],
-      "fqn": "Qatlib.Papers.FischerQSE25.RatioEstimation.zero_snapshot_overlap_mass"
+      "claims": [],
+      "fqn": "Qatlib.Papers.FischerQSE25.RatioEstimation.zero_snapshot_overlap_mass",
+      "note": "最大混合单比特下独立三记录的零分母质量，不是一般比值定理。",
+      "supplemental": "s002"
     },
     {
       "claims": [
         "c001"
       ],
       "fqn": "Qatlib.Papers.IcPovmShad21.MainResults.pauli_six_mean"
+    },
+    {
+      "claims": [
+        "c003",
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+      "note": "给定轴串的理想局域程序和逐次计数。"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law",
+      "note": "均匀轴和 Born 记录律。"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensorPauliKraus_effect",
+      "note": "Pauli-6 乘积效果。"
+    },
+    {
+      "claims": [
+        "c001",
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_snapshot_reconstructs_entangled_input",
+      "note": "逆快照重建，不支持对偶等于测量元。"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensorPauliFreshResourceCounts_spec",
+      "note": "按给定数组计数，未证同基联合律。"
     }
   ],
   "title": "Large-scale implementation of quantum subspace expansion with classical shadows",

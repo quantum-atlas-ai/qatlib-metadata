@@ -44,7 +44,7 @@
     },
     {
       "aspects": [
-        "asymptotic"
+        "math"
       ],
       "id": "c005",
       "kind": "theorem",
@@ -80,6 +80,7 @@
     },
     {
       "aspects": [
+        "asymptotic",
         "circuit",
         "math"
       ],
@@ -378,17 +379,17 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "D+ 依据：该维直接结果尚未形式化——编译清单中没有 Theorem 5 或其 ε′ 形式的声明，也没有 ε_n、o(1) 与 τ=⌈γd_n⌉ 序列的渐近定义；可复用的只有阈值设定的有限组合机制（Proposition 16 的 k-universal 等价）。缺 ε_n 的显式刻画、构造 τ-universal V 的概率方法，以及 SymFamily 的归一化前提；Theorem 7 的 poly(n) 时间不计入本维。",
-      "rank": "D+",
-      "target": "固定稿件 §4.2 与 Theorem 5 的渐近结论：设 γ>2 为绝对常数，d_n→∞，ε_n=Σ_{i∉B_{d_n}}|α̂_i|²，则 ρ(S_n,⌈γd_n⌉) ≤ ε_n(1+o(1))；原文的 ε′-形式为 ∀ε′>0 最终成立。计量对象是宇称得分 ρ 的渐近衰减，而不是执行时间。"
+      "boundary": "The information-theoretic existence is stated as a proposition. The circuit implementing the sampling-and-readout reduction and its time bound remain unproved. Theorem 5 is a bound on measurement score and belongs to mathematics.",
+      "rank": "D",
+      "target": "Theorem 7, item 2: if the primal sampling unitary can run in time poly(n), the specified unambiguous POVM can be implemented in time poly(n)."
     },
     "circuit": {
-      "boundary": "D- 依据：清单中没有任何线路级声明——无门、寄存器、测量顺序、同构或容错模型，Theorem 7 的存在性与 poly(n) 实现均未形式化，§5 的构造步骤无一进入 Lean；该维直接成果未开始，故取 D- 而非 D。",
-      "rank": "D-",
+      "boundary": "The public theorem7 is a proposition defining the information-theoretic claim. No proved circuit executes the assumed sampler, Hadamards, coset relabeling and computational-basis readout and connects the result to the specified POVM.",
+      "rank": "D",
       "target": "固定稿件 §5 与 Theorem 7：给定满足 Eq.(1)(2) 且可 poly(n) 量子采样的原解 (λ_i^{H,y})，构造 POVM {F_{H,y}}∈Γ(S) 使 ρ(S;{F})=ρ^L(S;λ)，并给出其 poly(n) 时间实现（Ũ=(H^{⊗n}⊗I)U(H^{⊗n}⊗I)、|b_i⟩↦|t̂⟩|s⟩ 同构、计算基测量输出 (H,Hx)）。"
     },
     "math": {
-      "boundary": "B- 依据：Theorem 1、Proposition 7/9、Lemma 1/2、Propositions 5/6/8/16/20 与 Lemma 3 已有对应证明；但 Theorem 2 只证到单个基向量的 Fourier 系数模平方，余集恒定性未证；Theorem 3（ρ=ρ^L）、LP 强对偶与 Propositions 10–15 未完成；Theorem 4、Proposition 3/17 的阈值刻画以及 Theorem 5/6、Corollary 1、Proposition 4 未证；Proposition 21 仅有 spike 对偶可行性，尚缺由对偶可行性到最优值界的一步；SymFamily 未内置单位归一化，Corollary 1 的 1−ε 分解需要另加归一化前提。",
+      "boundary": "The Fourier maximum witness and per-measurement identities, finite k-universality equivalence, and several counting and special-case results are proved. The full-support coset-constancy implication, equality with the LP, strong duality, the threshold and average main bounds and the probability-tail asymptotic remain incomplete. Corollary 1 needs a normalized state.",
       "covered_by": [
         {
           "coverage": "full",
@@ -535,8 +536,8 @@
           "note": "完整类型：theorem AHVec_normSq_inner {n k : ℕ} (S : SymFamily n) (H : Lam n k) (y : Fin k → ZMod 2) (v : (Fin (n - k) → ZMod 2) → F2 n) (s : Fin (n - k) → ZMod 2) (i : F2 n) : Complex.normSq (braKet (fourierBasis i) (AHVec S H y v s)) = if ∃ u : Fin k → ZMod 2, i = transposeVec H.1 u + v s then (Complex.normSq (S.hat i))⁻¹ else 0。Eq.(8)/Thm 2 首行的系数事实完整：fourierBasis 与 `Fourier.hatKet` 同一（sqrtTwoPow 归一化相等），内积用 `innerVec_hatKet` 正交性展开，u↦Hᵀu+v s 由 H 满秩单射（`Matrix.rank_transpose` + `CosetCount.finrank_ker_eq` 得核的 finrank 为 0），相位 (−1)^{y·u} 模平方为 1，`Complex.normSq_inv` 收尾。边界：只覆盖单个基向量；不同 s 之间的 Prop 11 正交性与 Theorem 2 的余集恒定性未覆盖，且不需 S 的归一化。"
         }
       ],
-      "rank": "B-",
-      "target": "固定稿件 §3.1–§4.3 的核心对象：对称态族 S={|ψ_x⟩} 上细粒度无歧义测量的得分 ρ(S)，覆盖阈值设定（C(k)=1[k≥τ]）与平均设定（C(k)=k）的精确刻画与上界，包括 Theorem 1（Fourier 对角形式的线性规划）、Theorem 2（满对偶支撑下余集恒定性）、Theorem 3（ρ=ρ^L 与 LP 强对偶）、Theorem 4/Prop 3/Prop 17（τ-universal 集合的充要条件与界）、Theorem 6/Cor 1/Prop 4（平均界），以及附录 A/B 的 Hamming、co-Hamming、spike 原解与 n=2 完全刻画。"
+      "rank": "C",
+      "target": "The Fourier diagonal reformulation and primal/dual linear-program equality, the k-universal threshold criterion and tail bound, the average-score bounds, and the specified examples (Theorems 1–6 and Appendices A–B)."
     },
     "resource": {
       "rank": "not_applicable",
@@ -544,7 +545,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [

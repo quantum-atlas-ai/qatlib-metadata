@@ -249,32 +249,38 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已有闭式代数和局部门预算。待实际统一 oracle 算法及其误差、切片次数和乘积公式的整数计费。",
+      "boundary": "The sparse step schedule is bounded by the Theorem 1 expression plus one. Repeated words inherit a per-step bound, and the Lemma 8 parameter choice balances the symbolic costs. Theorem 9 assumes an existing simulation and a query bound. Full constructions, integer slice totals and a charged conversion to O_U are missing.",
       "covered_by": [
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/BlackBoxHam09/MainResults/Sparse/Theorem1.lean",
           "fqn": "Qatlib.Papers.BlackBoxHam09.MainResults.Sparse.theorem1Steps_le_queryExpr",
-          "note": "只证步数选择不超过 theorem1QueryExpr + 1，即 Eq.(4) 的实数表达式；Theorem 1 的 O(·) 上界仍缺线路实现。"
+          "note": "Ceiling bound on the sparse schedule."
         },
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BlackBoxHam09/MainResults/Sparse/Theorem1.lean",
+          "fqn": "Qatlib.Papers.BlackBoxHam09.MainResults.Sparse.theorem1_repeat_query_budget",
+          "note": "Repeated word under a per-step query bound."
+        },
+        {
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/BlackBoxHam09/MainResults/NonSparse/Lemma8.lean",
           "fqn": "Qatlib.Papers.BlackBoxHam09.MainResults.NonSparse.lemma8_improved_simulation",
-          "note": "给出 ε 的参数选择、等价变形与 √2 常数，将 t√(Λ1ΛmaxD/ε) 与 lemma8QueryExpr 比较；仅为参数选择与常数，不构造统一算法。"
+          "note": "Parameter balance under the hypotheses of Lemma 8."
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/BlackBoxHam09/MainResults/NonSparse/Theorem9.lean",
-          "fqn": "Qatlib.Papers.BlackBoxHam09.MainResults.NonSparse.theorem9_break_query_complexity",
-          "note": "在假设见证 SimulableWithin q 下传播预算并证 theorem9QueryExpr 的正性、Υ≥1 及对 t/δ/Υ 的单调性；费用由假设 q 传递。"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BlackBoxHam09/MainResults/NonSparse/Lemma6.lean",
+          "fqn": "Qatlib.Papers.BlackBoxHam09.MainResults.NonSparse.lemma6_query_count",
+          "note": "Arithmetic bound for the amplification iteration count."
         }
       ],
       "rank": "C-",
-      "target": "固定版本各查询复杂度上界，计费单位统一为对 O_H 与 O_F 的查询数：Theorem 1 Eq.(4) O(Λt/√δ + DΛmax t + 1)；Theorem 2 Eq.(5) O(D^{2/3}((log log D)Λt)^{4/3}δ^{−1/3})，条件 δD>Λt>√δ；Cor 3 Eq.(6) O(N^{2/3}(log log N)^{4/3}δ^{−1/3})；Lemma 8 Eq.(65) O(t^{3/2}√(Λmax D Λ1 Λ/δ))，条件 (66)(67)(68)；Theorem 9 Eq.(76) O(√(ΥD/δ)(log D)^{7/4}(Λt)^{3/2})，条件 δD>Λt>√δ；Cor 12 Eq.(132) O(√(Λmax N Λ1/δ))；Cor 13 Eq.(133) O(√(ΥN/δ)(log N)^{7/4})。"
+      "target": "Theorems 1, 2 and 9 bound O_H and O_F queries by O(Λt/√δ + DΛmax t + 1), O(D^(2/3)((log log D)Λt)^(4/3)δ^(−1/3)) and O(√(ΥD/δ)(log D)^(7/4)(Λt)^(3/2)), respectively, with δD > Λt > √δ for the last two. Lemma 8 gives Eq. (65) under (66)–(68). For unitaries distinguish the O_U bounds of Corollaries 3 and 12 and the exact O(N Λmax) guarantee of Theorem 11 from the O_H and O_F bound in Corollary 13 (δN > π/2)."
     },
     "circuit": {
-      "boundary": "已有 O_H XOR、词及计数的基础和四块代数。原 O_H XOR 和计数基础继续有效。O_F 的实际列置换、全部基态动作和值寄存器保持、固定独立复制门及查位一次的有限词已证。从外置查询反合成、实际 φ_j、相估、分片词与其余门独立性仍开放。",
+      "boundary": "The value XOR and column permutation have basis-state semantics. A fixed copy step followed by one position query preserves a slot code, and the block Hamiltonian algebra is proved. The three-query skeleton lacks the intervening state-preparation rotations. Walk, phase estimation, slicing and the final implementation of U remain open.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -320,10 +326,10 @@
         }
       ],
       "rank": "C-",
-      "target": "固定版本 §II.A 的寄存器 (j,k,z) 与 Eq.(1) 值 oracle O_H：|j,k⟩|z⟩↦|j,k⟩|z⊕H_jk⟩、Eq.(3) 位置 oracle O_F；Lemma 4 的 |φ_j⟩ 常数查询制备（Eq.(25)）；Lemma 6 的幅度放大态制备（Eq.(43)–(44)）；§III 的量子走步；§VIII 的 H=[[0,U],[U†,0]] 块编码（Eq.(123)）与 π/2 演化实现 U（Eq.(127)–(128)）。"
+      "target": "Implement the value XOR and in-place position oracles in Eqs. (1) and (3), preserve the original slot in the one-query conversion, prepare the walk states in Lemmas 4 and 6, and implement the block Hamiltonian of Eq. (123) with the π/2 action of Eq. (125)."
     },
     "math": {
-      "boundary": "已有传播子与块矩阵代数、band 范数、相位及误差界。加入 Hermitian 物理列支撑/有序槽与填充的有限证明，以及酉性强迫填充地址不碰撞。实际态制备、相位读出、切片误差与 π/2 端到端语义仍开放。",
+      "boundary": "Band and perturbation inequalities, uniform state bounds for the perturbation term, phase algebra and the Hermitian involution built from U are proved. The walk step-count identities do not supply phase readout, overall trace-distance control, product formula composition or the action of Eq. (125).",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -366,51 +372,57 @@
           "file": "Qatlib/Papers/BlackBoxHam09/MainResults/SparseLocation.lean",
           "fqn": "Qatlib.Papers.BlackBoxHam09.MainResults.unitary_location_is_injective",
           "note": "若实际酉实现原文规定的基态作用，则被查询地址必互异（含矩阵元相等的情形）。"
-        }
-      ],
-      "rank": "C",
-      "target": "固定 arXiv:0910.4157v4：Theorem 1/2/9 要求以迹距离 ≤δ（δ∈(0,1]）模拟 e^{−iHt}；Lemma 5（p.8）量子走步用 O(Λ1t/ε) 步、误差 O(Λ²ε²/Λ1²)；Lemma 7（p.10）Lemma 6 态制备的权重误差导致 O(‖H‖tε) 模拟误差；Lemma 10（p.14）H 特征值 ±1 且 π/(2arcsin(ε/Λ1)) 为奇整数时 π/2 演化精确；Theorem 11（p.14）黑箱酉可精确实现；§VII.A break(H) 的 band 定义与 break(H)≥1。"
-    },
-    "resource": {
-      "boundary": "已有三查询词的计数及条件预算传播。已证正向转换用一个查询，工作区存在可恢复的槽码；保留已有三查询词预算。反向转换、实际步进与态制备、全局分片合计及精度成本仍开放。",
-      "covered_by": [
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/BlackBoxHam09/MainResults/Sparse/Theorem1.lean",
-          "fqn": "Qatlib.Papers.BlackBoxHam09.MainResults.Sparse.theorem1_repeat_query_budget",
-          "note": "每步成本 c 假设下，重复 theorem1Steps 次的查询数 ≤ c·(theorem1QueryExpr + 1)；c 非由 O_H/O_F 语义导出。"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/BlackBoxHam09/MainResults/Unitary/Corollary12.lean",
-          "fqn": "Qatlib.Papers.BlackBoxHam09.MainResults.Unitary.corollary12_query_transfer",
-          "note": "由 Lemma 8 的见证预算 q 传递到 Corollary 12 的 Eq.(132) 形式，含 (π/2)^{3/2} 常数；不构造线路。"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BlackBoxHam09/MainResults/Unitary/Theorem11.lean",
+          "fqn": "Qatlib.Papers.BlackBoxHam09.MainResults.Unitary.blockHam_sq",
+          "note": "The block Hamiltonian squares to the identity."
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/BlackBoxHam09/MainResults/Defs.lean",
-          "fqn": "Qatlib.Papers.BlackBoxHam09.MainResults.Defs.queryCount2_repeatCircuit",
-          "note": "精确计数恒等式 QueryCount2(RepeatCircuit2 C k) = k·QueryCount2 C，是全部走步预算的计数基础，本身不是某条源文查询界的实现。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/BlackBoxHam09/MainResults/SparseLocation.lean",
-          "fqn": "Qatlib.Papers.BlackBoxHam09.MainResults.exists_slot_encoding",
-          "note": "槽码单射编码保证正/反向转换中的工作区可恢复。"
-        },
+          "fqn": "Qatlib.Papers.BlackBoxHam09.MainResults.Defs.breakNorm_ge_one",
+          "note": "Lower bound for the band parameter in the model."
+        }
+      ],
+      "rank": "C",
+      "target": "Theorems 1, 2 and 9 require simulation with trace-distance error at most δ. Lemmas 5 and 7 relate walk phases and state preparation errors to simulation error. Lemma 10 and Theorem 11 give exact π/2 simulation and unitary implementation in the stated regime. Section VII.A introduces the band norm parameter break(H)."
+    },
+    "resource": {
+      "boundary": "The copy-and-position word uses one query with basis-state semantics. The word [queryF, queryH, queryH] counts three queries but does not by itself prepare the required state. Iteration and repetition bounds are conditional. The algorithmic totals and the cost of implementing the required oracles from O_U remain open.",
+      "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/BlackBoxHam09/MainResults/SparseLocation.lean",
           "fqn": "Qatlib.Papers.BlackBoxHam09.MainResults.record_location_one_query",
-          "note": "固定复制/queryF 词的查询数恰为 1，构成正向转换的单位成本。"
+          "note": "The initialized word preserves the slot code with one position query."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BlackBoxHam09/MainResults/Sparse/Lemma4.lean",
+          "fqn": "Qatlib.Papers.BlackBoxHam09.MainResults.Sparse.lemma4Circuit_queryCount",
+          "note": "Exact count of the three-query skeleton only."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BlackBoxHam09/MainResults/NonSparse/Lemma6.lean",
+          "fqn": "Qatlib.Papers.BlackBoxHam09.MainResults.NonSparse.lemma6_query_count",
+          "note": "Bound on the symbolic cost for the chosen amplification iterations."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BlackBoxHam09/MainResults/Sparse/Theorem1.lean",
+          "fqn": "Qatlib.Papers.BlackBoxHam09.MainResults.Sparse.theorem1_repeat_query_budget",
+          "note": "Repeat count conditioned on the step cost."
         }
       ],
       "rank": "C-",
-      "target": "固定版本以对 O_H 与 O_F 的查询总数为唯一费用单位（摘要、§II.A 与 §II.B；Theorem 1/2/9 与 Cor 3/12/13 的 O(·) 均为查询数；Lemma 6 Eq.(44) 为每步态制备的查询数；Lemma 4 为 O(1) 常数查询）。"
+      "target": "Count the one-query position conversion, the value and position queries for state preparation and the full simulation. Charge O_U for Corollaries 3 and 12 and Theorem 11, and O_H and O_F for Corollary 13 as printed."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

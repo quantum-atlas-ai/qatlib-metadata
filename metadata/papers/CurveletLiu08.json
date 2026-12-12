@@ -71,12 +71,23 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c008",
       "kind": "theorem",
-      "locator": "Theorem 8",
-      "statement": "Theorem 8 The following holds for any parameters $n$ , $R$ , $\\delta$ and $\\mu$ , and for any finite subset $D \\subset \\mathbb { R } ^ { n }$ . Let us define $m = \\lg ( R / \\mu )$ . For any classical randomized algorithm that queries points within the set $D$ and uses at most $( { \\textstyle { \\frac { 1 } { 2 } } } n m ) / \\log ( { \\textstyle { \\frac { 1 } { 2 } } } n m )$ oracle queries, there exists a problem instance (depending on $\\boldsymbol { D }$ , and having the specified parameters n, $R$ , $\\delta$ and $\\mu$ ) that causes the algorithm to fail with probability at least 1 − 2−nm/2. $1 - 2 ^ { - n m / 2 }$"
+      "locator": "pp. 60–61, Appendix F.3, Theorem 8 and Eqs. (243)–(246)",
+      "statement": "Given dimension n, parameters R, δ, μ and a finite query domain D ⊂ ℝⁿ, put m = lg(R/μ). For every randomized classical algorithm using at most (nm/2)/lg(nm/2) queries in D, some instance with the specified parameters has failure probability at least 1 − 2^(−nm/2)."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "circuit"
+      ],
+      "id": "c009",
+      "kind": "algorithm",
+      "locator": "pp. 11–12, §§6.1–6.2 and Appendix E.2, pp. 50–54",
+      "statement": "On the n-dimensional grid of side M, apply the negative-phase Fourier transform, prepare scale/direction amplitudes controlled by the frequency, and apply the inverse Fourier transform. The proposed polynomial-time implementation uses special window families, including products of spherical-coordinate windows."
     }
   ],
   "coverage_claims": {
@@ -94,9 +105,17 @@
       "target": "核定 §6 量子 curvelet 变换的 poly(n,log M)、Algorithms 1–3 的 poly(n,log R,log β̃,log 1/μ) 或相应时间目标，以及 Theorem 8 的经典 Ω(nm/log(nm)) 查询下界；离散算法的成功结论在原文主要是猜想。"
     },
     "circuit": {
-      "boundary": "alg1Guess/alg2Guess 只是经典候选点公式，source_theorem5–7 只是概率组合；固定 Public 没有实际量子 curvelet 门词、寄存器过程、窗口叠加酉或其语义，更没有连续算法到离散线路的表示桥。待可执行窗口映射和完整测量程序。",
-      "rank": "D",
-      "target": "覆盖 §6 的量子 Fourier 变换、窗口叠加操作 X、逆 QFT 的组合，E.2 的球坐标递归窗口制备，以及 Algorithms 1–3 的状态准备、oracle 求值、测量和候选点计算。"
+      "boundary": "M = 2ʷ 时，公开门序列及其伴随给出单坐标正、负相位 Fourier 矩阵，覆盖 §6.2 首尾变换的受限子步骤。尚缺中心网格编码、n 轴组合、一般 M、窗口 X 的实现及测量和预言机语义。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_positive_matrix",
+          "note": "第 11 页前向变换带负相位，取伴随。逆向使用正相位程序。仅计单坐标二幂阶情形。"
+        }
+      ],
+      "rank": "C",
+      "target": "在 (ℤ/Mℤ)ⁿ 网格上按 §6.2 依次实现前向 Fourier 变换、窗口叠加 X 与逆变换，并接入算法 1–3 的预言机和测量。"
     },
     "math": {
       "boundary": "已有抽象 frame 假设下的重建和条件概率记账；IsCurveletFrame.gram 直接假定 resolution-of-identity，horth/hpar 和各阶段事件概率也是输入。Appendix A 的真实核推导、B/D 的 Bessel 与壳积分估计、F 的实际事件包含，以及离散化误差均未闭合。待连续概率和实际有限采样/经典见证的桥。",
@@ -132,7 +151,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -556,6 +575,13 @@
         "c008"
       ],
       "fqn": "Qatlib.Papers.CurveletLiu08.MainResults.source_theorem8"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_positive_matrix",
+      "note": "Single-coordinate Fourier and inverse Fourier steps for M = 2^w after bit-vector relabelling. No window or complete n-dimensional transform is implied."
     }
   ],
   "title": "Quantum Algorithms Using the Curvelet Transform",

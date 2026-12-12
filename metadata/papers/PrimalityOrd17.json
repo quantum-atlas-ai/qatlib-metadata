@@ -430,7 +430,7 @@
       "target": "素数输入的 O(log log N) 期望尝试，以及原文普通或快速乘法模型的 n 位总操作量。"
     },
     "circuit": {
-      "boundary": "已实现给定候选列表上的 gcd、模半次幂筛选的 ±1 返回、有条件求阶、遇证据停止与列表耗尽刻画，并证明单轮与整体见证有效。合法候选与奇输入是定理前提而非驱动器预处理；均匀采样、量子求阶电路与回复正确性未接入，门级成本未在此维度计数。",
+      "boundary": "对奇 N≥3、合法候选列表及满足 VerifiedFullOrder 的回复函数，已实现筛选、仅在半次幂为 −1 时调用求阶、首个见证停止，并证明单轮与整段返回可靠及耗尽刻画。尚缺均匀采样与实际回复分布的组合，以及正文另给的超时判决。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -455,13 +455,19 @@
           "file": "Qatlib/Papers/PrimalityOrd17/MainResults/ScreenedRetries.lean",
           "fqn": "Qatlib.Papers.PrimalityOrd17.MainResults.ScreenedRetries.run_exhausted_iff",
           "note": "列表耗尽等价于每个候选单轮无证据。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/PrimalityOrd17/MainResults/ScreenedRetries.lean",
+          "fqn": "Qatlib.Papers.PrimalityOrd17.MainResults.ScreenedRetries.run_queries_le",
+          "note": "控制器按可查询分支计数，提前停止时不再调用求阶。"
         }
       ],
-      "rank": "D",
-      "target": "Algorithm 1 的均匀选取、gcd 与半次幂筛选、量子求阶黑盒调用及返回或重试的控制流。"
+      "rank": "C",
+      "target": "Algorithm 1 的随机合法候选、gcd 与半次幂筛选、条件求阶、见证返回和重试流程，求阶按原文作为黑盒。"
     },
     "math": {
-      "boundary": "已证素数满阶证书（orderOf=N−1）、gcd 与费马见证、实际满阶候选计数（分母 N−2）、Fermat liar 的定义刻画与半界，以及单轮与有限列表控制器的证书有效性。Algorithm 1 排除 1；式(6)的全单位群比例 N−1 只作保守口径，N=2 时无候选。偶数与小输入预处理、素数幂扩展及采样程序本身仍未接入；Lucas 量词缺陷与分母口径记入 e001。",
+      "boundary": "已证满阶、gcd、半次幂等见证的可靠性、存在 Fermat 反例时的半界、素数 N≥3 时均匀合法候选满阶比例 φ(N−1)/(N−2)，以及固定回复函数下的独立耗尽幂律。原式 (6) 的 N−1 是全单位群分母。VerifiedFullOrder 只保证已报满阶时正确，不保证满阶时会报告。尚缺实际取证概率、超时误判界及素数幂扩展。",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -528,10 +534,16 @@
           "file": "Qatlib/Papers/PrimalityOrd17/MainResults/ScreenedRetries.lean",
           "fqn": "Qatlib.Papers.PrimalityOrd17.MainResults.ScreenedRetries.run_sound",
           "note": "有限列表控制器返回的见证有效。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/PrimalityOrd17/MainResults/ScreenedRetries.lean",
+          "fqn": "Qatlib.Papers.PrimalityOrd17.MainResults.ScreenedRetries.independent_exhaustion_mass",
+          "note": "固定 probe 时，独立候选列表耗尽的概率等于单轮无见证概率的 k 次幂。"
         }
       ],
-      "rank": "B",
-      "target": "实际整数阶与合数/素数证书、一次均匀候选的成功率、Fermat 反例的半界与有限重试决策。"
+      "rank": "C",
+      "target": "满阶与合数证书的正确性，筛选后每轮真正取证的概率，以及有限重试耗尽后判合数的错误界。"
     },
     "resource": {
       "boundary": "已证一次求阶只在前筛通过后计入、实际调用数不超过列表可查询候选数，以及普通/快速乘法模型的条件总费用合成。未证实际求阶的期望调用数、经典筛查位复杂度、端到端门数或采样成本。",
@@ -560,7 +572,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.26421/QIC18.13-14-5",

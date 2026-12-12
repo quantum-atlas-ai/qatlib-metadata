@@ -27,8 +27,8 @@
         "resource"
       ],
       "id": "c002",
-      "locator": "Lemma 2",
-      "statement": "For a d-dimensional density matrix ρ, define A_jk=ρ_jj ρ_kk, the outer product of the same diagonal vector with itself. Given O(t²/ε) copies of ρ, a density-matrix simulation algorithm approximates exp(−itA) on a d-dimensional input state to accuracy ε; use the Hermitian symmetrization of the source modified-SWAP operator. This is the valid identical-input restriction of source Lemma2."
+      "locator": "§III C, PDF p. 5, Lemma 2, specialization to identical inputs",
+      "statement": "Specializing the printed two-input claim of Lemma 2 to ρ₁ = ρ₂ = ρ gives the target exp(−itA), where A is the outer product of the diagonal of ρ with itself, with O(t²/ε) copies and operator-norm accuracy ε. Hermiticity of A alone does not validate the printed S₂ implementation."
     },
     {
       "aspects": [
@@ -38,8 +38,8 @@
         "resource"
       ],
       "id": "c003",
-      "locator": "Theorem 1",
-      "statement": "For a density matrix ρ, let P(ρ)=sum_r c_r H_r(ρ), where c_r are real with sum_r |c_r|≤1, r≤N, and each H_r is either the r-fold Hadamard power ρ^{⊙r} or the same-input diagonal outer product ρ⊘ρ. These Hermitian terms admit density-matrix exponentiation and product-formula simulation of exp(−itP(ρ)) with O(N² t²/ε) copies, in the bounded-normalization setting. Arbitrary nesting of diagonal-outer products from the source is excluded."
+      "locator": "§III C, PDF pp. 5–6, Theorem 1 and Eqs. (16)–(17)",
+      "statement": "Theorem 1 claims that for an order-N polynomial P of Hadamard and diagonal outer products of a density matrix ρ, O(N²t²/ε) copies suffice to implement exp(−itP(ρ)) to operator-norm accuracy ε. The printed recursion allows mixed products and the statement gives no bound on the sum of absolute coefficients."
     },
     {
       "aspects": [
@@ -50,7 +50,7 @@
       ],
       "id": "c004",
       "kind": "lemma",
-      "locator": "238.md L193-L195 (proof at L195-L207)",
+      "locator": "§III C, PDF p. 5, Lemma 2 and Eqs. (14)–(15)",
       "statement": "Lemma 2 (printed two-matrix general form): Given O(t²/ε) copies of d-dimensional qubit density matrices ρ₁ and ρ₂, let ρ₁ ⊘ ρ₂ denote the outer product between the diagonal entries of ρ₁ and ρ₂. There exists a quantum algorithm to implement the unitary e^{−iρ₁⊘ρ₂ t} on a d-dimensional qubit input state σ, for a time t, to accuracy ε in operator norm."
     },
     {
@@ -61,7 +61,7 @@
         "resource"
       ],
       "id": "c005",
-      "locator": "Section III C, Eq. (16)-(17) (source.txt L395-L424)",
+      "locator": "§III C, PDF p. 6, Eqs. (16)–(17)",
       "statement": "For a density matrix ρ and an arbitrary order-r product ρ^{(,)}r formed from Hadamard products and diagonal outer products in any order, a generalized operator S̃^(r)=Σ_{j,k}T^(r)(j,k)⊗|k><j| is constructed recursively from tensor products of |j><j|, |j><k|, |k><k| and |k><j| and satisfies tr_{1...r}{e^{-iS̃^(r)δ}(ρ^{⊗r}⊗σ)e^{iS̃^(r)δ}} = exp[−iρ^{(,)}r δ] σ exp[iρ^{(,)}r δ] + O(δ²); with O(t²/ε) repetitions consuming O(r t²/ε) copies of ρ, the unitary exp[−iρ^{(,)}r t] is implemented on a d-dimensional input state σ to accuracy ε in operator norm."
     },
     {
@@ -87,117 +87,122 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已证：正整数副本至少为 1；对任意 C>0，不存在 copies ≤ C·1²/(2C)=1/2 的见证，即字面 O(t²/ε) 需加性 1；零阶多项式无正预算。未证：O(t²/ε) 与 O(N²t²/ε) 上界本身、step family 构造费用、常数因子与统一前提。",
-      "covered_by": [
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/BayesDeepNet18/MainResults/CopyBudget.lean",
-          "fqn": "Qatlib.Papers.BayesDeepNet18.MainResults.copies_pos",
-          "note": "copies_pos: 0 < t → 1 ≤ W.copies；只给正整数副本下界，不给上界。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/BayesDeepNet18/MainResults/CopyBudget.lean",
-          "fqn": "Qatlib.Papers.BayesDeepNet18.MainResults.budget_failure",
-          "note": "budget_failure: 证明 O(t²/ε) 的字面形式在 t=1、ε=2C 时失败；这是对过强界的反例，不是上界定理。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/BayesDeepNet18/MainResults/CopyBudget.lean",
-          "fqn": "Qatlib.Papers.BayesDeepNet18.MainResults.zero_budget",
-          "note": "zero_budget: 只排除零预算；不提供正预算的构造。"
-        }
-      ],
-      "rank": "C-",
+      "boundary": "给定正时间的迭代见证只能推出步数为正。取 t = 1、ε = 2C 排除的是对所有正参数都成立的无取整预算，未否定小误差极限的渐近界。尚未从实际步通道和误差累计推出两个副本上界。",
+      "covered_by": [],
+      "rank": "D",
       "target": "副本复杂度：Lemma 1/2 为 O(t²/ε)，Theorem 1 为 O(N²t²/ε)，其中 t 为演化时间、ε 为算子范数精度、N 为多项式项数上界。"
     },
     "circuit": {
-      "boundary": "已证：S1/S2 的三寄存器矩阵定义与四条部分迹恒等式（Eqs. (10),(11) 及对角外积版本）、timeEvolution 与 StepFamily 的类型。未证：把 S1/S2 嵌入受控酉线路、寄存器初始化/交换/逆运算的顺序语义、递归组合后的算子范数误差；印刷 S₂ 非厄米，不能当作通用物理 Hamiltonian。",
+      "boundary": "在指定的三寄存器顺序和丢弃前两寄存器的操作下，已算出 modified SWAP 步的一阶左右乘项。尚缺酉演化门字、受控实现、每步换入新副本以及递归组合的误差界。印刷的 S₂ 在维数 2 已非厄米。",
       "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BayesDeepNet18/MainResults/SourceOperators.lean",
+          "fqn": "Qatlib.Papers.BayesDeepNet18.MainResults.S1_mul_tensor3_ptrace",
+          "note": "对任意 ρ₁、ρ₂、σ，三寄存器张量左乘 S₁ 后，前两寄存器的部分迹为 (ρ₁ ⊙ ρ₂)σ。"
+        },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/BayesDeepNet18/MainResults/SourceOperators.lean",
           "fqn": "Qatlib.Papers.BayesDeepNet18.MainResults.tensor3_mul_S1_ptrace",
-          "note": "ptrace12 (tensor3 ρ₁ ρ₂ σ * S1 d) = σ * hadamardProduct ρ₁ ρ₂；算子恒等式，不涉及线路的寄存器顺序或受控操作。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/BayesDeepNet18/MainResults/SourceOperators.lean",
-          "fqn": "Qatlib.Papers.BayesDeepNet18.MainResults.tensor3_mul_S2_ptrace",
-          "note": "ptrace12 (tensor3 ρ₁ ρ₂ σ * S2 d) = σ * diagOuterProduct ρ₁ ρ₂；不含线路语义与误差累积。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/BayesDeepNet18/MainResults/DiagOuterDefect.lean",
-          "fqn": "Qatlib.Papers.BayesDeepNet18.MainResults.s2_not_hermitian",
-          "note": "印刷 S₂ 在 d=2 非厄米，阻断其作为演化算符的线路实现。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/BayesDeepNet18/MainResults/DiagOuterDefect.lean",
-          "fqn": "Qatlib.Papers.BayesDeepNet18.MainResults.diag_outer_counterexample",
-          "note": "不同输入的对角外积非厄米，限制了一般两矩阵线路义务。"
+          "note": "右乘 S₁ 后取部分迹得到 σ(ρ₁ ⊙ ρ₂)。"
         }
       ],
       "rank": "C-",
       "target": "Section III C 的线路：用 modified SWAP S1/S2 与三寄存器 ρ1⊗ρ2⊗σ 的部分迹实现 exp(−it(ρ1⊙ρ2)) 与 exp(−it(ρ1⊘ρ2)) 的一阶生成元；Theorem 1 递归组合这些块。"
     },
     "math": {
-      "boundary": "已证：S1/S2 与 Hadamard/对角外积的定义、四条部分迹恒等式、IteratedStepWitness 的精确定义。未证：由这些算子构造出满足 IteratedStepWitness 的 step family、指数模拟与误差累积，以及任意嵌套对角外积的 Hermiticity（已给出反例）。",
+      "boundary": "已证三寄存器张量左、右乘 S₁ 或 S₂ 后的四条部分迹恒等式，确定一阶交换子。尚缺真实演化、算子范数余项与多步误差。任意两输入的对角外积未必厄米，不能据此推出一般酉模拟。",
       "covered_by": [
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/BayesDeepNet18/MainResults/SourceOperators.lean",
           "fqn": "Qatlib.Papers.BayesDeepNet18.MainResults.S1_mul_tensor3_ptrace",
-          "note": "tensor3_mul_S1_ptrace: ptrace12 (tensor3 ρ₁ ρ₂ σ * S1 d) = σ * hadamardProduct ρ₁ ρ₂；只是 Lemma 1 的一阶生成元恒等式，不含指数模拟或误差界。"
+          "note": "对任意 ρ₁、ρ₂、σ，三寄存器张量左乘 S₁ 后，前两寄存器的部分迹为 (ρ₁ ⊙ ρ₂)σ。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BayesDeepNet18/MainResults/SourceOperators.lean",
+          "fqn": "Qatlib.Papers.BayesDeepNet18.MainResults.tensor3_mul_S1_ptrace",
+          "note": "右乘 S₁ 后取部分迹得到 σ(ρ₁ ⊙ ρ₂)。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/BayesDeepNet18/MainResults/SourceOperators.lean",
           "fqn": "Qatlib.Papers.BayesDeepNet18.MainResults.S2_mul_tensor3_ptrace",
-          "note": "tensor3_mul_S2_ptrace: ptrace12 (tensor3 ρ₁ ρ₂ σ * S2 d) = σ * diagOuterProduct ρ₁ ρ₂；对角外积的对应恒等式，只对同一输入的受限形式成立，不含任意嵌套。"
+          "note": "左乘 S₂ 后取部分迹得到 (ρ₁ ⊘ ρ₂)σ。该矩阵恒等式允许不同输入，未给出酉性。"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/BayesDeepNet18/MainResults/DiagOuterDefect.lean",
-          "fqn": "Qatlib.Papers.BayesDeepNet18.MainResults.s2_not_hermitian",
-          "note": "按印刷式的三寄存器 S₂ 在 d=2 时已非厄米。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/BayesDeepNet18/MainResults/DiagOuterDefect.lean",
-          "fqn": "Qatlib.Papers.BayesDeepNet18.MainResults.diag_outer_counterexample",
-          "note": "两条合法且不同的纯计算基密度矩阵给出非厄米的对角外积。"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BayesDeepNet18/MainResults/SourceOperators.lean",
+          "fqn": "Qatlib.Papers.BayesDeepNet18.MainResults.tensor3_mul_S2_ptrace",
+          "note": "右乘 S₂ 后取部分迹得到 σ(ρ₁ ⊘ ρ₂)。"
         }
       ],
       "rank": "C-",
       "target": "§III 的 Lemmas 1–2 与 Theorem 1：对两个给定密度输入模拟 Hadamard / 对角外积生成元，对一个给定 ρ 与阶数 N 的印刷多项式模拟其演化，保留算子范数精度 ε、时间 t、系数 c_r 与源递归次序，并用于层核预测。"
     },
     "resource": {
-      "boundary": "已证：正整数副本下界与 O(t²/ε) 字面界的反例（缺少加性 1），零阶多项式无正预算。未证：上界 O(t²/ε) / O(N²t²/ε)、每轮消耗副本数的具体账本、常数因子与 N, t, ε 的统一前提。",
-      "covered_by": [
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/BayesDeepNet18/MainResults/CopyBudget.lean",
-          "fqn": "Qatlib.Papers.BayesDeepNet18.MainResults.budget_failure",
-          "note": "资源维只得到字面 O(t²/ε) 的反例；没有正向上界。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/BayesDeepNet18/MainResults/CopyBudget.lean",
-          "fqn": "Qatlib.Papers.BayesDeepNet18.MainResults.copies_pos",
-          "note": "只给每轮至少一份副本的计数前提。"
-        }
-      ],
-      "rank": "C-",
+      "boundary": "现有见证的 copies 表示迭代轮数，尚未给出具体步通道实际消耗的各类输入副本数。正轮数和零预算例外均不能证明副本分配、反演实验的寄存器用量或后选择重复次数。",
+      "covered_by": [],
+      "rank": "D",
       "target": "Lemmas 1–2 和 Theorem 1 的输入副本数及分配；§IV 报告的矩阵求逆实验寄存器、后选择重复与有限统计按实际实例检查。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "取两个不同的纯计算基态 |0⟩ 和 |1⟩ 的密度矩阵。按 S₂ 所定的索引，外积 A = |1⟩⟨0|，A² = 0，故 exp(−itA)|0⟩ 的范数平方为 1+t²，对非零 t 不保范。公开定理给出非厄米反例。相同输入或另行对称化的修正需要独立的模拟证明。",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c004"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/BayesDeepNet18/MainResults/DiagOuterDefect.lean",
+          "fqn": "Qatlib.Papers.BayesDeepNet18.MainResults.s2_not_hermitian"
+        },
+        {
+          "file": "Qatlib/Papers/BayesDeepNet18/MainResults/DiagOuterDefect.lean",
+          "fqn": "Qatlib.Papers.BayesDeepNet18.MainResults.diag_outer_counterexample"
+        }
+      ],
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1806.11463v3#page=4",
+          "https://arxiv.org/pdf/1806.11463v3#page=5"
+        ],
+        "locator": "§III B–C, PDF pp. 4–5, definition of S₂ and Lemma 2."
+      },
+      "summary": "Lemma 2 允许不同的两份密度矩阵。其对角外积未必厄米，印刷的三寄存器 S₂ 也未必厄米。"
+    },
+    {
+      "assessment": {
+        "basis": "Take ρ = diag(1/3,2/3) and use only the cubic term with coefficient 1. Form the Hadamard square and then the diagonal outer product with ρ. The two off-diagonal entries are 2/27 and 4/27 in some order. A differentiable unitary group exp(−itA) would require A = A† by differentiating U(t)†U(t) at zero. The two-input Lean counterexample does not itself formalize this cubic case.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c003",
+        "c005"
+      ],
+      "classification": "counterexample",
+      "id": "e002",
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1806.11463v3#page=6"
+        ],
+        "locator": "§III C, PDF pp. 5–6, Theorem 1 and the r = 3 diagonal-outer branch preceding Eq. (16)."
+      },
+      "summary": "The mixed recursion in Theorem 1 can produce a non-Hermitian generator even from repeated copies of the same density matrix."
+    }
+  ],
   "id": "BayesDeepNet18",
   "relations": [
     {
@@ -486,7 +491,7 @@
         "resource"
       ],
       "id": "s001",
-      "statement": "For any dimension d, Hamiltonian H on that dimension, step family, time t>0 and accuracy ε, no iterated step witness admits a copy budget of zero or less; moreover for every C>0 there exists no witness for t=1 and ε=2C whose copies satisfy copies ≤ C·t²/ε = 1/2. Because the copy count is a positive natural number, the source's literal O(t²/ε) copy bound can hold only up to an additive constant of at least 1, not for all positive parameters."
+      "statement": "For any fixed step family, positive total time forces every iterated witness to use at least one round. For every C > 0, the choice t = 1 and ε = 2C rules out a bound of C t²/ε for all positive parameters. This does not rule out an asymptotic upper bound as ε tends to zero."
     },
     {
       "aspects": [

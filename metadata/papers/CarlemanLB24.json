@@ -58,21 +58,45 @@
       "id": "c007",
       "locator": "Sec. VI C.1 and conclusions",
       "statement": "The single-step collision depth can be independent of the lattice size but the reported gate scale is large. The local single-step simplification does not establish a multistep advantage."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c008",
+      "kind": "bound",
+      "locator": "PDF p. 12, §VI C, immediately after Eq. (39)",
+      "statement": "For the weighted two-unitary implementation C = Uₐ + γUᵦ the paper identifies ancilla outcome 0 as success and asserts p₀ ≤ 4γ/(1+γ)²."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "These are numerical RMSE observations and circuit-depth statements from finite simulations; no asymptotic error or complexity theorem is formalized in Lean.",
+      "boundary": "No verified encoding-width or synthesis scaling for this lattice algorithm was found. The dense synthesis estimate does not by itself prove a lower bound for every structured implementation. The Reynolds-number and RMSE comparisons in §V concern numerical accuracy.",
       "rank": "D",
-      "target": "Second-order Carleman truncation and closure reproduce LBM dynamics within the intrinsic weak-compressibility error for moderate Reynolds numbers up to O(100), and the single-step collision depth is independent of the number of lattice sites."
+      "target": "Track O((NQ)^k) global lifted variables, logarithmic encoding width, streaming cost and the reported O((NQ)^4) global two-qubit gate scale versus lattice-independent single-step collision depth."
     },
     "circuit": {
-      "boundary": "The circuit layout is described and numerically tested with Qiskit but not formalized in Lean; postselection and noise behaviour are discussed qualitatively only.",
-      "rank": "D",
-      "target": "Amplitude encoding of linear and quadratic Carleman variables in velocity, position and truncation-order registers; multistreaming by controlled shifts, with diagonal directions factored into horizontal and vertical shifts; collision via an ancilla-based weighted two-unitary embedding with postselection."
+      "boundary": "For a supplied SELECT over Uᵦ,Uₐ, coefficients γ,1 give the success block in (39) by the weighted LCU construction. The actual collision unitaries, ancilla rotation and failure branch, register layout and controlled shifts still need to be connected to (40)–(43).",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/BlockEncoding/EncodingCore/CoefficientLCU.lean",
+          "fqn": "Qatlib.Concepts.BlockEncoding.EncodingCore.coefficientLCU_blockEncoding",
+          "note": "For labels b,a with coefficients γ,1 and γ>0, the exact block is (Uₐ+γUᵦ)/(1+γ) given unitary summands. This does not produce them for the collision matrix."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/LcuPostselect/ScaledLCU/PaidSlot/CleanWordLCU.lean",
+          "fqn": "Qatlib.Concepts.LcuPostselect.ScaledLCU.PaidWeightedLCUSlot.clean_word_lcu_encoding_cost",
+          "note": "Given a unitary SELECT word with the required clean compression, weighted preparation and unpreparation implement the normalized sum. The cost counts abstract operations, not two-qubit gates."
+        }
+      ],
+      "rank": "C",
+      "target": "Implement the velocity, position and order registers, controlled streaming shifts and the postselected two-unitary collision in §VI, including the global and one-step cases."
     },
     "math": {
-      "boundary": "Formalized only for the D1Q3 unit-density horizontal shear row. The D2Q9 equilibrium and collision coefficients, the truncation/closure rules, and higher Carleman moments are not covered.",
+      "boundary": "For arbitrary real w and u the horizontal three-velocity shear row has mass w and momentum wu. The weighted-unitary compression is available given the two unitaries. Full D2Q9 collision, lifted dynamics and the collision-specific decomposition remain open. The printed success upper bound after (39) fails for the stated general decomposition.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -85,23 +109,48 @@
           "file": "Qatlib/Papers/CarlemanLB24/MainResults/ShearMoments.lean",
           "fqn": "Qatlib.Papers.CarlemanLB24.MainResults.row_momentum",
           "note": "D1Q3 unit-density horizontal shear row; the transverse groups cancel and the leftover difference gives the momentum w·u."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/BlockEncoding/EncodingCore/CoefficientLCU.lean",
+          "fqn": "Qatlib.Concepts.BlockEncoding.EncodingCore.coefficientLCU_blockEncoding",
+          "note": "For labels b,a with coefficients γ,1 and γ>0, the exact block is (Uₐ+γUᵦ)/(1+γ) given unitary summands. This does not produce them for the collision matrix."
         }
       ],
       "rank": "C",
-      "target": "The density (zeroth moment) and momentum (first moment) sums of the D1Q3 unit-density shear population row: the weighted shear populations sum to the density w, and their difference along the shear direction equals w·u."
+      "target": "Recover the D2Q9 moments, BGK collision coefficients and Carleman truncation and closure rules. Check the collision branches in (38)–(39) separately from the numerical flow comparisons."
     },
     "resource": {
-      "boundary": "Gate counts come from numerical decomposition together with cited synthesis lower bounds; they are not formalized in Lean, and the reported single-step count does not establish a multistep advantage.",
+      "boundary": "The shared weighted-sum circuit counts macro operations only. No lattice register count or two-qubit synthesis budget has been verified for either collision. The one-step observation does not establish a multistep saving.",
       "rank": "D",
-      "target": "The dense global second-order collision requires O((NQ)^4) two-qubit gates, roughly 10^16 for a 32×32 D2Q9 grid, while the single-time-step local collision uses about 3×10^4 two-qubit gates for 54 variables embedded in 6 qubits, independent of lattice size."
+      "target": "Account for encoding and ancilla qubits and two-qubit gates. The paper reports about 10^16 gates for a 32×32 D2Q9 global collision and about 3×10^4 for a one-step collision on 54 variables in six encoding qubits."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1116/5.0195549",
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "Normalize diag(30,27) by 30, giving C = diag(1,9/10) and γ = 1/10 as prescribed. Put z=(1+i√399)/20, Uᵦ=diag(z,−1), Uₐ=diag(1−z/10,1). Both are unitary since |z|=|1−z/10|=1, and Uₐ+γUᵦ=C. On the first basis vector (39) gives p₀=100/121>40/121. The triangle inequality instead bounds p₁=γ‖(Uₐ−Uᵦ)ψ‖²/(1+γ)² for normalized ψ. This tests the general embedding claim, without asserting a failure for a particular lattice run.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c008"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2310.17973v4#page=12"
+        ],
+        "locator": "PDF p. 12, §VI C, Eqs. (38)–(39) and the following probability sentence"
+      },
+      "summary": "Equation (39) bounds the probability of outcome 1 by 4γ/(1+γ)². The corresponding upper bound printed for success (outcome 0) can fail."
+    }
+  ],
   "id": "CarlemanLB24",
   "relations": [
     {
@@ -344,6 +393,20 @@
         "c001"
       ],
       "fqn": "Qatlib.Papers.CarlemanLB24.MainResults.row_momentum"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.BlockEncoding.EncodingCore.coefficientLCU_blockEncoding",
+      "note": "For labels b,a with coefficients γ,1 and γ>0, the exact block is (Uₐ+γUᵦ)/(1+γ) given unitary summands. This does not produce them for the collision matrix."
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.LcuPostselect.ScaledLCU.PaidWeightedLCUSlot.clean_word_lcu_encoding_cost",
+      "note": "Given a unitary SELECT word with the required clean compression, weighted preparation and unpreparation implement the normalized sum. The cost counts abstract operations, not two-qubit gates."
     }
   ],
   "title": "Lattice Boltzmann-Carleman quantum algorithm and circuit for fluid flows at moderate Reynolds number",

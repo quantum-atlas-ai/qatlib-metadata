@@ -29,7 +29,9 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic",
+        "resource"
       ],
       "id": "c003",
       "kind": "theorem",
@@ -68,7 +70,9 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic",
+        "resource"
       ],
       "id": "c007",
       "kind": "lemma",
@@ -216,7 +220,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c023",
       "locator": "Section 2.3, separation oracles $O_{A_\\lambda}$ and $O_{D_n}$ with Eq. (9)",
@@ -241,78 +246,101 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The finite-round Gibbs proof uses the explicit ceiling horizon. No Lean asymptotic theorem composes that horizon with per-iteration work, accounts for the ε⁴ to ε^{-12} scaling, or compares runtime to MMW.",
-      "rank": "D",
-      "target": "Fixed v3 runtime targets: Theorem I p.4 quantum Õ(n^1.5 (√s)^{1+o(1)} ε^{-28+o(1)} exp(1.6√(12 log(ε^{-1})))) and classical Õ(min{n²s, n^ω} ε^{-12}) for additive accuracy n‖A‖ε; Corollary 2.1 p.9 and Corollary 3.1 p.20 classical; Corollary 2.2 p.10 and Corollary 3.2 pp.23-24 quantum with s^{0.5+o(1)}; T = O(log n/ε̃²) iterations (Theorem 2.1 p.7) composed with ε̃ = ε⁴; Õ(ns) rounding time (Theorem II p.4, p.28); sub-linear Õ(√n) Gibbs-state sampling (Corollary 2.2). Scale variables n, s, ε; model: adjacency-list sparse oracle access to A; unit: runtime in the paper's stated oracle/quantum model with Õ hiding polylog(n) and poly(1/ε)."
-    },
-    "circuit": {
-      "boundary": "No register, gate, oracle or Hamiltonian-simulation model exists in the paper module. `IsEpsilonSeparationOracle` is a predicate on three matrices, `QuantumSolver` is a structure of guarantees, and no declaration imports or instantiates a Hamiltonian-simulation or Gibbs-preparation development. The measurement sampling, phase estimation and qRAM layers of §3.4 are unformalized.",
-      "rank": "D",
-      "target": "Fixed v3 quantum register process of §3.4 (pp.21-24): per Algorithm 1 iteration, prepare Õ(√n ε̃^{-3}) approximate copies of ρ_H = exp(-H)/tr exp(-H) by Hamiltonian simulation of H = aA/‖A‖ + bD with a,b = O(log n/ε), using the sparse oracle O_sparse |i,j⟩ = |i,f(i,j)⟩ and the entry oracle O_A |i,j,z⟩ = |i,j,z ⊕ (A_ij/‖A‖)⟩, and the diagonal entry oracle O_D |i,z⟩ = |i,z ⊕ D_ii⟩ implemented via qRAM (Eq. (22)); then measure O(nε^{-2}) copies in the computational basis for the diagonal oracle and phase-estimate tr(A‖A‖⁻¹ρ) from O(ε^{-2}) copies."
-    },
-    "math": {
-      "boundary": "The finite-round Hamiltonian Updates alternative and timeout implication are proved for positive dimension and 0 < ε ≤ 16 with a sound separation oracle. The run starts at zero Hamiltonian and queries the actual trace-normalized Gibbs iterates. The abstract acceptance predicate stands for Eq. (6). For the MaxQP instance, Section 2.3's halfspace and diagonal tests establish additive objective and trace-norm diagonal tolerances from ε/4-accurate estimates. The acquisition and cost of those estimates remain open. The finite moment identity still assumes the Gaussian moment values, and the counterexamples delimit the older abstract update record and singular diagonal normalization. Feasible conversion, truncated Gibbs approximation, Gaussian rounding guarantees and the appendix estimates remain open.",
+      "boundary": "实际 Gibbs 递推在 T=⌈64 log(n)/ε²⌉+1 轮均拒绝时排除可行性，给出随规模和精度变化的迭代界。尚缺将内部精度设为 ε⁴ 后的每轮制备、模拟、分离与舍入成本合成。",
       "covered_by": [
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/QSDPBinOpt19/MainResults/HamiltonianUpdates.lean",
-          "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.hu_accepts_or_infeasible",
-          "note": "For positive dimension and 0 < ε ≤ 16, recursively querying the oracle on the normalized Gibbs state and updating by (ε/16)P yields, within the ceiling horizon, either an accepted density operator satisfying the approximate predicate or infeasibility of the exact density feasibility problem; Eq. (6) is represented by the oracle acceptance predicate."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QSDPBinOpt19/MainResults/HamiltonianUpdates.lean",
-          "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.hu_timeout_infeasible",
-          "note": "For positive dimension and 0 < ε ≤ 16, rejection in all rounds of the original horizon with margin ε/2 rules out any feasible density operator, via noncommutative matrix-weights regret on the actual Gibbs iterates."
+          "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.hu_accepts_or_infeasible"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/QSDPBinOpt19/MainResults/HamiltonianUpdates.lean",
-          "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.maxqp_oracle_spec",
-          "note": "Given spectral-norm-at-most-one A and estimates accurate to ε/4 in scalar and diagonal ℓ₁ error, the two Section 2.3 tests certify both MaxQP tolerances or return a unit-norm Hermitian separator with margin ε/2; acquisition and postprocessing costs are outside the guarantee."
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/QSDPBinOpt19/MainResults/HamiltonianUpdates.lean",
-          "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.halfspace_oracle_spec",
-          "note": "The objective test accepts within ε of the target or supplies the negative scaled objective as a Hermitian spectral contraction with separation margin at least ε/2."
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/QSDPBinOpt19/MainResults/HamiltonianUpdates.lean",
-          "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.diagonal_oracle_spec",
-          "note": "The diagonal sign test of Eq. (9) certifies ε trace-norm error or produces a Hermitian spectral contraction separating from every uniform diagonal by margin ε/2."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QSDPBinOpt19/MainResults/SourceMainResults.lean",
-          "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.lemma_3_4_moment_identity",
-          "note": "The algebra of Lemma 3.4 Eq. (23) is proved for arbitrary real functions with the Gaussian moment values supplied as hypotheses; the Gaussian expectations themselves are not derived."
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/QSDPBinOpt19/MainResults/SourceMainResults.lean",
-          "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.realSign_mem",
-          "note": "The rounding sign map takes values ±1 (with the source's sign 0 fixed to 1); a prerequisite for, but not a proof of, the rounding guarantees."
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/QSDPBinOpt19/MainResults/SourceMainResults.lean",
-          "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.standardGaussianMeasure_isProbability",
-          "note": "Supplies the product standard Gaussian probability space for the rounding analysis; no moment, anti-concentration or sign-correlation estimate is proved."
+          "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.hu_timeout_infeasible"
         }
       ],
       "rank": "C",
-      "target": "Fixed v3 mathematical targets: Theorem 2.1 p.7 (Algorithm 1 terminates within T = ⌈64 log n/ε²⌉+1 iterations with either an infeasibility certificate for the feasibility problem (5) or a state obeying Eq. (6)), Lemma 3.1 p.16, Proposition 3.1 p.18 (approximately feasible to strictly feasible with value change O(ε n ‖A‖) in O(n²)), Lemma 3.2 p.20 (truncated exponential within trace distance ε), Lemma 3.3 p.21 (ε-separation oracles), Lemma 3.5 p.25 (diagonal renormalization: σ is a state with ‖ρ_B̄ - σ_B̄‖_tr ≤ 3ε), Lemma 3.4 p.24 (Gaussian sign-correlation identity (23)), Theorem 3.1 p.25 and Corollary 3.3 p.26 with Proposition 2.1 p.11 and Proposition 3.2 p.28 (rounding guarantees with γ = 4/π - 1 and γ = 2/π), Lemma 3.6 p.27 (truncated Taylor sign agreement), Theorem II p.4, and the side results Propositions A.1 and B.1. Model: real symmetric n×n A with column sparsity s, Gibbs states exp(-H)/tr exp(-H), the renormalized SDP (3) solved to accuracy ε⁴, and Gaussian rounding with i.i.d. standard normal g."
+      "target": "核对 HU 轮数以及 Thm I 的经典 Õ(min{n²s,n^ω} ε⁻¹²) 和量子 Õ(n^(3/2) (√s)^(1+o(1)) ε^(−28+o(1)) exp(1.6√(12 log(1/ε)))) 时间及 Thm II 的舍入成本。"
+    },
+    "circuit": {
+      "boundary": "给定两个合格的估计器，已实现阈值检查、拒绝时的分离矩阵和先半空间后对角的组合，并证接受条件、谱范数与分离间隔。尚缺由实际测量获得估计值的概率界，以及量子存储访问、受控模拟和 Gibbs 制备。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSDPBinOpt19/MainResults/HamiltonianUpdates.lean",
+          "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.halfspace_oracle_spec"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSDPBinOpt19/MainResults/HamiltonianUpdates.lean",
+          "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.diagonal_oracle_spec"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSDPBinOpt19/MainResults/HamiltonianUpdates.lean",
+          "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.maxqp_oracle_spec"
+        }
+      ],
+      "rank": "C",
+      "target": "实现半空间与对角分离预言机及其先后调用，核对近似 Gibbs 制备、稀疏和对角访问、测量与相位估计语义。"
+    },
+    "math": {
+      "boundary": "在正维度、0<ε≤16 及有效分离接口下，已证真实 Gibbs 迭代在限期内接受或原问题不可行。目标和对角估计误差分别不超过 ε/4 时给出可用分离器。有限矩恒等式依赖给定矩值。尚缺实际采样、可行修复、截断 Gibbs 误差、Gaussian 舍入保证及附录估计。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSDPBinOpt19/MainResults/HamiltonianUpdates.lean",
+          "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.hu_accepts_or_infeasible"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSDPBinOpt19/MainResults/HamiltonianUpdates.lean",
+          "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.hu_timeout_infeasible"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSDPBinOpt19/MainResults/HamiltonianUpdates.lean",
+          "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.maxqp_oracle_spec"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSDPBinOpt19/MainResults/HamiltonianUpdates.lean",
+          "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.halfspace_oracle_spec"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSDPBinOpt19/MainResults/HamiltonianUpdates.lean",
+          "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.diagonal_oracle_spec"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSDPBinOpt19/MainResults/SourceMainResults.lean",
+          "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.lemma_3_4_moment_identity"
+        }
+      ],
+      "rank": "C",
+      "target": "验证 Hamiltonian Updates 可行性、MaxQP 分离、Gibbs 近似、可行修复、Gaussian 舍入及附录估计。"
     },
     "resource": {
-      "boundary": "The Gibbs feasibility proof establishes a finite oracle-round horizon. It leaves the copy counts, Hamiltonian simulation invocations, measurement costs and arithmetic work per round unverified.",
-      "rank": "D",
-      "target": "Fixed v3 resource claims: O(ε^{-2}) copies for the halfspace oracle and O(nε^{-2}) copies plus O(nε^{-2}) classical postprocessing for the diagonal oracle (Lemma 3.3 p.21); Õ(√n ε̃^{-3}) Hamiltonian-simulation invocations per Gibbs state; Õ(n ε̃^{-2}) Gibbs states per iteration and ε̃ = ε⁴; O(n²) feasible conversion (Proposition 3.1); Õ(ns) rounding time (Theorem II, p.28); classical per-iteration O(min{n²s, n^ω} log n/ε̃) (Corollary 3.1 proof p.20). Units: copies of ρ, calls to a controlled U with ‖U - e^{i t0 H}‖ ≤ O(ε³), and arithmetic operations."
+      "boundary": "T=⌈64 log(n)/ε²⌉+1 是已证的分离轮数上限，并非原语调用次数。半空间与对角判定分别需要的 O(ε⁻²)、O(nε⁻²) 副本，单份 Gibbs 态的模拟次数及修复、舍入的运算成本仍未证明。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSDPBinOpt19/MainResults/HamiltonianUpdates.lean",
+          "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.hu_accepts_or_infeasible"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSDPBinOpt19/MainResults/HamiltonianUpdates.lean",
+          "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.hu_timeout_infeasible"
+        }
+      ],
+      "rank": "C",
+      "target": "按外层分离轮数、每轮副本数、每份 Gibbs 态的模拟调用及经典处理运算核对成本。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -695,7 +723,8 @@
       "claims": [
         "c008"
       ],
-      "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.ClassicalSolver.feasible"
+      "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.ClassicalSolver.feasible",
+      "note": "结构字段投影，仅说明接口所要求的性质，不证明存在满足要求的实现或其成本。"
     },
     {
       "claims": [
@@ -713,34 +742,39 @@
       "claims": [
         "c005"
       ],
-      "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.QuantumSolver.approx"
+      "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.QuantumSolver.approx",
+      "note": "结构字段投影，仅说明接口所要求的性质，不证明存在满足要求的实现或其成本。"
     },
     {
       "claims": [
         "c005",
         "c012"
       ],
-      "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.QuantumSolver.gibbs_form"
+      "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.QuantumSolver.gibbs_form",
+      "note": "结构字段投影，仅说明接口所要求的性质，不证明存在满足要求的实现或其成本。"
     },
     {
       "claims": [
         "c008",
         "c012"
       ],
-      "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.QuantumSolver.scaled_close"
+      "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.QuantumSolver.scaled_close",
+      "note": "结构字段投影，仅说明接口所要求的性质，不证明存在满足要求的实现或其成本。"
     },
     {
       "claims": [
         "c001",
         "c012"
       ],
-      "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.QuantumSolver.value_accurate"
+      "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.QuantumSolver.value_accurate",
+      "note": "结构字段投影，仅说明接口所要求的性质，不证明存在满足要求的实现或其成本。"
     },
     {
       "claims": [
         "c014"
       ],
-      "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.diagonal_normalization_counterexample"
+      "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.diagonal_normalization_counterexample",
+      "note": "零对角时未定义的归一化在 Lean 零除约定下会丢失迹，需另核原文适用范围。"
     },
     {
       "claims": [
@@ -765,7 +799,8 @@
       "claims": [
         "c003"
       ],
-      "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.hu_convergence_counterexample"
+      "fqn": "Qatlib.Papers.QSDPBinOpt19.MainResults.hu_convergence_counterexample",
+      "note": "仅反驳未要求分离正确性与 Gibbs 更新的抽象接口，不能反驳 Thm 2.1。"
     },
     {
       "claims": [

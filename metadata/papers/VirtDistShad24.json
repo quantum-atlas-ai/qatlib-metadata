@@ -29,55 +29,84 @@
     },
     {
       "aspects": [
+        "asymptotic",
         "circuit",
         "resource"
       ],
       "id": "c003",
-      "locator": "§III, Appendix D pp.15–16, and §V experiments",
+      "locator": "§III, pp. 4–5, Theorem IV.4 on p. 7, and Appendix D on pp. 15–16",
       "statement": "Construct lower-depth M/a blocks combined by an explicit cross-block swap permutation and distinct records. Keep stated classical postprocessing complexity for evaluating the resulting tensor permutation trace, and distinguish the numerical resource comparisons from analytic upper bounds."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "None of the asymptotic rates (Theorems IV.2-IV.4 and Appendix C) has a formalized counterpart in the library.",
+      "boundary": "已证不同下标的权重和迹，未推出相应的测量次数、深度或附录 D 矩阵递推费用。一般有界核方差依赖核界 B，无法据此得到原文的 d、N、a 依赖。",
       "rank": "D",
-      "target": "Variance and shot-count scalings: O((d/N)^a) for a-block Clifford shadows, O(d^{3/2}) Pauli and O(d) Clifford fixed-precision shot counts with two equal blocks, and O(a^2 N^3) classical post-processing."
+      "target": "核对 O(M) 深度与分块深度、固定精度的 Pauli O(d^(3/2)) 和 Clifford O(d) 测量数、O(M log F) 测量开销及 O(a²N³) 经典后处理。"
     },
     "circuit": {
-      "boundary": "The circuit construction of Sections II-III and Appendix D has no formalized counterpart in the library.",
-      "rank": "D",
-      "target": "Qubit-reset circuit: one ancilla and two n-qubit registers, repeated controlled swaps with mid-circuit reset of one register, ancillary X/Y flag readout, and lower-depth M/a blocks joined by a cross-block swap permutation."
+      "boundary": "已有 Bool × I × I 上按控制位交换两寄存器的作用及 H–受控交换–H 的酉性。对纯输入还证明了 X 读出差为重叠模平方。未覆盖混态与一般观测量、Y 支路、中途复位或跨块循环置换。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/TensorRegisters/SwapReadout.lean",
+          "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.controlledSwap_apply"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/TensorRegisters/SwapReadout.lean",
+          "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.circuit_unitary"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/TensorRegisters/SwapReadout.lean",
+          "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.actual_born_overlap"
+        }
+      ],
+      "rank": "C",
+      "target": "在两组 n 比特与一个辅助位上实施受控交换、测量、复位与重制备，读取 X/Y 并组合低深度分块。"
     },
     "math": {
-      "boundary": "Lean covers only the tensor-trace and weight-normalization algebra of the distinct-shot construction (plus the recorded Eq. (26) counterexample); the unbiasedness identities and the variance bounds of Theorems IV.1-IV.3 are not formalized.",
+      "boundary": "a≤N 且每个快照迹为 1 时，有序不同下标的修正权重使总迹为 1，印刷权重使总迹为 N−a+1。N=4、a=2 时有序和为 3，无序和为 3/2。循环迹无偏性、混合测量统计量与特定方差界仍缺。",
       "covered_by": [
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/VirtDistShad24/DistinctShots.lean",
-          "fqn": "Qatlib.Papers.VirtDistShad24.DistinctShots.slot_tensor_trace",
-          "note": "Trace of the slot tensor factors into the product of per-slot traces."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/VirtDistShad24/DistinctShots.lean",
-          "fqn": "Qatlib.Papers.VirtDistShad24.DistinctShots.ordered_tensor_trace",
-          "note": "Trace of the ordered distinct-shot tensor sum with unit-trace factors."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/VirtDistShad24/DistinctShots.lean",
-          "fqn": "Qatlib.Papers.VirtDistShad24.DistinctShots.ordered_weight_counts",
-          "note": "Ordered weight times the descending factorial equals one, fixing the correct normalization."
+          "fqn": "Qatlib.Papers.VirtDistShad24.DistinctShots.ordered_normalization"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/VirtDistShad24/DistinctShots.lean",
-          "fqn": "Qatlib.Papers.VirtDistShad24.DistinctShots.inverse_snapshot_trace",
-          "note": "Inverse-snapshot construction preserves unit trace of single-shot snapshots."
+          "fqn": "Qatlib.Papers.VirtDistShad24.DistinctShots.ordered_tensor_trace"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/VirtDistShad24/DistinctShots.lean",
+          "fqn": "Qatlib.Papers.VirtDistShad24.DistinctShots.ordered_weight_counts"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/VirtDistShad24/DistinctShots.lean",
+          "fqn": "Qatlib.Papers.VirtDistShad24.DistinctShots.printed_four_shots"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/VirtDistShad24/DistinctShots.lean",
+          "fqn": "Qatlib.Papers.VirtDistShad24.DistinctShots.unordered_four_shots"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/VirtDistShad24/DistinctShots.lean",
+          "fqn": "Qatlib.Papers.VirtDistShad24.DistinctShots.inverse_snapshot_trace"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/VirtDistShad24/DistinctShots.lean",
+          "fqn": "Qatlib.Papers.VirtDistShad24.DistinctShots.slot_tensor_trace"
         }
       ],
       "rank": "C",
-      "target": "Unbiased M-order cyclic-trace estimation and the distinct-shot tensor normalization underlying the shadow estimator."
+      "target": "用可复用寄存器估计 M 阶循环迹，证明分块独立记录估计的归一化、无偏性和方差界。"
     },
     "resource": {
       "boundary": "The qubit, measurement, and classical-complexity statements have no formalized counterpart in the library.",
@@ -86,13 +115,13 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
     {
       "assessment": {
-        "basis": "Replicates the pinned known-mistakes record m001 (verification_status source_defect_confirmed). The small-case computation is checkable independently: with the printed factor 1/4 the twelve ordered distinct terms each of trace one total 3, and the six unordered terms give 3/2, whereas normalized states have unit trace; the factor (N-a)!/N! = 1/12 normalizes the ordered sum. No local transcription of arXiv:2402.18829v2 exists in this workspace to re-read Eq. (26), so the defect is recorded from the metadata record plus the arithmetic check rather than a re-read of the fixed text. The legacy Lean lemma ordered_normalization, which would encode this normalization, has no surviving module and is not cited.",
+        "basis": "The pinned v2 PDF prints (N−a+1)!/N! in Eq. (26) on p. 6. For a≤N and trace-one inputs, ordered_normalization proves that this coefficient yields trace N−a+1, whereas (N−a)!/N! yields trace one. At N=4 and a=2 the printed ordered and unordered traces are 3 and 3/2. This addresses normalization only and does not establish the variance rates.",
         "status": "documented"
       },
       "claims": [
@@ -502,6 +531,27 @@
         "c002"
       ],
       "fqn": "Qatlib.Papers.VirtDistShad24.DistinctShots.unordered_four_shots"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.controlledSwap_apply",
+      "note": "算法 1 的控制位与双寄存器交换。读出只涉及纯态重叠的 X 分支。"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.circuit_unitary",
+      "note": "算法 1 的控制位与双寄存器交换。读出只涉及纯态重叠的 X 分支。"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.actual_born_overlap",
+      "note": "算法 1 的控制位与双寄存器交换。读出只涉及纯态重叠的 X 分支。"
     }
   ],
   "title": "Error mitigated shadow estimation based on virtual distillation",

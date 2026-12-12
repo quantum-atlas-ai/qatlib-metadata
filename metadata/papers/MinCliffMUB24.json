@@ -9,7 +9,9 @@
   "claims": [
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic",
+        "resource"
       ],
       "id": "c001",
       "locator": "§III pp.3–4 Task 1, Lemma 1, Propositions 1–2, Appendix A pp.13–14 and B1–B2 pp.15–16",
@@ -18,6 +20,7 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "circuit",
         "resource"
       ],
@@ -86,6 +89,7 @@
     },
     {
       "aspects": [
+        "asymptotic",
         "circuit",
         "resource"
       ],
@@ -105,13 +109,32 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No asymptotic or complexity statement from the paper is formalized; the modular-count lemmas are depth bookkeeping for one circuit family, not variance or runtime scaling, so this dimension has no direct formalized result.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "The paper's asymptotic content is the scaling analysis of MCM shadow estimation: worst-case squared shadow norm at most (d+1)tr(O0^2) with a maximally mixed value (d+1)/d tr(O0^2) and centered score variance growing as Theta(d); the off-diagonal variance bound (d+1)/d times the squared entrywise l1 norm; the minimax biased-MCM variance (sum_U B_U)^2 bounded by D(O0)^2; and O(n^2) mask computation / O(n^3 L) classical preprocessing."
+      "boundary": "抽象覆盖模型给出指数设置数下界。相位排程的模 n 冲突排除及末层顺序给出线性深度排程的关键一步。实际 ensemble、方差、采样及经典预处理的规模保证仍缺。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/MinCliffMUB24/SettingMinimum.lean",
+          "fqn": "Qatlib.Papers.MinCliffMUB24.SettingMinimum.minimum_settings",
+          "note": "在正位宽、每设置至多见 2^n−1 个非恒等 Pauli 且全覆盖的条件下，直接给出 2^n+1 个设置的指数下界。尚缺从实际通道推出覆盖及 MUB 达界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/MinCliffMUB24/HankelRounds.lean",
+          "fqn": "Qatlib.Papers.MinCliffMUB24.HankelRounds.phase_round_conflict",
+          "note": "同一模 n 相位轮若两已给端点对共享导线，则二者相同。给出所选无重复端点对的每轮无冲突条件，仍缺从 tableau 生成门词。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/MinCliffMUB24/HankelRounds.lean",
+          "fqn": "Qatlib.Papers.MinCliffMUB24.HankelRounds.phase_before_hadamard",
+          "note": "任意相位操作的轮号严格早于编号为 n 的 Hadamard 层。"
+        }
+      ],
+      "rank": "C",
+      "target": "随 n 变化的设置数及线路深度（§§III–IV），§IV Eq. (11) 的 O(n²) 经典计算，§§V–VI 和 Appendix D.5 的方差与采样/预处理范围。"
     },
     "circuit": {
-      "boundary": "The formalized part is the schedule skeleton: ordered low/high endpoints of every phase gate, module index confined to the 2n-1 anti-diagonal masks, the phase round equal to module index modulo the wire count, round-conflict freeness on shared wires, and the phase layer strictly before the last Hadamard. The Clifford matrix semantics of the tableau, generation of the masks from the n-bit finite-field label, sign-induced outcome relabeling, and hardware compilation of the modules remain outside the formalization.",
+      "boundary": "已证明任意位宽下，给定相位操作端点后，可按模块索引取模排程，重叠导线冲突被排除，且相位先于末层 Hadamard。仍缺由 Hankel tableau 生成实际 −S−CZ−H− 门词、证明共轭语义及输出符号修正。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.MinCliffMUB24.HankelRounds.PhaseGate.ordered"
@@ -129,11 +152,11 @@
           "fqn": "Qatlib.Papers.MinCliffMUB24.HankelRounds.phase_before_hadamard"
         }
       ],
-      "rank": "C+",
+      "rank": "C",
       "target": "Each non-Z setting has a Z-tableau [I,D_v] with Hankel D_v, and the ensemble is synthesized as an -S-CZ-H- circuit: S and CZ on the endpoints of active anti-diagonals, phases applied before the final parallel Hadamard layer, decomposing into 2n-1 fixed modules addressed by module index."
     },
     "math": {
-      "boundary": "What is formalized is the counting core only: the cardinality 4^n-1 of nonidentity Pauli words and the bound that any ensemble covering them with at most 2^n-1 visible labels per setting has at least 2^n+1 members, including the response-count form with the exact per-label average. The channel-level identification of the twirl with the Clifford dephasing channel, the positivity witness for the response map, the GF(2^n) MUB construction and its attainment, and the shadow-norm and variance theorems are not formalized.",
+      "boundary": "已证 4^n−1 个非恒等 Pauli 的计数及全覆盖、每设置至多 2^n−1 的条件下界。仍缺实际 Clifford 去相干通道的响应桥、GF(2^n) MUB 达界、shadow-norm 和方差结论。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.MinCliffMUB24.SettingMinimum.nonidentity_card"
@@ -148,12 +171,18 @@
           "fqn": "Qatlib.Papers.MinCliffMUB24.SourceStatements.minimum_from_response"
         }
       ],
-      "rank": "C+",
+      "rank": "C",
       "target": "For n qubits with d=2^n, the paper identifies the minimal Clifford measurement: a uniformly weighted ensemble whose Pauli-stabilizer twirl equals the full Clifford dephasing channel must see every one of the d^2-1 nonidentity Paulis with at most d-1 per setting, hence needs at least d+1 settings, and a finite-field MUB ensemble attains this count."
     },
     "resource": {
-      "boundary": "Only the depth-slot count is formalized, and only in the declared all-to-all model: module indices are bounded by 2n-1 and phases precede the final Hadamard layer. Gate counts, the separate identity-setting overhead, sampling cost, and classical preprocessing bounds (O(n^2) masks, O(n^3 L) and O(n^3) stabilizer work) are not formalized.",
+      "boundary": "现有全覆盖假设下的设置数下界，以及给定相位端点时模块与无冲突轮号的界。尚无实际 MUB 达界、可执行门词的门数或完整深度账、经典预处理与采样账。",
       "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/MinCliffMUB24/SettingMinimum.lean",
+          "fqn": "Qatlib.Papers.MinCliffMUB24.SettingMinimum.minimum_settings",
+          "note": "在正位宽、每设置至多见 2^n−1 个非恒等 Pauli 且全覆盖的条件下，直接给出 2^n+1 个设置的指数下界。尚缺从实际通道推出覆盖及 MUB 达界。"
+        },
         {
           "fqn": "Qatlib.Papers.MinCliffMUB24.HankelRounds.module_index_bound"
         },
@@ -162,14 +191,20 @@
         },
         {
           "fqn": "Qatlib.Papers.MinCliffMUB24.HankelRounds.phase_before_hadamard"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/MinCliffMUB24/HankelRounds.lean",
+          "fqn": "Qatlib.Papers.MinCliffMUB24.HankelRounds.phase_round_conflict",
+          "note": "同一模 n 相位轮若两已给端点对共享导线，则二者相同。给出所选无重复端点对的每轮无冲突条件，仍缺从 tableau 生成门词。"
         }
       ],
       "rank": "C",
-      "target": "Under the all-to-all gate model the MCM circuit uses 2n-1 fixed modules whose phase round is the module index modulo n, so gates sharing a wire land in distinct slots and the total depth is at most n+1 quantum rounds."
+      "target": "核对正位宽下 MCM 所需测量设置数、2n−1 个给定 Hankel 模块、all-to-all 线路 n+1 深度，以及 §IV Eq. (11) 和 Appendix D.5 的经典操作和采样用量。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

@@ -41,12 +41,13 @@
     {
       "aspects": [
         "math",
-        "asymptotic"
+        "asymptotic",
+        "circuit"
       ],
       "id": "c008",
       "kind": "theorem",
-      "locator": "7.md L7-L67 (Abstract and §1; restated in §6 Conclusion L309; arXiv:0707.2831)",
-      "statement": "Headline result: evaluating a certain approximation to the Jones polynomial at a fifth root of unity for the trace closure of a braid is a complete problem for the one clean qubit complexity class DQC1. That is, (containment) a one clean qubit computer can approximate these Jones polynomials in time polynomial in both the number of strands and number of crossings, and (hardness) the problem of simulating a one clean qubit computer is reducible to approximating the Jones polynomial of the trace closure of a braid. §6 makes the precision regime explicit: 'the problem of approximating the Jones polynomial of the trace closure of a braid with n strands and m crossings to within ±ε at t = e^{i2π/5} is a DQC1-complete problem for appropriate ε ... By equation 11, we see that this corresponds to evaluating the Jones polynomial with ±|D^{n−1}|/poly(n,m) precision, where D = −A² − A^{−2} = 2cos(6π/5) ... This paper shows that for A = e^{−i3π/5}, this problem is DQC1-complete.' (§5's closing line: 'Thus, for appropriate ε, approximating the Jones polynomial of the trace closure of a braid to within ±ε is DQC1-hard.')"
+      "locator": "§§3–6, pp. 7–13, especially §6 and Eq. (10), Appendix A",
+      "statement": "At A=exp(3πi/5), approximating the trace-closure Jones polynomial at t=A⁻⁴=−exp(3πi/5), to additive accuracy |D|^(n−1)/poly(n,m), is DQC1-complete. The containment algorithm uses a one-clean-qubit trace estimate and the reduction encodes one-clean-qubit computations in braids. The trace normalization uses D=−A²−A⁻² as in Appendix A."
     },
     {
       "aspects": [
@@ -92,18 +93,20 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "resource"
       ],
       "id": "c014",
-      "locator": "§4, eq. (6) and the paragraph following it (source.txt L417-L441)",
+      "locator": "§4, pp. 8–9, Eq. (6) and the dimension of the encoding subspace",
       "statement": "With b = ⌈log₂ f_{n+2}⌉, the Zeckendorf correspondence of eq. (6) embeds P_n (which has f_{n+2} strings) into the 2^b bitstrings with image of size at least 2^{b−1}; hence the Fibonacci space is a subspace of dimension at least half of the full Hilbert space, so its trace is accessible to one-clean-qubit trace estimation with polynomial overhead, whereas a subspace of exponentially small fraction of the total Hilbert space cannot be traced this way."
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c015",
-      "locator": "§4, leftmost-symbol extraction (source.txt L459-L465) and split encoding (L506-L523)",
+      "locator": "§4, pp. 9–10, printed leftmost-symbol comparison and split encoding",
       "statement": "For s = s_n…s_1 ∈ P_n with Zeckendorf value z(s) = Σ_{i=1}^n s_i f_{i+1}, one has z(s) ≥ f_{n−1} if and only if the leftmost symbol s_n is ∗. Thus the leftmost symbol can be transferred into a clean ancilla by comparing z(s) with f_{n−1} and conditionally subtracting f_{n−1} modulo 2^b, and any desired symbol can be extracted by splitting the string into two blocks and converting between the single-integer encoding (6) and the split pair-of-integers encoding by repeated integer addition, subtraction and comparison (the Fibonacci numbers being hardcoded)."
     },
     {
@@ -155,16 +158,18 @@
       "target": "证明 v1 的一净量子位多项式时间估计、非编码块的多项式小概率、辫字多项式长度与归约的总误差界。"
     },
     "circuit": {
-      "boundary": "仅有单纯态 Hadamard 读出的 X/Y 基概率；缺最大混合寄存器平均、编码/移位电路与 v1 相位桥。",
+      "boundary": "对每个单位基向量，给定齐次且保范的 U，已证明辅助位、受控 U、可选相位和 Hadamard 的两种读出。这给出 §4 迹估计的单基态步骤。尚未在最大混合寄存器上取平均、加入 Fibonacci 权重或实现抽取、移位、回写与困难性构造。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.JonesPoly06.MainResults.bornProb_xplus"
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.readout_re"
         },
         {
-          "fqn": "Qatlib.Papers.JonesPoly06.MainResults.bornProb_yplus"
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.readout_im"
         }
       ],
-      "rank": "D",
+      "rank": "C-",
       "target": "构造一净量子位加权迹估计、分段编码的可逆移位、Fibonacci 生成元的 ancilla 提取与回写，以及困难性约化中的双 ∗ 移动。"
     },
     "math": {
@@ -196,14 +201,23 @@
       "target": "核验 v1 的负角五次单位根 Jones 加权迹 Tr^f、DQC1 估计与困难性约化、Fibonacci 表示的模相位稠密性及 Zeckendorf 整数编码。"
     },
     "resource": {
-      "boundary": "仅有编码基数等离散事实，缺实际门数、样本数与交叉数计数。",
-      "covered_by": [],
-      "rank": "D",
+      "boundary": "已证明每个 n 的合法串恰有 Fₙ₊₂ 个且与 Fin(Fₙ₊₂) 双射，直接给出 §4 压缩寄存器须容纳的状态数。尚未实现 b=⌈log₂ Fₙ₊₂⌉ 位寄存器、证明利用率至少一半，或核算干净辅助位、重复次数及辫交叉数。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.JonesPolyShor07.MainResults.Zeckendorf.fibString_card"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.JonesPolyShor07.MainResults.Zeckendorf.fibStringValue_bijective"
+        }
+      ],
+      "rank": "C-",
       "target": "计数一净量子位、混合与干净辅助寄存器、编码宽度 b=⌈log₂f_{n+2}⌉、加减与比较门、测量样本数及约化辫的交叉数。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -324,6 +338,48 @@
         "locator": "arXiv:0707.2831v1, Appendix B, Lemma 2 (Decoupling Lemma), second clause (data/papers/7.md L617)"
       },
       "summary": "Appendix B Lemma 2 (Decoupling Lemma) prints the second clause's limit pair as lim_{n→∞} ρ_a(β_n) = 1 and lim_{n→∞} ρ_a(β_n) = U_b — the second ρ_a repeats the first and leaves U_b ∈ SU(B) unconstrained; the second limit must be ρ_b(β_n) = U_b."
+    },
+    {
+      "assessment": {
+        "basis": "For n=3 the legal string pp∗ has z=F₂=1≥F₂, yet its leftmost symbol is p. Equation (6) gives weight Fₙ₊₁ to the leftmost star. With a leading p the tail has value strictly below Fₙ₊₁, so both the comparison and subtraction need this latter threshold.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c015"
+      ],
+      "classification": "counterexample",
+      "id": "e006",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/0707.2831v1"
+        ],
+        "locator": "§4, pp. 8–9, Eq. (6) and the leftmost-symbol transfer"
+      },
+      "summary": "The printed comparison and conditional subtraction use Fₙ₋₁ instead of Fₙ₊₁."
+    },
+    {
+      "assessment": {
+        "basis": "For A=exp(3πi/5), −A²−A⁻²=−2 cos(6π/5)=φ>0. The printed +2 cos(6π/5) is negative. The absolute error scale is unaffected.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c008"
+      ],
+      "classification": "typo",
+      "id": "e007",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/0707.2831v1"
+        ],
+        "locator": "§6, p. 12, definition of D after Eq. (10), compared with Appendix A, pp. 14–16"
+      },
+      "summary": "The cosine expression in §6 omits a minus sign."
     }
   ],
   "id": "JonesPolyShor07",
@@ -771,9 +827,11 @@
     },
     {
       "claims": [
-        "c007"
+        "c007",
+        "c014"
       ],
-      "fqn": "Qatlib.Papers.JonesPolyShor07.MainResults.Zeckendorf.fibStringValue_bijective"
+      "fqn": "Qatlib.Papers.JonesPolyShor07.MainResults.Zeckendorf.fibStringValue_bijective",
+      "note": "The exact number of codewords and their contiguous integer range determine the storage demand. Binary packing and its occupancy bound remain open."
     },
     {
       "claims": [
@@ -783,9 +841,11 @@
     },
     {
       "claims": [
-        "c007"
+        "c007",
+        "c014"
       ],
-      "fqn": "Qatlib.Papers.JonesPolyShor07.MainResults.Zeckendorf.fibString_card"
+      "fqn": "Qatlib.Papers.JonesPolyShor07.MainResults.Zeckendorf.fibString_card",
+      "note": "The exact number of codewords and their contiguous integer range determine the storage demand. Binary packing and its occupancy bound remain open."
     },
     {
       "claims": [
@@ -798,6 +858,20 @@
         "c007"
       ],
       "fqn": "Qatlib.Papers.JonesPolyShor07.MainResults.Zeckendorf.prop4_zeckendorf"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.readout_re",
+      "note": "Only the individual pure-input controlled readouts used before the mixture in §4. The imaginary branch uses a phase correction. No normalized mixed-state trace is inferred."
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.readout_im",
+      "note": "Only the individual pure-input controlled readouts used before the mixture in §4. The imaginary branch uses a phase correction. No normalized mixed-state trace is inferred."
     }
   ],
   "title": "Estimating Jones polynomials is a complete problem for one clean qubit",

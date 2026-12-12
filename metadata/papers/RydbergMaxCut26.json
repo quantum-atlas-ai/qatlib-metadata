@@ -166,7 +166,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "两个方向的精确基数与带常数的有限 n 上界均已证：completion_card（= 2n²+n）、completion_quadratic（≤ 3(n+1)²）、levelTwo_card（= 1+3n+9·C(n,2)）、fullVariable_card（= C(1+3n+9·C(n,2)+1, 2)）、fullVariable_quartic（≤ 196(n+1)⁴）。缺口：原文把变量数当作复杂度论证，但 SDP 求解迭代数、位复杂度、数值条件数与退火时间为零；原文多项式时间框架所需的 secondary 最优态在 Def.1 中是外部资源，Lean 亦未给总时间界，故只覆盖规模比较这一子结论。这里给的是 n 的显式上界而非渐近紧界，不宣称紧性。",
+      "boundary": "任意 n 的两类矩阵变量计数及显式二次/四次上界已证。给定资源后，仍缺把 completion、数值因子分解、采样和候选能量比较接到统一的多项式时间模型。原文不保证一般实例的高效 secondary 态制备。",
       "covered_by": [
         {
           "coverage": "full",
@@ -199,8 +199,8 @@
           "note": "类型：(n : ℕ) : Fintype.card (FullVariable n) ≤ 196*(n+1)^4。给出 O(n⁴) 的显式四次上界，与二次 completion 的对比即原文规模主张。"
         }
       ],
-      "rank": "B",
-      "target": "按顶点数 n 核对原文 Outllook 与 Appendix B 的规模比较：混合方案只在 2n 个 X/Y 指标上建实对称 completion，自由坐标恰 2n²+n（O(n²)）；完整 level-2 Pauli moment 有 1+3n+9·C(n,2) 个标签，其对称 entries 为 O(n⁴)。原文以此对比纯经典二阶 SDP 的 O(n⁴)，并据此称该方案为多项式时间的近似算法框架。"
+      "rank": "C",
+      "target": "核验 Algorithm 1 在给定 secondary 最优态和理想读出下的经典计算规模，以及主文 pp. 4–5/附录 B 的 O(n²) 对 O(n⁴) 变量比较。"
     },
     "circuit": {
       "boundary": "已形式化并有真实表示桥的部分：候选态确为物理 2^n 维密度（PSD、trace 1）；读出用真实 Born 律（readoutLaw 的期望等于 pairPauli 的 trace 关联）；N 次独立 shots 的概率等于新鲜张量副本上的真实 Kraus/trace 表达式；选择器是真实 pushforward 概率律且每个输出标签都是 PSD-trace-one；4n 维拟合向量单位长且边内积恰为测得 t。未形式化：H_Ryd(t) 的含时生成元与任意退火调度 Ω(t) 的动力学，任何退火时间/噪声到 η 的误差界，以及门级或编译实现——原文本身只把制备当资源条件并明确称退火受时间与噪声限制，故核心的量子制备段仍以假设出现，按 C 记。",
@@ -246,13 +246,19 @@
           "file": "Qatlib/Papers/RydbergMaxCut26/MainResults/GaussianOutput.lean",
           "fqn": "Qatlib.Papers.RydbergMaxCut26.MainResults.GaussianHybrid.gaussianOutputDensity_physical",
           "note": "类型：(ρ) (hρ) (htr) (z : GaussianSamples n×Bool) : (outputDensity ρ (productCandidate ρ hρ htr id) z).PosSemidef ∧ (outputDensity ρ (productCandidate ρ hρ htr id) z).trace=1。每个输出分支都仍是合法密度，选择器不产生非物理标签。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/RydbergMaxCut26/Resources/DipolarDefs.lean",
+          "fqn": "Qatlib.Papers.RydbergMaxCut26.Resources.Dipolar.actual_static_model",
+          "note": "Eq. (8) 在 Ω=0 且全部成对耦合精确匹配时给出 Eq. (10) 的算符等式。未构造含时演化或制备。"
         }
       ],
       "rank": "C",
       "target": "核对 Algorithm 1 的寄存器过程与语义：n 原子阵列在 H_Ryd(t) = ∑_{i<j} C3/(2|r_i-r_j|³)(XX+YY) + (Ω(t)/2)∑ X_i 上演化得到 ϱ_r；对每条边测 ⟨X_iX_j+Y_iY_j⟩；以测得值为线性约束解 completion，经 Cholesky 与共同 iid Gaussian 投影得到 3 维 Bloch 向量与乘积态 ϱ_p；最后返回两候选的较低能量者。原文无门词、oracle 线路或编译，量子侧是模拟退火加测量，故本维对象按 DESIGN §12.1 的寄存器过程口径取，而非 N/A。"
     },
     "math": {
-      "boundary": "整条解析链在 Lean 中对任意 n、任意有限边类型 E、真实 2^n 维寄存器矩阵闭合，且不假设 SDP 最优解（physical_energy_bound 允许任意可行 completion 加逐边核恒等式），常数用有理数 651/1000、345/1000、655/1000 而非浮点。减号项：原文 Theorem 4 的 k = 0.651 是数值 max-min 的下界而非其精确值，Lean 只证 ≥ 651/1000，不证与 Eq.(27) 的真最优相等；保证为期望而非逐次 Gaussian 抽样（由期望界经 Markov 反向不能放大，缺 E_out 二阶矩）；不含有限精度 SDP、有限随机比特或读出误差预算；附录 A 的有限数值属独立 D 级 Claim，不计入本维。",
+      "boundary": "已证对任意有限无自环非负加权图、给定 secondary 基态的 Gaussian 期望能量 0.651 保证，给定 0.89 能量质量的 0.614 保证，以及附录 D 的 2/3 存在性。精确数值 max–min 最优值、附录 A 的实例数值和逐次随机输出的保证未由这些结论给出；比例仅在总边权为正时取。",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -325,7 +331,7 @@
       "target": "按原文 Theorem 4、Eq.(14)、Eq.(20)、Eq.(23)、Eq.(24)-(27)、Eq.(28) 与附录 D 的口径，核对有限无自环加权图（w_e ≥ 0）、精确 secondary 基态密度 ρ_R 前提下的期望能量保证：Lemma 3 的两体 ZZ 界、等向 QMC 基态下界、Observation 2 的 Gaussian 舍入期望能量、651/1000 与 η=89/100 的 614/1000 两条条件比，以及非构造的 2/3 存在性；OPT<0 时才取 ratio。"
     },
     "resource": {
-      "boundary": "变量计数有精确公式与显式多项式界（2n²+n；≤196(n+1)⁴），是原文资源主张中唯一被完全计费的部分。Lean 另提供了原文未写明的有限 shot 读出补充账本：每个态 N 次独立 Pauli shots，估计误差 ≤ sqrt(variance/N)，选择器用有理分数比较且额外误差 ≤ 两个估计误差之和（chooseQ_error）。缺口：原文对退火与测量按精确期望计费，没有 shot 预算、SDP 迭代/精度预算或时间成本，因此没有端到端费用界；N-shot 账本属形式化补充，不能回写成原文账本。",
+      "boundary": "已证 n 对应的变量精确计数及真实 Born 读出的期望。原文的一次理想制备与逐边取关联量尚未装配成计费过程。有限 N 次读出的误差与选择器另有库内补充，仅用于说明已有接口；原文按精确期望讲述步骤。",
       "covered_by": [
         {
           "coverage": "full",
@@ -338,38 +344,14 @@
           "file": "Qatlib/Papers/RydbergMaxCut26/Resources/MomentCounts.lean",
           "fqn": "Qatlib.Papers.RydbergMaxCut26.Resources.Counts.fullVariable_card",
           "note": "类型：(n : ℕ) : Fintype.card (FullVariable n) = (1+3*n+9*n.choose 2+1).choose 2。完整二层对称 entries 的精确计数，作为对比项。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/RydbergMaxCut26/MainResults/PauliReadout.lean",
-          "fqn": "Qatlib.Papers.RydbergMaxCut26.MainResults.PauliReadout.energyScoreQ_unbiased",
-          "note": "类型：(ends : E → Fin n×Fin n) (w : E → ℚ) (ρ) (hρ) (htr) : (readoutLaw n ρ hρ htr).expect (fun o => (energyScoreQ ends w o : ℝ)) = energy (qmcHamiltonian ends (fun e => (w e : ℝ))) ρ。给出单次测量的无偏能量分数，使资源账本可计单位 shot。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/RydbergMaxCut26/MainResults/RationalSelector.lean",
-          "fqn": "Qatlib.Papers.RydbergMaxCut26.MainResults.RationalSelector.readout_mean_error",
-          "note": "类型：(ends) (w : E → ℚ) (ρ) (hρ) (htr) (hN : 0 < N) : (shotsLaw n N ρ hρ htr).expect (fun xs => |(meanScoreQ ends w xs : ℝ) - energy (qmcHamiltonian ends (fun e => (w e : ℝ))) ρ|) ≤ Real.sqrt ((readoutLaw n ρ hρ htr).variance (fun o => (energyScoreQ ends w o : ℝ)) / (N : ℝ))。给出 N-shot 平均的显式误差预算。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/RydbergMaxCut26/MainResults/SampledHybrid.lean",
-          "fqn": "Qatlib.Papers.RydbergMaxCut26.MainResults.SampledHybrid.pauli_expected_error",
-          "note": "类型：(n N : ℕ) (q : FinDist Ω) (ends) (w) (ρ) (hρ) (htr) (σ : Ω → Matrix (Reg n) (Reg n) ℂ) (hσ : ∀ ω, (σ ω).PosSemidef ∧ (σ ω).trace=1) (hN : 0 < N) : (pauliSampledLaw ...).expect (fun z => energy (qmcHamiltonian ends (fun e => (w e : ℝ))) (outputDensity ρ σ z)) ≤ q.expect (fun ω => min (energy ... ρ) (energy ... (σ ω))) + Real.sqrt (var(ρ)/N) + q.expect (fun ω => Real.sqrt (var(σ ω)/N))。两候选各自 N shots 的联合误差，属形式化补充的计费模型。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/RydbergMaxCut26/MainResults/RationalSelector.lean",
-          "fqn": "Qatlib.Papers.RydbergMaxCut26.MainResults.RationalSelector.chooseQ_error",
-          "note": "类型：(x y : ℝ) (r s : ℚ) : (if chooseQ r s then x else y) ≤ min x y + |(r:ℝ)-x| + |(s:ℝ)-y|。选择步用可计算有理比较，并保留最坏两倍估计误差，不假装精确能量比较。"
         }
       ],
-      "rank": "B",
-      "target": "按原文计费口径核对：经典侧为实对称 completion 的自由变量数 2n²+n 与完整二层对称 entries 的规模；量子侧为一次 Rydberg 退火加逐边 ⟨XX+YY⟩ 关联量的获取。原文不声明 shots、逻辑门、T-count 或物理量子位数，故不引入原文之外的预算单位。"
+      "rank": "C",
+      "target": "核验主文 Algorithm 1 的一次理想基态制备调用、逐边关联量及两个候选能量选择所需读出，以及实对称 completion 与二阶 SDP 的变量用量。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -429,6 +411,37 @@
         "locator": "c001: Theorem 4: hybrid conditional 0.651 approximation；c003: Robustness at η=0.89: conditional 0.614 guarantee；c006: Isotropic QMC ground state and Rydberg lower bound；c008: Constrained real moment completion and unit-vector construction；c009: Bloch product-state feasibility and actual QMC energy；c010: Lemma 5: cited normalized Gaussian projection kernel"
       },
       "summary": "LLᵀ 对应行 Gram 矩阵而非列，η=0 需另处理；期望近似比不应误写为逐样本确定保证。"
+    },
+    {
+      "assessment": {
+        "basis": "For OPT<0, ALG≤κ·OPT implies ALG/OPT≥κ. Eq. (25) can start from the achieved (expected, for Gaussian rounding) instance ratio and lower-bound it by the energy estimate. A uniform lower bound over graphs then supplies κ. The public energy and ratio statements have these respective directions.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c001"
+      ],
+      "classification": "typo",
+      "id": "e002",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/RydbergMaxCut26/MainResults/GroundInfimum.lean",
+          "fqn": "Qatlib.Papers.RydbergMaxCut26.MainResults.GaussianHybrid.gaussian_physical_infimum_651"
+        },
+        {
+          "file": "Qatlib/Papers/RydbergMaxCut26/MainResults/GaussianHybrid.lean",
+          "fqn": "Qatlib.Papers.RydbergMaxCut26.MainResults.GaussianHybrid.gaussian_physical_ratio_651"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2606.27224v1"
+        ],
+        "locator": "PDF p. 4, Definition 1 and Eq. (19); p. 5, Theorem 4, Eqs. (24)–(27)"
+      },
+      "summary": "Equation (25) puts κ on the greater-than side of an instance ratio. Definition 1 makes κ a lower bound on the worst-case ratio."
     }
   ],
   "id": "RydbergMaxCut26",

@@ -18,6 +18,7 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c002",
@@ -32,7 +33,7 @@
       ],
       "id": "c003",
       "locator": "Lemma 16, pp. 16–17",
-      "statement": "The sum of two translated induced parity responses is a linear phase with coefficient given by the symmetrized adjacency product, plus a fixed term."
+      "statement": "For the upper-triangular edge encoding of a simple graph with adjacency matrix A, the parity responses on x and x+v differ by a linear phase with coefficient Av and a constant. Walsh readout returns Av exactly using two parity queries."
     },
     {
       "aspects": [
@@ -250,15 +251,22 @@
       ],
       "id": "c024",
       "locator": "arXiv:2011.08611v2 §4, remark after Lemma 16, p. 17",
-      "statement": "No analogue of Lemma 16 holds in the graph-state model: although Lemma 16 returns an entire row of the adjacency matrix in one query, determining a single entry of an arbitrary row requires Ω(n) copies of |G>, because this is equivalent to a quantum random access code on n^2 bits, whose states require Ω(n^2) qubits while |G> is an n-qubit state."
+      "statement": "No analogue of Lemma 16 holds in the graph-state model: although Lemma 16 returns an entire row of the adjacency matrix in one query, determining a single entry of an arbitrary row requires Ω(n) copies of |G>, because this is equivalent to a quantum random access code on binom(n,2) bits, whose states require Ω(n^2) qubits while |G> is an n-qubit state."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No asymptotic statement is formalized: the O(m log(sqrt m log n) + sqrt m log n) OR bound of Theorem 7, the O(sqrt(m log m)) parity bound of Theorem 17, the graph-state copy bounds of Section 3 and the Omega(m)/Omega(n^2) lower bounds remain external.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "The source upper and lower bounds for graph learning through OR, parity and graph-state access."
+      "boundary": "Lemma 3 uses the proved bound √active + Σ√degree ≤ √m + m when active ≤ m and the row degrees sum to m. This supplies the aggregation step for linear cross-edge query cost for m ≥ 1. Lemma 16 has a two-input parity transcript for every finite size. Neither result implements the group tests or establishes the complete upper and lower bounds in Sections 2–6.",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.HiddenLearn21.Reductions.row_cost_le"
+        },
+        {
+          "fqn": "Qatlib.Papers.HiddenLearn21.Reductions.parity_readout_execution"
+        }
+      ],
+      "rank": "C-",
+      "target": "Query, copy and time bounds for graph learning in the three access models, group testing and symmetric-function learning, including the OR lower bounds."
     },
     "circuit": {
       "boundary": "The finite Walsh amplitudes give deterministic readout; oracle synthesis, gate counts and fault-tolerant costs are outside the result.",
@@ -274,7 +282,7 @@
       "target": "Lemma 16: uniform input, two parity phases and the final tensor Hadamard readout."
     },
     "math": {
-      "boundary": "Formalizes the two subset-OR response identities, the row-wise determination of cross edges, the square-root cost inequality, and the two-query parity phase identity with its ideal Walsh readout. Full OR group testing, complete graph recovery and graph-state sampling remain external.",
+      "boundary": "The independent-shore responses and row identification in Lemmas 2–3 and the two-phase Walsh readout in Lemma 16 are proved. The graph recovery algorithms, Bell sampling guarantees, efficient group testing and the learning guarantees of Theorems 19 and 24 remain open.",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.HiddenLearn21.Reductions.active_vertex_response"
@@ -295,8 +303,8 @@
           "fqn": "Qatlib.Papers.HiddenLearn21.Reductions.parity_readout_execution"
         }
       ],
-      "rank": "B",
-      "target": "Lemmas 2-3 and 16: cross-edge tests between independent sets and exact readout of the adjacency product in the parity model."
+      "rank": "C",
+      "target": "Correctness and success guarantees for learning graphs by OR, parity and graph-state access, efficient combinatorial group testing, and learning majority and exact-half functions."
     },
     "resource": {
       "boundary": "The same phase transcript uses two queries for each basis input; total recovery cost, graph-state copy bounds and the classical post-processing backend remain open.",
@@ -313,10 +321,36 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "For v of weight one, the displayed construction still calls the parity oracle at x and x+v. One call to a derived matrix-vector routine would use two calls to that oracle. The construction alone does not exclude a different one-query procedure.",
+        "status": "documented"
+      },
+      "claims": [
+        "c003",
+        "c024"
+      ],
+      "classification": "boundary",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/HiddenLearn21/Reductions.lean",
+          "fqn": "Qatlib.Papers.HiddenLearn21.Reductions.parity_readout_execution"
+        }
+      ],
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2011.08611v2"
+        ],
+        "locator": "§4, Lemma 16 and following remark, pp. 16–17"
+      },
+      "summary": "The remark after Lemma 16 describes a row as obtainable in one query, while the lemma counts two parity-oracle queries."
+    }
+  ],
   "id": "HiddenLearn21",
   "relations": [],
   "source": {

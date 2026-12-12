@@ -38,6 +38,7 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "circuit",
         "resource"
       ],
@@ -232,22 +233,49 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "没有任何复杂度定理被形式化：没有 Õ/Ω 计法的实例化，也没有 Theorem 22/23 的查询上界、ε 精度预算或 Theorem 24–27 的下界归约。兄弟论文（arXiv:1809.01731v3）层的计数类型不属于本论文层，不能移用；本层已形式化的只有有限差分/代数前置引理，均为常数因子不等式而非渐近计法。",
-      "rank": "D",
-      "target": "原文的规模/精度复杂度主张：Theorem 22 用 O(n log((n/ρ)(R/η)(R/r))) 次经典 MEM_{ε,0}(K) 查询实现 SEP_{η,ρ}(K)；Theorem 23 主结果用 O(log(n/ρ) log((n/ρ)(R/η)(R/r))) 次量子 MEM 查询（及逆），摘要据此得 Õ(1) 量子成员查询实现分离、Õ(n) 实现优化（后者经 [LSV18] 归约，本文不重证）；Theorem 24–27 给出 Ω(n) 经典成员查询、Ω(n) 经典与 Ω(√n) 量子分离查询、以及无内点时代优化的 Ω(n) 量子分离查询下界。"
+      "boundary": "已证近仿射相位网格的独立重复中位数保证，维数 n、正有理失败预算 ρ≤1 时，实际相位查询数 R≤404(log₂(n+1)+log₂(1/ρ)+2)。这仅覆盖内部放大。仍缺近似值和关系预言机到相位的精度与费用换算、成员二分求值、端到端分离优化及下界归约。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/GradientOracle/ReadoutTools/AlmostAffineVectorMedianOpti.lean",
+          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutTools.almostAffineVectorMedian"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QGradient17/GradientAlgo/MedianOrder.lean",
+          "fqn": "Qatlib.Papers.QGradient17.GradientAlgo.median_queries_log_le"
+        }
+      ],
+      "rank": "C-",
+      "target": "中位数放大的 O(log(n/ρ)) 重复界，经典与量子成员查询实现分离和优化的复杂度，以及不同内点信息下的查询下界。"
     },
     "circuit": {
-      "boundary": "只有被引引擎的对应物：source_lemma_twenty 在 GAW19 的既约网格上对单查询梯度读出 gradientReadout 给出逐坐标 Pr[|k_i−g_i| > 4/2^n] ≤ 1/3，正是本文 Lemma 14 所引 [GAW19, Lemma 20] 的内容。本论文层的线路对象均未建：Lemma 18 的相位 oracle 由 U/U† 合成、随机 z 与超网格 r2/n 的适配，Cor 15/29 的门数与中位数放大、关系型输入 oracle 版本，以及 Theorem 23 的分离过程组装；QConvexOpt18 层只有定义级差分桥与代数引理，不含门词或寄存器过程。",
+      "boundary": "已有单次相位查询词、逐坐标误差界，以及近仿射条件下新寄存器乘积分布与向量中位数保证。尚缺由 U 与 U† 计算相位并清空工作位、随机中心与精度参数的衔接、关系型输入和完整分离过程。",
       "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/GradientOracle/ReadoutTools/AlmostAffineCoordinateReadoutOpti.lean",
+          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutTools.almostAffineCoordinateReadout"
+        },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/QGradient17/ReadoutTools/Readout/SourceLemma20.lean",
           "fqn": "Qatlib.Papers.QGradient17.ReadoutTools.Readout.source_lemma_twenty",
           "note": "对 GradientGrid d (2^n) 上的 f、系数界 |g j| ≤ 1/3、坏点集 ≤ (2^n)^d/1000 与 1/(42π2^n) 逼近，给出 ∀ j, MeasureProb (gradientReadout …) {z | 4/2^n < |signedGridValue (2^n) (z j) − g j|} ≤ 1/3。属 GAW19 层而非本论文层，只覆盖被引引擎，不含 Lemma 18/Cor 15/29 的适配与门数。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QGradient17/ReadoutTools/Algorithm/SourceAlgorithm2.lean",
+          "fqn": "Qatlib.Papers.QGradient17.ReadoutTools.Algorithm.source_algorithm_two"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/GradientOracle/ReadoutTools/AlmostAffineVectorMedianOpti.lean",
+          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutTools.almostAffineVectorMedian"
         }
       ],
       "rank": "C",
-      "target": "原文 §3–§4 的线路目标：把 Jordan/[GAW19] 的超网格相位 oracle 梯度读出（本文以 Lemma 14 引用 [GAW19, Lemma 20]）升级为 Lemma 18 的 O(log(n/ρ)) 次 U/U† 查询，并在 Corollary 15/29 给出 O(n log(n/ρ) log(B/δ) loglog(n/ρ) loglog(B/δ)) 的门数及关系型 δ-逼近 oracle 版本；Theorem 23 的分离器再逐次调用该梯度线路。"
+      "target": "从近似函数值构造相位预言机，在超网格上运行 Jordan 读出并逐坐标取中位数，用于近似次梯度、分离器及关系预言机版本。"
     },
     "math": {
       "boundary": "已证明 Lemma 10、Lemma 16、Lemma 17 三条前置引理，Definition 9 的坐标 Laplace 非负注记，Definition 8 到公共中心差分 stencil 的表示桥，以及 Lemma 11 的连续盒平均上界（局部 Lipschitz 假设采用 ‖·‖∞ 度量）。缺口：（a）Lemma 11 的离散超网格版本；（b）Lemma 12/18 的 1−ρ 成功概率、超网格抽样与中位数/量子重复；（c）Lemma 19–21 的边界函数 Lipschitz 性、成员查询求值与分离超平面；（d）Theorem 22/23 的 ε 精度换算及主结果未建。另：Lemma 10/17 的 Lean 版把凸性/次梯度不等式放在 ‖·‖∞ 球上（原文为 B₁(z,r2)），属加强前提的受限陈述；Lemma 10 的凸性假设 _hconv 未被证明使用。",
@@ -293,13 +321,35 @@
       "target": "核对 v4 §3–§4 的有限差分/次梯度链：Definition 8/9（∇^(r)、Δ^(r) 及坐标 Laplace 非负）、Lemma 10（sup_{g∈∂f(z)} ‖g−∇^(r2)f(z)‖₁ ≤ r2Δ^(r2)f(z)/2）、Lemma 11 的期望界、Lemma 16（对称集上的界经凸包传播）、Lemma 17（ℓ₁ 球上一致线性逼近误差 ≤ r2²Δ^(r2)f(z)/2），以及其后的 Lemma 12/18 概率化版本、Lemma 19–21 的边界函数几何与 Theorem 22/23 的分离器。"
     },
     "resource": {
-      "boundary": "无任何计数定理或查询/门预算证明；Lemma 20 的 O(log(R/δ)) 次成员查询求值也没有 Lean 版本。GAW19 层的单查询读出只固定了引擎的词，不构成本文账本；兄弟论文（arXiv:1809.01731v3）层的计数类型不能计作本维证据。",
-      "rank": "D",
-      "target": "原文计费口径：查询次数（Lemma 18 与 Cor 15/29 的 O(log(n/ρ)) 次 U/U†；Theorem 23 的 O(log(n/ρ) log((n/ρ)(R/η)(R/r))) 次 MEM；Lemma 20 的 O(log(R/δ)) 次 MEM）、门数（Cor 15/29 的 O(n log(n/ρ) log(B/δ) loglog(n/ρ) loglog(B/δ))）、下界（Theorem 24–27 的 Ω 计法），以及精度预算 ε ≤ η(26n)^{-2}(r/R)^3(η/R)^2ρ（Theorem 22）与 ε ≤ η(58n)^{-9/2}(r/R)^3(η/R)^2ρ（Theorem 23）。"
+      "boundary": "单轮梯度词用一次相位查询和 2n 个坐标 Fourier 宏门。近仿射条件下，R=2k+1 轮独立中位数词有 R 次相位查询、2nR 个固定宏门和至多 10⁴nR 的比较预算，R 有对数上界。尚未实现 U、U† 到相位的调用转换、QFT 的基本门分解、MEM 二分求值与分离器总预算。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/GradientOracle/ReadoutTools/AlmostAffineCoordinateReadoutOpti.lean",
+          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutTools.almostAffineCoordinateReadout"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QGradient17/ReadoutTools/Algorithm/SourceAlgorithm2.lean",
+          "fqn": "Qatlib.Papers.QGradient17.ReadoutTools.Algorithm.source_algorithm_two"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/GradientOracle/ReadoutTools/AlmostAffineVectorMedianOpti.lean",
+          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutTools.almostAffineVectorMedian"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QGradient17/GradientAlgo/MedianOrder.lean",
+          "fqn": "Qatlib.Papers.QGradient17.GradientAlgo.median_queries_log_le"
+        }
+      ],
+      "rank": "C",
+      "target": "计算梯度、次梯度和分离所用的相位调用、U 及其逆、MEM 查询与基本门，区分精度及失败预算。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -739,6 +789,24 @@
         "c035"
       ],
       "fqn": "Qatlib.Papers.QGradient17.ReadoutTools.Readout.source_lemma_twenty"
+    },
+    {
+      "claims": [
+        "c035"
+      ],
+      "fqn": "Qatlib.Papers.QGradient17.ReadoutTools.Algorithm.source_algorithm_two"
+    },
+    {
+      "claims": [
+        "c021"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.ReadoutTools.almostAffineVectorMedian"
+    },
+    {
+      "claims": [
+        "c021"
+      ],
+      "fqn": "Qatlib.Papers.QGradient17.GradientAlgo.median_queries_log_le"
     }
   ],
   "title": "Convex optimization using quantum oracles",

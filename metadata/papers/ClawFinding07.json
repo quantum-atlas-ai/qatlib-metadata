@@ -125,15 +125,18 @@
       "aspects": [
         "math",
         "asymptotic",
+        "circuit",
         "resource"
       ],
       "id": "c012",
-      "locator": "Section 3, proof of Lemma 4",
-      "statement": "For Claw Detect on the graph categorical product J(N,l) × J(M,m) with l ≤ m, maintaining for every vertex (F,G) a representation L_{F,G} of the sorted list of F ∪ G by function value: the setup cost is C_U = O((l+m) log(l+m)) queries, the checking cost is C_F = 0 since markedness of (F,G) is decided by scanning L_{F,G}, and the walk cost is C_W = O(log(l+m)) since only O(1) insertions/deletions into a list of O(l+m) elements are needed, each by binary search; the marked fraction is ε = (l/N)(m/M) and the spectral gap is δ = Ω(min{1/l, 1/m}) = Ω(1/m) by Propositions 2 and 3. Consequently Q_2(claw_detect(N,M)) = O((l+m) log(l+m) + √(NM/l) log(l+m)) for any such l ≤ m."
+      "locator": "§3, proof of Lemma 4, PDF p. 6, marked fraction and costs",
+      "statement": "For Claw Detect on the graph categorical product J(N,l) × J(M,m) with l ≤ m, maintaining for every vertex (F,G) a representation L_{F,G} of the sorted list of F ∪ G by function value: the setup cost is C_U = O((l+m) log(l+m)) queries, the checking cost is C_F = 0 since markedness of (F,G) is decided by scanning L_{F,G}, and the walk cost is C_W = O(log(l+m)) since only O(1) insertions/deletions into a list of O(l+m) elements are needed, each by binary search; if a claw exists, the marked fraction is at least ε = (l/N)(m/M), with equality for a unique claw and the spectral gap is δ = Ω(min{1/l, 1/m}) = Ω(1/m) by Propositions 2 and 3. Consequently Q_2(claw_detect(N,M)) = O((l+m) log(l+m) + √(NM/l) log(l+m)) for any such l ≤ m."
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic",
+        "resource"
       ],
       "id": "c013",
       "locator": "Section 4, proof of Theorem 8",
@@ -154,6 +157,17 @@
       "id": "c015",
       "locator": "Section 4, Figure 2 (Algorithm k-Claw Search)",
       "statement": "k-Claw Search first performs 2^{k−1}-ary search over the domains X_2,…,X_k (with X_1 fixed) using k-Claw Detect to obtain subsets X_i' of size O(N_1) that still contain a k-claw, then performs 2^k-ary search over all k domains using k-Claw Detect to obtain constant-size subsets X_i'' that still contain a k-claw, and finally searches X_1'' × ⋯ × X_k'' classically; at depth s of the first stage k-Claw Detect is applied (s+1)+⌈log_3 2^{k−1}⌉ times and at depth s of the second stage (s+1)+⌈log_3 2^k⌉ times, which keeps the one-sided bounded error while adding only a constant factor."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c016",
+      "locator": "§3, Claw Detect on the product of Johnson graphs, PDF pp. 5–6, applying the walk test of §2 on p. 4",
+      "statement": "Claw Detect prepares the uniform neighboring-pair state with canonical sorted data, uses a uniformly chosen positive number of walk iterations on the scale 1/√(δε), and tests the control and marked vertex. A reflection updates the neighboring data around a diffusion step. Detection has one-sided error."
     }
   ],
   "coverage_claims": {
@@ -271,7 +285,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1016/j.tcs.2009.08.030",
@@ -2219,6 +2233,34 @@
       "claims": [],
       "fqn": "Qatlib.Papers.ClawFinding07.MainResults.Spectral.swap_sdiff_right",
       "supplemental": "s111"
+    },
+    {
+      "claims": [
+        "c016"
+      ],
+      "fqn": "Qatlib.Concepts.WalkSearch.Detection.corrected_szegedy_actual_random_power_detection",
+      "note": "Given a symmetric gap, marked-fraction bound and row preparation, the average detection probability is at least 1/32 for sufficiently many powers. Amplification and the Johnson instance remain separate."
+    },
+    {
+      "claims": [
+        "c016"
+      ],
+      "fqn": "Qatlib.Concepts.WalkSearch.Detection.corrected_szegedy_actual_detector_and_counts",
+      "note": "Controlled detection semantics and counts for supplied row preparation. The counts are at the walk interface, not comparison queries."
+    },
+    {
+      "claims": [
+        "c016"
+      ],
+      "fqn": "Qatlib.Concepts.WalkSearch.Detection.corrected_szegedy_empty_mark_one_sided",
+      "note": "The symmetric-chain detector has zero acceptance on the empty marked set under the stated row-preparation hypothesis."
+    },
+    {
+      "claims": [
+        "c016"
+      ],
+      "fqn": "Qatlib.Concepts.WalkSearch.CountedWalk.data_augmented_szegedy_actual_word_and_update_cost",
+      "note": "A supplied transition-row unitary and a data tag give the tagged walk and its abstract counts. Sorted-data updates and their oracle cost remain to be implemented."
     }
   ],
   "title": "Claw Finding Algorithms Using Quantum Walk",

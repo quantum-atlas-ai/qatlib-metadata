@@ -158,23 +158,26 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已有符号模型和通用单采样实现，仍缺从具体 Γ 寄存器原语和子程序到整次同构算法的时间证明。§6 打印程序先完成对 G、H 的分解和取阶，所给分析涉及两方群阶。如按打印的 min 范围评级，还需证明在阶不同情况下的提前截止或等价的时间调度。",
+      "boundary": "已证明标准分解及陪集交答案存在。通用 HSP 查表恢复以 m=k+⌈log₂|P|⌉ 个样本达 1−2⁻ᵏ，但读取 m|P| 个表项，未给源所需的多项式对数时间或生成元列表。尚缺具体子程序成本和群阶不等时满足 min 界的调度。",
       "covered_by": [],
       "rank": "D",
-      "target": "核对 Theorem 1.2 的 poly(log min(|G|,|H|))，Theorem 3.1 的 poly(log|G|)，及 Theorems 4.1、5.1 给出的参数依赖。按唯一编码下的实际黑盒时间及失败置信口径计。"
+      "target": "唯一编码黑盒模型下的 DECOMPOSE 多项式对数时间、集合离散对数与矩阵共轭的参数化时间，以及 Thm.1.2 打印的 poly(log min(|G|,|H|)) 高概率判定和构造。"
     },
     "circuit": {
-      "boundary": "已证一般有限阿贝尔 HSP 的实际单查询读出。它尚未与本篇特定的 f₁/f₂、唯一编码乘法及积群寄存器相接。Fig. 1 的相应循环、成员搜索、重试和最后恢复同构的调用序列未形成同一执行。",
+      "boundary": "已证阿贝尔 HSP 单样本边缘律。给定均匀制备酉、隐藏子群函数和正确字符核表时，已有制备、采样、解码及成功率定理。仍缺实际积群与 V_G 编码、f₁/f₂ 的核、生成元输出及与 DECOMPOSE 的组合。",
       "covered_by": [
         {
           "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.marginalProbLeft_hiddenSubgroupSampling"
         },
         {
-          "fqn": "Qatlib.Papers.GroupIsom10.MainResults.CosetSupport.answerExists"
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/HspRecovery/BackendAudit/CharacterTableRecoveryConsumers.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.BackendAudit.tablePreparedRecoveryRun_consumer",
+          "note": "以抽象 AddOracle 和核表恢复子群集合，未达到源的生成元和时间要求。"
         }
       ],
-      "rank": "C-",
-      "target": "核对 §2.2 的 V_G 对两个编码寄存器的可逆乘法作用、Fig. 1 显式调用顺序和读出分支。核对 Proposition 4.1 在积循环群上构造 f₁、f₂，调用阿贝尔 HSP 并由两类核生成元恢复陪集代表及交子群。按原文粒度使用 Shor、阿贝尔基和构造性成员关系等给定子程序。"
+      "rank": "C",
+      "target": "验证 V_G 的可逆乘法、Fig.1 各分支与 Prop.4.1 中积循环群上 f₁、f₂ 的相干求值、两次核恢复及陪集重建。"
     },
     "math": {
       "boundary": "Lemmas 3.1、3.2 的蕴含已证。又证在 Lemma 3.2 全部打印假设下 Σ 的元素两两交换，因此定理的条件蕴含有效，而非交换分支本身不产生执行。总体 DECOMPOSE 仍需证明实际 Σ 符合结构与其他分支。陪集的存在性和条件幂谱等价已证，实际生成表、矩阵分类和同构构造尚欠。",
@@ -205,18 +208,24 @@
       "target": "核对 class S 与标准分解、分支的群结构条件和实际 DECOMPOSE 输出，以陪集交与 set discrete logarithm 归约实现矩阵共轭判定，并构造 Theorem 1.2 的正确拒绝或显式同构。保留唯一编码、有限域和各调用的高概率保证。"
     },
     "resource": {
-      "boundary": "已证通用 HSP 的单样本对 f 读取账本。原文输入单位是 V_G，需证明每次 f₁ 或 f₂ 的群操作开销及后续基恢复。尚无整次实际黑盒执行、源中间集合尺寸和最坏／高概率次数的统一证明。",
+      "boundary": "共享 HSP 的 m 次函数查询、2m 个宏门和 m|P| 次表读取仅是辅助计数。尚未在同一执行中把两类函数查询换算为 V_G 调用，未给出中间集合、重试及输出生成元的统一规模界。",
       "covered_by": [
         {
           "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.hiddenSubgroupSamplingCircuit_resources"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/BackendAudit/CharacterTableRecoveryConsumers.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.BackendAudit.tablePreparedRecoveryRun_consumer",
+          "note": "核表后端的抽象费用，不能换算为 V_G 的次数。"
         }
       ],
-      "rank": "D+",
-      "target": "按源每个 V_G 的调用收费一单位，核对 O(log|G|) 个输入生成元及中间 U、V、Σ 的 O(log²|G|) 条目界。追踪 Fig. 1 的群操作、阶、基与成员判定，及 Proposition 4.1 需要进入两种核的 HSP 调用和恢复。"
+      "rank": "D",
+      "target": "每次 V_G 收费一单位，追踪输入 O(log|G|) 个生成元、U、V、Σ 的 O(log²|G|) 规模，分解、阶与成员判定、f₁/f₂ 的求值及陪集交 O(log|Γ|) 个生成元。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [

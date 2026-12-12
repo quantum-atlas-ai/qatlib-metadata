@@ -20,7 +20,8 @@
       "aspects": [
         "math",
         "asymptotic",
-        "resource"
+        "resource",
+        "circuit"
       ],
       "id": "c002",
       "locator": "Theorem 1.1",
@@ -30,7 +31,8 @@
       "aspects": [
         "math",
         "asymptotic",
-        "resource"
+        "resource",
+        "circuit"
       ],
       "id": "c003",
       "locator": "Theorem 1.2 and Section 2",
@@ -245,41 +247,47 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Lean 侧没有任何渐近复杂度陈述：分治递归的 Cauchy–Schwarz 计费、指数搜索阈值 (log n)^{2^i} 的开销、LZ-End+τ 的 τ 选取及猜测放大均未形式化。",
+      "boundary": "已证解析覆盖和长度性质。尚未给出查询或时间与因子长度的关系、分治递推、τ 选择及猜测放大成本，也未证明下界归约。定理 7.1–7.2 讨论常数或线性端点，7.5、7.7 排除在整个 [t^(1−ε), t] 区间一致更快的算法，不能合并成所有 z、r 的逐点下界。",
       "rank": "D",
-      "target": "定理 1.1 的 Õ(√n+√(nk)) 查询与 Õ(√n+√(nk)+k²) 时间，定理 1.2 与 1.4 的 Õ(√(zn))、Õ(√(rn)) 构造，以及定理 7.1–7.7 的 Ω(√(zn)) 查询下界。"
+      "target": "核验编辑的 Õ(√n+√(nk)) 查询及另加 k² 的时间、LZ77 的 Õ(√(zn))、RL-BWT 与压缩索引的 Õ(√(rn)) 构造，以及 §7 的查询下界及参数区间。"
     },
     "circuit": {
-      "boundary": "未形式化任何量子电路或门级构造，也没有把 Grover 子程序编译为经过验证的电路；现有 Lean 内容仅为经典组合引理。",
-      "rank": "D",
-      "target": "第 2 节的量子查询模型：相干符号预言机 O_X、O(log n) 量子比特子程序，以及以至少 2/3 成功概率运行的 Grover 搜索及其放大。"
-    },
-    "math": {
-      "boundary": "已形式化锚点分解、阈值内锚点的提升以及贪心解析的覆盖性、存在性与因子长度唯一性；但锚点的量子搜索与验证、带误差的递归分解、端到端编辑脚本与 LZ77 输出的正确性均未形式化。",
+      "boundary": "在有效地址上，按位 XOR 字符查询两次恢复寄存器。有限加法群的字符查询矩阵已证酉且输出振幅为 ψ(i,y−offset(i))。取地址 Fin n、每位群 ZMod 2 的直积并以文本编码为偏移即得 XOR 语义。这一输入原语是越过 D 的依据。未连接二进制编码、失配谓词、反计算、搜索和自适应放大。",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "fqn": "Qatlib.Papers.BoundedEdit23.EditAnchor.optimal_fragments_of_edit_anchor",
-          "note": "在给定左右两段对齐见证及合并后最优性的前提下，推出两段各自最优。"
+          "fqn": "Qatlib.Concepts.StringAlign.Alignment.symbol_query_involutive"
         },
         {
-          "coverage": "restricted",
-          "fqn": "Qatlib.Papers.BoundedEdit23.EditAnchor.edit_anchor_of_within_threshold",
-          "note": "在总代价不超过阈值的承诺下，由有界编辑锚点得到无约束编辑锚点。"
+          "fqn": "Qatlib.Concepts.StringQuery.LetterOracle.query_matrix_unitary"
         },
         {
-          "coverage": "partial_support",
-          "fqn": "Qatlib.Papers.BoundedEdit23.EditAnchor.greedy_parse_covers",
-          "note": "认证贪心解析的输出记录恰好覆盖文本，对应 LZ77 解析的覆盖性质。"
-        },
-        {
-          "coverage": "partial_support",
-          "fqn": "Qatlib.Papers.BoundedEdit23.EditAnchor.greedy_phrase_length_unique",
-          "note": "同一位置按贪心规则选出的短语长度唯一。"
+          "fqn": "Qatlib.Concepts.StringQuery.LetterOracle.query_matrix_mul_vec"
         }
       ],
       "rank": "C-",
-      "target": "论文的核心组合刻画：编辑锚点把最优对齐的代价分解为左右两段的最优代价（定义 2.2 与 4.1），以及带阈值承诺的贪心 LZ77 解析覆盖整个文本，这是定理 1.1–1.2 的组合基础。"
+      "target": "核验算法使用的相干符号查询、失配标记与 Grover 搜索组合，包含对数量子工作位和有界错误放大。"
+    },
+    "math": {
+      "boundary": "给定拼接对齐全局最优，可推出两段最优。阈值内可从有界锚点得到锚点。对任意文本和合法起点，贪心解析存在，短语长度唯一且总长覆盖后缀。仅这些组合步骤跨过 D，未构造相干锚点搜索、误差受控的递归、完整编辑脚本或高概率的压缩输出。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.BoundedEdit23.EditAnchor.optimal_fragments_of_edit_anchor"
+        },
+        {
+          "fqn": "Qatlib.Papers.BoundedEdit23.EditAnchor.edit_anchor_of_within_threshold"
+        },
+        {
+          "fqn": "Qatlib.Papers.BoundedEdit23.EditAnchor.greedy_parse_exists"
+        },
+        {
+          "fqn": "Qatlib.Papers.BoundedEdit23.EditAnchor.greedy_parse_covers"
+        },
+        {
+          "fqn": "Qatlib.Papers.BoundedEdit23.EditAnchor.greedy_phrase_length_unique"
+        }
+      ],
+      "rank": "C-",
+      "target": "核验编辑锚点、最优对齐分解、贪心 LZ77 解析、压缩索引及其量子构造的有界错误正确性。"
     },
     "resource": {
       "boundary": "Lean 仅有抽象资源记录上的记账引理（输出记录数不超过经典步数与时间），未给出真实查询、门或 RAM 操作的界，也未覆盖写出编辑序列或因式分解的成本。",
@@ -288,7 +296,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1137/1.9781611977912.118",
@@ -329,7 +337,8 @@
       "claims": [
         "c002"
       ],
-      "fqn": "Qatlib.Papers.BoundedEdit23.EditAnchor.Resources.output_le_classical"
+      "fqn": "Qatlib.Papers.BoundedEdit23.EditAnchor.Resources.output_le_classical",
+      "note": "资源结构内置的账本约束，未从编辑脚本程序证明。"
     },
     {
       "claims": [
@@ -369,15 +378,40 @@
     },
     {
       "claims": [
-        "c002"
+        "c003"
       ],
-      "fqn": "Qatlib.Papers.BoundedEdit23.EditAnchor.parse_output_le_time"
+      "fqn": "Qatlib.Papers.BoundedEdit23.EditAnchor.parse_output_le_time",
+      "note": "仅在报告数等于短语表长度时，由资源结构字段推出输出长度下界，无解析成本上界。"
     },
     {
       "claims": [
         "c003"
       ],
       "fqn": "Qatlib.Papers.BoundedEdit23.EditAnchor.previous_factor_has_previous_symbol"
+    },
+    {
+      "claims": [
+        "c002",
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.StringAlign.Alignment.symbol_query_involutive",
+      "note": "固定长度字符编码的 XOR 查询自逆。只覆盖 §2 输入原语。"
+    },
+    {
+      "claims": [
+        "c002",
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.StringQuery.LetterOracle.query_matrix_unitary",
+      "note": "逐位 ZMod 2 取直积时的字符查询酉性。只覆盖 §2 输入原语。"
+    },
+    {
+      "claims": [
+        "c002",
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.StringQuery.LetterOracle.query_matrix_mul_vec",
+      "note": "有限加法群平移的振幅公式可用于逐位 XOR。只覆盖 §2 输入原语。"
     }
   ],
   "title": "Near-Optimal Quantum Algorithms for Bounded Edit Distance and Lempel–Ziv Factorization",

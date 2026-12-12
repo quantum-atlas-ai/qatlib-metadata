@@ -189,23 +189,26 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Formalised asymptotics stop at a first-order n h^2 Euler iterate bound and a unitary second-order |t|^3/r^2 Strang bound. No formal statement of the (t Lambda M)^2/N first-order, e(t Lambda M)^3/(3N^2) second-order or (t Gamma Omega)^2/N qDRIFT bounds, nor of the accompanying N >= M t Lambda / N >= e^{1/2}(t Lambda M)^{3/2}/sqrt(3 epsilon) step-count conditions.",
+      "boundary": "开放系统 Euler 步给算子范数 nh² 误差，另有幺正 Strang 的二阶特例和真实 CPTP 的单步到全局桥。缺源文开放系统各单步 diamond 界及 M,t,Λ,Γ,Ω,ε 依赖。",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Concepts/LindbladFlow/GkslSemigroup/LindbladSemigroupCore.lean",
-          "fqn": "Qatlib.Concepts.LindbladFlow.GkslSemigroup.LindbladSemigroupCore.gkslEulerMap_iterate_error",
-          "note": "Provides the n h^2 error-per-step scaling with an exponential prefactor in the generator norm, i.e. the first-order trade-off only; it does not carry the paper's diamond norm or step-count lower bounds."
+          "fqn": "Qatlib.Concepts.LindbladFlow.GkslSemigroup.LindbladSemigroupCore.gkslEulerMap_iterate_error"
         },
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Concepts/TrotterFormula/FiniteStrang/FiniteStrangCommutatorConsumers.lean",
-          "fqn": "Qatlib.Concepts.TrotterFormula.FiniteStrang.finite_strang_same_word_error_and_tariffs",
-          "note": "Gives second-order |t|^3 * const / r^2 error for the unitary Strang word; the open-system second-order diamond bound and the epsilon-dependent step count are not formalised."
+          "fqn": "Qatlib.Concepts.TrotterFormula.FiniteStrang.finite_strang_same_word_error_and_tariffs"
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/ShallowLind26/ShallowSim/ChannelTransfer.lean",
+          "fqn": "Qatlib.Papers.ShallowLind26.ShallowSim.ChannelTransfer.finiteDiamondNorm_pow_sub_le"
         }
       ],
       "rank": "C-",
-      "target": "Error-versus-step-rate bounds for the deterministic and randomised schemes and the induced dependence on M, t, Lambda and epsilon under the abstract channel-count model."
+      "target": "Verify error versus repetitions and the required precision budget for the open-system splittings, permutation averages and qDRIFT."
     },
     "circuit": {
       "boundary": "No circuit-level formalisation exists: neither the sampled-word ensembles of Algorithms 1-3, the controlled-swap routing of Lemmas 6-7, nor the label/dummy reprepared fork is represented, so even the exact convex-average semantics of the fork is absent.",
@@ -213,52 +216,47 @@
       "target": "Classical sampling of fresh independent words, and the exact two-branch and M-branch selector/dummy architectures with controlled swaps, tracing out of ancillas and per-step resets."
     },
     "math": {
-      "boundary": "Ordinary finite GKSL semigroup law, Kraus/CPTP, trace preservation, the exponential norm bound, finite diamond-norm algebra and deterministic first-order iteration survive. The bundled g1 KMS part is conditional on the additional same-jump equality; the new normal-form theorem shows that assumption forces a zero generator in finite dimension, so it is not general source KMS detailed-balance or positive-gap evidence. No randomized permutation/qDRIFT diamond-error theorem or trace-distance conversion is supplied.",
+      "boundary": "实际有限 CPTP 通道的幂差已按 N 倍单步 diamond 距离控制，任意有限参照的输出 trace-norm 不等式也具备。缺源文开放系统各随机单步展开和 diamond 余项。",
       "covered_by": [
         {
-          "coverage": "partial_support",
+          "coverage": "restricted",
           "file": "Qatlib/Concepts/LindbladFlow/GkslSemigroup/LindbladSemigroupCore.lean",
-          "fqn": "Qatlib.Concepts.LindbladFlow.GkslSemigroup.LindbladSemigroupCore.g1",
-          "note": "Ordinary semigroup, Kraus/CPTP, trace/density preservation and exponential norm bound are supporting infrastructure for the source. The KMS part is only conditional on KMSNormalForm; the new zero-map theorem establishes its restrictive same-jump boundary. It is not counted as general KMS detailed balance or nontrivial positive gap."
+          "fqn": "Qatlib.Concepts.LindbladFlow.GkslSemigroup.LindbladSemigroupCore.lindbladSemigroup_cptp"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Concepts/LindbladFlow/GkslSemigroup/LindbladSemigroupCore.lean",
-          "fqn": "Qatlib.Concepts.LindbladFlow.GkslSemigroup.LindbladSemigroupCore.lindbladSemigroup_cptp",
-          "note": "CPTP of T_t via an explicit Kraus decomposition, matching the physicality premise of the source's simulation analysis."
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/ShallowLind26/ShallowSim/ChannelTransfer.lean",
+          "fqn": "Qatlib.Papers.ShallowLind26.ShallowSim.ChannelTransfer.finiteDiamondNorm_pow_sub_le"
         },
         {
-          "coverage": "partial_support",
+          "coverage": "restricted",
           "file": "Qatlib/Concepts/SchattenDiamond/DiamondNorm/FiniteDiamondNorm.lean",
-          "fqn": "Qatlib.Concepts.SchattenDiamond.DiamondNorm.finiteDiamondNorm_algebra",
-          "note": "Triangle inequality, submultiplicativity and zero-characterisation of the finite diamond norm; these are exactly the telescoping/chain-rule inputs of Lemma 1 but only as norm algebra, without any channel-error conclusion."
+          "fqn": "Qatlib.Concepts.SchattenDiamond.DiamondNorm.finiteDiamondNorm_apply"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Concepts/LindbladFlow/GkslSemigroup/LindbladSemigroupCore.lean",
-          "fqn": "Qatlib.Concepts.LindbladFlow.GkslSemigroup.LindbladSemigroupCore.gkslEulerMap_iterate_error",
-          "note": "n-step Euler-iterate error ||E_h^n rho - T_{nh} rho|| <= n h^2 exp(...) ||rho||: a deterministic first-order analogue on density operators, in operator norm rather than diamond norm and without the paper's randomised words."
+          "fqn": "Qatlib.Concepts.LindbladFlow.GkslSemigroup.LindbladSemigroupCore.gkslEulerMap_iterate_error"
         }
       ],
       "rank": "C+",
-      "target": "Diamond-norm error of finite GKSL splittings, permutation-averaged randomised formulas and the QDRIFT channel, with CPTP ensemble semantics and the fixed-input trace-distance corollary."
+      "target": "Verify finite GKSL channel physicality, trace-norm transfer, the CPTP power bound, and deterministic and randomized simulation errors."
     },
     "resource": {
-      "boundary": "Only a unitary same-word Strang count is formalised. The open-system counts (M and 2M channels per repeat, 3M-2 primitives per qDRIFT step, N(2M+2) operations, M! permutation branching, classical sampler and selector-preparation costs) are not.",
+      "boundary": "已有闭系统的幺正 Strang 门词计数。源文计量开放系统成分通道与整寄存器控制交换，尚缺针对实际抽样字和重置网络的 M、2M、2M+2、3M−2 等计数。",
       "covered_by": [
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Concepts/TrotterFormula/FiniteStrang/FiniteStrangCommutatorConsumers.lean",
-          "fqn": "Qatlib.Concepts.TrotterFormula.FiniteStrang.finite_strang_same_word_error_and_tariffs",
-          "note": "Counts the same-word Strang schedule exactly (word length 2mr, each generator 2r times, price sum 2r * sum of per-generator prices); this is the pricing mechanism of the paper's tables, but applied to unitary gates only."
+          "fqn": "Qatlib.Concepts.TrotterFormula.FiniteStrang.finite_strang_same_word_error_and_tariffs"
         }
       ],
-      "rank": "C-",
-      "target": "Same-word elementary-channel and whole-register-swap counts, selector and dummy-register overheads, and the resulting abstract primitive counts and M-scaling."
+      "rank": "D",
+      "target": "Count elementary open-system channels, controlled register swaps and resets in the classical-sampling and forking implementations."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.22331/q-2026-09-03-2204",
@@ -306,6 +304,27 @@
         "locator": "PDF p. 18, Eq. (77) in the proof of Lemma 2"
       },
       "summary": "Eq. (77) prints the last falling-factorial factor as M - (s + 1) instead of M - (s - 1); the completion count of a fixed distinct word must be (M - s)! and the printed factor is inconsistent with it."
+    },
+    {
+      "assessment": {
+        "basis": "For x=tΓΩ/N the last bound of (121) is x² exp(x), while (122) uses x². For 0<x≤1, exp(x)>1. The upper bound x² exp(x)≤e x² recovers the constant stated in Theorem 5. A sufficient step choice from this derivation also enforces N≥tΓΩ.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c011",
+        "c019",
+        "c020"
+      ],
+      "classification": "boundary",
+      "id": "e003",
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2408.11683v3#page=25",
+          "https://arxiv.org/pdf/2408.11683v3#page=35"
+        ],
+        "locator": "arXiv:2408.11683v3, PDF pp. 23–26, Theorem 5 and Eqs. (121)–(126); pp. 34–35, Theorem 7 and Eqs. (144)–(145)."
+      },
+      "summary": "The qDRIFT proof drops exp(tΓΩ/N) between (121) and (122). Under tΓΩ/N ≤ 1 the available uniform factor from that estimate is e. The smaller constants in (123)–(126), (144) and the accompanying step budget do not follow from this bound."
     }
   ],
   "id": "RandLindblad24",
@@ -564,6 +583,20 @@
         "c004"
       ],
       "fqn": "Qatlib.Concepts.TrotterFormula.FiniteStrang.finite_strang_same_word_error_and_tariffs"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ShallowLind26.ShallowSim.ChannelTransfer.finiteDiamondNorm_pow_sub_le",
+      "note": "Lemma 1 的 CPTP 幂差界，在有限参照 diamond norm 下。"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.SchattenDiamond.DiamondNorm.finiteDiamondNorm_apply",
+      "note": "复用为 Eq. (15) 的正确 map-on-input 估计，保留输入 trace norm 因子。"
     }
   ],
   "title": "Faster Quantum Simulation Of Markovian Open Quantum Systems Via Randomisation",

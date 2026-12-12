@@ -45,13 +45,14 @@
     },
     {
       "aspects": [
+        "asymptotic",
         "circuit",
         "resource"
       ],
       "id": "c006",
       "kind": "proposition",
-      "locator": "Proposition 3",
-      "statement": "Proposition 3. For fixed p and L = t(p − 1), the quantum Fourier transform\nover RL admits an implementation to error ε in time polyp (t, log(1/ε))."
+      "locator": "p. 14, Proposition 3 and its proof",
+      "statement": "For fixed prime p and L = t(p−1), QFT over R_L admits error ε in time poly_p(t,log(1/ε)). The construction applies the basis map U_D followed by the positive Fourier transform on (ℤ/qℤ)^(p−1), q=p^t."
     },
     {
       "aspects": [
@@ -70,8 +71,8 @@
       ],
       "id": "c008",
       "kind": "lemma",
-      "locator": "Lemma 6 (from PSPn,L,p to PSPn,L−1,p)",
-      "statement": "Lemma 6 (from PSPn,L,p to PSPn,L−1,p ). Let n and L be positive inte-\ngers, with L ≥ 2. There exists a quantum algorithm which, given   Prr samples\n                                      r               n\nfrom PSPn,L,p denoted by (yi , |ψyi ⟩)i=1 with yi in RL satisfying i=1 yi = 0\nmod πR, is able to produce a sample from PSPn,L−1,p ."
+      "locator": "p. 17, Lemma 6, steps 1–3 and the phase rewrite, continued on p. 18",
+      "statement": "Given r phase samples at level L ≥ 2 whose labels sum to zero modulo π, translate the last r−1 registers by −j₁ and measure them. With x₁=0 the exponent separates as ∑ᵢ yᵢ λ_(xᵢ+j) = ∑ᵢ yᵢ λ_(xᵢ) + (∑ᵢ yᵢ ζ_p^(xᵢ)) λ_j. The resulting state gives a sample at level L−1."
     },
     {
       "aspects": [
@@ -166,20 +167,35 @@
       "target": "Thm. 3：ℓ=2^{Ω(log n log q)} 时 Algorithm 1 以常数成功概率在 2^{O(log n log q)} 时间、poly(n) 量子空间内解 CCP；Thm. 4 对任意素数幂 q 的 U-EDCP 给出同类界；Thm. 5 在 q=p^t、r=Ω(√κ)、q/r=Ω(√κ) 下给出 Gaussian S|LWE⟩ 的 2^{O(log² n)} 时间与 poly(n) 空间；Prop. 3 另给 QFT 的 poly_p(t, log(1/ε)) 实现。"
     },
     "circuit": {
-      "boundary": "Lean 只有 CCPSample、PhaseState、DCPSample 等数据结构，没有 QFT 酉算子、相位态制备、筛步或 Algorithm 1 的线路语义；PhaseState.amplitude 只是任意函数，尚未与 chiCoord(λ_j s) 连接。现有证据仅覆盖筛步所用的相位代数（ccp_phase_factor、sieve_sum_identity）与显式字符公式（chiProd_apply）。",
+      "boundary": "p=2、q=2ᵗ 时已有 U_D 后的单寄存器正相位 QFT。坐标字符给出平移因子，整环上的 λ 求和分离出引理 6 测后相位中依赖 j 的部分。尚缺 U_D、一般分圆商环及其降层、纠缠和测量分布的实现，未得到完整筛选电路。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.CycloSieve26.MainResults.ccp_phase_factor"
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_positive_matrix",
+          "note": "仅命题 3 证明中 p−1=1 的二幂阶 Fourier 子程序。"
         },
         {
-          "fqn": "Qatlib.Papers.CycloSieve26.MainResults.chiProd_apply"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/CycloSieve26/MainResults/CosetReduction.lean",
+          "fqn": "Qatlib.Papers.CycloSieve26.MainResults.ccp_phase_factor",
+          "note": "相位平移在坐标模型成立。"
         },
         {
-          "fqn": "Qatlib.Papers.CycloSieve26.MainResults.sieve_sum_identity"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/CycloSieve26/MainResults/CosetReduction.lean",
+          "fqn": "Qatlib.Papers.CycloSieve26.MainResults.chiProd_apply",
+          "note": "逐坐标的乘积字符。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/CycloSieve26/MainResults/CosetReduction.lean",
+          "fqn": "Qatlib.Papers.CycloSieve26.MainResults.sieve_sum_identity",
+          "note": "只在整环提升上分解指数，π 非零且不直接在商环中消去。"
         }
       ],
-      "rank": "D",
-      "target": "构造并验证：R_L 上的 QFT (Prop. 3)；CCP 样本到相位态的 QFT 变换 (Lemma 5)；张量积、标签平移 j_i ↦ j_i−j_1、测量后 r−1 个寄存器的筛步 (Lemma 6)；U-EDCP 到 PSP 的纠缠、D 矩阵换基、平移测量与 E={λ_j} 投影 (Lemma 10)；以及 Algorithm 1 的分层列表过程。"
+      "rank": "C",
+      "target": "实现命题 3 的换基及 Fourier 变换、引理 5 的相位样本制备、引理 6 的寄存器平移和测量、算法 1 的列表过程及引理 10 的投影。"
     },
     "math": {
       "boundary": "Lemma 4、Prop. 1 与 Prop. 2 的字符证据主要覆盖坐标模型 (Z/p)^L。Lean 不构造 Gal(Q(ζ_p)/Q)，Prop. 2(4) 只假设保迹环自同构；Prop. 2(5) 的 levelReduce 是丢最后坐标的投影，不是 π-adic 商映射；Prop. 4 按幂基坐标逐项陈述，等价于 R_q ≅ Z_q^{p−1} 的系数展开。原文迹字符、分圆商链、Lemma 2 与 Lemma 5–7/10、Prop. 5 及 Thm. 3–5 的完整证明仍待补。",
@@ -229,7 +245,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -289,13 +305,6 @@
       "aspects": [
         "math"
       ],
-      "id": "s007",
-      "statement": "For any finite family (y_i), labels (x_i) and shift j, Σ_i y_i λ_{x_i+j} = Σ_i y_i λ_{x_i} + (Σ_i y_i ζ_p^{x_i}) λ_j; this linearization is the algebraic step rewriting the post-measurement state as a PSP sample in Lemma 6."
-    },
-    {
-      "aspects": [
-        "math"
-      ],
       "id": "s008",
       "statement": "The mod-p additive character of a ∈ Z/pZ is trivial at the generator 1 exactly when a = 0, i.e. zmodC p a (1) = 1 ↔ a = 0."
     }
@@ -309,9 +318,11 @@
     },
     {
       "claims": [
-        "c005"
+        "c005",
+        "c007"
       ],
-      "fqn": "Qatlib.Papers.CycloSieve26.MainResults.ccp_phase_factor"
+      "fqn": "Qatlib.Papers.CycloSieve26.MainResults.ccp_phase_factor",
+      "note": "Character shift factorization in the coordinate group, supporting the phase extraction in Lemma 5. The cyclotomic quotient and the sampled state remain to be connected."
     },
     {
       "claims": [
@@ -518,14 +529,23 @@
       "fqn": "Qatlib.Papers.CycloSieve26.MainResults.proposition4"
     },
     {
-      "claims": [],
+      "claims": [
+        "c008"
+      ],
       "fqn": "Qatlib.Papers.CycloSieve26.MainResults.sieve_sum_identity",
-      "supplemental": "s007"
+      "note": "The exponent separation in step 3 is proved for integral-domain lifts with π ≠ 0 and natural indices. Descent to the quotient and measurement are separate obligations."
     },
     {
       "claims": [],
       "fqn": "Qatlib.Papers.CycloSieve26.MainResults.zmodC_one_eq_one",
       "supplemental": "s008"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_positive_matrix",
+      "note": "For p = 2 the Fourier factor after U_D is a single positive binary QFT. This does not implement U_D."
     }
   ],
   "title": "Cyclotomic Cosets: Hidden Subgroup and Quantum Sieving Algorithm for Prime-Power Moduli",

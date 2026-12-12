@@ -94,7 +94,9 @@
     },
     {
       "aspects": [
+        "math",
         "asymptotic",
+        "circuit",
         "resource"
       ],
       "id": "c011",
@@ -266,12 +268,29 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已证证据集中在留数引理、内层 LCU 代数、单点反例与三 gate 记账，没有任何 Big-O、查询计数或放大次数的定理。D 表示适用目标已按原文确认，但该维直接建设尚未开始，不是未知；相邻公开论文的 LCHS 结果不能替代本文特定离散级数与误差估计。",
-      "rank": "D",
-      "target": "固定原文的渐近目标：Lemma 3 的 N=O(log(1/ε1)(log(1/ε1)+a))、max|k'|=O(log(1/ε1))、Σ|c|=O(1)；Appendix C 与 LCHS 原/改进/optimal 方案的对应；Theorem 4-7 的 query 与初态制备复杂度（参数 αA、T、t、ε、r、ur、κ、||H||），方向均为上界。"
+      "boundary": "按式 (12) 的负号演化，有限分段连续耗散情形已给出 ρ=∫‖L‖ 下 O((ρ+log(1/δ))log(1/δ)) 项、对数频率与常数总权重的显式界。定理 4 的受限实现按 ν=‖u(T)‖/‖u₀‖ 计，固定估计因子时常值数据查询为 O((1+αT)log(2/(εν))/ν)，时变另乘 log(2+αT)+log(2/(εν))，制备查询为 O(1/ν)。仍须处理引理 3 印刷正号与式 (12) 负号、网格、输出范数信息与原文尺度的差异，并核对附录 C 和定理 5–7 的各自访问模型及参数。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.Cbmd26.Results.CBMD.fast_lcu_original_input",
+          "note": "有限分段连续耗散输入，负号 Dyson 约定，按 ρ=∫‖L‖ 给出截断误差、项数、频率、总权重。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.Cbmd26.Results.CBMD.static_cbmd_paper_theorem4",
+          "note": "常值 L+iH 的精确块编码及输出范数常数因子估计下，含成功标志、相位等价的归一态误差及两类查询。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.Cbmd26.Results.CBMD.dynamic_cbmd_paper_theorem4",
+          "note": "时变精确块编码、输出范数估计和加权网格误差≤εη/16 下的算法保证。"
+        }
+      ],
+      "rank": "C",
+      "target": "核对引理 3 的截断项数、频率及总权重，附录 C 的 LCHS 方案比较，定理 4–7 的矩阵查询与初态制备复杂度随时间、归一化、精度和条件数的变化。"
     },
     "circuit": {
-      "boundary": "已证：exact 输入投影编码下、左右不同 PREPARE 加一位 Bool selector 的修正内层，编码 ((√(1+s²)α)⁻¹)•sourceCombination s A；一般 J 项不同 PREPARE 的实际 vacuum sandwich 等于 Σ star(P j j0) Q j j0 • U j；并给出原印本同 P 电路在 A=i、s=1 时实际真空块为 0 的反例（声称块为 1/√2），排除近似误差解释。未证：外层 K 项 Pout/Sout 与 αout=Σ|wk|、⌈log2 K⌉ selector 与逐项 Vs 的 QSVT、ε0 近似输入与误差传播、受控 A/A† 的 query 词与编译、wave/Bessel/Airy patching 的线路实例。",
+      "boundary": "已证左右不同制备态的修正内层编码、一般双线性夹心和原印同态夹心反例。对精确输入、正输出范数估计和时变时额外的网格误差前提，已有一阶模拟的有效查询线路、成功标志和相位等价的条件输出保证。还缺按式 (8)–(9) 修正外层复权重后与各特殊函数 QSVT 子程序的完整衔接，近似输入误差亦未纳入。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -302,13 +321,23 @@
           "file": "Qatlib/Papers/ContourSim25/LcuCircuit/PrepareSandwich.lean",
           "fqn": "Qatlib.Papers.ContourSim25.LcuCircuit.actual_bilinear_sandwich",
           "note": "任意左右 PREPARE 的 vacuum sandwich 等于 Σ star(P j j0) Q j j0 • U j；给出复系数机制，不含 K 项归一化或逐项 QSVT。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.Cbmd26.Results.CBMD.static_cbmd_paper_theorem4",
+          "note": "常值 L+iH 的精确块编码及输出范数常数因子估计下，含成功标志、相位等价的归一态误差及两类查询。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.Cbmd26.Results.CBMD.dynamic_cbmd_paper_theorem4",
+          "note": "时变精确块编码、输出范数估计和加权网格误差≤εη/16 下的算法保证。"
         }
       ],
       "rank": "C+",
-      "target": "按原文的线路/接口目标：Eqs(4)-(7) 用 A 与 A† 的 LCU 在 1 个附加 ancilla 上编码 Ms=sH+L，归一化 αs=√(1+s²)αA；Eqs(8)-(9) 用 ⌈log2 K⌉ 位 selector、Pout（αout=Σ|wk|）与 Sout=Σ|k⟩⟨k|⊗Vsk 编码 f(A)/αout；每个 Vs 由次数 d 的 QSVT 多项式给出；wave/Bessel/Airy 用 bounded polynomial patching 处理负实轴。"
+      "target": "核对式 (4)–(9) 的 A、A† 内层组合与外层选择，定理 4 的模拟与放大线路及定理 5–7 的特殊函数 QSVT 实现。"
     },
     "math": {
-      "boundary": "已证：正向圆周上单个 simple pole 的矩阵值 Cauchy 公式（解析矩阵分子）；Eq(5) 的 sourceCombination 显式分解对任意有限矩阵成立；三次单位根平均对三的倍数幂的筛选（可求和与截断两版）。未证：一般简单闭 Γ、有限多极点或 meromorphic F 的留数求和（c001 的完整目标）、Eq(3) 的围道分解、无穷余项消失、Lemma 2/3 的级数与误差、wave/Bessel/Airy 的 entire 定义、IVP 解、留数级数、截断界与 QSVT 误差。",
+      "boundary": "已证显式正向 Jordan 围道上的有限矩阵留数公式、内层 Hermitian 分解及三次单位根筛选。在有限分段连续、L 半正定条件下，另有负号 Dyson 级数和截断误差定理。级数定理要求 ∫‖L‖≤2πa，强于式 (12) 前的 ‖∫L‖≤2πa。尚缺较弱条件下的论证、引理 3 正负号核对及波动、Bessel、Airy 各自原参数下的完整推导。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -339,13 +368,28 @@
           "file": "Qatlib/Papers/ContourSim25/AiryDyn/CubicProjection.lean",
           "fqn": "Qatlib.Papers.ContourSim25.AiryDyn.cubic_average_truncation",
           "note": "有限和版的三的倍数幂筛选；不含整个函数或增长阶结论。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.Cbmd26.Results.CBMD.matrix_residue_on_open",
+          "note": "正向分段 C¹ Jordan 围道，闭域的开邻域上逐项亚纯，边界解析，有限集合覆盖所有内部奇点。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.Cbmd26.Results.CBMD.matrix_series_original_input",
+          "note": "有限分段连续、L 半正定、辅助极点集非空且避开网格及 −i，另要求 ∫‖L‖≤2πa。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.Cbmd26.Results.CBMD.fast_lcu_original_input",
+          "note": "有限分段连续耗散输入，负号 Dyson 约定，按 ρ=∫‖L‖ 给出截断误差、项数、频率、总权重。"
         }
       ],
       "rank": "C",
-      "target": "固定 2511.10267v3 的数学目标：矩阵值留数定理（p7 Eq(1)）；由 A=iH+L 与辅助函数 h1,h2 的围道恒等式给出 f(A)=Σ实轴 Hermitian 样本+辅助极点项（pp7-8 Eqs(2)-(3)）；Lemma 2 的离散时间有序级数与无穷轮廓余项为零（p10 Eqs(12)-(13)）；Lemma 3 的快速收敛 LCU 级数（p11）；以及 wave/Bessel/Airy 的 IVP 解、entire 级数、留数级数与截断误差（Eqs(18)(20)-(21)、(25)-(29)、(33)-(37) 与 Appendix D-F）。"
+      "target": "核对矩阵值留数公式与围道分解、式 (5) 的 Hermitian 线性组合、引理 2–3 的时间有序级数和截断误差、定理 4 的条件输出态，以及波动、Bessel 和 Airy 方程的解、留数级数及近似误差。"
     },
     "resource": {
-      "boundary": "已证：scale s=√(1+s²) 严格正且平方为 1+s²；sourcePhase 单位模；修正内层编码归一化恰为 (√(1+s²)α)⁻¹；印本三 gate 子词真实记账 GateCount=3、QueryCount=0（该子词无 oracle query）。未证：αout=Σ|wk| 的 1-范数界与成功概率、Σ|cj|=O(1)、wave/Bessel/Airy 的系数权重与截断、amplitude amplification 次数 r 或 ur、selector ancilla 数 ⌈log2 K⌉、任何 Theorem 4-7 的端到端 query 计数。",
+      "boundary": "已证修正内层的归一化及原印三门子词的局部计数。对一阶精确输入，给定 η≤ν≤cη，常值和满足加权网格误差条件的时变实现均有实际制备与数据查询的期望上界、逐选择至多四倍相应预算和至少 1/8 成功概率。原文的通用选择寄存器位数、近似访问和定理 5–7 各自预言机、放大及成本范围仍需独立衔接。",
       "covered_by": [
         {
           "coverage": "full",
@@ -376,14 +420,24 @@
           "file": "Qatlib/Papers/ContourSim25/LcuCircuit/PhaseCounter.lean",
           "fqn": "Qatlib.Papers.ContourSim25.LcuCircuit.printedWord_resources",
           "note": "印本一位子词 GateCount=3、QueryCount=0；只是反例子词，不是算法成本。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.Cbmd26.Results.CBMD.static_cbmd_paper_theorem4",
+          "note": "常值 L+iH 的精确块编码及输出范数常数因子估计下，含成功标志、相位等价的归一态误差及两类查询。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.Cbmd26.Results.CBMD.dynamic_cbmd_paper_theorem4",
+          "note": "时变精确块编码、输出范数估计和加权网格误差≤εη/16 下的算法保证。"
         }
       ],
-      "rank": "C-",
-      "target": "按原文计费单位：对 A(t) block-encoding 的 query 数、|u0⟩ 制备 oracle 的 query 数、LCU 系数 1-范数与 amplitude amplification 次数。内层 αL1=√(1+s²)、αs=√(1+s²)αA（Eqs(5)-(7)）；外层 αout=Σ|wk| 与 ⌈log2 K⌉ selector（Eq(8)）；Lemma 3 要求 Σ|cj|=O(1)；wave Σ|dk|=O(log(at²))，Bessel/Airy 同型；Theorem 4-7 的 query/制备复杂度（Theorem 4：时变 O~(rαAT log²(1/ε))、常值 O~(rαAT log(1/ε))、Qprep=O(r)；Theorem 5/6：O(ur κ t log(||H||t)√(ur||H||log(||H||t)/ε))、Qprep=O(ur log(||H||t))；Theorem 7：O(ur κ t^{3/2}√||H|| log(ur t^{3/2}√||H||/ε))、Qprep=O(ur t^{3/2}√||H||)）。"
+      "rank": "C",
+      "target": "核对式 (5)–(9) 的内外层归一化与选择寄存器，快速级数和特殊函数的系数质量，以及定理 4–7 中制备初态和访问矩阵编码的次数及放大成本。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1088/2058-9565/ae7b7e",
@@ -878,6 +932,41 @@
         "c003"
       ],
       "fqn": "Qatlib.Papers.ContourSim25.LcuCircuit.unitary_prepare_bilinear_encoding"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Cbmd26.Results.CBMD.matrix_residue_on_open",
+      "note": "正向分段 C¹ Jordan 围道，闭域的开邻域上逐项亚纯，边界解析，有限集合覆盖所有内部奇点。"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.Cbmd26.Results.CBMD.matrix_series_original_input",
+      "note": "有限分段连续、L 半正定、辅助极点集非空且避开网格及 −i，另要求 ∫‖L‖≤2πa。"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.Cbmd26.Results.CBMD.fast_lcu_original_input",
+      "note": "有限分段连续耗散输入，负号 Dyson 约定，按 ρ=∫‖L‖ 给出截断误差、项数、频率、总权重。"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.Cbmd26.Results.CBMD.static_cbmd_paper_theorem4",
+      "note": "常值 L+iH 的精确块编码及输出范数常数因子估计下，含成功标志、相位等价的归一态误差及两类查询。"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.Cbmd26.Results.CBMD.dynamic_cbmd_paper_theorem4",
+      "note": "时变精确块编码、输出范数估计和加权网格误差≤εη/16 下的算法保证。"
     }
   ],
   "title": "Quantum Simulation of Non-Hermitian Special Functions and Dynamics via Contour-based Matrix Decomposition",

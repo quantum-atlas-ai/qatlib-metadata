@@ -81,17 +81,56 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No Lean statement covers sample counts, confidence bounds or dimension scaling; the formalized material is limited to algebraic single-shot dual-frame identities.",
-      "rank": "D",
-      "target": "The source bounds every single-shot score (Eq. (6)) and compares independent-sample mean with median-of-means, obtaining N of order range-squared times log(2/delta) over epsilon-squared, and shows that variance for tight rank-1 frames does not grow with dimension."
+      "boundary": "For finite invertible unitary ensembles the grouped median has a geometric tail. The centered moment-effect norm bounds the score variance. For positive block sizes with Lε² ≥ 4 Var and K ≥ 8 log(1/δ), the single-score median failure is at most δ. The general bounded-score sample mean, comparison of the two methods and uniform tight-frame dimension bound remain open.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.finite_ensemble_same_records_many_observables",
+          "note": "For a finite unitary ensemble with bijective map, K independent groups of L records give failure at most |Z|·3^⌊K/2⌋/2^K when Lε² dominates four times each centered moment-effect norm."
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.ensemble_variance_le",
+          "note": "For the finite physical record law the snapshot variance is at most the norm of the centered moment effect."
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.quarter_median_confidence",
+          "note": "For a finite record law and score, 4 Var ≤ Lε² and K ≥ 8 log(1/δ) suffice for median failure at most δ. Use the ensemble variance bound for the shadow scores."
+        }
+      ],
+      "rank": "C-",
+      "target": "Compare the sample mean and median of means at precision ε and failure probability δ, including the range or variance dependence in the ε⁻² log(2/δ) sample scale and the dimension dependence of tight measurements."
     },
     "circuit": {
-      "boundary": "No Lean statement covers measurement circuits, Haar/covariant averaging conventions or finite implementations; the formalized POVMs are abstract finite effects without an implementation model.",
-      "rank": "D",
-      "target": "The source identifies conjugated computational-basis projectors under a random unitary as a covariant measurement frame, matches the averaged map to the frame operator up to a factor d, and reads classical shadows as canonical dual elements."
+      "boundary": "For finite unitary ensembles the rotate–measure–undo leaves yield the conjugated projectors with the required weighted Born law and measurement map. Reconstruction assumes bijectivity. Haar integration and the general continuous-frame identification are missing.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.ensembleInstrument_actual_branch",
+          "note": "Each instrument branch acts by a weighted leaf of the rotate, measure and undo program."
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.finite_ensemble_actual_kraus_born",
+          "note": "The complete instrument gives p(U) times the Born probability of the conjugated basis projector."
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.finite_ensemble_measurement_channel_and_trace_adjoint",
+          "note": "For a finite probability-weighted unitary ensemble, forgetting the label gives the measurement map, which fixes the identity and is trace self-adjoint."
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.finite_ensemble_inverse_snapshot_reconstruction",
+          "note": "Bijectivity of the finite measurement map gives trace-one Hermitian snapshots with the required expectation."
+        }
+      ],
+      "rank": "C",
+      "target": "Relate random rotation and computational-basis measurement to the covariant frame and its inverse snapshots under the measure conventions of Section VI, Eqs. (38)–(41)."
     },
     "math": {
-      "boundary": "Formalized evidence covers the faithful-reference all-positive branch (0 < p i) and a one-dimensional two-outcome split-scalar POVM. Unitary-averaged canonical estimators, tight-frame and 3-design variance bounds, rescaling/generalized-inverse cases and the optimization half of Appendix C are not represented.",
+      "boundary": "The positive-probability weighted dual reconstructs arbitrary density inputs and has the inverse-frame second moment. The zero-observable example limits the converse. For finite unitary ensembles with invertible map the inverse snapshots and worst second moment are established. General optimality, the tight-frame averages, the full design bounds and continuous-measure cases remain open.",
       "covered_by": [
         {
           "coverage": "full",
@@ -124,19 +163,51 @@
         {
           "coverage": "restricted",
           "fqn": "Qatlib.Papers.GenFrameShad23.MainResults.zero_observable_score_boundary"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.finite_ensemble_inverse_snapshot_reconstruction",
+          "note": "Bijectivity of the finite measurement map gives trace-one Hermitian snapshots with the required expectation."
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.finite_ensemble_second_moment_spectral_maximum",
+          "note": "The worst second moment equals the positive moment-effect norm for a finite invertible ensemble and Hermitian observable."
         }
       ],
-      "rank": "B+",
-      "target": "Dual-frame reformulation of linear unbiased state and observable estimators for finite informationally complete POVMs: state-dependent weights are inverse Born probabilities, the dual is built from the weighted frame inverse, reconstruction sums the Born-weighted dual coefficients, and the weighted dual second moment is identified with that inverse."
+      "rank": "C",
+      "target": "Derive the dual-frame and minimum-variance estimators, averaged and statewise variance bounds for tight frames and 3-designs, and the relation of randomized shadows to canonical duals (Sections II–VI and Appendices B–F)."
     },
     "resource": {
-      "boundary": "No outcome-count, gate-cost or storage theorem is formalized; the library contains a generic finite frame and a one-dimensional two-outcome POVM with no cost model.",
-      "rank": "D",
-      "target": "The source argues that for tight rank-1 frames the number of samples needed for bounded rank-1 observables does not grow with the state dimension, counting outcomes and copies."
+      "boundary": "For a finite invertible ensemble the grouped estimator has a verified failure bound on K groups of L samples, and the same index set has K·L fresh records and measurements. This restricted accounting leaves the general sample-mean budget and the tight-frame dimension-independent guarantee open.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.finite_ensemble_same_records_many_observables",
+          "note": "For a finite unitary ensemble with bijective map, K independent groups of L records give failure at most |Z|·3^⌊K/2⌋/2^K when Lε² dominates four times each centered moment-effect norm."
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.ensemble_grouped_actual_resources",
+          "note": "The grouped record implementation has K·L fresh records and K·L measurements. The extra implementation-specific gates are outside the paper's sample claim."
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.ensemble_variance_le",
+          "note": "For the finite physical record law the snapshot variance is at most the norm of the centered moment effect."
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.quarter_median_confidence",
+          "note": "For a finite record law and score, 4 Var ≤ Lε² and K ≥ 8 log(1/δ) suffice for median failure at most δ. Use the ensemble variance bound for the shadow scores."
+        }
+      ],
+      "rank": "C-",
+      "target": "Count independent outcomes and copies sufficient for a target error and confidence, including dimension-independent sampling for bounded rank-one targets in tight rank-one frames."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/prxquantum.4.040328",
@@ -542,6 +613,70 @@
         "c005"
       ],
       "fqn": "Qatlib.Papers.GenFrameShad23.MainResults.zero_observable_score_boundary"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.finite_ensemble_measurement_channel_and_trace_adjoint",
+      "note": "For a finite probability-weighted unitary ensemble, forgetting the label gives the measurement map, which fixes the identity and is trace self-adjoint."
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.finite_ensemble_actual_kraus_born",
+      "note": "The complete instrument gives p(U) times the Born probability of the conjugated basis projector."
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.ensembleInstrument_actual_branch",
+      "note": "Each instrument branch acts by a weighted leaf of the rotate, measure and undo program."
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.finite_ensemble_inverse_snapshot_reconstruction",
+      "note": "Bijectivity of the finite measurement map gives trace-one Hermitian snapshots with the required expectation."
+    },
+    {
+      "claims": [
+        "c003",
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.finite_ensemble_second_moment_spectral_maximum",
+      "note": "The worst second moment equals the positive moment-effect norm for a finite invertible ensemble and Hermitian observable."
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.finite_ensemble_same_records_many_observables",
+      "note": "For a finite unitary ensemble with bijective map, K independent groups of L records give failure at most |Z|·3^⌊K/2⌋/2^K when Lε² dominates four times each centered moment-effect norm."
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.ensemble_grouped_actual_resources",
+      "note": "The grouped record implementation has K·L fresh records and K·L measurements. The extra implementation-specific gates are outside the paper's sample claim."
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.ensemble_variance_le",
+      "note": "For the finite physical record law the snapshot variance is at most the norm of the centered moment effect."
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.quarter_median_confidence",
+      "note": "For a finite record law and score, 4 Var ≤ Lε² and K ≥ 8 log(1/δ) suffice for median failure at most δ. Use the ensemble variance bound for the shadow scores."
     }
   ],
   "title": "Shadow tomography on general measurement frames",

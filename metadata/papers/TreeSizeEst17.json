@@ -8,9 +8,10 @@
   "claims": [
     {
       "aspects": [
-        "asymptotic",
         "math",
-        "resource"
+        "asymptotic",
+        "resource",
+        "circuit"
       ],
       "id": "c001",
       "kind": "lemma",
@@ -300,20 +301,48 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "唯一已证的缩放是 Lemma 3 的每步代价 O(d) 与 O(d log V)；总量层面全缺：Lemma 1 的重复次数只有定义，未与单次估计代价相乘；Lemma 8/10/26 的递归与求和、Theorem 7 的 log T₁ 因子、Theorem 9 的指数选择均未形式化。另有定义保真度疑点：lemmaOneRepetitions 取 t = ⌈(1/C)·log²(1/ε_min)⌉，而 §4 的并集界 (1−C)^t ≤ ε_min/2 只给出 t = (1/C)·ln(2/ε_min)，Lemma 1 的 log² 因子来自 t 与单次估计的 log(2t/ε_min) 相乘，按现定义只能得到 log³ 量级。",
+      "boundary": "仅由一次标准相位估计跨过 D。M≥2 时，一个 1/M 周期相位窗在本征态上有至少 8/π² 的核质量，对应受控 U 调用 M−1 次。未完成高置信度放大、最小绝对相位抽取、弧度换算与 DAG 查询桥接。递归求和和两个应用的总界仍缺。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.TreeSizeEst17.MainResults.source_lemma_three"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpectralReadout/OffGridPhaseReadout.lean",
+          "fqn": "Qatlib.Concepts.SpectralReadout.OffGridPhaseReadout.counted_offgrid_qpe_clean_flag",
+          "note": "已给定 controlled-U 的相位估计词，含工作位清零与 M−1 次查询。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpectralReadout/OffGridPhaseReadout.lean",
+          "fqn": "Qatlib.Concepts.SpectralReadout.OffGridPhaseReadout.offgrid_qpe_eigen_and_spectral_law",
+          "note": "相位单位为周，正交本征态混合按系数模平方加权。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpectralReadout/OffGridPhaseReadout.lean",
+          "fqn": "Qatlib.Concepts.SpectralReadout.OffGridPhaseReadout.offgrid_phase_window_probability",
+          "note": "1/M 窗内单本征相位核质量下界，不保证单次抽中最小相位。"
         }
       ],
       "rank": "C-",
-      "target": "固定 v3 的复杂度上界：Theorem 2 的 O(√(nT₀)·d·δ^(−1.5)·log²(1/ε)) 次黑箱查询；Theorem 7 的 O(n√(nT)·log²(n log T₁/ε)) 次查询（T 为经典回溯 A 实际访问的节点数，T₁ 为规模上界）；Theorem 9 的 O(T^(1/2+δ)) 时间（由 Lemma 26 的递归界取 c ≥ 1/(2δ)）。"
+      "target": "核验受控 U 的最小相位估计费用及 DAG、回溯、AND–OR 计算的总复杂度，保留深度、最大度、规模上界、精度及失败率依赖。"
     },
     "circuit": {
-      "boundary": "零证据。现有模块只有标量代价定义，其自述不构造量子行走、图结构或测量运行时；仓库中没有 Qubit、寄存器、门词或 unitary 语义可承载 §5 的构造，DAG/树模型本身及反射空间 H_A/H_B 也未定义，故寄存器级线路、门序列与相位估计线路均未形式化。",
-      "covered_by": [],
-      "rank": "D",
-      "target": "固定 v3 §5（p. 12–13）的寄存器级构造：寄存器 H1 存 A 侧顶点 u、H2 存 B∪{v_{V+1}} 侧端点 w、H3 取值 |0⟩…|d+1⟩；实现 D′_u 的三步（查询 d(u),d′(u) 与邻居 w_j,w′_j；U_j: |w_j⟩|w_j⟩|0⟩ ↦ |w_j⟩|0⟩|j⟩ 经 XOR—条件加法—反向 XOR；扩散 D = U_ψ(I−2|0⟩⟨0|)U_ψ⁻¹ 遍历 d_in+d_out 的 d 种取值与是否 u=v₁ 两种情形），在 u=v₁ 时附加 |v_{V+1}⟩|0⟩ ↦ |0⟩|d_in+d_out+1⟩，最后按 R_A = ⊕_{v∈V_A} D_v、R_B = |e_{T+1}⟩⟨e_{T+1}| + ⊕_{v∈V_B} D_v 组装，语义为 §3.2 的反射，门预算 O(d log V)。"
+      "boundary": "已给定受控 U 时，标准 QPE 词从零时钟和干净标志位出发，复原标志并输出相位寄存器，正交本征展开给出读数分布。未实例化 U=R_B R_A，缺附加根边、邻居置换、局部扩散与逆算，也缺多次取最小值。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpectralReadout/OffGridPhaseReadout.lean",
+          "fqn": "Qatlib.Concepts.SpectralReadout.OffGridPhaseReadout.counted_offgrid_qpe_clean_flag",
+          "note": "已给定 controlled-U 的相位估计词，含工作位清零与 M−1 次查询。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpectralReadout/OffGridPhaseReadout.lean",
+          "fqn": "Qatlib.Concepts.SpectralReadout.OffGridPhaseReadout.offgrid_qpe_eigen_and_spectral_law",
+          "note": "相位单位为周，正交本征态混合按系数模平方加权。"
+        }
+      ],
+      "rank": "C",
+      "target": "在 R_B R_A 上做最小相位估计，按 §5 在 H₁、H₂、H₃ 中查度数和邻居、重排、扩散、逆算，再装成局部反射的直和。"
     },
     "math": {
       "boundary": "已完整证明 Lemma 16 的逆平方相位夹逼与 Lemma 22 的交叉 Gram 恒等式，并给出 Lemma 13 两项的实欧氏空间形式；Lemma 14/15 的逐点与谱界只在把 Lemma 23 和 Corollary 2 作为假设时成立，Lemma 5 的标量部分成立但谱夹逼 (11) 与 λ_K = sin⁻²(θ/2) 的识别未证。反射乘积的谱分解与最小正相位识别、Lemma 1、4、19–21、Cor 1–2、Lemma 23 及 Theorem 2 的端到端正确性仍待证明。",
@@ -359,24 +388,21 @@
       "target": "在固定 v3 §2.1 的树/DAG 黑箱模型（给定根 r；查询返回 d(v) 与第 i 个孩子；深度上界 n；最大总度 d）下证明 Theorem 2 的 δ-正确性链：Lemma 1 的相位估计成功保证、Lemma 13 的 1-特征空间、Lemma 19–21/Cor 1–2 的基本矩阵与电网络界、Lemma 23 的 K = diag(a)(N − d₁⁻¹J)diag(a)、Lemma 4 的 ⟨e_{T+1}|q₂⟩ ≥ 2/3，以及 Lemma 5 的相位—规模转换 1/(α²sin²(θ̂/2)) ∈ [(1−δ)T,(1+δ)T]。"
     },
     "resource": {
-      "boundary": "source_lemma_three 只把两个已声明的代价函数做常数放缩（d+2 ≤ 3d；d·log V ≤ 1·d·log V），并非从实际 oracle 词或门序列计数，只覆盖预算算术这一受限部分。重复次数定义 lemmaOneRepetitions 未被证明与所需成功概率相符，且在 C=1 时给出零上界（repetition_bound_false）而实际重复次数为正（repetitions_positive）。Theorem 2/7 的总查询账本、O(log T₀) 非查询变换的逐查询摊销、Lemma 8/10/26 的子例程账本以及 δ_min = δ^1.5/(24√(3nT₀)) 的代换均未形式化。",
+      "boundary": "仅单次相位词的 M−1 次受控 U 和 2(M−1)+2 个宏门有实际计数。d+2 仅描述向前读取度数和邻居，§5 还要求逆算。高置信度重复、每次受控反射的黑箱成本、查询外变换和全程资源尚缺。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.TreeSizeEst17.MainResults.source_lemma_three"
-        },
-        {
-          "fqn": "Qatlib.Papers.TreeSizeEst17.MainResults.repetition_bound_false"
-        },
-        {
-          "fqn": "Qatlib.Papers.TreeSizeEst17.MainResults.repetitions_positive"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpectralReadout/OffGridPhaseReadout.lean",
+          "fqn": "Qatlib.Concepts.SpectralReadout.OffGridPhaseReadout.counted_offgrid_qpe_clean_flag",
+          "note": "已给定 controlled-U 的相位估计词，含工作位清零与 M−1 次查询。"
         }
       ],
       "rank": "C-",
-      "target": "固定 v3 的计费口径：§5 每次局部扩散 D′_u 至多 d+2 次 oracle 调用（2 次取 d(u),d′(u) + 至多 d 次取邻居），每个 U_j 需 O(log V) 门、共 O(d) 个，故 R_A/R_B 为 O(d) 查询 + O(d log V) 非查询门（Lemma 3）；每个查询另加 O(log T₀) 次非查询变换（Theorem 2）；Algorithm 1 总计 O(√(nT₀)·d·δ^(−1.5)·log²(1/ε)) 次查询；Theorem 7 总计 O(n√(nT)·log²(n log T₁/ε)) 次查询。原文未声明 T-count、物理量子位或容错/工期账本。"
+      "target": "分别计受控 U 调用、局部反射的进出边 oracle、O(d log V) 非查询门和算法递归总费用。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -706,6 +732,27 @@
         "c019"
       ],
       "fqn": "Qatlib.Papers.TreeSizeEst17.MainResults.transpose_leftIncidence_mul_rightIncidence"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.SpectralReadout.OffGridPhaseReadout.counted_offgrid_qpe_clean_flag",
+      "note": "已给定 controlled-U 的相位估计词，含工作位清零与 M−1 次查询。"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.SpectralReadout.OffGridPhaseReadout.offgrid_qpe_eigen_and_spectral_law",
+      "note": "相位单位为周，正交本征态混合按系数模平方加权。"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.SpectralReadout.OffGridPhaseReadout.offgrid_phase_window_probability",
+      "note": "1/M 窗内单本征相位核质量下界，不保证单次抽中最小相位。"
     }
   ],
   "title": "Quantum algorithm for tree size estimation, with applications to backtracking and 2-player games",

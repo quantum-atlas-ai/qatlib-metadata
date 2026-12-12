@@ -209,11 +209,20 @@
       "id": "c022",
       "locator": "Section 3, first paragraph (definition of α_p preceding Lemma 3.1)",
       "statement": "Let p be an (A,ℓ)-distribution with |A| = d. Define α_p as the element α ∈ A for which Pr_{u∼p}[ℓ(u) = α] is maximal, breaking a tie arbitrarily. Then α_p ∈ A and Pr[ℓ(u) = α] ≤ Pr[ℓ(u) = α_p] for every α ∈ A; α_p is the most likely ℓ-value and satisfies Pr[ℓ(u) = α_p] ≥ 1/d."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c023",
+      "locator": "arXiv:1806.09660v1, §4 standard preprocessing, PDF pp. 12–13",
+      "statement": "With an injective hiding map f and oracle f_s(v,h)=f(v−hs), measuring the oracle output in a uniform superposition yields the fiber state at w. The position QFT yields uniform u, with the remaining label register in the phase state φ_s^u up to an overall phase."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已形式化：Theorem 1.6/Corollary 4.2 的指数因子装配 —— polyTimeBudget·(q/r)^{n+k} ≤ C·2^d·(log₂q+1)^d·n^{d+2c(k+1)}（fourierSampling_time_bound 与其 eventual 版本）、r/q = 1−Ω(log n/n) 时的 (q/r)^{n+k} ≤ n^{2c}（geometric_decay_bound）与 Corollary 4.2 的显式时间界，以及 N ≤ (n+d)^{3d} 的算术界。未形式化：Theorem 1.3/1.5/5.7 的完整样本与时间累计；polyTimeBudget 仍是模板定义，poly(n) 前置因子未被约束；Theorem 5.7 的 Õ 记号与 (n+q)^{O((q−r)²)} 未装配。",
+      "boundary": "已证明在 1−r/q≤C log n/n 时重复因子的多项式上界、带显式 log q 因子的总时间模板及 LFS 参数的算术界。Corollary 4.2 原印 Ω 方向见勘误。HMS 的捆绑态测量、制备和每轮真实成本，以及 LFS/HMS 的样本与总时间定理仍缺。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -247,10 +256,10 @@
         }
       ],
       "rank": "C",
-      "target": "核对 Theorem 1.3 的 sample (n+d)^{O(d)}、time poly(log q,(n+d)^d)；Corollary 3.3 的 poly(n) sample 与 poly(n,log q) time；Theorem 1.6 的 O(poly(n)(q/r)^{n+O(1)})；Corollary 4.2 在 r/q = 1−Ω(log n/n) 下的 poly(n)；Theorem 1.5/5.7 的 sample Õ(n^{c+1}q^{c²+1})、time Õ(n^{c+1}q^{c²+3})（c = q−r）；Corollary 5.8 的 efficient。"
+      "target": "核对 Theorem 1.3 的 sample (n+d)^{O(d)}、time poly(log q,(n+d)^d)；Corollary 3.3 的 poly(n) sample 与 poly(n,log q) time；Theorem 1.6 的 O(poly(n)(q/r)^{n+O(1)})；Corollary 4.2 在 r/q = 1−O(log n/n)，见 Corollary 4.2 勘误 下的 poly(n)；Theorem 1.5/5.7 的 sample Õ(n^{c+1}q^{c²+1})、time Õ(n^{c+1}q^{c²+3})（c = q−r）；Corollary 5.8 的 efficient。"
     },
     "circuit": {
-      "boundary": "The arbitrary approximate basis-extension synthesis, its precision cost, and the broadest false-acceptance regime remain open.",
+      "boundary": "已证明对给定均匀振幅的理想查询输出测量及 QFT 纤维语义，以及给定酉测量基下的投影、理想 YES 和密集标签 NO 界。仍缺 Claim 5.4 对任意目标子空间的近似基合成及误差、低密度标签的 NO 界、与恢复算法的组合。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -275,13 +284,25 @@
           "file": "Qatlib/Papers/LinFuncSubset18/MainResults/PhaseTest.lean",
           "fqn": "Qatlib.Papers.LinFuncSubset18.MainResults.phase_no_dense",
           "note": "At most one-quarter false acceptance under the stated dense-domain inequality."
+        },
+        {
+          "coverage": "full",
+          "file": "Qatlib/Papers/LinFuncSubset18/MainResults/HmsReadout.lean",
+          "fqn": "Qatlib.Papers.LinFuncSubset18.MainResults.fiber_qft",
+          "note": "After the position Fourier kernel the retained label has the source phase, up to the common readout-dependent phase."
+        },
+        {
+          "coverage": "full",
+          "file": "Qatlib/Papers/LinFuncSubset18/MainResults/HmsReadout.lean",
+          "fqn": "Qatlib.Papers.LinFuncSubset18.MainResults.fiber_readout_weight",
+          "note": "For a nonempty label set the probability of each Fourier position is 1/q^n."
         }
       ],
-      "rank": "B",
+      "rank": "C",
       "target": "核对 §4 的 HMS 预处理线路：制备 q^{-n/2}r^{-1/2}Σ_{v,h}|v⟩|h⟩，查询 f_s，测量 l 个输出 qubit 得 ψ^w_s，对 Z_q^n 做 QFT 并测量 u 得 (u,φ^u_s)；§5.3 的 (V,V⊥) 测量：用 U_W:|i⟩↦|w_i⟩ 把 V 的标准正交基写入计算基后测计算基，Claim 5.4 给出 Õ(q²) 实现；Lemma 5.6 的 (V_t,V_t⊥) 测量。"
     },
     "math": {
-      "boundary": "已形式化：Definition 1.1 的四个结构性质（AffineDistribution.nonneg/total/symmetric/support_mem）、α_p 的成员性与极大性（mostLikelyValue_mem/max）、ℓ 与 linearPoly 求值一致（eval_linearPoly）。未形式化：Lemma 2.4、Lemma 3.1、Theorem 3.2/1.3、Lemma 5.1/5.2/5.6 及 Theorem 5.7/1.5/1.6 的数学内容。affine_bad 只说明退化边界 d=q=2 处‘逐点消失 ⇒ 整除’为假，Lemma 2.4 此时空真、Lemma 3.1 的 d<q 前提不成立，故不构成 Lemma 2.4 的覆盖。",
+      "boundary": "已证明 (A,ℓ)-分布与最大质量值的性质、线性多项式求值、HMS 查询测量纤维与位置 Fourier 读出，以及给定测量基时 Lemma 5.6 的理想 YES 和密集标签 NO 界。缺仿射 Schwartz–Zippel、抽样后整除及恢复证明、行列式和保留概率的推导，以及 HMS 高概率端到端正确性。退化 d=q=2 的补充反例处在 Lemma 3.1 假设之外。",
       "covered_by": [
         {
           "coverage": "full",
@@ -326,17 +347,41 @@
           "note": "α_p 的极大性，不证唯一性。"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/LinFuncSubset18/MainResults/AffineLimit.lean",
-          "fqn": "Qatlib.Papers.LinFuncSubset18.MainResults.affine_bad",
-          "note": "仅界定退化边界 d=q=2，约束后续形式化必须带 d<q 与概率，不覆盖 Lemma 2.4。"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/LinFuncSubset18/MainResults/HmsReadout.lean",
+          "fqn": "Qatlib.Papers.LinFuncSubset18.MainResults.measured_fiber",
+          "note": "An injective hiding map selects the fiber v=w+h·s from the uniform input amplitudes."
+        },
+        {
+          "coverage": "full",
+          "file": "Qatlib/Papers/LinFuncSubset18/MainResults/HmsReadout.lean",
+          "fqn": "Qatlib.Papers.LinFuncSubset18.MainResults.fiber_qft",
+          "note": "After the position Fourier kernel the retained label has the source phase, up to the common readout-dependent phase."
+        },
+        {
+          "coverage": "full",
+          "file": "Qatlib/Papers/LinFuncSubset18/MainResults/HmsReadout.lean",
+          "fqn": "Qatlib.Papers.LinFuncSubset18.MainResults.fiber_readout_weight",
+          "note": "For a nonempty label set the probability of each Fourier position is 1/q^n."
+        },
+        {
+          "coverage": "full",
+          "file": "Qatlib/Papers/LinFuncSubset18/MainResults/PhaseTest.lean",
+          "fqn": "Qatlib.Papers.LinFuncSubset18.MainResults.phase_yes",
+          "note": "The correct candidate's ideal test accepts with probability one."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/LinFuncSubset18/MainResults/PhaseTest.lean",
+          "fqn": "Qatlib.Papers.LinFuncSubset18.MainResults.phase_no_dense",
+          "note": "At most one-quarter false acceptance under the stated dense-domain inequality."
         }
       ],
       "rank": "C",
       "target": "核对 Definition 1.1 的 (A,ℓ)-distribution（ℓ-对称、ℓ-image ⊆ A、非负、总和 1）；α_p 的定义、成员性与极大性；线性函数与其齐次线性多项式表示的对接；Lemma 2.4 的仿射 Schwartz–Zippel 界 Pr_{u∼V_α}[g(u)=0] ≤ d/q；Lemma 3.1 的‘N 个样本后零多项式必被 ℓ−α_p 整除’概率 ≥ 1/2；Theorem 3.2/1.3 的 LFS 恢复正确性；Lemma 5.1/5.2/5.6 的 det 下界、测量结果与 YES 概率；Theorem 5.7/1.5/1.6 的 HMS 正确性。"
     },
     "resource": {
-      "boundary": "已形式化：N ≤ (n+d)^{3d} 的计数界（choose_d_sq_log_bound）、polyTimeBudget·(q/r)^{n+k} 的显式上界（fourierSampling_time_bound 与 eventual 版本）、(q/r)^{n+k} ≤ n^{2c}（geometric_decay_bound）。未形式化：RandomizedProcedure.time 是自由 ℕ 账本，未与测量次数、QFT 或 oracle 调用绑定；Proposition 5.5 的保留概率与测量成本、Theorem 5.7 的样本/时间累计、Theorem 1.3 的 poly(log q,(n+d)^d) 时间界均未装配。",
+      "boundary": "已证明源样本参数组合的上界，以及在 1−r/q≤C log n/n 时重复因子及时间模板的上界。缺实际使用该样本量的恢复保证、QFT 与 oracle 访问计数、Claim 5.4 近似测量费用、Proposition 5.5 的保留率和 Theorem 5.7 的总账。模板的前置费用仍为参数。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -362,11 +407,47 @@
     }
   },
   "coverage_review": {
-    "library_commit": "55d2a079bdf4e0a483878e4af841c581c4ed6021",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "note": "Assessed against the fixed paper and the exact compiled library. Scope and open parts are recorded for each dimension.",
     "status": "reviewed"
   },
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "The estimate of (r/q)^(n+O(1)) from below requires 1−r/q≤C log n/n. For the admissible q=4, r=2 and H={0,1}, the printed hypothesis holds but the repetition factor used in the proof is exponential. This refutes the asserted polynomial bound from this estimate alone. The corrected density condition is 1−r/q=O(log n/n).",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c008"
+      ],
+      "classification": "typo",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/LinFuncSubset18/MainResults/FourierSampling/RuntimeComparison.lean",
+          "fqn": "Qatlib.Papers.LinFuncSubset18.MainResults.FourierSampling.half_gap_satisfies_printed_lower_bound"
+        },
+        {
+          "file": "Qatlib/Papers/LinFuncSubset18/MainResults/FourierSampling/RuntimeComparison.lean",
+          "fqn": "Qatlib.Papers.LinFuncSubset18.MainResults.FourierSampling.half_gap_repetition_not_polynomial"
+        },
+        {
+          "file": "Qatlib/Papers/LinFuncSubset18/MainResults/FourierSampling/RuntimeComparison.lean",
+          "fqn": "Qatlib.Papers.LinFuncSubset18.MainResults.FourierSampling.corollary4_2_time_bound"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1806.09660v1"
+        ],
+        "locator": "arXiv:1806.09660v1, §4, PDF p. 13, Corollary 4.2 and preceding estimate"
+      },
+      "summary": "Corollary 4.2 prints a lower bound on the density gap, while its proof uses an upper bound."
+    }
+  ],
   "id": "LinFuncSubset18",
   "relations": [
     {
@@ -516,7 +597,7 @@
         "locator": "Theorem 1.6; Corollary 4.2"
       },
       "id": "s003",
-      "statement": "At the constant half gap r/q = 1/2 the Fourier-sampling repetition factor is (q/r)^{n+O(1)} = 2^{n+O(1)}, which exceeds C·n^d for every constant C and d once n is large. Hence the bound of Theorem 1.6 does not by itself give polynomial time in this regime, consistent with Corollary 4.2 requiring 1 − r/q = Ω(log n / n)."
+      "statement": "At the constant half gap r/q=1/2 the repetition factor 2^n exceeds any eventual polynomial bound. This gap meets the lower bound printed in Corollary 4.2 and lies outside the upper-gap condition used in its proof."
     },
     {
       "aspects": [
@@ -537,30 +618,6 @@
       },
       "id": "s005",
       "statement": "Over F_2 with n = 2, take ℓ(x) = x_0 (nonzero) and g = x_1^2 − x_1. Then g vanishes at every u with ℓ(u) = 0, yet ℓ does not divide g. So the exact statement 'pointwise vanishing on the zero set implies divisibility' fails at the degenerate boundary d = q = 2, where Lemma 2.4 is vacuous (d/q = 1) and the hypothesis d < q of Lemma 3.1 fails; this does not contradict the paper."
-    },
-    {
-      "aspects": [
-        "math"
-      ],
-      "id": "s006",
-      "scope": "Auxiliary result for the formal construction, with the premises in the compiled declaration.",
-      "statement": "At frequency `u`, the reduced label state carries the phase of `(u,h·s)`\nand the observed input fiber contributes the same global phase to every label."
-    },
-    {
-      "aspects": [
-        "math"
-      ],
-      "id": "s007",
-      "scope": "Auxiliary result for the formal construction, with the premises in the compiled declaration.",
-      "statement": "The Born weight of each position outcome is `1/q^n`, with nonempty label set.\nThe label register is retained when the position is measured."
-    },
-    {
-      "aspects": [
-        "math"
-      ],
-      "id": "s008",
-      "scope": "Auxiliary result for the formal construction, with the premises in the compiled declaration.",
-      "statement": "The measured oracle value selects the unique position `w+h·s` in label\n`h` when the underlying hiding function is injective, as in §4."
     }
   ],
   "theorem_bindings": [
@@ -672,14 +729,18 @@
       "fqn": "Qatlib.Papers.LinFuncSubset18.MainResults.basis_readout"
     },
     {
-      "claims": [],
+      "claims": [
+        "c023"
+      ],
       "fqn": "Qatlib.Papers.LinFuncSubset18.MainResults.fiber_qft",
-      "supplemental": "s006"
+      "note": "After the position Fourier kernel the retained label has the source phase, up to the common readout-dependent phase."
     },
     {
-      "claims": [],
+      "claims": [
+        "c023"
+      ],
       "fqn": "Qatlib.Papers.LinFuncSubset18.MainResults.fiber_readout_weight",
-      "supplemental": "s007"
+      "note": "For a nonempty label set the probability of each Fourier position is 1/q^n."
     },
     {
       "claims": [],
@@ -692,9 +753,11 @@
       "supplemental": "s005"
     },
     {
-      "claims": [],
+      "claims": [
+        "c023"
+      ],
       "fqn": "Qatlib.Papers.LinFuncSubset18.MainResults.measured_fiber",
-      "supplemental": "s008"
+      "note": "An injective hiding map selects the fiber v=w+h·s from the uniform input amplitudes."
     },
     {
       "claims": [

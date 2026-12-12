@@ -24,7 +24,7 @@
       ],
       "id": "c002",
       "locator": "Section 2.3 and Lemma 20, pp. 11–12, 19–20",
-      "statement": "Matrix queries return one pair weight; array queries return the neighbor and weight of a legal slot. A crossing-block response masks the original value on the supplied partition."
+      "statement": "The matrix oracle XORs the pair weight into an answer register. At a legal neighbor slot the array oracle adds the encoded neighbor modulo n and XORs its weight. In LearnContraction the cross-block response retains the original weight only for endpoints in distinct parts."
     },
     {
       "aspects": [
@@ -42,7 +42,7 @@
         "resource"
       ],
       "id": "c004",
-      "locator": "Theorem 3, p. 6 (abstract and p. 3)",
+      "locator": "Theorem 3, p. 7, with the broader description in the abstract and on p. 3",
       "statement": "Let G = (V, w) be an n-vertex weighted graph with edge-weight ratio τ. There is a quantum algorithm that finds the weight and shores of a minimum cut of G with probability at least 3/4 after Õ(n^{3/2}√τ) queries to the adjacency matrix of G; moreover, there is a family of graphs with edge-weight ratio τ for which computing the weight of a minimum cut with bounded error requires Ω(n^{3/2}√τ) quantum adjacency-matrix queries. This matches the upper bound of Theorem 21 with the lower bound of Theorem 35 and gives a tight characterization in τ."
     },
     {
@@ -106,7 +106,7 @@
         "asymptotic"
       ],
       "id": "c011",
-      "locator": "pp. 2–3 (abstract and introduction)",
+      "locator": "Abstract p. 1 and introduction p. 3, compared with Theorem 35 pp. 27–28",
       "statement": "The quantum query complexity of minimum cut in the adjacency matrix model is completely characterized in terms of the edge-weight ratio: for 1 ≤ τ ≤ n it is Θ̃(n^{3/2}√τ) (upper bound of Theorem 21, lower bound of Theorem 35), and for τ ≥ n the trivial O(n²) algorithm is optimal, so the two regimes together cover every τ."
     },
     {
@@ -140,14 +140,54 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No asymptotic or Big-O query-complexity statement is formalized. The only related Lean fact is the arithmetic equivalence 1 <= tau and tau <= (n/2-1)/2 iff 1 <= tau and 2*tau+1 <= n/2, which does not establish any complexity bound.",
-      "rank": "D",
-      "target": "Matrix-model query complexity O~(n^{3/2} sqrt(tau)) with a matching Omega(n^{3/2} sqrt(tau)) lower bound, and array-model O~(sqrt(m n tau)) queries with O~(sqrt(m n tau) + n^{3/2}) time, plus the stated array lower bounds."
+      "boundary": "For the matrix lower-bound family the minimum equals the smaller of the bridge weight and the distinguished star weight when |L|≤|R| and R is nonempty. Thresholding distinguishes the promised weights, and a classified response reads at most one bridge bit. Theorem 35 assumes integral 1≤τ≤(⌊n/2⌋−1)/2. Coherent query simulation, the Hamming-weight lower bound, its transfer to n and τ, the wider advertised range, array lower bounds and both algorithms’ upper bounds remain open.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QuantumMincut21/CutReduction.lean",
+          "fqn": "Qatlib.Papers.QuantumMincut21.CutReduction.gadget_cut_min_lower",
+          "note": "Lower half of the value reduction for |L|≤|R|."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QuantumMincut21/CutReduction.lean",
+          "fqn": "Qatlib.Papers.QuantumMincut21.CutReduction.gadget_cut_min_attained",
+          "note": "Attainment for a nonempty right clique."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QuantumMincut21/CutReduction.lean",
+          "fqn": "Qatlib.Papers.QuantumMincut21.CutReduction.threshold_iff",
+          "note": "For k>0 and bridge weight k±1, comparison with k decodes the promise."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QuantumMincut21/CutReduction.lean",
+          "fqn": "Qatlib.Papers.QuantumMincut21.CutReduction.MatrixResponse.read_queries_le_one",
+          "note": "Local cost of answering a classified address before coherent simulation."
+        }
+      ],
+      "rank": "C",
+      "target": "Establish the matrix query and time upper bound Õ(n^{3/2}√τ), the matching query lower bound in the range of Theorem 35, the array upper bounds Õ(√(mnτ)) queries and Õ(√(mnτ)+n^{3/2}) time, and the distinct array lower bounds of Theorems 37 and 40."
     },
     "circuit": {
-      "boundary": "No circuit, unitary, or gate-level model is formalized. The library contains only oracle-response and cut-value lemmas, not an implemented quantum algorithm.",
-      "rank": "D",
-      "target": "Bounded-error quantum algorithms for minimum cut in the adjacency matrix and adjacency array models, built from quantum graph sparsification, quantum enumeration of near-minimum cuts, and Karger tree packing."
+      "boundary": "The reversible basis maps preserve the address, XOR the weight and, for arrays, add the encoded neighbor. With consistent weights, the masked array answer agrees with the matrix mask at the returned endpoints. Missing are a coherent implementation of the masked query with clean workspace, QRAM access and the composition with sparsification, enumeration and cut-atom routines.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/MincutOracles/QueryModels.lean",
+          "fqn": "Qatlib.Foundations.MincutOracles.QueryModels.xorWord_cancel",
+          "note": "Used in both inverse proofs for the encoded weight update in Section 2.3."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Foundations/MincutOracles/QueryModels.lean",
+          "fqn": "Qatlib.Foundations.MincutOracles.QueryModels.NeighborArray.masked_eq_matrix",
+          "note": "Lemma 20, valid slot and consistent endpoint weight. The result is a response equality, without a query-count guarantee."
+        }
+      ],
+      "rank": "C",
+      "target": "Verify the matrix and legal-slot array oracle actions in Section 2.3, cross-block masking in LearnContraction and the ordered quantum subroutines of Algorithm 6."
     },
     "math": {
       "boundary": "Only local cut-value, clique-cut, and filter inequalities are formalized. The sparsification step, atom generation through tree packing, and the end-to-end minimum-cut reduction are not.",
@@ -175,21 +215,21 @@
       "target": "Correctness of the two-clique gadget, whose minimum cut value is the smaller of the bridge Hamming weight and the distinguished singleton cut, together with the near-minimum shore filter inequality used to justify the reduction."
     },
     "resource": {
-      "boundary": "Only the local per-response cost is formalized: one matrix response yields at most one pair weight. No aggregate query count, gate count, or running-time budget is established.",
+      "boundary": "For one classified address, the fixed branch costs zero input bits and a bridge branch costs one. No clean coherent simulation or total graph-query, elementary-gate or QRAM time budget has been verified.",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/QuantumMincut21/CutReduction.lean",
           "fqn": "Qatlib.Papers.QuantumMincut21.CutReduction.MatrixResponse.read_queries_le_one",
-          "note": "Each matrix response reads at most one pair weight, a per-query accounting fact rather than a total budget."
+          "note": "Charges bridge bits, not retrieved graph weights or total algorithm queries."
         }
       ],
       "rank": "C-",
-      "target": "Query and time budgets for minimum cut: O~(n^{3/2} sqrt(tau)) matrix queries and time, and O~(sqrt(m n tau)) array queries with O~(sqrt(m n tau) + n^{3/2}) time."
+      "target": "Count bit-oracle calls per simulated matrix query in Theorem 35, total graph queries in Theorem 21 and running time with QRAM in Theorem 5 for both access models."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.4230/LIPIcs.CCC.2021.28",
@@ -346,6 +386,13 @@
         "c001"
       ],
       "fqn": "Qatlib.Papers.QuantumMincut21.CutReduction.threshold_iff"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Foundations.MincutOracles.QueryModels.xorWord_cancel",
+      "note": "In QueryModels.lean the matrix and array basis permutations both use this cancellation law to prove the weight-register action is reversible."
     }
   ],
   "title": "Quantum Complexity of Minimum Cut",

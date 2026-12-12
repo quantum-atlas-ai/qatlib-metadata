@@ -23,7 +23,7 @@
       ],
       "id": "c002",
       "kind": "theorem",
-      "locator": "AIAA Journal 56(2) 687-699, §I complexity discussion (PDF pp.4-5), §V.A state-preparation cost remark (PDF p.26) and Eq. (49) resolution (PDF p.32) (fixed source missing-v6-group-D-work/mixingxu18-aiaaj.pdf, SHA256 e2c31efc6f7df9fcd1b1ac239e5ba713a8d2ef5c7fbe487c4a1f61425965807c6)",
+      "locator": "§I (PDF pp.4–5), §V.A state preparation (PDF pp.26–27), §V quantum algorithm and complexity (PDF pp.30–31), Eqs. (49), (51) (PDF pp.32–33)",
       "statement": "Repetition and state-preparation complexity of the quantum turbulent-mixing estimator. (i) Classical Monte Carlo: when the estimated quantity has bounded variance σ², Chebyshev's inequality gives N_r = O(σ²/ε²) repetitions for precision ε, with the dependence on the confidence level c only logarithmic in (1−c)^{-1} [§I, PDF p.4]. (ii) Quantum (phase-estimation) estimator: the precision ε depends almost linearly on 1/N_r, where N_r is the number of times the quantum state has to be prepared; equivalently, for target precision ε, N_r is of order 1/ε — a quadratic speedup over Monte Carlo in N_r; the complexity overhead to achieve confidence level c is also logarithmic in (1−c)^{-1} [§I, PDF p.5]. (iii) State preparation: the complexity of preparing |Ψ_i, i.e. the number of gates to implement the unitary V = ṽ_T···ṽ_1 built from the reversible versions ṽ_1,…,ṽ_T of the classical MC gates, is similar to that of a single run of the classical Monte Carlo algorithm, since each simple operation in MC is replaced by an equivalent reversible operation [§V.A, PDF p.26]. (iv) Phase resolution: the phase-estimation readout uses M = 2^m ≥ 2π/ε [Eq. (49)], i.e. m = O(log₂(1/ε)) bits, and the phase estimate satisfies |2θ̂ − 2θ| ≤ 2π/2^m [Eq. (51) passage]."
     },
     {
@@ -36,8 +36,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c004",
       "locator": "§II, Eqs. (7)–(11) (PDF pp.8–9)",
@@ -81,9 +80,17 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "该维度的直接成果尚未开始：无任何关于 1/N_r 标度、Chebyshev 重复次数界或 m=O(log₂(1/ε)) 的形式化结论。",
-      "rank": "D",
-      "target": "§I 与 §V.B 的精度标度：量子相位估计的精度随状态制备次数按 ε≈1/N_r 变化，相对经典蒙特卡洛 ε=O(1/√N_r) 的二次加速；达到置信水平 c 的开销为 O(|log(1−c)|)，相位分辨率 m=O(log₂(1/ε))。"
+      "boundary": "已证有限独立运行模型中的 Chebyshev 均值尾界，固定置信度时支持原文经典基线的逆平方精度依赖。尚缺 C/D 更新单次费用、量子相位估计与 V/W 成本，以及任意置信度的放大。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/MonteCarloMean/FinDistBounds/Estimator.lean",
+          "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.FinDist.chebyshev_avg",
+          "note": "在有限单次运行分布上取 f 为式 (13) 的配置中心矩。对 L 个独立运行，式 (12) 是样本平均；尾概率 ≤ Var(f)/(L ε²)。"
+        }
+      ],
+      "rank": "C-",
+      "target": "核对 §III.A 的固定置信度经典蒙特卡洛精度标度及 §V.B 的量子精度、重复放大和运行时间标度。"
     },
     "circuit": {
       "boundary": "已证 W 块的基标签语义（对合性、零振幅读出给出 A）与制备幅值的归一；未给出 W 的受控门分解、V 的可逆化门级线路与相位估计线路的实现。",
@@ -166,13 +173,21 @@
       "target": "固定版本 §III 与式 (38)–(47)、(51)：C/D 配对更新的不变量（和守恒、差按 1−α 收缩）、组态到网格的 Born 边际与幅值归一、对角矩读出等式，以及标量离散化、模拟律、相位读出三项误差的确定性合成。"
     },
     "resource": {
-      "boundary": "该维度的直接成果尚未开始：未形式化门计数、查询复杂度、W 的多项式门数或并行相位估计的资源估计。",
-      "rank": "D",
-      "target": "§V.B 的资源账本：以 U 的调用次数 M=2^m 与 V 的门数 O(tβωN_p) 计费，总复杂度 O(tβωN_p/ε)，并行相位估计需 M log M 次实现。"
+      "boundary": "有限独立运行均值的尾界精确给出 L 次运行与失败概率的关系；对 0<δ<1，L≥Var(f)/(δ ε²) 足以使尾概率至多 δ。尚缺每次运行的更新费用、真正执行的相位估计调用账与任意置信度放大。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/MonteCarloMean/FinDistBounds/Estimator.lean",
+          "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.FinDist.chebyshev_avg",
+          "note": "在有限单次运行分布上取 f 为式 (13) 的配置中心矩。对 L 个独立运行，式 (12) 是样本平均；尾概率 ≤ Var(f)/(L ε²)。"
+        }
+      ],
+      "rank": "C-",
+      "target": "以独立 Monte Carlo 运行、粒子更新、量子状态制备及受控 U/V/W 调用为单位，核对 §III.A 与 §V.B 的预算。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.2514/1.J055896",
@@ -257,9 +272,11 @@
     },
     {
       "claims": [
-        "c001"
+        "c001",
+        "c005"
       ],
-      "fqn": "Qatlib.Papers.MixingXu18.mix_pair_invariants"
+      "fqn": "Qatlib.Papers.MixingXu18.mix_pair_invariants",
+      "note": "The symmetric mixing update in §III, step 2.2.2.3, preserves the pair sum and scales its difference by 1−α."
     },
     {
       "claims": [
@@ -313,6 +330,14 @@
         "c001"
       ],
       "fqn": "Qatlib.Papers.MixingXu18.total_moment_error_le"
+    },
+    {
+      "claims": [
+        "c002",
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.FinDist.chebyshev_avg",
+      "note": "Partial support for the classical branch only. Instantiate with an independent finite population-run law and the per-run central moment in Eqs. (12)–(14)."
     }
   ],
   "title": "Turbulent mixing simulation via a quantum algorithm",

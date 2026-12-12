@@ -21,7 +21,9 @@
     {
       "aspects": [
         "math",
-        "asymptotic"
+        "asymptotic",
+        "circuit",
+        "resource"
       ],
       "id": "c002",
       "locator": "Definition 3 and Eqs. (11)–(13)",
@@ -30,7 +32,9 @@
     {
       "aspects": [
         "math",
-        "asymptotic"
+        "asymptotic",
+        "circuit",
+        "resource"
       ],
       "id": "c003",
       "locator": "Eqs. (14)–(16)",
@@ -107,7 +111,9 @@
     {
       "aspects": [
         "math",
-        "asymptotic"
+        "asymptotic",
+        "circuit",
+        "resource"
       ],
       "id": "c012",
       "locator": "Theorem 9, Eqs. (37)–(40) and Fig. 2",
@@ -148,8 +154,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c018",
       "locator": "Propositions V.3–V.4, Eqs. (B27)–(B38) and Figs. 12–13",
@@ -158,32 +163,90 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Use diamond error with entangled references and distinguish input-specific numerical trace errors, local error and a uniform relative virtual-time bound.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Macro costs as a function of time, accuracy, term weights, commutator norms and lattice size; short-time error orders."
+      "boundary": "A real-time stochastic subblock at duration t/r has a 4λ_B²t²/(N_B r²) finite-reference error bound and an explicit sufficient step budget. The deterministic part, mixed commutators, composition across r iterations and m lattice blocks, buffer truncation and virtual-time costs remain open.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/RandCompile/ReferenceModel/QDriftReferenceSimulation.lean",
+          "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.qdrift_fresh_reference_global_error",
+          "note": "For Hermitian contractions and N>0, the trace-norm error with arbitrary finite reference is at most 4λ²t²/N times the input trace norm. This is the real-time B block only."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/RandCompile/ReferenceModel/QDriftReferenceSimulation.lean",
+          "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.qdrift_derived_precision_budget",
+          "note": "For nonnegative λ and positive ε, the actual repeated channel with at most 4λ²t²/ε+1 steps satisfies the finite-reference trace-norm error budget."
+        }
+      ],
+      "rank": "C-",
+      "target": "Bound exponential macro complexity as a function of accuracy, time, term weights, commutators and lattice size for composite and local simulations."
     },
     "circuit": {
-      "boundary": "Audit the basis changes, inverse word and random selection; the imaginary-time classical operator-list routine has separate output semantics.",
-      "covered_by": [],
-      "rank": "D",
+      "boundary": "The sampled real-time B block is implemented at exponential macro level with a path action, unitarity for Hermitian terms and the corresponding independent path mixture. Suzuki composition, inverses on lattice overlaps, Fig. 1 gate synthesis and the classical imaginary-time list algorithm remain open.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/RandCompile/ReferenceModel/QDriftReferenceSimulation.lean",
+          "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.qdrift_actual_fresh_path_and_component_cost",
+          "note": "Each sampled word of length N runs its exponentials in order and has gate count N in the exponential macro model. Hermitian terms yield a unitary circuit."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/RandCompile/ReferenceModel/QDriftReferenceSimulation.lean",
+          "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.qdrift_actual_fresh_reference_output",
+          "note": "The repeated mixture equals an average of independently labelled path conjugations with arbitrary finite reference."
+        }
+      ],
+      "rank": "C-",
       "target": "Pauli exponent gadgets, deterministic Suzuki words, sampled qDRIFT words and lattice overlap circuits implementing the counted real-time channel."
     },
     "math": {
-      "boundary": "Retain the counterexample to the literal uniform virtual-time qDRIFT bounds and require an explicit normalization stability argument for repaired results.",
-      "covered_by": [],
-      "rank": "D",
+      "boundary": "For a nonzero weight sum, a finite real-time qDRIFT block with normalized Hermitian terms has the independent path average and a reference-stable trace-norm error bound. It supports the stochastic block in (37) and the matched-time single-step part of Proposition V.3. The deterministic split, full lattice composition, fidelity comparisons and normalized imaginary-time stability are open. The counterexample to III.1 remains in force.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/RandCompile/ReferenceModel/QDriftReferenceSimulation.lean",
+          "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.qdrift_signed_coefficient_bridge",
+          "note": "For positive total absolute weight, normalized probabilities and signed terms reconstruct the Hamiltonian. Apply to the terms of block B."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/RandCompile/ReferenceModel/QDriftReferenceSimulation.lean",
+          "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.qdrift_actual_fresh_reference_output",
+          "note": "The repeated mixture equals an average of independently labelled path conjugations with arbitrary finite reference."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/RandCompile/ReferenceModel/QDriftReferenceSimulation.lean",
+          "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.qdrift_fresh_reference_global_error",
+          "note": "For Hermitian contractions and N>0, the trace-norm error with arbitrary finite reference is at most 4λ²t²/N times the input trace norm. This is the real-time B block only."
+        }
+      ],
+      "rank": "C-",
       "target": "Real-time composite channels, local factorization, relative virtual-time outputs and trace/fidelity comparisons."
     },
     "resource": {
-      "boundary": "Count the same terms, steps, repetitions and random word as the implementation. Numerical ratios use a fixed initial state and no architecture-independent compiling cost.",
-      "covered_by": [],
-      "rank": "D",
+      "boundary": "Each realized B path uses N_B term exponentials, and an explicit precision budget is available for this block alone. The A word, repeated composite blocks, overlapping lattice schedule, native gates, imaginary-time evaluation and numerical ratios are not accounted for.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/RandCompile/ReferenceModel/QDriftReferenceSimulation.lean",
+          "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.qdrift_actual_fresh_path_and_component_cost",
+          "note": "Each sampled word of length N runs its exponentials in order and has gate count N in the exponential macro model. Hermitian terms yield a unitary circuit."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/RandCompile/ReferenceModel/QDriftReferenceSimulation.lean",
+          "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.qdrift_derived_precision_budget",
+          "note": "For nonnegative λ and positive ε, the actual repeated channel with at most 4λ²t²/ε+1 steps satisfies the finite-reference trace-norm error budget."
+        }
+      ],
+      "rank": "C-",
       "target": "Native gates for a Pauli exponential where specified, macro exponent counts, and exact versus sampled density-state evaluation."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/physrevresearch.6.013224",
@@ -387,7 +450,49 @@
   },
   "summary": "This paper extends composite Trotter-Suzuki/QDrift simulation channels from real to imaginary time and to geometrically local Hamiltonians. For a Hamiltonian split as H = A + B, the A terms are implemented by deterministic (Suzuki) product formulas while the B terms are randomly sampled by qDRIFT; the paper defines the resulting channel, its parity-gadget circuit realization and the induced Schatten 1->1 (trace) error for imaginary-time evolution exp(-beta H), making the construction a candidate classical algorithm for quantum Monte Carlo and partition-function estimation. It derives a relative trace-error bound for iterated normalized imaginary-time qDRIFT, an arbitrary even-order Suzuki remainder bound, and a composite bound combining both, together with a classical algorithm that builds the ordered list of imaginary-time exponentials and sampled labels. For real-time evolution on finite lattices it introduces 'local composite channels': a Lieb-Robinson light-cone argument, a three-block overlap estimate and unitary-to-diamond-distance lemmas yield a diamond-distance bound for a block decomposition with buffer length l. Exact numerical cost simulations (second-quantized electronic structure, spinful Jellium, weighted graphs and Heisenberg models) count exp(-i H_j t) and exp(-H_j beta) exponentials at fixed tolerance and report constant-factor gains, up to roughly 20x for Jellium. Appendix results compare trace-distance and infidelity error measures, warning that infidelity squares the qDRIFT error and can mislead partition choices. A separately documented one-qubit counterexample shows that the literal normalized imaginary-time qDRIFT bound of Theorem III.1 fails (erratum e001).",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.qdrift_signed_coefficient_bridge",
+      "note": "For positive total absolute weight, normalized probabilities and signed terms reconstruct the Hamiltonian. Apply to the terms of block B."
+    },
+    {
+      "claims": [
+        "c002",
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.qdrift_actual_fresh_reference_output",
+      "note": "The repeated mixture equals an average of independently labelled path conjugations with arbitrary finite reference."
+    },
+    {
+      "claims": [
+        "c002",
+        "c012",
+        "c018"
+      ],
+      "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.qdrift_fresh_reference_global_error",
+      "note": "For Hermitian contractions and N>0, the trace-norm error with arbitrary finite reference is at most 4λ²t²/N times the input trace norm. This is the real-time B block only."
+    },
+    {
+      "claims": [
+        "c002",
+        "c003",
+        "c012"
+      ],
+      "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.qdrift_actual_fresh_path_and_component_cost",
+      "note": "Each sampled word of length N runs its exponentials in order and has gate count N in the exponential macro model. Hermitian terms yield a unitary circuit."
+    },
+    {
+      "claims": [
+        "c002",
+        "c012"
+      ],
+      "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.qdrift_derived_precision_budget",
+      "note": "For nonnegative λ and positive ε, the actual repeated channel with at most 4λ²t²/ε+1 steps satisfies the finite-reference trace-norm error budget."
+    }
+  ],
   "title": "Composite QDrift-Product Formulas for Quantum and Classical Simulations in Real and Imaginary Time",
   "venue": "Physical Review Research 6, 013224 (2024)",
   "year": "2023"

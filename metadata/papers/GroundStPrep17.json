@@ -261,11 +261,19 @@
       "id": "c025",
       "locator": "Appendix D, eq. (D26)",
       "statement": "The quantum-walk and Chebyshev-polynomial construction combined with amplitude amplification or fixed point search prepares an $\\epsilon$-close ground state in gate complexity $\\tilde{O}(\\Lambda/(|\\varphi_0|\\Delta) + \\Phi/|\\varphi_0|)$ (eq. (D26)), using $O(\\log N + \\log M + \\log m_0)$ qubits; the same approach also applies to unknown ground energy and to ground energy estimation."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c026",
+      "locator": "Appendix C, p. 19, proof of Proposition 4, Eqs. (C9)–(C14)",
+      "statement": "For normalized input amplitudes with φ₀ ≠ 0, the filtered weights are |φᵢ|² |⟨ϕᵢ|μ⟩|^(2η). If |⟨ϕ₀|μ⟩|^η ≥ 1/2 and the excited overlaps are at most 1/(2^(k+1) Δ), the excited fraction of the retained weight is at most 4 (1/(2^(k+1) Δ))^(2η) / |φ₀|²."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Proved as O-tilde/O relations between explicit real-valued ledgers and the printed bounds: Delta^(3/2) = Delta*sqrt(Delta) (mul_sqrt_eq_rpow), the real-order kappa tradeoff (combinedGateCost_le feeding theorem3_gateComplexity), the filtering factor eta = log(1/(chi*epsilon))/log log(1/(chi*epsilon)) merged into the polylog scale (filteringGateCost_le), the unknown-energy sqrt(Delta^-1 log(1/(chi*epsilon)))/chi repetition (unknownEnergyGateCost_le) shared by Eqs.(3),(5),(C21), and both Theorem 1 bounds. Gaps: the cost side is a transcribed ledger (sectionIIIGateCost = (1/phi_0)(m_0*Lambda*polylog + Phi) with m_0 and M definitions), so the step from the actual LCU/fixed-point construction to Eq.(28) is not derived; the C6/C37 qubit ledgers are not brought to their printed shape here; and O(1)-qubit statements reduce to IsBigO (ledger + 1) ledger, i.e. to the flag-qubit constant.",
+      "boundary": "Explicit truncation-order and repetition inequalities control the inverse-gap and logarithmic factors in the cost formulas. The ledger theorems use IsTildeO or IsBigO on individual real values. Their statements allow witnesses to depend on the input parameters. Uniform bounds for the actual algorithms, the precision lower bounds and the full ancilla tradeoffs remain to be established.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -302,10 +310,22 @@
           "file": "Qatlib/Papers/GroundStPrep17/MainResults/Proposition1.lean",
           "fqn": "Qatlib.Papers.GroundStPrep17.MainResults.PropositionOne.proposition1_callComplexity",
           "note": "For minLabelCallCost n zeta delta = n*(log(n/delta)+1)/zeta, IsBigO to (n/zeta)*log(n/delta)^2 when n >= 1 and log(n/delta) >= 1: Eq.(31) for the transcribed stage/repetition count; the binary-search algorithm itself is not built."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GroundStPrep17/MainResults/SourceModel.lean",
+          "fqn": "Qatlib.Papers.GroundStPrep17.MainResults.truncationOrder_le",
+          "note": "Explicit coefficient 9 and power 3 in the cutoff estimate under positive gap, precision and overlap parameters."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GroundStPrep17/MainResults/CostLedger.lean",
+          "fqn": "Qatlib.Papers.GroundStPrep17.MainResults.lcuRuns_le",
+          "note": "Controls the square-root repetition factor by the inverse square root of the gap times a stated logarithmic factor."
         }
       ],
-      "rank": "B-",
-      "target": "The displayed complexity statements as functions of N, Delta, epsilon, chi, |phi_0|, Lambda, Phi, the real-order parameter kappa in [0,1] and xi = O-tilde(Delta), with O-tilde absorbing powers of log N, log Delta^-1, log epsilon^-1, log |phi_0|^-1 and log chi^-1: Eq.(1) (Theorem 1), Eq.(3) (Theorem 2), Eq.(4) (Theorem 3 kappa tradeoff), Eqs.(5)-(6) (Theorem 4), Eq.(C4)/(C21)/(C36) for Propositions 2-6 and Corollary 2, and the call/gate counts of Proposition 1, Eqs.(31)-(32)."
+      "rank": "C",
+      "target": "Uniform gate, call and qubit bounds for ground-state preparation and energy estimation in Theorems 1–4, including the κ tradeoff, Proposition 1 and the phase-estimation, filtering and walk variants in Appendices A–D."
     },
     "circuit": {
       "boundary": "No circuit, register, gate-word or state-transformation semantics appears in the frozen declarations: the tree contains scalar real-analysis lemmas and real-valued cost ledgers only (e.g. Theorem1.lean states the state-preparation semantics is not modelled, Proposition1.lean states the state-preparation semantics (29) is not modelled). Proposition 1's qubit count q+n+m+1 is an arithmetic ledger, not a register layout. Hence the circuit target is confirmed but its direct development has not started: D, with construction, success-state and error-propagation work still open.",
@@ -356,19 +376,19 @@
       "target": "The analytic core behind the filtering method: the per-filter suppression ratio of Eq.(8), the excited-spectrum tail bound of Eqs.(10)-(12), the near-ground amplitude lower bound of Eqs.(13)-(15), the fixed-point-search no-overshoot and small-overturn bounds of Lemma 1, and the conditional excited-fraction bound for repeated overlap filtering used in Appendix C."
     },
     "resource": {
-      "boundary": "Proved: the exact qubit identity for Proposition 1 (q + n + m + 1), the flag-qubit identity sectionIIIQubitCost = base ledger + 1, the explicit ledger definitions (sectionIIIGateCost, minLabelCallCost, minLabelGateLedger, filteringGateCost, peRunCost, knownEnergyPEGateCost, combinedGateCost, estimationQubitLedger, filteringQubitLedger) and their O/O-tilde relations to the displayed bounds. Gaps: ledger numbers are transcriptions of the paper's equations, not counts derived from the corresponding circuits; qubit statements outside Theorem 1 collapse to IsBigO (ledger + 1) ledger, so the specific C6/C37 printed shapes are not verified; the filtering repetition (eta^2*k)/|phi_0| of Eq.(C19) is not separately accounted. Partial resource verification rather than a full budget audit.",
+      "boundary": "The cutoff estimate controls the number of retained Fourier terms. The model compares n(log(n/δ)+1)/ζ with the printed call bound under log(n/δ) ≥ 1, and records a flag and a q+n+m+1 ledger. Actual circuit calls, gate sequences, filtering repetitions and workspace reuse have not been counted.",
       "covered_by": [
         {
-          "coverage": "full",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/GroundStPrep17/MainResults/Proposition1.lean",
           "fqn": "Qatlib.Papers.GroundStPrep17.MainResults.PropositionOne.proposition1_qubitCount",
-          "note": "minLabelQubitCount q n m = q + n + m + 1 by rfl: the exact qubit budget of Proposition 1 including the single index qubit."
+          "note": "The count unfolds by definition. An implementation on this many wires remains to be verified."
         },
         {
-          "coverage": "full",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/GroundStPrep17/MainResults/Theorem1.lean",
           "fqn": "Qatlib.Papers.GroundStPrep17.MainResults.TheoremOne.theorem1_flagQubit",
-          "note": "sectionIIIQubitCost N Delta eps chi = theorem1BaseQubitLedger N Delta eps chi + 1: the paper's extra flag qubit as an exact +1 in the qubit ledger."
+          "note": "Separates the flag from the base ledger without constructing the registers."
         },
         {
           "coverage": "partial_support",
@@ -387,14 +407,20 @@
           "file": "Qatlib/Papers/GroundStPrep17/MainResults/CostLedger.lean",
           "fqn": "Qatlib.Papers.GroundStPrep17.MainResults.estimationQubitLedger_bigO",
           "note": "IsBigO (estimationQubitLedger N xi + 1) (estimationQubitLedger N xi): the O(1)-ancilla energy-estimation ledger, including the flag qubit, in the reduced shape used by Theorem 4."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GroundStPrep17/MainResults/SourceModel.lean",
+          "fqn": "Qatlib.Papers.GroundStPrep17.MainResults.truncationOrder_le",
+          "note": "The explicit m₀ estimate supports the size of the Fourier register and the term budget in (22)–(23)."
         }
       ],
       "rank": "C",
-      "target": "The paper's cost units: the per-run gate ledger (1/phi_0)(m_0*Lambda*polylog + Phi) of Eq.(28), the n(log(n/delta)+1)/zeta calls to C_Phi of Eq.(31), the poly(q,n,m) additional elementary gates of Eq.(32), the exact qubit count q+n+m+1 of Proposition 1, the qubit ledgers of Eq.(2) including one flag qubit, and the Eq.(C6)/(C37) filtering qubit ledgers."
+      "target": "Count the gates in (28), the O((n/ζ) log²(n/δ)) calls to C_Φ in (31), the additional elementary gates in (32), the q+n+m+1 qubits of Proposition 1, and the flag and filtering workspaces of (2), (C6), (C19)–(C20) and (C37)."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -1195,9 +1221,10 @@
     },
     {
       "claims": [
-        "c005"
+        "c026"
       ],
-      "fqn": "Qatlib.Papers.GroundStPrep17.repeated_overlap_excited_fraction"
+      "fqn": "Qatlib.Papers.GroundStPrep17.repeated_overlap_excited_fraction",
+      "note": "The finite coefficient estimate uses the supplied retention and leakage bounds. Substituting r = 1/(2^(k+1) Δ) gives the excited fraction in (C14)."
     }
   ],
   "title": "Faster ground state preparation and high-precision ground energy estimation with fewer qubits",

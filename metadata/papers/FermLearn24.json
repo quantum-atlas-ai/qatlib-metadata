@@ -89,7 +89,8 @@
     {
       "aspects": [
         "circuit",
-        "resource"
+        "resource",
+        "asymptotic"
       ],
       "id": "c011",
       "locator": "SM §II.C Proposition 30, PDF p. 20, Eqs. (S40)–(S41)",
@@ -106,7 +107,8 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "resource",
+        "asymptotic"
       ],
       "id": "c013",
       "locator": "SM §III.A Lemma 37, PDF pp. 22–23, Eqs. (S48)–(S54)",
@@ -115,7 +117,9 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "resource",
+        "asymptotic",
+        "circuit"
       ],
       "id": "c014",
       "locator": "SM §III.A Lemma 38, PDF p. 23, Eqs. (S55)–(S56)",
@@ -157,7 +161,9 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "resource",
+        "asymptotic",
+        "circuit"
       ],
       "id": "c019",
       "locator": "Algorithm 1 & Theorem 4, PDF pp. 5–6; SM §III.B Theorem 44, Remark 45, pp. 25–26, Eqs. (S73)–(S78)",
@@ -182,7 +188,8 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "resource",
+        "asymptotic"
       ],
       "id": "c022",
       "locator": "Algorithm 2 and SM §IV.C Theorem 48, PDF pp. 28–29, Eqs. (S94)–(S95)",
@@ -191,7 +198,9 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "resource",
+        "asymptotic",
+        "circuit"
       ],
       "id": "c023",
       "locator": "SM §V.A Lemma 49 and Proposition 50, PDF pp. 29–30",
@@ -200,7 +209,9 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "resource",
+        "asymptotic",
+        "circuit"
       ],
       "id": "c024",
       "locator": "SM §V.B Lemma 51, Proposition 52 and Theorem 5, PDF pp. 6, 30–32, Eqs. (S96)–(S108)",
@@ -217,7 +228,9 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "resource",
+        "asymptotic",
+        "circuit"
       ],
       "id": "c026",
       "locator": "Algorithm 3 and SM §VI.A Theorem 57, PDF pp. 33–34, Eqs. (S111)–(S128)",
@@ -243,39 +256,63 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "When citing numerical context, keep size-sweep findings empirical. The pure copy lower bound and time-hardness claims assume different state classes.",
+      "boundary": "The finite operator identities supply no scaling bound for compilation, learning, testing or hardness. The conditional lower bounds require their respective state classes and computational assumptions.",
       "covered_by": [],
       "rank": "D",
       "target": "Validate sample, time, memory and compilation bounds and the conditional lower scaling in n, t, κ, ε and δ."
     },
     "circuit": {
-      "boundary": "Preserve Gaussian model parity, Majorana basis labels, exact gate order and measurement branches.",
+      "boundary": "The operator identities do not implement the Gaussian change of basis, grouped Pauli readout, vacuum postselection, mixed-state marginal or reduction circuit.",
       "covered_by": [],
       "rank": "D",
       "target": "Match Gaussian and doped circuit words, grouped Pauli conjugation and readout, conditional pure tomography and unconditioned mixed tomography, and the encoded hardness construction."
     },
     "math": {
-      "boundary": "Eq. (S11) was checked for any finite occupation basis ket. Gaussian compressibility, covariance reconstruction and learner guarantees require their own proofs.",
+      "boundary": "Finite-mode Jordan–Wigner operators satisfy CAR and the local occupation law. The Majorana Clifford relations and the annihilation formula agree with Eqs. (S2) and (S10) after the sign change on the second generator. The local identities give the summands of Eq. (S11). The total-number sum, full operator basis, Gaussian compression, covariance reconstruction and learner guarantees still need separate proofs.",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Concepts/FermionAlgebra/CarJordanWigner/Fermion.lean",
           "fqn": "Qatlib.Concepts.FermionAlgebra.CarJordanWigner.g1",
-          "note": "Eq. (S11) follows by summing the checked local number-operator eigenvalue identities, using the creation–annihilation representation for each summand."
+          "note": "For any finite register and basis ket, each local number projector acts by the corresponding occupation bit. Summing these identities gives the mathematical argument for Eq. (S11)."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/MpsAdaptation/MpsTransfer/Fermion.lean",
+          "fqn": "Qatlib.Concepts.MpsAdaptation.MpsTransfer.Fermion.majorana_clifford",
+          "note": "For each pair of Majorana labels on n modes this gives the Clifford relation. Passing from the library pair to the pair in Eq. (S2) negates the second generator of every mode, which preserves the anticommutator."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BKFermion17/FermionEdge/Relations.lean",
+          "fqn": "Qatlib.Papers.BKFermion17.FermionEdge.majoranaEven_herm",
+          "note": "Hermiticity of the first generator of each pair in the occupation basis."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BKFermion17/FermionEdge/Relations.lean",
+          "fqn": "Qatlib.Papers.BKFermion17.FermionEdge.majoranaOdd_herm",
+          "note": "Hermiticity of the second generator, preserved under the minus sign in the convention of Eq. (S2)."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/MpsAdaptation/MpsTransfer/Fermion.lean",
+          "fqn": "Qatlib.Concepts.MpsAdaptation.MpsTransfer.Fermion.annihilation_eq_majorana_half",
+          "note": "For zero-based mode k, identify the paper pair at j = k + 1 with (majoranaEven k, −majoranaOdd k). The half-difference in Lean is then Eq. (S10)."
         }
       ],
       "rank": "C",
       "target": "Verify finite CAR, Gaussian covariance, compression and spectral criteria, exact-label trace-distance statements, and conditional pseudorandom-state reductions with explicit source assumptions."
     },
     "resource": {
-      "boundary": "Use the same Gaussian readout and postselection protocol for all related counts and distinguish per-run time from one-time matrix preprocessing.",
+      "boundary": "No gate or copy ledger is proved for the grouped measurements, retries, accepted outputs or mixed-state marginal. The one-time matrix processing cost is separate from repeated measurements.",
       "covered_by": [],
       "rank": "D",
       "target": "Count register widths, doped/compiled gates, Pauli records, fresh retries and accepted pure tomography copies, mixed tomography copies, and explicit lower reduction overhead."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/prxquantum.6.010319",
@@ -742,6 +779,34 @@
         "c005"
       ],
       "fqn": "Qatlib.Concepts.FermionAlgebra.CarJordanWigner.g1"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.MpsAdaptation.MpsTransfer.Fermion.majorana_clifford",
+      "note": "For each pair of Majorana labels on n modes this gives the Clifford relation. Passing from the library pair to the pair in Eq. (S2) negates the second generator of every mode, which preserves the anticommutator."
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.BKFermion17.FermionEdge.majoranaEven_herm",
+      "note": "Hermiticity of the first generator of each pair in the occupation basis."
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.BKFermion17.FermionEdge.majoranaOdd_herm",
+      "note": "Hermiticity of the second generator, preserved under the minus sign in the convention of Eq. (S2)."
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.MpsAdaptation.MpsTransfer.Fermion.annihilation_eq_majorana_half",
+      "note": "For zero-based mode k, identify the paper pair at j = k + 1 with (majoranaEven k, −majoranaOdd k). The half-difference in Lean is then Eq. (S10)."
     }
   ],
   "title": "Efficient learning of quantum states prepared with few fermionic non-Gaussian gates",

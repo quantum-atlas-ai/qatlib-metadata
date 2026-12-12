@@ -215,38 +215,52 @@
         "math"
       ],
       "id": "c024",
-      "locator": "§3.3, Claim 3.8 (p. 17)",
-      "statement": "Claim 3.8: $|\\alpha\\rangle\\langle\\alpha| = \\Phi_1 \\Phi_3 \\cdots \\Phi_{n-1} / d^{n/2}$, where $|\\alpha\\rangle = |1,0,1,0,\\dots,1,0\\rangle$; the product of even-indexed generators annihilates every path other than $|\\alpha\\rangle$ and equals $d^{n/2}|\\alpha\\rangle\\langle\\alpha|$ on it, which relates the plat-closure expectation $\\langle\\alpha|\\phi(B)|\\alpha\\rangle$ to the trace closure of the capped tangle."
+      "locator": "§3.3, Claim 3.8 and proof, pp. 17–18",
+      "statement": "For even n and the alternating path α, the normalized product Φ₁Φ₃⋯Φₙ₋₁/d^(n/2) is the projector onto α. The odd-indexed factors successively enforce the pairs 10."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "corollary31_polynomial_circuit 在 LocalCompiles 下证明 ∃C, |Q| ≤ C(m+n+k+1)^C；exists_sample_budget 选择 L ≳ 8B²log(4/δ)/ε² 使复估计尾 ≤ δ；theorem11/12 只给存在 L，不把 L、ε 与 n,m,k 的关系写成显式多项式，也无端到端运行时间。",
+      "boundary": "在 LocalCompiles 下，m 次拼接的矩阵词长度至多 mc(n+k+1)^c，固定 c 时有统一多项式界。独立有界复样本有关于 L 的指数尾界。尚未构造基本门实现、路径采样和完整运行时间，也未把精度与失败率代回 n、m、k。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.JonesPoly05.MainResults.CircuitCompilation.corollary31_polynomial_circuit"
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.JonesPoly05.MainResults.CircuitCompilation.corollary31_braid_circuit"
         },
         {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.JonesPoly05.MainResults.CircuitCompilation.polyBounded_mul_pow"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.JonesPoly05.MainResults.Estimator.complex_estimator_tail"
+        },
+        {
+          "coverage": "partial_support",
           "fqn": "Qatlib.Papers.JonesPoly05.MainResults.Estimator.exists_sample_budget"
-        },
-        {
-          "fqn": "Qatlib.Papers.JonesPoly05.MainResults.MainTheorems.theorem11_trace_closure_approximation"
         }
       ],
       "rank": "C",
       "target": "验证 n、m、k 多项式时间与失败概率指数小：trace/plat 算法的门词长度 poly(n,m,k) 与样本数 poly(1/ε, log(1/δ))。"
     },
     "circuit": {
-      "boundary": "corollary31_polynomial_circuit 给出 GateWord (2^n) Q 与 wordMatrix Q = braidOperator φ B 的长度界；LocalCompiles 是逐生成元编译的具名假设，未从路径模型构造本地编译；claim37_hadamard_estimator 用抽象 FinDist 而非 Hadamard 检验线路，故实际门词只到组合层。",
+      "boundary": "给定局部矩阵词，拼接实现按生成元下标取值的有序积。对单位向量与保持其范数的齐次 U，已有辅助位、受控作用、相位和 Hadamard 读出两分量的语义。GateWord 允许任意全维矩阵，braidOperator 忽略交叉正负，尚缺实际路径表示、逆交叉、基本门分解及与加权路径抽样的连接。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.JonesPoly05.MainResults.CircuitCompilation.corollary31_polynomial_circuit"
-        },
-        {
+          "coverage": "partial_support",
           "fqn": "Qatlib.Papers.JonesPoly05.MainResults.CircuitCompilation.corollary31_braid_circuit"
         },
         {
-          "fqn": "Qatlib.Papers.JonesPoly05.MainResults.TraceAlgorithm.claim37_hadamard_estimator"
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.JonesPoly05.MainResults.CircuitCompilation.corollary31_polynomial_circuit"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.readout_re"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.readout_im"
         }
       ],
       "rank": "C",
@@ -281,16 +295,19 @@
       "target": "验证 trace/plat 闭链的 Jones 多项式近似、Temperley–Lieb 与图代数同构、Kauffman 状态和/Markov 迹恒等式以及 Hadamard 检验统计量的正确性；参数为 n 股、m crossings、A^{-4}=e^{2πi/k}。"
     },
     "resource": {
-      "boundary": "门词长度界是条件式且只给存在 C；样本预算只证存在正 L，不区分 Hadamard 检验单次门数、重复次数与 k 的依赖；无 T-count、物理量子位或容错费用。",
+      "boundary": "已计条件矩阵词长度 mc(n+k+1)^c，并对 L 个独立样本给出 4 exp(−Lε²/(8B²)) 的复偏差尾界和满足容差的正 L 的存在性。尚缺单次受控检验的基本门数、生成路径的成本及按两种读出分别计费的总预算。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.JonesPoly05.MainResults.CircuitCompilation.corollary31_polynomial_circuit"
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.JonesPoly05.MainResults.CircuitCompilation.corollary31_braid_circuit"
         },
         {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.JonesPoly05.MainResults.Estimator.complex_estimator_tail"
+        },
+        {
+          "coverage": "partial_support",
           "fqn": "Qatlib.Papers.JonesPoly05.MainResults.Estimator.exists_sample_budget"
-        },
-        {
-          "fqn": "Qatlib.Papers.JonesPoly05.MainResults.MainTheorems.theorem12_plat_closure_approximation"
         }
       ],
       "rank": "C",
@@ -298,7 +315,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -746,6 +763,24 @@
         "c006"
       ],
       "fqn": "Qatlib.Papers.JonesPoly05.MainResults.TraceAlgorithm.theorem31_trace_closure_algorithm"
+    },
+    {
+      "claims": [
+        "c006",
+        "c008",
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.readout_re",
+      "note": "Fixed-input Hadamard branches only. For the two closure algorithms use a path basis vector or the alternating path. No braid compiler or Markov averaging is supplied."
+    },
+    {
+      "claims": [
+        "c006",
+        "c008",
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.readout_im",
+      "note": "Fixed-input Hadamard branches only. For the two closure algorithms use a path basis vector or the alternating path. No braid compiler or Markov averaging is supplied."
     }
   ],
   "title": "A Polynomial Quantum Algorithm for Approximating the Jones Polynomial",

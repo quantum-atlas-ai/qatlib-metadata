@@ -400,7 +400,8 @@
     {
       "aspects": [
         "math",
-        "asymptotic"
+        "asymptotic",
+        "resource"
       ],
       "id": "c043",
       "locator": "§7.2.2, proof of Lemma 5",
@@ -418,45 +419,27 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "仅有抽象多项式预算模型、沿有效约化的界传输，以及 AKR 概率的常/指数界；没有算法级查询数、门数或采样复杂度、成功概率与重复次数的端到端渐近定理，Theorem 5–9 的结论未形式化。",
+      "boundary": "仅 Lemma 5 的重复抽样估计直接支持递归缩小子群所需的样本复杂度分析。尚缺从 AKR 实际测量推出分布、控制递归层数及每层成本，并按输入长度证明完整算法的复杂度。固定 G 上按 |G| 传递给定预算不能提供这项保证。",
       "covered_by": [
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/HypergroupQC15/MainResults/Defs.lean",
-          "fqn": "Qatlib.Papers.HypergroupQC15.MainResults.EfficientReduction.preserves",
-          "note": "若目标问题有高效量子算法，则源问题经该约化也有；只传输多项式查询/门数界。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/HypergroupQC15/MainResults/Defs.lean",
-          "fqn": "Qatlib.Papers.HypergroupQC15.MainResults.EfficientAlgorithm.polyGates",
-          "note": "高效算法的门数按实例规模有多项式上界，给出 asymptotic 口径的预算定义。"
-        },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/HypergroupQC15/MainResults/AKRProgress.lean",
           "fqn": "Qatlib.Papers.HypergroupQC15.MainResults.akr_kernel_intersection_progress",
-          "note": "独立重复采样下核交集无法收缩的概率指数小界，对应 AKR 成功概率分析的一步。"
+          "note": "给定商群非平凡、核包含与平凡标签判据及平凡标签分布律，按 T 个独立标签的乘积测度证明核交为全群的概率至多 2⁻ᵀ。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/HypergroupQC15/MainResults/AKRProgress.lean",
+          "fqn": "Qatlib.Papers.HypergroupQC15.MainResults.conjugacy_collision_le_half",
+          "note": "对非平凡有限商群，共轭类质量平方和至多 1/2，给出重复抽样的单轮常数。"
         }
       ],
       "rank": "C-",
-      "target": "核定原文以多项式查询/门数为 efficient 口径的复杂度主张：Theorem 5 的经典采样高效，Theorems 6–9 给出多项式量子算法，AKR 重复采样的成功概率与指数界。"
+      "target": "在 §6 的多对数长度编码和运算假设下高效经典采样，并在 §§7.1–7.3 的各项能力假设下高效求解 CC-HSHP 及相应 HNSP。"
     },
     "circuit": {
-      "boundary": "已证单门共轭下的 Pauli 集合保持、X/Z 基作用与交换判据、余类投影语义；式 (23)–(26) 的具体门表、Lemma 3 的分层正规形、Theorem 7 的 AKR 线路以及 QFT/automorphism 的端到端实现仍待完成。",
+      "boundary": "在给定共轭封闭条件下已证稳定子态传输，并在给定加权叠加和坐标投影时证明余类态及 Born 概率。具体 Fourier 门、自同构门等满足封闭条件的证明、门序列分层及 AKR 整体执行仍缺。",
       "covered_by": [
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/HypergroupQC15/MainResults/HypergroupPauli.lean",
-          "fqn": "Qatlib.Papers.HypergroupQC15.MainResults.lemma1_pauli_commute_iff",
-          "note": "超群 Pauli 算子的基向量作用与交换判据；不是门序列或线路语义。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/HypergroupQC15/MainResults/StabilizerEvolution.lean",
-          "fqn": "Qatlib.Papers.HypergroupQC15.MainResults.NormalizerGate.maps_pauli",
-          "note": "normalizer 门在共轭下保持 Pauli 集合，构成线路演化的单步语义。"
-        },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/HypergroupQC15/MainResults/StabilizerEvolution.lean",
@@ -477,7 +460,7 @@
         }
       ],
       "rank": "C",
-      "target": "核定 §4–§5 的 normalizer circuit 模型：超群 QFT、automorphism、Pauli 与 quadratic phase 门在元素基/特征基上的寄存器作用、组合顺序与 stabilizer 态演化，以及 Theorem 7 把 AKR 识别为 normalizer circuit。"
+      "target": "证明 §5 的超群正规化门及其对稳定子态的作用，并验证 Theorem 7 中含中途测量的 AKR 线路。"
     },
     "math": {
       "boundary": "已证类函数/同态归约、Pauli 交换判据、normalizer 共轭传输、给定 Fourier 振幅与坐标投影时的余类测量，以及 AKR 核交与共轭质量界；Theorem 4 的一般 CSS 正规形、Theorem 5 的经典模拟、Theorems 6–9 与 Corollaries 2–4 的算法正确性、Lemma 6 的子超群 QFT 等仍待形式化。",
@@ -535,51 +518,21 @@
       "target": "核定原文把 HNSP 归约到共轭类超群上的 CC-HSHP、建立阿贝尔超群 Pauli/stabilizer 形式化与 CSS 型稳定子态正规形，并证明幂零超群 HSHP/HNSP 算法正确性的数学主线。"
     },
     "resource": {
-      "boundary": "仅有多项式预算的抽象定义、若干子程序的门数上界与沿约化的界传输；没有具体算法的端到端查询/门/样本账，也未形式化成功概率与重复次数预算。",
+      "boundary": "仅在给定标签分布下证明固定 T 个独立样本足以使 AKR 一次缩小失败的概率至多 2⁻ᵀ。未从线路证明分布和每轮调用数，未计入递归总预算。真子群可以严格大于 N。",
       "covered_by": [
         {
           "coverage": "restricted",
-          "file": "Qatlib/Papers/HypergroupQC15/MainResults/Defs.lean",
-          "fqn": "Qatlib.Papers.HypergroupQC15.MainResults.EfficientAlgorithm.polyQueries",
-          "note": "高效算法的 oracle 查询数按实例规模有多项式上界。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/HypergroupQC15/MainResults/Defs.lean",
-          "fqn": "Qatlib.Papers.HypergroupQC15.MainResults.EfficientAlgorithm.polyGates",
-          "note": "高效算法的门数按实例规模有多项式上界。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/HypergroupQC15/MainResults/Defs.lean",
-          "fqn": "Qatlib.Papers.HypergroupQC15.MainResults.EfficientReduction.transportGates",
-          "note": "门数多项式界沿有效约化传输。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/HypergroupQC15/MainResults/Defs.lean",
-          "fqn": "Qatlib.Papers.HypergroupQC15.MainResults.EfficientReduction.transportQueries",
-          "note": "查询数多项式界沿有效约化传输。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/HypergroupQC15/MainResults/Defs.lean",
-          "fqn": "Qatlib.Papers.HypergroupQC15.MainResults.ComputesConjugacyClasses.polyGates",
-          "note": "对每个共轭类给出代表元及多项式门数上界，属子程序级资源声明。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/HypergroupQC15/MainResults/Defs.lean",
-          "fqn": "Qatlib.Papers.HypergroupQC15.MainResults.QFTComputable.polyGates",
-          "note": "高效可计算 QFT 的门数按 |G| 有多项式上界。"
+          "file": "Qatlib/Papers/HypergroupQC15/MainResults/AKRProgress.lean",
+          "fqn": "Qatlib.Papers.HypergroupQC15.MainResults.akr_kernel_intersection_progress",
+          "note": "给定商群非平凡、核包含与平凡标签判据及平凡标签分布律，按 T 个独立标签的乘积测度证明核交为全群的概率至多 2⁻ᵀ。"
         }
       ],
       "rank": "C-",
-      "target": "按原文计费口径核定查询、逻辑门与样本费用：Theorem 5 的经典采样需多项式时间，Theorems 6–9 的量子算法需多项式查询与门数，HRT/AKR 重复 T 次、每轮一次 oracle 调用且成功概率 1−O(2^{−T})。"
+      "target": "核算 §7 的 Fourier 抽样轮数、每轮预言机与变换调用、递归子群步骤及经典核处理成本。区分 HRT 恢复 N 与 AKR 找到包含 N 的真子群。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -1255,9 +1208,11 @@
     },
     {
       "claims": [
-        "c013"
+        "c013",
+        "c043"
       ],
-      "fqn": "Qatlib.Papers.HypergroupQC15.MainResults.akr_kernel_intersection_progress"
+      "fqn": "Qatlib.Papers.HypergroupQC15.MainResults.akr_kernel_intersection_progress",
+      "note": "给定平凡标签概率公式，证明 T 次独立抽样的核交严格缩小概率界。"
     },
     {
       "claims": [

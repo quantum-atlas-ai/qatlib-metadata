@@ -144,41 +144,29 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "(i) and (ii) are proved with genuine limits/BigO statements: (i) is an explicit per-N inequality, and (ii) is an IsBigO on atTop(ℕ×ℕ) with constant √(4κ/π) for κ > 0, uniform in outcome dimension, circuit distributions and positive shot count. (iii) is not formalized: the expected inventory states no C_evo or C_qc gate count and no ratio S, and the source divides two O-upper bounds without a matching lower bound. (iv) has only the constant-factor oracle-branch AA cost 496/(c√η), not an explicit poly(nd) gate count. The core complexity/asymptotic goal therefore remains open.",
+      "boundary": "Under the balanced-observable hypotheses, the explicit randomized window gives O(1/(c√η)) expected preparation accesses with constant success. A separate sequence of finite truncations has a uniform expected-access bound and vanishing failure. Neither result prices the reversible oracle in native gates. Counts for the h-channel ansatz, its full measurement cost and a justified speedup comparison remain open. The quadrature and sampling error rates alone do not establish this complexity.",
       "covered_by": [
         {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/KoopmanSim26/SpectralRep/SpectralSampling.lean",
-          "fqn": "Qatlib.Papers.KoopmanSim26.SpectralRep.spectral_sampling_convergence",
-          "note": "Explicit h^(-1/3) quadrature convergence with the source's K and constant."
-        },
-        {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/KoopmanSim26/SpectralRep/SamplingAsymptotics.lean",
-          "fqn": "Qatlib.Papers.KoopmanSim26.SpectralRep.source_sampling_scaling",
-          "note": "IsBigO in node count h and shots M: error =O M^(-1/2)·h^(-1/3)."
-        },
-        {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/KoopmanSim26/SpectralRep/SamplingAsymptotics.lean",
-          "fqn": "Qatlib.Papers.KoopmanSim26.SpectralRep.eventually_uniform_sampling_bound",
-          "note": "Explicit eventually-uniform bound √(4κ/π)·M^(-1/2)·h^(-1/3) for every N, p and M > 0."
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/KoopmanSim26/SpectralRep/QuadratureNormalization.lean",
-          "fqn": "Qatlib.Papers.KoopmanSim26.SpectralRep.uniform_mass_convergence",
-          "note": "Total quadrature mass converges to 1, supporting normalized weights; not itself a sampling error bound."
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/KoopmanSim26/StatePrep/LowerBoundSchedule.lean",
+          "fqn": "Qatlib.Papers.KoopmanSim26.StatePrep.LowerSchedule.balanced_source_schedule",
+          "note": "For a known lower bound ηc² on the marked probability, the randomized AA window has success probability at least 1/8 and expected input queries at most 5/(c√η)."
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/KoopmanSim26/StatePrep/Preparation.lean",
           "fqn": "Qatlib.Papers.KoopmanSim26.StatePrep.balanced_observable_preparation",
-          "note": "Balanced-case expected AA cost ≤ 496/(c√η) with failure tending to 0; constant factor only, no explicit poly(nd) gate count."
+          "note": "Under η·2^n ≤ |S| and cG ≤ |target j|, expected cost ≤ 496/(c√η) with failure tending to 0."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/KoopmanSim26/StatePrep/ObservablePreparation.lean",
+          "fqn": "Qatlib.Papers.KoopmanSim26.StatePrep.Observables.balanced_prepared_aa_count",
+          "note": "Balanced-case AA query count is bounded through the success probability."
         }
       ],
-      "rank": "C+",
-      "target": "Fixed-source scaling goals: (i) the h-node right-endpoint Cauchy quadrature error of Theorem 2 decays as h^(-1/3) with K = ((3√3+8t‖L‖)/(4h))^(-1/3); (ii) with normalized quadrature weights the expected L2 error of h×M independent records is O(M^(-1/2)h^(-1/3)); (iii) source gate counts C_prep = O(hnRr + hnR/2 + 4hn) = O(hnRr), C_evo = O(hn), C_qc = O(hnRr), giving S = C_cc/C_qc = O(2^n/n³) at h = O(n), Rr = O(n) and S_total = O(2^n ε_meas²/n³); (iv) poly(n)-depth preparation for structured initial states. Units are gate counts and queries, with n = log2 N."
+      "rank": "C",
+      "target": "For n = log₂ N, bound the balanced preparation cost including poly(nd) reversible evaluation, and derive C_prep = O(hnRr), C_evo = O(hn), C_qc = O(hnRr) for the restricted ansatz. Assess the proposed 2^n/n³ comparison for h, Rr = O(n), with M repetitions priced separately (pp. 6, 9, 19)."
     },
     "circuit": {
       "boundary": "Proved: the four-gate state-preparation program (uniform / compute / rotate / compute), its matrix semantics, unitarity and GateCount = 4; a complex amplitude-controlled gate is unitary when normSq ≤ 1; a tensor product of Rz gates equals the lowPhase diagonal unitary up to an explicit global phase; and on each right-endpoint node an optimal global phase and Rz angle exist. Missing: no U3 basis-change block or circuit semantics for a general V(k), no CZ parity-ring topology or SWAP-free compilation, no formal 12/17→9 depth compression or nanosecond timing, and the preparation block is not the source's U3+CZ layered ansatz. The circuit core goal remains open.",
@@ -218,7 +206,7 @@
       "target": "Fixed-source gate-level goal: per-channel n-qubit, R alternating layers of U3 gates and parity-ring CZ state preparation; a time-evolution sandwich of U3 basis-change blocks around a single Rz layer realizing V(k)e^{iΛ(k)t}V†(k); h independent channels run in parallel; native {U3, CZ} compilation on the 'Yudu' processor claimed SWAP-free with depth compressed from 12/17 to 9 and 560 ns total execution."
     },
     "math": {
-      "boundary": "The three central theorems are formalized in equivalent form: real Hermitian eigenbasis and spectrum for H+kL, a Bochner/entrywise integrable Cauchy integral, right-endpoint quadrature retaining the source constants, and global phase plus the actual Rz tensor product for Theorem 3. Not covered: the Haar fidelity density invoked only as an expressibility proxy (c014), a uniform data-driven projection-error bound (the source itself lists this as an open challenge), and the asserted extension of Theorem 3 to e^{iH*t}. The quartic remainder constant depends on n, consistent with the source's O_n(max α_s⁴) small-phase statement.",
+      "boundary": "The finite-dimensional LCHS identity for L ⪯ 0, the right-endpoint quadrature bound with optimized cutoff and the fixed-n minimum over global-phase Rz products with quartic remainder are proved. For normalized independent records the library gives the second moment and expected ℓ₂ error rate O(M^(−1/2) h^(−1/3)). The time-dependent interpretation after Theorem 3 still needs the rescaled coefficients and its small-phase regime stated explicitly. The metric error decomposition alone does not certify the learned encoder or its projection error.",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -297,13 +285,19 @@
           "file": "Qatlib/Papers/KoopmanSim26/ErrorMetrics/Basic.lean",
           "fqn": "Qatlib.Papers.KoopmanSim26.ErrorMetrics.hellingerFidelity_mem_unit",
           "note": "Classical Hellinger fidelity of two finite distributions lies in [0,1]."
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/KoopmanSim26/SpectralRep/SamplingAsymptotics.lean",
+          "fqn": "Qatlib.Papers.KoopmanSim26.SpectralRep.source_sampling_scaling",
+          "note": "IsBigO in node count h and shots M: error =O M^(-1/2)·h^(-1/3)."
         }
       ],
-      "rank": "A-",
-      "target": "Mathematical content fixed by arXiv:2607.07338v1: the Koopman pullback is complex-linear and obeys the flow semigroup law, with Lie-derivative generator A g = Dg·f; exact finite lifted closure and the residual Duhamel identity; Theorem 1's LCHS representation exp(At) = ∫ p(k) exp(i(H+kL)t) dk for A = L+iH with L ≤ 0 and t ≥ 0; Theorem 2's right-endpoint Cauchy quadrature error bound and optimal radius; Theorem 3's attained single-layer Rz global minimum with fixed-n small-phase quartic remainder; the oracle state-preparation success probability; the exact second moment of the h×M independent-record mixture estimator; and the seven-stage error and classical Hellinger metrics."
+      "rank": "B",
+      "target": "Koopman pullback, generator and finite lift, Theorems 1–3 (pp. 8, 12–16), postselection and the weighted independent-shot estimator (pp. 19, 24), including the normalized error rate and the scope of the small-phase approximation under evolution for time t."
     },
     "resource": {
-      "boundary": "Billed exactly and proved: expected AA preparation accesses ≤ 496√(2^n)G/‖u₀‖, balanced case ≤ 496/(c√η), selected amplified-word accesses ≤ (π/2+1)/√p, each AA word uses 2k+1 preparation queries and k marking-oracle queries, failure probability tends to 0, and the four-gate preparation circuit has GateCount = 4. Missing: no Lean billing of C_evo = O(hn), C_qc = O(hnRr), Table I's L/G, M-shot totals or end-to-end speedup, and no scheduling model for h channels on the 72-qubit device (32×10 = 320 > 72), so h parallel channels cannot be read as simultaneously occupying disjoint physical qubits. The resource core goal remains open.",
+      "boundary": "One randomized amplification window uses at most 5/(c√η) expected input queries with success at least 1/8. A separate truncated process has expected cost at most 496/(c√η) and failure tending to zero. A fixed k-round word uses 2k+1 input and k marking queries. The four operations in the preparation program are macros. Closing the main accounting requires a native-gate and shot schedule for the h circuits including how the Table I configurations fit the available qubits. These access bounds do not certify simultaneous placement or measured device timings.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -334,14 +328,20 @@
           "file": "Qatlib/Papers/KoopmanSim26/StatePrep/ObservablePreparation.lean",
           "fqn": "Qatlib.Papers.KoopmanSim26.StatePrep.Observables.preparation_program",
           "note": "GateCount = 4 for the preparation block only; no evolution or shot-level accounting."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/KoopmanSim26/StatePrep/LowerBoundSchedule.lean",
+          "fqn": "Qatlib.Papers.KoopmanSim26.StatePrep.LowerSchedule.balanced_source_schedule",
+          "note": "For a known lower bound ηc² on the marked probability, the randomized AA window has success probability at least 1/8 and expected input queries at most 5/(c√η)."
         }
       ],
       "rank": "C+",
-      "target": "Fixed-source accounting units: 40 ns per parallel single-qubit layer, 90 ns per parallel two-qubit layer, circuit depth L, gate count G, h channels, n qubits per channel, M shots per channel; oracle/AA access counts O(poly(nd)/(c√η)); and C_prep, C_evo, C_qc together with Table I's (L, G, M). Probabilities are billed as expected error over M independent shots."
+      "target": "Count preparation and marking queries, native single- and two-qubit layers and gates, qubits and M shots per channel for h channels. Relate counts to Table I and the 40 ns and 90 ns layer times (pp. 4, 8–9, 19–22, 24)."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [

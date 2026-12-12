@@ -132,6 +132,7 @@
     {
       "aspects": [
         "asymptotic",
+        "circuit",
         "resource"
       ],
       "id": "c016",
@@ -181,15 +182,29 @@
       "target": "Theorem 11 query and additional native-gate orders through factorial cutoffs and segment accumulation."
     },
     "circuit": {
-      "boundary": "Freeze path normalization, accepted operation and robust success behavior for approximate dynamics. Appendix A is a sketch.",
-      "covered_by": [],
-      "rank": "D",
+      "boundary": "The weighted approximate block-encoding construction proves the tagged LCU composition used for the Taylor drift block and tracks its normalization and error. The source coefficient/clock preparation, controlled products, jump-label SELECT, uncomputation and oblivious amplification with their success and accuracy guarantees remain open.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/LcuPostselect/ScaledLCU/ApproximateCoefficientLCU.lean",
+          "fqn": "Qatlib.Concepts.LcuPostselect.ScaledLCU.scaled_approximate_lcu_encoding",
+          "note": "For common input/output frames, the actual tagged PREP/SELECT/PREP† encoding combines approximate block encodings, with explicit coefficient-weighted normalization and error. This is the LCU step used for the drift Taylor block in Eqs. (71)–(77)."
+        }
+      ],
+      "rank": "C-",
       "target": "Kraus-label PREPARE, controlled block products and SELECT, success projection, register uncomputation and oblivious amplification."
     },
     "math": {
-      "boundary": "Keep the standard norm bridge and the literal failed quadrature claim distinct. Appendix A supplies a time-dependent goal sketch.",
-      "covered_by": [],
-      "rank": "D",
+      "boundary": "For a short drift interval with ‖sJ‖≤1, the generic operator Taylor bound supplies an explicit factorial remainder. The scale-dependent remainder in Eq. (32), its Kraus diamond-norm lift, the ordered Duhamel expansion, positive quadrature and the full simulation error remain open. The Eq. (53) correction recorded in e001 applies to the quadrature target.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/LinNonlinDE22/MainResults/HomogeneousTaylor.lean",
+          "fqn": "Qatlib.Papers.LinNonlinDE22.MainResults.norm_exp_sub_taylor_step_le",
+          "note": "With Z=sJ and ‖Z‖≤1, gives the factorial remainder for the drift operator itself. Eq. (32) still needs the stronger scale-dependent remainder and the lift to the diamond norm of the Kraus maps."
+        }
+      ],
+      "rank": "C-",
       "target": "Duhamel jump expansion, drift Taylor replacement, ordered positive quadrature, exact and approximate Kraus semantics, and static diamond accuracy."
     },
     "resource": {
@@ -200,7 +215,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.4230/lipics.icalp.2023.87",
@@ -445,7 +460,23 @@
   },
   "summary": "The paper gives a quantum algorithm for simulating the dynamics e^{Lt} of a time-independent Markovian open quantum system in diamond norm, assuming (α0,a,ε′)- and (α_j,a,ε′)-block encodings of H and of each jump operator L_j. Its method is a higher-order series expansion from Duhamel's principle: the drift part is separated from the jumps, yielding terms F_k with k jumps interleaved with drift propagators and nested time integrals over ordered simplices; each drift exponential is replaced by a truncated Taylor series, and the multiple integrals are approximated by scaled Gaussian quadrature. The resulting approximation is an explicit completely positive map with Kraus operators (Eqs. (57)–(61)), implemented with linear-combination-of-unitaries block-encoding products, controlled SELECT, a success-probability-1/4 projection and oblivious amplitude amplification, without compressed encoding. The main result, Theorem 11, states O(t‖L‖_be polylog(t‖L‖_be/ε)) queries to the block encodings of H and the L_j and O(m t‖L‖_be polylog²(t‖L‖_be/ε)) additional one- and two-qubit gates for target error ε, where ‖L‖_be = α0 + ½∑_j α_j² and m is the number of jump operators; arbitrary times are handled by repeating O(t‖L‖_be) constant-length segments, with an ancillary-qubit dilution for the final shorter segment. The analysis bounds the truncated-series error, the quadrature error and the accumulated segment error. A generalization to time-dependent Lindbladians is only sketched in Appendix A, and achieving additive O(t + polylog(1/ε)) complexity and comparing practical performance with Trotter-based methods are left as open questions.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.LinNonlinDE22.MainResults.norm_exp_sub_taylor_step_le",
+      "note": "With Z=sJ and ‖Z‖≤1, gives the factorial remainder for the drift operator itself. Eq. (32) still needs the stronger scale-dependent remainder and the lift to the diamond norm of the Kraus maps."
+    },
+    {
+      "claims": [
+        "c004",
+        "c016"
+      ],
+      "fqn": "Qatlib.Concepts.LcuPostselect.ScaledLCU.scaled_approximate_lcu_encoding",
+      "note": "For common input/output frames, the actual tagged PREP/SELECT/PREP† encoding combines approximate block encodings, with explicit coefficient-weighted normalization and error. This is the LCU step used for the drift Taylor block in Eqs. (71)–(77)."
+    }
+  ],
   "title": "Simulating Markovian open quantum systems using higher-order series expansion",
   "venue": "ICALP 2023, LIPIcs 261, article 87",
   "year": "2022"

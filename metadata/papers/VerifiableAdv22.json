@@ -446,6 +446,15 @@
       "id": "c045",
       "locator": "Claim 8.6",
       "statement": "Let $M=\\lceil 4/\\epsilon_A\\rceil$ and let $\\pi_i^H$ be the most likely output of $A_i^H(1^\\lambda)$. For at least a $\\delta_A/2$-fraction of $H\\in\\mathrm{Func}(\\{0,1\\}^n,\\{0,1\\}^m)$ and $i\\in[M]$, it holds that $\\Pr[A_i^H(1^\\lambda)\\to\\pi_i^H]>4/5$."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c046",
+      "locator": "§2.2, PDF p. 13 (printed p. 11), n-symbol QFT displays preceding Lemma 2.1",
+      "statement": "For Σ=F_q^m with q of characteristic p, the n-fold tensor QFT is a unitary on the register indexed by Σ^n. Its frequency-row z, input-column x entry is |Σ|^(−n/2)ω_p^Tr(x·z), with the dot product over all coordinates. Applied to a vector with entries f(x), the output entries are the normalized Fourier coefficients f̂(z)."
     }
   ],
   "coverage_claims": {
@@ -455,41 +464,41 @@
       "target": "核对 Corollary 1.3 的 QPT vs PPT 超多项式分离、Lemma 4.2 显式码族参数（|Σ|=2^{λ^{Θ(1)}}、n=Θ(λ)、ℓ=2^{λ^c}、L=2^{Õ(λ^{c'})}）、Lemma 6.9 的 (2^{λ^c}, 2^{-Ω(λ)})-soundness，以及 Theorem 8.4 的 Q_poq(λ) ≥ p(λ, Q_A(λ), ε_A(λ)^{-1}, δ_A(λ)^{-1})；规模变量为安全参数 λ，模型为随机 oracle 的 CROM/QROM。"
     },
     "circuit": {
-      "boundary": "公开层只有单寄存器 QFT 门的字符核与酉性（zmodQFTGate_apply、zmodQFTGate_unitary），仅在 q 为素数且 m=1 时对应原文的 QFT_{F_q} 单符号因子；Dev 层给出 n 符号 QFT_Σ^{⊗n} 的酉矩阵与态矢量作用语义（fourierMatrix_mem_unitaryGroup、fourierMatrix_mulVec、exists_fourierMatrix_unitary_mulVec），对任意带完美双特征的有限交换字母表成立。仍缺 Σ=F_q^m 的 trace 特征标实例、两寄存器 U_add/U_decode、相干 H 求值、测量语义及 Lemma 5.1 的范数误差界，完整寄存器线路未闭合。C- 因只覆盖 QFT 因子与 n 符号矩阵，无线路组合与寄存器过程。",
+      "boundary": "The shared ZMod Fourier gate covers the single-symbol prime-field case. The published n-symbol Fourier matrix is unitary and acts as the normalized transform given a perfect bicharacter on a finite additive alphabet. The Σ=F_q^m trace-character instantiation, U_add and U_decode, coherent H and the final measurement and error bound remain open.",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Concepts/QuditTeleport/TeleportCore/Transform.lean",
           "fqn": "Qatlib.Concepts.QuditTeleport.TeleportCore.zmodQFTGate_apply",
-          "note": "单寄存器 QFT 门的显式字符核 (√N)^{-1}·stdAddChar(x·y)。"
+          "note": "Single-register cyclic character kernel, specializing to a prime field."
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Concepts/QuditTeleport/TeleportCore/Transform.lean",
           "fqn": "Qatlib.Concepts.QuditTeleport.TeleportCore.zmodQFTGate_unitary",
-          "note": "单寄存器 QFT 门的酉性。"
+          "note": "Unitary single-register cyclic Fourier gate."
         },
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/VerifiableAdv22/MainResults/Fourier/FourierMatrix.lean",
           "fqn": "Qatlib.Papers.VerifiableAdv22.MainResults.Fourier.fourierMatrix_mem_unitaryGroup",
-          "note": "n 符号 QFT_Σ^{⊗n} 矩阵属于酉群。"
+          "note": "Unitary n-symbol Fourier matrix, conditional on a perfect bicharacter."
         },
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/VerifiableAdv22/MainResults/Fourier/FourierMatrix.lean",
           "fqn": "Qatlib.Papers.VerifiableAdv22.MainResults.Fourier.fourierMatrix_mulVec",
-          "note": "QFT_Σ^{⊗n} 对态矢量的作用语义 G *ᵥ ψ = fhat ω n ψ。"
+          "note": "Matrix action agrees with the normalized Fourier formula for the supplied character."
         },
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/VerifiableAdv22/MainResults/Fourier/FourierMatrix.lean",
           "fqn": "Qatlib.Papers.VerifiableAdv22.MainResults.Fourier.exists_fourierMatrix_unitary_mulVec",
-          "note": "存在同时满足酉性与 Fourier 作用语义的矩阵。"
+          "note": "Combines unitarity and action for the abstract n-symbol transform."
         }
       ],
       "rank": "C-",
-      "target": "按 §6 Fig. 1 核对 Prove 的寄存器过程：对 i∈[n] 相干求值 H 生成 |φ_i⟩（每坐标至多 λ 次重试）、制备 |ψ⟩ ∝ Σ_{x∈C}|x⟩、对两寄存器施加 QFT_Σ^{⊗n}、U_add: |x⟩|e⟩ ↦ |x⟩|x+e⟩、U_decode: |x⟩|e⟩ ↦ |x−Decode_{C^⊥}(x+e)⟩|x+e⟩、逆 QFT 后测量第二寄存器；并核对 Lemma 5.1 的 (I⊗(QFT_Σ^{-1})^{⊗n}) U_F U_add (QFT_Σ^{⊗n} ⊗ QFT_Σ^{⊗n}) 及 √ε+√δ 误差界。"
+      "target": "The n-symbol Fourier transform of §2.2, the composed two-register process and √ε+√δ bound of Lemma 5.1, and the coherent H evaluations, code-state preparation, decoding and measurement in Fig. 1."
     },
     "math": {
       "boundary": "现有声明覆盖抽象完美双特征下的 Parseval/Plancherel、fhat_prod、fhat_conv、fhat_pointwise(_conv)，以及 Lemma 7.5 的碰撞概率到均匀分布统计距离界；但以 hperf 假设替代 Σ=F_q^m 上的 trace 配对实例。Lemma 4.2、5.1、6.3/6.9、Thm 1.2/1.4/1.5、3.7–3.11、7.1/7.6–7.8、8.2–8.4、9.8 均无 Lean 声明。C- 因只覆盖 §2 的标准 Fourier 引理与一个概率引理，主体密码学数学未开始。",
@@ -541,7 +550,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -996,27 +1005,6 @@
       "aspects": [
         "math"
       ],
-      "id": "s014",
-      "statement": "For a perfect bicharacter there exists a unitary matrix G on Sigma^n whose action on every state vector is the Fourier transform: G.mulVec psi z = fhat n psi z. This formalizes the Section 2.2 fact that the tensor QFT over Sigma is unitary and sends sum_x f(x)|x> to sum_z fhat(z)|z>."
-    },
-    {
-      "aspects": [
-        "math"
-      ],
-      "id": "s015",
-      "statement": "The normalized Fourier matrix with entries |Sigma^n|^{-1/2} chi_z(x) is unitary: fourierMatrix n belongs to the unitary group of Sigma^n."
-    },
-    {
-      "aspects": [
-        "math"
-      ],
-      "id": "s016",
-      "statement": "The Fourier matrix acts on a state vector as the Fourier transform: (fourierMatrix n).mulVec psi = fhat n psi."
-    },
-    {
-      "aspects": [
-        "math"
-      ],
       "id": "s017",
       "statement": "The Fourier matrix is unitary at matrix level: fourierMatrix n * (fourierMatrix n).conjTranspose = 1."
     },
@@ -1177,9 +1165,11 @@
       "supplemental": "s013"
     },
     {
-      "claims": [],
+      "claims": [
+        "c046"
+      ],
       "fqn": "Qatlib.Papers.VerifiableAdv22.MainResults.Fourier.exists_fourierMatrix_unitary_mulVec",
-      "supplemental": "s014"
+      "note": "Unitary realization of the displayed state-vector transform under a supplied perfect bicharacter."
     },
     {
       "claims": [
@@ -1206,14 +1196,18 @@
       "fqn": "Qatlib.Papers.VerifiableAdv22.MainResults.Fourier.fhat_prod"
     },
     {
-      "claims": [],
+      "claims": [
+        "c046"
+      ],
       "fqn": "Qatlib.Papers.VerifiableAdv22.MainResults.Fourier.fourierMatrix_mem_unitaryGroup",
-      "supplemental": "s015"
+      "note": "Proves n-symbol Fourier unitarity under the perfect bicharacter condition."
     },
     {
-      "claims": [],
+      "claims": [
+        "c046"
+      ],
       "fqn": "Qatlib.Papers.VerifiableAdv22.MainResults.Fourier.fourierMatrix_mulVec",
-      "supplemental": "s016"
+      "note": "The product-character matrix acts by the normalized Fourier transform."
     },
     {
       "claims": [],

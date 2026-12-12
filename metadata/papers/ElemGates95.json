@@ -334,7 +334,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已证显式上界：Cor 7.6 的 ≤256n²、Lemma 7.8 的 ≤(240(m+1)+20)·⌈log₂(π/ε)⌉、Cor 7.10 的 ≤240(m+2)、Cor 7.12 的 ≤720((n−2)+1)+6、Cor 7.4 的 ≤48n−204、§8 的 Θ(n³4^n) 构造，以及 Lemma 7.7 的 n−1≤CNOT。仍缺：Cor 7.6 后记的 48n²+O(n) 前导常数未形式化；Θ 记号的下侧（除 7.7 外）原文本身只有构造上界；§8 的 Ω(4^n) 是原文明确标注的维数计数猜想，不作为已证渐近结论。§8 原文以任意两比特门为基本操作，Lean GateCount 统计单比特门+CNOT 表，两者构造阶同为 Θ(n³4^n) 但计费单位不同。",
+      "boundary": "推论 7.4、7.6 等有显式构造上界，引理 7.7 有非标量门的 n−1 个 CNOT 下界。§8 的实际程序给出 O(n³4ⁿ) 长度上界，未证明相配下界。仍缺 48n²+O(n) 的首项，不能由构造上界推出最佳性。",
       "covered_by": [
         {
           "coverage": "full",
@@ -373,10 +373,10 @@
           "note": "n≥1、U 非标量、gs 的程序矩阵等于 multiCtrlGate t U ⇒ n−1≤cnotCount gs；给出 Ω(n) 型的 CNOT 数下界，直接对应原文 Lemma 7.7。"
         },
         {
-          "coverage": "full",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/ElemGates95/Universality.lean",
           "fqn": "Qatlib.Papers.ElemGates95.Universality.section8_universality",
-          "note": "原 n 线精确综合，|gs|≤2^(n−1)(2^n+1)((2n−1)(256n²+2n−2))，即 Θ(n³4^n)；0 查询，逐态 Run 等于 U·ψ。"
+          "note": "原 n 线上精确实现任意酉，零查询，实际门数等于词长。定理给出 O(n³4ⁿ) 上界，没有相应词长下界。"
         }
       ],
       "rank": "B+",
@@ -607,7 +607,7 @@
       "target": "形式化 §4–§8 的代数核心：U(2)/SU(2) 的 Euler 分解与 SU(2) 因子判别（Lemma 4.1–4.3）、受控门 A/B/C 双向判别（5.1、5.4、5.5）、受控相位与三比特平方根恒等式（5.2、6.1）、多控递归与 Gray 恒等式（7.1、7.3、7.5、7.9、7.11）、ε 近似误差界（7.8）、非标量多控的 CNOT 下界（7.7）以及 §8 原线精确普适性；模型为连续已知 U(2) 与 CNOT 的精确复矩阵语义。"
     },
     "resource": {
-      "boundary": "已精确或上界证明：5.3 为 4 单比特+2 CNOT、GateCount=6、QueryCount=0；5.6 为 6 门/0 查询；6.2 为 ≤8+8、0 查询；7.2 为 4r Toffoli 宏门、展开 60r、0 查询；7.3 为精确长度 2|as|+2|bs|；7.4 为 8(n−5) Toffoli（其中 4 exact）与 ≤48n−204、0 查询；7.7 为 n−1≤cnotCount；7.8 为 ≤(240(m+1)+20)·⌈log₂(π/ε)⌉；7.10 为 ≤240(m+2)；7.12 为 ≤720((n−2)+1)+6。受限/缺口：7.1 的 2^(n−1)−1 与 2^(n−1)−2 只作为非空子集数与 Gray 内部转移数证明，尚未接到实际门 word 的 GateCount；7.6 的 48n²+O(n) 前导常数未接；7.10/7.12 使用保守线性常数，不等同原文的紧 ledger。全部证据的查询计数均为 0。",
+      "boundary": "已证推论 5.3、6.2、7.4 等的门数或上界，引理 7.7 的 CNOT 下界，以及 §8 零查询、GateCount 等于实际词长且至多 2^(n−1)(2ⁿ+1)(2n−1)(256n²+2n−2)。§8 原文按一般双比特门计，Lean 按单比特门和 CNOT 计。尚缺一般 Gray 词计数和推论 7.6 的首项常数。",
       "covered_by": [
         {
           "coverage": "full",
@@ -680,14 +680,20 @@
           "file": "Qatlib/Papers/ElemGates95/MultiControl/Section7/MultibitNetworks.lean",
           "fqn": "Qatlib.Papers.ElemGates95.MultiControl.Section7.corollary7_12_paper",
           "note": "|gs|≤720((n−2)+1)+6、0 查询、额外位恢复；单固定位情形的线性预算，常数保守。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ElemGates95/Universality.lean",
+          "fqn": "Qatlib.Papers.ElemGates95.Universality.section8_universality",
+          "note": "原 n 线上精确实现任意酉，零查询，实际门数等于词长。定理给出 O(n³4ⁿ) 上界，没有相应词长下界。"
         }
       ],
       "rank": "B+",
-      "target": "按原文计费口径核验费用：基本操作=单比特 ∧₀(U)+两比特 XOR(CNOT)，Toffoli/∧₂(σx) 宏门单列，查询数按 0 单列。目标包括 5.3 的四单比特+两 XOR、5.6 的六门、6.2 的八单比特+八 XOR、7.1 的 2^(n−1)−1 个 ∧₁(V)/∧₁(V†) 与 2^(n−1)−2 个 XOR、7.2 的 4(m−2) Toffoli、7.4 的 8(n−5) Toffoli 与 48n−204 基本门、7.6 的 Θ(n²)、7.8 的 Θ(n log(1/ε))、7.10/7.12 的 Θ(n)，以及 7.7 的 ≥n−1 下界。"
+      "target": "按原文计费口径核验费用：基本操作=单比特 ∧₀(U)+两比特 XOR(CNOT)，Toffoli/∧₂(σx) 宏门单列，查询数按 0 单列。目标包括 5.3 的四单比特+两 XOR、5.6 的六门、6.2 的八单比特+八 XOR、7.1 的 2^(n−1)−1 个 ∧₁(V)/∧₁(V†) 与 2^(n−1)−2 个 XOR、7.2 的 4(m−2) Toffoli、7.4 的 8(n−5) Toffoli 与 48n−204 基本门、7.6 的 Θ(n²)、7.8 的 Θ(n log(1/ε))、7.10/7.12 的 Θ(n)，以及 7.7 的 ≥n−1 下界。另核 §8 任意酉综合的实际门词长度上界与门集口径。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

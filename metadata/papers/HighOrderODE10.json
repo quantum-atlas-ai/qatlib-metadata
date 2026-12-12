@@ -116,8 +116,8 @@
         "resource"
       ],
       "id": "c013",
-      "locator": "Negligible-startup complexity and exponent correction",
-      "statement": "If a separate certified higher-order/exactstartingprocedure makes startup error negligible, takeN_t=O(max(2k,tau,tau^(1+1/p)*(kappaV²*B/epsilon)^(1/p))). Inserting into Eq71 yields the mainfactor soft-O(log(N_x)*s^(9/2)*tau^(2+2/p)*kappaV^(2+4/p)*B^(2/p)/epsilon^(1+2/p)), plus any costs needed to realize that startingprocedure."
+      "locator": "p. 12, Eq. (74), negligible startup error",
+      "statement": "When the startup error is negligible, the paper gives the oracle bound Õ(log(N_x) s^(9/2) (‖A‖Δt)^(2+2/p) κ_V^(2+4/p) (‖x_in‖+‖b‖/‖A‖)^(1/p) / ε^(1+2/p))."
     },
     {
       "aspects": [
@@ -138,23 +138,20 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "公开 Lean 的 lemma6/lemma5/theorem7 只在自由标量范数或自由 N_t 上做代数；theorem9_mainComplexity 以 hCalls、hNtChoice、hkappaBound、hpsucc 为假设，仅重证 Eq.(59) 的最终非负因子乘法，未从实际误差界推出 N_t，也未从实际时钟矩阵推出 kappa。",
+      "boundary": "已有固定参数下的代数代入。调用数界、条件数界、成功率和步数选择均作前提，存在常数在参数之后量化。尚未从实际求解过程推出随规模或精度一致成立的复杂度界。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.HighOrderODE10.MainResults.theorem9_mainComplexity"
         },
         {
-          "fqn": "Qatlib.Papers.HighOrderODE10.MainResults.lemma6_inverseNorm_isO"
-        },
-        {
-          "fqn": "Qatlib.Papers.HighOrderODE10.MainResults.lemma5_sourceNorm_isO_one"
+          "fqn": "Qatlib.Papers.HighOrderODE10.MainResults.theorem7_conditionNumber_isO"
         }
       ],
-      "rank": "C",
-      "target": "由 Lemma 4 得步数 N_t=O((||A||Dt)^{1+1/p}/eps^{1/p})（Eq.26），以及 Theorem 9 的 oracle 调用上界 soft-O(log(N_x) s^{9/2} (||A||Dt)^{2+2/p} kappaV^5 (||x_in||+||b||/||A||)/eps^2)（Eq.59），含 Eq.72-74 的 N_t 选择与启动误差可忽略时的指数修正。"
+      "rank": "D",
+      "target": "从实际误差与步数选择推出定理 9 的稀疏 oracle 复杂度，区分式 (59) 及启动误差可忽略时的式 (74)。"
     },
     "circuit": {
-      "boundary": "已证明实际有限复矩阵与 RHS 的 Eq.(27)-(28) 精确编码，以及任意实际解的尾部块等于 x_L；没有相干 RHS 制备线路、HHL 块、时间测量/后选择过程或任何门词，Encoding.lean 只是表示桥且不声称可逆性、稳定性、误差或成本。",
+      "boundary": "已证时钟方程与尾块复制的数学性质。没有将它们实现为寄存器操作，也未建立相干制备、求解或测量的执行语义。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.HighOrderODE10.ClockSystem.Encoding.equations27_28"
@@ -163,39 +160,36 @@
           "fqn": "Qatlib.Papers.HighOrderODE10.ClockSystem.Encoding.finalCopies"
         }
       ],
-      "rank": "C",
-      "target": "Eq.(27)-(28) 的时钟线性系统、Lemma 8 的 RHS 相干制备、以 HHL 求解该非 Hermitian 系统、测量时间寄存器并对 N_t/2 到 N_t 的后选择，以及末尾恒等复制块。"
+      "rank": "D",
+      "target": "实现稀疏访问、引理 8 的三寄存器右端态制备、非厄米 线性系统求解及时间寄存器测量和后选择。"
     },
     "math": {
-      "boundary": "公开 Lean 只证明最终代数装配与有限维桥：lemma4/lemma6/lemma5 把解析误差界、逆范数与块分解作为自由标量假设，theorem7 仅乘出 kappa；未证实际多步根/阶条件、实际时钟矩阵算子范数或逆映射，Lemma 4 的解析导数界未接到实际矩阵范数，Theorem 9 的迹距离与后选择复合未闭合。",
+      "boundary": "在 k≤Nₜ/2 下已证实际时钟矩阵方程与递推等价，且任一精确解的尾块复制中点值。另有归一化向量误差界和条件式标量估计。缺实际多步稳定性、算子范数和逆范数控制，以及后选择的迹距离保证。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.HighOrderODE10.MainResults.lemma4_globalError_isO"
+          "fqn": "Qatlib.Papers.HighOrderODE10.ClockSystem.Encoding.equations27_28"
         },
         {
-          "fqn": "Qatlib.Concepts.MultistepODE.MethodCert.Euler.notAStable"
+          "fqn": "Qatlib.Papers.HighOrderODE10.ClockSystem.Encoding.finalCopies"
         },
         {
           "fqn": "Qatlib.Concepts.MultistepODE.FinalReadout.Normalize.errorBound"
         },
         {
-          "fqn": "Qatlib.Papers.HighOrderODE10.MainResults.theorem7_conditionNumber_isO"
-        },
-        {
-          "fqn": "Qatlib.Papers.HighOrderODE10.MainResults.lemma6_inverseNorm_isO"
-        },
-        {
-          "fqn": "Qatlib.Papers.HighOrderODE10.MainResults.lemma5_sourceNorm_isO_one"
+          "fqn": "Qatlib.Papers.HighOrderODE10.MainResults.lemma4_globalError_isO"
         },
         {
           "fqn": "Qatlib.Papers.HighOrderODE10.MainResults.sourceBlockBound_le_cap"
+        },
+        {
+          "fqn": "Qatlib.Papers.HighOrderODE10.MainResults.theorem7_conditionNumber_isO"
         }
       ],
       "rank": "C",
-      "target": "固定 arXiv:1010.2745v2 的常系数 ODE 数学目标：Theorem 3 的稳定多步全局误差界、Lemma 4 的含 Euler 启动误差界 Eq.(19)、Lemma 5 的时钟矩阵范数 O(1)、Lemma 6 与 Theorem 7 的逆范数/条件数 O(N_t*kappaV)，以及 Theorem 9 的归一化末态误差口径；A=V diag(lambda) V^{-1}，lambda 在 A(alpha) 扇区，b 为常向量。"
+      "target": "验证常系数多步误差、时钟方程 (27)–(28)、条件数与归一化末态的正确性。"
     },
     "resource": {
-      "boundary": "公开 Lean 只有条件性调用账本：lemma8 在三个寄存器各自费用界下证求和，theorem9 在 hCalls 下证最终标量乘法；没有实际运行、调用计数器或 HHL/制备程序，Eq.(59) 的端到端查询费用未实例化。",
+      "boundary": "引理 8 的标量账本在假设三项费用上界后求和。定理 9 预设含制备和求解的调用界。尚未从实际程序证明任一项调用次数或总成本。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.HighOrderODE10.MainResults.lemma8_statePreparationCost"
@@ -204,12 +198,12 @@
           "fqn": "Qatlib.Papers.HighOrderODE10.MainResults.theorem9_mainComplexity"
         }
       ],
-      "rank": "C",
-      "target": "按 A、b、x_in 的 oracle 调用计，Theorem 9 Eq.(59) 的 soft-O(log(N_x) s^{9/2} N_t^2 kappaV^2/eps) 与 Eq.(71) 的 HHL 调用 soft-O(log(N_x) s^4 kappa^2/epsL) 乘 Lemma 8 的 O(sqrt(s)+log N_t) 制备费用；另含 Lemma 8 已知范数一次性 O(s) 与 Eq.(74) 的指数校正。"
+      "rank": "D",
+      "target": "按 A、b、x_in 的数值和位置 oracle 调用核算预处理、右端制备、线性求解及成功后选择的费用。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1088/1751-8113/47/10/105301",
@@ -249,6 +243,24 @@
         "locator": "c016: Scope: constant coefficients, eigenvector conditioning and time scaling"
       },
       "summary": "原文允许平移 A−cI 并缩放解的说明未保持常驱动主定理适用域：y=e^(−ct)x 使驱动变为 e^(−ct)b。"
+    },
+    {
+      "assessment": {
+        "basis": "Write B = ‖x_in‖ + ‖b‖/‖A‖. With negligible startup error the second term in (72) scales as B^(1/p). Squaring N_t in (71) produces B^(2/p), whereas (74) prints B^(1/p). A further bound or normalization of B would be needed to justify the latter exponent from this calculation.",
+        "status": "documented"
+      },
+      "claims": [
+        "c013"
+      ],
+      "classification": "boundary",
+      "id": "e002",
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1010.2745v2"
+        ],
+        "locator": "p. 12, Eqs. (71), (72) and (74)"
+      },
+      "summary": "The power of the data norm factor in Eq. (74) does not follow by the displayed step-count substitution alone."
     }
   ],
   "id": "HighOrderODE10",

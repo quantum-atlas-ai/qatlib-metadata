@@ -312,8 +312,22 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "该复杂度尺度律尚未形式化；已收录的三态 collective/mixture 渐近误差比属于示例之外的独立扩展，不作为本维度证据。原文 Corollary 6.6 从单向 O 条件直接使用 delta_B 与 epsilon 同阶，尺度推导本身也未单独闭合。",
-      "rank": "D",
+      "boundary": "The abstract offline ledger has an exact factorization by horizon, grid size, actions and outcomes, and the finite online ledger factors through expected stopping length. The linear-scan projection cost, resulting asymptotic equivalences and regular-grid cardinality bound remain open. The accuracy law also needs a two-sided choice of grid radius.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/CopyDecision/BeliefPlanner/ProjectedBeliefGrid.lean",
+          "fqn": "Qatlib.Concepts.CopyDecision.BeliefPlanner.offlineCharge_eq",
+          "note": "In an abstract planner the charged sum factors into grid, horizon, declaration, action and outcome cardinalities, including a separately supplied per-branch projection cost."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SeqQsdJeong26/Complexity/OnlineCost.lean",
+          "fqn": "Qatlib.Papers.SeqQsdJeong26.Complexity.expected_onlinePathCost",
+          "note": "For any normalized finite trajectory law the expected path cost equals the expected stopping length times a fixed step price plus the terminal price; linear-scan prices are not derived."
+        }
+      ],
+      "rank": "C",
       "target": "§6.1 线性扫描投影下离线规划复杂度对 horizon、动作/观察规模与网格精度的尺度律，以及 Corollary 6.6 的 epsilon 标度"
     },
     "circuit": {
@@ -368,16 +382,16 @@
       "boundary": "已形式化离线费用分解恒等式和在线路径期望费用恒等式；逐次投影的 Theta(|B|M)、离线 Theta(H|A||O|M|B|^2) 计数及 epsilon 标度尚未形式化。",
       "covered_by": [
         {
-          "coverage": "equivalent",
+          "coverage": "partial_support",
           "file": "Qatlib/Concepts/CopyDecision/BeliefPlanner/ProjectedBeliefGrid.lean",
           "fqn": "Qatlib.Concepts.CopyDecision.BeliefPlanner.offlineCharge_eq",
-          "note": "离线总费用按 terminal pass 与各 stage/action/outcome 的 primitive 费用完全展开。"
+          "note": "In an abstract planner the charged sum factors into grid, horizon, declaration, action and outcome cardinalities, including a separately supplied per-branch projection cost."
         },
         {
-          "coverage": "equivalent",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/SeqQsdJeong26/Complexity/OnlineCost.lean",
           "fqn": "Qatlib.Papers.SeqQsdJeong26.Complexity.expected_onlinePathCost",
-          "note": "有限轨迹上期望路径费用等于期望停止长度乘每步费用加常数终止费。"
+          "note": "For any normalized finite trajectory law the expected path cost equals the expected stopping length times a fixed step price plus the terminal price; linear-scan prices are not derived."
         }
       ],
       "rank": "C+",
@@ -385,10 +399,32 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "The proof substitutes δ_B ≍ ε. For fixed M > 1 and fixed remaining factors, choosing δ_B = ε² satisfies δ_B=O(ε) but the assumed regular-grid law gives ε^(-4(M-1)) rather than ε^(-2(M-1)).",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c023"
+      ],
+      "classification": "boundary",
+      "id": "e001",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2604.15393v1"
+        ],
+        "locator": "§6.1.2, Corollary 6.6 and proof, printed p. 31"
+      },
+      "summary": "The two-sided accuracy–complexity law needs a grid radius comparable to ε. The printed one-sided condition δ_B=O(ε) permits finer grids with strictly higher complexity."
+    }
+  ],
   "id": "SeqQsdJeong26",
   "relations": [
     {

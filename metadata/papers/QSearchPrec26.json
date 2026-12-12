@@ -119,14 +119,8 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "theorem5_total_complexity 以 hK : (K:ℝ) ≤ C₁√(N/M)、hquad : e_{K+j+1} ≤ e_{K+j}²、hHit : ∀ ε∈(0,e⁻¹), ∃k, e k ≤ ε 为假设，结论为存在常数 C>0 使 T_ε ≤ C(√(N/M)+log log(1/ε))；命题 3 的显式常数版本以 hinc（每步 ϑ 增量 ≥ ω√(q0(1−q0))）为假设，而该 hinc 在引理 10 中又以 (B27)–(B29) 为假设；hquad 的几何来源（引理 6 的二阶残差界 B8 与引理 3 的 retraction 界 B1–B2）无声明。故端到端链条在 hquad 与 hinc 两处断开。另一方面，双对数机制（a_{j+1}≤a_j²、a_0≤1/2 ⇒ a_j≤(1/2)^{2^j}）与进入阶段的显式常数均已完整证明。",
+      "boundary": "2M≤N 且给定逐步角增量时已得 (B30) 的显式常数。给定入区上界、非负误差、起始值≤1/2、平方递推及命中性，已得双对数项。入区界与递推尚未从算法导出。原文平方递推用于 aⱼ=C_N e_{K+j}，需连接真实误差与停止时间，并给出对规模一致的常数。",
       "covered_by": [
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QSearchPrec26/RmSearch/Complexity/SourceTotalComplexity.lean",
-          "fqn": "Qatlib.Papers.QSearchPrec26.RmSearch.Complexity.Total.theorem5_total_complexity",
-          "note": "式 (B31)：在 hK、hquad、hHit 假设下存在常数 C>0 使 hittingTime ≤ C(√(N/M)+log log(1/ε))。"
-        },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/QSearchPrec26/RmSearch/Complexity/SourceEntranceComplexity.lean",
@@ -138,26 +132,32 @@
           "file": "Qatlib/Papers/QSearchPrec26/RmSearch/Complexity/SourceTotalComplexity.lean",
           "fqn": "Qatlib.Papers.QSearchPrec26.RmSearch.Complexity.Total.quadratic_phase_iterates",
           "note": "由 e_{K+j+1}≤e_{K+j}²、e_K≤1/2 得 e_{K+j} ≤ (1/2)^(2^j)，即 log log(1/ε) 阶段。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QSearchPrec26/RmSearch/Complexity/SourceTotalComplexity.lean",
+          "fqn": "Qatlib.Papers.QSearchPrec26.RmSearch.Complexity.Total.theorem5_total_complexity",
+          "note": "式 (B31)：在 hK、hquad、hHit 假设下存在常数 C>0 使 hittingTime ≤ C(√(N/M)+log log(1/ε))。"
         }
       ],
-      "rank": "B-",
-      "target": "T_ε := min{k ≥ 0 : e_k = 1−q_k ≤ ε} 满足 T_ε = O(√(N/M) + log log(1/ε))（式 (B31)），适用于 5-factor retraction、U_0=I、0<δ≤1/2、0<c≤1/8、0<ρ<1、0<ε<e⁻¹；进入 Newton 区 K_enter := min{k : e_k ≤ r_N} 满足 K_enter = O(√(N/M))，显式常数为 K_enter ≤ (π/(√2 ω*))√(N/M)（式 (B30)，2M≤N）。"
+      "rank": "C",
+      "target": "算法 2 由 U₀=I 出发，五因子更新且参数满足定理 5 时，入区用 O(√(N/M)) 步，总迭代数 O(√(N/M)+log log(1/ε))。"
     },
     "circuit": {
-      "boundary": "无门词或寄存器模型声明。theorem4_classically_simulable 只断言抽象 advance 映射的迭代恒等式，advance 与 trialQ 作为参数传入，E_H/E_ψ0 与 Ψ0 未构造，2×2 乘法链也未形式化，故只能算 partial_support；定理 1 的不变性、定理 2 的 Algorithm 1 可模拟性完全无声明。",
+      "boundary": "已有结论从给定的 frmnStep 递推得到函数迭代式。trialQ 和 advance 都是外部函数，缩放还把 1/max(δ,2q−1) 写成 max(δ,|2q−1|)。未证明门词、二维矩阵乘积与试步读数之间的关系。",
       "covered_by": [
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/QSearchPrec26/RmSearch/Complexity/SourceClassicalSimulability.lean",
           "fqn": "Qatlib.Papers.QSearchPrec26.RmSearch.Complexity.Simulability.theorem4_classically_simulable",
-          "note": "抽象 advance/trialQ 下证明 coeffs k = (frmnStep …)^[k] init；不涉及门、寄存器或 E_H/E_ψ0。"
+          "note": "仅给出假定递推的迭代式，不给线路语义。"
         }
       ],
-      "rank": "D+",
-      "target": "Algorithm 2 的 Grover 兼容 retraction 词 V(t;x,y) = ∏_{ℓ=1}^{K} e^{iθℓ(1)(t;x,y)H} e^{iθℓ(2)(t;x,y)ψ0}（式 (13)；5-factor 情形式 (12)：e^{ia1H} e^{ib1ψ0} e^{i(a2−a1)H} e^{ib2ψ0} e^{−ia2H}），以及定理 1 的 Grover 平面不变性 |ψ_k⟩∈span_ℂ{|ψ0⟩,H|ψ0⟩}、[H,ψ_k]∈span_ℝ{X0,Y0}，与定理 2/4 中以 E_H(θ)=diag(e^{iθ},1)、E_ψ0(θ)=I₂+(e^{iθ}−1)Ψ0 表示的 2×2 作用。"
+      "rank": "D",
+      "target": "验证算法 2 五因子 oracle 与扩散门词在 Grover 平面上的实际作用，推出定理 4 的二维试步、接受和更新。"
     },
     "math": {
-      "boundary": "已实质证明：定理 3（hessianMap_gradient，H²=H、ψ²=ψ、ψHψ=qψ 的纯环恒等式，强于原文 Hermitian 前提）、引理 7（newton_full_step_cancels，γ=(2q−1)⁻¹、q≠1/2）、引理 5（γ≥1、G>0、0<c<1、0<ρ<1 与式 (B2) 二次下界为假设，回溯有限终止与 σ 下界均证）、命题 1（Armijo 递推与有效步界为假设，单调性与极限 1 均证）、命题 2 的标量核。缺口：(a) 命题 1 以序列形式陈述，Algorithm 2 迭代到 q_k 序列的转移未形式化；(b) 命题 2 直接把式 (B13) 二次步 e_{k+1}≤C_N e_k² 作为假设 hNewton，其几何来源（引理 3 的 retraction 一阶/二阶界、引理 6 的 ‖G(R(η))−G(U)−DG(U)η‖_F≤L_Rie‖η‖²）无声明；(c) 引理 8 的 ξ²=q(1−q)/(q0(1−q0)) 以正交分解 gSq=ξ²·XSq 为假设，其下界以 r_N≥q0(1−q0)/512 为假设，引理 9 以一致接受性为假设，引理 10 以 (B27)–(B29) 为假设；(d) 定理 1（Grover 平面不变性）、定理 2（Algorithm 1 的 2×2 经典可模拟）、引理 3/4 无声明。",
+      "boundary": "H²=H、ψ²=ψ、ψHψ=qψ 下已证 L(g)=(1−2q)g 和相应的 Newton 消去。由 (B2) 与 γ≥1 可推出回溯有效步界，给定递推可得全局收敛。但实际缩放定义与算法 2 不符，未从五因子更新推出 (B2)、(B13) 和 (B27)–(B29)。局部定理把二次递推作为假设，原算法的主要收敛保证尚未闭合。",
       "covered_by": [
         {
           "coverage": "full",
@@ -208,25 +208,25 @@
           "note": "引理 9：一致接受性为假设，得 ρ^(m k) ≥ ρ·R*。"
         }
       ],
-      "rank": "B-",
-      "target": "在原文模型（H=H†=H² 投影 Hamiltonian、ψ=|ψ⟩⟨ψ| 纯态、q=Tr(Hψ)∈[0,1]、g=[H,ψ]、L(Ω)=½([H,[Ω,ψ]]+[[H,Ω],ψ])，U(N) 上 Frobenius 度量）下核定：定理 3 的 L(g)=(1−2q)g 及 Newton 方向与梯度共线；引理 5 的有效步下界 t_kγ_k ≥ σ=min{1,2ρ(1−c)/L_Rie}；命题 1 的 q_{k+1} ≥ q_k+2cσq_k(1−q_k) 与 q_k→1；命题 2 的 Newton 区 e_k≤1/(2C_N) 内 e_{k+1}≤C_N e_k² 及 Newton 消去（引理 7）；引理 8–10 的 Grover 平面系数、接受半径与角度增量估计。"
+      "rank": "C",
+      "target": "在投影 H 与纯态 ψ 的模型中，证明 Hessian 作用、算法 2 的 Armijo 有效步、全局收敛、Newton 区全步二次收敛和入区前角增量。"
     },
     "resource": {
-      "boundary": "仅有迭代计数 theorem5_total_complexity（且带 hK/hquad/hHit 三处假设，结论为存在常数 C）；没有 oracle 调用账本、门计数或 2T+1 的合并计数声明，因此按原文查询单位只能记部分结论。若补齐 oracleCalls=2T+1 与 T_ε 的可计算常数，可升到 B。",
+      "boundary": "已有标量命中时间上界，尚无已接受更新的 oracle 序列、相邻相位合并语义或实际调用数。还需区分零步空词和 T≥1 的计费，明确经典试步如何免去量子查询。",
       "covered_by": [
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/QSearchPrec26/RmSearch/Complexity/SourceTotalComplexity.lean",
           "fqn": "Qatlib.Papers.QSearchPrec26.RmSearch.Complexity.Total.theorem5_total_complexity",
-          "note": "以迭代数 T_ε 计的总复杂度（含 hK、hquad、hHit 假设）；非 oracle 调用口径。"
+          "note": "仅是抽象命中时间的上界，不能据此计费。"
         }
       ],
-      "rank": "C-",
-      "target": "原文以 oracle 调用 O_g(β)=e^{iβH} 为查询单位。Remark 4：5-factor retraction 下相邻更新的端点 oracle 因子可合并，T 次迭代需 2T+1 次 oracle 调用，故迭代复杂度与查询复杂度只差由 retraction 决定的常数因子；定理 5 的 T_ε = O(√(N/M)+log log(1/ε)) 以迭代数计。"
+      "rank": "D",
+      "target": "按注 4，以 O_g(β)=exp(iβH) 为一次查询，验证相邻端点合并后 T 次更新的 2T+1 次调用及其与停止迭代数的关系。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

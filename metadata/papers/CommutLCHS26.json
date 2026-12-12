@@ -117,7 +117,10 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
       ],
       "id": "c013",
       "kind": "theorem",
@@ -569,7 +572,7 @@
       "target": "按原文计费单位（受控二阶乘积公式查询）与方向（上界）核对：固定 admissible kernel 与已选 Q 后 Q_block=O(r_Q(δ)K_m)、Q_state=O(χ_Q r_Q K_m)（Theorem 4.6 eqs.(4.17)-(4.18)），以及 Corollary 4.7 在 m=max{m0,⌈log(e+T/ε_Q)⌉} 下的 O((1+μ_Q F(m)max{1,T})log²(e+T/ε_Q)loglog²(e^e+T/ε_Q))（(4.29)-(4.32)）。同时核对 ε_q→0+ 时两条规则的规模率：trapezoid 的 |I_Q|=2n_h+1=O(1+(1+c)√ℓ_tail+(c/ρ)√ℓ_tail·ℓ_mesh)（(4.82)）、R_Q=O(c√ℓ_tail)（(4.83)），平衡预算下的 O((c/ρ)log^{3/2}(1/ε_q)) 与 O(c√log(1/ε_q))（(4.84)）；sinh–sinh 的 (4.122)-(4.124)，以及固定自由尺度、c=Θ(√log(1/ε_approx)) 时的 O(log(1/ε)loglog(1/ε)) 节点数与 O(log(1/ε)) 半径（(4.126)）。"
     },
     "circuit": {
-      "boundary": "已证：实际 MPF 的矩阵层 LCU——对 Hermitian 生成元列表、指数 q_j 与和为 1 的实权 a_j，lcu 矩阵（select 作用在吸收相位的分支上）与 prepareLift 帧给出 (mass a)⁻¹·actualMPF 的 projected encoding；放大词 expanded 在 A≥1、V 酉且已有 (A⁻¹·V) 的 projected encoding 时给出 V 的 projected encoding（缩放帧）；具体 Chebyshev MPF 的选择性测量运行给出归一化输出态与 ε/6 的 exp 应用误差。未闭合：没有任何复权求积 LCU（PREP_Q 制备 Σ√v_i|i⟩、SELECT_Q 跨节点），没有 α_Q、χ_Q 的对象，没有 (4.12) 的三层复合与 r 步 OAA 归一化引理；原文对一般非收缩 raw MPF 假定 normalization 1 的 block encoding 本身不可由 OAA 精确获得（同树已记录该限制）。PREP/SELECT 的基本门分解、ancilla 数与条件 μ/ν 交换亦未形式化，故仅为内层 MPF 的受限线路语义。待实际可执行的内外层词、反门与归一输出同一化。",
+      "boundary": "已证内层实权 MPF 的归一化投影、放大词及部分测量输出。对正质量复系数和同空间酉分支，还已证明左右不同制备下的 SELECT 投影，以及把相位并入 SELECT 的制备、选择、逆制备乘积编码。取系数 v_i 时质量为 ∑|v_i|。尚缺把求积节点对应的内层酉扩张统一到同一辅助空间、逐步放大后复合并压缩至 (4.12)，以及归一化输出和 χ_Q 成本。不能把非收缩的原始 MPF 直接作为酉分支。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -588,6 +591,18 @@
           "file": "Qatlib/Papers/CommutLCHS26/MainResults/MPFMeasured.lean",
           "fqn": "Qatlib.Papers.CommutLCHS26.MainResults.MPFMeasured.chebyshev_selective_output",
           "note": "Selective-measurement run of the concrete Chebyshev MPF yields the normalized output state with ε/6 exponentiated-application error."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/BlockEncoding/EncodingCore/CoefficientLCU.lean",
+          "fqn": "Qatlib.Concepts.BlockEncoding.EncodingCore.coefficientLCU_bilinear_projectedEncoding",
+          "note": "外层复权 SELECT 的双侧制备投影，需正系数质量和实际酉分支。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/BlockEncoding/EncodingCore/PrepareUnitary.lean",
+          "fqn": "Qatlib.Concepts.BlockEncoding.EncodingCore.coefficientLCUUnitary_projectedEncoding",
+          "note": "把相位并入 SELECT 后，在指定辅助标签上压缩得到按总质量归一的复权和。"
         }
       ],
       "rank": "C",
@@ -681,7 +696,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -9815,6 +9830,20 @@
       "claims": [],
       "fqn": "Qatlib.Papers.CommutLCHS26.QuadratureCmp.TruncationGap.tail_identity_fourier",
       "supplemental": "s404"
+    },
+    {
+      "claims": [
+        "c045"
+      ],
+      "fqn": "Qatlib.Concepts.BlockEncoding.EncodingCore.coefficientLCU_bilinear_projectedEncoding",
+      "note": "式 (4.10)–(4.12) 外层选取的双侧投影步骤，未包括内层辅助投影。"
+    },
+    {
+      "claims": [
+        "c045"
+      ],
+      "fqn": "Qatlib.Concepts.BlockEncoding.EncodingCore.coefficientLCUUnitary_projectedEncoding",
+      "note": "正质量复权和的显式酉制备和选择乘积，要求同空间酉分支。"
     }
   ],
   "title": "Linear Combination of Hamiltonian Simulation with Commutator Scaling",

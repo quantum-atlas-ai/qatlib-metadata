@@ -263,7 +263,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已形式化（restricted）的只是自由 scalar/rpow 模型层：classical/quantum 比 ≤(1/ε)^B（0<ε≤1，B=max 0 (exp_c−(k+3)/(k+1))）、d=4、k=1 的四指数与 d 增大时经典指数严格增而量子指数不含 d、κ 代换恒等式、ε 方向 1/(6√ε)、√N 方向 √(card (Reg n))/8≤QueryCount。未证：N–ε 耦合、(sκ²‖u‖+sκ‖u‖₁)/ε 由实际算法导出、κ 的真实谱来源、CG 的 O(Ns√κ log(1/ε_CG))、polylog 记账与统一前提；量子端 (k+5)/(k+1)、(k+3)/(k+1) 指数是定义而非由 QLE 成本推出，故为 C 而非 B。",
+      "boundary": "已证自由标量模型中的指数比较与 κ 代换、抽象等距算子词在给定误差与输出分离条件下的 1/(6√ε) 下界，以及能够输出完整标记索引的酉线路的平方根查询下界。原文半区间判决只要求一位输出，仍需该输出契约下的下界。N–ε 耦合、实际谱与预条件、QLE 代价、CG 时间及含 polylog 的端到端比较仍缺。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -294,6 +294,18 @@
           "file": "Qatlib/Papers/QuantumFEM15/CostModels.lean",
           "fqn": "Qatlib.Papers.QuantumFEM15.CostModels.modeledNo_preconditioning_bound",
           "note": "无预条件成本 C·(κ_k,sem(ε)²‖u‖+κ_k,sem(ε)‖u‖₁)/ε 的标量恒等式，κ 由 modeledNoPrecondKappa 定义而非由网格谱推出。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumFEM15/StateDistance.lean",
+          "fqn": "Qatlib.Papers.QuantumFEM15.StateDistance.qle_black_box_lower_bound",
+          "note": "Proves T ≥ 1/(6√ε) under a supplied operator-norm gap, isometric interleaving and output-state separation."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QuantumFEM15/OracleSearch.lean",
+          "fqn": "Qatlib.Papers.QuantumFEM15.OracleSearch.oracular_fem_query_lower_bound",
+          "note": "Proves a square-root bound for circuits that recover the full marked index. The paper's half-interval decision reduction needs a separate lower bound under the weaker output contract."
         }
       ],
       "rank": "C",
@@ -325,7 +337,7 @@
       "target": "源构造的门词/线路及其语义：§III.A 由可计算前缀权重 W_x 与符号做 telescoping 受控旋转制备 |f̃⟩（权重近似 O(ε²/(n2^n))、乘积截断 O(ε²/2^n)）；§III.B 用量子行走的 Chebyshev T₁ 块编码实现非酉 P（成功概率 ≥1/(κ(P)²s²)，非 Hermitian 用子矩阵嵌入）；§III.C 用 Hadamard test/振幅估计读出 ⟨ũ|r⟩；§IV.A 的两 flag oracle A_ψ=|ψ₀⟩⟨0|+|φ′⟩⟨1|+Σ_{i≥2}|ζ_i⟩⟨i| 与 A_φ；§IV.C 由 bit oracle O:{0,…,N−1}→{0,1} 模拟 f 的查询过程。"
     },
     "math": {
-      "boundary": "已形式化（restricted）的只是抽象范数空间算子词上的混合距离、overlap→态距离、由算子距离与输出分离得 T≥1/(6√ε)、固定酉词+Born 下的 1/(12√ε) 与 1/(6δ)，以及 bump 半区间阈值判据。FEM 装配、mesh 误差、能量误差、Gram/谱界、完整输出误差预算与 Theorem 1 的 state-error 仍缺（MeshError、EnergyError、ErrorBudget、TechnicalGram 等层未完成）；两处源缺陷（Eq (5) 的 √c 方向、Eq (6) 缺平方）使 ε_CG=O(ε) 与 κ 的既有前提不可直接引用，故整维为 C。",
+      "boundary": "公开证明涵盖抽象算子词的混合距离、由态重叠和输出分离推出的查询下界、实际固定酉词与 Born 概率的查询下界、bump 的半区间阈值，以及给定两段 L² 误差时的线性泛函预算和给定列稀疏度与逐项界时的附录 B 质量矩阵范数界。实际 FEM 装配、网格与能量误差、刚度矩阵谱及完整量子输出预算仍缺。式 (5) 后的强制性推论应使用 1/√c，式 (6) 的 L∞ 范数需要相同齐次次数。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -344,13 +356,25 @@
           "file": "Qatlib/Papers/QuantumFEM15/OracleSearch.lean",
           "fqn": "Qatlib.Papers.QuantumFEM15.OracleSearch.half_integral_decides_search",
           "note": "半区间积分阈值判据：C≤halfIntegral（y₀<N/2）、N/2≤y₀ 时为 0、|approx−halfIntegral|≤ε 推出 y₀<N/2 ↔ ε<approx y₀；bump 函数及其积分未构造。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumFEM15/OutputModel/LinearFunctional.lean",
+          "fqn": "Qatlib.Papers.QuantumFEM15.OutputModel.output_error_of_two_stages",
+          "note": "For decoded real L² functions, two supplied L² errors give a scalar output error at most their sum times the test-function norm."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumFEM15/MassMatrixNorm.lean",
+          "fqn": "Qatlib.Papers.QuantumFEM15.mass_matrix_norm_le",
+          "note": "Appendix B matrix step: at most s supported entries per column and entry bound M give operator norm at most sM for a finite Hermitian matrix."
         }
       ],
       "rank": "C",
       "target": "椭圆型二阶边值问题的 FEM 端到端数学链：弱形式与 Galerkin 系统 Mũ=f̃（M_ij=a(φ_i,φ_j)，f̃_i=∫fφ_i），Gram 半正定与唯一可解条件，mesh 误差 |u−ũ|_m≤C h^{k+1−m}|u|_{k+1}（m=0,1），coercivity 下能量范数到 L² 的传输，λ_max(M)=O(1)、λ_min(M)=Ω(N^{−2/d})、κ=O(N^{2/d})，以及由两 flag oracle 的混合距离与 2/3 对 1/3 成功分离推出 Ω(1/√ε) 次 QLE 调用下界。"
     },
     "resource": {
-      "boundary": "已形式化（restricted）：s=1、κ≤K 时 modeled 量子成本 ≤2K²C·u1Norm/ε 的标量预算；实际酉词下 t≥1/(12√ε)；抽象算子词下 T≥1/(6√ε)；QueryCount 语义下 √(card (Reg n))/8≤QueryCount。未证：所有上界计数（sκ、sκ²/δ、κ/δ、1/ε_out、κ(P)s 重复）、CG 的 O(Ns√κ log(1/ε_CG))、Table I 总预算与 P_A/P_b 时间模型；现有成本是自由标量而非按 QueryCount 计费，故为 C 而非 B。",
+      "boundary": "公开证明包括标量预算、实际酉词的 t≥1/(12√ε)、抽象算子词的 T≥1/(6√ε)，以及在恢复完整标记索引的前提下 √(card (Reg n))/8≤QueryCount。半区间判决契约的查询下界和经典下界仍需核接。各步骤的 oracle 调用上界、实际基本门成本和 Table I 总预算仍缺。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -382,15 +406,15 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/physreva.93.032324",
   "errata": [
     {
       "assessment": {
-        "basis": "Recorded in the earlier dimension review of this paper (the math coverage note names the sqrt(c) direction as a source defect). No local transcription exists to re-read equation (5), so the defect is documented rather than independently confirmed.",
-        "status": "documented"
+        "basis": "The fixed PDF prints the multiplier √c in the paragraph following Eq. (5). Taking square roots in the stated coercivity inequality gives its reciprocal. The reciprocal is still a constant in the CG Big-O estimate.",
+        "status": "confirmed"
       },
       "claims": [
         "c012"
@@ -406,14 +430,14 @@
           "https://arxiv.org/pdf/1512.05903v2",
           "https://doi.org/10.1103/PhysRevA.93.032324"
         ],
-        "locator": "Section II, equation (5) (arXiv:1512.05903v2, p. 6)"
+        "locator": "Section II.C, coercivity paragraph immediately after Eq. (5), arXiv v2 PDF p. 6"
       },
-      "summary": "Equation (5) prints the L2 control as sqrt(c) times the energy norm, but the coercivity assumption c‖v‖² ≤ a(v,v) with c > 0 only yields ‖v‖ ≤ energy(v)/sqrt(c); the printed constant direction fails for c < 1 and must not be used as a premise."
+      "summary": "The paragraph after Eq. (5) prints √c as the bound multiplier for the L² error. From c‖v‖² ≤ a(v,v) with c > 0 the bound is ‖v‖ ≤ ‖v‖E/√c."
     },
     {
       "assessment": {
-        "basis": "Recorded in the earlier dimension review (the asymptotic coverage note names the missing square in equation (6)). Without a local transcription the printed equation could not be re-read, so the defect is documented rather than independently confirmed.",
-        "status": "documented"
+        "basis": "The fixed PDF, Eq. (6), prints an unsquared norm. For a nonzero test function on the element, scaling by a positive λ scales the squared coefficient sum by λ² and each printed norm by λ. A uniform comparison of both sides therefore fails over all λ.",
+        "status": "confirmed"
       },
       "claims": [
         "c013"
@@ -431,7 +455,7 @@
         ],
         "locator": "Section II, equation (6) (arXiv:1512.05903v2, p. 6)"
       },
-      "summary": "Equation (6) compares squared coefficients with an unsquared L-infinity norm, so the stated basis-normalisation estimate fails for every scalar multiple other than the normalised one; a valid spectrum bound needs the squared norm with an explicit normalisation guard."
+      "summary": "Equation (6) compares the sum of squared coefficients to the unsquared L∞ norm on both sides, so it cannot hold for arbitrary rescalings with one fixed constant. Squaring the L∞ norm restores the required homogeneity."
     }
   ],
   "id": "QuantumFEM15",

@@ -284,68 +284,101 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No query- or gate-complexity theorem is formalized. The block-encoding development records the algebraic query-count expression α_A K T + log(||f||_1||g||_1/ε) of Eq.(60), but it is not proved as an asymptotic bound, the O(1) coefficient-oracle queries are not counted, and the amplitude-amplification analysis of Corollary 7 is absent. Corollaries 8-13, which carry the paper's concrete complexity statements, have no Lean counterpart. The dimension is applicable because the source makes those claims, but direct asymptotic formalization has not started (D).",
-      "rank": "D",
-      "target": "Theorem 6 Eq.(60): O(α_A K T + log(||f||_{L¹(R)}||g||_{L¹(R₊)}/ε)) queries to O_A; Corollary 7 Eqs.(67)-(68): the O_A count scaled by ||f||_1||g||_1/||h(A)|ψ⟩|| and the O_ψ/quadrature count; Corollary 8 Eqs.(75)-(76) for the inhomogeneous ODE; Corollary 9 Eqs.(81)-(82) for (ηI+A)^{-p}; Corollary 10 Eqs.(92)-(93); Corollary 11 Eqs.(101)-(102); Corollary 12 Eqs.(114)-(115); and Corollary 13 Eqs.(119)-(120), all with fixed β∈(0,1)."
-    },
-    "circuit": {
-      "boundary": "The Lean side supplies only the abstract predicate BlockEncoding (a Prop structure with unitary, left/right isometry, normalization and error fields). No oracle interface, register or ancilla layout, parameter-preparation oracle or LCU circuit is formalized; Theorem 6 enters through the hypothesis that the Riemann sum already has a block encoding, and the LCU construction of Eqs.(61)-(65) has no Lean counterpart. The circuit target is confirmed in the source, but direct circuit formalization has not started (D).",
-      "rank": "D",
-      "target": "The Section 3.3-3.4 oracle interface and LCU circuit of Eqs.(61)-(65): the block-encoding access oracle O_A for A, the parameter-preparation oracles O_k and O_t, the quadrature-coefficient oracles O_c and O_ĉ, the state-preparation oracle O_ψ, and the linear combination of controlled Hamiltonian-simulation blocks that yields the block encoding of the Riemann sum and then of h(A)."
-    },
-    "math": {
-      "boundary": "Formalized: Theorem 4's double-integral identity (laplace_transform_lchs_representation) and its fixed-time kernel identity, Lemma 14's termwise series Laplace transform, and only the final ε/2+ε/2 triangle assembly of Lemma 5 part 3; the latter takes both the truncation and quadrature error bounds as hypotheses, so the actual bounds Eq.(35)-(36) and the explicit M_k,M_t of Eq.(37)-(38) are not derived. The one-dimensional Lipschitz left-grid estimate used in the quadrature analysis is proved separately (left_cell_error_le, left_grid_error_le). Not formalized: Lemma 5 parts 1-2, the closed forms e^{-T/z}-1 and e^{-T/√z}-1 of Lemmas 15-16 (only the defining series are present), Theorem 6's oracle/LCU construction, and Corollaries 7-13. The Lean version replaces the hypothesis f∈H¹(C₋) by differentiability on the closed lower half-plane plus a power-decay condition, a restricted variant rather than the printed assumption.",
+      "boundary": "一维已证 M·Lip·h²，代 h=区间长/M 得 Lip·区间长²/M，为 (37)–(38) 的分轴网格规模提供前置。给定 SELECT 实现，LCU 保留该字的查询数并只加三个固定门。未在两个实际核变量上推出完整网格数、SELECT 模拟代价、放大或应用界。",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/LaplaceEigen24/MainResults/Representation/LaplaceRepresentation.lean",
-          "fqn": "Qatlib.Papers.LaplaceEigen24.MainResults.laplace_transform_lchs_representation",
-          "note": "Theorem 4's double-integral representation, under the Lean-side differentiability-plus-power-decay hypothesis in place of f∈H¹(C₋)."
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LaplaceEigen24/MainResults/LeftGridError.lean",
+          "fqn": "Qatlib.Papers.LaplaceEigen24.left_grid_error_le"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/LaplaceEigen24/MainResults/Representation/LaplaceRepresentation.lean",
-          "fqn": "Qatlib.Papers.LaplaceEigen24.MainResults.lchs_kernel_representation_fixed_time",
-          "note": "The fixed-time reproduction step of Theorem 4."
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/LaplaceEigen24/MainResults/SeriesLaplace.lean",
-          "fqn": "Qatlib.Papers.LaplaceEigen24.MainResults.series_laplace_transform",
-          "note": "Lemma 14's termwise Laplace transform of a pointwise absolutely convergent series."
+          "file": "Qatlib/Papers/LaplaceEigen24/MainResults/LeftGridError.lean",
+          "fqn": "Qatlib.Papers.LaplaceEigen24.left_cell_error_le"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/LaplaceEigen24/MainResults/Discretization.lean",
-          "fqn": "Qatlib.Papers.LaplaceEigen24.MainResults.truncation_error_total_le",
-          "note": "Only the final ε/2+ε/2 triangle step of Lemma 5 part 3, with the two error bounds as hypotheses."
-        }
-      ],
-      "rank": "B-",
-      "target": "The paper's core mathematical results: the Laplace-transform/LCHS representation of h(A) for A=L+iH with L⪰0 (Theorem 4, Eq.(27)); the truncation and quadrature error bounds for the truncated, discretized double integral with admissible K, T and grid sizes M_k, M_t (Lemma 5, Eqs.(35)-(38)); the series Laplace-transform lemmas (Lemmas 14-16); and the resulting (α,ε)-block-encoding and state-preparation complexity statements (Theorem 6, Corollaries 7-13)."
-    },
-    "resource": {
-      "boundary": "Conditional block-encoding assembly is formalized: if the Riemann sum has an exact (α,0)-block encoding with α≤2||f||_1||g||_1, then h(A) has an (α,ε)-block encoding with the same factor (lap_lchs_block_encoding); a second version composes two independent ε-budgets into ε+ε (lap_lchs_block_encoding_two_source_error). Gaps: the factor bound α≤2||f||_1||g||_1 is a hypothesis rather than a consequence of the LCU normalization of Eqs.(61)-(65); the O(1) queries to O_c,O_ĉ are not counted anywhere; and no ancilla, gate or total-resource budget is derived. Hence partial resource verification rather than the full Theorem 6 budget.",
-      "covered_by": [
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/LaplaceEigen24/MainResults/BlockError.lean",
-          "fqn": "Qatlib.Papers.LaplaceEigen24.MainResults.lap_lchs_block_encoding",
-          "note": "Transfers an (α,0)-block encoding of the Riemann sum to an (α,ε)-block encoding of h(A), with α≤2||f||_1||g||_1 carried as a hypothesis."
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/LaplaceEigen24/MainResults/BlockError.lean",
-          "fqn": "Qatlib.Papers.LaplaceEigen24.MainResults.lap_lchs_block_encoding_two_source_error",
-          "note": "Composes two independent ε-budgets into an explicit ε+ε error for the same block-encoding factor."
+          "file": "Qatlib/Concepts/LcuPostselect/ScaledLCU/PaidSlot/NativeWeightedLCUSlot.lean",
+          "fqn": "Qatlib.Concepts.LcuPostselect.ScaledLCU.PaidWeightedLCUSlot.weightedLCUSlot_encoding_cost"
         }
       ],
       "rank": "C",
-      "target": "The block-encoding resources of Theorem 6: the encoding factor α=O(||f||_{L¹(R)}||g||_{L¹(R₊)}) of Eq.(59), the O(1)-query budget for each of O_k, O_t, O_c, O_ĉ, and the ε-accuracy of the resulting (α,ε)-block encoding of h(A) that underlies the Ω(1)-success state preparation of Corollaries 7-13."
+      "target": "核对网格数随精度的变化、O(α_AKT+log(‖f‖₁‖g‖₁/ε)) 矩阵访问和放大后各应用的查询阶。"
+    },
+    "circuit": {
+      "boundary": "共享定理把实现 SELECT 的良构门字 W 插入加权 LCU，给出执行语义、伴随与加权误差。令索引为 (j,l)、系数为 cⱼĉₗ、每项编码因子为 1，得到 (61) 后所需组合步骤。尚缺从 O_A、O_k、O_t 构造 W、两组系数预言机的实现和到本文辅助空间的转换。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/LcuPostselect/ScaledLCU/PaidSlot/NativeWeightedLCUSlot.lean",
+          "fqn": "Qatlib.Concepts.LcuPostselect.ScaledLCU.PaidWeightedLCUSlot.weightedLCUSlot_encoding_cost"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/LcuPostselect/ScaledLCU/ApproximateCoefficientLCU.lean",
+          "fqn": "Qatlib.Concepts.LcuPostselect.ScaledLCU.scaled_approximate_lcu_encoding"
+        }
+      ],
+      "rank": "C",
+      "target": "验证 O_A、参数及系数预备、受控模拟 SELECT、反制备和振幅放大的寄存器顺序与误差。"
+    },
+    "math": {
+      "boundary": "实部半正定、H 厄米时，在闭下半平面可微并有幂衰减的核假设下已证固定时间及双积分表示。已证逐项积分的受限形式和一维 Lipschitz 左网格误差。尚缺原文 H¹ 范围、两轴导数和截断估计、Lems. 15–16 闭式及通往态制备的误差链。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LaplaceEigen24/MainResults/Representation/LaplaceRepresentation.lean",
+          "fqn": "Qatlib.Papers.LaplaceEigen24.MainResults.laplace_transform_lchs_representation"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LaplaceEigen24/MainResults/Representation/LaplaceRepresentation.lean",
+          "fqn": "Qatlib.Papers.LaplaceEigen24.MainResults.lchs_kernel_representation_fixed_time"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LaplaceEigen24/MainResults/SeriesLaplace.lean",
+          "fqn": "Qatlib.Papers.LaplaceEigen24.MainResults.series_laplace_transform"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LaplaceEigen24/MainResults/LeftGridError.lean",
+          "fqn": "Qatlib.Papers.LaplaceEigen24.left_grid_error_le"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LaplaceEigen24/MainResults/LeftGridError.lean",
+          "fqn": "Qatlib.Papers.LaplaceEigen24.left_cell_error_le"
+        }
+      ],
+      "rank": "C",
+      "target": "在核在闭下半平面连续、属于下半平面 Hardy H¹ 且满足归一化条件时，证明 Lap-LCHS 表示、尾截断、二维离散化、级数变换和目标态误差。"
+    },
+    "resource": {
+      "boundary": "给定良构 SELECT 字 W 及逐项编码，共享组合有 Q′=Q(W)、G′=G(W)+3、归一化 Σ|cᵢ|αᵢ 和误差 Σ|cᵢ|εᵢ。尚未证明本文系数质量的 L¹ 控制、W 的原始访问次数和按 ‖h(A)ψ‖ 放大的总成本。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/LcuPostselect/ScaledLCU/PaidSlot/NativeWeightedLCUSlot.lean",
+          "fqn": "Qatlib.Concepts.LcuPostselect.ScaledLCU.PaidWeightedLCUSlot.weightedLCUSlot_encoding_cost"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/LcuPostselect/ScaledLCU/ApproximateCoefficientLCU.lean",
+          "fqn": "Qatlib.Concepts.LcuPostselect.ScaledLCU.scaled_lcu_run_and_cost"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/LcuPostselect/ScaledLCU/ApproximateCoefficientLCU.lean",
+          "fqn": "Qatlib.Concepts.LcuPostselect.ScaledLCU.scaled_approximate_lcu_encoding"
+        }
+      ],
+      "rank": "C",
+      "target": "分别核算 O_A、O_k、O_t、O_c、O_ĉ、O_ψ 的调用，跟踪系数质量、成功率和放大开销。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -605,6 +638,21 @@
         "c002"
       ],
       "fqn": "Qatlib.Papers.LaplaceEigen24.left_grid_error_le"
+    },
+    {
+      "claims": [
+        "c003",
+        "c018"
+      ],
+      "fqn": "Qatlib.Concepts.LcuPostselect.ScaledLCU.PaidWeightedLCUSlot.weightedLCUSlot_encoding_cost",
+      "note": "For a supplied SELECT word, a common encoding frame and positive scaled mass, the weighted word has additive fixed overhead and a coefficient-weighted error."
+    },
+    {
+      "claims": [
+        "c018"
+      ],
+      "fqn": "Qatlib.Concepts.LcuPostselect.ScaledLCU.scaled_approximate_lcu_encoding",
+      "note": "Weighted encoding error for supplied component encodings, prior to the Laplace quadrature estimate."
     }
   ],
   "title": "Laplace transform based quantum eigenvalue transformation via linear combination of Hamiltonian simulation",

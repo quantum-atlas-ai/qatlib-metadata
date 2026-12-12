@@ -95,11 +95,12 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "resource"
       ],
       "id": "c010",
-      "locator": "§1.1.2 (qDRIFT) and §3.1, Algorithm 1",
-      "statement": "For low-energy qDRIFT, fix Δ' ≥ Δ and set H̄ = Π_{≤Δ'} H Π_{≤Δ'}, H̄_l = Π_{≤Δ'} H_l Π_{≤Δ'}. Since H_l ≥ 0, one has ⟨ψ|H̄_l|ψ⟩ ≤ ⟨ψ|H̄|ψ⟩ ≤ ‖H̄‖ for all |ψ⟩, hence ‖H̄_l‖ ≤ ‖H̄‖ ≤ Δ' and λ̄_H := Σ_l ‖H̄_l‖ = O(LΔ'). Each of the r steps applies e^{−i(t/r)X_i} with X_i = λ̄_H H̄_l/‖H̄_l‖ chosen with probability p_l = ‖H̄_l‖/λ̄_H; the guarantee assumes the Hamiltonian is not ill-divided, i.e. λ̄_H/‖H̄_l‖ = O(L) for every l."
+      "locator": "§1.1.2 and §3.1, Algorithm 1 (p.14) and the projected comparison (p.15)",
+      "statement": "Set H̄ₗ = Π≤Δ′ Hₗ Π≤Δ′ and λ̄ = ∑ₗ ‖H̄ₗ‖. For positive terms the compressed term norms are at most Δ′, so λ̄ ≤ LΔ′. On the supported indices Algorithm 1 samples l with probability ‖H̄ₗ‖/λ̄ and applies exp(−i(t/r)λ̄ Hₗ/‖H̄ₗ‖). It returns Uᵣ⋯U₁. The projected comparison uses H̄ₗ in place of Hₗ. The analysis assumes λ̄/‖H̄ₗ‖ = O(L) for each l."
     },
     {
       "aspects": [
@@ -216,9 +217,29 @@
       "target": "原文对 Trotter number r 与查询复杂度给出随 n、t、1/ε、L、Δ、d、J、M 变化的 Õ/O 上界（式(1),(2),(4),(5),(6),(8),(9)），并以 Theorem 6 给出 Ω(max{τ, log(Δ/ε)/log log(Δ/ε)}) 查询下界；模型为低能子空间乘积公式模拟。"
     },
     "circuit": {
-      "boundary": "库内定义了 qdriftProduct、randomPermutationProduct、doublingOrderProduct、symmetryProtectedProduct 作为有限有序乘积，但没有门级分解、寄存器接口、线路语义定理或误差保证；线路层直接证明尚未开始。",
-      "rank": "D",
-      "target": "原文用 qDRIFT、随机置换 Suzuki–Trotter、倍增阶与对称保护构造数字量子模拟的乘积公式线路，并在 Theorem 4 给出对应门复杂度；线路目标是乘积因子的组合顺序、寄存器接口与低能子空间语义。"
+      "boundary": "对固定置换的厄米项，二阶对称词实际按正反两遍执行 δ/2 半步，已有酉性与全空间误差。尚未证明独立随机重排的多步语义或低能误差。qDRIFT 仅有给定列表的定义等式和权重归一，未区分原项与截断项范数。高阶、倍增阶、对称保护和抽样执行仍缺。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/TrotterFormula/FiniteStrang/FiniteStrangCommutatorConsumers.lean",
+          "fqn": "Qatlib.Concepts.TrotterFormula.FiniteStrang.finite_strang_same_word_error_and_tariffs",
+          "note": "固定厄米项次序的二阶对称词。只计组因子和外给价格，不推出局部编译或低能误差。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LowEnergySim23/MainResults/QdriftWord.lean",
+          "fqn": "Qatlib.Papers.LowEnergySim23.MainResults.qdriftWeights_sum_one",
+          "note": "总项范数为正时原项权重归一，未证明截断权重。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LowEnergySim23/MainResults/QdriftWord.lean",
+          "fqn": "Qatlib.Papers.LowEnergySim23.MainResults.qdriftWord_prod",
+          "note": "仅说明模型乘积与给定列表的对应关系，未校准原文抽样律。"
+        }
+      ],
+      "rank": "C",
+      "target": "实现按低能截断权重抽样的 qDRIFT、随机置换 Suzuki 词、倍增阶和对称保护过程，验证执行顺序与低能输入语义。"
     },
     "math": {
       "boundary": "已证：有限维谱投影子 Π_{≤Δ} 与 Π_{>Λ}、Hermitian 谱分解、对称群 S（与 H 交换的酉）定义；Proposition 1 完整成立（S 含于投影 Hamiltonian 的对称群）；Lemma 5/6 在 A 与 H 交换时成立（虚时共轭固定 A，跨有序能窗泄漏为零）。未证：Theorems 1–4 的 qDRIFT/随机置换/倍增阶/对称保护误差与 Trotter 数界；Lemma 5/6 的非交换一般情形；Theorem 6 的下界。",
@@ -252,13 +273,33 @@
       "target": "按 arXiv:2312.08867v3 验证低能子空间 Π_{≤Δ} 上的数字量子模拟误差界（Theorems 1–4）、对称群 Proposition 1、Lemma 5/6 的虚时增长与能窗泄漏界，以及 Theorem 6 的查询下界；模型为 n-qubit k-local Hamiltonian 与随机/对称化乘积公式。"
     },
     "resource": {
-      "boundary": "库内只有公式转录与有序乘积构造，没有因子计数、门计数、概率尾界或期望重试预算定理；Theorem 6 的查询下界同样未证。",
-      "rank": "D",
-      "target": "按原文单位核对 Trotter number（乘积因子数）与 Theorem 4 的 gate complexity G；计费口径为随机乘积公式的因子/门数，Theorem 1/2 分别给期望误差与 1−χ 概率的单次实现预算。"
+      "boundary": "对任意 r 和给定的 r 项索引序列，qDRIFT 演化词恰有 r 个指数因子，乘积与模型定义一致。固定置换的二阶对称单步另有 2L 个因子。缺截断权重下达到 ε 或失败率 χ 的 r、因子到门的换算、其他方案的计数与 Thm.4 的 G。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LowEnergySim23/MainResults/QdriftWord.lean",
+          "fqn": "Qatlib.Papers.LowEnergySim23.MainResults.qdriftWord_length",
+          "note": "不依赖权重的因子个数。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LowEnergySim23/MainResults/QdriftWord.lean",
+          "fqn": "Qatlib.Papers.LowEnergySim23.MainResults.qdriftWord_prod",
+          "note": "仅说明模型乘积与给定列表的对应关系，未校准原文抽样律。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/TrotterFormula/FiniteStrang/FiniteStrangCommutatorConsumers.lean",
+          "fqn": "Qatlib.Concepts.TrotterFormula.FiniteStrang.finite_strang_same_word_error_and_tariffs",
+          "note": "固定厄米项次序的二阶对称词。只计组因子和外给价格，不推出局部编译或低能误差。"
+        }
+      ],
+      "rank": "C",
+      "target": "分别计 qDRIFT 抽样次数与指数因子数、随机置换和对称保护步的门数、幂律 Hamiltonian 的 G，并区分平均算子误差和单条轨迹高概率保证。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -756,7 +797,8 @@
       "claims": [
         "c010"
       ],
-      "fqn": "Qatlib.Papers.LowEnergySim23.MainResults.qdriftWeights_sum_one"
+      "fqn": "Qatlib.Papers.LowEnergySim23.MainResults.qdriftWeights_sum_one",
+      "note": "模型原项权重的归一性。仅在相应权重一致时适用于实际抽样。"
     },
     {
       "claims": [
@@ -768,7 +810,8 @@
       "claims": [
         "c010"
       ],
-      "fqn": "Qatlib.Papers.LowEnergySim23.MainResults.qdriftWord_prod"
+      "fqn": "Qatlib.Papers.LowEnergySim23.MainResults.qdriftWord_prod",
+      "note": "按给定乘积次序的模型等式。输入需与源文的反时间次序和截断权重另行对应。"
     }
   ],
   "title": "Complexity of Digital Quantum Simulation in the Low-Energy Subspace: Applications and a Lower Bound",

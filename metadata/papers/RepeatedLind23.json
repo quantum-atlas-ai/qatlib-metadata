@@ -146,54 +146,48 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Lean contains conditional asymptotic accounting rather than derivations: Theorem 3 bounds the query count by a constant times theorem3QueryBound; Theorems 5 and 6 assume the repetition bound r <= sup_n (...) as a hypothesis and conclude the exact gate budgets. The derivation of Eqs. (45), (56) and (63) from Trotter/channel error, the actual order k and the split of the total error budget are not formalized, and the wider v1 form of Eq. (45) is kept.",
+      "boundary": "已把 mν 次单步预算归并为 t(α₀+mω)+mαI√(νt)+mν·log(1/ε)/log log(1/ε)的上界，并证明给定重复预算的乘法。原文 (45)/(51) 前两项还各含一个 ν，须在物理非负条件下另作放宽。未由 RI 误差推出 ν 或 r，(56)/(63) 只有条件代数。",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/RepeatedLind23/MainResults/IterativeQubitization/Theorem3.lean",
-          "fqn": "Qatlib.Papers.RepeatedLind23.MainResults.IterativeQubitization.theorem3_iterative_qubitization_complexity",
-          "note": "Constant-factor bound of the modelled per-step query budget composed over m*nu steps of length tau=t/nu; gives the v1 query asymptotics, not the derivation of Eq. (45)."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/RepeatedLind23/MainResults/TrotterSuzuki/Theorem5.lean",
-          "fqn": "Qatlib.Papers.RepeatedLind23.MainResults.TrotterSuzuki.theorem5_higher_order_trotter_cost",
-          "note": "Under the assumed repetition bound Eq. (62), qTS = l * suzukiStages k * r is bounded by the high-order gate expression; the step-count derivation is a hypothesis."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/RepeatedLind23/MainResults/TrotterSuzuki/Theorem6.lean",
-          "fqn": "Qatlib.Papers.RepeatedLind23.MainResults.TrotterSuzuki.theorem6_trotterization_cost",
-          "note": "First-order analogue: assumes r <= sup_n firstOrderTrotterBracket and concludes qTS <= firstOrderTrotterGateBound; Eq. (67) enters as a hypothesis."
+          "fqn": "Qatlib.Papers.RepeatedLind23.MainResults.IterativeQubitization.theorem3_iterative_qubitization_complexity"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/RepeatedLind23/MainResults/RIBudgets.lean",
-          "fqn": "Qatlib.Papers.RepeatedLind23.MainResults.RIBudgets.map_count_bound",
-          "note": "Algebraic step from nu <= C*iterBudget to kappa=m*nu <= C*mapBudget, matching the Eq. (26)->(27) implication of Corollary 2.1."
+          "fqn": "Qatlib.Papers.RepeatedLind23.MainResults.RIBudgets.map_count_bound"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/RepeatedLind23/MainResults/TrotterSuzuki/Theorem5.lean",
+          "fqn": "Qatlib.Papers.RepeatedLind23.MainResults.TrotterSuzuki.theorem5_higher_order_trotter_cost"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/RepeatedLind23/MainResults/TrotterSuzuki/Theorem6.lean",
+          "fqn": "Qatlib.Papers.RepeatedLind23.MainResults.TrotterSuzuki.theorem6_trotterization_cost"
         }
       ],
       "rank": "C",
-      "target": "Verify the asymptotic accounting of the paper: the required number of RI iterations nu and total interactions kappa=m*nu (Theorem 2, Corollary 2.1), the P/S oracle query count of iterative qubitization (Theorem 3, Eq. 45), and the 2k-th order and first-order Trotter-Suzuki exponential-gate counts (Theorems 5 and 6, Eqs. 56 and 63)."
+      "target": "证明 ν 和 mν、迭代量子化 P/S 查询随 m、ν、t、ε 的增长率以及两种阶数的指数门上界。"
     },
     "circuit": {
-      "boundary": "Only the generic recursive-Suzuki word over a list of anti-Hermitian generators is available, with unitarity, word length N_exp = r*(2*|hs|*5^k) and an error bound, plus a noisy-word observable bound. It is not connected to the paper's bath refresh, controlled P/S oracles, QSVT sequence or deferred-trace unitary implementation.",
+      "boundary": "温浴和 QSVT 未连接。仅就 (53)–(55) 的酉部分，正反半步词与五段递归有实际乘积误差，逐门扰动还传到同一词的观测量共轭。这一指数宏门子步骤支持 C−，未证 RI 的态通道、刷新和偏迹或印刷系数。",
       "covered_by": [
         {
           "coverage": "partial_support",
           "file": "Qatlib/Concepts/TrotterFormula/RecursiveSuzuki/RecursiveSuzukiConsumers.lean",
-          "fqn": "Qatlib.Concepts.TrotterFormula.RecursiveSuzuki.recursive_suzuki_actual_simulation_and_cost",
-          "note": "Actual recursive-Suzuki word is unitary with the stated length and operator-norm error for anti-Hermitian generators; this is generic product-formula tooling, not the paper's RI circuit."
+          "fqn": "Qatlib.Concepts.TrotterFormula.RecursiveSuzuki.recursive_suzuki_actual_simulation_and_cost"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Concepts/TrotterFormula/RecursiveSuzuki/RecursiveSuzukiConsumers.lean",
-          "fqn": "Qatlib.Concepts.TrotterFormula.RecursiveSuzuki.recursive_suzuki_noisy_same_word_observable",
-          "note": "Propagates per-gate replacement error delta to the evolved state and to a conjugated observable, i.e. the same-word observable accounting used by the product-formula route; no bath or oracle construction."
+          "fqn": "Qatlib.Concepts.TrotterFormula.RecursiveSuzuki.recursive_suzuki_noisy_same_word_observable"
         }
       ],
-      "rank": "D+",
-      "target": "Verify the circuit-level construction: on-the-fly thermal bath-state preparation (Eqs. 30-33), the PREPARE/SELECT oracles P and S, the QSVT/iterative-qubitization sequence implementing each RI pass, and the Trotter-Suzuki word conjugated on an observable with deferred bath trace-out."
+      "rank": "C-",
+      "target": "制备与刷新热浴，执行 P/S、QSVT 及有序 Trotter–Suzuki 共轭并延后偏迹。"
     },
     "math": {
       "boundary": "Only elementary nonnegativity lemmas for the per-step alpha norm and the second RI budget quantity are formalized (stepAlphaNorm_nonneg, second_nonneg). There is no Lean development of the RI map model, Lindblad generator matching, the Theorem 2 induced-norm bound, the Corollary 2.2 truncation, or the Appendix A commutator/remainder estimates.",
@@ -201,39 +195,40 @@
       "target": "Verify the core correspondence mathematics: the scaled-coupling fresh-bath RI model of Definition 1, the GKSL generator matching, the induced 1->1 norm error bound of Theorem 2, the second-order truncation error of Corollary 2.2, and the general-coupling/commutator error decomposition of Appendix A (Eqs. A1-A19)."
     },
     "resource": {
-      "boundary": "Formalized results are algebraic compositions from an assumed per-iteration or per-repetition budget (map_count_bound, Theorems 5 and 6, Theorem 3). Explicit ancilla allocation for the m bath registers, per-step controlled-gate counts, the D=2^eta bath Hilbert-space dimension and the two-bath-strategy comparison are not tracked.",
+      "boundary": "任意斜 Hermitian 列表上有实际指数词长度 r·2ℓ·5^j。mν 及门预算推导需要单次用量或 r 的上界作前提，P/S 用量只在数值模型中化简。未确定浴比特、真实 P/S 执行及满足总误差的整数重复次数。",
       "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/TrotterFormula/RecursiveSuzuki/RecursiveSuzukiConsumers.lean",
+          "fqn": "Qatlib.Concepts.TrotterFormula.RecursiveSuzuki.recursive_suzuki_actual_simulation_and_cost"
+        },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/RepeatedLind23/MainResults/RIBudgets.lean",
-          "fqn": "Qatlib.Papers.RepeatedLind23.MainResults.RIBudgets.map_count_bound",
-          "note": "Total interaction count kappa=m*nu bounded by mapBudget whenever nu is within iterBudget; the per-strategy ancilla allocation is not part of the statement."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/RepeatedLind23/MainResults/TrotterSuzuki/Theorem5.lean",
-          "fqn": "Qatlib.Papers.RepeatedLind23.MainResults.TrotterSuzuki.theorem5_higher_order_trotter_cost",
-          "note": "Exact 2k-th order exponential-gate budget qTS <= l*suzukiStages k*r under the Eq. (62) repetition hypothesis, with constant 1 and no relaxation."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/RepeatedLind23/MainResults/TrotterSuzuki/Theorem6.lean",
-          "fqn": "Qatlib.Papers.RepeatedLind23.MainResults.TrotterSuzuki.theorem6_trotterization_cost",
-          "note": "First-order gate budget qTS <= l*r from the assumed commutator bracket bound; no circuit or channel is constructed."
+          "fqn": "Qatlib.Papers.RepeatedLind23.MainResults.RIBudgets.map_count_bound"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/RepeatedLind23/MainResults/IterativeQubitization/Theorem3.lean",
-          "fqn": "Qatlib.Papers.RepeatedLind23.MainResults.IterativeQubitization.theorem3_iterative_qubitization_complexity",
-          "note": "P/S query count per m*nu-step composition bounded by theorem3QueryBound up to a positive constant; the oracle and ancilla construction is modelled, not derived."
+          "fqn": "Qatlib.Papers.RepeatedLind23.MainResults.IterativeQubitization.theorem3_iterative_qubitization_complexity"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/RepeatedLind23/MainResults/TrotterSuzuki/Theorem5.lean",
+          "fqn": "Qatlib.Papers.RepeatedLind23.MainResults.TrotterSuzuki.theorem5_higher_order_trotter_cost"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/RepeatedLind23/MainResults/TrotterSuzuki/Theorem6.lean",
+          "fqn": "Qatlib.Papers.RepeatedLind23.MainResults.TrotterSuzuki.theorem6_trotterization_cost"
         }
       ],
       "rank": "C",
-      "target": "Verify the resource accounting of both strategies: the total interaction count kappa=m*nu and its upper bound, the ancilla-qubit budget of the refresh and deferred-trace strategies, the P/S query count of iterative qubitization, and the exponential-gate budgets of the first-order and 2k-th order product formulas."
+      "target": "分别计算浴寄存器、mν 次交互、P/S 调用与两种阶数下的指数门。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [

@@ -32,7 +32,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c019",
       "locator": "Lemma 5",
@@ -142,7 +143,7 @@
       ],
       "id": "c031",
       "kind": "theorem",
-      "locator": "403.md L66 (Section 4, Theorem 1; arXiv:quant-ph/0409035v2)",
+      "locator": "§4, Theorem 1 (Szegedy [Sze04])",
       "statement": "Theorem 1 (Szegedy [Sze04]). Let G be an undirected graph on vertex set X, and let δ_G be the spectral gap of G. Some set of vertices M ⊆ X are marked with the promise that |M| is either zero or at least ε|X|. For every m = Ω(1/√(δ_G ε)), the following quantum algorithm decides whether M is non-empty with one-sided error γ ≤ 7/8 in time O(T_X + m·(T_M + T_G)): 1. Initialization. Compute a uniform superposition over X; let the time be T_X. 2. Pick 1 ≤ ℓ ≤ m uniformly at random. Repeat ℓ times the following: (1) Phase flip. Flip the quantum phase if an element is marked; let the time be T_M. (2) Diffusion. Perform one step of quantum walk on G; let the time be T_G. 3. Estimate the scalar product of the quantum walk distribution and the uniform distribution. (Restated from Szegedy [Sze04] with the proof outlined in the paper's Appendix A; Section 4.1 applies it to the categorical product of Johnson graphs J(n,k) × J(n,k) with marked pairs (R,S) to prove Theorem 6 (c020) — the paper's main correctness result.)"
     },
     {
@@ -180,6 +181,15 @@
       "id": "c035",
       "locator": "Section 6.2 (Boolean matrices, after Theorem 13)",
       "statement": "For Boolean matrix products, if the number t of wrong entries is known in advance, verification can be sped up to time O(n·√(m/t)); if t is unknown, verification runs in expected time O(n·√(m/t)) while the worst-case time remains O(n·√m). Consequently a Boolean matrix product with t nonzero entries can be computed in expected time O(n·√(t·m))."
+    },
+    {
+      "aspects": [
+        "circuit"
+      ],
+      "id": "c036",
+      "kind": "algorithm",
+      "locator": "PDF p. 4, Figure 1, Verify Once steps 1–7",
+      "statement": "Verify Once stores row and column sketches and their contracted scalar in a superposition of row and column windows. It iterates a checked walk controlled on a qubit and measures that qubit after a final Hadamard."
     }
   ],
   "coverage_claims": {
@@ -227,7 +237,7 @@
       "target": "Theorem 6 的最坏 O(n^{5/3}) 与期望 O(n^{5/3}/q(W)^{1/3})；Theorem 16 的 O(n^{2/3}m log n) 与 O(n^{2/3}m log n/q(W)^{1/3})；Theorem 12 的三分支 T_M；Theorem 13 的 O(n√m) 时间；Theorem 11 的 Ω(n^{3/2}) 查询下界。"
     },
     "circuit": {
-      "boundary": "已证乘积窗口上的 Szegedy 等距算子、单侧 2/3 拒绝与检测器调用计数，H⊗I 两分支线性代数与归一化 Born 型概率恒等式，以及有限载荷寄存器的线性位容量。缺：对任意矩阵元素的可逆载荷更新与 A/B/C 查询模拟、门级分解，以及 |z⟩ 的精确测量语义。",
+      "boundary": "已有 Johnson 窗口等距算子实现、抽象标记探测器和 Hadamard 两分支的矩阵语义。Figure 1 的随机向量载荷准备、A/B/C 数据访问和可逆更新缺失，固定 k 理想探测器使用直接的错误窗口谓词。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -258,7 +268,7 @@
       "target": "Figure 1 的寄存器级算法：在行/列 k 子集上制备均匀叠加，载荷 a_R=p|R·A|R、b_S=B|S·q|S、c_{R,S}=p|R·C|S^R·q|S，受控相翻 a_R·b_S≠c_{R,S}，Johnson 乘积图上的扩散步，以及 H⊗I 读出与测量。"
     },
     "math": {
-      "boundary": "理想游走模型下的单侧 2/3 正确性已证（n≥3、1≤k、2k≤n），Lemma 5、8、9 为完整形式；Lemma 2/3/7/10/14/15 为受限或条件形式：Lemma 2 只证数值放大并缺随机向量隐藏桥（见 e001），q(W) 未构造，Lemma 3 只在两分支前提下合并，Lemma 14 只覆盖两个随机坐标而非 p,q∈Gⁿ 全向量。Theorem 11 的 Ω(n^{3/2}) 下界仅证 GF(2) 单行错误实例归约，Theorem 13 的量子求值器未证。",
+      "boundary": "已证固定 k 的理想 Johnson 窗口探测器在抽象标记模型中的单侧拒绝保证、谱隙双侧界、部分标记窗口概率，以及 Lemma 5 取实部的形式。Theorem 6 的随机向量压缩标记、Verify Once 与 Verify Full 的成功率传递、可逆更新及递增 k 的原算法正确性仍缺。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -295,13 +305,18 @@
           "file": "Qatlib/Papers/MatProdVerify04/MainResults/TailMass.lean",
           "fqn": "Qatlib.Papers.MatProdVerify04.MainResults.lemma7_full",
           "note": "Lemma 7：以逐对 1/4 revealing 概率为前提推出 Pr[ζ ≥ ε/8] > 1/8。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.MatProdVerify04.MainResults.product_johnson_gap_order",
+          "note": "在 n≥3、1≤k≤n/2 时给出乘积 Johnson 链谱隙的 1/(2k) 下界与受限上界。"
         }
       ],
-      "rank": "B-",
+      "rank": "C",
       "target": "Theorem 6 的判等正确性与误差分析：对任意整环上的 n×n 矩阵，AB=C 时恒判 equal，AB≠C 时以概率 ≥2/3 判 not equal；证明链为 Lemma 2（16 次独立试验放大）、Lemma 3（ε(W,k)=Ω(k²q(W)/n²)）、Lemma 4（乘积 Johnson 图谱隙 Θ(1/k)）、Lemma 5（Hadamard 读出）以及 Lemma 7/8/9/10/14/15。"
     },
     "resource": {
-      "boundary": "已证单次运行总代价 2kn+k²+ℓ(n+4n+4k) ≤ 12kn（k≤n、ℓ≤k）、每步查询计数，以及载荷状态 ≤2^{O(n)} 位。缺：对指数增长 k 序列（约 log n 轮、每轮 16 次）求和到 O(n^{5/3})、期望时间与成功概率的合成，以及任意整环元素下的 O(n) 空间界。",
+      "boundary": "已证 Verify Once 列示分项的算术预算、抽象查询更新计数、固定宽度环元素下的位容量以及几何尾估计。尚缺实际可逆载荷查询、按原 Figure 1 调度的期望和最坏总成本及完整工作空间。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -334,18 +349,18 @@
           "note": "几何尾 ≤16a，支撑外层 k 调度的期望时间求和。"
         }
       ],
-      "rank": "B-",
+      "rank": "C",
       "target": "Figure 1 的单位计费：初始化 2kn+k² 次算术，相翻 n（无 oracle 查询），一步游走 2n 次 A 查询 + 2n 次 B 查询 + 4k 次 C 查询；Theorem 6 的 worst-case O(n^{5/3})、expected O(n^{5/3}/q(W)^{1/3}) 与 space O(n)。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
     {
       "assessment": {
-        "basis": "quant-ph/0409035v2，PDF pp. 4–6，Verify Once、Verify Full 及引理 2。引理比较 Verify Once(3k/8) 的 16 次独立试验和一次 Verify Full(k)，并使用源算法的错误条目、采样和步进保证。库内从已知单次概率推出重复式的两项证明无法单独提供源文的单次概率。",
+        "basis": "quant-ph/0409035v2，PDF pp. 4–6，Figure 1 与 Lemma 2。引理比较 Verify Once(∛8·k) 的 16 次独立试验与一次 Verify Full(k)。已证的条件概率放大不提供源算法中随机向量隐藏所需的单次成功率下界。",
         "status": "documented"
       },
       "claims": [
@@ -370,6 +385,33 @@
         "locator": "c016: Lemma 2"
       },
       "summary": "十六次放大仅给条件性下界，缺原算法单次成功率缩放及严格比较的桥。"
+    },
+    {
+      "assessment": {
+        "basis": "取一维复态 φ=1、ψ=i，原式右端为非实数；Hadamard 后第二支为 (1−i)/2，平方范数是 1/2。两支内积为实的情形保留原式。",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c019"
+      ],
+      "classification": "typo",
+      "id": "e002",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/MatProdVerify04/MainResults/HadamardTest.lean",
+          "fqn": "Qatlib.Papers.MatProdVerify04.MainResults.hadamard_test_probability"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/quant-ph/0409035v2"
+        ],
+        "locator": "PDF p. 6, Lemma 5"
+      },
+      "summary": "Lemma 5 对任意复量子态写出了未取实部的重叠。Born 概率所用的应是重叠的实部。"
     }
   ],
   "id": "MatProdVerify04",
@@ -709,7 +751,8 @@
     },
     {
       "claims": [
-        "c019"
+        "c019",
+        "c036"
       ],
       "fqn": "Qatlib.Papers.MatProdVerify04.MainResults.hadamard_test_probability"
     },
@@ -721,7 +764,8 @@
     },
     {
       "claims": [
-        "c019"
+        "c019",
+        "c036"
       ],
       "fqn": "Qatlib.Papers.MatProdVerify04.MainResults.hadamard_test_reflects"
     },
@@ -955,7 +999,8 @@
     },
     {
       "claims": [
-        "c020"
+        "c020",
+        "c036"
       ],
       "fqn": "Qatlib.Papers.MatProdVerify04.MainResults.product_verification_correct_and_counted"
     },

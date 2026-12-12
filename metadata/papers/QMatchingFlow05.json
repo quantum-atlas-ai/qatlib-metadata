@@ -111,7 +111,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Upper bounds are formalised as explicit-constant sums from per-vertex and per-phase search budgets with a logFactor amplification; the list branch is accounted in total declared slots, and the padded-list family gives a k*sqrt(k)/16 query lower bound, so the literal actual-edge-count reading of Theorem 1's list bound is not supported.",
+      "boundary": "Theorems 1, 3, 4 and 6 have explicit-constant bounds once the required row, path and phase charges are supplied. No executed procedure establishes these charges, the adaptive success budget, or the general-capacity extension. Section 2 permits holes and counts actual edges in m. For that model, a native unitary-word lower bound refutes the printed edge-count scaling for Theorem 1; the row sum uses list slots and yields an edge-count inequality only under a separate no-padding condition. Theorem 7's exact Boolean-query specialization is proved. Its bounded-error network claim still needs the majority bound and the link to network-oracle access.",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -132,9 +132,34 @@
           "coverage": "partial_support",
           "fqn": "Qatlib.Papers.QMatchingFlow05.LayerBfs.layer_cost_not_edge_count_bound",
           "note": "Such query counts are not O(sqrt(nm) log n) in the hole-permitting edge-count model."
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QMatchingFlow05.BipartiteMatch.theorem3_list",
+          "note": "Bounds the phase sum assuming a per-iteration bound and the source phase inequalities."
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QMatchingFlow05.BlossomMatch.theorem4_list",
+          "note": "Bounds n times a supplied per-path charge."
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QMatchingFlow05.BlockingFlow.theorem6_list",
+          "note": "Bounds the hybrid exponent expression at the chosen cutoff under the stated premises."
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QMatchingFlow05.QueryBounds.theorem7_exact_queryLower",
+          "note": "Exact Boolean-word lower bound for the odd middle-bit family; the adjacency-input bounded-error theorem is wider."
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QMatchingFlow05.QueryBounds.theorem7_flow_queryLower",
+          "note": "Transfers an assumed bounded-error majority bound to the abstract threshold model."
         }
       ],
-      "rank": "B-",
+      "rank": "C",
       "target": "Time and query bounds of Theorem 1 (O(n^(3/2) log n) matrix, O(sqrt(nm) log n) list), Theorems 3, 4 and 6, the arbitrary-U extension, and the Theorem 7 and cited Omega(n^(3/2)) lower bounds."
     },
     "circuit": {
@@ -165,7 +190,7 @@
       "target": "Coherent marking and discovery circuits for §3 layer BFS in the matrix and list access models, including query counts and clean answer registers."
     },
     "math": {
-      "boundary": "For §3 the finite FIFO layering, duplicate-free frontier, exact shortest/infinity reports and the matrix/list freshness characterisations are proved, together with a sparse encoding family; end-to-end per-row Grover enumeration and the matching, blossom and blocking-flow layers are not formalised here.",
+      "boundary": "For §3 the finite FIFO layering, duplicate-free frontier, exact shortest/infinity reports and the matrix/list freshness characterisations are proved, together with a sparse encoding family; end-to-end per-row Grover enumeration and the matching, blossom and blocking-flow layers are not formalised here. Theorem 7's abstract layered threshold equals Boolean majority. The identification with the actual capacitated graph and its oracle remains open.",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -186,6 +211,11 @@
           "coverage": "partial_support",
           "fqn": "Qatlib.Papers.QMatchingFlow05.LayerBfs.drain_layer_nodup",
           "note": "One FIFO sweep yields a duplicate-free next frontier."
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QMatchingFlow05.QueryBounds.layeredThreshold_eq_majority",
+          "note": "Proves equality with MajorityBit in the reduced layered flow-value model."
         }
       ],
       "rank": "C",
@@ -215,10 +245,46 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "Four width-four rows each encode one genuine arc on a strongly connected four-cycle, so the proof's sum of (d_v+1) is 20 while m+f is 8. A legal source-model family has n=2k+3, m=5k+4 and widths at most 2k+2. The published Lean word lower bound at success ≥1−1/n is k√k/16, excluding O(√(nm) log n) in that model. The direct row-summation proof must use the declared slot count, or separately assume compact lists.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c001"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/QMatchingFlow05/LayerBfs/FourCycle.lean",
+          "fqn": "Qatlib.Papers.QMatchingFlow05.LayerBfs.cycle_refutes_edge_budget"
+        },
+        {
+          "file": "Qatlib/Papers/QMatchingFlow05/LayerBfs/PaddedListLowerBound.lean",
+          "fqn": "Qatlib.Papers.QMatchingFlow05.LayerBfs.sparse_layer_query_lower"
+        },
+        {
+          "file": "Qatlib/Papers/QMatchingFlow05/LayerBfs/PaddedListLowerBound.lean",
+          "fqn": "Qatlib.Papers.QMatchingFlow05.LayerBfs.layer_cost_not_edge_count_bound"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/quant-ph/0508205v2"
+        ],
+        "locator": "arXiv:quant-ph/0508205v2, §2 list model (PDF p. 3) and §3 Theorem 1 and proof (p. 4)"
+      },
+      "summary": "Theorem 1's list-model proof bounds the total queried row width using the number of actual edges, although §2 permits holes. A sparse family in that model violates the claimed scaling for native unitary query words at the stated high success."
+    }
+  ],
   "id": "QMatchingFlow05",
   "relations": [
     {

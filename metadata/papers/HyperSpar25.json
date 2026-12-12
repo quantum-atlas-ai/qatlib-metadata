@@ -139,27 +139,41 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "只形式化了两项时间的代数比较：首项不超过次项当且仅当 ε²·rank ≤ 1；并以 n=rank=100、m=nr、ε=1/2 的反例表明 Remark 4.2 所列条件不足以吸收首项（两项比值可达 ε√r）。主定理的完整合成时间界、稀疏器规模界与下界论证均未形式化。",
+      "boundary": "已证正参数下第一项逐点不大于第二项当且仅当 ε²r≤1，且给出比值为 5 的数值例。尚未界定实际算法的运行时间、输出规模或下界。单例不排除任意隐常数的渐近支配。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.HyperSpar25.CutTransfer.setup_le_sampling_iff"
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.HyperSpar25.CutTransfer.setup_le_sampling_iff",
+          "note": "仅为 Remark 4.2 的主项比较。"
         },
         {
-          "fqn": "Qatlib.Papers.HyperSpar25.CutTransfer.dense_rank_hundred_counterexample"
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.HyperSpar25.CutTransfer.dense_rank_hundred_counterexample",
+          "note": "检验逐点关系，无渐近量词。"
         }
       ],
-      "rank": "D+",
-      "target": "一般秩与精度下的主时间界 Õ(r√(mnr)+r√(mn)/ε)、近线性稀疏器规模 O(n log n log r/ε²)，以及与经典 Ω(m) 下界的对比。"
+      "rank": "D",
+      "target": "核验预处理和采样两项总时间 Õ(r√(mnr)+r√(mn)/ε)、输出 O(n log n log r/ε²) 条超边、固定秩的经典下界比较与最小割应用的附加时间。"
     },
     "circuit": {
-      "boundary": "原文第 2.4 节与附录 B 给出 oracle 和 QRAM 存储/查询的酉描述，并注明实用 QRAM 仍属推测；Lean 侧没有任何寄存器、酉或门级形式化，该维度直接成果未开始。",
-      "covered_by": [],
+      "boundary": "已有无重复列表的大小与补位一致性证明。仍缺整列顶点与权重的可逆编码、三个查询的酉作用、QRAM 和电阻估计的寄存器组合。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Foundations.HypergraphCuts.Hyperedges.EdgeAccess.vertex_eq_none_iff"
+        },
+        {
+          "fqn": "Qatlib.Foundations.HypergraphCuts.Hyperedges.EdgeAccess.card_vertices_eq_size"
+        }
+      ],
       "rank": "D",
-      "target": "量子电路层：超边规模、顶点、权重的查询 oracle O_H，QRAM 存储图与有效电阻的酉操作，以及按门、oracle、QRAM 操作数计费的时间定义。"
+      "target": "核验超边大小、填充顶点和权重的三个酉查询，以及 QRAM 图存取、有效电阻和权重更新过程的语义。"
     },
     "math": {
-      "boundary": "已形式化谱成功事件蕴含全割成功、底层图成对能量不超过超图能量、谱事件质量不超过割事件质量；采样重加权、杠杆分数上界与成功概率估计未形式化，只覆盖转嫁与能量比较片段。",
+      "boundary": "已证指示向量能量等于割重，谱成功推出所有割成功，有限样本空间中的非负事件质量保持不等式，并证逐边配重下的能量比较。未证明杠杆分数上界、重加权误差、同时浓缩与高概率输出，也未完成最小割应用。",
       "covered_by": [
+        {
+          "fqn": "Qatlib.Foundations.HypergraphCuts.Hyperedges.Hypergraph.energy_indicator"
+        },
         {
           "fqn": "Qatlib.Papers.HyperSpar25.CutTransfer.cut_success_of_spectral"
         },
@@ -171,21 +185,17 @@
         }
       ],
       "rank": "C",
-      "target": "加权超图能量的谱稀疏化及其向全割近似的转嫁：ε-谱稀疏器同时近似所有割值。"
+      "target": "核验超图谱稀疏化的重加权能量与同时逼近概率、底层图的能量比较、由谱到全割及最小割应用。"
     },
     "resource": {
-      "boundary": "仅形式化了两项时间的代数比较（等价于 ε²·rank ≤ 1）；逐阶段查询次数、QRAM 写入与图存储规模账未形式化，不能由该比较推出总时间。",
-      "covered_by": [
-        {
-          "fqn": "Qatlib.Papers.HyperSpar25.CutTransfer.setup_le_sampling_iff"
-        }
-      ],
-      "rank": "D+",
-      "target": "各子程序的查询与存储开销：杠杆分数上界 O~(r√(mnr))、多重采样 O~(r√(mn))、图存储 O~(mr) 次 QRAM 写、有效电阻 O(1) 查询，以及主定理中两项时间的合成。"
+      "boundary": "目前只有运行时间主项的代数比较。未证样本和查询轨迹、QRAM 写入与读取、权重更新的各类调用或逐轮合成。电阻估计精度 η 与稀疏化精度 ε 分开计。",
+      "covered_by": [],
+      "rank": "D",
+      "target": "M=Θ(n log n log r/ε²) 次抽样，MultiSample 使用 Õ(√(mM)) 次 z 查询，每次 Õ(r) 时间。核验底层图 Õ(mr) 次 QRAM 写、矩阵条目的 O(1) 读取、精度 η 的电阻估计 Õ(1/η²) 次条目访问和逐轮费用。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -263,6 +273,13 @@
         "c001"
       ],
       "fqn": "Qatlib.Papers.HyperSpar25.CutTransfer.spectral_mass_le_cut_mass"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Foundations.HypergraphCuts.Hyperedges.Hypergraph.energy_indicator",
+      "note": "指示向量的能量等于割重，正是从谱保证转到割保证所用的恒等式。"
     }
   ],
   "title": "Quantum Speedup for Hypergraph Sparsification",

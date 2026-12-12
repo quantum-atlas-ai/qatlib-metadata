@@ -119,28 +119,72 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "样本复杂度只保留主导阶并略去 poly-log 因子，要求 F_Z 明显高于 1/d 且相关 Γ_Λ(z) 非零；局部方案对一般噪声模型的估计阶段样本量界尚未建立（仅数值观察），状态制备扰动下的偏差界也只到 ε 与 ε_SP 的一阶。",
+      "boundary": "已有有限记录的对数置信度统计工具。全局与局部样本定理尚缺本问题特定的 F_Z、Γ_Λ(z) 方差和逆框架稳定性，O(3^k·…) 等主要参数阶尚无公开证明。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/MonteCarloMean/FinDistBounds/BatchMedianConfidence.lean",
+          "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.quarter_median_confidence",
+          "note": "当 B≥8 log(1/δ)、Lε²≥4·Var 时，严格超差的质量 ≤δ。给出独立记录预算的份数与误差关系，未代入原文噪声参数。"
+        }
+      ],
       "rank": "D",
       "target": "给出全局 Clifford 方案的 O(ε^{-2}F_Z^{-2}) 校准样本量，以及依赖 (1+ε²)(1+1/d)²log(2/δ)/(ε²(F_Z−1/d)²) 的显式校准预算；局部乘积 Clifford 方案的 O(3^k[k log n+log(1/δ)]/(ε² min Γ_Λ(z)²)) 校准量与含 (1−2ξ)^{-2k} 因子的两阶段估计成本，并以 1−δ 概率给出条件总体误差界。"
     },
     "circuit": {
-      "boundary": "协议假设零态制备理想（或仅小扰动）、两阶段噪声一致且读出为计算基投影测量；未给出具体门级编译、门数开销或门相关错误下的电路级保证。",
-      "rank": "D",
-      "target": "设计两阶段实验协议：校准支路制备零态、估计支路制备目标态，两路按同一全局或乘积单比特 Clifford 分布采样并在计算基读出，用经典后处理反演 frame 得到无偏估计；利用 Gottesman-Knill 定理使单轮校准统计量可高效计算。"
+      "boundary": "已证两支路每轮共同使用的实际带噪测量概率。还须建立均匀全局与乘积 Clifford 采样、标定与估计的独立记录组合及两阶段后处理。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SymAdjShadow24/SymmetryRatio.lean",
+          "fqn": "Qatlib.Papers.SymAdjShadow24.SymmetryRatio.noisy_record_born",
+          "note": "对有限酉设置律、同一后置 CPTP、密度输入，实际设置与计算基读出联合权重为 μ(u)⋅Re[(Λ(UρU†))bb]；可取零态或目标态。仅为 Eq. (8) 及算法两支路的单轮输入律。"
+        }
+      ],
+      "rank": "C-",
+      "target": "核验 Algorithm 2、Protocols 1–2 的零态标定和目标态估计，按源文次序采样酉、施加固定噪声并进行计算基读出。"
     },
     "math": {
-      "boundary": "结果限定于有限维、满足 Assumption 1 的门无关且时间平稳 Markovian 噪声，并要求伴随作用无重数、所用扇区标量非零；未处理门相关噪声、非 Markovian 噪声或泄漏等偏离模型的情形。",
-      "rank": "D",
+      "boundary": "已证对共享噪声通道、有限酉设置和计算基测量的实际 Born 联合律，以及有限独立分组记录的中位数误差尾界。全局/局部 Clifford twirl 的扇区谱、F_Z 和 Γ_Λ(z) 标定分数的期望与方差、噪声逆和总体误差仍缺。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SymAdjShadow24/SymmetryRatio.lean",
+          "fqn": "Qatlib.Papers.SymAdjShadow24.SymmetryRatio.noisy_record_born",
+          "note": "对有限酉设置律、同一后置 CPTP、密度输入，实际设置与计算基读出联合权重为 μ(u)⋅Re[(Λ(UρU†))bb]；可取零态或目标态。仅为 Eq. (8) 及算法两支路的单轮输入律。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/MonteCarloMean/FinDistBounds/BatchMedianConfidence.lean",
+          "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.small_variance_median",
+          "note": "对正块长 L、正块数 B 的有限独立记录，16·Var≤Lε² 时，均值中位数严格超 ε 的质量 ≤2⁻ᴮ。对应 Lemma 4 的有限记录统计步，尚缺代入标定分数方差。"
+        }
+      ],
+      "rank": "C-",
       "target": "把带噪声的 shadow estimation 形式化为 twirl 与 retrieval：固定、时间平稳、门无关的 Markovian CPTP 噪声先于计算基探测进入测量 frame，其 twirl 在每个不可约扇区上为标量；以良态零态校准估计各扇区标量并反演 frame，配合 Haar 二/三阶矩与分块中位数统计给出无偏性与单轮不确定度界。"
     },
     "resource": {
-      "boundary": "只统计采样轮次而未计门数、墙钟时间或经典内存；经典校准计算为 O(n^k)，仅在低权重或具额外结构的观测量上实际可行，一般噪声下的估计阶段资源界缺失。",
-      "rank": "D",
+      "boundary": "对 B 个长度 L 的独立真实记录批次，已证分块中位数所需的通用置信度与方差条件，直接覆盖补充材料 Lemma 4 的有限离散、严格超差版本。尚无将噪声参数代入得到校准/估计各自轮数、或用一批校准记录支持 M 个观测量的完整预算。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/MonteCarloMean/FinDistBounds/BatchMedianConfidence.lean",
+          "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.small_variance_median",
+          "note": "对正块长 L、正块数 B 的有限独立记录，16·Var≤Lε² 时，均值中位数严格超 ε 的质量 ≤2⁻ᴮ。对应 Lemma 4 的有限记录统计步，尚缺代入标定分数方差。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/MonteCarloMean/FinDistBounds/BatchMedianConfidence.lean",
+          "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.quarter_median_confidence",
+          "note": "当 B≥8 log(1/δ)、Lε²≥4·Var 时，严格超差的质量 ≤δ。给出独立记录预算的份数与误差关系，未代入原文噪声参数。"
+        }
+      ],
+      "rank": "C-",
       "target": "把校准轮次与估计轮次分别计费，给出含 ε、δ、观测量数 M 与噪声强度 F_Z 或 ξ 的显式样本预算；同一批校准记录可复用于多个观测量的估计，k-局域情形只校准 |z|≤k 的 3^k 量级参数。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/prxquantum.2.030348",
@@ -546,7 +590,34 @@
   },
   "summary": "本文研究带噪声的 shadow estimation：实际器件中随机 Clifford 门与计算基测量均受噪声影响，直接套用无噪声影子估计会产生系统性偏差。作者把影子估计视为测量信道的 twirl 与 retrieval，假设探测前存在固定、时间平稳且门无关的 Markovian CPTP 噪声，其在不可约扇区上的 twirl 为标量；通过在校准支路制备良态零态、在估计支路制备目标态，用同一噪声下的独立测量记录估计各扇区标量并反演测量 frame，从而在经典后处理中消除噪声偏差。对全局 Clifford 群（作为酉 3-design，仅两个不可约扇区）给出 O(ε^{-2}F_Z^{-2}) 的校准样本量与显式的 ε、δ 依赖；对乘积单比特 Clifford 群按支撑比特串 z 标记 2^n 个扇区，用 Pauli 保真度 f_z 描述噪声，给出 3^k 依赖的 k-局域校准方案及 (1−2ξ)^{-2k} 的代价因子。文中还利用二阶与三阶 Haar 矩、分块中位数（median-of-means）等工具给出高概率界，并进一步证明零态制备噪声只引入与 ε_SP 同阶的偏差。作者以保真度、关联函数和能量期望等数值实验展示协议在近中期器件上的适用性。",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c004",
+        "c005",
+        "c006",
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.small_variance_median"
+    },
+    {
+      "claims": [
+        "c004",
+        "c005",
+        "c006",
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.quarter_median_confidence"
+    },
+    {
+      "claims": [
+        "c001",
+        "c002",
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.SymAdjShadow24.SymmetryRatio.noisy_record_born"
+    }
+  ],
   "title": "Robust shadow estimation",
   "venue": "PRX Quantum 2, 030348 (2021)",
   "year": "2020"

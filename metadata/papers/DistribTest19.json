@@ -58,6 +58,8 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
+        "circuit",
         "resource"
       ],
       "id": "c007",
@@ -67,6 +69,8 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
+        "circuit",
         "resource"
       ],
       "id": "c008",
@@ -76,6 +80,8 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
+        "circuit",
         "resource"
       ],
       "id": "c009",
@@ -85,7 +91,7 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "asymptotic"
       ],
       "id": "c010",
       "locator": "Section 4, proof of Theorem 14 (lower bound)",
@@ -94,15 +100,18 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
+        "circuit",
         "resource"
       ],
       "id": "c011",
       "locator": "Theorem 15",
-      "statement": "For $\\nu,\\varepsilon\\in(0,1)$ and density operators $\\rho,\\sigma\\in\\mathbb{C}^{n\\times n}$ with purified query-access, deciding $\\|\\rho-\\sigma\\|_2\\ge\\varepsilon$ versus $\\|\\rho-\\sigma\\|_2\\le(1-\\nu)\\varepsilon$ with success probability at least $2/3$ takes $O\\!\\big(\\min\\{\\tfrac{\\sqrt n}{\\varepsilon},\\tfrac{1}{\\nu\\varepsilon^2}\\}\\big)$ queries to $U_\\rho,U_\\rho^\\dagger,U_\\sigma,U_\\sigma^\\dagger$; the first route block-encodes $(\\rho-\\sigma)/2$ acting on the maximally entangled state, whose flagged amplitude is $\\mathrm{Tr}[(\\rho-\\sigma)^2]/(4n)$, and the second estimates $\\mathrm{Tr}[\\rho^2],\\mathrm{Tr}[\\rho\\sigma],\\mathrm{Tr}[\\sigma^2]$ with SWAP tests."
+      "statement": "For $\\nu,\\varepsilon\\in(0,1)$ and density operators $\\rho,\\sigma\\in\\mathbb{C}^{n\\times n}$ with purified query-access, deciding $\\|\\rho-\\sigma\\|_2\\ge\\varepsilon$ versus $\\|\\rho-\\sigma\\|_2\\le(1-\\nu)\\varepsilon$ with success probability at least $2/3$ takes $O\\!\\big(\\min\\{\\tfrac{\\sqrt n}{\\varepsilon},\\tfrac{1}{\\nu\\varepsilon^2}\\}\\big)$ queries to $U_\\rho,U_\\rho^\\dagger,U_\\sigma,U_\\sigma^\\dagger$; the first route block-encodes $(\\rho-\\sigma)/2$ acting on the maximally entangled state, whose flagged probability is $\\mathrm{Tr}[(\\rho-\\sigma)^2]/(4n)$, and the second estimates $\\mathrm{Tr}[\\rho^2],\\mathrm{Tr}[\\rho\\sigma],\\mathrm{Tr}[\\sigma^2]$ with SWAP tests."
     },
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c012",
@@ -112,6 +121,8 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
+        "circuit",
         "resource"
       ],
       "id": "c013",
@@ -130,19 +141,56 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No formal asymptotic or lower-bound statement is present; the evidence consists only of finite distance and threshold facts, and the query bounds remain pen-and-paper.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Theorems 12-15 and Corollaries 17-18: dimension-, precision- and robustness-dependent quantum query bounds, with the Omega(1/epsilon) lower bound for classical robust L2 testing."
+      "boundary": "经典 ℓ₁ 远离可转为 ε/√n 的 ℓ₂ 阈值，独立性转为 ε/√(nm)。这正是推论 17–18 引入维数因子的步骤。振幅估计词对各源的查询数随网格 M 线性增长。尚缺定理 14–15 的精度选参和成功率，未合成复杂度或证明下界。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/DistribTest19/Closeness.lean",
+          "fqn": "Qatlib.Papers.DistribTest19.Closeness.l2_far_of_l1_far"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/DistribTest19/Closeness.lean",
+          "fqn": "Qatlib.Papers.DistribTest19.Closeness.independence_to_robust_l2",
+          "note": "边缘乘积及 ε/√(nm) 的承诺归约，只涵盖经典支。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/MultiSource/DenseHistoryThreeSourceAE.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.MultiSourceAmplitudeEstimation.DenseHistoryThreeSourceAE.resources",
+          "note": "M 网格的振幅估计词计数，尚缺特定制备词。"
+        }
+      ],
+      "rank": "C",
+      "target": "在纯化查询模型下控制规模、精度和稳健参数相关的查询上界，以及经典稳健 ℓ₂ 检验的 Ω(1/ε) 下界。"
     },
     "circuit": {
-      "boundary": "No gate-level construction, oracle word or block-encoding algorithm is formalized; the preparation unitary is supplied as an input and the reflection is only an abstract algebraic operation.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Purified oracle and inverse, amplitude estimation, quantum singular value transformation, block/projected unitary encodings, SWAP tests and coherently prepared marginal products."
+      "boundary": "纯态 SWAP 线路的控制位权重差为内积模方，混态对称效应有交叉迹公式。多源估计词实现计数版振幅估计。尚需接到实际纯化寄存器、逆操作与标记位，构造熵分支及边缘乘积。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Foundations/TensorRegisters/SwapReadout.lean",
+          "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.actual_born_overlap",
+          "note": "定理 15 的 SWAP 分支，纯态寄存器实现。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QSDPSolvers17/MainResults/SwapConcentration.lean",
+          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.SwapConcentration.swap_probability_eq_born",
+          "note": "任意两混态对称投影的 Born 概率。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/MultiSource/DenseHistoryThreeSourceAE.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.MultiSourceAmplitudeEstimation.DenseHistoryThreeSourceAE.output_eq_countedAE",
+          "note": "同一估计词的执行语义。"
+        }
+      ],
+      "rank": "C",
+      "target": "用纯化酉及其逆完成投影编码、奇异值变换、SWAP 与振幅估计，并相干制备边缘乘积。"
     },
     "math": {
-      "boundary": "Formalized: the abstract reflection of a normalized purification, the positive threshold gap and regime disjointness, the Cauchy-Schwarz L1-to-L2 reduction, and the marginal-product algebra underlying independence testing. Not formalized: probability estimation, entropy polynomial approximation, tester constructions and complete reductions.",
+      "boundary": "已有经典距离阈值和边缘乘积归约，混态 SWAP 对称投影概率等于 (1+Re Tr(σρ))/2。仍缺熵近似和检验器在两种承诺下成功率至少 2/3 的证明。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.DistribTest19.Closeness.squared_threshold_gap"
@@ -170,20 +218,39 @@
         },
         {
           "fqn": "Qatlib.Papers.DistribTest19.Closeness.independence_to_robust_l2"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QSDPSolvers17/MainResults/SwapConcentration.lean",
+          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.SwapConcentration.swap_probability_eq_born",
+          "note": "任意两混态对称投影的 Born 概率。"
         }
       ],
       "rank": "C",
-      "target": "Entropy estimation, robust classical/quantum L2 testers, L1 closeness and independence under purified query access."
+      "target": "纯化访问下的熵估计、稳健 ℓ₂ 检验及 ℓ₁ 和独立性归约。"
     },
     "resource": {
-      "boundary": "No formal query ledger or success-probability amplification is present; the query-count bounds are not accounted in the Lean evidence.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Calls to the preparation oracles and their inverses for entropy estimation, closeness testing and independence testing."
+      "boundary": "多源振幅估计对任意良构制备词及正整数 M，逐源消耗 (2M−1) 倍制备词查询，且有实际执行语义。仅覆盖计数子程序。尚缺三条 SWAP 制备词的原始查询数、估计精度与 M 的关系，以及一次边缘乘积恰用两次 U_p 等费用。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/MultiSource/DenseHistoryThreeSourceAE.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.MultiSourceAmplitudeEstimation.DenseHistoryThreeSourceAE.resources",
+          "note": "M 网格的振幅估计词计数，尚缺特定制备词。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/MultiSource/DenseHistoryThreeSourceAE.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.MultiSourceAmplitudeEstimation.DenseHistoryThreeSourceAE.output_eq_countedAE",
+          "note": "同一估计词的执行语义。"
+        }
+      ],
+      "rank": "C",
+      "target": "分别计算对制备预言机及其逆的查询，包含三个 SWAP 估计、其他测试分支和一次边缘乘积查询的转换。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.4230/LIPIcs.ITCS.2020.25",
@@ -298,9 +365,11 @@
     },
     {
       "claims": [
-        "c003"
+        "c003",
+        "c013"
       ],
-      "fqn": "Qatlib.Papers.DistribTest19.Closeness.independence_to_robust_l2"
+      "fqn": "Qatlib.Papers.DistribTest19.Closeness.independence_to_robust_l2",
+      "note": "边缘乘积及 ε/√(nm) 的承诺归约，只涵盖经典支。"
     },
     {
       "claims": [
@@ -338,6 +407,34 @@
         "c002"
       ],
       "fqn": "Qatlib.Papers.DistribTest19.Closeness.squared_threshold_gap"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.actual_born_overlap",
+      "note": "定理 15 的 SWAP 分支，纯态寄存器实现。"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.SwapConcentration.swap_probability_eq_born",
+      "note": "任意两混态对称投影的 Born 概率。"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.MultiSourceAmplitudeEstimation.DenseHistoryThreeSourceAE.resources",
+      "note": "M 网格的振幅估计词计数，尚缺特定制备词。"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.MultiSourceAmplitudeEstimation.DenseHistoryThreeSourceAE.output_eq_countedAE",
+      "note": "同一估计词的执行语义。"
     }
   ],
   "title": "Distributional property testing in a quantum world",

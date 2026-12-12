@@ -357,18 +357,59 @@
       "id": "c038",
       "locator": "Remark 48",
       "statement": "Let Φ̃ be as in the proof of Proposition 24. By Proposition 47, the Hessian of Φ̃ at 0 is the sum of $-\\frac{1}{2}\\,1_{|A|}\\otimes 1_q$ and a contribution depending on $F$ which vanishes as $c\\downarrow 0$ (as observed in the proof of Proposition 24). Consequently the real part of this Hessian converges to $-\\frac{1}{2}\\,1_{|A|}\\otimes 1_q$ in that limit, and by continuity of eigenvalues it follows that for sufficiently small $c$ the real part of the Hessian is $\\preceq -\\frac{1}{4}\\,1_{|A|}\\otimes 1_q$ in the operator (Loewner) sense."
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "c039",
+      "kind": "bound",
+      "locator": "§4.5, Comparison metrics, pp. 14–15, single-instance QAOA running time",
+      "statement": "For a fixed instance with positive success probability p_succ per independent QAOA sample, the expected number of samples until the first satisfying assignment is 1/p_succ."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No asymptotic limit theorem is formalized. The library contains only finite-n identities and a uniform-in-n exponential growth bound, so the infinite-size limits, the small-angle expansions and the numerical/excess-exponent comparisons are all unchecked.",
+      "boundary": "现有指数上界控制解析被积函数，不是迭代次数或动态规划操作数。未证收缩、子集和变换的算法成本或实例分布的运行时间结论。",
       "rank": "D",
-      "target": "The n-to-infinity scaling laws: the saddle-point exponent (13) and its first-order small-gamma approximation (84); the generalized-multinomial limits (55), (58), (78) and (82); the toy-model limits (44) and (45); and the reported excess-exponent benchmarks (about 2^(0.33n) for random 8-SAT at p around 14, numerically 2^(0.30n) and theoretically as low as 2^(0.19n) at p=60)."
+      "target": "小 c 情形近似固定点所需 O(log(1/ε)) 轮，以及每轮求和由 O(16^p) 降至 O(p·4^p) 的经典计算量。另区分成功概率导出的运行时间比较。"
     },
     "circuit": {
-      "boundary": "The Lean side has amplitude-level definitions of the QAOA state and success probability but no theorems relating them to a gate-level circuit, no register-level gate or Hamiltonian-evolution semantics, and no bridge from formulas (24), (28) and (30) to those definitions.",
-      "rank": "D",
-      "target": "The level-p QAOA circuit for random k-SAT (Definition 2): the n-qubit initial state |+>^{otimes n}, then per layer the phase separator exp(-i gamma_j H[sigma]/2) with the diagonal clause-violation Hamiltonian and the mixer exp(-i beta_j H_B/2) with H_B = sum_j X_j, followed by computational-basis measurement; and the resulting success-probability formulas (24), (28) and (30)."
+      "boundary": "Reg n 与 Assignment n 同为 Fin n → Bool。全零态的 Hadamard 列给 initAmp，任意自然代价相位门取 C=unsatCount σ、角 γ/2 就有 phaseAmp 的逐项语义。共享混合演化在 β/2 分解为各位 X 旋转。缺与 mixAmp 乘积核、foldl 层序、末测及路径展开的完整证明。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/PureStateMath/Qubit.lean",
+          "fqn": "Qatlib.Foundations.PureStateMath.hadamardN_mulVec_ket_zero",
+          "note": "全零输入的均匀初态。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QAOASupremacy16/CircuitModel/Source.lean",
+          "fqn": "Qatlib.Papers.QAOASupremacy16.CircuitDefs.applyGate_phaseGate",
+          "note": "代入违约数和 γ/2 即罚相位。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QAOASupremacy16/CircuitModel/Native.lean",
+          "fqn": "Qatlib.Papers.QAOASupremacy16.CircuitDefs.phaseGate_unitary",
+          "note": "适用于任意自然代价。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QAOAScaling23/QuantumPrep/SourcePreparation.lean",
+          "fqn": "Qatlib.Papers.QAOAScaling23.mixer_eq_site_rotations",
+          "note": "取 β/2，混合演化分解为各位独立旋转。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QAOAScaling23/QuantumPrep/SourcePreparation.lean",
+          "fqn": "Qatlib.Papers.QAOAScaling23.mixer_unitary",
+          "note": "n 位混合演化的酉性，未连接显式余弦正弦核。"
+        }
+      ],
+      "rank": "C",
+      "target": "制备均匀态，按层施加子句罚相位与 X 混合，末次测量满足解。"
     },
     "math": {
       "boundary": "The Lean development formalizes exact finite-n ingredient identities: clause-rejection counts, fixed-path clause averages, Poisson path moments, and uniform-in-n growth bounds for the partition. The path-sum bridge, the histogram reduction and the n-to-infinity saddle-point limits are not formalized, so the main asymptotic statements (13) and (78) remain outside the checked fragment.",
@@ -396,13 +437,21 @@
       "target": "Analytic core of arXiv:2208.06909v1 sections 4-5.3: for random k=2^q-SAT, fixed depth p and fixed angles with gamma bounded independently of n, the expected success probability admits the saddle-point scaling exponent (13), where F, b_s, c_alpha and the unique fixed point z* are given by (14)-(16). The derivation covers the multinomial-sum reduction, the Hamming-weight toy model, the general saddle-point analysis and the small-gamma expansion (Props. 3, 4, 6, 7, 11, 13, 17, 24, 26, 29, 33, 42, 44, 46, 47, 49; Lemmas 5, 9, 12, 36, 40, 41; Cors. 14, 25, 39)."
     },
     "resource": {
-      "boundary": "No repeated-sampling model, sample-complexity theorem, gate/depth/memory ledger, amplitude-amplification theorem or O(4^p) cost theorem is formalized. The median-runtime exponents are numerical extrapolations rather than proved resource bounds.",
-      "rank": "D",
-      "target": "The paper's cost accounting: single-instance runtime as 1/p_succ, i.e. the expected number of independent repetitions (section 4.5, with 1/E[p_succ] <= 2/mu in eq. (19)); median-runtime exponents compared with WalkSATlm; the halving of all exponents by amplitude amplification on a fault-tolerant machine; and the O(|A||S|) to O(p*4^p) evaluation cost with O(log(1/epsilon)) fixed-point iteration in section 5.3.4."
+      "boundary": "给定一次成功概率 p_succ>0，每轮正反分支代价均取一次采样，共享停止定理证明几乎必停且期望 1+(1−p_succ)/p_succ=1/p_succ。尚缺从 successOn 构造实际重复测量历史、零成功率处理、跨实例中位数界与经典操作计数。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/FairRandomBits/GeometricRetry.lean",
+          "fqn": "Qatlib.Concepts.FairRandomBits.GeometricRetry.branch_cost_geometric_retry_expected_paid_cost",
+          "note": "正成功概率且 good=bad=1，给出独立试验至首次成功的期望次数。"
+        }
+      ],
+      "rank": "C",
+      "target": "固定实例首次成功前的期望独立采样数，及固定点计算的迭代与乘加操作量。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -599,6 +648,13 @@
         "c003"
       ],
       "fqn": "Qatlib.Papers.QAOABoolSAT22.uniform_clause_rejection"
+    },
+    {
+      "claims": [
+        "c039"
+      ],
+      "fqn": "Qatlib.Concepts.FairRandomBits.GeometricRetry.branch_cost_geometric_retry_expected_paid_cost",
+      "note": "Specialize the independent Bernoulli retry law to unit costs for success and failure. The law assumes a positive success probability and does not construct the QAOA trial."
     }
   ],
   "title": "Solving boolean satisfiability problems with the quantum approximate optimization algorithm",

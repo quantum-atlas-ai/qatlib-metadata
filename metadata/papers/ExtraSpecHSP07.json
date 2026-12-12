@@ -60,7 +60,8 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "resource",
+        "asymptotic"
       ],
       "id": "c006",
       "kind": "theorem",
@@ -98,7 +99,8 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "resource",
+        "asymptotic"
       ],
       "id": "c010",
       "locator": "Lemma 7",
@@ -107,7 +109,9 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "resource",
+        "asymptotic",
+        "circuit"
       ],
       "id": "c011",
       "kind": "theorem",
@@ -117,9 +121,23 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "原文给出明确的多项式时间目标与三情形复杂度讨论，但当前仅有有限概率下界 (p−9)/(2p) 与分支描述，没有运行时间、规模函数、期望停时或合成上界的形式化；概率下界本身不计为渐近覆盖。",
-      "rank": "D",
-      "target": "按 §1 的时间模型（一次 query 计一步）证明所有 extraspecial 分支的总运行时间是 log|G|（等价地同时关于 k 与 log p）的多项式；大 p 分支需常数期望重复，常数指数分支须保留期望 p 次迭代而非多项式的区别，指数 p² 分支须说明归约不增加渐近开销。"
+      "boundary": "四寄存器读出服从均匀分布，奇素数下 good 事件的 Born 概率至少为 max(p−9,0)/(2p)。这是期望常数次重试的前置，尚缺独立制备或条件成功率、停时分析、见证搜索及全算法的时间合成。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ExtraSpecHSP07/MainResults/QuantumHidingStates.lean",
+          "fqn": "Qatlib.Papers.ExtraSpecHSP07.MainResults.good_label_probability",
+          "note": "Thm.3 重试所测的具体事件，对全部 a 有下界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ExtraSpecHSP07/MainResults/QuantumHidingStates.lean",
+          "fqn": "Qatlib.Papers.ExtraSpecHSP07.MainResults.labeled_sheet_readout",
+          "note": "标签集合 A 的测量概率为 |A|/p⁴。"
+        }
+      ],
+      "rank": "C",
+      "target": "按一次查询一步，证明增长素数分支的期望常数轮、常指数分支的期望 p 轮及全部分支关于 k、log p 的多项式时间界。"
     },
     "circuit": {
       "boundary": "已具备张量态、归一化、内积与测量概率语义：controlled_sheet_run 证明 sheetTranslationCircuit 是酉线路、0 query、1 gate，并把 |g⟩⊗translatedSheetState 精确变为 |g⟩⊗quantumSheet；labeled_sheet_readout 证明 u 寄存器读出的分布为均匀 |A|/p⁴；normalized_* 给出各态的归一性。但 Lemma 4 的态制备线路、Zp Fourier 变换、受控相位门与“测量-重复”循环尚未构造，故只有末端受控作用与读出这一段线路语义。",
@@ -147,44 +165,64 @@
       "target": "形式化 Lemma 4 的制备线路（oracle 叠加、第三寄存器测量、Zp 上的 Fourier、受控 z 幂、再次 Fourier）与 Theorem 3 的四拷贝制备、u 寄存器测量、witness 计算、φ_j 群作用及最终 |g⟩|Ψ_g⟩ 输出线路，并给出配套门数与 query 计数。"
     },
     "math": {
-      "boundary": "已证明 extraspecial 结构（中心=换位子=Frattini、阶 p、中心生成元阶 p）、Lemma 1–3 与 Theorem 1/Corollary 1 的群论归约、IsHidingFamily 与 PsiParam 的 coset 判据、good 向量计数（含 (p−9)/2p 密度）以及量子态层面的 Gram 判据（同 coset 内积 1、异 coset 为 0）和给定 good u 时的条件恢复。仍缺 Lemma 4 的态制备语义、Fact 1 所依赖的交换群求解器、witness j 的高效构造、常数指数分支，以及 §4.3 指数 p² 分支到指数 p 的归约。",
+      "boundary": "已证群论归约、见证下的态内积判据和给定 good 标签时的条件恢复。后者只给存在见证和集合等式。尚缺 Lemma 4 制备、见证算法、交换群求解器衔接及其余分支，不能从原始预言机输出 H 的生成集。",
       "covered_by": [
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/ExtraSpecHSP07/MainResults/Reduction.lean",
           "fqn": "Qatlib.Papers.ExtraSpecHSP07.MainResults.theorem1_reduction",
-          "note": "IsHidingFamily H f → IsHidingFamily (H ⊔ commutator G) ψ → 存在商群上的隐藏族，且 {g | g ∈ H ⊔ commutator G ∧ f g = f 1} = H。覆盖 Theorem 1 的商群转移与 oracle 重建，不含 abelian 求解器与效率。"
+          "note": "给定 HG′ 隐藏族的归约。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ExtraSpecHSP07/MainResults/HidingDensity.lean",
+          "fqn": "Qatlib.Papers.ExtraSpecHSP07.MainResults.SheetData.theorem2_recovers",
+          "note": "额外要求 good 标签和相容群数据。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ExtraSpecHSP07/MainResults/QuantumHidingStates.lean",
+          "fqn": "Qatlib.Papers.ExtraSpecHSP07.MainResults.quantum_sheet_gram",
+          "note": "见证下同陪集内积为 1，异陪集为 0。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ExtraSpecHSP07/MainResults/QuantumHidingStates.lean",
+          "fqn": "Qatlib.Papers.ExtraSpecHSP07.MainResults.quantum_sheet_reduction",
+          "note": "给定 good 标签的交换化与原像集合恢复。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/ExtraSpecHSP07/MainResults/GoodVectorCount.lean",
           "fqn": "Qatlib.Papers.ExtraSpecHSP07.MainResults.lemma7_probability",
-          "note": "奇素数下 (p−9)/(2p) ≤ |goodSet p|/p⁴，即 Lemma 7 的 good 密度部分；不含见证的高效搜索算法。"
+          "note": "有限 good 集密度。"
+        }
+      ],
+      "rank": "C",
+      "target": "从任意 extraspecial p 群的隐藏预言机恢复 H，证明交换化归约、四拷贝隐藏过程及常指数、增长素数和指数 p² 分支的正确性。"
+    },
+    "resource": {
+      "boundary": "给定四份已制备态和 j，末段联合置换的 QueryCount 为 0、GateCount 为 1，且输出为目标张量态。good 标签有测量概率界。未给置换基本门分解、制备查询数、期望轮数或整个恢复过程的总成本。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ExtraSpecHSP07/MainResults/QuantumHidingStates.lean",
+          "fqn": "Qatlib.Papers.ExtraSpecHSP07.MainResults.controlled_sheet_run",
+          "note": "联合置换宏门的精确计数及运行结果，仅末段。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/ExtraSpecHSP07/MainResults/QuantumHidingStates.lean",
-          "fqn": "Qatlib.Papers.ExtraSpecHSP07.MainResults.quantum_sheet_gram",
-          "note": "给定 witness j 时 quantumSheet 的内积恰为“g⁻¹g' ∈ HZ 则 1 否则 0”，把 Lemma 6 的隐藏集结论落到 Hilbert 内积语义。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/ExtraSpecHSP07/MainResults/HidingDensity.lean",
-          "fqn": "Qatlib.Papers.ExtraSpecHSP07.MainResults.SheetData.theorem2_recovers",
-          "note": "以 SheetData、WeylData、good u 与 IsHidingFamily H f 为前提，给出 HG′ 的隐藏族并恢复 H；不含密度概率、量子制备与效率，也不含指数 p² 分支。"
+          "fqn": "Qatlib.Papers.ExtraSpecHSP07.MainResults.good_label_probability",
+          "note": "控制重试的测量概率，未计算停时。"
         }
       ],
-      "rank": "B",
-      "target": "对任意 extraspecial p-群 G 与隐藏子群 H，给出 §3 归约链（H ↔ HG′ ↔ HG′∩Ḡ）与 §4 三种分支的完整正确性：G′⊆H 与 G′∩H={1} 的二分、HG′ 的交换性、Lemma 5 的特征值公式、四拷贝 appropriate triple 构造的隐藏集，以及最终由 H 恢复的全链条。"
-    },
-    "resource": {
-      "boundary": "只有单个 gadget 的局部计数（sheetTranslationCircuit 的 QueryCount = 0、GateCount = 1）与测量概率，没有总体 query/门/期望重复账本，也没有与 k、log p 的关系式。",
-      "rank": "D+",
-      "target": "建立算法级资源账本：交换群标准算法的调用、Lemma 4 制备、Theorem 3 的常数期望重复、witness 搜索与最终恢复 H 的 oracle 调用数与门数，并以 log|G| 的多项式统一界定。"
+      "rank": "C",
+      "target": "计量 Lemma 4 的预言机与门、Thm.3 四次制备和期望重试、受控群作用、见证计算与后续交换群求解的费用。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -1100,9 +1138,11 @@
     },
     {
       "claims": [
-        "c010"
+        "c010",
+        "c011"
       ],
-      "fqn": "Qatlib.Papers.ExtraSpecHSP07.MainResults.good_label_probability"
+      "fqn": "Qatlib.Papers.ExtraSpecHSP07.MainResults.good_label_probability",
+      "note": "四份带标记态的实际成功事件，为 Thm.3 重试提供下界。"
     },
     {
       "claims": [

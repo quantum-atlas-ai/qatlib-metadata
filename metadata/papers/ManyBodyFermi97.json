@@ -116,7 +116,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已证显式 Nat 多项式界：chain_hubbard_quadratic ≤ 10m²、antisymTotalCost ≤ 4n²q²、firstQuantHubbardStepCost ≤ 14q²、perParticleStepCost ≤ 14n²q²、firstQuantHubbardTotalCost ≤ 18n²q²；q = ⌈log₂ m⌉ 与 log m 的双侧界使 ln m 口径可按常数因子换算；实际 fullWord 词的门数 m + |chainPairs| ≤ 3m 给出真实的 O(m) 片段。未闭合：secondQuantHubbardCost 与 antisymTotalCost 是声明式账本（antisym_step_costs 证明为 rfl），未从组合词 GateCount 推出；每 pair 的 parity 费未并入总词，故 O(m²) 未由实际组合词导出；O(m⁴) 两粒子与 O(m^{2k}) k 粒子制备只有 Cost 定义与算术；原文 O(·) 与本库显式常数界常数口径不同。",
+      "boundary": "实际同寄存器在位/跳跃词的宏门数为 O(m)，并已有 q=⌈log₂m⌉ 的对数界和分项账本的不等式。未将每个跳跃的 Jordan–Wigner 奇偶校验和两能级实现接到总词，未由完整反对称化词及一阶量子化演化词推出源文 O(m²) 与 O(n²(log m)²) 界。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -141,13 +141,18 @@
           "file": "Qatlib/Papers/ManyBodyFermi97/MainResults/TwoLevelSynthesis.lean",
           "fqn": "Qatlib.Papers.ManyBodyFermi97.MainResults.TwoLevelSynthesis.quWordBits_log_bounds",
           "note": "q = ⌈log₂ m⌉ 与 ln m 的双侧界，桥接原文 log 口径。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.ManyBodyFermi97.MainResults.SharedRegister.fullWord_correct",
+          "note": "实际共享寄存器词有 m+|chainPairs|≤3m 个字母，以跳跃宏门计费。"
         }
       ],
-      "rank": "B-",
+      "rank": "C",
       "target": "按原文计费对象验证规模上界：二次量子化 Hubbard 的 O(m²) 逻辑操作（p4）、一次量子化任意单粒子 O(m²)/两粒子 O(m⁴)（p7）、Hubbard 每步 O((ln m)²)（p7–8）、反对称化 O(n²(ln m)²)（p5–6）、以及 p9 小结的 O(n²(ln m)²) 与 O(m²) 对比。计费单位为 small-qubit quantum logic operations。"
     },
     "circuit": {
-      "boundary": "已证实际词与精确语义：onsite 恰 m 门、零 query、全态精确；hopPassWord 幺正、零 query、门数 = chainPairs；even-block 综合恰 4 门（Hadamard、Rz、Hadamard、global phase）并与 blockU 语义一致；任意置换的交换词幺正、零 query、门数 = 列表长度；共享 register 的 fullWord 由 onsite ∘ hopping 复合，门数 m + |pairs| ≤ 3m；n=2 实例门数恰 3。未覆盖：hopEvol 以单宏门出现在 hopPassWord 中，未与 parityWord + 两能级对角化组合成逐步词；Step II 逐 qubit 旋转词、CMP/scratch cleanup 词、四步整机组合词均未构造；odd block 的完整 schedule 未组合。",
+      "boundary": "已有在位与偶块实际词的精确语义、同寄存器词的有序复合、交换序列及两粒子反对称实例。尚缺将跳跃宏门展开成带奇偶串的词、任意 n 的四步反对称化和清理，以及完整的奇偶块演化组合。",
       "covered_by": [
         {
           "coverage": "full",
@@ -184,13 +189,18 @@
           "file": "Qatlib/Papers/ManyBodyFermi97/MainResults/TwoLevelSynthesis.lean",
           "fqn": "Qatlib.Papers.ManyBodyFermi97.MainResults.TwoLevelSynthesis.blockWord_correct",
           "note": "块综合词语义等于 blockU，恰 4 门。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.ManyBodyFermi97.MainResults.SharedRegister.fullWord_correct",
+          "note": "词的运行顺序是在位后跳跃，后者按单个宏门实现。"
         }
       ],
-      "rank": "B",
+      "rank": "C",
       "target": "验证原文构造的实际过程：二次量子化 onsite 逐 site 相位词（p3–4）、hopping 的占用 parity gadget 与两能级对角化（p4）、一次量子化 block-diagonal 动能基变换与并行块综合（p7 Eq(7)）、两粒子反对称化实例（Eq(2)–(4) 的 n=2 情形）、可逆排序/unsort 的交换词与相位（p6 Step IV）。原文以 small-qubit 操作为单位，不声明 native 通用门集或容错编译。"
     },
     "math": {
-      "boundary": "已证：onsite 势能词在任意态上等于对角哈密顿量的矩阵指数；hopping 生成元 Hermitian 且 e^{-iHt} 幺正；even-block 动能经显式 site→block/parity 等价为 k 份 t₀X 直和并在 block/parity 基下单门精确演化；同一 one-body 子步作用于每个粒子与置换不变 pair-potential 分组都精确保持反对称性；修正系数 1/√(n!) 的归一化与奇偶符号反对称性；N 样本均值的精确方差 p(1-p)/N。未覆盖：Step II 制备、Step III 秩解码与 Step IV 清理的基本门级数学未逐门形式化；k 粒子关联的 O(ε⁻²δ^k) 只有粗计数；Trotter 分裂误差未形式化（原文只引 [18]，不给整机界）。",
+      "boundary": "已证修正后的有序互异输入反对称态归一化和符号、局部在位和偶块演化、分组保持反对称性及样本方差。另有 rank 状态归一化和有限集重标号等距。任意 n 的四步过程与该态的等价、rank 旋转与排序清理的联合语义、一般演化与 k 体观测保证仍缺。",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -233,13 +243,18 @@
           "file": "Qatlib/Papers/ManyBodyFermi97/MainResults/SampleVariance.lean",
           "fqn": "Qatlib.Papers.ManyBodyFermi97.MainResults.SampleVariance.productWeight_sampleMean_variance",
           "note": "N 样本乘积权重均值相对 p 的精确方差 p(1-p)/N。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.ManyBodyFermi97.MainResults.FourStepSynthesis.stepTwoState_normalized",
+          "note": "任意 n 的依赖 rank 空间均匀态归一化，尚缺由逐寄存器旋转得到该态。"
         }
       ],
-      "rank": "B+",
+      "rank": "C",
       "target": "原文模型：n 个粒子、每个粒子 m 个单粒子态；二次量子化用 m 个 qubit 编码占据数（Hubbard 每 site 两条 spin-occupation wire）；一次量子化用 n 个 qu-word、宽 ⌈log₂ m⌉；Hubbard H 按 Eq(1)/Eq(5) 拆成 onsite 与 hopping 局部项并串行施加 U_i = exp(-iH_i t/n)。目标是该模型下局部演化与反对称性的数学正确性。"
     },
     "resource": {
-      "boundary": "精确计数已证：onsite 恰 m、hopping 宏门计费 = chainPairs、组合词 m + |pairs| ≤ 3m、块综合恰 4、n=2 实例恰 3、交换词 = 长度；声明式账本 antisymTotalCost = nq² + n²q + 2n⌈log₂ n⌉ ≤ 4n²q²、firstQuantHubbardTotalCost ≤ 18n²q²、perParticleStepCost ≤ 14n²q²；测量侧 N ≥ 1/(4ε²) 与精确方差 p(1-p)/N。未闭合：secondQuantHubbardCost = m + |pairs|(m+8) 的每 pair 常数与 parity 费未由实际词推出；totalSchedule 以 identity 门补齐 GateCount；hopping 宏门未按其内部两能级对角化展开；k 粒子 O(ε⁻²δ^k) 无统一计数；一次量子化 T 次重复的 18Tn²q² 仍是账本算术。",
+      "boundary": "有两种编码所需寄存器规模、实际在位与跳跃宏门字数、偶块与两粒子实例计数、测量方差和部分抽象账本。尚缺每条跳跃奇偶串的付费实现、四步反对称词与全局一阶演化的资源组合，以及 k 体测量的统一预算。",
       "covered_by": [
         {
           "coverage": "full",
@@ -254,18 +269,6 @@
           "note": "fullWord 门数 = m + |chainPairs| ≤ 3m，但 hopping 部分为宏门计费。"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/ManyBodyFermi97/MainResults/Antisymmetrization.lean",
-          "fqn": "Qatlib.Papers.ManyBodyFermi97.MainResults.antisym_step_costs",
-          "note": "四阶段费用等式为定义展开（rfl），非实际词计数。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/ManyBodyFermi97/MainResults/ResourceCompose.lean",
-          "fqn": "Qatlib.Papers.ManyBodyFermi97.MainResults.ResourceCompose.totalSchedule_gateCount",
-          "note": "GateCount totalSchedule = firstQuantHubbardTotalCost，但以 identity 门补齐。"
-        },
-        {
           "coverage": "equivalent",
           "file": "Qatlib/Papers/ManyBodyFermi97/MainResults/Measurement.lean",
           "fqn": "Qatlib.Papers.ManyBodyFermi97.MainResults.Measurement.samples_from_inverse_square",
@@ -276,14 +279,24 @@
           "file": "Qatlib/Papers/ManyBodyFermi97/MainResults/ReversibleSorter.lean",
           "fqn": "Qatlib.Papers.ManyBodyFermi97.MainResults.ReversibleSorter.exchangeWord_gateCount",
           "note": "交换词门数恰等于交换列表长度。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.ManyBodyFermi97.MainResults.memory_comparison",
+          "note": "二次量子化 m 位，第一次量子化 n·quWordBits(m) 位。包含基数及寄存器容量证明。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.ManyBodyFermi97.MainResults.firstQuantized_encoding_exists",
+          "note": "给出 n 个 m 模位置到指定尺寸位寄存器的单射，落实一阶状态编码规模。"
         }
       ],
-      "rank": "B-",
+      "rank": "C",
       "target": "按原文单位（small-qubit quantum logic operations、每 pair 一次两能级对角化、每 site 一次相位门）验证精确计数或预算，并覆盖两种编码的存储对比（m qubit vs n log₂ m qubit）。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/PhysRevLett.79.2586",

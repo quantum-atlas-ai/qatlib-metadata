@@ -22,8 +22,8 @@
         "math"
       ],
       "id": "c002",
-      "locator": "Physical PDF p. 5, Sec. III.A, Eqs. (8)-(11): the ADFCS shadow channel and its variance",
-      "statement": "The d-depth ADFCS shadow channel M_d maps rho to the matchgate-twirled measurement outcome states of Eq. (8); every Majorana string is an eigenvector M_d(gamma_S) = alpha_{S,d} gamma_S of Eq. (9) with alpha_{S,d} = E <0|U rho U^dagger|0> the shadow coefficient; when alpha_{S,d} is nonzero the estimator is unbiased by Eq. (10), and the variance of the estimator of tr(rho gamma_S) is bounded by Var <= 1/alpha_{S,d} of Eq. (11)."
+      "locator": "PDF pp. 4–5, Eqs. (8)–(11), Appendices B–C",
+      "statement": "The depth-d shadow channel has Majorana eigenoperators γ_S with eigenvalue α_{S,d} defined from the vacuum matrix element of U γ_S U† in (9), with the adjoint product in (C3). With nonzero coefficient the corresponding estimator is unbiased and its variance averaged over ρ is bounded by 1/α_{S,d}."
     },
     {
       "aspects": [
@@ -57,17 +57,18 @@
         "asymptotic"
       ],
       "id": "c006",
-      "locator": "Physical PDF pp. 21-23, App. F, Lemma 5 and Eqs. (F3)-(F11): the Poisson-summation order of alpha^L",
-      "statement": "Substituting cos^{4t}(x) by e^{-2 t x^2} with error O(t^2 x^4 e^{-2 t x^2}) of Eqs. (F3)-(F5) and applying the Poisson summation formula, alpha^L is estimated by Lemma 4/F1, and with the adaptive depth d* = Theta(max{d_int(S)^2/log n, d_int(S)}) the SLRW part alpha^L_{S,d*} scales as Omega(1/poly(n)) by Lemma 5."
+      "locator": "PDF pp. 20–21, Appendix F, Lemmas 4–5, Eqs. (F1)–(F11)",
+      "statement": "The Gaussian approximation and Poisson summation are used to estimate αᴸ at d=Θ(max{d_int²/log n,d_int}). Lemma 5 prints O(1/poly(n)) in its statement and argues for an Ω(1/poly(n)) lower bound at the end of the proof. The latter is the direction needed for sample efficiency."
     },
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c007",
-      "locator": "Physical PDF pp. 24-27, App. G, Lemma 7 and Theorem 1 with Eqs. (G28)-(G33): the remainder bound and the sample complexity",
-      "statement": "Under the assumption that the true polynomial-space walk puts less probability on diagonal sites and more on off-diagonal sites than the SLRW (Eqs. (G30)), the remainder part is bounded by alpha^R <= (25/72) max alpha^L (Lemma 7, Eqs. (G26)-(G27)), so alpha_{S,d} >= (47/72) max_{d' <= d} alpha^L_{S,d'} and the sample complexity for 2-local Majorana strings scales as O(n^2/eps) up to a log factor in the average of rho when d* = Theta(max{d_int(S)^2/log n, d_int(S)}) (Theorem 1, Eq. (G28))."
+      "locator": "PDF pp. 25–26, Appendix G, Lemma 7 and Theorem 1, Eqs. (G26)–(G33)",
+      "statement": "Under the diagonal and off-diagonal sign conditions (G30), Lemma 7 bounds the negative correction using 25/72 of a maximum. The proof asserts the 47/72 comparison in (G33). For two-local Majorana strings at depth Θ(max{d_int²/log n,d_int}), Theorem 1 claims O(n/ε²) copies up to a logarithmic factor, averaged over ρ."
     },
     {
       "aspects": [
@@ -97,9 +98,26 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Finite Majorana/matchgate algebra does not prove adaptive-depth asymptotic crossover or uniform estimation rate.",
-      "rank": "D",
-      "target": "Adaptive-depth scaling d* = Theta(max{d_int(S)^2/log n, d_int(S)}) yielding alpha^L_{S,d*} = Omega(1/poly(n)) and sample complexity O(n^2/eps) up to logarithmic factors for 2-local Majorana strings."
+      "boundary": "有限时刻的精确双余弦和给出了随距离、规模和深度变化的估计对象，可直接代入 (F1) 的推导。还缺一致余项、逆多项式下界和真实游走比较。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AdaptiveFCS25/SlrwSpectrum.lean",
+          "fqn": "Qatlib.Papers.AdaptiveFCS25.SlrwSpectrum.alphaL_formula"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AdaptiveFCS25/SlrwSpectrum.lean",
+          "fqn": "Qatlib.Papers.AdaptiveFCS25.SlrwSpectrum.slrwLambda_eq"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AdaptiveFCS25/SourceStatements.lean",
+          "fqn": "Qatlib.Papers.AdaptiveFCS25.SourceStatements.alphaL_spectral_exact"
+        }
+      ],
+      "rank": "C",
+      "target": "以 d*=Θ(max{d_int²/log n,d_int}) 估计二局域 Majorana 串的 αᴸ 下界，并在 (G30) 假设和平均态口径下得到忽略对数因子的 O(n/ε²) 样本上界。另核对短距离定阶串的深度依赖。"
     },
     "circuit": {
       "boundary": "No indexed physical brickwork adaptive circuit implementation and depth proof.",
@@ -126,13 +144,13 @@
       "target": "Exact algebraic core of ADFCS: the shadow-channel eigenvector relation M_d(gamma_S)=alpha_{S,d} gamma_S, the unbiased estimator and variance bound Var <= 1/alpha_{S,d}, the SLRW spectral form of alpha^L, and the Poisson-summation estimate with remainder control."
     },
     "resource": {
-      "boundary": "No simultaneous depth/sample cost saving or numerical performance guarantee.",
+      "boundary": "已证对象仅为独立游走项。一般有限系综的方差定理另需可逆测量映射。尚缺真实 α、平均方差、独立副本和物理层数的联合计费。",
       "rank": "D",
-      "target": "Resource improvement claimed by the paper: circuit depth drops from polynomial to max{d_int(H)^2/log n, d_int(H)} while the order of sample complexity and the estimation accuracy are preserved, supported by numerics including the Kitaev chain."
+      "target": "在 (G30) 下，二局域串按 ρ 平均，核对 O(1/(α ε²)) 副本、Thm. 1 的 O(n/ε²)（略对数因子）以及相应的砖墙层数。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.48550/arXiv.2501.09574",

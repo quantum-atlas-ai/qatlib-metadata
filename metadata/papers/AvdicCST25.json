@@ -38,6 +38,7 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c004",
@@ -47,40 +48,36 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Independent setting concentration/shadow variance and p-RDM sample scaling are not derived by the spectral slack optimum.",
+      "boundary": "The slack optimum gives no operation count, storage bound or measurement scaling for this protocol. The estimator convergence and variance formula in Section II A concern the underlying shadow method. The cited p-RDM estimators have different sampling models.",
       "rank": "D",
-      "reason": "declarations.jsonl is empty and theorem_bindings is empty: no compiled declaration for this dimension exists in the manifest, so direct formal coverage has not started.",
-      "target": "Statistical guarantees of the shadow estimator: the estimator of Eq. (1) averaged over independently sampled settings converges to Tr(O rho) as the number of measurements M grows (Eq. 2), with variance bounded by the squared shadow norm over M (Eq. 3); sample complexity for p-RDMs is O((2n)^p / eps^2) in the qubit basis, reduced to O(eta^p p^{3/2} log(n) / eps^2) with fermionic Gaussian unitaries and O(eta^p / eps^2) with particle-number symmetry, and the shadow-based 2-RDM tomography needs about n_s r^2 measurements instead of O(r^4), with n_s << r^2 for target accuracy eps."
+      "target": "Section II B, p. 4. Establish the polynomial cost of the constrained reconstruction in the orbital count r, accounting for O(r⁴) memory and O(r⁶) arithmetic for the DQG step and about n_s r² distinct measurements for n_s shadows. The stated n_s ≪ r² relation depends on the accuracy regime."
     },
     "circuit": {
-      "boundary": "No Gaussian/Haar circuit construction or depth comparison was added.",
+      "boundary": "No implementation of the sampled one-body unitaries and readout, or depth comparison of the two measurement protocols, has been established.",
       "rank": "D",
-      "reason": "declarations.jsonl is empty and theorem_bindings is empty: no compiled declaration for this dimension exists in the manifest, so direct formal coverage has not started.",
       "target": "Measurement circuits apply one-body (fermionic Gaussian or particle-number-conserving) unitaries sampled from the Haar measure followed by computational-basis measurements, implemented with Qiskit and ffsim; at fixed total shot budget the sv2RDM protocol needs circuits up to two orders of magnitude shallower than the fermionic classical-shadow protocol, and measurements are collected on the 156-qubit ibm fez processor with LUCJ-prepared states for H4-H10 (up to 20 qubits) and the H4 rectangle-square-rectangle profile."
     },
     "math": {
-      "boundary": "For a given Hermitian deviation, its positive/negative spectral parts realize the trace-norm slack optimum, with a lower bound from the triangle inequality. No energy minimization, shadow measurement constraints, actual 2-RDM construction, N-representability or solver complexity is established.",
+      "boundary": "At any fixed Hermitian deviation, a positive and negative spectral split attains the trace norm, and every admissible split costs at least that much. This proves the penalty minimization step. The measured equations, joint optimization, feasibility and penalty limits for the reconstructed 2-RDM remain open.",
       "covered_by": [
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/AvdicCST25/SourceStatements.lean",
           "fqn": "Qatlib.Papers.AvdicCST25.SourceStatements.slack_law_exact",
-          "note": "The paper module establishes the entire versioned proposition of Eqs. (8)–(11). The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+          "note": "For fixed Hermitian E, the minimum real trace of P + N over PSD pairs with P − N = E equals the trace norm of E. No joint energy or DQG optimization is included."
         }
       ],
       "rank": "C-",
-      "reason": "declarations.jsonl is empty and theorem_bindings is empty: no compiled declaration for this dimension exists in the manifest, so direct formal coverage has not started.",
-      "target": "Reconstruct the fermionic two-particle reduced density matrix (2-RDM) from noisy or incomplete classical-shadow data by a bi-objective semidefinite program: minimize the energy functional plus a weight times the nuclear norm of the deviation from the shadow-consistent matrix, with the deviation split as a difference of two positive semidefinite slack matrices (E1 - E2) and the nuclear norm replaced by Tr(E1 + E2) when the argument is symmetric positive semidefinite, subject to the measured shadow equations and to the 2-positivity (DQG) conditions."
+      "target": "For constrained two-particle density matrix reconstruction, justify the energy and trace-norm objective under measured shadow equations and DQG constraints, including the positive semidefinite slack formulation and the effect of the penalty weight."
     },
     "resource": {
-      "boundary": "The SDP slack equality does not give DQG memory, floating-point cost or measured shot budget.",
+      "boundary": "The fixed-deviation slack law has no resource counter. No accounting links DQG matrix sizes to computation or measurement settings to shots in the compared protocols.",
       "rank": "D",
-      "reason": "declarations.jsonl is empty and theorem_bindings is empty: no compiled declaration for this dimension exists in the manifest, so direct formal coverage has not started.",
-      "target": "Constrained shadow tomography keeps polynomial scaling: the 2-positivity (DQG) semidefinite constraints cost O(r^4) memory and O(r^6) floating-point operations in the orbital count r, and the number of required measurements drops from the nominal O(r^4) for full 2-RDM tomography to approximately n_s r^2 classical shadows."
+      "target": "Count storage and floating-point operations for the DQG step, distinct measurements in n_s shadows and the separate budgets of settings and shots used for the hydrogen chains in Fig. 1."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.48550/arXiv.2511.09717",

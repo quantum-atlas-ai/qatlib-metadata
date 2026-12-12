@@ -36,56 +36,80 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "A fixed-accuracy guarantee as N grows would additionally need the shadow norm, target count and confidence inherited from the cited O(log M) sample bound, which is cited rather than derived; parameter-shift gradients still require separately prepared theta +/- (pi/2) e_i states, so no improvement is claimed in the number of parameters N_p.",
+      "boundary": "For one state, K blocks of L samples serve 3N Pauli words with only KL preparations. The bound on simultaneous failure is 3N·3^⌊K/2⌋/2^K if Lε²≥4·3^w for every word of weight w. This isolates reuse at fixed tape size. Comparing actual force sums against separate runs at matched accuracy still requires a simultaneous error budget for the sums.",
       "covered_by": [
         {
           "coverage": "partial_support",
           "fqn": "Qatlib.Papers.KashiQCPMD24.ForceRecords.shared_force_tape"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensorPauliFreshResourceCounts_spec"
         }
       ],
       "rank": "C+",
-      "reason": "Only a leading-order counting argument is given, resting on cited classical-shadow sample complexity.",
       "target": "Per-iteration state-preparation count falls from O(3N N_shot) for separate force runs to O(N_S) shared snapshot preparations, because one snapshot set is reused for all 3N nuclear force observables of the same state."
     },
     "circuit": {
-      "boundary": "No gate-count, depth or noise-robustness theorem is given; the shadow construction is a measurement and classical post-processing primitive, the ansatz is only simulated numerically with Qiskit, and variance is larger than for ordinary Pauli-basis measurement (0.077/0.072 versus 0.016 in the four-qubit toy task).",
+      "boundary": "For each axis string the local program changes basis, measures and undoes the basis change. The record law combines the actual leaves with uniform axes and the snapshot reconstructs the input. To complete the stated experiment, connect the depth-four RSP preparation of Fig. 1 to these records and the displaced-Hamiltonian readout.",
       "covered_by": [
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_snapshot_reconstructs_entangled_input"
+        }
+      ],
+      "rank": "C+",
+      "target": "Randomized Pauli-basis measurement with U drawn from {H, H S^dagger, I}^{tensor n} per site, conditional Born measurement giving bit-string s, and the classical product inverse snapshot of Eq.(11); the H2 testbed uses an RSP-type ansatz of depth D = 4."
+    },
+    "math": {
+      "boundary": "The tensor Pauli snapshot reconstructs every density input in expectation. Real linear combinations of Pauli words have an unbiased estimator and a variance bound. The common-record theorem controls simultaneous word errors. The connection to differences of displaced Hamiltonians, the fixed-state force approximation and the QCPMD update remains open.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_snapshot_reconstructs_entangled_input"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_linear_observable_variance"
+        },
         {
           "coverage": "partial_support",
           "fqn": "Qatlib.Papers.KashiQCPMD24.ForceRecords.shared_force_tape"
         }
       ],
       "rank": "C",
-      "reason": "Circuit content is descriptive (measurement ensemble, snapshot formula, ansatz), with no formalized circuit resource statement.",
-      "target": "Randomized Pauli-basis measurement with U drawn from {H, H S^dagger, I}^{tensor n} per site, conditional Born measurement giving bit-string s, and the classical product inverse snapshot of Eq.(11); the H2 testbed uses an RSP-type ansatz of depth D = 4."
+      "target": "Nuclear force from the Hellmann-Feynman observable, evaluated as the symmetric finite difference of H at R + d e_{l,alpha} and R - d e_{l,alpha} on one prepared circuit state, together with the product inverse snapshot of Eq.(11) with factors 3 U_i^dagger |s_i><s_i| U_i - I."
     },
-    "math": {
-      "boundary": "State-derivative (Pulay) force is dropped and near-equilibrium/adiabatic behaviour of the electronic state is assumed; no error or convergence theorem is given for the finite-difference force, and the snapshot inversion is stated only for the {H, H S^dagger, I} Pauli ensemble.",
+    "resource": {
+      "boundary": "For 3N Pauli words on one fixed density input the law counts KL fresh records, 2nKL local gates, nKL measurements and zero oracle calls. Complete blocks account for N_S modulo K. Extending this ledger to the full weighted force observables and a matched separate-run budget remains open. These counts exclude preparation internals, parameter-shift runs and variance estimation.",
       "covered_by": [
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.KashiQCPMD24.ForceRecords.shared_force_tape"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_fresh_born_and_cost"
+        },
         {
           "coverage": "partial_support",
           "fqn": "Qatlib.Papers.KashiQCPMD24.ForceRecords.complete_group_count"
         }
       ],
-      "rank": "C",
-      "reason": "The paper reuses standard shadow inversion and Hellmann-Feynman approximations instead of proving new mathematical results; the only formalized arithmetic content is the group-count identity behind snapshot blocking.",
-      "target": "Nuclear force from the Hellmann-Feynman observable, evaluated as the symmetric finite difference of H at R + d e_{l,alpha} and R - d e_{l,alpha} on one prepared circuit state, together with the product inverse snapshot of Eq.(11) with factors 3 U_i^dagger |s_i><s_i| U_i - I."
-    },
-    "resource": {
-      "boundary": "No saving is claimed for parameter gradients F_theta; dissipation coefficients gamma = zeta = 0.8 are held fixed instead of recomputed from the force variance in Eqs.(9)-(10), so the reported runs correspond to an effective temperature rather than 70 K, and the extra variance-estimation cost is acknowledged as unaccounted for.",
-      "covered_by": [
-        {
-          "coverage": "partial_support",
-          "fqn": "Qatlib.Papers.KashiQCPMD24.ForceRecords.shared_force_tape"
-        }
-      ],
       "rank": "C+",
-      "reason": "The efficiency claim is a counting-level statement supported by numerical H2 simulations; the formal evidence captures tape sharing only abstractly.",
-      "target": "Shared snapshot reuse removes the 3N factor in sampling cost, giving a QCPMD step cost independent of the number of molecules N and thereby targeting large-system AIMD."
+      "target": "Count preparations for the 3N nuclear forces from a shared snapshot set versus 3N separate runs of N_shot measurements. Distinguish shifted parameter states and numerical H₂ settings."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -268,6 +292,48 @@
         "c003"
       ],
       "fqn": "Qatlib.Papers.KashiQCPMD24.ForceRecords.shared_force_tape"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+      "note": "For H, HS† and I the program and the Born law describe uniform independent settings and actual measured leaves. This applies after the fixed input has been prepared."
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law",
+      "note": "For H, HS† and I the program and the Born law describe uniform independent settings and actual measured leaves. This applies after the fixed input has been prepared."
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_snapshot_reconstructs_entangled_input",
+      "note": "Product snapshots reconstruct the input in expectation. The linear-observable bound covers real Pauli sums without identifying the displaced Hamiltonians."
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_linear_observable_variance",
+      "note": "Product snapshots reconstruct the input in expectation. The linear-observable bound covers real Pauli sums without identifying the displaced Hamiltonians."
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_fresh_born_and_cost",
+      "note": "Costs for fresh product records in K blocks of L, excluding the cost internal to preparation and all shifted states."
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensorPauliFreshResourceCounts_spec",
+      "note": "Costs for fresh product records in K blocks of L, excluding the cost internal to preparation and all shifted states."
     }
   ],
   "title": "A Study on Quantum Car-Parrinello Molecular Dynamics with Classical Shadows for Resource Efficient Molecular Simulation",

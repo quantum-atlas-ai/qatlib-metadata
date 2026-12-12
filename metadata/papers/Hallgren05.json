@@ -37,7 +37,8 @@
     {
       "aspects": [
         "math",
-        "asymptotic"
+        "asymptotic",
+        "circuit"
       ],
       "id": "c004",
       "locator": "Section 3.2, Algorithm 3.1 and proof of Theorem 1",
@@ -65,7 +66,8 @@
     {
       "aspects": [
         "math",
-        "asymptotic"
+        "asymptotic",
+        "circuit"
       ],
       "id": "c007",
       "locator": "Section 5, class group HSP construction",
@@ -101,7 +103,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已有单次/重复 Fourier 采样的成功概率、调节子有限精度误差与乘法表位宽界；原文三条主定理的总运行时间仍需把实际数域算术、取样与后处理成本合成。",
+      "boundary": "已有条件重复失败率、调节子精度及乘法表位宽估计。尚缺有界表示、实际 oracle、采样、格基恢复与类群生成元选择的全程多项式时间证明。",
       "covered_by": [
         {
           "fqn": "Qatlib.Concepts.FiniteLatticeIO.GridBounds.probability_from_counts"
@@ -117,23 +119,29 @@
         }
       ],
       "rank": "C",
-      "target": "常数次数数域上单位群、主理想问题与类群的量子多项式时间界。"
+      "target": "固定次数数域中按 log|Δ| 计量单位群与主理想问题的量子多项式时间，以及 GRH 下类群分解的量子多项式时间。"
     },
     "circuit": {
-      "boundary": "覆盖有限格 Fourier 采样及零填充读出的概率与质量下界、扭函数隐藏性；尚未给出同一实际寄存器上的算术、取样、清除与源读出线路。",
+      "boundary": "已有抽象扭映射的隐藏性质和给定频率质量下的条件界。未证明实际 oracle、零填充变换、测量、类群态制备或清除的线路语义。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.Hallgren05.UnitLattice.repeated_grid_readout"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/Hallgren05/IdealClasses.lean",
+          "fqn": "Qatlib.Papers.Hallgren05.IdealClasses.twist_hides",
+          "note": "隐藏谓词经扭映射复合的代数事实。"
         },
         {
-          "fqn": "Qatlib.Papers.Hallgren05.IdealClasses.twist_hides"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/Hallgren05/UnitLattice.lean",
+          "fqn": "Qatlib.Papers.Hallgren05.UnitLattice.repeated_grid_readout",
+          "note": "条件质量的算术推论，不含线路运行。"
         }
       ],
-      "rank": "D+",
-      "target": "松周期隐藏格 oracle 与离散 Fourier 读出线路。"
+      "rank": "D",
+      "target": "构造离散理想函数寄存器、零填充 Fourier 取样、扭格 oracle，以及正交类群状态的制备和工作寄存器清除。"
     },
     "math": {
-      "boundary": "覆盖 Lemma 3.1 的格点计数概率、对偶格 1/q 逼近、扭格隐藏等价、类群关系格与 Smith 分解证书；未覆盖任意次数数域、实际算术 oracle 及总复杂度合成。",
+      "boundary": "已证单位格秩、挠核、给定生成元的调节子公式、条件频率精度与重复界、扭格隐藏及主理想关系核。尚未从实际 Fourier 采样推出质量与近似条件并恢复格基，也未构造主理想生成元、类群量子态和 Smith 证书。",
       "covered_by": [
         {
           "fqn": "Qatlib.Concepts.FiniteLatticeIO.GridBounds.probability_from_counts"
@@ -148,9 +156,6 @@
           "fqn": "Qatlib.Papers.Hallgren05.IdealClasses.relation_iff_principal"
         },
         {
-          "fqn": "Qatlib.Papers.Hallgren05.IdealClasses.SmithCertificate.ordered"
-        },
-        {
           "fqn": "Qatlib.Papers.Hallgren05.UnitLattice.logTable_det"
         },
         {
@@ -158,13 +163,31 @@
         },
         {
           "fqn": "Qatlib.Papers.Hallgren05.UnitLattice.log_zero_iff_torsion"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/Hallgren05/UnitLattice.lean",
+          "fqn": "Qatlib.Papers.Hallgren05.UnitLattice.repeated_grid_readout",
+          "note": "保留集基数、质量下界与频率舍入为输入，推出 1/q 精度及失败幂界。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/Hallgren05/IdealClasses.lean",
+          "fqn": "Qatlib.Papers.Hallgren05.IdealClasses.classEval_surjective",
+          "note": "假定理想类生成全群，指数词映射满射。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/Hallgren05/IdealClasses.lean",
+          "fqn": "Qatlib.Papers.Hallgren05.IdealClasses.SmithCertificate.ordered",
+          "note": "整除链来自给定 SmithCertificate，未证明证书构造。"
         }
       ],
-      "rank": "B",
-      "target": "单位群、主理想问题与类群的量子格恢复：对数格及其对偶格采样、扭格隐藏、Smith 证书与调节子/秩/挠结构。"
+      "rank": "C",
+      "target": "在固定次数数域中核验单位格基恢复、主理想判定与生成元恢复，以及在 GRH 下的类群分解。"
     },
     "resource": {
-      "boundary": "已有单次/重复采样试验的查询槽数与失败率、乘法表 n^4(2+log|Delta|) 位宽及调节子精度预算；寄存器与门级开销仍待验证。",
+      "boundary": "给定各项位长上界可得乘法表位宽界，给定生成元、矩阵幅度与逐项误差可得调节子精度保证。重复失败幂界以频率质量为前提，Fin runs 的基数仅给出试验槽数。尚缺实际抽样次数与格函数执行用量的对应。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.Hallgren05.UnitLattice.repeated_grid_readout"
@@ -180,11 +203,11 @@
         }
       ],
       "rank": "C",
-      "target": "格 oracle 查询、精度、位宽与后处理的联合预算。"
+      "target": "核验有限表示与调节子精度、Algorithm 3.1 的重复 Fourier 样本数及格函数求值用量。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1145/1060590.1060660",
@@ -286,9 +309,12 @@
     },
     {
       "claims": [
-        "c001"
+        "c001",
+        "c003",
+        "c004"
       ],
-      "fqn": "Qatlib.Papers.Hallgren05.UnitLattice.repeated_grid_readout"
+      "fqn": "Qatlib.Papers.Hallgren05.UnitLattice.repeated_grid_readout",
+      "note": "在给定频率质量、计数与舍入条件下推导 1/q 频率误差和重复失败幂界。"
     },
     {
       "claims": [

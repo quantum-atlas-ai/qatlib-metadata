@@ -314,51 +314,91 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No asymptotic declaration exists in the frozen tree. SoftO and SoftO2 in MainComplexity/Definitions.lean give polylog-slack upper-bound predicates for real functions, but no theorem instantiates them and no declaration bounds alpha, T, t, eps, sigma, jmax or lmax as a cost quantity. DerivativeAccess and ControlAccess only fix register shapes and unitarity, and SolvesSchrodinger fixes the ODE rather than a cost. Hence the scaling targets are fully stated in the source but no asymptotic proof has been started, which is D.",
-      "rank": "D",
-      "target": "Scaling targets with the paper's scale variables and model; upper bounds only, since the paper states no lower bound of its own and instead compares to the known time-independent lower bound. Analytic case sigma = 1 (Result 1.1 / Theorem 6.2): O-tilde(alpha T + log(1/eps)) oracle queries and O-tilde((alpha T + log(1/eps))^2 log(1/eps)) additional gates. Gevrey case 1 <= sigma < 2 (Theorems 6.2, 6.4): O-tilde((alpha t + log(1/eps))^sigma) queries and O-tilde((alpha t + log(1/eps))^(2 sigma) (log(1/eps))^sigma) additional gates, uniformly for t in [0, T]. Control-Hamiltonian case (Theorem 6.4): O-tilde(jmax^rho (alpha t + log(1/eps))^sigma) HAM-T queries and O-tilde(jmax^(rho+1) (alpha t + log(1/eps))^(2 sigma)) additional gates, with rho = sigma + 1/log(alpha t + e + log(1/eps)). Corollary 7.1: O-tilde(||u(0)||/||u(T)|| alpha T log(1/eps)) matrix-oracle queries and O-tilde(||u(0)||/||u(T)||) state-preparation queries at constant success probability. The per-evolution intermediate count of Eq. (2.29) is O(lmax + log(1/eps)) queries."
-    },
-    "circuit": {
-      "boundary": "No gate word or circuit semantics exists. The tree defines the operators Uamp1/Uamp2, diagPhase, Rmat, HtildeB, HeffPbc, Uamp1Pbc, Uamp2Pbc and the coordinate isometry zeroFrame, and proves two bridge facts: zeroFrame_isIsometry and a conditional blockEncoding_of_prepareSelect that turns an error hypothesis into the library BlockEncoding predicate. Neither constructs the paper's G_prep,L, G_prep,R, O_select nor proves the hypothesis for any input; Add_m, Comp, SELECT and any gate or ancilla ledger are absent. The rank is D+ rather than not_applicable because the source does state explicit circuit constructions.",
-      "rank": "D+",
-      "target": "Circuit-level constructions with their stated semantics in the paper's register conventions: the Floquet embedding word (prepare a nearly translation-invariant superposition over the 4 lmax indices with U_ini, apply the effective-Hamiltonian evolution and the linear phase through Comp and Z, then unprepare), the oblivious amplitude amplification word, the refined pbc Hamiltonian with its boundary set and Add_m shifts, the PREP/SELECT construction with G_prep,L, G_prep,R and O_select on five ancilla systems, and the control-Hamiltonian version with one HAM-T query. The target is the gate word and its action on the specified input, not merely the matrix it computes."
-    },
-    "math": {
-      "boundary": "The tree proves the scalar prerequisites Lemma 3.1 (Eq. 3.1), Lemma 4.1 (Eqs. 4.1-4.2) and Lemma 4.3 (Eq. 4.35) in full, and has partial fragments: the 4x full-output amplification error conditional on a half-amplitude error, the truncation-order arithmetic of Eq. (4.67), Hermiticity of Heff/HeffPbc/HtildeB, off-diagonal vanishing and unitarity of the pbc time evolution, the Floquet index embedding, and a conditional PREP/SELECT block-encoding transport. Missing as statements: Lemma 3.2, Theorems 3.3 and 3.5, Corollary 3.4, Theorem 4.2, Theorems 4.4-4.5, Lemma 5.1, Theorems 5.2 and 5.4, Theorems 6.1-6.4 and Corollary 7.1. Thus the periodic extension, the Fourier and truncation error bounds, and every algorithm-correctness or complexity theorem are absent; what is formalized is auxiliary analysis only, so the rank is C-.",
+      "boundary": "已证明式 (4.67) 的显式整数截断阶能将指定指数尾式压到 ε，给出后续查询与辅助空间选参的关键步骤。尚未将尾式接到真实演化误差、控制 β 与 ζ 的参数依赖、推出阶数的 Θ 比较及两类 oracle 和线性方程的费用上界。",
       "covered_by": [
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/SlowHamSim26/GevreyTools/SourceFactorialBound.lean",
-          "fqn": "Qatlib.Papers.SlowHamSim26.GevreyTools.lemma_three_one_factorial_power_bound",
-          "note": "Proves Eq. (3.1) at the source hypotheses: l! k^(n-k-l) <= e^n (n-k)! for 1 <= k <= n and 0 <= l <= n-k."
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SlowHamSim26/FourierTrunc/SourceBudget.lean",
+          "fqn": "Qatlib.Papers.SlowHamSim26.FourierTrunc.eq467_truncation_order_suffices",
+          "note": "在 ρ>1、ζ,ε>0 和非负对数预算下给出截断充分条件。"
         },
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/SlowHamSim26/FourierTrunc/SourceThreshold.lean",
-          "fqn": "Qatlib.Papers.SlowHamSim26.FourierTrunc.lemma_four_one_log_threshold",
-          "note": "Proves Lemma 4.1: under C <= log 2 / 2^(1/rho), any m at or above the ceiling threshold of Eq. (4.2) satisfies log m / m^(1/rho) < C."
-        },
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SlowHamSim26/FourierTrunc/SourceBudget.lean",
+          "fqn": "Qatlib.Papers.SlowHamSim26.FourierTrunc.source_rate_truncation_suffices",
+          "note": "代入源速率和整数截断阶控制指数尾式。"
+        }
+      ],
+      "rank": "C",
+      "target": "用截断阶 l_max 控制模拟开销。记 X=αt+log(1/ε)，1≤σ<2。一般情形的查询和额外门目标为 Õ(X^σ)、Õ(X^(2σ)log^σ(1/ε))，控制情形为 Õ(j_max^ρ X^σ)、Õ(j_max^(ρ+1)X^(2σ))，其中 ρ=σ+1/log(αt+e+log(1/ε))。另核线性方程的范数比依赖。"
+    },
+    "circuit": {
+      "boundary": "对酉算子 W、指定辅助投影和相应等距目标，已证反射序列 −WRW†RW 的全输出误差不超过半振幅块误差的四倍。只计外层有序操作及其条件语义。现有 Uamp1 与 Uamp1Pbc 未按式 (5.2) 排列初态制备和演化，半振幅估计、实际 PREP/SELECT 与编译仍缺。",
+      "covered_by": [
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/SlowHamSim26/FourierTrunc/SourceGammaSum.lean",
-          "fqn": "Qatlib.Papers.SlowHamSim26.FourierTrunc.lemma_four_three_gamma_sum",
-          "note": "Proves the two-sided bound Gamma(rho+1) zeta^rho <= S(zeta) <= 1 + Gamma(rho+1) zeta^rho of Eq. (4.35)."
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SlowHamSim26/Amplification/FullOutputError.lean",
+          "fqn": "Qatlib.Papers.SlowHamSim26.Amplification.floquet_amplification_error",
+          "note": "现有 W 下的外层反射字误差传递，不认可内层制备次序。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/SlowHamSim26/Amplification/FullOutputError.lean",
+          "fqn": "Qatlib.Papers.SlowHamSim26.Amplification.oblivious_amplification_doubled_block_error",
+          "note": "对给定等距目标和酉块证明放大后全输出误差的抽象界。"
+        }
+      ],
+      "rank": "C",
+      "target": "核对 Floquet 初态制备、演化和反制备、反射放大序列、周期边界与两种 PREP/SELECT 编码的寄存器操作和误差。"
+    },
+    "math": {
+      "boundary": "已有阶乘、对数阈值、级数的 Gamma 函数界，截断标量预算及给定半振幅误差时的四倍全输出误差传递。尚缺周期延拓、系数衰减与实际态截断误差、正确的初始制备顺序、半振幅估计、完整块编码和最终误差。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SlowHamSim26/GevreyTools/SourceFactorialBound.lean",
+          "fqn": "Qatlib.Papers.SlowHamSim26.GevreyTools.lemma_three_one_factorial_power_bound",
+          "note": "阶乘与幂的标量不等式。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SlowHamSim26/FourierTrunc/SourceThreshold.lean",
+          "fqn": "Qatlib.Papers.SlowHamSim26.FourierTrunc.lemma_four_one_log_threshold",
+          "note": "对数除以幂的显式阈值。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SlowHamSim26/FourierTrunc/SourceGammaSum.lean",
+          "fqn": "Qatlib.Papers.SlowHamSim26.FourierTrunc.lemma_four_three_gamma_sum",
+          "note": "用 Gamma 函数约束衰减和。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SlowHamSim26/FourierTrunc/SourceBudget.lean",
+          "fqn": "Qatlib.Papers.SlowHamSim26.FourierTrunc.source_rate_truncation_suffices",
+          "note": "代入源速率和整数截断阶控制指数尾式。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SlowHamSim26/Amplification/FullOutputError.lean",
           "fqn": "Qatlib.Papers.SlowHamSim26.Amplification.floquet_amplification_error",
-          "note": "Proves the 4x full-output error of the Uamp2 word from a half-amplitude compression error, the Appendix A.3 step toward Theorem 5.3; Fourier truncation and asymptotic cost remain outside."
+          "note": "现有 W 下的外层反射字误差传递，不认可内层制备次序。"
         },
         {
           "coverage": "partial_support",
+          "file": "Qatlib/Papers/SlowHamSim26/Amplification/FullOutputError.lean",
+          "fqn": "Qatlib.Papers.SlowHamSim26.Amplification.oblivious_amplification_doubled_block_error",
+          "note": "对给定等距目标和酉块证明放大后全输出误差的抽象界。"
+        },
+        {
+          "coverage": "restricted",
           "file": "Qatlib/Papers/SlowHamSim26/FourierTrunc/SourceBudget.lean",
           "fqn": "Qatlib.Papers.SlowHamSim26.FourierTrunc.chosenTruncationOrder_suffices",
-          "note": "Proves that the chosen order L of Eq. (4.67) makes 4 S exp(2 beta t - L^(1/rho)/(4 zeta)) <= eps; the surrounding Theorem 4.5 statement is absent."
+          "note": "显式取整阶数给出标量指数尾界。"
         }
       ],
-      "rank": "C-",
-      "target": "Mathematical targets of the fixed source in its own model: d-dimensional Hilbert space C^d with the matrix 2-norm, slow analytic Hamiltonians H(s) with ||H(s)|| <= alpha and Gevrey regularity 1 <= sigma < 2, and the paper's HAM'-T / HOHAM-0 / HOHAM-1 oracle model. Main results: the periodic Gevrey extension (Theorem 3.5) built from the Gevrey cutoff (Lemma 3.2) and the Gevrey Borel lemma (Theorem 3.3, Corollary 3.4); sub-exponential Fourier decay (Theorem 4.2) and the truncation bound (Theorem 4.5) with beta of Eq. (4.45); approximate translation symmetry and amplification correctness (Lemma 5.1, Theorems 5.2-5.4); block encodings of the refined effective Hamiltonian (Theorems 6.1, 6.3); the end-to-end error and query statements (Theorems 6.2, 6.4); and the LCHS application (Corollary 7.1)."
+      "rank": "C",
+      "target": "证明慢变 Gevrey 延拓、傅里叶衰减、截断和对称性放大误差、周期边界修正、块编码及最终模拟与线性方程保证。"
     },
     "resource": {
       "boundary": "Nothing in the frozen tree counts anything. SoftO and SoftO2 are predicates on real functions with no process attached; DerivativeAccess and ControlAccess record only register index types and unitarity; no declaration mentions a gate count, ancilla number, query count or success probability, and there is no call-counting wrapper where a cost could attach to a run. The rank is D rather than not_applicable because the source makes explicit query, gate and ancilla upper-bound claims.",
@@ -367,7 +407,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

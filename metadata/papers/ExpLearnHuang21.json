@@ -87,21 +87,43 @@
       "id": "c008",
       "locator": "Theorem 5 (PDF pp. 26–27, Appendix C)",
       "statement": "When the specified state-preparation/evolution/measurement noise can be absorbed into the allowed conventional instruments, an upper bound on the total variation of ideal conventional transcripts remains valid for noisy conventional protocols. This transfers their distinguishing sample lower bound under that noise model."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c009",
+      "kind": "bound",
+      "locator": "PDF pp. 29–30, Appendix D.2, Eqs. (D6)–(D7) and the time bound immediately after (D7)",
+      "statement": "After acquisition, multiply n local Bell signs per round and average the N_Q products to estimate the squared Pauli expectation. The estimator can be evaluated in O(n N_Q) time."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c010",
+      "locator": "PDF pp. 10–11, 14 and 29–30, Appendix D.2, Eqs. (D1)–(D6)",
+      "statement": "An ideal Bell measurement on each pair uses a CNOT and a Hadamard followed by two computational-basis readouts. The 2n-bit record supplies signs whose product has mean equal to the squared Pauli expectation."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Only exact finite counts are formalized: 2^(2nN) classical record strings and exactly nN sign lookups for a pass over N length-n shots. No asymptotic copy, confidence, query or memory bound is derived.",
+      "boundary": "For N_Q records of length n, the evaluator computes the numerator of (D7) using precisely nN_Q local sign lookups. The two-copy moment identifies the mean. These results do not count all arithmetic or prove the concentration, copy, channel-access or memory bounds.",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.ExpLearnHuang21.raw_record_count"
+          "fqn": "Qatlib.Papers.ExpLearnHuang21.score_shots_spec"
         },
         {
-          "fqn": "Qatlib.Papers.ExpLearnHuang21.score_shots_spec"
+          "file": "Qatlib/Papers/ExpLearnHuang21/QuantumMemory/BellPauli.lean",
+          "fqn": "Qatlib.Papers.ExpLearnHuang21.bell_magnitude_moment"
         }
       ],
       "rank": "C",
-      "target": "Appendices D-G state constant-copy versus exponential-copy contrasts, O(log(1/delta)) confidence scaling for observable ordering, the Omega(2^(n/2)) PCA separation, an O-tilde(poly(n) log(1/delta)/eps^4) coherent-access upper bound for channel learning and the Omega(2^((n-k)/3)) bounded-memory tradeoff."
+      "target": "Bound the O(nN_Q) processing time in (D7), O(log(1/δ)/ε²) paired shots in Lemma 1, and O(log(1/δ)) experiments for ordering. Compare constant-copy protocols to the Ω(2ⁿ) Pauli and Ω(2^(n/2)) PCA lower bounds, the Õ(poly(n) log(1/δ)/ε⁴) coherent channel bound and Ω(2^((n−k)/3)) bounded-memory limit."
     },
     "circuit": {
       "boundary": "Formalization pulls the diagonal sign observable back through the ideal CNOT/H analyzer and evaluates its two-copy trace. Native-hardware compilations, hardware noise, repeated coherent channel queries and the full learning circuits are not formalized.",
@@ -120,7 +142,7 @@
       "target": "Realizes the pairwise Bell measurement underlying the O(1)-copy protocols through a local CNOT/H analyzer on n pairs, alongside process-query circuits, the compared learning protocols and the Sycamore demonstrations with up to 40 qubits and 1300 gates."
     },
     "math": {
-      "boundary": "The Lean development covers only the local two-copy algebra: for Hermitian input the Bell sign expectation equals the squared magnitude of the one-copy Pauli expectation and the evolved two-copy trace equals tr(P rho)^2. Concentration-to-decision guarantees and all lower-bound, PCA, process and memory arguments remain unproved.",
+      "boundary": "For a Hermitian input the Bell sign moment equals the squared magnitude of its Pauli expectation. The independent-shot concentration and decision bounds, noise transfer, transcript lower bounds, PCA, process and bounded-memory arguments remain open.",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.ExpLearnHuang21.bell_magnitude_moment"
@@ -130,7 +152,7 @@
         }
       ],
       "rank": "C",
-      "target": "Theorems 1, 2 and 6-13 prove copy-complexity separations for predicting revealed Pauli observables, gapped quantum PCA, approximate channel learning, pseudorandom-state hardness and bounded-memory shadow tomography, built on two-copy Bell moments and classical-transcript lower bounds."
+      "target": "Establish the learning separations in Theorems 1–3, 6–11 and 13 and the noise transfer in Theorem 5, including the two-copy Pauli estimator and its decision guarantee."
     },
     "resource": {
       "boundary": "The formalized resources are the 2nN-bit outcome alphabet and the nN sign evaluations of the D.2 postprocessor. Copy counts, limited-quantum-memory lower bounds, process-call counts and verification of the experimental budgets remain open.",
@@ -150,7 +172,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1126/science.abn7293",
@@ -439,51 +461,67 @@
   "theorem_bindings": [
     {
       "claims": [
-        "c001"
+        "c001",
+        "c010"
       ],
-      "fqn": "Qatlib.Papers.ExpLearnHuang21.bell_magnitude_moment"
+      "fqn": "Qatlib.Papers.ExpLearnHuang21.bell_magnitude_moment",
+      "note": "Ideal Bell readout algebra, without native hardware compilation or repeated sampling."
     },
     {
       "claims": [
-        "c001"
+        "c001",
+        "c010"
       ],
-      "fqn": "Qatlib.Papers.ExpLearnHuang21.bell_sign_pullback"
+      "fqn": "Qatlib.Papers.ExpLearnHuang21.bell_sign_pullback",
+      "note": "Ideal Bell readout algebra, without native hardware compilation or repeated sampling."
     },
     {
       "claims": [
-        "c001"
+        "c001",
+        "c010"
       ],
-      "fqn": "Qatlib.Papers.ExpLearnHuang21.bell_word_pullback"
+      "fqn": "Qatlib.Papers.ExpLearnHuang21.bell_word_pullback",
+      "note": "Ideal Bell readout algebra, without native hardware compilation or repeated sampling."
     },
     {
       "claims": [
-        "c001"
+        "c001",
+        "c010"
       ],
-      "fqn": "Qatlib.Papers.ExpLearnHuang21.measured_pauli_operator"
+      "fqn": "Qatlib.Papers.ExpLearnHuang21.measured_pauli_operator",
+      "note": "Ideal Bell readout algebra, without native hardware compilation or repeated sampling."
     },
     {
       "claims": [
-        "c001"
+        "c001",
+        "c010"
       ],
-      "fqn": "Qatlib.Papers.ExpLearnHuang21.raw_record_count"
+      "fqn": "Qatlib.Papers.ExpLearnHuang21.raw_record_count",
+      "note": "Cardinality of the full classical record alphabet."
     },
     {
       "claims": [
-        "c001"
+        "c001",
+        "c009"
       ],
-      "fqn": "Qatlib.Papers.ExpLearnHuang21.score_shot_spec"
+      "fqn": "Qatlib.Papers.ExpLearnHuang21.score_shot_spec",
+      "note": "One product and its lookup count."
     },
     {
       "claims": [
-        "c001"
+        "c001",
+        "c009"
       ],
-      "fqn": "Qatlib.Papers.ExpLearnHuang21.score_shots_spec"
+      "fqn": "Qatlib.Papers.ExpLearnHuang21.score_shots_spec",
+      "note": "The signed numerator and its lookup count, excluding final division and other arithmetic."
     },
     {
       "claims": [
-        "c001"
+        "c001",
+        "c010"
       ],
-      "fqn": "Qatlib.Papers.ExpLearnHuang21.two_copy_born_moment"
+      "fqn": "Qatlib.Papers.ExpLearnHuang21.two_copy_born_moment",
+      "note": "Ideal Bell readout algebra, without native hardware compilation or repeated sampling."
     }
   ],
   "title": "Quantum advantage in learning from experiments",

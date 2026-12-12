@@ -17,7 +17,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c002",
       "locator": "§II, syndrome decomposition and Eqs. (3)–(5), PDF p. 3",
@@ -75,7 +76,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c009",
       "locator": "Lemma 1, §V C, Figure 4 and Eqs. (10)–(19), PDF pp. 6–7",
@@ -183,13 +185,41 @@
       "target": "Exact O(n²) and approximate O(nχ³) decoders with declared cost models, plus source size/error regimes and convergence boundaries."
     },
     "circuit": {
-      "boundary": "Transfer word is nonunitary and used for a classical decoder, with no claimed compilation as a physical unitary circuit. Full noisy extraction is outside the paper.",
-      "rank": "D",
+      "boundary": "已有通用 CSS 理想综合征测量的真实分支概率和投影后按结果执行 Pauli 恢复的通道语义。仍须构造表面码补丁的检查过程，证明 §V C 非酉 G/G′ 列转移词的顺序和矩阵元。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/CodingDecoding/CssTesters/CodingDecoding.lean",
+          "fqn": "Qatlib.Concepts.CodingDecoding.CssTesters.CodingDecoding.syndromeOutcomeMass_pauli",
+          "note": "任意 CSS 码的真实综合征分支保留原态平方范数，给出理想无噪综合征测量的 Born 分支。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/CodingDecoding/CssTesters/CodingDecoding.lean",
+          "fqn": "Qatlib.Concepts.CodingDecoding.CssTesters.CodingDecoding.recoveryChannel_densityOf",
+          "note": "真实恢复通道应用于向量外积，等于各综合征投影及结果依赖 Pauli 恢复的输出外积之和。恢复程序是输入，尚无 ML 选取证明。"
+        }
+      ],
+      "rank": "C",
       "target": "Noiseless syndrome measurement branches and the ordered d-qubit auxiliary matchgate transfer with its source matrix element."
     },
     "math": {
-      "boundary": "Several printed formulas have explicit audit notes. Simulated thresholds are numerical and lack formal asymptotic proof.",
-      "rank": "D",
+      "boundary": "通用 CSS 的投影保持真实综合征上的受扰 codespace 态并消去不相容分支。该结论给出 §II 陪集解码的态空间前置。仍缺实际表面码补丁的 CSS 实例与单逻辑比特证明、四陪集权重及最优选择、非酉列转移恒等式和 MPS 解码器正确性。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/CodingDecoding/CssTesters/CodingDecoding.lean",
+          "fqn": "Qatlib.Concepts.CodingDecoding.CssTesters.CodingDecoding.syndromeProjector_fixes_pauli",
+          "note": "对任意 CSS 数据与 codespace 向量，真实综合征的投影保留 Pauli 污染后的向量。覆盖 §II 综合征选择的一个方向，尚未实例化 Fig. 1 的边格数据。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/CodingDecoding/CssTesters/CodingDecoding.lean",
+          "fqn": "Qatlib.Concepts.CodingDecoding.CssTesters.CodingDecoding.syndromeProjector_other_pauli",
+          "note": "不同综合征的投影消去 Pauli 污染后的 codespace 向量。未分解为四个逻辑陪集。"
+        }
+      ],
+      "rank": "C",
       "target": "Exact syndrome/coset mathematics, source patch and transfer identities, Gaussian covariance, iid Pauli tensor contraction, canonical truncation, and decoding claims."
     },
     "resource": {
@@ -199,7 +229,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/physreva.90.032326",
@@ -390,7 +420,26 @@
   },
   "summary": "The paper addresses maximum likelihood decoding (MLD) for the 2D surface code with noiseless syndrome extraction, where the decoder must choose a recovery maximizing success probability conditioned on the measured syndrome. The authors give two implementations. For noise with independent bit-flip and phase-flip errors they map MLD to simulating a matchgate (fermionic Gaussian) circuit, expressing the relevant coset sum as a transfer-matrix expectation over a chain of d qubits built from H = diag(1,w) and V = I + w XX gates, and update a Gaussian covariance matrix column by column to obtain the exact decoder in O(d^4) = O(n^2) time, where n is the number of code qubits. For general iid Pauli noise they express the coset probability as an exact contraction of a (2d-1)x(2d-1) tensor network on the grid, then approximate it by an MPS/MPO inner product with bond dimension chi, truncating each column from 2 chi to chi via canonical-form SVD, for O(n chi^3) runtime and O(d chi^2) storage. Benchmarks at distance d = 25 show the exact and MPS decoders (chi = 6, 8) agree closely, and the MPS decoder improves substantially on minimum-weight matching for depolarizing noise; the X-noise threshold is estimated at 10.9%-11%, consistent with the random-bond Ising value, while the depolarizing threshold is estimated at 17%-18.5%. The MPS approximation rests on a numerically supported weak-entanglement conjecture, not a rigorous small-chi guarantee.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.CodingDecoding.CssTesters.CodingDecoding.syndromeOutcomeMass_pauli"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.CodingDecoding.CssTesters.CodingDecoding.syndromeProjector_fixes_pauli"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.CodingDecoding.CssTesters.CodingDecoding.syndromeProjector_other_pauli"
+    }
+  ],
   "title": "Efficient Algorithms for Maximum Likelihood Decoding in the Surface Code",
   "venue": "Physical Review A",
   "year": "2014"

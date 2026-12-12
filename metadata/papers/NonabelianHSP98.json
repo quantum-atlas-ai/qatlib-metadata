@@ -96,98 +96,114 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "未找到把这些规模界落实到实际算法或线路的 Lean 声明。`genProb` 的有限样本概率界不含 n 的求值复杂度，也不证明 DFT 的线性门数或经典后处理多项式界；因此该维直接证明尚未开始。",
-      "rank": "D",
-      "target": "证明 §4.1 恢复 U∩N 的 O(n) 次 f 求值和线性经典后处理、§5 DFT 线路随 qubit 数线性及 Φ(t) 的 3n 个 Toffoli，以及 Algorithm 7.1 的 O(n) 次黑盒求值和 poly(n) 经典线性代数后处理。"
-    },
-    "circuit": {
-      "boundary": "`dft` 只是对全部 Wn 元素求和的函数，`theorem_6_2` 是该函数的有限和恒等式；没有实际 Hadamard/CNOT/Toffoli 门词、oracle 词或 Algorithm 7.1 控制流。因此不能把 DFT 数学矩阵证据计作线路覆盖。",
-      "rank": "D",
-      "target": "构造 §4.1 的 Hadamard/CNOT 对合恢复、§5 Figure 3 与式 (3) 的 DFTWn 门词（H、受控交换/置换、Toffoli 的组合顺序），以及 Algorithm 7.1 的 oracle、测量、DFT 和重复采样过程，并验证其寄存器语义。"
-    },
-    "math": {
-      "boundary": "§4 的 Lemma 4.1、4.5、Theorem 4.6 和 Corollary 4.7(a)–(d) 已有直接完整结果，是评为 B- 的实质核心。Lemma 4.4 仅证 |U|≥4 的修正版；Theorem 6.2 改成无右端 1/|U⊥| 的指示函数且也需 |U|≥4；Lemma 6.3 改成极大子群计数与 3d≤j 假设下的均匀单群生成界。已对 U⊥/(Ut)⊥ 等权独立混合给出线性核恢复与基群结果的生成元合成。陪集相位到此混合律的运输和基群恢复全程仍待合成，故不能评 A。",
+      "boundary": "每次已用标签读出有一次值查询。对步骤 5 的 2n 位布尔加法群，独立 m 样本的错误质量至多 |G∖H|·2⁻ᵐ，重复计划恰有 m 次查询，故可按 2n+k 取样。尚缺 Wₙ 限制映射与全流程组合、实测分支混合、生成界常数、线性门数和后处理费用。",
       "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/Distinguisher/BooleanRecoveryProbability.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.hiddenSubgroupFreshSamples_boolean_recovery_failure_le",
+          "note": "任意布尔隐藏子群的独立样本恢复尾界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/Distinguisher/HiddenSubgroupRepetition.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.hiddenSubgroupFreshSchedule_resources",
+          "note": "同类布尔 Fourier 采样计划的查询次数。"
+        },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/NonabelianHSP98/MainResults/CosetFourierReadout.lean",
           "fqn": "Qatlib.Papers.NonabelianHSP98.MainResults.wreath_sampling_one_query",
-          "note": "§6：一次 oracle 查询产生已测输出标签对应的归一左陪态。任意子群的两类陪集在归一二元 Fourier 变换后，分别在正交补或块交换后的正交补上均匀采样。"
+          "note": "任意 n 的单次查询分支。"
+        }
+      ],
+      "rank": "C",
+      "target": "证明基群子程序和全算法的 O(n) 次 f 求值、线性 Fourier 线路及多项式经典后处理。"
+    },
+    "circuit": {
+      "boundary": "从均匀输入与零输出位出发，加法 oracle 的一次查询后，在已用标签 f(g) 上得到归一左陪态，再经归一 Fourier 算子得到频率概率。尚缺从零态开始的完整门词、图 3 基本门分解、无条件分支抽样与重复。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/NonabelianHSP98/MainResults/CosetFourierReadout.lean",
+          "fqn": "Qatlib.Papers.NonabelianHSP98.MainResults.conditional_wreath_coset",
+          "note": "条件分支等于归一陪态。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/NonabelianHSP98/MainResults/CosetFourierReadout.lean",
+          "fqn": "Qatlib.Papers.NonabelianHSP98.MainResults.wreath_sampling_one_query",
+          "note": "一次查询、条件态、归一变换与 Born 权重。"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/NonabelianHSP98/MainResults/FourierGeneratorRecovery.lean",
-          "fqn": "Qatlib.Papers.NonabelianHSP98.MainResults.recover_wreath_generators_of_no_false_survivor",
-          "note": "Algorithm 7.1 第 9 步：混合 Fourier 样本逐行排除全部错误候选后，二元核的一组基与基群阶段的生成集共同生成隐藏子群。"
-        },
+          "file": "Qatlib/Papers/NonabelianHSP98/MainResults/CosetFourierReadout.lean",
+          "fqn": "Qatlib.Papers.NonabelianHSP98.MainResults.wreath_coset_fourier_born",
+          "note": "以 cosetFrequency 的成员关系区分支撑。"
+        }
+      ],
+      "rank": "C",
+      "target": "在 Wₙ 寄存器中实现相干 f、标签测量、陪态 Fourier 读出及图 3 的变换。"
+    },
+    "math": {
+      "boundary": "已证结构分解及平衡性、任意 U 的已用标签条件态和归一 Fourier 读出。给定基群生成元且无错误幸存候选时能恢复 U。尚缺从真实分支得到独立等权样本、构造基群结果并合成高概率输出。",
+      "covered_by": [
         {
           "coverage": "full",
           "file": "Qatlib/Papers/NonabelianHSP98/MainResults/Lemma41.lean",
           "fqn": "Qatlib.Papers.NonabelianHSP98.MainResults.Lemma41.lemma_4_1",
-          "note": "完整类型：`{n : ℕ} → (U : Subgroup (Wreath n)) → U = (U ⊓ base n) ⊔ (U ⊓ conjSub U)`。以子群 join/inf 等价表达原文 U=(U∩N)·(U∩Uᵗ)，无额外假设；尚不生成恢复算法。"
+          "note": "子群分解。"
         },
         {
           "coverage": "full",
           "file": "Qatlib/Papers/NonabelianHSP98/MainResults/Theorem46.lean",
           "fqn": "Qatlib.Papers.NonabelianHSP98.MainResults.Theorem46.theorem_4_6",
-          "note": "完整类型：`{n : ℕ} → (U : Subgroup (Wreath n)) → conjSub U = U ↔ IsSubgroupSet (perpSub U)`。完整对应 Theorem 4.6 的平衡性与正交补为子群的等价。"
+          "note": "平衡子群与正交补关系。"
         },
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/NonabelianHSP98/MainResults/Corollary47/Corollary47c.lean",
-          "fqn": "Qatlib.Papers.NonabelianHSP98.MainResults.Corollary47.corollary_4_7_c_bijection",
-          "note": "完整类型：`{n : ℕ} → (∀ U : Subgroup (Wreath n), conjSub U = U → ∀ v ∈ phiSub U, swapV v ∈ phiSub U) ∧ (∀ U V : Subgroup (Wreath n), conjSub U = U → conjSub V = V → phiSub U = phiSub V → U = V) ∧ (∀ V : Submodule (ZMod 2) (Vec n), (∀ v ∈ V, swapV v ∈ V) → ∃ U : Subgroup (Wreath n), conjSub U = U ∧ phiSub U = V)`。以正向映射、平衡子群间单射和平衡子空间上满射三项完整表达 Corollary 4.7(c) 的一一对应。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/NonabelianHSP98/MainResults/Theorem62.lean",
-          "fqn": "Qatlib.Papers.NonabelianHSP98.MainResults.Theorem62.theorem_6_2",
-          "note": "完整类型：`{n : ℕ} → (U : Subgroup (Wreath n)) → 4 ≤ Fintype.card U → dft (fun x => if x ∈ U then ((Fintype.card U : ℂ)⁻¹) else 0) = fun y => if y ∈ perpSub U then 1 else 0`。这是修正归一化且附加 |U|≥4 的版本；原文右端另有 1/|U⊥|，两者不相同，也未覆盖陪集相位和实际 Born 分布。"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/NonabelianHSP98/MainResults/CosetFourierReadout.lean",
+          "fqn": "Qatlib.Papers.NonabelianHSP98.MainResults.wreath_coset_fourier_born",
+          "note": "任意 U 的归一陪集 Born 权重。"
         },
         {
           "coverage": "restricted",
-          "file": "Qatlib/Papers/NonabelianHSP98/MainResults/Lemma63/SamplingBound.lean",
-          "fqn": "Qatlib.Papers.NonabelianHSP98.MainResults.Lemma63.genProb_ge_corrected",
-          "note": "完整类型：`{G : Type} → [Fintype G] → [Group G] → (d j : ℕ) → (maxSubs G).card ≤ 2 ^ d → 3 * d ≤ j → 1 - (1 / 2 : ℝ) ^ j ≤ genProb G (4 * j)`。给出修正的均匀独立采样生成概率；不是原文 U⊥ 与 (Uᵗ)⊥ 各以 1/2 出现的混合四盒模型，且原文对所有 i 的无条件尾界存在反例。"
+          "file": "Qatlib/Papers/NonabelianHSP98/MainResults/FourierGeneratorRecovery.lean",
+          "fqn": "Qatlib.Papers.NonabelianHSP98.MainResults.recover_wreath_generators_of_no_false_survivor",
+          "note": "需另给基群生成集与无错误幸存事件。"
         }
       ],
-      "rank": "B-",
-      "target": "对 Wn=Z₂ⁿ≀Z₂ 及任意隐藏子群 U，证明 U 的分解、配对正交补和平衡格性质、DFT 对陪态的采样分布、四盒生成概率以及 Algorithm 7.1 最终恢复 U 的生成元；保留 f 在不同陪集上取不同值且可相干求值的前提。"
+      "rank": "C",
+      "target": "对隐藏 Wₙ 子群的函数，验证结构分解、条件陪集频率分布、重复采样及最终生成元恢复。"
     },
     "resource": {
-      "boundary": "已有任意有限群在极大真子群数 ≤2^d 且 3d≤j 时，4j 个均匀独立样本的失败概率 ≤2⁻j，以及子群特化。没有推导 Wn 或两个目标子群的 d=O(n)，已覆盖等权独立混合下的线性候选排除样本界；oracle、Toffoli 或线性代数后处理费用仍待证明，故只覆盖修正且受限的样本费用。",
+      "boundary": "一次陪态制备恰一次查询，布尔隐藏子群 m 次新鲜采样计划恰有 m 次查询、m 个 Fourier 宏门。缺实际分支重复次数与失败率的联合保证、图 3 基本门和全部经典开销。",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/NonabelianHSP98/MainResults/CosetFourierReadout.lean",
           "fqn": "Qatlib.Papers.NonabelianHSP98.MainResults.wreath_sampling_one_query",
-          "note": "精确计数每次制备陪态的一次加法值 oracle 查询。Fourier 变换按给定归一有限和处理，尚无初等门分解或生成集后处理成本。"
+          "note": "已给均匀输入的实际值查询。"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/NonabelianHSP98/MainResults/FourierGeneratorRecovery.lean",
-          "fqn": "Qatlib.Papers.NonabelianHSP98.MainResults.mixed_fourier_failure_bound",
-          "note": "对独立的等权 Fourier 支撑混合律，k 行之后仍有错误候选的概率至多 2^(2n+1)(3/4)^k，无需极大子群计数。"
+          "file": "Qatlib/Concepts/HspRecovery/Distinguisher/HiddenSubgroupRepetition.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.hiddenSubgroupFreshSchedule_resources",
+          "note": "只计基群重复采样字，不含输入准备。"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/NonabelianHSP98/MainResults/Lemma63/SamplingBound.lean",
-          "fqn": "Qatlib.Papers.NonabelianHSP98.MainResults.Lemma63.genProb_ge_corrected",
-          "note": "完整类型：`{G : Type} → [Fintype G] → [Group G] → (d j : ℕ) → (maxSubs G).card ≤ 2 ^ d → 3 * d ≤ j → 1 - (1 / 2 : ℝ) ^ j ≤ genProb G (4 * j)`。精确保留修正界的采样数 4j、独立均匀元组和附加计数/阈值前提，不支持原文无条件的所有 i 尾界。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/NonabelianHSP98/MainResults/Lemma63/SamplingBound.lean",
-          "fqn": "Qatlib.Papers.NonabelianHSP98.MainResults.Lemma63.subgroup_genProb_ge_corrected",
-          "note": "完整类型：`{G : Type} → [Fintype G] → [Group G] → (U : Subgroup G) → [Fintype U] → (d j : ℕ) → (maxSubs U).card ≤ 2 ^ d → 3 * d ≤ j → 1 - (1 / 2 : ℝ) ^ j ≤ genProb U (4 * j)`。支持从单个子群自身均匀采样生成该子群的费用形状；尚未实例化为 U⊥∩N 与 (Uᵗ)⊥∩N，也不含两个陪集盒。"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/Distinguisher/BooleanRecoveryProbability.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.hiddenSubgroupFreshSamples_boolean_recovery_failure_le",
+          "note": "独立样本数与布尔子群恢复失败率。"
         }
       ],
       "rank": "C",
-      "target": "按原文分别计算 f 的量子黑盒求值、DFT 的基本门/3n Toffoli、独立采样次数和经典 F₂ 后处理；特别核对约 4n 次实验后以大于 1−2⁻n 概率生成 ⟨U⊥,(Uᵗ)⊥⟩ 的采样口径。"
+      "target": "分别核算值查询、基群独立样本、期望 4n 次实验、3n Toffoli 与经典消元成本。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [

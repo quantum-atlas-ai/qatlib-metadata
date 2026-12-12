@@ -227,7 +227,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已证：任意规模 n 与任意 m>0，physicalProgram 的查询数等于所选迭代数且 ≤ π/(4·√(m/2ⁿ))；配合成功定理得到 ≤(π/4)·√(N/M) 次查询、成功 ≥1/2（m>N/2 时 0 次迭代仍 ≥1/2），唯一解 ≥1−2⁻ⁿ，即原文 O(√(N/M)) 的等价表述。Dev 接通唯一解的不同源调度，查询数恰为 floor(π√N/4)。128 位的查询整数与表内参数一致。减项：(i) 192/256 位表中打印的轮数未数值认证；(ii) 原文顺带引用的未知 M 期望 O(√(N/M)) 变体（[8, §6]）明确未实现，不计为本篇目标；(iii) 仅按 oracle 调用计费，不含 AES 基本门。",
+      "boundary": "已知 M 的程序以至多 (π/4)√(N/M) 次查询达到至少 1/2 成功率。唯一解的原文调度在 n≥4 时精确使用 ⌊π√N/4⌋ 次查询且成功率至少 1−4/N，覆盖 128、192、256 位。此查询模型内无余缺。未知 M 的变体为 §2 转述，基本门和固定表值另按资源评估。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -252,13 +252,25 @@
           "file": "Qatlib/Papers/GroverAES15/GroverLedger.lean",
           "fqn": "Qatlib.Papers.GroverAES15.GroverLedger.quotedIters128_floor",
           "note": "完整类型：`theorem quotedIters128_floor : (quotedIters128 : ℝ) ≤ Real.pi / 4 * (2 : ℝ) ^ 64 ∧ Real.pi / 4 * (2 : ℝ) ^ 64 < quotedIters128 + 1`，`quotedIters128 = 14488038916154245684`，用 `Real.pi_gt_d20`/`Real.pi_lt_d20` 夹逼。只覆盖 AES-128 的源 floor 整数，不是与 `iterations 128 1` 的等式，192/256 的同类 floor 未证。"
+        },
+        {
+          "coverage": "full",
+          "file": "Qatlib/Papers/GroverAES15/NativeSearch/SourceSchedule.lean",
+          "fqn": "Qatlib.Papers.GroverAES15.NativeSearch.source_rounds_eq",
+          "note": "对任意 n 给出源调度的取整公式。"
+        },
+        {
+          "coverage": "full",
+          "file": "Qatlib/Papers/GroverAES15/NativeSearch/SourceSchedule.lean",
+          "fqn": "Qatlib.Papers.GroverAES15.NativeSearch.source_schedule_success_and_counts",
+          "note": "n≥4，恰有一解时给出源程序的查询数与成功率，涵盖全部三种位宽。"
         }
       ],
-      "rank": "A-",
-      "target": "§2 的查询复杂度目标：N=2^k 个候选、已知 M 个解时，G（一次 Uf oracle 调用）需 O(√(N/M)) 次即可常数概率成功；唯一解时迭代数 ℓ=⌊(π/4)·2^{k/2}⌋，k∈{128,192,256}。计费单位为 oracle 调用/宏步，成功概率为常数下界。"
+      "rank": "A",
+      "target": "按一次 U_f 调用计一次查询，核验已知 M>0 时的 O(√(N/M)) 查询界，以及唯一解时按 ⌊π√N/4⌋ 轮执行的三种 AES 位宽，N=2ⁿ。"
     },
     "circuit": {
-      "boundary": "已证（oracle 包装层）：compute-XOR→compare→uncompute 是同一置换，clean bank 上恰测试 values k = target，脏 bank 精确复原；workCircuit 把任意 phase 查询线路逐门张量提升，`Run`/`embed` 精确交换，fullEvent（key 事件 × 干净 bank）概率严格保持；prepared Grover 词输出精确、酉、归一。未证（源线路本体）：AES 四个轮函数与密钥扩展的任何门字、多控门的 8k−24/32k−84 计数、4T 测量型 Toffoli 的经典反馈与 4/7 折扣、Fig.3 的 r 盒并行/逆计算寄存器布局与 2r 门数、2 倍深度、r·s+1 空间。因此包装层已闭合、AES 门级核心仍为 D。",
+      "boundary": "已证抽象加密函数的计算、比较和逆算在干净辅助区上的作用及查询词的测量语义。已给分层程序及等成本逆操作时，独立的重放模型证明加权门数乘 2r、层数乘 2、地址数为 rs+1。尚缺把同一 AES 实现接到这些接口的证明，包括轮函数、密钥扩展、多控门和测量反馈。",
       "covered_by": [
         {
           "coverage": "full",
@@ -289,13 +301,31 @@
           "file": "Qatlib/Papers/GroverAES15/NativeSearch.lean",
           "fqn": "Qatlib.Papers.GroverAES15.NativeSearch.physicalProgram_unitary",
           "note": "完整类型：`theorem physicalProgram_unitary (n m r : ℕ) : IsUnitaryCircuit (physicalProgram n m r)`，由 `workCircuit_unitary` 与 `preparedGroverAlgorithm n (iterations n m)` 的酉性推出。只说明提升后的抽象词是酉线路，不说明其基本门分解。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GroverAES15/ReplayResources/ParallelReplay.lean",
+          "fqn": "Qatlib.Papers.GroverAES15.ReplayResources.replay_cost",
+          "note": "给定分层词且逆操作等成本时的重放计数。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GroverAES15/ReplayResources/ParallelReplay.lean",
+          "fqn": "Qatlib.Papers.GroverAES15.ReplayResources.replay_depth",
+          "note": "重放层表长度为原层表的两倍。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GroverAES15/ReplayResources/ParallelReplay.lean",
+          "fqn": "Qatlib.Papers.GroverAES15.ReplayResources.replay_width",
+          "note": "抽象线路地址的基数为 rs+1。"
         }
       ],
       "rank": "C+",
-      "target": "§3.4/Fig.3 的 Uf 线路目标：|K⟩|0⟩↦|K⟩|AES_K(m₁)…AES_K(m_r)⟩，按 cᵢ 控制翻转标志，逆计算恢复全部辅助位；r 个 AES 盒并行、正逆各一次，深度/ T 深度 ×2、门数 ×2r、空间 r·s+1。另含 §3.2 的 AES-k 可逆门字（AddRoundKey 128 CNOT；ShiftRows 免费重布线；MixColumns 277 CNOT/深度 39；SubBytes 40-qubit 或 9-qubit 方案；密钥扩展字递推；每轮 16 个 S-box 的 8 周期调度；三次逆轮回收）、§2 的 k 重受控 NOT 分解（8k−24 Toffoli、32k−84 T）与 §1 的 4T 测量型 Toffoli 替代。"
+      "target": "核验 §§2–3.4 的密文谓词实现、比较与逆算，Fig. 3 的多通道布局和重放，以及轮函数、密钥扩展、多控门与测量反馈的线路语义。"
     },
     "math": {
-      "boundary": "已证：transcript 逐分量合取谓词、marked 集合、secret 命中与正基数；任意有限 enc 下 m>0 时实际工作寄存器的成功概率 ≥1/2，唯一标记时 ≥1−2⁻ⁿ；clean-work 相位回踢保持概率。Dev 对原文 floor(π√N/4) 调度证明 n≥4 且唯一标记时实际成功率 ≥1−4/2ⁿ。未证：式 (2) 仅被原文称为 plausible，Lean 只证 marked_nonempty 不证 |marked|=1；α²⁵⁴ 的域实现、8×8 平方矩阵分解与 n>3 时 NOT/CNOT/Toffoli 生成交错群的奇偶性论证均无形式化。故核心目标实质已证、子结论与衔接步骤尚缺。",
+      "boundary": "已证任意有限加密函数的逐分量合取与非空性、已知解数调度的成功率下界 1/2 及唯一解界 1−2⁻ⁿ。原文取整调度在 n≥4 且恰有一解时另证成功率至少 1−4/2ⁿ。§3.1 对密钥唯一性的估计为启发式。尚缺有限域反演和置换奇偶性等局部结果。",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -326,10 +356,22 @@
           "file": "Qatlib/Papers/GroverAES15/NativeSearch.lean",
           "fqn": "Qatlib.Papers.GroverAES15.NativeSearch.unique_key_success",
           "note": "完整类型：`theorem unique_key_success {n r : ℕ} (enc : Reg n → Block → Block) (texts ciphertexts : Fin r → Block) (hn : 0 < n) (hA : (marked enc texts ciphertexts).card = 1) : 1 - (1:ℝ)/(2:ℝ)^n ≤ MeasureProb (output enc texts ciphertexts 1) (successEvent enc texts ciphertexts)`。第二个参数 1 是 m=1，不是原文的 ℓ；n 为密钥位数，`card_reg : Fintype.card (Reg n) = 2^n`。"
+        },
+        {
+          "coverage": "full",
+          "file": "Qatlib/Papers/GroverAES15/NativeSearch/SourceSchedule.lean",
+          "fqn": "Qatlib.Papers.GroverAES15.NativeSearch.source_rounds_eq",
+          "note": "给出原文轮数的向下取整式。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/GroverAES15/NativeSearch/SourceSchedule.lean",
+          "fqn": "Qatlib.Papers.GroverAES15.NativeSearch.source_schedule_success_and_counts",
+          "note": "n≥4 且恰有一解时，同一源调度程序给出成功概率与查询次数。"
         }
       ],
       "rank": "B",
-      "target": "§2 的成功概率目标：对 N=2^k 个候选密钥、已知 M 个解，Grover 迭代后测量以常数/高概率给出解；唯一解时按 ℓ=⌊π/4·√N⌋ 取整并以高概率得到 x0。§2/§3.4 的谓词目标是 f(K)=∧ᵢ AES_K(mᵢ)=cᵢ 的标记集合。§3.1 另给 r>⌈2k/128⌉ 的唯一性启发式；§3.2.1 给 α⁻¹=α²⁵⁴（0↦0）及 S-box 反演为奇置换的代数目标。"
+      "target": "验证密文合取谓词、已知正解数的成功概率、唯一标记时原文取整调度的成功率，以及 §3.2.1 的域反演与置换性质。"
     },
     "resource": {
       "boundary": "已证：以原文打印参数 (s,t,c,tDepth,totalDepth,boxes,ctrlT) 与迭代整数为输入，用精确整数/有理算术复算 qubits=boxes·s+1、T=n·(2·boxes·t+ctrlT)、Clifford=n·(2·boxes·c)、深度=n·2·d，给出量子比特数与 T/Clifford 的舍入区间；printed_table_entries 精确保留 128/192 行的深度参数互换；ctrlT 参数保留原文把 Toffoli 数混入 T 数的做法。已接通 AES-128 的源轮数与同一抽象查询词。从操作逐层按通道编号、正逆重放和显式线路地址类型推出抽象账本的 2r 倍加权门数、2 倍层数和 r·s+1 分配线路。未证：任何计数来自实际门字（AES 轮、密钥扩展、S-box、多控门均无 Lean 实现），被省略的 Clifford 与深度没有界，Table 1 的 12,636 与 Table 2 的 12,626 冲突未解释，192 正文的 2¹¹⁴ 与表中 2¹¹⁸ 冲突只被记录。故资源上界本体未建立，目前覆盖抽象并行重放账本、数值自洽与原文错误定位。",
@@ -388,7 +430,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [

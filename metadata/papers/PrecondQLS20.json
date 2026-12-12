@@ -344,12 +344,26 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "原文以表 1/2 与定理 13、17、23、27、29 给出查询与门复杂度，均依赖块编码次归一化因子与精度；当前 Lean 侧仅有范数与误差常数界，没有 O(·)、多项式逼近次数或查询/门复杂度定理，该维度尚无直接成果。",
-      "rank": "D",
+      "boundary": "已证归一化 W=(I+A⁻¹B)/(1+αβ) 的伸缩界。对有精确投影酉编码、正奇异值 ≥1/κ、κ>1、0<ε<1/2 的矩阵，共享定理给缩放伪逆和长度 ≤32κ log(κ/ε) 的相位词及编译计数。缺从 W 的向量界到实际编码与奇异值、式 (16) 的尺度和误差、原始查询展开及应用总阶数。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/PrecondQLS20/MainResults/InverseAssembly.lean",
+          "fqn": "Qatlib.Papers.PrecondQLS20.normalized_preconditioner_bounds",
+          "note": "给归一化 W 的向量下界与收缩性。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QsvtCore/LinearSystems/NearOptimalPseudoinverseGily.lean",
+          "fqn": "Qatlib.Concepts.QsvtCore.LinearSystems.nearOptimalPseudoinverse",
+          "note": "有隙投影编码的另一缩放伪逆长度与编译计数，尺度尚未对齐。"
+        }
+      ],
+      "rank": "C",
       "target": "核验快速逆与预条件求解器、Green 函数三类实例（Hubbard 模型、平面波对偶基、Schwinger 模型）以及两种矩阵指数方法的原文阶数，保留各自对 ‖A‖、‖B‖、ξ、η、ε 与成功率的依赖。"
     },
     "circuit": {
-      "boundary": "式 (16) 的后半段已有实际酉矩阵乘积、干净截面与给定逆编码下的单次后选语义；但 QubitBlockEncoding 只记录酉矩阵与投影关系，O_D 的数值 oracle、受控旋转、反算、V 的门实现、振幅放大及其余完整电路仍未验证。",
+      "boundary": "最后一步有明确的两门程序，先独立提升 V 再提升 U，其运行矩阵就是给定两编码时的预条件逆乘积。其后有一次后选保证。尚缺从 O_D 到旋转与反算、QSVT 词实例化、放大和各应用的完整程序。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -367,17 +381,23 @@
           "coverage": "restricted",
           "file": "Qatlib/Papers/PrecondQLS20/MainResults/InverseAssembly.lean",
           "fqn": "Qatlib.Papers.PrecondQLS20.preconditioned_inverse_block_encoding",
-          "note": "独立辅助寄存器上的酉矩阵乘积，证明式 (16) 的次序、干净截面、尺度与误差；假设两个输入编码。"
+          "note": "给定两个编码后在独立辅助位上合成逆，式 (16) 关联的容差仍需从多项式构造获得。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/PrecondQLS20/MainResults/SolutionReadout.lean",
           "fqn": "Qatlib.Papers.PrecondQLS20.postselected_solution_error_and_probability",
           "note": "给定逆编码时单次后选的解态误差与 Born 概率；振幅放大与完整读出电路未覆盖。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/BlockEncoding/EncodingCore/AncillaErrorLaws.lean",
+          "fqn": "Qatlib.Concepts.BlockEncoding.EncodingCore.encoding_product_run_cost",
+          "note": "两个独立提升按先右后左执行，矩阵与逆装配的输出相同。"
         }
       ],
       "rank": "C-",
-      "target": "核验快速求逆的加载、受控相位旋转与反算，预条件块编码的逆合成及独立辅助位乘积，解态后选与放大，以及 Green 函数与矩阵指数的电路。"
+      "target": "加载、旋转与反算，独立辅助位逆装配和后选，Green 函数与指数线路。"
     },
     "math": {
       "boundary": "已证 Lemma 11 三条不等式及 σ̃_min 形式、对角与正规矩阵逆的块编码存在性、归一预条件子压缩性、由两个输入编码装配的逆编码（尺度 4α/(3σ)、误差 δ）、单次后选解态误差与成功概率、Green 函数迹误差和轮廓逆范数界。PDE 离散、QSVT 多项式合成、振幅放大以及轮廓积分/逆变换两种矩阵指数方法的完整误差链仍缺。",
@@ -447,13 +467,33 @@
       "target": "核验快速求逆、预条件逆的块编码与解态读出，以及 Green 函数误差和轮廓预解式估计的矩阵级结论。"
     },
     "resource": {
-      "boundary": "仅有 OracleLedger 的查询记账代数与 QubitBlockEncoding 的辅助位语义；原文逐类调用次数、门数、重复次数与成功率预算尚无渐近定理，该维度尚无直接成果。",
-      "rank": "D",
-      "target": "在原文门与 oracle 模型下核验 O_D/O_D†/V/V† 调用、逆与控制调用、辅助位数、后选择放大及置信度预算，并保留轮廓算法只计多项式算术开销的范围。"
+      "boundary": "正规矩阵共轭可保留给定对角逆编码的 m 位工作空间。预条件逆最后两因子的提升程序恰含两个宏门，右因子是一次额外的 A⁻¹ 编码。共享程序把二者都记作 gate，内部 QueryCount=0 不代表不调用原文 oracle。未证明逐类调用、2m′A+mB+3 位及放大后全账本。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/PrecondQLS20/MainResults/FastInversion/SourceFastInversion.lean",
+          "fqn": "Qatlib.Papers.PrecondQLS20.MainResults.prop7_normalExistence",
+          "note": "给定对角逆编码 m 位，改换框架后不增加 m。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/PrecondQLS20/MainResults/InverseAssembly.lean",
+          "fqn": "Qatlib.Papers.PrecondQLS20.preconditioned_inverse_block_encoding",
+          "note": "识别右因子 V 为精确 A⁻¹ 编码。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/BlockEncoding/EncodingCore/AncillaErrorLaws.lean",
+          "fqn": "Qatlib.Concepts.BlockEncoding.EncodingCore.encoding_product_run_cost",
+          "note": "两次抽象 gate，仅计装配，不能读作底层 oracle 零成本。"
+        }
+      ],
+      "rank": "C",
+      "target": "分别核 O_D、O_D†、V、V† 及受控逆、辅助位、放大和各应用的门与查询用量。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

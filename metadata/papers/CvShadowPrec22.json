@@ -11,8 +11,9 @@
   "claims": [
     {
       "aspects": [
-        "resource",
-        "math"
+        "math",
+        "asymptotic",
+        "resource"
       ],
       "id": "c001",
       "locator": "§§II–III pp.3–5, Lemma II.1 Theorem III.1, Eqs. (1)–(15)",
@@ -20,16 +21,18 @@
     },
     {
       "aspects": [
+        "asymptotic",
         "resource"
       ],
       "id": "c002",
-      "locator": "§III.B pp.5–6 and Appendix A pp.11–12, Eqs. (16)–(25)",
+      "locator": "§III.B, pp. 5–6, Eqs. (16)–(25) and p. 11, Appendix A, Eqs. (A1)–(A5)",
       "statement": "Displace in a finite-area region and resolve photons or parity to build truncated PNR/parity shadows. The parity r=0 case has polynomial order N⁴ log N for fixed precision/confidence under the analyzed region scaling. The text distinguishes truncation approximation and the ill-conditioned heterodyne endpoint r=−1."
     },
     {
       "aspects": [
-        "resource",
-        "math"
+        "math",
+        "asymptotic",
+        "resource"
       ],
       "id": "c003",
       "locator": "§IV pp.6–8, Theorem IV.1 Corollary IV.1.1, Eqs. (26)–(30)",
@@ -46,7 +49,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Only the algebraic variance factor and its per-mode factorization are covered; the matrix concentration inequality and the ε,δ exponents are not.",
+      "boundary": "一般有限模式集上，式 (30c) 的未中心化二阶矩分解已证，给出逐模估计的乘积结构。要推出主要样本增长率，仍需证明连续单模范数界，并将式 (30d)–(30f) 的方差估计代入矩阵集中不等式。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -60,38 +63,42 @@
         }
       ],
       "rank": "C+",
-      "target": "Multiplicative M-mode scaling N^{2M} ν₁^{2M} ∑_α |c_α| and the log(2N) sample-budget form of Theorem IV.1."
+      "target": "在固定精度、置信度下核实同相检测 N^(13/3) log N 和 r=0 的宇称检测 N⁴ log N 量级，并核实式 (29) 的 N^(2M)、ν₁^(2M)∑|cα| 及 M log(2N)+log(1/δ) 因子。"
     },
     "circuit": {
       "rank": "not_applicable",
-      "reason": "The paper contains no gate-level circuit construction; it analyzes measurement settings (homodyne, PNR, photon parity) and sample counts rather than quantum circuits."
+      "reason": "引言、表 I 和图 1 说明沿用已有同相、光子数及宇称测量装置。§§III–IV 的新结论是由这些读出构造影子估计量并证明精度和样本界，未独立提出门序列、寄存器或编译实现保证。"
     },
     "math": {
-      "boundary": "Does not formalize the analytic estimates: pattern-function norm bounds, the matrix-Bernstein tail and its conversion into sample budgets, truncation/projection error, or the k-local union-bound step.",
+      "boundary": "已证有限结果乘积 POVM 的正性、归一化、假定局部均值正确时的有符号展开重建及有限二阶矩分解。未证连续单模反演、模式函数范数界、从式 (30c) 到 (30f) 的方差界及矩阵集中所需的高概率结论。",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/CvShadowPrec22/TensorMoments.lean",
-          "fqn": "Qatlib.Papers.CvShadowPrec22.TensorMoments.tensor_moment_law"
+          "fqn": "Qatlib.Papers.CvShadowPrec22.TensorMoments.product_effects_form_povm",
+          "note": "有限局部测量效应合成归一化联合 POVM。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/CvShadowPrec22/TensorMoments.lean",
-          "fqn": "Qatlib.Papers.CvShadowPrec22.TensorMoments.product_effects_form_povm"
+          "fqn": "Qatlib.Papers.CvShadowPrec22.TensorMoments.signed_product_reconstruction",
+          "note": "每项的局部重建等式是前提。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/CvShadowPrec22/TensorMoments.lean",
-          "fqn": "Qatlib.Papers.CvShadowPrec22.TensorMoments.signed_product_reconstruction"
+          "fqn": "Qatlib.Papers.CvShadowPrec22.TensorMoments.signed_product_second_moment",
+          "note": "有限和对应式 (30b)–(30c)，没有方差范数上界。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/CvShadowPrec22/TensorMoments.lean",
-          "fqn": "Qatlib.Papers.CvShadowPrec22.TensorMoments.signed_product_second_moment"
+          "fqn": "Qatlib.Papers.CvShadowPrec22.TensorMoments.tensor_moment_law",
+          "note": "汇集有限测量模型的两个矩恒等式。"
         }
       ],
-      "rank": "B",
-      "target": "Algebraic core of local CV classical shadows: product local POVMs, linearity and multiplicativity of the shadow mean, reconstruction of a signed separable-operator expansion, and the factorized M-mode second moment."
+      "rank": "C",
+      "target": "在无损测量及光子截断下建立单模与多模影子估计的重建、方差和高概率精度保证，包含同相检测、光子数与宇称测量。"
     },
     "resource": {
       "boundary": "Formalized evidence reaches only the per-mode second-moment/variance factor feeding these bounds; constants, ε/δ dependence, the matrix-Bernstein step and the exponential heterodyne divergence are not covered.",
@@ -112,7 +119,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

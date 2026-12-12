@@ -19,7 +19,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c004",
       "locator": "Lemma 1",
@@ -61,7 +62,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "总费用代数、对数因子吸收与条件下界传递已证；W(N) 与具体 And-Or 算法实例、两种查询模型的端到端复合及常数因子仍未接通。",
+      "boundary": "已证给定 W 的 W log N 幂次传递、给定两类查询复杂度比较前提的平方根下界传递，以及固定轮数上的调用预算代数。仍缺实际比较/取值搜索过程、O(log N) 轮所对应的成功保证及 Boolean 到 Min-Max 的预言机归约。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -84,7 +85,7 @@
           "note": "由 QAndOr ≤ QMinMax 逐点传递最终的 c*N^{1/2} 下界；Barnum–Saks 本身作为前提。"
         }
       ],
-      "rank": "B-",
+      "rank": "C",
       "target": "在主结果层面核对 O(W(N) log N) 查询界、W(N)=N^{1/2+o(1)} 时对数因子的吸收，以及 And-Or 的 Ω(√N) 下界向 Min-Max 的传递。"
     },
     "circuit": {
@@ -99,14 +100,26 @@
           "coverage": "partial_support",
           "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.le_eval_node_min_iff",
           "note": "给出阈值谓词在 Min 结点上的合取展开，是阈值 And-Or 子程序的数学接口。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/MinMaxTree07/ThresholdTree.lean",
+          "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.threshold_eval_iff",
+          "note": "对任意线序、树和叶赋值，布尔阈值化后的整树计算为真当且仅当阈值不超过原树值。对应 Lemma 1，尚未编译比较预言机。"
         }
       ],
       "rank": "C",
       "target": "核对 Min/Max→And/Or 的逐门对应、阈值子程序接口，以及随机主元搜索—比较—栈回退的 oracle 流程。"
     },
     "math": {
-      "boundary": "阈值等价、树值叶可达、中位半区几何收缩迭代、错误计数与 2/3 组合均有 Lean 证据；均匀随机主元下的期望递推 C(m)、带错栈状态机的历史相关过程及其与最终输出事件的完整组合尚未形式化。",
+      "boundary": "已证明 Lemma 1 的整树阈值等价、叶可达、给定良好主元的长度收缩与抽象错误总数下的事件比例。仍缺均匀随机内点的期望递推和带错历史栈的有效输出不变量，因而未得到真实算法输出正确的 2/3 概率。",
       "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/MinMaxTree07/ThresholdTree.lean",
+          "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.threshold_eval_iff",
+          "note": "对任意线序、树和叶赋值，布尔阈值化后的整树计算为真当且仅当阈值不超过原树值。对应 Lemma 1，尚未编译比较预言机。"
+        },
         {
           "coverage": "equivalent",
           "fqn": "Qatlib.Papers.MinMaxTree07.ThresholdTree.Tree.le_eval_node_max_iff",
@@ -133,11 +146,11 @@
           "note": "错误轮数不超过总轮数三分之一时给出整数净进展下界，对应有噪回退分析的计数部分。"
         }
       ],
-      "rank": "B-",
+      "rank": "C",
       "target": "核对阈值化 Lemma 1、比较模型下有效叶索引的存在性、无噪声随机主元收缩（Eq. 1）以及带常数错误子程序的净进展与 2/3 成功界。"
     },
     "resource": {
-      "boundary": "单轮 qSearch+2*qAndOr≤3*qAndOr 与迭代后的总上界已证；实际算法的条件分支调用记录、搜索成本相对 W(N) 的规模以及常数错误放大口径尚未与执行账本联通。",
+      "boundary": "已证单轮预设的一次搜索与至多两次阈值求值在 qSearch≤qAndOr 时的费用加法和迭代上界。未把这些费用接到实际条件分支、随机搜索、错误处理及最终比较/取值预言机历史。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -150,12 +163,12 @@
           "note": "把单轮界乘以迭代数，得到 c log N 轮的总查询预算上界。"
         }
       ],
-      "rank": "B-",
+      "rank": "C",
       "target": "以比较或输入值查询为单位核对每轮一次内点搜索加两次 And-Or、c log N 轮，以及最终 O(W(N) log N) 预算。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [

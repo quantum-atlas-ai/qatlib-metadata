@@ -44,8 +44,8 @@
         "math"
       ],
       "id": "c005",
-      "locator": "§4.3.4, Lemma 2",
-      "statement": "A single execution of the quantum algorithm of §4.3 (with index registers of lengths ℓ+m and ℓ) yields any specific good pair (j,k) together with its [e]g with probability at least 2^{-m-ℓ-2}."
+      "locator": "§4.3.4, Lemma 2, pp. 8–9",
+      "statement": "For any fixed good pair (j,k), a single execution of the algorithm in §4.3 observes that pair with probability at least 2^(−m−ℓ−2), summed over the group-register outputs [e]g."
     },
     {
       "aspects": [
@@ -70,12 +70,14 @@
         "math"
       ],
       "id": "c008",
-      "locator": "§4.4.1, Lemma 3",
+      "locator": "§4.4.1, Lemma 3 and proof, pp. 10–11",
       "statement": "The probability that the lattice L contains a vector u = (u_1,...,u_{s+1}) with |u_i| < 2^{m-3} for all 1 ≤ i ≤ s+1 is at most 2^{-s-1}; consequently, with good probability the number of lattice points within distance sqrt(s/4 + 1)·2^m of v is a constant depending only on s."
     },
     {
       "aspects": [
         "math",
+        "asymptotic",
+        "circuit",
         "resource"
       ],
       "id": "c009",
@@ -95,7 +97,7 @@
         "math"
       ],
       "id": "c011",
-      "locator": "§5.2.4 (computing the short discrete logarithm in the factoring reduction)",
+      "locator": "§5.2.4, printed p. 13",
       "statement": "In the factoring reduction, 0 < d = (p+q-2)/2 with 2^n ≤ d < 2^{n+1}, so m = n+1, and the order requirement of §4 becomes φ(N)/t ≥ 2^{ℓ+m} + 2^ℓ d ⇒ φ(N)/t ≥ 2^{ℓ+m+1}. Since φ(N) = (p-1)(q-1) ≥ 2^{2(n-1)}, it suffices that t < 2^{2(n-1)-(n+ℓ+2)} = 2^{n-ℓ-4}; with ℓ = m/s = (n+1)/s and s ≥ 1, this is met with overwhelming probability for random p, q and a random cyclic subgroup whenever s > 1."
     },
     {
@@ -118,36 +120,45 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "仅以 t = 8s 次执行的期望论证给出每轮好对概率下界；达到固定总成功率的子集调度和格枚举复杂度尚未形式化。",
+      "boundary": "已给出在好对数与单对概率假设下的 s 轮全好质量下界。尚缺本文 O(s) 次采样并遍历 s 元子集时的成功界，以及格枚举和验证的多项式位复杂度证明。",
       "rank": "D",
       "target": "Theorem 1 中量子执行次数 O(s) 与经典格枚举、s 元子集遍历的复杂度。"
     },
     "circuit": {
-      "boundary": "目前只形式化振幅公式与联合读出概率模型；量子线路、QFT 实现和测量后态尚未形式化。",
+      "boundary": "目前有求和振幅与 (j,k) 边缘概率的有限模型。尚缺从可逆群幂和两个 QFT 门词经 Born 测量导出该分布。",
       "rank": "D",
-      "target": "长度 ℓ+m 的群幂指数寄存器、两次 QFT 及两寄存器测量的线路实现。"
+      "target": "§4.3 中两索引寄存器与群寄存器的制备、受控群幂、两次 QFT 和读出。"
     },
     "math": {
-      "boundary": "已形式化构造性干涉引理、好对计数与单次好对概率下界、近目标格向量的距离界，以及独立重复下全好轨迹质量和等于单次好概率的 s 次幂；Lemma 3 的短向量概率界、格枚举规模控制与算法整体成功概率仍缺。定位沿用 arXiv v1。",
+      "boundary": "在 Lemmas 1–2 的好对数和单对概率作为前提时，已证单次好对质量至少 1/8。已证独立乘积模型的全好轨迹质量和，以及任意给定好对组存在含正确离散对数的近目标格点。构造性干涉、Lemma 1 的好对计数和 Lemma 2 的边缘测量概率仍待证。Lemma 3 应排除零向量，实际条件分布下的短向量估计、枚举和实际恢复尚未证明。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.ShortDlog17.card_lattice_coordinate_slots"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ShortDlog17/SampleLattice.lean",
+          "fqn": "Qatlib.Papers.ShortDlog17.exists_close_lattice_vector",
+          "note": "给定任意 s 个好对时，存在离散对数为末坐标的格点，平方距离小于 (1+s/16)·2^(2m)。"
         },
         {
-          "fqn": "Qatlib.Papers.ShortDlog17.exists_close_lattice_vector"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ShortDlog17/SampleLattice.lean",
+          "fqn": "Qatlib.Papers.ShortDlog17.goodProbability_ge_one_eighth",
+          "note": "从好对数与单对概率两个输入不等式推出 1/8。"
         },
         {
-          "fqn": "Qatlib.Papers.ShortDlog17.goodProbability_ge_one_eighth"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ShortDlog17/SampleLattice.lean",
+          "fqn": "Qatlib.Papers.ShortDlog17.good_trajectory_mass_eq",
+          "note": "独立模型中全好事件质量是单轮好对质量的 s 次幂。"
         },
         {
-          "fqn": "Qatlib.Papers.ShortDlog17.good_trajectory_mass_eq"
-        },
-        {
-          "fqn": "Qatlib.Papers.ShortDlog17.independent_trajectories_lattice_readout"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ShortDlog17/SampleLattice.lean",
+          "fqn": "Qatlib.Papers.ShortDlog17.independent_trajectories_lattice_readout",
+          "note": "同样假设两项输入不等式，组合全好质量下界与近格点存在性。"
         }
       ],
-      "rank": "C+",
-      "target": "从两寄存器联合读出特定好对的概率下界，到近目标格向量的存在性，以及 s 次独立执行全好轨迹的质量恒等式。"
+      "rank": "C",
+      "target": "§4.3–4.6 的好对采样概率、近目标格点、非零短向量控制与恢复保证，以及 §5 的应用归约。"
     },
     "resource": {
       "boundary": "给出每轮 m+2ℓ 位与 s 轮累计 s(m+2ℓ) 位；不涵盖群寄存器、工作量子位、门数或经典格求解资源。",
@@ -161,11 +172,48 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1007/978-3-319-59879-6_20",
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "For m≥1 every lattice in Definition 3 contains the zero vector, whose coordinates all satisfy the strict bound 2^(m−3)>0. Thus the printed upper bound 2^(−s−1) fails for s≥1. The proof's use of the largest power of two dividing the last coordinate already presupposes that it is nonzero. A nonzero-vector version still needs a probability law and proof.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c008"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1702.00249v1"
+        ],
+        "locator": "§4.4.1, Lemma 3, printed p. 10"
+      },
+      "summary": "As stated, the short-vector event includes the zero vector and has probability one."
+    },
+    {
+      "assessment": {
+        "basis": "From 2^(n−1)<p,q<2^n for odd n-bit primes, 2^(n−1)≤(p+q−2)/2<2^n, so m=n can be taken. For example n=4, p=11, q=13 gives d=11<16. With 0<d<2^m, the stronger r≥2^(ℓ+m+1) implies r≥2^(ℓ+m)+2^ℓd. The converse implication is not valid.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c011"
+      ],
+      "classification": "counterexample",
+      "id": "e002",
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1702.00249v1"
+        ],
+        "locator": "§§5.2.1 and 5.2.4, printed pp. 12–13"
+      },
+      "summary": "The printed lower bound on d is incompatible with the paper's n-bit prime hypotheses. The stronger group-order bound is sufficient for the original requirement."
+    }
+  ],
   "id": "ShortDlog17",
   "relations": [],
   "source": {
@@ -193,15 +241,18 @@
     },
     {
       "claims": [
-        "c001"
+        "c001",
+        "c007"
       ],
       "fqn": "Qatlib.Papers.ShortDlog17.exists_close_lattice_vector"
     },
     {
       "claims": [
-        "c001"
+        "c001",
+        "c006"
       ],
-      "fqn": "Qatlib.Papers.ShortDlog17.goodProbability_ge_one_eighth"
+      "fqn": "Qatlib.Papers.ShortDlog17.goodProbability_ge_one_eighth",
+      "note": "The Lean statement assumes the good-pair counting and per-pair probability bounds, and proves the combined one-execution bound only."
     },
     {
       "claims": [],
@@ -210,9 +261,11 @@
     },
     {
       "claims": [
-        "c001"
+        "c001",
+        "c007"
       ],
-      "fqn": "Qatlib.Papers.ShortDlog17.independent_trajectories_lattice_readout"
+      "fqn": "Qatlib.Papers.ShortDlog17.independent_trajectories_lattice_readout",
+      "note": "Combines the conditional all-good trajectory model and a nearby lattice point. It does not implement the algorithm of Theorem 1."
     }
   ],
   "title": "Quantum Algorithms for Computing Short Discrete Logarithms and Factoring RSA Integers",

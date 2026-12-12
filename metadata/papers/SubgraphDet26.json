@@ -270,6 +270,26 @@
       "kind": "corollary",
       "locator": "Corollary 5.7 (Choosing the matching threshold)",
       "statement": "Corollary 5.7 (Choosing the matching threshold). For every integer r ≥ 3,\n                                                 4r2 − 4r + 2\n                                          βr ≥                .                                    (69)\n                                                  3r(r + 2)\nThis bound is greater than one for r ≥ 10, and β10 = 181/180. Moreover, as r → ∞,\n                                               √\n                                              4 2\n                                     βr ≥ 2 − √ + O(r−1 ).                                         (70)\n                                                r"
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c028",
+      "kind": "circuit",
+      "locator": "§2.2, PDF p.12, Eq. (8) and following paragraph",
+      "statement": "Hadamard conjugation on the control bit interconverts the controlled phase and bit oracles with an unchanged query count. Calls with b=0 allow padding to exactly t queries."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c029",
+      "kind": "bound",
+      "locator": "§2.2, PDF p.12, first and fourth paragraphs",
+      "statement": "A proposed embedding can be verified with at most |E(H)| additional edge queries. If each output bit of an input map is a fixed bit or one input bit, reversible index handling, known phases, and a controlled idle query give a reduction with at most one simulated input query per target query."
     }
   ],
   "coverage_claims": {
@@ -322,6 +342,12 @@
           "file": "Qatlib/Papers/SubgraphDet26/MainResults/CompressedOracle.lean",
           "fqn": "Qatlib.Papers.SubgraphDet26.MainResults.lemma33_compressed_marginal",
           "note": "数据库寄存器偏迹等于对相干 Bernoulli 初态的平均，为压缩寄存器的测量语义提供依据。"
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Concepts/StoppingCore/InterruptBridge/BitToPhaseSameInput.lean",
+          "fqn": "Qatlib.Concepts.StoppingCore.InterruptBridge.run_bitToPhaseCircuitSameInput",
+          "note": "两种列表在相同初态下给出相同运行结果。"
         }
       ],
       "rank": "C",
@@ -401,12 +427,27 @@
       "target": "固定原文的数学目标（有界误差量子查询模型）：引理 2.2 的证书存在性下界 P(Z>0) ≥ 1/(2+W)；引理 3.3 的压缩 oracle 等价（式 (20)、由 |0⟩⊗|∅⟩ 出发的递推、偏迹恒等式）；引理 3.4 的数据库支撑与二项矩界（式 (21)）；引理 3.5 的条件化交错（式 (28)(29)）与条件分布的归一化；引理 3.6 的阈值进度不等式（式 (32)(34)）；引理 3.7 的低阈值范数精确公式（式 (37)）；引理 3.8 的边界跨越界（式 (38)）；定理 3.1（式 (12)）、推论 3.2（式 (13)）与定理 1.5；定理 1.1–1.4、命题 4.2/4.4/4.7、推论 4.6/5.3/5.7、引理 4.3/4.5/5.1/5.5/5.6、定理 5.2/5.4 的数学内容。"
     },
     "resource": {
-      "rank": "not_applicable",
-      "reason": "本文只证明量子查询下界，不构造算法、线路或协议，也没有给出门数、样本数、工作空间或通信预算。文中一切查询量都是下界（Q(Clique_r) ≥ n^{λ_r−o(1)}、式 (13) 的 t 下界、Q(Sub_H)=Ω(Q(Clique_r)) 等），按纯下界校准在渐近维以同一计量口径评估。唯一出现的上界 O(n^{2−2/r−g(r)}) 是对引用文献的对照，不是本文主张；引理 2.2 的 1/(2+W) 与引理 5.5 的 Ω(1) 是成功概率，属数学维。故资源维无适用目标，覆盖证据留空。"
+      "boundary": "已证任意有限 bit-oracle 词转换为 phase-oracle 词时查询总数相同，并保持相同初态下的运行。尚缺常量/单输入坐标归约的电路账与候选嵌入核验账。定理 1.1–1.5 的复杂度下界归渐近维。",
+      "covered_by": [
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Concepts/StoppingCore/InterruptBridge/BitToPhaseSameInput.lean",
+          "fqn": "Qatlib.Concepts.StoppingCore.InterruptBridge.bitToPhaseCircuitSameInput_queryCount",
+          "note": "变换前后查询总数完全相同。"
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Concepts/StoppingCore/InterruptBridge/BitToPhaseSameInput.lean",
+          "fqn": "Qatlib.Concepts.StoppingCore.InterruptBridge.run_bitToPhaseCircuitSameInput",
+          "note": "运行语义验证两边查询计数所对应的实际过程。"
+        }
+      ],
+      "rank": "C",
+      "target": "§2.2 的比特/相位 oracle 替换与保查询归约，另证每个候选嵌入至多 |E(H)| 次边查询的核验成本。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -529,6 +570,41 @@
         "c021"
       ],
       "fqn": "Qatlib.Papers.SubgraphDet26.MainResults.lemma51_core_properties"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.CompressedQuery.CompressOracle.decompressGate_unitary",
+      "note": "Compressed basis tensor-product change is unitary for 0≤p≤1."
+    },
+    {
+      "claims": [
+        "c028"
+      ],
+      "fqn": "Qatlib.Concepts.CompressedQuery.CompressOracle.run_bitToPhaseCircuit",
+      "note": "State semantics with the initial Hadamard transported explicitly."
+    },
+    {
+      "claims": [
+        "c028"
+      ],
+      "fqn": "Qatlib.Concepts.CompressedQuery.CompressOracle.bitToPhaseCircuit_queryCount",
+      "note": "Exact count on the transformed query word."
+    },
+    {
+      "claims": [
+        "c028"
+      ],
+      "fqn": "Qatlib.Concepts.StoppingCore.InterruptBridge.run_bitToPhaseCircuitSameInput",
+      "note": "Exact state equality on the same initial state."
+    },
+    {
+      "claims": [
+        "c028"
+      ],
+      "fqn": "Qatlib.Concepts.StoppingCore.InterruptBridge.bitToPhaseCircuitSameInput_queryCount",
+      "note": "Exact query count with the same-input compiler."
     }
   ],
   "title": "Superlinear Quantum Query Lower Bounds for Subgraph Detection",

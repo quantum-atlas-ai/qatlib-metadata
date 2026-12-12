@@ -19,11 +19,12 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c003",
-      "locator": "Section 3.3 / Eqs. (3.9)–(3.11): real-arithmetic symmetric QSP as SO(3) rotations",
-      "statement": "The core idea is that SU(2) is homeomorphic to S3 ⊂ R4 , which arises from the\nparametric form of general SU(2) matrices. By imposing the symmetric constraint,\nthe upper-right entry of the consequent SU(2) matrix is purely imaginary. Conse-\nquently, we can associate any symmetric QSP matrix with a vector in S2 ⊂ R3 . The\nidentification is\n                          \u0012                     √                \u0013\n                            p(x,\n                              √  Φ) + ig(x, Φ) i 1 − x2 q(x, Φ)\n               U (x, Φ) =                                          ∈ SU(2)\n(3.9)                        i 1 − x2 q(x, Φ) p(x, Φ) − ig(x, Φ)\n                                              √            \u0001⊤\n             ↔V (x, Φ) := p(x, Φ), g(x, Φ), 1 − x2 q(x, Φ) ∈ S2 .\n\n     Under the identification we introduced, the matrix multiplication in symmetric\nQSP is equivalent to interleaved rotations in SO(3). This relation is quantified by the\nfollowing recurrence equation:\n\n(3.10)       V (x, (ϕk , ϕk−1 , · · · )) = Rz (2ϕk )Rx (2 arccos(x))V (x, (ϕk−1 , · · · )),\n\nwhere the SO(3) rotations are\n                                                                                         \n                   cos 2ϕ − sin 2ϕ                          cos(2θ)                − sin(2θ)\n(3.11) Rz (2ϕ) =  sin 2ϕ cos 2ϕ            and Rx (2θ) =          1                      .\n                                          1                  sin(2θ)                cos(2θ)"
+      "locator": "PDF p. 12, Eqs. (3.9)–(3.11), and Appendix A (A.4)",
+      "statement": "A symmetric SU(2) QSP matrix with entries p±ig on the diagonal and i√(1−x²)q off the diagonal is represented by the unit vector (p,g,√(1−x²)q). Adding a symmetric signal and phase layer acts on this vector by Rz(2φ)Rx(2 arccos x) in the conventions of Eq. (3.11)."
     },
     {
       "aspects": [
@@ -36,14 +37,23 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The O(d^2 log d) bound is proved for the defined cost function mpsTotalCost d = mpsJacobianSu2Mults d + fftLayerCost d, with components (d+1)^2 and (d+1)^2 log_2(d+1), and the naive/MPS exact counting ratio is available. These are defined cost functions, not a proof that the loops, FFT and Jacobian evaluation of Algorithm 3.3 execute exactly these operations; real-prefactor accounting and truncation costs of other applications are not covered.",
+      "boundary": "The defined sweep-plus-FFT budget satisfies an explicit bound by (12/log 2)d²log d for d≥2 and an asymptotic bound of the stated order. This proves the final growth estimate for a surrogate budget only. The loop sizes, reuse schedule and FFT charges of Algorithm 3.3 have not been bounded by that budget.",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.MpsJacobian.mps_jacobian_complexity"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/IterativeQSP23/MainResults/Jacobian.lean",
+          "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.Jacobian.cost_bound",
+          "note": "For d≥2, bounds the polynomial-logarithmic expression totalCost d. It is not a count extracted from the implementation."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/IterativeQSP23/MainResults/MpsJacobian.lean",
+          "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.MpsJacobian.mps_jacobian_complexity",
+          "note": "Asymptotic upper bound on mpsTotalCost only."
         }
       ],
-      "rank": "B",
-      "target": "Arithmetic cost of the symmetric-QSP Newton Jacobian: O(d^3) column-by-column, O(d^2) before the FFT with MPS/TT prefix-suffix reuse, and O(d^2 log d) with the FFT; the real SO(3) representation improves the constant prefactor, and the Hamiltonian-simulation truncation degree is d ~ e|tau|/2 + log(1/eps0)."
+      "rank": "C-",
+      "target": "For the Jacobian, compare the O(d³) direct computation to the O(d²) shared sweep and O(d² log d) FFT-inclusive method in §§3.1–3.2."
     },
     "circuit": {
       "boundary": "Only the single-step equivalence between the gate word and the real SO(3) rotation is proved (PhaseRotation*SignalMatrix*symMat*SignalMatrix*PhaseRotation = symMat of the rotated symVec). There is no end-to-end connection from the full d+1 phase word to Algorithm 3.1/3.3, no proof that the Newton output satisfies F(Phi)=c or a target-polynomial error bound, and no larger QSVT/block-encoding circuit.",
@@ -56,7 +66,7 @@
       "target": "The symmetric QSP SU(2) gate word U(x,Psi) = e^{i psi_0 Z} prod_{j=1}^d (W(x) e^{i psi_j Z}) with symmetric phases and normalized P/Q, and the real-arithmetic algorithm that reproduces the same matrix with interleaved Rz(2phi)Rx(2 arccos x) rotations, where Newton's phases should match the target Chebyshev polynomial."
     },
     "math": {
-      "boundary": "The single-step real rotation recurrence, the shared prefix/suffix algebra, the determinant/unit-vector identification of S^2, and the generic quadratic error recursion are proved. Not proved: the QSP derivative formula dg/dphi_i = 2 g(x, Psi + (pi/2)e_i) and DF(0)=2I, that Newton updates realize the assumed error recursion, or double-precision convergence in all parameter regimes; the paper itself lists the fully-coherent behavior as an open problem, so numerical observation is not turned into an unconditional theorem.",
+      "boundary": "The symmetric one-layer rotation, determinant criterion and shared middle-phase algebra are proved. The error recursion presupposes a quadratic step. The symmetric derivative with both phase occurrences, DF(0)=2I and correctness of the Jacobian updates remain open. Fully coherent convergence is an open problem in the source.",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.SymmetricQSPReal.symMat_rotation_step"
@@ -66,24 +76,33 @@
         },
         {
           "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.NewtonBounds.quadratic_bound"
-        }
-      ],
-      "rank": "B",
-      "target": "Mathematical and numerical correctness of symmetric QSP: solving F(Phi)=c for Chebyshev coefficients, Newton updates from the zero initial point (DF(0)=2I), symmetric phase derivatives and shared prefix/suffix for the Jacobian (3.2)-(3.8), and the equivalence between symmetric SU(2) matrices, vectors in S^2 and the SO(3) recurrence Rz(2phi)Rx(2 arccos x) (3.9)-(3.11)/(A.4)."
-    },
-    "resource": {
-      "boundary": "The exact separation naiveJacobianSu2Mults d = mpsJacobianSu2Mults d * (d+1) with naive count (d+1)^3 and MPS count (d+1)^2 is proved, together with the FFT-augmented budget. These are not execution counts derived from Algorithm 3.3, and real/complex prefactors, linear-solve cost of the Newton system, iteration counts and measured runtime are not covered.",
-      "covered_by": [
+        },
         {
-          "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.MpsJacobian.mpsJacobian_su2_separation"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/IterativeQSP23/MainResults/SymmetricQSPReal.lean",
+          "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.SymmetricQSPReal.symMat_det_one_iff_vec_unit",
+          "note": "The determinant condition gives the real unit-vector constraint."
         }
       ],
       "rank": "C",
-      "target": "Cost accounting in standard double-precision SU(2)/SO(3) arithmetic and FFT operations: SU(2) multiplications for the naive column-wise Jacobian, the MPS prefix/suffix sweep, FFT-layer operations and the total budget; the real representation lowers the constant prefactor, while measured runtime and iteration counts are empirical."
+      "target": "Derive the symmetric Jacobian formulas (3.2)–(3.8), the zero-initialization Jacobian and the real recurrence (3.9)–(3.11) for Newton updates. Numerical convergence experiments are separate."
+    },
+    "resource": {
+      "boundary": "The exact ratio d+1 is a consequence of defining charges as (d+1)³ and (d+1)². There is no count of the executed matrix updates or the actual transform lengths. The defined ratio is auxiliary only.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/IterativeQSP23/MainResults/MpsJacobian.lean",
+          "fqn": "Qatlib.Papers.IterativeQSP23.MainResults.MpsJacobian.mpsJacobian_su2_separation",
+          "note": "Equality between assigned polynomials, without a loop or FFT accounting theorem."
+        }
+      ],
+      "rank": "D",
+      "target": "Arithmetic work in Algorithms 3.2–3.3 and A.1, including the reduced phase count, sampled nodes, intermediate updates, FFT lengths and the real-arithmetic constant factor."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -102,12 +121,12 @@
         "resource"
       ],
       "basis": {
-        "locator": "arXiv:2307.12468v1 (IterativeQSP23), MPS Jacobian cost",
-        "note": "The source states the MPS acceleration qualitatively; the exact separation identity is a supplemental fact derived from the cost accounting."
+        "locator": "PDF pp. 8–11, §§3.1–3.2, Algorithm 3.3",
+        "note": "The source gives asymptotic costs. The exact ratio holds for the two defined count functions."
       },
       "id": "s001",
-      "scope": "Billed by SU(2) multiplication count for degree-d symmetric QSP; exact separation factor d+1.",
-      "statement": "The number of SU(2) matrix multiplications in the naive Jacobian evaluation equals (d+1) times that of the MPS-structured evaluation: naiveJacobianSu2Mults d = mpsJacobianSu2Mults d * (d+1), with the naive count given by an exact (d+1)^2 (d+2)/2-type expression."
+      "scope": "Polynomial SU(2) multiplication count model indexed by d. This model does not establish the execution counts of Algorithm 3.3.",
+      "statement": "For the defined surrogate counts, naiveJacobianSu2Mults d = (d+1)³ and mpsJacobianSu2Mults d = (d+1)², so the former equals (d+1) times the latter."
     },
     {
       "aspects": [

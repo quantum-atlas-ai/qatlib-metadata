@@ -69,136 +69,110 @@
       "id": "c007",
       "locator": "Section 7.3 (high-weight perturbation generalization)",
       "statement": "Fix ε∈(0,1/2). Let F(z)=w(z) for w(z)≤(1/2+ε)n and F(z)=p(z) otherwise, where p is polynomially bounded in n and the global minimum of F lies in the high-weight region with value below F(0^n)=0 (in the family of Eq.(4), p decreases to −1). Use H0=∑z w(z)|hat z⟩⟨hat z| and the same linear interpolation HF(s)=(1−s)H0+s∑z F(z)|z⟩⟨z|. Uniformly for s∈[0,1], ‖(HF(s)−Hw(s))|v0(s)⟩^⊗n‖₂=2^(−Ω(n)); the spectral crossing/perturbation argument gives an exponentially small minimum gap. Consequently the paper’s delay criterion T≫gmin^(−2) has exponential scale 2^Ω(n). This statement is restricted to the specified path and criterion."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c008",
+      "kind": "bound",
+      "locator": "Section 6, p. 7, paragraph immediately after Theorem 2",
+      "statement": "Querying the clause-violation oracle on all inputs of Hamming weight at most three suffices to reconstruct every cost and decide satisfiability using O(n³) oracle calls. The subsequent enumeration need not take polynomial time."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "在初始代价有界、末态代价多项式有界的假设下给出 Theorem 1 的显式步数界 r ≤ T²(1+2K)n^(d+1)/ε + 1；§5 的标量延迟积分上界与 §7 的指数小谱隙刻画已有证明，但原始谱到实际绝热调度的桥接及 §6 黑盒查询程序的执行计数仍未形式化。",
+      "boundary": "在 n,T≥1、初末代价绝对值分别不超过 n 和 Knᵈ 时，已有步数 r≤T²(1+2K)n^(d+1)/ε+1 与全程误差保证。给定搜索隙公式时，延迟积分至多 π√N。低重量输入已计数。指数小幅度和条件谱扰动尚未推出实例的最小隙与延迟，仍缺实际调度及查询程序。",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/AdiabPower02/GapExamples/SearchGap.lean",
-          "fqn": "Qatlib.Papers.AdiabPower02.GapExamples.delayIntegral_le",
-          "note": "对给定谱隙公式证明 ∫₀¹ 1/searchGap² ≤ π√N，即原文 O(√N) 延迟积分界；未证明该公式是实际 H0/Hu 的最低两谱差。"
+          "fqn": "Qatlib.Papers.AdiabPower02.MainResults.adiabaticGateWord_polynomial_budget"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/AdiabPower02/MainResults/Theorem1/Basic.lean",
-          "fqn": "Qatlib.Papers.AdiabPower02.MainResults.Theorem1.product_formula_step_bound",
-          "note": "时间无关有限族的误差驱动步数 r ≤ t²K/(2ε)+2；不是原文线性时间相关路径的 r ∈ O(T²n^(d+1))。"
+          "fqn": "Qatlib.Papers.AdiabPower02.GapExamples.delayIntegral_le"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/AdiabPower02/MainResults/LowWeightCount.lean",
-          "fqn": "Qatlib.Papers.AdiabPower02.MainResults.card_lowWeightAssignments",
-          "note": "精确计算由 Hamming 重量≤3 选出的不同二进制赋值数，支撑 O(n³) 查询计数。"
+          "fqn": "Qatlib.Papers.AdiabPower02.MainResults.card_lowWeightAssignments"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/AdiabPower02/MainResults/GateWord.lean",
-          "fqn": "Qatlib.Papers.AdiabPower02.MainResults.adiabaticGateWord_polynomial_budget",
-          "note": "当 n≥1、T≥1、|h(z)|≤n、|f(z)|≤Kn^d 时，同一词以 r ≤ T²(1+2K)n^(d+1)/ε+1 达到 ε，词长为 4r。"
+          "fqn": "Qatlib.Papers.AdiabPower02.GapExamples.ground_amplitude_bound"
+        },
+        {
+          "fqn": "Qatlib.Papers.AdiabPower02.GapExamples.SpectralGap.gap_erase_le_of_bound"
         }
       ],
-      "rank": "C+",
+      "rank": "C",
       "target": "核验真实分片参数、无序搜索延迟积分、三元子句代价查询复杂度与扰动路径小谱隙的渐近。"
     },
     "circuit": {
-      "boundary": "已在 n 比特寄存器上构造 r 段右端点 Lie 门词，每段含两次寄存器 Hadamard 与两次精确对角相位，且所有门均为酉；由可计算 h/f 到基本门集合的相位综合与精度预算仍待补齐。",
+      "boundary": "实际 n 比特门词每段含两次寄存器 Hadamard 和两次精确对角相位。各门酉，整词与连续有序演化的算符误差有界。要达到定理 1 的高效实现，仍需把可计算代价编译成基本门并分配相位精度。",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/AdiabPower02/MainResults/GateWord.lean",
-          "fqn": "Qatlib.Papers.AdiabPower02.MainResults.adiabaticGateWord_unitary",
-          "note": "对任意实初末代价，每一段使用两次 n 比特寄存器 Hadamard 与两次精确对角相位，所有门均为酉矩阵。"
+          "fqn": "Qatlib.Papers.AdiabPower02.MainResults.adiabaticGateWord_unitary"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/AdiabPower02/MainResults/Theorem1/Approximation.lean",
-          "fqn": "Qatlib.Papers.AdiabPower02.MainResults.Theorem1.gate_factorization",
-          "note": "对任意有限维矩阵与对合 W 给出四因子结构等式，是原文 U''_j = W^⊗n F0 W^⊗n Ff 的语义骨架。"
+          "fqn": "Qatlib.Papers.AdiabPower02.MainResults.costHamiltonian_evolution"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/AdiabPower02/MainResults/Theorem1/Approximation.lean",
-          "fqn": "Qatlib.Papers.AdiabPower02.MainResults.Theorem1.phase_gate_diagonal",
-          "note": "验证对角哈密顿量演化为对角相位；未给出可计算 h/f 到基本门线路的编译。"
+          "fqn": "Qatlib.Papers.AdiabPower02.MainResults.Theorem1.gate_factorization"
+        },
+        {
+          "fqn": "Qatlib.Papers.AdiabPower02.MainResults.adiabaticGateWord_error"
         }
       ],
       "rank": "C+",
       "target": "核验 W^⊗n、对角相位与代价 oracle 的步骤与拼接，并在给定精度下保留全局演化误差。"
     },
     "math": {
-      "boundary": "Lemma 1 与 Theorem 2 已在相应有限维与有限子集模型中证明；Theorem 1 的实际 n 比特右端点门词已接到连续有序演化并给出算符范数误差。§5 与 §7 的原始谱识别、临界点存在性及高权重实例仍有缺口，精确相位的基本门综合尚未完成。",
+      "boundary": "已证连续 Hermitian 路径的比较、右端点分片门词的算符误差、三元子句代价的子集展开，以及给定本征值公式的张量隙和条件扰动界。搜索实例的最低两能级识别、扰动路径中满足简并条件的临界点存在性及高重量尾界仍决定主要谱结论。",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/AdiabPower02/MainResults/GateWord.lean",
-          "fqn": "Qatlib.Papers.AdiabPower02.MainResults.adiabaticGateWord_error",
-          "note": "右端点冻结与两项 Lie 分裂给出同一 r 段门词的算符范数误差上界 (T‖Hf−H0‖+T²‖H0‖‖Hf‖)/r，要求 T>0、r>0。"
+          "fqn": "Qatlib.Papers.AdiabPower02.MainResults.Lemma1.lemma1"
         },
         {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/AdiabPower02/MainResults/Lemma1.lean",
-          "fqn": "Qatlib.Papers.AdiabPower02.MainResults.Lemma1.lemma1",
-          "note": "对连续 Hermitian 含时族、非负 T 与 δ 及一致范数差，给出 ‖orderedEvolution − orderedEvolution'‖ ≤ sqrt(2Tδ)，对应原文 Lemma 1。"
+          "fqn": "Qatlib.Papers.AdiabPower02.MainResults.adiabaticGateWord_error"
         },
         {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/AdiabPower02/MainResults/Theorem2.lean",
-          "fqn": "Qatlib.Papers.AdiabPower02.MainResults.Theorem2.theorem2",
-          "note": "按权重至多 3 的 Möbius/子集展开的有限子集形式，对应原文 Theorem 2；不含 B_Φ 查询程序。"
+          "fqn": "Qatlib.Papers.AdiabPower02.MainResults.Theorem2.theorem2"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/AdiabPower02/GapExamples/Perturbation/SpectralGap.lean",
-          "fqn": "Qatlib.Papers.AdiabPower02.GapExamples.SpectralGap.gap_erase_le",
-          "note": "在双重最低能级、正交单位特征向量与核条件的显式假设下给出谱隙上界；未推出原文 sc 的存在或实例化 Hamming 路径。"
+          "fqn": "Qatlib.Papers.AdiabPower02.GapExamples.tensor_gap"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/AdiabPower02/MainResults/InterpolationEvolution.lean",
-          "fqn": "Qatlib.Papers.AdiabPower02.MainResults.Theorem1.interpolation_evolution_bound",
-          "note": "用分片常哈密顿量与 Lemma 1 连接线性插值路径的连续演化；是逼近框架，不是原文完整定理的实例化。"
+          "fqn": "Qatlib.Papers.AdiabPower02.GapExamples.ground_amplitude_bound"
+        },
+        {
+          "fqn": "Qatlib.Papers.AdiabPower02.GapExamples.SpectralGap.gap_erase_le"
         }
       ],
-      "rank": "B-",
+      "rank": "C",
       "target": "核验含时演化与分片逼近、无序搜索谱、Hamming 扰动与广义小谱隙、三元子句代价的子集展开。"
     },
     "resource": {
-      "boundary": "同一门词精确含 4r 个寄存器级门，并给出达到指定误差所需的步数上界。对角相位与寄存器 Hadamard 的基本门成本，以及 §6 中 B_Φ 查询程序的执行计数仍待补齐；低重量预查询集合的基数与闭合性已有证明，但尚未接入统一程序。",
+      "boundary": "同一满足误差要求的门词恰有 4r 个寄存器级门。重量不超过 3 的输入共 1+n+binom(n,2)+binom(n,3) 个，求差分所需的子集仍在其中。仍需给出基本门综合费用，并证明查询程序对每个低重量输入只调用一次预言机，随后复用表项。",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/AdiabPower02/MainResults/GateWord.lean",
-          "fqn": "Qatlib.Papers.AdiabPower02.MainResults.adiabaticGateWord_budget",
-          "note": "对正容差 ε 构造 r ≤ (T‖Hf−H0‖+T²‖H0‖‖Hf‖)/ε+1，使词长恰为 4r 且有序演化误差至多 ε。"
+          "fqn": "Qatlib.Papers.AdiabPower02.MainResults.adiabaticGateWord_budget"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/AdiabPower02/MainResults/Theorem1/Basic.lean",
-          "fqn": "Qatlib.Papers.AdiabPower02.MainResults.Theorem1.product_formula_step_bound",
-          "note": "受限乘积公式模型的步数预算；计费单位不是原文完整绝热线路的门数。"
+          "fqn": "Qatlib.Papers.AdiabPower02.MainResults.adiabaticGateWord_polynomial_budget"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/AdiabPower02/MainResults/LowWeightCount.lean",
-          "fqn": "Qatlib.Papers.AdiabPower02.MainResults.card_lowWeightAssignments",
-          "note": "给出低重量预查询集合的精确基数。"
+          "fqn": "Qatlib.Papers.AdiabPower02.MainResults.card_lowWeightAssignments"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/AdiabPower02/MainResults/LowWeightCount.lean",
-          "fqn": "Qatlib.Papers.AdiabPower02.MainResults.low_weight_queries_closed",
-          "note": "同一预查询集合包含子集差分展开所需的所有更小子集。"
+          "fqn": "Qatlib.Papers.AdiabPower02.MainResults.low_weight_queries_closed"
+        },
+        {
+          "fqn": "Qatlib.Papers.AdiabPower02.MainResults.Theorem2.theorem2"
         }
       ],
-      "rank": "C+",
+      "rank": "C",
       "target": "分别核验分片数与可逆相位求值费用，以及三元子句代价的低重量预查询集合与复用。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1109/SFCS.2001.959902",
@@ -974,7 +948,8 @@
     },
     {
       "claims": [
-        "c003"
+        "c003",
+        "c008"
       ],
       "fqn": "Qatlib.Papers.AdiabPower02.MainResults.Theorem2.theorem2"
     },

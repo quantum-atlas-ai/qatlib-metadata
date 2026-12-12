@@ -38,28 +38,32 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c004",
-      "locator": "Theorem 1.1, p. 1",
+      "locator": "Physical PDF p. 4, Theorem 1.1",
       "statement": "There is a randomized algorithm that makes O(n) cut queries and outputs the edge connectivity of a simple n-vertex input graph G with probability at least 2/3."
     },
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c005",
-      "locator": "Theorem 1.2, p. 1",
+      "locator": "Physical PDF pp. 4, 35–36, Theorem 1.2",
       "statement": "For a simple n-vertex graph G = (V, E) there is a zero-error randomized algorithm that makes O(n) cut queries in expectation and outputs a spanning forest of G."
     },
     {
       "aspects": [
         "math",
+        "asymptotic",
+        "circuit",
         "resource"
       ],
       "id": "c006",
-      "locator": "Theorem 1.3, p. 4",
+      "locator": "Physical PDF p. 6, Theorem 1.3",
       "statement": "There is a quantum algorithm that makes O~(sqrt(n)) cut queries, and a randomized algorithm that makes O~(sqrt(n)) matrix-vector multiplication queries to the adjacency matrix, each of which outputs the edge connectivity of the input simple graph correctly with high probability."
     },
     {
@@ -164,28 +168,32 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c019",
-      "locator": "Theorem 4.10 with Algorithm 4.9, pp. 21-22",
+      "locator": "Physical PDF pp. 24–25, Theorem 4.10 and Algorithm 4.9",
       "statement": "There is a randomized algorithm with MDCP access to an n-vertex simple graph G that outputs lambda(G) with high probability at total query cost O~(sqrt(n)). It computes the minimum degree delta, and if delta < sqrt(n) outputs the edge connectivity of a sparse sqrt(n)-edge connectivity certificate, while otherwise it repeats ceil(100 log n) times a uniform star contraction with p = 1200 ln(n)/delta, aborting on too large |R| or too many supervertices, and outputs the minimum of delta and the best lambda(G') observed."
     },
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c020",
-      "locator": "Section 1, p. 4 (contribution) and Section 2.3, pp. 9-10",
+      "locator": "Physical PDF pp. 6, 27–29, Theorems 4.14 and 4.16",
       "statement": "Star contraction yields a one-pass O~(n)-space algorithm that computes the edge connectivity with high probability in the complete vertex-arrival streaming model, and also in the model where vertices arrive with the edges incident to previously seen vertices in random order; in the edge-arrival model the one-pass space requirement is Omega~(n^2) by prior work."
     },
     {
       "aspects": [
         "math",
+        "asymptotic",
+        "circuit",
         "resource"
       ],
       "id": "c021",
-      "locator": "Lemma 4.11 and Remark 4.12, pp. 23-24",
+      "locator": "Physical PDF pp. 25–26, Lemma 4.11 and Remark 4.12",
       "statement": "For a simple graph G, both a quantum algorithm with cut query access to G and a randomized algorithm with matrix-vector multiplication queries to the adjacency matrix of G have MDCP access to G. To simulate MDCP access it suffices to compute the minimum degree with high probability at cost O(sqrt(n) log n) and to compute Ax o (1 - x) for Boolean x with O(log n) queries, which yields an O~(sqrt(n)) cut query algorithm for edge connectivity."
     },
     {
@@ -331,10 +339,11 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c038",
-      "locator": "Theorem 6.5 and Algorithm 6.6, pp. 41-42",
+      "locator": "Physical PDF pp. 43–44, Theorem 6.5 and Algorithm 6.6",
       "statement": "There is a randomized algorithm that computes the edge connectivity of a simple graph with probability at least 2/3 using O(n log log n) cut queries; if delta(G) > log^{10}(n) then only O(n) cut queries are needed. The complexity is dominated by constructing a sparse d-edge connectivity certificate of the contracted graph when d <= log^{10} n."
     },
     {
@@ -357,10 +366,11 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c041",
-      "locator": "Theorem 7.5 and Algorithm 7.6, pp. 45-46",
+      "locator": "Physical PDF pp. 47–48, Theorem 7.5 and Algorithm 7.6",
       "statement": "There is a randomized algorithm that computes the edge connectivity of a simple graph with probability at least 2/3 after O(n) cut queries, for graphs of minimum degree below log^{10}(n); it combines the sparse star contraction of Section 6 with a 2-out contraction of a learned directed subgraph of G[R], keeping the contracted graph at O(n/d) vertices so that a sparse d-edge connectivity certificate can be computed in O(n) queries."
     },
     {
@@ -465,7 +475,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The fast spanning-forest and contracted-cut implementations are taken as subroutines with explicit cost interfaces; the complete end-to-end error budget and the streaming and O(n) variants remain open.",
+      "boundary": "There are size, per-operation and branch bounds including the high-degree √n budget envelope under subroutine cost hypotheses. End-to-end linear, near-square-root and streaming bounds from actual executions are open.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -490,13 +500,19 @@
           "file": "Qatlib/Papers/StarCut22/MainResults/StarBudget.lean",
           "fqn": "Qatlib.Papers.StarCut22.MainResults.high_degree_total_budget",
           "note": "Sum the high-degree trial budget with the initial minimum-degree charge.\nHere the logarithmic cap and repetition count can be supplied directly from\nthe size tests and the chosen error target."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/StarCut22/MainResults/SimpleCutReadout.lean",
+          "fqn": "Qatlib.Papers.StarCut22.MainResults.simple_cut_product_calls",
+          "note": "The actual oracle-call ledger gives 12·cutWidth(n) for cut-product readout, a subroutine of the quantum branch."
         }
       ],
-      "rank": "B",
-      "target": "论文的查询与空间复杂度上界：O(n) 次随机 cut 查询（定理 1.1）、O(n log log n) 次（定理 6.5）、O~(√n) 次量子 cut 查询与矩阵-向量乘查询（定理 1.3），以及完全顶点到达流模型下的 O~(n) 单遍空间。"
+      "rank": "C",
+      "target": "Theorems 1.1–1.3, 6.5 and 7.5: linear randomized cut-query bounds, the intermediate O(n log log n) bound, and Õ(√n) quantum cut or classical matrix–vector queries, with the one-pass vertex-arrival space bounds."
     },
     "circuit": {
-      "boundary": "The certified cost uses the cut-query primitive and the stated gates. It is not a synthesis of all oracle networks in the full paper.",
+      "boundary": "Finite register words give coherent cut-product and degree readout with scratch reset and explicit oracle charges. There is no assembled minimum-degree search and complete MDCP min-cut computation with its certificate and retry branches. The matrix–vector variant is a randomized classical query algorithm.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -529,11 +545,11 @@
           "note": "Starting from clean scratch, the threshold circuit applies exactly\nthe Boolean comparison sign of the queried vertex degree."
         }
       ],
-      "rank": "B",
-      "target": "以 cut 查询为原语的量子算法：O~(√n) 次 cut 查询计算边连通性，以及经由邻接矩阵-向量乘查询的等价实现。"
+      "rank": "C",
+      "target": "Realize the Theorem 1.3 quantum cut-query algorithm, including the coherent cut-product and degree primitives of Lemma 4.11 and their use in the MDCP procedure."
     },
     "math": {
-      "boundary": "The finite simple-graph branch is covered under the effective center sampling range. The other contraction models and streaming and linear query results remain open.",
+      "boundary": "The finite graph contraction, one-trial survival, size, and projected minimum results are proved under the effective sampling hypotheses. Neither the complete algorithms and their failure budgets nor the streaming correctness are assembled.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -566,11 +582,11 @@
           "note": "When an original minimizing shore survives a contraction, the\nprojected minimum is exactly the original minimum."
         }
       ],
-      "rank": "B",
-      "target": "固定中心星收缩的图论核心：每个中心或未附着非中心顶点对应一个超顶点；所选边不穿过某最小割时缩点图保持原最小割值；有限选择集上独立均匀选取避开全部禁忌边的概率等于各顶点安全比例之积。"
+      "rank": "C",
+      "target": "Uniform star contraction preserves minimum edge connectivity with the stated one-trial probability and size bounds (Theorem 2.2). Prove correctness and success of the randomized O(n)-query and Õ(√n)-query quantum or matrix–vector algorithms, and of the one-pass vertex-arrival algorithms."
     },
     "resource": {
-      "boundary": "The individual charged models and branch envelopes are proved. Bounds for the full collection of streaming and linear-classical algorithms remain outside this proof.",
+      "boundary": "The cut-product primitive has 12·width calls, with neighborhood and quotient costs and conditional branch bounds. The cost and failure bounds of the full probabilistic solver, linear-query variants and actual streaming memory ledger are open.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -603,8 +619,8 @@
           "note": "Sum the high-degree trial budget with the initial minimum-degree charge.\nHere the logarithmic cap and repetition count can be supplied directly from\nthe size tests and the chosen error target."
         }
       ],
-      "rank": "B",
-      "target": "固定中心场景下的查询费用记账：只枚举中心邻域时总费用不超过中心数乘以每中心上限，且缩点图上的割可在原图上通过后端查询读出。"
+      "rank": "C",
+      "target": "Account for cut or matrix–vector oracle calls in the linear classical and near-square-root query algorithms, including contraction retries, and memory in the one-pass vertex-arrival algorithms."
     }
   },
   "coverage_review": {
@@ -615,14 +631,13 @@
   "errata": [
     {
       "assessment": {
-        "basis": "Recorded as known-mistake m001 with verification_status source_defect_confirmed and a numerical verification basis. This review could not independently re-check the printed text because no local transcription or PDF of v1 exists, so the status stays documented. The Lean witnesses named by m001 (printed_repetitions_counterexample, natural_log_repetitions_counterexample) are absent from all sanctioned roots, so no lean_evidence is attached.",
-        "status": "documented"
+        "basis": "The pinned v1 text compares ceil(100 log n) trials to the stated per-trial lower bound. The three listed public theorems prove the Bernoulli arithmetic and corrected amplification. They do not assert that a graph attains the lower bound.",
+        "status": "confirmed"
       },
       "claims": [
-        "c001",
-        "c002"
+        "c019"
       ],
-      "classification": "counterexample",
+      "classification": "boundary",
       "id": "e001",
       "lean_evidence": [
         {
@@ -643,12 +658,12 @@
       },
       "source": {
         "evidence_urls": [
-          "https://arxiv.org/pdf/2201.05674v1",
-          "https://arxiv.org/abs/2201.05674"
+          "https://arxiv.org/pdf/2201.05674v1#page=9",
+          "https://arxiv.org/pdf/2201.05674v1#page=25"
         ],
-        "locator": "Theorem 2.2(2), p. 7; Algorithm 4.9, line 7 and correctness argument, pp. 23-24 (arXiv:2201.05674v1, sha256 d282f83d30cd23cfcb7579fddfc933a1f810e91554366f8bb6de4d38f9f26d14)"
+        "locator": "Physical PDF pp. 9, 21 and 23, Theorem 2.2(2); p. 25, Algorithm 4.9, line 7 and its correctness argument"
       },
-      "summary": "The printed repetition budget (Theorem 2.2(2) and Algorithm 4.9, line 7) cannot certify failure probability at most 1/n from the stated one-trial survival bound. At n = 2^20 the printed base-two budget is 2,000; independent Bernoulli trials with an admissible rate p = 2/3^13 have success probability below 1/300 at that count, and the natural-log budget is no larger. ceil((3^13/2) ln n) rounds do suffice, so only the constant, not the growth order, is wrong."
+      "summary": "The one-trial lower bound in Theorem 2.2(2) alone cannot certify the high-probability claim of Algorithm 4.9 with the printed repetition count. At n=2^20, an independent Bernoulli model at the bound p=2/3^13 succeeds with probability below 1/300 in 2,000 trials. Ceil((3^13/2) ln n) trials suffice in the independent model."
     },
     {
       "assessment": {
@@ -690,14 +705,16 @@
         "math"
       ],
       "id": "s001",
-      "statement": "For every repetition count runs ≤ 2000, repeating a star contraction whose one-trial cut-preservation probability is at least 2*3^(-13) yields probability of at least one successful trial strictly below 1/300, so the printed budget of 2000 repetitions (at n = 2^20) does not amplify the one-trial bound to high probability."
+      "scope": "Bernoulli trials at the stated lower endpoint. It does not assert that the endpoint occurs for a graph.",
+      "statement": "For at most 2,000 independent trials with per-trial success probability exactly 2/3^13, the probability of any success is below 1/300. This shows that the guaranteed lower bound alone cannot justify the printed amplification constant."
     },
     {
       "aspects": [
         "math"
       ],
       "id": "s002",
-      "statement": "Taking the natural-logarithm repetition count floor(100*ln(2^20)), the probability that at least one repetition of a star contraction preserves the cut is still below 1/300, so this natural-log budget also fails to amplify the one-trial bound 2*3^(-13) to high probability."
+      "scope": "Natural logarithm and ceiling, in the independent Bernoulli model at the lower bound.",
+      "statement": "In the independent Bernoulli model with per-trial success probability 2/3^13, ceil(100 ln(2^20)) repetitions give overall success probability below 1/300."
     },
     {
       "aspects": [

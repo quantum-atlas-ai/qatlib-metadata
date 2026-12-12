@@ -57,8 +57,9 @@
     {
       "aspects": [
         "math",
-        "resource",
-        "asymptotic"
+        "asymptotic",
+        "circuit",
+        "resource"
       ],
       "id": "c006",
       "locator": "Sec. IV and Appendix C (Eqs. (C1)-(C4))",
@@ -67,6 +68,7 @@
     {
       "aspects": [
         "math",
+        "circuit",
         "resource"
       ],
       "id": "c007",
@@ -106,17 +108,23 @@
       "target": "核验实例、最坏及典型的查询/副本渐进下界，HHL 验证预期查询上界，以及 §VI 指定模型的变分精度和采样规模。"
     },
     "circuit": {
-      "boundary": "已证交换测试成功支及精确网格 HHL 的实际线路后选择。一般谱的近似与放大和重复验证流程仍缺。",
+      "boundary": "给定精确网格标签和酉谱基，HHL 词反算后清除标签并在接受支得到缩放伪逆。SWAP 测试的实际 H–cSWAP–H 矩阵已证明纯态分支幅度，交叉 SWAP 迹给出混态接受率计算所需恒等式。任意谱的 HHL 近似、相干放大、混态测量连接与 64 次投票执行仍缺。",
       "covered_by": [
         {
           "fqn": "Qatlib.Concepts.HhlAlgorithms.GridExactHHL.grid_hhl_uncompute_and_postselected_pseudoinverse"
+        },
+        {
+          "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.circuit_output"
+        },
+        {
+          "fqn": "Qatlib.Papers.StateHSP24.MainResults.trace_swapOp_tensorGate"
         }
       ],
-      "rank": "D+",
+      "rank": "C",
       "target": "构造 HHL 逆变换、后选择、放大、交换测试及 64 次过 59 门限，保留两种协议的适用范围。"
     },
     "math": {
-      "boundary": "已有概率混合步骤和迹距离引理。完整协议的截断与扰动、两种模型的全量词下界、随机浓缩和变分谱隙仍缺。保留 v1 §VI 的定性延伸。",
+      "boundary": "已有通用截断事件尾界、迹距离不等式和混态 SWAP 交叉迹恒等式。两种原文验证模型的截断扰动、随机实例集中、64 次阈值保证和变分谱隙仍缺。§IV 的 HHL 参考态精度须采用附录 C 的上界。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.QLSVerify20.MainResults.hybrid_tail_lower_bound"
@@ -126,6 +134,9 @@
         },
         {
           "fqn": "Qatlib.Papers.QLSVerify20.MainResults.one_sub_inner_normSq_le_stateDistance_sq"
+        },
+        {
+          "fqn": "Qatlib.Papers.StateHSP24.MainResults.trace_swapOp_tensorGate"
         }
       ],
       "rank": "C",
@@ -143,17 +154,18 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
     {
       "assessment": {
-        "basis": "Independent check against the fixed text: 505.md line 150 asks for D_{ρx,x} = Ω(1) while line 689 fixes ε ≤ 1/100 and lines 671-689 give the shifted swap-test probabilities 15/16 − ε and 7/8 + ε. At ε = 15/16 − 1/100 the good-case accept probability falls to about 0.01, so the 59-of-64 majority gives Pr(r = 1) below 2/3; at ε = 7/8 + 1/100 the bad case gives about 0.69, above 1/3. The recorded known-mistake m001 (source_defect_confirmed) reports the same defect, and the swap-test formalisation in StateHSP24 supports the mechanism.",
+        "basis": "§IV 印作 D(ρ_x,x)=Ω(1)，但 (C6) 与后续接受概率要求 D(ρ_x,x)≤ε≤1/100。把单轮成功率 15/16−1/100 与 7/8+1/100 代入 (C5)，通过阈值概率分别约为 0.6813 和 0.2406。若参考态与真解正交，输入恰为该参考纯态时，距离真解为 1，SWAP 每轮却均接受。",
         "status": "confirmed"
       },
       "claims": [
-        "c001"
+        "c006",
+        "c007"
       ],
       "classification": "boundary",
       "id": "e001",
@@ -167,7 +179,7 @@
           "https://arxiv.org/pdf/2007.15698v1",
           "https://arxiv.org/pdf/2007.15698v2"
         ],
-        "locator": "p. 4, Section IV (505.md line 150); Appendix C, Eqs. (C5)-(C7) (505.md lines 671-697)"
+        "locator": "arXiv:2007.15698v1, §IV (PDF p. 4), Appendix C Eqs. (C5)–(C7) (PDF pp. 13–14)"
       },
       "summary": "Section IV states that requiring D_{ρx,x} = Ω(1) of the HHL reference state suffices to satisfy Eq. (3), but Appendix C needs D_{ρx,x} ≤ ε with ε ≤ 1/100, an upper bound. With a reference state at a constant distance the swap test keeps only 15/16 − ε and 7/8 + ε accept probabilities, and the 59-of-64 majority of Eq. (C5) no longer separates the good and bad cases, so Eq. (3) fails (an orthogonal reference state is accepted with probability 1)."
     }
@@ -424,6 +436,28 @@
       "claims": [],
       "fqn": "Qatlib.Papers.QLSVerify20.MainResults.traceDistance_triangle",
       "supplemental": "s007"
+    },
+    {
+      "claims": [
+        "c006",
+        "c007"
+      ],
+      "fqn": "Qatlib.Concepts.HhlAlgorithms.GridExactHHL.grid_hhl_uncompute_and_postselected_pseudoinverse",
+      "note": "Restricted exact-grid HHL register word, phase-label erasure and selected pseudoinverse. The ancilla flag is relabelled relative to the source."
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.circuit_output",
+      "note": "The actual single swap-test gate product acts on pure product inputs. This covers the local measurement primitive used in the source repetition."
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.StateHSP24.MainResults.trace_swapOp_tensorGate",
+      "note": "For two arbitrary matrices the SWAP cross trace is Tr(AB), the mixed-input identity used to evaluate one test. The full threshold protocol is separate."
     }
   ],
   "title": "Complexity of quantum state verification in the quantum linear systems problem",

@@ -57,7 +57,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "resource"
       ],
       "id": "c007",
       "locator": "§3.2, equations (26)–(29), PDF p. 16",
@@ -140,7 +141,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "resource"
       ],
       "id": "c017",
       "locator": "§5.2, Hamming-bound discussion, PDF p. 24",
@@ -148,7 +150,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "resource"
       ],
       "id": "c018",
       "locator": "§5.2, equations (33)–(38), PDF pp. 24–26",
@@ -156,7 +159,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "resource"
       ],
       "id": "c019",
       "locator": "Theorem 5.1, §5.2, PDF p. 26",
@@ -217,41 +221,81 @@
       "reason": "Sections 2 and 5 state small-noise fidelity asymptotics and physical code-length bounds. The full paper gives no computational time, query, or algorithmic space complexity."
     },
     "circuit": {
-      "boundary": "The source specifies macro-instructions and register semantics and does not select a finite compiling gate set or provide elementary gate counts.",
-      "rank": "D",
-      "target": "Implement the source relative-sign recovery and §4 recovery, coherent replacement and encoding/decoding as ordered projector-tagging, register measurement, feedback and reset procedures with the stated abstract unitaries."
-    },
-    "math": {
-      "boundary": "The scalar-branch sufficient direction and linear closure in Theorem 3.1 are verified for finite complete Kraus families. The general branch-family converse, Knill–Laflamme pairwise criterion, recovery construction and entropy and fidelity criteria remain open in this review.",
+      "boundary": "For binary CSS checks, the compiled measurement branch is conjugation by the joint syndrome projector. Applying the selected Pauli and forgetting the outcome implements the CSS recovery Kraus map. The distance and bounded-noise hypotheses yield recovery with a reference. General projector families, the specific three-qubit phase-flip example, coherent replacement and the decoding and reset procedures remain open.",
       "covered_by": [
         {
           "coverage": "restricted",
-          "file": "Qatlib/Concepts/ErrorCorrection/Recovery/Kraus.lean",
-          "fqn": "Qatlib.Concepts.ErrorCorrection.Recovery.recovers",
-          "note": "Theorem 3.1 scalar-branch sufficiency for complete finite noise and recovery Kraus families and a finite isometric code. The checked conclusion fixes every encoded operator."
+          "fqn": "Qatlib.Concepts.CodingDecoding.CssRecovery.compiledExtraction_branch"
         },
         {
           "coverage": "restricted",
-          "file": "Qatlib/Concepts/ErrorCorrection/Recovery/Kraus.lean",
-          "fqn": "Qatlib.Concepts.ErrorCorrection.Recovery.mem_correctable",
-          "note": "The checked application uses the scalar branch characterization and the actual submodule of errors to close linear combinations for a fixed recovery."
+          "fqn": "Qatlib.Concepts.CodingDecoding.CssRecovery.compiledRecovery_eq_krausMap"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.CodingDecoding.CssRecovery.compiledRecovery_corrects_reference"
+        }
+      ],
+      "rank": "C",
+      "target": "Implement the source relative-sign recovery and §4 recovery, coherent replacement and encoding/decoding as ordered projector-tagging, register measurement, feedback and reset procedures with the stated abstract unitaries."
+    },
+    "math": {
+      "boundary": "For isometric encodings and finite complete recovery and noise families satisfying the scalar-branch criterion, recovery is exact on every operator, including a finite reference. CSS extraction and correction give a restricted construction at distance at least 2t+1 for noise in the span of weight-at-most-t Paulis. The converse from perfect fidelity, the general pairwise criterion, recovery construction and imperfect-fidelity estimates remain open.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.ErrorCorrection.Recovery.recovers"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.ErrorCorrection.Recovery.mem_correctable"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.ErrorCorrection.Recovery.recovers_ref"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.CodingDecoding.CssRecovery.compiledRecovery_corrects_reference"
         }
       ],
       "rank": "C",
       "target": "Exact recovery characterizations for the fixed finite-dimensional operator-ensemble model, code examples and general local-error criteria, pure and entangled worst-case fidelity relations, and independent-noise binomial tail control."
     },
     "resource": {
-      "boundary": "Exact source §5.2 scope must be assessed at trivial logical dimension. These are physical encoding and recovery-representation counts, without elementary gate or scheduling budgets.",
+      "boundary": "No direct proof was identified for the syndrome dimension bound, the concrete recovery operator count, four-qubit impossibility or the nontrivial logical-dimension length bound in §5.2. Counts for CSS extraction concern a different quantity. The printed k=1 boundary has a counterexample.",
       "rank": "D",
       "target": "Physical-qubit size requirements for exact local error correction, including the four-qubit impossibility and the stated lower bound r≥4e+⌈log₂ k⌉, with finite syndrome-space dimensionality and concrete recovery-operator counts."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/physreva.55.900",
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "Take r=3, k=1, e=1 and code span{|000⟩}. The recovery operators R_x=|000⟩⟨x| for the eight standard basis words satisfy ∑ R_x†R_x=I. For every error E, R_x E|000⟩=⟨x|E|000⟩|000⟩, so all branches are scalar on the code as required by Theorem 3.1. The printed inequality would require 3≥4. This does not affect the k=2 four-qubit argument.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c019"
+      ],
+      "classification": "boundary",
+      "id": "e001",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/quant-ph/9604034v1"
+        ],
+        "locator": "§3.1, pp. 10–12, Theorem 3.1 and §5.2, p. 26, Theorem 5.1"
+      },
+      "summary": "Theorem 5.1 needs a nontrivial logical dimension for the stated universal length bound."
+    }
+  ],
   "id": "KnillLaflam96",
   "relations": [
     {
@@ -400,6 +444,36 @@
         "c005"
       ],
       "fqn": "Qatlib.Concepts.ErrorCorrection.Recovery.recovers"
+    },
+    {
+      "claims": [
+        "c009",
+        "c022"
+      ],
+      "fqn": "Qatlib.Concepts.ErrorCorrection.Recovery.recovers_ref",
+      "note": "Under the finite, complete scalar-branch criterion the identity extends to every finite reference. This is the sufficient direction for the perfect case only."
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Concepts.CodingDecoding.CssRecovery.compiledExtraction_branch",
+      "note": "The CSS syndrome measurement and selected Pauli correction implement a restricted instance of the projector and feedback recovery in §4."
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Concepts.CodingDecoding.CssRecovery.compiledRecovery_eq_krausMap",
+      "note": "The CSS syndrome measurement and selected Pauli correction implement a restricted instance of the projector and feedback recovery in §4."
+    },
+    {
+      "claims": [
+        "c012",
+        "c022"
+      ],
+      "fqn": "Qatlib.Concepts.CodingDecoding.CssRecovery.compiledRecovery_corrects_reference",
+      "note": "A restricted implementation at CSS distance ≥2t+1, with an isometric encoding in the code space and a complete noise family in the span of Paulis of weight at most t."
     }
   ],
   "title": "A Theory of Quantum Error-Correcting Codes",

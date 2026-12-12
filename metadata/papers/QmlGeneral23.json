@@ -116,16 +116,42 @@
       "target": "Under the original preparation and conditioning assumptions, establish the reported polynomial-depth constructions for polynomially many inputs and assess the stated polynomial feasibility-search and QCNN logarithmic scaling claims."
     },
     "circuit": {
-      "boundary": "The constructions consume fresh copies of each input state and require classical post-processing to rescale readout values; they are described at polynomial depth for polynomially many inputs, and no device-level or shot-level guarantee is claimed.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Build the source QCNN convolution and measured pooling layers with two-qubit classifier readout, the SWAP-test overlap estimation with one control qubit, and the state-conditioned inverse-preparation word with signed control observable under the stated copy-access model."
+      "boundary": "附录 A 的具体局部操作已有纯态输入下的单控制位 SWAP 读出。混态的 Born 概率扩展、样本选择、QCNN 与附录 B 完整受控字仍缺。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Foundations/TensorRegisters/SwapReadout.lean",
+          "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.actual_born_overlap",
+          "note": "任意有限寄存器的归一化纯态 u、v，实际 H–受控 SWAP–H 两分支 Born 权重差为内积模方。"
+        }
+      ],
+      "rank": "C",
+      "target": "验证 QCNN 池化、附录 A SWAP 估计和附录 B 受控逆制备与读出。"
     },
     "math": {
-      "boundary": "The construction assumes invertible and well-conditioned Gram or cross-overlap matrices and preparable approximants; arbitrary-label fitting is certified only under that model, and the uniform-bound limitation is stated for the family-only form rather than as a claim about all QML models.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Formalize the finite-sample overlap interpolation for polynomially many states, the controlled-readout expectation with classical rescaling, the distinguishability condition, and the limitation of distribution-oblivious uniform generalization bounds at source scope, including explicit counterexamples or repairs to the printed generic conditioning claim."
+      "boundary": "已证有限 Hermitian 迹 Gram 正性、一般两寄存器 SWAP 的迹等式与纯态 SWAP 的实际读出。缺加权插值及泛化结论的合成，交叉重叠 SDP 须修正模型。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/GibbsSource/CkgBounds/ParentResidual.lean",
+          "fqn": "Qatlib.Concepts.GibbsSource.CkgBounds.gramMat_posSemidef",
+          "note": "任意有限复算子族的实 Hilbert–Schmidt Gram 为 PSD。取 Hermitian 密度时可用自伴性消去共轭转置。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/MonteCarloMean/FinDistBounds/ProjectiveMoment.lean",
+          "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.trace_kron_swap",
+          "note": "任意矩阵 A、B 的双寄存器 SWAP 迹为 Tr(AB)，给出混态读出的目标算子等式。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Foundations/TensorRegisters/SwapReadout.lean",
+          "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.actual_born_overlap",
+          "note": "任意有限寄存器的归一化纯态 u、v，实际 H–受控 SWAP–H 两分支 Born 权重差为内积模方。"
+        }
+      ],
+      "rank": "C",
+      "target": "验证条件化迹重叠插值、带符号读出及分布无关的一致泛化界限制。"
     },
     "resource": {
       "boundary": "Keep post-readout rescaling and target precision separate from exact auxiliary-qubit counts.",
@@ -135,11 +161,48 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1038/s41467-024-45882-z",
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "取 U₀=X、U₁=I，输入 |0⟩⟨0|⊗|+⟩⟨+|。Eq. (B11) 在 |0,0⟩、|0,1⟩ 上给出主块 [[0,1/2],[1/2,1/2]]，行列式为 -1/4。真受控酉的 (j,k) 块为 Uⱼ†ρUₖ。有限反例经手算复核。",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c012"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2306.13461v2#page=17"
+        ],
+        "locator": "App. B, PDF pp.17–18, Eqs. (B11), (B15)–(B22)"
+      },
+      "summary": "Eq. (B11) 逐块书写的映射在控制位有相干时不保持正性。后续 Eqs. (B18)–(B22) 可改用真正的受控酉推导。"
+    },
+    {
+      "assessment": {
+        "basis": "输入取 |0⟩、|1⟩ 的密度，近似取 |0⟩、|+⟩ 的密度，得 W=[[1,1/2],[0,1/2]]。WᴴW−I/16 的首对角元为 15/16，行列式为 41/256，故 σ_min(W)>1/4，而 W 非 Hermitian。有限反例经手算复核。",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c013"
+      ],
+      "classification": "counterexample",
+      "id": "e002",
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2306.13461v2#page=11"
+        ],
+        "locator": "§IV.B, Thm. 3, PDF p.11, Eqs. (18)–(23), Algorithm 1"
+      },
+      "summary": "一般交叉重叠矩阵可非 Hermitian。Eq. (22) 的 Loewner 条件与最小奇异值阈值不等价。Eq. (23) 还把题述下界写成了上界。"
+    }
+  ],
   "id": "QmlGeneral23",
   "relations": [
     {
@@ -621,7 +684,29 @@
   },
   "summary": "The paper asks whether the generalization behavior of quantum machine learning models is explained by standard statistical learning theory. Through systematic randomization experiments it shows that state-of-the-art quantum neural networks, including a QCNN trained on ground states of a generalized cluster Hamiltonian with four phase labels, accurately fit random states and random label assignments, so complexity measures such as VC dimension, Rademacher complexity and their uniform relatives cannot account for the observed behavior. It complements these experiments with a theoretical construction: under a distinguishability condition requiring preparable state approximants, efficient computation of cross overlaps, and a well-conditioned cross matrix, polynomially many n-qubit states can be interpolated to arbitrary real labels by a polynomial-depth parameterized quantum circuit built from a SWAP-test-like overlap estimation and a state-conditioned inverse-preparation circuit, with a convex-programming procedure for finding suitable approximants. The conclusion is that good generalization may still occur with few data, but no guarantee can rest on properties of the model family alone.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.GibbsSource.CkgBounds.gramMat_posSemidef",
+      "note": "Eq. (A1) 的有限 Hermitian 迹 Gram 正性。范围不含可逆性或条件数。"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.trace_kron_swap",
+      "note": "双副本混态重叠的 SWAP 算子迹等式。"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.actual_born_overlap",
+      "note": "附录 A 第 4 步在归一化纯态输入下的单次 SWAP 读出。"
+    }
+  ],
   "title": "Understanding quantum machine learning also requires rethinking generalization",
   "venue": "Nature Communications 15, 2277 (2024)",
   "year": "2023"

@@ -61,7 +61,7 @@
       ],
       "id": "c006",
       "locator": "Lemma 6 and its proof, Appendix A (PDF p. 6)",
-      "statement": "Let p : {0,1}^n -> R and h : {0,1}^n -> [-1,1]. If a deterministic algorithm computes h using at most D queries, then |Cov(p, h)| <= (D r / 2) max_i I_i(p), where Cov(p, h) = E[(p - E[p]) h], I_i(p) = E[(p(X) - p(X^i))^2], and r is the range factor appearing in the displayed bound; the proof combines the inequality |Cov(p,h)| <= (1/2) sum_i q_i E[|p(X) - p(X^i)|] from Eq. (6) of [OSSS05] with Cauchy-Schwarz and sum_i q_i <= D."
+      "statement": "Under the uniform measure, let p be real-valued and let h take values in [−1,1]. If a deterministic algorithm computes h with at most D queries, then |Cov(p,h)| ≤ (D/2) sqrt(max_i I_i(p)), where I_i(p) is the mean squared difference under flipping coordinate i. The proof uses the revealment inequality, Cauchy–Schwarz and ∑ᵢ qᵢ ≤ D."
     },
     {
       "aspects": [
@@ -71,7 +71,7 @@
       ],
       "id": "c007",
       "locator": "Theorem 7 and its proof, Appendix A (PDF pp. 6-7)",
-      "statement": "Let n, d >= 1 and let p : {0,1}^n -> [0,1] be a real polynomial of degree d with variance v = Var(p) > 0. Then max_{i in [n]} I_i(p) = Omega(sqrt(v)/d^12). In the proof, z = p - E[p], Dom(f) = {x : |z(x)| >= v/4}, f = 1[z > 0] so that delta >= 3v/4, the approximate-degree bound gives CAdv(f) <= 4 pi^2 d^2 / v, Theorem 2 with epsilon = v/(16 delta) yields a total F with Pr[X in Dom(f), F(X) != f(X)] <= v/16 and an algorithm using D = O(CAdv(f)^3/v^2) = O(d^6/v^5) queries, h = 2F - 1 satisfies Cov(p, h) >= 3v/8, and Lemma 6 gives max_i I_i(p) >= 4 Cov(p,h)^2 / D^2 = Omega(sqrt(v)/d^12). This establishes the bounded-polynomial influence conjecture (Conjecture 1.7 of [AA14]) from Theorem 2."
+      "statement": "For n,d ≥ 1 and a degree-d polynomial p on the Boolean cube with values in [0,1] and variance v > 0, max_i I_i(p) = Ω(v^12/d^12). The promise |p−E[p]| ≥ v/4 has density δ ≥ 3v/4. The sign problem has CAdv(f) ≤ 4π²d²/v. Applying Theorem 2 with ε = v/(16δ) gives a total F with disagreement mass at most v/16 and deterministic query depth D = O(d^6/v^5). For h = 2F−1, Cov(p,h) ≥ 3v/8. Lemma 6 yields max_i I_i(p) ≥ 4 Cov(p,h)^2/D^2 ≥ 9v²/(16D²)."
     },
     {
       "aspects": [
@@ -81,26 +81,21 @@
       ],
       "id": "c008",
       "locator": "Proof of Theorem 2, Section 2 (PDF p. 5), Eqs. (7) and (8)",
-      "statement": "In the query algorithm obtained from Lemma 3, let m(C) = min{delta_0(C), delta_1(C)} over the subcube C of inputs consistent with the answers so far and let e_t be the expected value of m(C_t(X)) after t queries. Lemma 4 supplies a free coordinate with I_i(G|C) = Omega(m(C)^2 / CAdv(f)^2), and the identity I(G|C) - (I(G|C_0) + I(G|C_1))/2 = I_i(G|C) telescopes with Jensen's inequality to give s e_s^2 <= sum_{t=0}^{s-1} e_t^2 <= sum_t E[m(C_t(X))^2] = O(CAdv(f)^2 I(G)) = O(CAdv(f)^3) for s >= 1, hence e_s = O(sqrt(CAdv(f)^3 / s)); taking s = O(CAdv(f)^3/(epsilon delta)^2) makes the fraction of the domain answered incorrectly at most epsilon delta."
+      "statement": "In the query algorithm obtained from Lemma 3, let m(C) = min{delta_0(C), delta_1(C)} over the subcube C of inputs consistent with the answers so far and let e_t be the expected value of m(C_t(X)) after t queries. Lemma 4 supplies a free coordinate with I_i(G|C) = Omega(m(C)^2 / CAdv(f)^2), and the identity I(G|C) - (I(G|C_0) + I(G|C_1))/2 = I_i(G|C) telescopes with Jensen's inequality to give s e_s^2 <= sum_{t=0}^{s-1} e_t^2 <= sum_t E[m(C_t(X))^2] = O(CAdv(f)^2 I(G)) = O(CAdv(f)^3) for s >= 1, hence e_s = O(sqrt(CAdv(f)^3 / s)); taking s = O(CAdv(f)^3/(epsilon delta)^2) makes the incorrect mass in the full cube at most epsilon delta, hence the conditional error on the domain at most epsilon."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "待真实决策树的查询计数与 ε、δ 量词统一；Lean 仅给出条件性的 d⁻¹² 影响下界，未形式化查询上界。",
-      "covered_by": [
-        {
-          "fqn": "Qatlib.Papers.Completion26.influence_bound_of_completion"
-        }
-      ],
+      "boundary": "已证条件性的影响下界。其 D≤Kd⁶/v⁵ 是输入，未从子立方查询策略推出查询次数与错误质量的关系。",
       "rank": "D",
-      "target": "定理 2：D(F) = O(CAdv(f)³/(εδ)²)；推论：使用 O(Q(f)⁶/(εδ)²) 次查询的确定经典模拟。"
+      "target": "在非空承诺域密度 δ、0<ε<1 时核验最坏确定性查询深度 O(CAdv(f)³/(εδ)²)、O(Q(f)⁶/(εδ)²)，以及附录应用的 O(d⁶/v⁵)。"
     },
     "circuit": {
       "rank": "not_applicable",
       "reason": "原文无线路、oracle 或寄存器过程构造；为查询复杂度与立方体上的解析论证。"
     },
     "math": {
-      "boundary": "本地 Lean 已证协方差下界 3v/8（disagreementMass ≤ variance/16）与在引理 6、D ≤ Kd⁶/v⁵ 前提下的 9v¹² ≤ 16K²d¹²I_i；缺定理 2（补全与丢弃域）、引理 4（证书不等式）、ABDK21 的 CAdv 界与引理 6 本身。",
+      "boundary": "对值域在 [0,1] 的 p 和错误质量 ≤v/16 的给定 F，已证协方差 ≥3v/8。再假设 v>0、D≤Kd⁶/v⁵ 及某坐标上的协方差上界，推出 9v¹²≤16K²d¹² Iᵢ。尚缺补全 F、引理 3、4、6、由多项式次数推出 CAdv 的桥接和定理 2 的决策树保证。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.Completion26.covariance_lower_of_completion"
@@ -109,18 +104,17 @@
           "fqn": "Qatlib.Papers.Completion26.influence_bound_of_completion"
         }
       ],
-      "rank": "C+",
-      "target": "验证 Theorem 2 的补全与正确域论证，以及正文引理 3、4 和附录 A 的有界多项式影响定理。"
+      "rank": "C",
+      "target": "核验部分布尔函数的补全与正确域、分数证书和子立方影响界、决策树协方差上界，以及有界 d 次多项式的 Ω(v¹²/d¹²) 影响下界。"
     },
     "resource": {
-      "boundary": "待具体决策树和逐次势累加的形式化；Lean 仅记录条件性的决策树预算假设 D ≤ Kd⁶/v⁵。",
-      "covered_by": [],
+      "boundary": "给定 F 的协方差下界不构造 F。未定义受计数的多数输出决策树，未证明每条路径的查询上限、停止条件及同一费用下的符号输出。",
       "rank": "D",
-      "target": "O(Q(f)⁶/(εδ)²) 确定经典查询数。"
+      "target": "逐次按坐标查询计费，核验 m(C)=0 或已查询 s 次即停止、最多 s 次查询达到所需域内精度，以及符号输出改写不增加查询。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -175,13 +169,16 @@
       "claims": [
         "c007"
       ],
-      "fqn": "Qatlib.Papers.Completion26.covariance_lower_of_completion"
+      "fqn": "Qatlib.Papers.Completion26.covariance_lower_of_completion",
+      "note": "仅证给定错误质量界下的协方差下界。"
     },
     {
       "claims": [
-        "c001"
+        "c001",
+        "c007"
       ],
-      "fqn": "Qatlib.Papers.Completion26.influence_bound_of_completion"
+      "fqn": "Qatlib.Papers.Completion26.influence_bound_of_completion",
+      "note": "附录 A 定理 7 的末步，假设引理 6 所需上界与查询预算。"
     }
   ],
   "title": "A short proof of the Aaronson-Ambainis Conjecture via the completion framework",

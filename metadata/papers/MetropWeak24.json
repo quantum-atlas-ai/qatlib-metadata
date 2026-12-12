@@ -330,9 +330,22 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "原文把 t_mix 当作自由参数，没有给出 poly(n) 混合时间的证明，并自陈该标度并非最优（§2.5）。Lean 侧不存在任何 O(·) 或 poly(n) 陈述，也没有把 g、r、K、τ 与 n、ε 绑定的复杂度模型，渐近维直接成果未开始，评 D。",
-      "rank": "D",
-      "target": "Theorem 6 的参数标度：τ² = O(ε/t_mix)、g = O(n + log t_mix + log 1/ε)、r = O(log β + log κ_H + log t_mix + log 1/ε)、K = t_mix/τ² = O(t_mix²/ε)，总运行时间 K·4g·poly(2^r,n) = O(poly(t_mix,β,κ_H,1/ε,n))，在 t_mix, β, κ_H ≤ poly(n) 时化为 poly(n,1/ε)；以及 §2.1 的 BQPE 费用 g·poly(2^r,n)。"
+      "boundary": "在单步偏差、混合、信道和残差 b 的显式假设下，K 步误差已控制到 2ε+(b+2e⁴τ²)Kτ²。该式给出求 K 所需的累积误差项。尚未从实际过程证明 b 的 g、r 依赖，未选取并取整 K 以取得 O(T²/ε) 步数，亦未证明总时间或谱隙形式。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/MetropWeak24/SamplerImpl/EvolutionError.lean",
+          "fqn": "Qatlib.Papers.MetropWeak24.SamplerImpl.trace_norm_sampler_error_le",
+          "note": "仅为从离散误差求解步数的条件估计，未证明算法运行时间。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/MetropWeak24/SamplerImpl/EvolutionError.lean",
+          "fqn": "Qatlib.Papers.MetropWeak24.SamplerImpl.trace_norm_iterate_sub_evolve_le"
+        }
+      ],
+      "rank": "C",
+      "target": "以混合时间 T 为参数，证明满足 3ε 误差的迭代规模 K、能量估计参数 g 和 r 以及 K·4g·poly(2^r,n) 的多项式界，区分额外快速混合前提。"
     },
     "circuit": {
       "boundary": "原文只下到寄存器/组件级（BQPE 为 g 次标准 QPE，FQPE 由 Hadamard、受控 U 的幂与 QFT 组成），并假设任意 2-qubit 门可精确实现；没有基本门、编译或线路深度账本。Lean 侧只有 BqpeOutcome 分支标签和无约束的 SamplerModel.E，QPE/FBQPE、C、W、两次测量与条件回溯均未形式化，评 D。",
@@ -419,13 +432,14 @@
       "target": "原文核心数学结论：单步信道展开 𝓔[τ] = I + τ²𝓛 + τ⁴𝓙[τ] 且 ‖𝓙[τ]‖⋆ ≤ 4（Theorem 4）；固定点残差 ‖𝓛(ρβ)‖₁ ≤ 2^{−g/10+2n+4} + 40βκ_H·2^{−r}（r ≥ r_βH）；𝓛 的唯一满秩固定点与 lim_{t→∞} e^{t𝓛}(ρ) = ρ_𝓛；以及 K 步误差 ‖𝓔^K(ρ) − ρβ‖₁ ≤ 2ε + (2^{−g/10+2n+4} + 40βκ_H·2^{−r} + 2e⁴τ²)·t_mix(𝓛,ε)（Theorem 6），其支撑为 Lemma 3 的 BQPE 集中界与 Lemma 33–39 的迹范数/σ-范数工具。"
     },
     "resource": {
-      "boundary": "费用口径是 QPE 运行/实现次数，不含 T-count、基本门数、工作量子位数或容错开销，也未展开 4g 因子的组合结构。Lean 侧没有任何 QPE 调用计数、K/g/r 费用账本或复杂度模型，资源维直接成果未开始，评 D。",
+      "boundary": "已有条件迭代误差界，未形式化分支调用账本。原文每次正向 U 含两次增强估计，Reject 还执行 U†。尚未证明按正逆同价时各路径分别耗 2g 或 4g 次标准估计、K 步至多 4gK 次及其费用。",
+      "covered_by": [],
       "rank": "D",
-      "target": "按原文自身单位计费：每次 BQPE 为 g 次标准 QPE，单次 QPE 费用记作 poly(2^r,n)；每次迭代含两次 QPE 施用，K 步总费用 K·4g·poly(2^r,n)，在 τ²、g、r 的上述取值下为 O(poly(t_mix,β,κ_H,1/ε,n))。"
+      "target": "以标准 QPE 或其逆为单位，核对一次增强估计的 g 次调用、两次正向估计与条件回溯、K 步最坏调用数及对应模拟成本。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

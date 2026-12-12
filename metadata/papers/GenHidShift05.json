@@ -85,26 +85,34 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The source's only complexity assertion is 'time poly(log N)' (abstract and Theorem 3); no query or gate budget is printed, and the k oracle evaluations are accounted for under resource. Nothing in the pinned tree bounds the running time, the number of trials, or the growth of k: the only atTop results are the eventual reciprocal-log-log lower bound on the totient ratio and on the unit-relation probability of the single-copy readout, which quantify a limitation of that readout rather than the algorithm's cost. The two genuinely asymptotic steps, the o(1) divisor-sum estimate behind the Appendix variance bound and the poly(log N) bookkeeping for integer programming, gate synthesis and verification, are unproved, so the dimension is applicable but its direct result has not been started.",
-      "covered_by": [
-        {
-          "fqn": "Qatlib.Papers.GenHidShift05.FourierLimits.SingleCopyFourier.measure_relation_power_width"
-        },
-        {
-          "fqn": "Qatlib.Papers.GenHidShift05.FourierLimits.InvertibleReadout.totient_ratio_eventually_lower"
-        }
-      ],
+      "boundary": "有整数格投影与同余可解性结果，未建立格基位长、定维整数规划、二分枚举与相干采样的执行时间，也未合成随 k 变化的总成本。",
+      "covered_by": [],
       "rank": "D",
-      "target": "Theorem 3: for every fixed epsilon > 0 and every M >= N^epsilon, a quantum oracle algorithm recovers the hidden shift s in time poly(log N) in the source arithmetic/oracle model, with k = max(ceil(1/epsilon),3) copies and the reduced domain M' = floor(N^(1/k)) <= M; the discussion also extends this to epsilon decreasing very slowly with N through Lenstra's 2^O(k^3) and Kannan's 2^O(k log k) integer-programming costs."
+      "target": "对固定 ε>0、M≥N^ε，在源预言机与算术模型中以 poly(log N) 时间求移位，并核对 k 缓慢增长时的维度代价。"
     },
     "circuit": {
-      "boundary": "Component-level circuit semantics are formalized: the reversible value oracle and its unitarity, the exact one-query state preparation together with its reduced mixture and Born probability 1/N, the k-copy Fourier unitary with exact block entries, uniform frequency marginal and zero entries across distinct frequencies, the finite solution-fibre vectors with their normalization and empty-fibre vanishing, and the PGM frame, support projector and inverse-square-root sandwich evaluated on the actual queried ensemble. Not formalized are the Naimark extension and its output measurement, the coherent approximate sampler and its fidelity bound, uniform initialization gates, the label-register measurement, and any gate-level synthesis, so the construction is not assembled into a circuit. The disagreement between the printed Eq. (23) coefficient and the Eqs. (13)-(24) scale is carried as errata e002 and e003.",
+      "boundary": "已证可逆值查询与约化态、独立副本、第二寄存器 Fourier 块、解纤维展开、实际系综上 PGM 滤波及支持投影。没有空纤维兼容的酉扩张、相干枚举及逆采样、近似误差和最终标签判决。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.GenHidShift05.ShiftPgm.OraclePreparation.valueOracle_unitary"
         },
         {
           "fqn": "Qatlib.Papers.GenHidShift05.ShiftPgm.OraclePreparation.source_preparation"
+        },
+        {
+          "fqn": "Qatlib.Papers.GenHidShift05.ShiftPgm.OraclePreparation.prepare_copies"
+        },
+        {
+          "fqn": "Qatlib.Papers.GenHidShift05.ShiftPgm.FourierTarget.source_fourier_blocks"
+        },
+        {
+          "fqn": "Qatlib.Papers.GenHidShift05.ShiftPgm.SolutionBlocks.fourierCopies_eq_solutionExpansion"
+        },
+        {
+          "fqn": "Qatlib.Papers.GenHidShift05.pgm_actual_support"
+        },
+        {
+          "fqn": "Qatlib.Papers.GenHidShift05.source_pgm_sandwich"
         },
         {
           "fqn": "Qatlib.Papers.GenHidShift05.ShiftPgm.PrepTarget.prepared_mixture"
@@ -116,16 +124,7 @@
           "fqn": "Qatlib.Papers.GenHidShift05.ShiftPgm.FourierDensity.fourierCopies_apply"
         },
         {
-          "fqn": "Qatlib.Papers.GenHidShift05.ShiftPgm.FourierTarget.source_fourier_blocks"
-        },
-        {
-          "fqn": "Qatlib.Papers.GenHidShift05.ShiftPgm.SolutionBlocks.fourierCopies_eq_solutionExpansion"
-        },
-        {
           "fqn": "Qatlib.Papers.GenHidShift05.ShiftPgm.SolutionBlocks.solutionVector_normalized"
-        },
-        {
-          "fqn": "Qatlib.Papers.GenHidShift05.pgm_actual_support"
         },
         {
           "fqn": "Qatlib.Papers.GenHidShift05.source_pgm_support"
@@ -134,41 +133,35 @@
           "fqn": "Qatlib.Papers.GenHidShift05.pgm_filter_expansion"
         },
         {
-          "fqn": "Qatlib.Papers.GenHidShift05.source_pgm_sandwich"
-        },
-        {
           "fqn": "Qatlib.Papers.GenHidShift05.ShiftPgm.FourierTarget.source_matrix_fibres"
         }
       ],
-      "rank": "D",
-      "target": "The Section 3 construction on k = max(ceil(1/epsilon),3) copies: one oracle query followed by forgetting the f-output to prepare rho_s = (1/N) sum_z |phi_{zs}><phi_{zs}|; the k-fold Fourier transform of the second register giving the block decomposition of rho-tilde; the Naimark (Neumark) implementation of the support-square-root PGM, namely an inverse coherent fibre sampler followed by the complete measurement on the label register; and the reversible enumeration plus uniform superposition of the short solution list produced by fixed-dimension integer programming."
+      "rank": "C",
+      "target": "从均匀叠加经 f 求值、舍弃输出与多份 Fourier 变换得到频率块，利用相干纤维采样的逆操作和标签读出实现近似平方根测量。"
     },
     "math": {
-      "boundary": "Lemma 4 is complete: the modular dot-product homomorphism has image N/g and homogeneous fibre N^(k-1)*g, a fibre over w is nonempty exactly when g = gcd(b_1,...,b_k,N) divides w, and the underlying integer-lattice bijection is proved. The exact mean M^k/N and the exact second-moment identity sum_{x,w} eta^2 = sum_{b,c} N^(k-1)*gcd(b-c,N) are proved, together with the lower bound E[eta^2] >= mu + M^k(M^k-1)/N^2, the finite Chebyshev and Alon-Spencer counting inequalities, the good-set partition, the generic finite-space PGM success bounds, and the numeric endpoint 0.0747 < 1 - 3*pi^2/32. Missing are the divisor-sum upper bound on the variance (pi^2/6 + o(1)), the two tail estimates Pr(eta >= 5) <= pi^2/96 and Pr(eta = 0) <= pi^2/12, their assembly into Lemma 2, the derivation of the Eq. (15) success formula from the actual hidden-shift measurement, the integer-programming solution sampler, and the algorithm of Theorem 3. The multi-copy frame-scale mismatch in the printed Eqs. (23)-(24) is carried as errata e002 and e003.",
+      "boundary": "已证关系事件概率 M/N、满宽单位元事件的渐近下界、模方程可解性和计数、精确一二阶矩恒等式、有限尾界与条件 PGM 界。仍缺约数和上界、好纤维概率下界 1−3π²/32+o(1) 的合成，以及从实际测量导出 (15)、(33) 和最终判决成功率。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.GenHidShift05.MainResults.card_dot_eq_zero"
+          "fqn": "Qatlib.Papers.GenHidShift05.FourierLimits.SingleCopyFourier.measure_relation"
+        },
+        {
+          "fqn": "Qatlib.Papers.GenHidShift05.FourierLimits.InvertibleReadout.measure_unit_relation_eventually_lower"
+        },
+        {
+          "fqn": "Qatlib.Papers.GenHidShift05.FourierLimits.SingleCopyFourier.measure_relation_power_width"
         },
         {
           "fqn": "Qatlib.Papers.GenHidShift05.MainResults.card_dot_eq_of_dvd"
         },
         {
-          "fqn": "Qatlib.Papers.GenHidShift05.MainResults.card_range_dotHom"
-        },
-        {
           "fqn": "Qatlib.Papers.GenHidShift05.FiberGeometry.mod_solvable_iff_dvd"
-        },
-        {
-          "fqn": "Qatlib.Papers.GenHidShift05.FiberGeometry.exists_int_solution_iff_dvd"
         },
         {
           "fqn": "Qatlib.Papers.GenHidShift05.FiberStats.mean_eq"
         },
         {
           "fqn": "Qatlib.Papers.GenHidShift05.MainResults.sum_sq_solCount_eq_gcd"
-        },
-        {
-          "fqn": "Qatlib.Papers.GenHidShift05.MainResults.sum_sq_solCount_eq_pair_card"
         },
         {
           "fqn": "Qatlib.Papers.GenHidShift05.FiberStats.secondMoment_ge"
@@ -180,46 +173,67 @@
           "fqn": "Qatlib.Papers.GenHidShift05.FiberStats.card_pos_mul_sq_ge"
         },
         {
+          "fqn": "Qatlib.Papers.GenHidShift05.fiber_pgm_success_ge"
+        },
+        {
+          "fqn": "Qatlib.Papers.GenHidShift05.fiber_pgm_success_le_min"
+        },
+        {
+          "fqn": "Qatlib.Papers.GenHidShift05.pgm_actual_support"
+        },
+        {
+          "fqn": "Qatlib.Papers.GenHidShift05.source_pgm_sandwich"
+        },
+        {
+          "fqn": "Qatlib.Papers.GenHidShift05.MainResults.card_dot_eq_zero"
+        },
+        {
+          "fqn": "Qatlib.Papers.GenHidShift05.MainResults.card_range_dotHom"
+        },
+        {
+          "fqn": "Qatlib.Papers.GenHidShift05.FiberGeometry.exists_int_solution_iff_dvd"
+        },
+        {
+          "fqn": "Qatlib.Papers.GenHidShift05.MainResults.sum_sq_solCount_eq_pair_card"
+        },
+        {
           "fqn": "Qatlib.Papers.GenHidShift05.FiberStats.card_good_eq"
         },
         {
           "fqn": "Qatlib.Papers.GenHidShift05.FiberStats.constant_gt"
         },
         {
-          "fqn": "Qatlib.Papers.GenHidShift05.fiber_pgm_success_ge"
-        },
-        {
           "fqn": "Qatlib.Papers.GenHidShift05.fiber_pgm_success_le"
-        },
-        {
-          "fqn": "Qatlib.Papers.GenHidShift05.fiber_pgm_success_le_min"
         }
       ],
-      "rank": "C+",
-      "target": "For fixed integer k >= 3, M = floor(N^(1/k)) and sufficiently large N, with x in (Z_N)^k and w in Z_N uniform and independent: the exact mean and second moment of the fibre count eta_w^x and the constant lower bound Pr(1 <= eta <= 4) >= 1 - 3*pi^2/32 of Lemma 2; the PGM success expression P = (1/(M^k N^(k+1))) sum_x (sum_w sqrt(eta_w^x))^2 with alpha*beta^2*N/M^k <= P <= min(1, M^k/N) of Lemma 1; the nonempty-fibre-iff-divisibility criterion and the solution count N^(k-1)*gcd(b_1,...,b_k,N) of Lemma 4; and the resulting poly(log N) recovery of Theorem 3."
+      "rank": "C",
+      "target": "核验单份 Fourier 判读概率、模线性方程纤维基数、固定 k≥3 与 M=⌊N^(1/k)⌋ 的好纤维概率，以及实际平方根测量的常数成功保证。"
     },
     "resource": {
-      "boundary": "The query side is proved: a single preparation performs exactly one evaluation of f, and a batch of k independent preparations records exactly k value queries, including the empty batch, starting from the stated uniform product inputs. Everything else that the paper's poly(log N) claim needs is outside this count and unformalized: uniform initialization gates, the Fourier transforms, the PGM and sampler gates, candidate verification, amplification over independent trials, and the total time and gate budget. The dimension is applicable but its direct resource accounting has not been started.",
+      "boundary": "已在有限加法标签编码、给定均匀输入与单射首行下，证明逐份一次求值、任意 k 份共 k 次且舍弃标签得到独立副本。未显式接入任意有限标签的编码与约化域参数，未构造并数出 (36)–(39) 的 2k 条约束。此数仅计制备查询，不计总运行时间或重复试验。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.GenHidShift05.ShiftPgm.OraclePreparation.prepare_copies"
-        },
-        {
-          "fqn": "Qatlib.Papers.GenHidShift05.ShiftPgm.OraclePreparation.batch_count"
+          "fqn": "Qatlib.Papers.GenHidShift05.ShiftPgm.OraclePreparation.source_rows"
         },
         {
           "fqn": "Qatlib.Papers.GenHidShift05.ShiftPgm.OraclePreparation.preparation_count"
         },
         {
+          "fqn": "Qatlib.Papers.GenHidShift05.ShiftPgm.OraclePreparation.batch_count"
+        },
+        {
+          "fqn": "Qatlib.Papers.GenHidShift05.ShiftPgm.OraclePreparation.prepare_copies"
+        },
+        {
           "fqn": "Qatlib.Papers.GenHidShift05.ShiftPgm.PrepTarget.prepared_copies"
         }
       ],
-      "rank": "D",
-      "target": "Section 3 together with the proof of Theorem 3: the source charges one coherent evaluation of f to each prepared copy of the hidden-shift state, so one measurement trial on k = max(ceil(1/epsilon),3) copies uses exactly k evaluations of f."
+      "rank": "B",
+      "target": "对一次态制备批次，k=max{⌈1/ε⌉,3} 份隐藏移位态共使用 k 次 f 求值。另核对固定维整数规划的 k 个变量与 2k 条约束。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1145/1283383.1283515",

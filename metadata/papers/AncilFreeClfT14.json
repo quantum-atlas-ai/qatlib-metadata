@@ -570,12 +570,24 @@
       "target": "核对复杂度口径：Theorem 5.16 的 O(log(1/M))；Lemma 5.8 的每输出 O(1/M²)；Theorem 5.18、Prop 5.21、5.22 的整体 O(log(1/M)) 加每输出 O(1)；Theorem 6.2 关于 n 的位长的期望多项式时间；Lemma 8.6 关于 a≥1、固定 b>0 的统一 O(a)；Prop 8.11 的期望 O(polylog(1/ε))（p.9–11、15–19）。"
     },
     "circuit": {
-      "boundary": "仅 CoreModel 提供 SynthesisGate（H|S|T|Tdag）、tCount = word.countP (g==T || g==Tdag) 与 tCount_T_Tdag。没有门词求值到 2×2 矩阵、没有 U ↦ 门词的综合函数（原文引用 [10] 的 exact synthesis）、没有综合线路的误差或 T-count 定理；LegacyRefute 的 freeCount73/freeCount97 只说明任意自由 TCount 不满足 2k−2/2k 与 2k−1/2k+1 公式。因此没有任何线路级结论被证明。符号门词的门种计数与实际矩阵语义、合成互通仍待证。已有从实际候选矩阵到原容差的算子范数桥，仍需真实 Clifford+T 求值、综合后的矩阵等式和模相位分支。",
-      "rank": "D",
-      "target": "按 Algorithm 7.6 步骤 3（p.14）与 Algorithm 9.8/9.9（p.20–21）把形式 (12)/(29) 的 U=[[u,-t†],[t,u†]] 综合成实际单量子比特 Clifford+T 门词（门集 {H,S,T,T†}，T-count 为词中 T 门数），并在指定 θ,ε 上验证 (10)/(28) 的算子范数误差（Definition 7.1 p.12、Lemma 9.6 p.20）。"
+      "boundary": "共享结果对充分小的正容差给出 SU(2) 上真实 H、T、T⁷ 词的算子范数逼近，覆盖 Rz 的存在性子目标。候选 UT 矩阵也已有误差判据。未证论文算法输出的词求值、精确综合、模相位选择或最小 T 数。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/UnbiasedBases/ThreeBasis/SolovayKitaevCount.lean",
+          "fqn": "Qatlib.Concepts.UnbiasedBases.ThreeBasis.QuantumInfo.SU2.exists_word_approx_polylog"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AncilFreeClfT14/MainResults/RotationError.lean",
+          "fqn": "Qatlib.Papers.AncilFreeClfT14.MainResults.rz_error_le_iff"
+        }
+      ],
+      "rank": "C",
+      "target": "核对单比特 Clifford+T 门词实现 (10) 的容差，并验证由格点候选到 Alg. 7.6 和 Algs. 9.8–9.9 输出的无辅助比特综合与误差保证。"
     },
     "math": {
-      "boundary": "已完整证明 Lemma 5.5（equivalent）与 Lemma E.1(a)(b)(c)（full）；Lemma 6.1 仅证原嵌入 ξ≥0，Lemma 7.5 仅证 u∈D；Lemma A.8 仅对参数化 shift 成立；Prop 5.13 的 gridImageEquiv 只在两个实矩阵行列式非零时成立，未从 FormGridOperator.bullet 导出 Gb=G•；Prop 4.5 只证解集有限（intervalFinite），weak45 的 cost≡0 是自由字段。核心正确性/最优性/近优、几何 step lemma（A.5）以及 Lemma 5.11/5.16/5.17/5.18/5.21–5.24 全部未证。反例 bad84/bad85/bad88/bad513/badA4/badA9/legacy72False/legacy96False 只否定错误形式化，不计覆盖。RectangleGrid 已给有限矩形格点集合及成员充要；仍需实际枚举费用、完整范数求解和最优性联结。§7 Eqs. (10)–(14) 的标准 L2 算子误差及实部约束等价已经核验。",
+      "boundary": "已证两陪集分解、矩形格点成员充要和不交性、UT 候选的算子误差与归一化下的半平面充要条件，以及附录 E 的标量估计。一般凸集枚举、范数方程求解和合成最优性未闭合。",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -598,12 +610,27 @@
           "fqn": "Qatlib.Papers.AncilFreeClfT14.MainResults.Legacy.intervalFinite"
         },
         {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AncilFreeClfT14/MainResults/RectangleGrid.lean",
+          "fqn": "Qatlib.Papers.AncilFreeClfT14.MainResults.mem_rectangle_grid"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AncilFreeClfT14/MainResults/RectangleGrid.lean",
+          "fqn": "Qatlib.Papers.AncilFreeClfT14.MainResults.rectangle_coset_grids_disjoint"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AncilFreeClfT14/MainResults/RotationError.lean",
+          "fqn": "Qatlib.Papers.AncilFreeClfT14.MainResults.rz_error_le_iff"
+        },
+        {
           "coverage": "restricted",
           "fqn": "Qatlib.Papers.AncilFreeClfT14.MainResults.rz_error_sq"
         }
       ],
       "rank": "C",
-      "target": "核对原文核心数学目标：Lemma 5.5 的 Z[ω] 两分坐标刻画（p.5）；Lemma 6.1/7.5 的正性与闭单位盘必要条件（p.11、13）；Prop 5.13 对 special grid operator 的像等价（p.8）；Lemma A.8 的 Shift 不变量（p.25）；以及 §5 格点枚举与 §8–9 最优/近优合成的正确性论证。"
+      "target": "证明格点分解与枚举、双嵌入和范数方程条件、旋转逼近误差、精确及模相位算法的正确性和最优性。"
     },
     "resource": {
       "boundary": "freeNatMin 对任意 TCount : CliffordTOp → ℕ 在自由矩阵模型上取最小，weakProp910 的自由 ops 恒为 0、自由 alg 取 Rz θ 本身；这些是经典选择而非源费用。freeCount73/freeCount97 明确任意自由 TCount 可违反 2k−2/2k 与 2k−1/2k+1。tCount 只在字面词上计数，尚无综合线路、最小性证明、oracle 模型或期望/最坏情形费用。故本维目标已确认但直接证明尚未开始。尚缺门数与原分母指数的真实关联、计费枚举以及期望和最坏界的源实例化。",
@@ -612,7 +639,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -1080,20 +1107,6 @@
       ],
       "id": "s051",
       "statement": "The T-count of the two-letter Clifford+T word [T, Tdag] is 2."
-    },
-    {
-      "aspects": [
-        "math"
-      ],
-      "id": "s052",
-      "statement": "For real θ and ε with 0 ≤ ε, and any UT-form U with u,t ∈ ℂ and |u|² + |t|² = 1, the operator-norm bound ‖Rz(θ) − U.mat‖ ≤ ε holds if and only if 1 − ε²/2 ≤ Re(u · conj(e^{−iθ/2}))."
-    },
-    {
-      "aspects": [
-        "math"
-      ],
-      "id": "s053",
-      "statement": "For real θ and any UT-form U with u,t ∈ ℂ, ‖Rz(θ) − U.mat‖² = |u − e^{−iθ/2}|² + |t|²."
     },
     {
       "aspects": [
@@ -1604,14 +1617,18 @@
       "fqn": "Qatlib.Papers.AncilFreeClfT14.MainResults.rectangular_grid_point_iff"
     },
     {
-      "claims": [],
+      "claims": [
+        "c050"
+      ],
       "fqn": "Qatlib.Papers.AncilFreeClfT14.MainResults.rz_error_le_iff",
-      "supplemental": "s052"
+      "note": "The normalized UT matrix yields the tolerance equivalence in (13) for ε ≥ 0."
     },
     {
-      "claims": [],
+      "claims": [
+        "c050"
+      ],
       "fqn": "Qatlib.Papers.AncilFreeClfT14.MainResults.rz_error_sq",
-      "supplemental": "s053"
+      "note": "The first squared-error identity before (13) holds even without the ring condition."
     },
     {
       "claims": [],

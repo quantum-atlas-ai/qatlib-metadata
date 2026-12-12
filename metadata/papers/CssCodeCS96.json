@@ -16,7 +16,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "resource"
       ],
       "id": "c002",
       "locator": "Section II–III, PDF pp.5,7–8, Eqs.(1),(3),(4),(8),(9): seven-qubit example",
@@ -32,7 +33,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "resource"
       ],
       "id": "c004",
       "locator": "Section III, PDF pp.6–7: nested-code dimension and rate",
@@ -72,7 +74,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c009",
       "locator": "Theorem 1, PDF pp.11–13: correction of arbitrary supported decoherence",
@@ -88,7 +91,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic"
       ],
       "id": "c011",
       "locator": "Lemma 3, PDF pp.13–14, Eqs.(23)–(26): uniform-incidence Gilbert–Varshamov argument",
@@ -104,7 +108,8 @@
     },
     {
       "aspects": [
-        "asymptotic"
+        "asymptotic",
+        "resource"
       ],
       "id": "c013",
       "locator": "Section V, PDF p.15, Eq.(30), and abstract: asymptotic quantum code existence",
@@ -139,12 +144,26 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "本次固定版本未定位任何二元熵 H₂、GV 渐近极限或信道容量界的 Lean 声明；weak_self_dual_rate 只给出有限代数恒等式 encodedQubits=n−2k、rate=(n−2k)/n，不含 H₂ 与 n→∞ 极限；rep_params、hamParams、steane_params 只是有限族的精确码参数，不构成率界。该维目标已确认，直接证明尚未开始，故记 D。待完成：Eq.(23)–(26) 的渐近计数、弱自对偶族计数与 §VI 容量界。",
-      "rank": "D",
-      "target": "§V–VI 与摘要的渐近目标：弱自对偶塔 ⟨1ⁿ⟩⊆C⊆C⊥ 经 Gilbert–Varshamov 计数给出量子码率 R=(n−2k)/n ≥ 1−2H₂(d/n)，取 t≈d/2 得 1−2H₂(2t/n)（n→∞）；以及 §VI 的 Holevo 界 1−H₂(2p/3) 与纠缠传输界 H₂(1/2+√(p(1−p)))（p<1/2）对渐近率的约束。"
+      "boundary": "已有任意 n 的低权向量计数、均匀关联族的有限 GV 存在判据和 n−2k 逻辑位数。未得到实际弱自对偶族的关联数与熵尾界，故未推出 1−2H₂(2t/n) 规模保证或 §VI 上界。",
+      "covered_by": [
+        {
+          "file": "Qatlib/Papers/CssCodeCS96/Existence/GVCount.lean",
+          "fqn": "Qatlib.Papers.CssCodeCS96.Existence.card_low_weight_le"
+        },
+        {
+          "file": "Qatlib/Papers/CssCodeCS96/Existence/GVCount.lean",
+          "fqn": "Qatlib.Papers.CssCodeCS96.Existence.gv_finite_count"
+        },
+        {
+          "file": "Qatlib/Papers/CssCodeCS96/Construction/NestedRate.lean",
+          "fqn": "Qatlib.Papers.CssCodeCS96.Construction.weak_self_dual_rate"
+        }
+      ],
+      "rank": "C",
+      "target": "量子纠错编码中，考察固定相对纠错半径 t/n 时每个物理量子位能承载的逻辑量子位数，及噪声信道上的传输率上界。"
     },
     "circuit": {
-      "boundary": "仅密度级语义：recoveryChannel 以 CSS syndrome 投影求和后接 Pauli 修正给出 CPTP 映射，steane_cert/cert_density 证明其在权 ≤t 的 Pauli 错误上恢复码字密度。未构造编码酉 Q、两段 R_f/R_p 的辅助寄存器记录、基变换共轭或任何门分解，也未覆盖任意退相干通道。待通用嵌套源态的两步执行与纠错合流。",
+      "boundary": "Steane 实例和带解码证书的密度矩阵级 Pauli 恢复已证，未构造一般嵌套编码、两个辅助寄存器及任意环境的相干恢复。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -159,29 +178,29 @@
           "note": "recoveryChannel 在纯码字与权 ≤1 Pauli 错误上返回原密度；不确定义编码酉 Q 或门词。"
         },
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Concepts/ErrorCorrection/Recovery/Certified.lean",
           "fqn": "Qatlib.Concepts.ErrorCorrection.Recovery.cert_density",
-          "note": "任意码与解码器证书下的密度级恢复，仍是 Pauli 错误与纯码字输入，不含环境/辅助寄存器记录。"
+          "note": "Shared result. Only the part described in the dimension boundary is used."
         }
       ],
       "rank": "C",
-      "target": "§II 与 §IV 的寄存器过程：编码为 H_{2^k}→H_{2^n} 的酉映射 Q；纠错先对 C₁ 做经典比特纠错并将错误 e 记入辅助寄存器 A（R_f），再换到 |s_w⟩ 表象对 C₂⊥ 做第二次经典纠错并将翻转位记入 A′（R_p），最终 R=R_p R_f 与退相干 D 无关。"
+      "target": "编码并按 R_f、换基、R_p 的顺序恢复，在 A 和 A′ 留下错误记录，使恢复与退相干方式无关。"
     },
     "math": {
-      "boundary": "已闭合：Eq.(2) 字符态按 C₁⊥ 商标签良定义（character_label_eq、quotient_state_mk）、商标签态标准正交（quotient_state_inner）、C₂⊥/C₁⊥ 标签数恰为 2^(dim C₁−dim C₂)（character_quotient_card，需 C₂≤C₁）、对偶维数 dim C⊥=n−dim C（classical_dual_finrank）；任意实际嵌套码的字符态落在 CSS 码空间（nested_character_mem），商标签态张成整个码空间（code_character_span），物理位 n、逻辑位 dim C₁−dim C₂、率 (dim C₁−dim C₂)/n（nested_code_qubits、nested_code_rate）；[7,4,3] Hamming/Steane 实例的参数与权 ≤1 Pauli 恢复（steane_params、steane_recovers）；Lemma 1 在显式 wt(E)<d(C⊥) 前提下的形式（projection_surjective_of_dual_weight）与 Lemma 3 的有限双计数（gv_finite_count）。未闭合：Theorem 1 的一般任意支撑退相干 D（Eq.(14)）及“恢复与 D 无关、末态为逻辑态⊗环境/辅助态”的算子级表述（cert_density 只覆盖 Pauli 错误与纯码字输入，且未覆盖任意 CPTP 环境）；一般 Lemma 2 的受限字符和与 2^(−wt(E)) 因子；c010 的局域信息隐藏；§VI Eq.(32) 由单比特保真度 F 推 n 比特多项式下界的一般形式。",
+      "boundary": "商标签的正交性、码空间张成与维数、低权投影、有限计数及七位码的 Pauli 恢复已有证明。仍缺一般退相干与环境的算子级恢复、受限字符和、弱自对偶族与保真度推论。",
       "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/CssCodeCS96/Construction/CharacterQuotient.lean",
+          "fqn": "Qatlib.Papers.CssCodeCS96.Construction.quotient_state_inner",
+          "note": "商标签振幅态标准正交：同一标签内积为 1，不同标签为 0。"
+        },
         {
           "coverage": "full",
           "file": "Qatlib/Papers/CssCodeCS96/Construction/CharacterSpan.lean",
           "fqn": "Qatlib.Papers.CssCodeCS96.Construction.code_character_span",
           "note": "任意实际 C₂⊆C₁ 下，Eq.(2) 的商标签字符态张成整个 CSS 码空间（Submodule.span = ⊤），即码空间维数为 2^(dim C₁−dim C₂)。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/CssCodeCS96/Construction/NestedRate.lean",
-          "fqn": "Qatlib.Papers.CssCodeCS96.Construction.nested_character_mem",
-          "note": "每个 w∈C₂⊥ 的字符态属于 nestedCss 的码空间；不给出张成性与维数计数。"
         },
         {
           "coverage": "restricted",
@@ -191,33 +210,9 @@
         },
         {
           "coverage": "restricted",
-          "file": "Qatlib/Papers/CssCodeCS96/Construction/CharacterQuotient.lean",
-          "fqn": "Qatlib.Papers.CssCodeCS96.Construction.quotient_state_inner",
-          "note": "商标签振幅态标准正交：同一标签内积为 1，不同标签为 0。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/CssCodeCS96/Construction/CharacterQuotient.lean",
-          "fqn": "Qatlib.Papers.CssCodeCS96.Construction.classical_dual_finrank",
-          "note": "二元字的点积正交给出 dim C⊥ = n − dim C，即 Eq.(2) 商化的对偶维数前提。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/CssCodeCS96/Construction/NestedRate.lean",
-          "fqn": "Qatlib.Papers.CssCodeCS96.Construction.nested_code_qubits",
-          "note": "任意嵌套码：物理位 n、逻辑位 dim C₁−dim C₂、码空间维数 2^(dim C₁−dim C₂)。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/CssCodeCS96/Construction/NestedRate.lean",
-          "fqn": "Qatlib.Papers.CssCodeCS96.Construction.nested_code_rate",
-          "note": "同一 CSS 数据的精确率 (dim C₁−dim C₂)/n。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/CssCodeCS96/Construction/Steane.lean",
-          "fqn": "Qatlib.Papers.CssCodeCS96.Construction.steane_params",
-          "note": "[7,1,3] 实例：7 物理位编码 1 逻辑位、CSS 距离 3。"
+          "file": "Qatlib/Papers/CssCodeCS96/Correction/Projection.lean",
+          "fqn": "Qatlib.Papers.CssCodeCS96.Correction.projection_surjective_of_dual_weight",
+          "note": "Lemma 1 的显式形式：把证明首句隐含的 wt(E)<d(C⊥) 列入假设后的坐标投影满射。"
         },
         {
           "coverage": "restricted",
@@ -227,28 +222,22 @@
         },
         {
           "coverage": "restricted",
-          "file": "Qatlib/Papers/CssCodeCS96/Correction/Projection.lean",
-          "fqn": "Qatlib.Papers.CssCodeCS96.Correction.projection_surjective_of_dual_weight",
-          "note": "Lemma 1 的显式形式：把证明首句隐含的 wt(E)<d(C⊥) 列入假设后的坐标投影满射。"
-        },
-        {
-          "coverage": "restricted",
           "file": "Qatlib/Papers/CssCodeCS96/Existence/GVCount.lean",
           "fqn": "Qatlib.Papers.CssCodeCS96.Existence.gv_finite_count",
           "note": "Lemma 3 的有限双计数形式（一致关联 W 与低权向量计数），不含 Eq.(23)–(26) 的 (2ⁿ−1)W=(2ᵏ−1)|Φ| 恒等式与渐近极限。"
         },
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Concepts/ErrorCorrection/Recovery/Certified.lean",
           "fqn": "Qatlib.Concepts.ErrorCorrection.Recovery.cert_density",
-          "note": "任意 CssData+DecoderCert：2t+1≤cssDistance 时权 ≤t 的 Pauli 错误作用于纯码字后由 recoveryChannel 复原，是密度级接口而非法定任意退相干。"
+          "note": "Shared result. Only the part described in the dimension boundary is used."
         }
       ],
-      "rank": "C+",
-      "target": "固定 quant-ph/9512032v2 §II–III 的 CSS 嵌套码构造（C₂⊂C₁⊂F₂ⁿ；字符态 Eq.(2)；C₂⊥/C₁⊥ 的商标签、正交归一与码维数 2^(dim C₁−dim C₂)；率 (dim C₁−dim C₂)/n；Hadamard 基 Eq.(5)–(9)）与 §IV Theorem 1（C₁、C₂⊥ 均为 [n,n−k,d] 时 Q_{C₁,C₂} 纠正支持在至多 t=⌊(d−1)/2⌋ 个量子比特上的任意退相干），连同 Lemma 1–3。"
+      "rank": "C",
+      "target": "建立嵌套 CSS 码的正交基与维数，证明一般支撑上任意退相干的恢复及良码族存在。"
     },
     "resource": {
-      "boundary": "原 §II–III 和 §V 的有限位数口径已闭合。任意实际嵌套码的物理位为 n、逻辑位为 dim C₁−dim C₂、码空间维数为对应的二次幂、物理码率按同一数据计算（nested_code_qubits、nested_code_rate）；弱自对偶布局 dim C₁=n−k、dim C₂=k 下给出经典码率、冗余 k/n 与量子码率 (n−2k)/n（weak_self_dual_rate）；Hamming/Steane 七物理位编码一逻辑位与 [n+1,1,n+1] 重复码、[2^m−1,2^m−1−m,3] Hamming 族的精确参数已有证据。§V 的渐近码族存在性按 asymptotic 维核验（记 D）。",
+      "boundary": "任意嵌套码已证逻辑位差、维数与有限率，七位码编码一位，给定 dim C₁=n−k、dim C₂=k 时得到 n−2k。还未证明满足所需距离与纠错保证的族达到文中的冗余 k/n≤H₂(d/n)。",
       "covered_by": [
         {
           "coverage": "full",
@@ -275,30 +264,20 @@
           "note": "七比特编码一逻辑位且 CSS 距离 3 的精确物理/逻辑口径。"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/CssCodeCS96/Construction/Repetition.lean",
-          "fqn": "Qatlib.Papers.CssCodeCS96.Construction.rep_params",
-          "note": "[n+1,1,n+1] 重复码的任意长度物理/逻辑比特与距离。"
+          "file": "Qatlib/Papers/CssCodeCS96/Construction/Steane.lean",
+          "fqn": "Qatlib.Papers.CssCodeCS96.Construction.steane_recovers"
         },
         {
-          "coverage": "generalization",
-          "file": "Qatlib/Papers/CssCodeCS96/Construction/Hamming.lean",
-          "fqn": "Qatlib.Papers.CssCodeCS96.Construction.hamParams",
-          "note": "[2^m−1,2^m−1−m,3] Hamming 族，严格推广原文 [7,4,3] 例。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Concepts/ErrorCorrection/CssBuild/Classical.lean",
-          "fqn": "Qatlib.Concepts.ErrorCorrection.CssBuild.dim_add_rank",
-          "note": "任意经典校验码的维数-冗余恒等式 codeDim + rank h = n，是码率计数的公共前提。"
+          "file": "Qatlib/Papers/CssCodeCS96/Existence/GVCount.lean",
+          "fqn": "Qatlib.Papers.CssCodeCS96.Existence.gv_finite_count"
         }
       ],
-      "rank": "A",
-      "target": "证明源任意嵌套 CSS 码的物理/逻辑量子位与码率、Hamming 7→1 实例，以及弱自对偶族的有限经典冗余与量子码率。"
+      "rank": "C",
+      "target": "计算 n 个物理量子位上的逻辑位数、七位码用量和弱自对偶码冗余，并核对给定纠错要求下可实现的编码开销。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/physreva.54.1098",

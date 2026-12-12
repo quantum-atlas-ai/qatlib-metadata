@@ -80,7 +80,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic"
       ],
       "id": "c021",
       "kind": "lemma",
@@ -147,7 +148,7 @@
       ],
       "id": "c028",
       "locator": "Appendix B, Eq. (B.2)",
-      "statement": "For the periodic second-derivative spectral matrix D_n^{(2)} of (4.59) with n ≥ 4, the inverse is given entrywise by [(D_n^{(2)})^{-1}]_{k,k} = -1/((k-⌊n/2⌋)π)^2 for k ∈ [n+1]_0 \\ {⌊n/2⌋}, and [(D_n^{(2)})^{-1}]_{⌊n/2⌋,k} = 1/((k-⌊n/2⌋)π)^2 for every k ∈ [n+1]_0; in particular the centre row of the inverse is the all-ones row."
+      "statement": "(B.2) gives the noncentral diagonal inverse entries −1/((k−⌊n/2⌋)π)^2 and the central-row off-diagonal entries 1/((k−⌊n/2⌋)π)^2. As printed, the latter formula quantifies over all k and has a zero denominator at k = ⌊n/2⌋. The central entry is 1, as follows from (4.59) and is used in (B.3)."
     },
     {
       "aspects": [
@@ -211,9 +212,23 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已确认原文提出该维目标；库内没有 QLSA、块编码或 Hamiltonian simulation 的复杂度推导，也没有 d、n、ε 的规模函数或大 O/Õ 渐近陈述，尚无任何渐近证据。",
-      "rank": "D",
-      "target": "定理 1 的运行时间 Õ(d^{6.5} log^{4.5}(|d^{2k+1}u/dx^{2k+1}|/ε)·√(log[d⁴ log³(|d^{2k+1}u/dx^{2k+1}|/ε)/ε]))（式 3.1）随 d 与 log(1/ε) 的标度；定理 2 的总复杂度 ((d‖A‖_Σ)/(C‖A‖_*)+q d²)·poly(log(g′/(gε)))（式 4.1）随 d、‖A‖、q 的标度；以及引理 2/3 的 κ = O(n²)、O(d n²) 与引理 5/6 的 O(d log n log log n)。计算模型为量子线路加 QLSA/谱方法，规模变量为 d、n、ε。"
+      "boundary": "在实际周期谱矩阵上，已证 n≥4 时算子范数至多 (2n)^(5/2)，且最小奇异值至少 1/√2。这个随 n 的界是定理 2 谱条件数分析的一项具体前置。多维条件数、非周期分支、QLSA 总复杂度以及定理 1 的网格和误差渐近关系仍缺。",
+      "covered_by": [
+        {
+          "coverage": "full",
+          "file": "Qatlib/Papers/QuantumPDE20/MainResults/PeriodicSpectralBound.lean",
+          "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.lemma7_sigmaMax",
+          "note": "(4.61) 的周期谱矩阵上界，n≥4。"
+        },
+        {
+          "coverage": "full",
+          "file": "Qatlib/Papers/QuantumPDE20/MainResults/PeriodicSpectralBound.lean",
+          "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.lemma7_sigmaMin",
+          "note": "由周期矩阵作用的范数下界得到 (4.61) 的最小奇异值界。"
+        }
+      ],
+      "rank": "C-",
+      "target": "定理 1 的运行时间 Õ(d^{6.5} log^{4.5}(|d^{2k+1}u/dx^{2k+1}|/ε)·√(log[d⁴ log³(|d^{2k+1}u/dx^{2k+1}|/ε)/ε]))（式 3.1）随 d 与 log(1/ε) 的标度；定理 2 的总复杂度 ((d‖A‖_Σ)/(C‖A‖_*)+q d²)·poly(log(g′/(gε)))（式 4.1）随 d、‖A‖、q 的标度；以及引理 2/3 的 κ = O(n²)、O(d n²) 与引理 5/6 的 O(d log n log log n)。计算模型为量子线路加 QLSA/谱方法，规模变量为 d、n、ε。 §4.3 引理 7 另给周期谱矩阵的规模依赖奇异值界，用于定理 2 的条件数分析。"
     },
     "circuit": {
       "boundary": "已确认原文提出该维目标；库内只有经典矩阵 D_n^(2) 及其逆与范数结果，没有门词、oracle 接口、寄存器过程或 QSFT/QCT 的组合语义，线路维无任何 Lean 证据。",
@@ -221,7 +236,7 @@
       "target": "§4 的线路构造：量子平移 Fourier 变换 QSFT（引理 5，式 4.13/4.14，门数 O(log n log log n)、d 维 O(d log n log log n)）；量子余弦变换 QCT（引理 6，式 4.22/4.23）；以及引理 11 的状态制备线路，含 oracle O_f、O_x 的接口与 |B⟩ 的制备（门与查询 O(q d² log n log log n)）。"
     },
     "math": {
-      "boundary": "已形式化的是周期谱矩阵 D_n^(2) 的显式逆（B.2）、(B.1)/(B.3)/(B.4) 的行和与 Frobenius 范数界，引理 7 的 σ_max ≤ (2n)^{5/2}、σ_min ≥ 1/√2（n ≥ 4），以及引理 9 抽象张量模态条件数比这一局部代数部分。缺口：引理 2/3 的 κ = O(n²)、O(d n²)，引理 4 的 FDM 截断误差，引理 8 的非周期 (4.60) 奇异值界，引理 10 与推论 1 的具体条件数界，以及定理 1/2 的端到端误差、成功概率与自适应阶 k(ε)；定理 2 的插值节点误差与状态制备未形式化。",
+      "boundary": "覆盖周期谱矩阵的显式逆与引理 7 的奇异值界。式 (B.2) 的逆矩阵中心对角元为 1。张量模态声明限定为非负标量模态，并以最小正模态为分母。引理 9 的一般矩阵断言有反例。引理 2–4、8、10、推论 1 的具体算子界，以及定理 1–2 的端到端误差、成功概率与参数选择待证。",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -258,6 +273,18 @@
           "file": "Qatlib/Papers/QuantumPDE20/MainResults/TensorGap.lean",
           "fqn": "Qatlib.Papers.QuantumPDE20.tensor_mode_condition_bound",
           "note": "张量模态幅度比 ≤ d·M/δ，支撑引理 9 的 κ_L ≤ (Σ s_j^max)/(Σ s_j^min) 抽象条件数估计。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumPDE20/MainResults/PeriodicSpectralBound.lean",
+          "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.periodicSecondDerivativeInv_center_center",
+          "note": "固定版 (B.2) 漏写的中心对角元。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumPDE20/MainResults/PeriodicSpectralBound.lean",
+          "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.periodicSecondDerivativeInv_center_off",
+          "note": "固定版 (B.2) 的中心行非中心列公式。"
         }
       ],
       "rank": "C",
@@ -270,7 +297,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -295,6 +322,56 @@
         "locator": "§3.3 Lemma 4 (data/papers/261.md line 319); cf. §3.2 Lemma 2 (line 187) and §3.4 \"k = c n^{2/3}\" (line 387)"
       },
       "summary": "Lemma 4 的假设写成 k < (6/π²)^{1/3} n^{3/2}，但其证明直接调用 Lemma 2 的 λ₁ = Θ(1/n²)，而 Lemma 2 及其证明 (3.27) 只在 k < (6/π²)^{1/3} n^{2/3} 时成立；§3.4 也明确取 k = c n^{2/3}（c = (6/π²)^{1/3}）。故 Lemma 4 陈述中的指数 n^{3/2} 与证明及全文用法不一致，应为 n^{2/3}。"
+    },
+    {
+      "assessment": {
+        "basis": "Take M₁ = diag(2,4) and M₂ = [−1]. Their exact minimum/maximum singular values are (2,4) and (1,1). The Kronecker sum is diag(1,3), with condition number 3 > 5/3. No conclusion about the specific matrices of Corollary 1 is drawn from this example.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c023"
+      ],
+      "classification": "counterexample",
+      "id": "e002",
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2002.07868v2#page=22"
+        ],
+        "locator": "§4.3, Lemma 9, Eqs. (4.63)–(4.70), PDF pp. 22–23"
+      },
+      "summary": "The condition-number bound (4.65) fails for general square matrices, even for invertible Hermitian diagonal factors with invertible Kronecker sum."
+    },
+    {
+      "assessment": {
+        "basis": "At k = ⌊n/2⌋ the printed denominator is zero. By (4.59), the matrix sends the central basis vector to itself, as does its inverse. The term 1 in (B.3) agrees with this correction.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c028"
+      ],
+      "classification": "typo",
+      "id": "e003",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/QuantumPDE20/MainResults/PeriodicSpectralBound.lean",
+          "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.periodicSecondDerivative_mul_inv"
+        },
+        {
+          "file": "Qatlib/Papers/QuantumPDE20/MainResults/PeriodicSpectralBound.lean",
+          "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.periodicSecondDerivativeInv_center_center"
+        },
+        {
+          "file": "Qatlib/Papers/QuantumPDE20/MainResults/PeriodicSpectralBound.lean",
+          "fqn": "Qatlib.Papers.QuantumPDE20.MainResults.periodicSecondDerivativeInv_center_off"
+        }
+      ],
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2002.07868v2#page=38"
+        ],
+        "locator": "Appendix B, Eqs. (B.2)–(B.3), PDF p. 38"
+      },
+      "summary": "The second formula of (B.2) must exclude the center column. The central diagonal entry of the inverse is 1."
     }
   ],
   "id": "QuantumPDE20",

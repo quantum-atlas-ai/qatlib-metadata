@@ -260,8 +260,28 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Lean 侧只有 def IsQuasiPolySize 以及 QuantumAlgorithm.queries/runtime、SignCircuit.size/depth 三个字段；没有任何 O/Omega/polylog 形式的定理，没有 c*log s 的底数约定，没有 m 与 N1=2N*m、N2=N'+2^{(log N)^c} 的实例化，也没有把电路规模上界与优势界联系起来的命题。该维仍为结构性定义，速率桥尚未开始。",
-      "rank": "D",
+      "boundary": "在 N = 2ⁿ、n ≥ 1 的查询模型中，同一算法族恰作一次 XOR 查询，以相位回踢实现原查询，接受概率优势至少 1/(96 ln N)。这是定理 1.1 量子侧的常数查询保证。尚未将全寄存器矩阵分解为 O(log N) 个普通门，也未证明经典电路优势上界和定理 1.2、1.3 的放大与填充界。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/BQPvsPHRaz18/OracleSep/OneQuery.lean",
+          "fqn": "Qatlib.Papers.BQPvsPHRaz18.OracleSep.source_xor_word_one_query",
+          "note": "对任意 n，实际 XOR 词为酉且恰有一次输入查询。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BQPvsPHRaz18/OracleSep/OneQuery.lean",
+          "fqn": "Qatlib.Papers.BQPvsPHRaz18.OracleSep.source_xor_run",
+          "note": "答案位取 |−⟩ 时，该词的运行等于相位查询词的运行张量 |−⟩。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/BQPvsPHRaz18/OracleSep/OneQuery.lean",
+          "fqn": "Qatlib.Papers.BQPvsPHRaz18.OracleSep.source_query_acceptance_gap",
+          "note": "n ≥ 1 时，实际 Born 接受概率的两分布均值差至少为 ε/4，其中 ε = 1/(24 ln N)。"
+        }
+      ],
+      "rank": "C-",
       "target": "原文该维目标：以 N（及 N1=2N*m、N2=N'+2^{(log N)^c}）为规模变量，给出 Theorem 1.1 的 O(log N) 时间与 Omega(1/log N) 优势、quasipoly(N) 大小/常数深度电路的 polylog(N)/sqrt(N) 优势上界；Theorem 1.2 的 polylog(N1) 查询与时间、1-2^{-polylog(N1)} 成功概率及同一电路上界；Theorem 1.3 的单查询 O(log N2) 时间、1-2^{-(log N2)^{Omega(1)}} 成功概率与 2^{-(log N2)^{Omega(1)}} 电路上界；Claim 8.1 的 O(m) 查询/O(m log N) 时间（m=32*ln(1/delta)/eps^2=polylog(N)）。"
     },
     "circuit": {
@@ -292,7 +312,7 @@
       "target": "原文该维目标：3.2 节的输入查询 U_z（|i,w> -> z_i|i,w>，i 属于 [2N]，w 为不参与查询的工作寄存器）；2.2/6 节引用的 AA15 单查询 Forrelation 过程（接受概率 (1+phi)/2，由 O(log N) 个门实现 Hadamard 变换）；8.3 节的张量积查询 U_z=U_{z^(1)} otimes ... otimes U_{z^(m)}；经典侧为无界扇入 AND/OR、单输出、size=门数、depth=最长路径的布尔电路类，及其多线性延拓 Eq.(4) 与 Claim 7.3 的限制构造。"
     },
     "math": {
-      "boundary": "已证（Public 5c88a0b7）：SourceModel 固定全部定义；FiniteMean 与 Concepts 层 UniformMean 证明 Claim 6.1 的有限与任意有限核零均值；GaussianScore 证明 Claim 4.1(1) 单点交叉矩、协方差半正定与 Claim 6.2 的 eps 均值；RoundingSign/ConditionalRounding 证明 4.2 节条件符号期望、式 (2) 的乘积到积分桥以及修正/锁定编码分布相等；CubeBound 证明 Claim 5.1；ClippingScore/ScoreExpectations 证明 Claim 6.3、Cor 6.4 的得分与仿射均值差。缺口：Claim 4.1(2)-(4) 的 k!N^{-k/2} 矩界、Claim 5.2-5.3 的高斯尾与截断传播、Lemma 7.1 的 Tal 尾界、Claim 7.2-7.3 的随机限制、Theorem 7.4 的 t=sqrt(N) 随机游走、Corollary 7.5、Claim 8.1-8.4、Theorem 1.1-1.3 与附录 A 的 oracle 构造均无 Lean 声明。",
+      "boundary": "已证有限符号均匀均值、交叉协方差、高斯与舍入得分、立方体取值界和特定得分函数的截断误差。实际单查询词给出接受概率差至少 ε/4，±1 得分差至少 ε/2。尚缺一般高阶矩与截断界、随机限制和游走的经典电路下界、放大及附录 A 的预言机构造。",
       "covered_by": [
         {
           "coverage": "full",
@@ -333,31 +353,57 @@
           "coverage": "partial_support",
           "fqn": "Qatlib.Papers.BQPvsPHRaz18.OracleSep.affine_score_gap",
           "note": "Corollary 6.4 at the affine (1+phi)/2 level gives the eps/4 mean gap."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/BQPvsPHRaz18/OracleSep/OneQuery.lean",
+          "fqn": "Qatlib.Papers.BQPvsPHRaz18.OracleSep.source_query_acceptance_gap",
+          "note": "n ≥ 1 时，实际 Born 接受概率的两分布均值差至少为 ε/4，其中 ε = 1/(24 ln N)。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/BQPvsPHRaz18/OracleSep/OneQuery.lean",
+          "fqn": "Qatlib.Papers.BQPvsPHRaz18.OracleSep.source_query_signed_gap",
+          "note": "将输出编码为 ±1 时，期望差的绝对值至少为 ε/2。"
         }
       ],
       "rank": "C-",
       "target": "原文该维目标：对 n 属于 N、N=2^n、eps=1/(24 ln N)，构造 G'（R^{2N} 上零均值、协方差 eps*[[I,H],[H,I]]，H_ij=(-1)^{<i,j>}/sqrt(N)）、经逐坐标 trnc 与独立舍入得到的 D，以及 D1=D^{otimes m}、D0=prod_j D；证明 Claim 4.1 的四条矩界、Claim 5.1-5.3 的多线性延拓界与 4N^{-2}/8N^{-2} 截断误差、Claim 6.1-6.4 的得分期望 0、eps、>=eps/2 与算法存在、Lemma 7.1、Claim 7.2-7.3、Theorem 7.4、Corollary 7.5、Claim 8.1-8.4，以及 Theorem 1.1-1.3 与 Corollary 1.4-1.6。"
     },
     "resource": {
-      "boundary": "固定 12-13 页的量子词在 Boolean XOR 查询模型中使用 1 次查询，另计三层与输入无关的全寄存器矩阵门；原文 O(log N) 的普通门时间分解仍开放。Claim 8.1 的顺序重复与 Chernoff 计费、Claim 8.3 的 padding 与 m 个非纠缠副本的张量积计数、AC0/PH 资源桥均无 Lean 声明。",
+      "boundary": "定理 1.1 的量子算法和推论 6.4 的单次查询已有实际计数。XOR 词在 |−⟩ 答案位上实现相位查询，另有三个输入无关的矩阵门。普通门时间、主张 8.1 的顺序重复、主张 8.3 的张量积访问和经典电路费用仍待核算。",
       "covered_by": [
         {
-          "coverage": "partial_support",
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/BQPvsPHRaz18/OracleSep/OneQuery.lean",
           "fqn": "Qatlib.Papers.BQPvsPHRaz18.OracleSep.source_xor_word_one_query",
-          "note": "Query count 1 is fixed; no ordinary-gate time bound is present."
+          "note": "对任意 n，实际 XOR 词为酉且恰有一次输入查询。"
         },
         {
           "coverage": "partial_support",
+          "file": "Qatlib/Papers/BQPvsPHRaz18/OracleSep/OneQuery.lean",
+          "fqn": "Qatlib.Papers.BQPvsPHRaz18.OracleSep.source_xor_run",
+          "note": "答案位取 |−⟩ 时，该词的运行等于相位查询词的运行张量 |−⟩。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/BQPvsPHRaz18/OracleSep/OneQuery.lean",
           "fqn": "Qatlib.Papers.BQPvsPHRaz18.OracleSep.source_xor_layer_count",
-          "note": "GateCount 3 records the three matrix layers, not an O(log N) gate decomposition."
+          "note": "三个全寄存器矩阵门不提供普通门的时间界。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/BQPvsPHRaz18/OracleSep/OneQuery.lean",
+          "fqn": "Qatlib.Papers.BQPvsPHRaz18.OracleSep.source_query_signed_gap",
+          "note": "将输出编码为 ±1 时，期望差的绝对值至少为 ε/2。"
         }
       ],
-      "rank": "D",
+      "rank": "C",
       "target": "原文该维目标与计费口径：oracle 调用以对 U_z 的查询次数计（Theorem 1.1 与 1.3 为 1 次；Theorem 1.2 为 m=32*ln(1/delta)/eps^2=polylog(N) 次；Claim 8.1 为 O(m) 次；Claim 8.3 为 1 次），时间以基本门/算术步计（O(log N)、O(m log N)、polylog(N)），电路费用以门数与深度计（quasipoly(N) 门、常数深度；附录 A 中 PH 机器对应 quasipoly 电路）。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -874,9 +920,11 @@
     },
     {
       "claims": [
+        "c003",
         "c014"
       ],
-      "fqn": "Qatlib.Papers.BQPvsPHRaz18.OracleSep.source_query_acceptance_gap"
+      "fqn": "Qatlib.Papers.BQPvsPHRaz18.OracleSep.source_query_acceptance_gap",
+      "note": "定理 1.1 第一部分中实际接受概率的优势下界，未包含基本门时间。"
     },
     {
       "claims": [

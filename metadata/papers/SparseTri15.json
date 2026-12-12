@@ -121,6 +121,15 @@
       "id": "c012",
       "locator": "§1, Our results (paragraph following Theorem 1)",
       "statement": "Whenever m = n^{2−c} for a constant c > 0 — in particular for m ≈ n^{1.99} — triangle finding can be solved with Õ(n^{5/4−ε}) queries for some constant ε > 0 depending on c. At m ≈ n² the bound specializes to the dense Õ(n^{5/4}) bound, and for m ≲ n^{7/6} the algorithm gives the same O(n + √(nm)) bound as Buhrman et al., which it improves upon whenever m ≳ n^{7/6}."
+    },
+    {
+      "aspects": [
+        "circuit"
+      ],
+      "id": "c013",
+      "kind": "circuit",
+      "locator": "§2.1, p. 4, adjacency oracle O_G",
+      "statement": "The graph oracle preserves the unordered edge address and workspace, and XORs the adjacency bit into the answer bit."
     }
   ],
   "coverage_claims": {
@@ -150,14 +159,16 @@
       "target": "按边密度分段给出三角查找的查询复杂度：m ≤ n^{7/6} 时为 O(n+√(nm))，随后各段为 Õ(n m^{1/14})、Õ(n^{1/6} m^{2/3})、Õ(n^{23/30} m^{4/15})、Õ(n^{59/60} m^{2/15})。"
     },
     "circuit": {
-      "boundary": "仅证明了邻接查询在边标签上是对合置换（XOR 型 oracle）；量子计数、量子枚举与 Johnson 游走的具体线路未形式化。",
+      "boundary": "仅凭直接的 oracle 实例跨过 D。对任意图和辅助标签，edgeQuery 保留无序边地址和辅助标签并按邻接位异或，已证为对合。尚未在本文电路中连接相干线性延拓、计数、枚举和游走。",
       "covered_by": [
         {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SparseTri15/SparseTriangle.lean",
           "fqn": "Qatlib.Papers.SparseTri15.edge_query_involutive"
         }
       ],
-      "rank": "D+",
-      "target": "邻接 oracle 及分类、计数与游走步骤所对应的量子线路。"
+      "rank": "C-",
+      "target": "验证 §2.1 邻接查询在地址、回答位和辅助寄存器上的作用，并接到分类、枚举与 Johnson 游走。"
     },
     "math": {
       "boundary": "度数阈值判别、握手计数界与三角形计数等价性已证；量子计数、量子枚举与 Johnson 游走等子程序的正确性仍作为外部前提，未在本库中形式化。",
@@ -176,61 +187,43 @@
       "target": "按度数阈值把顶点划分为高集 V_h^d = {deg ≥ (9/10)n^d} 与低集 V_l^d = {deg ≤ (11/10)n^d}，由边数导出 |V_h^d| = O(m/n^d)，并据此把三角形检测分解为四种低/高顶点组合。"
     },
     "resource": {
-      "boundary": "在标记比例下界与 setup/update/check 成本给定的前提下证明了若干查询上界（Johnson 费用单调性、全顶点搜索、幅放大边搜索）；这些单步成本本身尚未证明。",
+      "boundary": "跨过 D 的依据是命题 3.7 的条件费用推导。握手界给高集规模，m>0 时给定两次搜索和放大的合计输入界，可推出 n+√(κm²/threshold)，全顶点时为 n+√(nm)。分类的根式乘积也已化简。Johnson 引理仅传递已知费用界，缺实际查询程序、标记率、单步计费、失败放大与 m=0 分支。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.SparseTri15.johnson_cost_le_of_marked_fraction"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SparseTri15/SparseTriangle.lean",
+          "fqn": "Qatlib.Papers.SparseTri15.high_card_mul_cutoff_le"
         },
         {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SparseTri15/SparseTriangle.lean",
+          "fqn": "Qatlib.Papers.SparseTri15.amplified_edge_search_le"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SparseTri15/SparseTriangle.lean",
           "fqn": "Qatlib.Papers.SparseTri15.all_vertex_search_le"
         },
         {
-          "fqn": "Qatlib.Papers.SparseTri15.amplified_edge_search_le"
-        }
-      ],
-      "rank": "D+",
-      "target": "分类、标记检查、Johnson 游走与幅放大各步骤的查询计数，以及在给定标记比例与单步成本下的费用界。"
-    }
-  },
-  "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
-    "status": "reviewed"
-  },
-  "errata": [
-    {
-      "assessment": {
-        "basis": "The old known-mistakes record m001 (source_defect_confirmed, pinned to arXiv:1507.06878v1 with sha256 9e95b124b239aac4838b014ce064cd56493314b593df90379a2f1cb61d7d30df) records the printed factor and its basis. No local transcription of the paper exists in this workspace, so this review could not re-derive the printed formula from the source text and the status stays documented rather than confirmed.",
-        "status": "documented"
-      },
-      "claims": [
-        "c001",
-        "c002"
-      ],
-      "classification": "typo",
-      "id": "e001",
-      "lean_evidence": [
-        {
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/SparseTri15/SparseTriangle.lean",
           "fqn": "Qatlib.Papers.SparseTri15.degree_partition_search_factors"
         },
         {
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/SparseTri15/SparseTriangle.lean",
-          "fqn": "Qatlib.Papers.SparseTri15.sparse_exponents_le_first"
+          "fqn": "Qatlib.Papers.SparseTri15.johnson_cost_le_of_marked_fraction"
         }
       ],
-      "repair": {
-        "status": "unrepaired"
-      },
-      "source": {
-        "evidence_urls": [
-          "https://arxiv.org/pdf/1507.06878v1",
-          "https://arxiv.org/abs/1507.06878v1"
-        ],
-        "locator": "Proposition 3.1 and its proof, p. 7; Theorem 1 proof, pp. 11-12 (arXiv:1507.06878v1)"
-      },
-      "summary": "Proposition 3.1 prints the high-degree search factor as n^(1-d) m in soft-O notation, while substituting the bound on the number of high-degree vertices into the two search factors of the proof gives n^(1-d) sqrt(m), the expression used in the proof of Theorem 1; for m >= 1 the printed factor is only a looser upper bound, so the asserted final query exponent uses the sharper proof expression."
+      "rank": "C-",
+      "target": "以 O_G 调用为单位，核对分类、游走的准备更新检查、边与顶点搜索及放大后的查询费用。"
     }
-  ],
+  },
+  "coverage_review": {
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
+    "status": "reviewed"
+  },
+  "errata": [],
   "id": "SparseTri15",
   "relations": [],
   "source": {
@@ -244,21 +237,27 @@
   "theorem_bindings": [
     {
       "claims": [
-        "c002"
+        "c002",
+        "c011"
       ],
-      "fqn": "Qatlib.Papers.SparseTri15.all_vertex_search_le"
+      "fqn": "Qatlib.Papers.SparseTri15.all_vertex_search_le",
+      "note": "Conditional m>0 calculation for the first density range. No query algorithm is constructed."
     },
     {
       "claims": [
-        "c002"
+        "c002",
+        "c010"
       ],
-      "fqn": "Qatlib.Papers.SparseTri15.amplified_edge_search_le"
+      "fqn": "Qatlib.Papers.SparseTri15.amplified_edge_search_le",
+      "note": "Conditional cost after substituting the bound on the high set. Requires the amplified search cost for m>0."
     },
     {
       "claims": [
-        "c002"
+        "c002",
+        "c003"
       ],
-      "fqn": "Qatlib.Papers.SparseTri15.degree_partition_search_factors"
+      "fqn": "Qatlib.Papers.SparseTri15.degree_partition_search_factors",
+      "note": "Algebraic simplification of the two classification factors only."
     },
     {
       "claims": [
@@ -268,9 +267,10 @@
     },
     {
       "claims": [
-        "c001"
+        "c013"
       ],
-      "fqn": "Qatlib.Papers.SparseTri15.edge_query_involutive"
+      "fqn": "Qatlib.Papers.SparseTri15.edge_query_involutive",
+      "note": "Basis-label involution for the adjacency oracle. It makes no assertion about degree estimates."
     },
     {
       "claims": [

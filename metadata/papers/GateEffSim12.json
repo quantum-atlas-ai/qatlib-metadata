@@ -177,61 +177,55 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "ε 标度只以带统一常数的有限深度界出现：最坏界按 k'log m 计费，期望界按理想平均 Hamming 权 μ 计费。T、G、空间三条主渐近仍是未证陈述（c001 无绑定），精度与截断参数的取舍链、以及 e001 的截尾平方根修正均未形式化。",
+      "boundary": "已证给定深度与继续概率质量后的误差传播。未从压缩算法导出深度、截断权、纠错开销或按 T、G、‖H‖ 计的复杂度界。",
+      "rank": "D",
+      "target": "在驱动演化以 G 个门达到 1/T 精度的条件下，常数误差仿真的离散查询为 O(T log T/log log T)，一、二比特门为 O(TG log T + T log³(‖H‖T))，附加空间为 O(log³(‖H‖T))。另核分半 O(k log m) 和截断参数对总误差的依赖。"
+    },
+    "circuit": {
+      "boundary": "已证明相容的计算基分支筛选在压缩前后逐步及多步可交换，注入时该分支概率保持。尚未实例化低权间隔编码、相干制备及其逆、秩一投影、分支反馈、溢出与门级查询。",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/GateEffSim12/MainResults/ErrorBounds.lean",
-          "fqn": "Qatlib.Papers.GateEffSim12.MainResults.ErrorBounds.theorem_5_4",
-          "note": "最坏情形误差的 `ε' + εk'log m` 标度被证为存在常数 c 的形式。"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GateEffSim12/MainResults/ErrorFreeMeasurement.lean",
+          "fqn": "Qatlib.Papers.GateEffSim12.MainResults.ErrorFreeMeasurement.compress_applyStep",
+          "note": "c015 的单次相容分支筛选。"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/GateEffSim12/MainResults/ErrorBounds.lean",
-          "fqn": "Qatlib.Papers.GateEffSim12.MainResults.ErrorBounds.theorem_5_5",
-          "note": "期望深度改进后的 `ε' + εlog m` 标度被证，前提是 `εk'log m ≤ 1`。"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GateEffSim12/MainResults/ErrorFreeMeasurement.lean",
+          "fqn": "Qatlib.Papers.GateEffSim12.MainResults.ErrorFreeMeasurement.runSteps_compress",
+          "note": "c015 的固定选择子序列传递。"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/GateEffSim12/MeasureError/DepthBudget.lean",
-          "fqn": "Qatlib.Papers.GateEffSim12.MeasureError.DepthBudget.worst_depth_error_le",
-          "note": "深度 `K ≤ 1+2kL` 时总误差 `≤ ε₀+2ε(1+2kL)`，给出按位数上限计费的有限深度界。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/GateEffSim12/MeasureError/DepthBudget.lean",
-          "fqn": "Qatlib.Papers.GateEffSim12.MeasureError.DepthBudget.expected_depth_error_le",
-          "note": "按理想平均权 μ 计费时总误差 `≤ ε₀+2ε(1+2Lμ)`，给出期望深度界的常数形式。"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GateEffSim12/MainResults/ErrorFreeMeasurement.lean",
+          "fqn": "Qatlib.Papers.GateEffSim12.MainResults.ErrorFreeMeasurement.theorem_5_3",
+          "note": "c004 补充注入编码下的分支概率相等。"
         }
       ],
       "rank": "C",
-      "target": "核对随精度 ε、Hamming 权上限 k'、层数 log m 与时长 T 的标度：Thm 5.4 的 O(ε' + εk'log m)、Thm 5.5 在 εk'log m ≤ 1 下的 O(ε' + εlog m)，以及 Thm 3.2/§6 的 O(T log T/log log T) 次 query、O(TG log T + T log³(‖H‖T)) 门与 O(log³(‖H‖T)) ancilla。"
-    },
-    "circuit": {
-      "boundary": "库中只有寄存器层/幅度层语义：`compress`/`applyStep` 是幅度层 instrument，`SplitCircuit` 的 `LocalGate` 仅 perm/add 且 `lemma_5_1` 无证明；没有门级语义、编译正确性或寄存器组合定理，也没有 Alg. 5.2 的门级实现。",
-      "rank": "D",
-      "target": "原文门级构造：fractional-query gadget（pp.5-6）、几何态 φ_q 制备 Eq.(10)-(13)（p.8）、B→C 清理（pp.10-12）、压缩相位/query/driver 词（p.12）、递归测量 Alg. 5.2（p.16）与 Lemma 5.1 的分半线路（p.15, Eq.(25)）。"
+      "target": "实现分数查询、几何态制备、B 到 C 清理、压缩查询和驱动，并通过可逆分半与递归测量恢复控制位。"
     },
     "math": {
-      "boundary": "仅 Thm 5.3（在注入编码与逐层 zero-set 相容假设下）、Thm 5.4/5.5（以步算符迹范数接近、K≤k'log m、继续质量预算等为假设）与 Eq.(41)-(44) 的记录距离恒等式有机器证明；Thm 3.2、Thm 4.3、Lemma 5.1 仍是 Prop 值定义，压缩测量词、截断误差和平均 Hamming 权推导尚未接线，且 e001 指出截尾的 ε 级迹距离界不成立。",
+      "boundary": "注入编码、初态一致、每一步选择子相容时，已证压缩前后该分支的幅度与概率匹配。已证经典量子记录距离分解，并在给定初态误差、收缩、步误差及深度或继续质量预算时给出递推界。尚缺具体制备、分半和完整测量树与这些前提的衔接，以及相干截尾的平方根误差修正。",
       "covered_by": [
         {
-          "coverage": "equivalent",
+          "coverage": "restricted",
           "file": "Qatlib/Papers/GateEffSim12/MainResults/ErrorFreeMeasurement.lean",
           "fqn": "Qatlib.Papers.GateEffSim12.MainResults.ErrorFreeMeasurement.theorem_5_3",
-          "note": "在注入 `enc`、`compress enc ψ = φ` 与 `selB i (enc x) = selX i x` 下证明 `compress (runSteps selX K ψ) = runSteps selB K φ` 且输出概率相等；U_n 制备、truncation 与 overflow 被抽象为 `applyStep`/`sel`，只覆盖理想低权模型。"
+          "note": "相容的对角选择子序列保持幅度与概率。没有构造式 (38) 的实际投影。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/GateEffSim12/MainResults/ErrorBounds.lean",
           "fqn": "Qatlib.Papers.GateEffSim12.MainResults.ErrorBounds.theorem_5_4",
-          "note": "由步算符 `traceNorm(stepU−stepC) ≤ 2ε‖·‖`、初态迹距 ≤ ε' 与 `K ≤ k'log m` 推出 `∃c>0, D ≤ c(ε' + εk'log m)`；步算符与步数界来自假设而非构造。"
+          "note": "由步算符 `traceNorm(stepU−stepC) ≤ 2ε‖·‖`、初态迹距 ≤ ε' 与 `K ≤ k'log m` 推出 `∃c>0, D ≤ c(ε' + εk'log m)`。步算符与步数界来自假设而非构造。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/GateEffSim12/MainResults/ErrorBounds.lean",
           "fqn": "Qatlib.Papers.GateEffSim12.MainResults.ErrorBounds.theorem_5_5",
-          "note": "在继续质量 `Σ‖cont‖ ≤ 1+4β²m`、`β²m ≤ 1`、`εk'log m ≤ 1` 下证 `∃c>0, D ≤ c(ε' + εlog m)`；期望深度分析以给定 `cont` 为前提。"
+          "note": "在继续质量 `Σ‖cont‖ ≤ 1+4β²m`、`β²m ≤ 1`、`εk'log m ≤ 1` 下证 `∃c>0, D ≤ c(ε' + εlog m)`。期望深度分析以给定 `cont` 为前提。"
         },
         {
           "coverage": "partial_support",
@@ -259,16 +253,16 @@
         }
       ],
       "rank": "C",
-      "target": "验证连续时间 query 到离散 query 仿真的核心数学：Thm 3.2 的常数误差仿真陈述、Thm 4.3 的 B/C 编码正交展开、Lemma 5.1 的分半同构、Thm 5.3 的低权递归测量等价，以及 Thm 5.4/5.5 的最坏与期望误差界和 Eq.(41)-(44) 的 CQ 记录距离度量。"
+      "target": "证明连续到离散查询仿真的常数误差、B/C 编码正交展开、分半同构、递归测量等价、记录距离与最坏及期望误差界。"
     },
     "resource": {
-      "boundary": "资源只以 `DiscreteQueryAlgorithm.queryCount/gateCount/space` 字段和未证的 `main_resource_theorem` 结论出现，没有任何计数定理；空间只计 overhead、target/driver workspace 另计的边界仅见 docstring，未形式化。",
+      "boundary": "离散算法记录含三个计数字段，连续算法记录给出时间正性及驱动的厄米性。未证明计数来自具体实现，尚缺真实轨迹的测试次数、纠错分布和峰值工作空间界。",
       "rank": "D",
-      "target": "Thm 3.2（p.3）的三种计费单位：oracle query 数、1-/2-qubit 门数、额外 ancilla 空间；以及 §6 Eq.(71)-(80) 的 k'、log m、G 预算与每 segment O(1) 期望修正工作、Markov 截断失败预算。"
+      "target": "按每段 oracle 调用、一与二比特门和额外辅助位计费，区分纠错期望与截断后的高概率预算，并核对递归分半和驱动开销。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [

@@ -775,7 +775,7 @@
       "target": "按原文规模变量与复杂度方向核实查询/门数上界：Theorem 1 Eq. (7) O(α_U n(η+1) log(1/ε) log(1/p_fail))；Theorem 3 Eq. (21) O((α_A/ε) α_U log(1/p_fail)) 及对角化情形 Eq. (221) O(α_A κ_S/ε · log(1/p_fail))；Theorem 4 Eq. (24) 与 Table 1 的 (‖p‖max·κ_S²/‖p(A/α_A)|ψ⟩‖)·n log(...)；Theorem 5 Eq. (231)；Theorem 7/11 关于 t 的线性上界（Theorem 7 为严格线性、旧法多一个 polylog(t)）；Theorem 8 Eq. (338)；Theorem 12 Eq. (423) O(α_A κ_S/(λ_max ε) log(1/p_fail))；Theorem 6 Eq. (282)–(283) 的 n 依赖与 polylog 门数，以及摘要所称「用 O(polylog n) 个门生成 n 个 Fourier 系数，改进旧的 Θ(n)」。"
     },
     "circuit": {
-      "boundary": "开发版已证明 Lemma 14 的比较器零辅助位角与精确下移压缩。Public 提供通用词语义与条件迁移：encodingEval 把任意 List EncodingStep 在给定原语目录下折成块算子；ImplementsCosted/ImplementsOracleCost 规定词中允许出现的原语种类；encoding_of_implementation 证明在该前提下 encodingEval primitive w 仍块编码 M，且 queries 等于词中 .controlled 计数；encodingCount_append 证明拼接计数可加；encodingEval_nil 只覆盖空词。未定义：QFT、系数移位 oracle、Riemann 积分采样器、Fourier 系数生成器；寄存器布局只有未核验的 inRegisters/absRegisters/argRegisters 字段。因此线路维核心目标（实际指令、寄存器与组合顺序及其语义）仍待闭合；已闭合的线路步骤为比较器的矩阵语义与下移压缩，故记 C-。",
+      "boundary": "已证明比较器的零辅助位矩阵角等于前半投影，并证明 j<n 时双侧压缩的循环平移等于下移幂的零填充。仍缺将该部件接入历史态求逆、系数移位和 QFT 读出，以及 Riemann 采样与 Faber 实现。",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -788,31 +788,13 @@
           "file": "Qatlib/Papers/QEigenProc24/MainResults/ShiftCompression.lean",
           "fqn": "Qatlib.Papers.QEigenProc24.MainResults.ShiftCompression.comparator_corner_eq_projection",
           "note": "Eq. (148)：溢出时翻转布尔辅助位的比较置换，其零辅助位矩阵角精确等于前半寄存器投影。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QEigenProc24/MainResults/BlockEncoding.lean",
-          "fqn": "Qatlib.Papers.QEigenProc24.MainResults.BlockEncoding.encoding_of_implementation",
-          "note": "`∀ {d a} {M : Op d} {δ} {primitive : EncodingStepKind → ℕ → BlockOp d a} {C : CostedBlockEncoding d a M δ} {w : List EncodingStep}, ImplementsCosted primitive C w → BlockEncodes (encodingEval primitive w) M δ ∧ C.queries = encodingCount .controlled w`。条件性结论：只证明「给定已实现词」的语义迁移，未构造任何原文词。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/QEigenProc24/MainResults/BlockEncoding.lean",
-          "fqn": "Qatlib.Papers.QEigenProc24.MainResults.BlockEncoding.encodingCount_append",
-          "note": "`∀ (k : EncodingStepKind) (u v : List EncodingStep), encodingCount k (u ++ v) = encodingCount k u + encodingCount k v`：组合顺序下原语计数可加，是任何原文线路计数的必要前置，本身不涉及 CMP/QFT/移位寄存器。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/QEigenProc24/MainResults/BlockEncoding.lean",
-          "fqn": "Qatlib.Papers.QEigenProc24.MainResults.BlockEncoding.encodingEval_nil",
-          "note": "`∀ {d a} (primitive : EncodingStepKind → ℕ → BlockOp d a), encodingEval primitive [] = 1`：仅固定空词的语义基准。"
         }
       ],
       "rank": "C-",
-      "target": "核实原文的具体线路/过程目标：Theorem 1 的 Chebyshev 历史态制备（块编码生成函数 g(L⊗I, I⊗A/α_A) 与量子线性系统求逆、系数移位 oracle O_β̃）；Theorem 2 的单副本 Chebyshev 态相位估计（量子 Fourier 变换后计算基测量，Eq. (197)–(198)）；Theorem 9 的 Faber 历史态（Ψ′(L⁻¹) 通过 Theorem 6 的 Fourier 展开实现）；Lemma 14 用 CMP_{2n,2} 与 X_{2n}^j 表示 L_n^j（Eq. (147)）；Lemma 21 的 Riemann 积分块编码（O_abs、O_arg 与 n_in/n_abs/n_arg 寄存器）；Theorem 6 的 Fourier 系数生成线路；历史态三寄存器布局 Fin(η+1) × Fin n × Fin d。"
+      "target": "构造下移块编码、历史态制备、相位读出与 Riemann 积分及 Fourier 系数生成线路。"
     },
     "math": {
-      "boundary": "固定 Public 版本已完整证明的前置：Proposition 34（集合等式，无额外假设）、Lemma 15 全部五项、Lemma 16 两项、Lemma 17 两族 ℓ² 界、Corollary 20、Lemma 1（块矩阵谱范数几何平均界）、Lemma 13（下三角块求逆）、Lemma 18（双侧逆差恒等式）、Corollary 19 与 Lemma 24（归一化态扰动界，另加 ‖C⁻¹|ψ⟩‖≠0 与两输入态归一化假设）、Corollary 30 的逐点 BigO 形式。开发版另给出实谱可对角化矩阵的标量到谱范数误差提升、时间一致的两侧指数界，以及标量近似假设下的演化算子误差界。未证明：Theorem 1/2/3/4/5/6/7/8/9/10/11/12 的精度与成功概率结论；Lemma 21、22；截断误差 Lemma 23/25/27；Proposition 28、Corollary 31 的非平凡 Jordan 块情形；Appendix A/B 的矩阵函数界（Proposition 32、Lemma 33、Lemma 35）。SourceModel.MachineModel 的 Program/outState/successProb/ledger 四字段彼此独立且模块头声明不含概率律与误差语义，不能充当 Theorem 1–12 的数学陈述。核心目标（算法级误差界与成功概率）仍待闭合，故为 C。",
+      "boundary": "已证块逆、Chebyshev 范数与态距离、若干归一化扰动界、数值域恒等式，以及可对角化输入在给定标量近似下的算子误差提升和指数范数界。尚缺一般 Jordan 块的统一截断估计、完整历史态及 Theorems 1–12 的算法级精度和成功概率。逐点 Bernstein 表述不提供统一阶。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -906,30 +888,16 @@
         }
       ],
       "rank": "C",
-      "target": "核实原文 Theorem 1–12 的数学正确性目标：Chebyshev/Faber 历史态以精度 ε、概率 1−p_fail 逼近 Eq. (6)/(Theorem 9) 的状态；Theorem 3 的 λ_j 精度 ε 估计（前提是 ‖|ψ⟩−|ψ_λj⟩‖=O(√(ε/α_A)/α_U) 且 n=O(α_A/ε)）；Theorem 4/5/10 对 p(A/α_A)|ψ⟩ 的归一化态逼近；Theorem 7/11 对 e^{−itA}|ψ⟩/‖e^{−itA}|ψ⟩‖ 的逼近；Theorem 8 的基态制备（谱隙 λ0≤−δA/2<0<δA/2≤λ1）；Theorem 12 的 CMod_{2π}(θ̃−θ)≤ε；以及支撑这些结论的解析前置 Lemma 1、13、15–18、20、23–25、27、Corollary 19/20/30/31、Proposition 28/34。"
+      "target": "证明 Chebyshev 与 Faber 历史态、特征值估计和变换、演化与基态制备的精度和成功率，含支撑这些算法的谱、块矩阵及误差引理。"
     },
     "resource": {
-      "boundary": "QueryLedger（ctrlOA/ctrlOPsi/ctrlOBeta/gates）、CostedBlockEncoding.queries 与 OracleBlockEncodingCost（absQueries/argQueries/twoQubitGates）都是独立计数器，模块头明确其为未验证标注、不蕴含实现保证。已证的计数事实只有条件等式：ImplementsCosted primitive C w 下 C.queries = encodingCount .controlled w；ImplementsOracleCost 下三个值-oracle 计数与门数分别等于词中相应原语计数。未对原文任何算法给出计数或预算，未建模期望/最坏情形口径；且 ImplementsCosted 强制 encodingCount .absolute w = 0 与 encodingCount .argument w = 0，与 Lemma 21、Theorem 6 的 O_abs/O_arg 计费模型相反，故该接口不能直接承载这两条费用主张。记 C-：计费基础设施已证，核心预算未闭合。",
-      "covered_by": [
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/QEigenProc24/MainResults/BlockEncoding.lean",
-          "fqn": "Qatlib.Papers.QEigenProc24.MainResults.BlockEncoding.encoding_of_implementation",
-          "note": "`ImplementsCosted primitive C w → BlockEncodes (encodingEval primitive w) M δ ∧ C.queries = encodingCount .controlled w`：在给定词与目录下，声明的 controlled-oracle 查询数等于实际词中 .controlled 步数（含逆调用）。这是计数口径的保真性，不是任何定理的复杂度界。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/QEigenProc24/MainResults/BlockEncoding.lean",
-          "fqn": "Qatlib.Papers.QEigenProc24.MainResults.BlockEncoding.oracle_encoding_of_implementation",
-          "note": "`ImplementsOracleCost primitive C w → BlockEncodes (encodingEval primitive w) M δ ∧ C.absQueries = encodingCount .absolute w ∧ C.argQueries = encodingCount .argument w ∧ C.twoQubitGates = encodingCount .gate w`：值-oracle 计费与两比特门计数的保真性，对应 Lemma 21/Theorem 6 的单位，但同样只是条件等式。"
-        }
-      ],
-      "rank": "C-",
-      "target": "按原文计费单位核实费用：对 controlled-O_A / controlled-O_ψ / controlled-O_β̃ 及其逆的查询次数（Eqs. (7), (21), (24), (231), (318), (338), (415), (423)）；Lemma 21 的 2 次 O_abs、1 次 O_arg 与 O(log(µ_h(b−a)/(‖h‖max δ))) 个两比特门（Eq. (253)）；Theorem 6 的 O(1) 次 O_abs/O_arg 与 O(polylog(‖g′‖n/(‖g‖ε) + n²/ε)) 个两比特门（Eq. (283)）；寄存器位宽 n_abs,n_arg = O(1/δ)、n_in = O(µ_h(b−a)/(‖h‖δ))（Lemma 21）与 n_in = O(‖g′‖n log n/(‖g‖ε) + n² log n/ε)（Theorem 6）；以及 p_fail 口径下 median amplification 的重复次数。"
+      "boundary": "现有接口可在给定实现和计数等式后把块编码性质转移到词上。比较器压缩没有门分解，尚无原文算法的具体查询预算、门数或位宽证明，包括 (253) 的两次绝对值查询和一次相位查询。",
+      "rank": "D",
+      "target": "核对受控矩阵、初态、系数预言机及其逆的调用，Lemma 21 与 Theorem 6 的绝对值和相位访问、双比特门与寄存器位数，以及失败概率放大费用。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

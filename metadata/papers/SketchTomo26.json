@@ -60,35 +60,69 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Finite algebraic sketch identities do not establish upper/lower statistical tomography bounds.",
-      "rank": "D",
-      "target": "Sample-complexity scaling in the system size n and accuracy eps: an upper bound of order n^2 log(n/delta) eps^-2 measurements versus an information-theoretic lower bound of order n eps^-2 (minimax error growing like sqrt(n/B)), establishing near-tightness up to a factor n and logarithmic terms."
+      "boundary": "对 D 个局部稀疏 Pauli 可观测量，共享证明按局部度、范数上界和容差给出显式块长与对数级重复数，并证明联合置信度。尚未把草图条目数和局部容差换成 n、δ、ε，未覆盖一般支撑、全局样本上界或下界。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/MbqcFlow/FlowDecision/LocalShadowConfidenceConsumers.lean",
+          "fqn": "Qatlib.Concepts.MbqcFlow.FlowDecision.local_pauli_same_records_computed_joint_confidence",
+          "note": "整体支撑与算子范数有界的有理稀疏 Pauli 族在共享记录上的联合估计，不要求各观测量相互独立。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/MbqcFlow/FlowDecision/LocalShadowConfidenceConsumers.lean",
+          "fqn": "Qatlib.Concepts.MbqcFlow.FlowDecision.local_pauli_many_observables_shared_quantum_ledger",
+          "note": "按共同使用的记录计新鲜副本，并分别给出经典运算量和比较次数界。"
+        }
+      ],
+      "rank": "C",
+      "target": "对固定秩及受控常数，核对总样本 O(n² log(n/δ)/ε²) 的上界，以及 B≥n 时极小极大期望误差 Ω(√(n/B)) 导出的必要样本量。"
     },
     "circuit": {
       "rank": "not_applicable",
       "reason": "The paper constructs no quantum circuit: it consumes classical-shadow data produced by random Pauli measurements and performs classical tensor-network postprocessing, so circuit-level results (gate counts, circuit complexity, ansatz construction) are outside its scope."
     },
     "math": {
-      "boundary": "A generic real inner-product Cauchy–Schwarz step controls observable error by an assumed Frobenius reconstruction norm, but does not construct sketch tomography or prove its upper/lower sample bounds, local estimates or tensor perturbation theorem.",
+      "boundary": "共享定理对每个可观测量的整体支撑有界且 Pauli 系数为有理数的情形，证明用同一批记录同时估计的失败概率界。这对应 Proposition 3 的受限关键步骤。本文模块另证实内积误差传递。尚缺一般草图的分解与影子范数控制、重构扰动、全局保证及期望损失下界。",
       "covered_by": [
         {
           "coverage": "partial_support",
+          "file": "Qatlib/Concepts/MbqcFlow/FlowDecision/LocalShadowConfidenceConsumers.lean",
+          "fqn": "Qatlib.Concepts.MbqcFlow.FlowDecision.local_pauli_same_records_computed_joint_confidence",
+          "note": "整体支撑与算子范数有界的有理稀疏 Pauli 族在共享记录上的联合估计，不要求各观测量相互独立。"
+        },
+        {
+          "coverage": "restricted",
           "file": "Qatlib/Papers/SketchTomo26/SourceStatements.lean",
           "fqn": "Qatlib.Papers.SketchTomo26.SourceStatements.observable_error_bound_exact",
-          "note": "The Frobenius-error module establishes the Cauchy–Schwarz step at the full\nreal-inner-product-space type. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+          "note": "仅为实内积空间的 Cauchy–Schwarz 步骤。"
         }
       ],
-      "rank": "C-",
-      "target": "Non-asymptotic Frobenius reconstruction guarantee for MPS density matrices from classical-shadow sketches: B of order n^2 log(n/delta) eps^-2 random Pauli measurements give ||rho - rho_tilde||_F / ||rho||_F <= eps with probability 1 - delta (Proposition 1, formal chain Propositions 3-5 and Lemma 2, Eq. (D42)), hence |tr(O(rho_tilde - rho))| <= eps ||O||_F ||rho||_F for local and global O; complemented by the minimax lower bound of order sqrt(n/B) over the bounded-rank tensor-train class (Proposition 2, Eq. (F50))."
+      "rank": "C",
+      "target": "在 MPS 假设下证明随机 Pauli 草图的同时估计、张量分量及全局相对 Frobenius 误差、可观测量误差和有界秩类的极小极大下界。"
     },
     "resource": {
-      "boundary": "No median-block budget, reconstruction runtime or parameter count is derived.",
-      "rank": "D",
-      "target": "Resource accounting for the tomography protocol: B random Pauli measurements with W = 2 log(12 n r_tilde_max^2 / delta) median blocks suffice for the stated Frobenius error, the reconstruction runs as classical truncated-SVD postprocessing of sketches, and the lower bound certifies that of order n eps^-2 measurements are necessary."
+      "boundary": "对同一批随机 Pauli 记录，已证 2r+1 块、每块 m 个样本时的新鲜副本数为 (2r+1)m，不随可观测量数再乘一遍，并有受限模型的置信保证。未验证本文 W=2 log(12n r̃_max²/δ) 的具体取整、每块 B 的常数及从条目到整体的预算和必要性。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/MbqcFlow/FlowDecision/LocalShadowConfidenceConsumers.lean",
+          "fqn": "Qatlib.Concepts.MbqcFlow.FlowDecision.local_pauli_many_observables_shared_quantum_ledger",
+          "note": "按共同使用的记录计新鲜副本，并分别给出经典运算量和比较次数界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/MbqcFlow/FlowDecision/LocalShadowConfidenceConsumers.lean",
+          "fqn": "Qatlib.Concepts.MbqcFlow.FlowDecision.local_pauli_same_records_computed_joint_confidence",
+          "note": "整体支撑与算子范数有界的有理稀疏 Pauli 族在共享记录上的联合估计，不要求各观测量相互独立。"
+        }
+      ],
+      "rank": "C",
+      "target": "区分正文总测量数与附录每块测量数，核对共享样本的中位数分块、条目估计、全局重构所需的副本数及下界。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -114,6 +148,20 @@
         "c001"
       ],
       "fqn": "Qatlib.Papers.SketchTomo26.SourceStatements.observable_error_bound_exact"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.MbqcFlow.FlowDecision.local_pauli_same_records_computed_joint_confidence",
+      "note": "共同小支撑、有理 Pauli 系数的同时估计前置，未覆盖任意草图。"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.MbqcFlow.FlowDecision.local_pauli_many_observables_shared_quantum_ledger",
+      "note": "对应 (D21) 复用同批样本的资源步骤，块参数有别于原文。"
     }
   ],
   "title": "Sketch Tomography: Hybridizing Classical Shadow and Matrix Product State",

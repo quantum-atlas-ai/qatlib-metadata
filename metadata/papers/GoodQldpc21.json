@@ -9,11 +9,12 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c001",
       "locator": "Introduction, PDF pp. 1–2, definition of local testability",
-      "statement": "For a parity-check matrix with row weight at most ω, uniform row sampling has rejection probability wt(Hx)/m. Local testability requires this probability to dominate s times relative Hamming distance to ker H. A column weight bound gives the reverse absolute-weight inequality."
+      "statement": "For a parity-check matrix H with m>0 rows of weight at most ω, testing one uniformly selected row uses at most ω symbol queries and rejects with probability wt(Hx)/m. For fixed ω the query cost is constant in the block length. Local testability lower-bounds this probability by the relative Hamming distance to ker H times the soundness. Column weight at most ω gives wt(Hx) ≤ ω d(x,ker H)."
     },
     {
       "aspects": [
@@ -231,27 +232,63 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Keep local width fixed as graph size grows and separate the cited Cayley expander family from the local existence calculation.",
-      "rank": "D",
-      "target": "Constant-rate and linear-distance classical and quantum families with fixed width, and the probability of simultaneous local product expansion."
+      "boundary": "二元行表的实际测试对至多 ω 个位置的行抽样 t 次至多读 tω 个符号。取 t=1 且 ω 固定即可得到与码长无关的读数界。尚缺定理 1 具体族的统一宽度、健全性和一般有限域实例。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ParityTester/SampledParity/SampledParityTester.lean",
+          "fqn": "Qatlib.Concepts.ParityTester.SampledParity.amplified_test_accuracy_and_reads"
+        }
+      ],
+      "rank": "C",
+      "target": "在定理 1 的固定局部宽度和正健全性常数下，证明经典局部测试的查询数不随码长增长。p. 40 的线性译码是猜想。"
     },
     "circuit": {
       "rank": "not_applicable",
       "reason": "The fixed v2 paper presents combinatorial codes, a classical parity-row tester, and a conjectured decoder. It does not define a quantum circuit, an oracle-gate word, or a syndrome measurement procedure."
     },
     "math": {
-      "boundary": "Retain finite-field generality, signed boundary conventions, and both ordered products. Lower-dimensional binary certificates need an explicit model bridge.",
-      "rank": "D",
-      "target": "Lifted chain and CSS correctness, local-syndrome descent, dual product expansion, and the classical and quantum distance and rate proofs."
+      "boundary": "对于非空的二元行表，均匀独立抽 t 行的接受概率是零综合征行占比的 t 次方，t=1 给出原文的拒绝率。每列至多出现 d 次时，加入误差 e 至多改变 d·wt(e) 个综合征位。尚缺任意有限域、提升积扩展与局部可测试性下界，以及两类码族的码率和线性距离。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ParityTester/SampledParity/SampledParityTester.lean",
+          "fqn": "Qatlib.Concepts.ParityTester.SampledParity.uniform_schedule_missMass"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SparseSyndrome/RowScan.lean",
+          "fqn": "Qatlib.Concepts.SparseSyndrome.RowScan.syndrome_change_le_column_reads"
+        }
+      ],
+      "rank": "C",
+      "target": "验证行测试的拒绝概率和距离关系，证明提升积及其对偶的扩展性、经典局部可测试性和两族的码率与距离保证。"
     },
     "resource": {
-      "boundary": "Charge the classical tester by queried symbols of the actual parity row. A linear-time decoder for the quantum family is conjectural.",
-      "rank": "D",
-      "target": "One checked row from the declared sparse matrix, bounded support and bounded incidence, and the fixed-width rate and locality budget."
+      "boundary": "给定二元校验行列表，已证明返回选中行的综合征值及按次序拼接的读取记录，包括重复读取。每行长度 ≤ ω 时单次至多读 ω 个坐标。尚缺原构造中 ω=2w 的实例化、列关联数及一般有限域加权行的计费。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ParityTester/SampledParity/SampledParityTester.lean",
+          "fqn": "Qatlib.Concepts.ParityTester.SampledParity.runSchedule_values_and_reads"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ParityTester/SampledParity/SampledParityTester.lean",
+          "fqn": "Qatlib.Concepts.ParityTester.SampledParity.amplified_test_accuracy_and_reads"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SparseSyndrome/RowScan.lean",
+          "fqn": "Qatlib.Concepts.SparseSyndrome.RowScan.syndrome_change_le_column_reads"
+        }
+      ],
+      "rank": "C",
+      "target": "按经典测试一次抽行实际查询的符号数计费，核对定理 1 的行支撑上界和列关联上界。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1145/3519935.3520017",
@@ -592,7 +629,36 @@
   },
   "summary": "Studies constant-rate classical and quantum low-density parity-check codes obtained from the lifted product over non-abelian finite groups G (group algebra F_qG), presented as a 3-term chain complex A ⊗_G B whose second homology yields the classical kernel code and whose first homology yields the CSS quantum code. The paper develops the supporting homological machinery: tensor free based complexes over a finite-dimensional algebra, balanced cell posets and local coefficient systems, graph voltage lifts and Tanner codes built on a (p+1)-regular LPS Cayley double cover with a free PSL(2,F_t) action, and distance/rate bounds derived from product expansion, small-set expansion for graph squares, and local-minimality arguments converting block syndrome weight to block weight. Main results: for every R in (0,1/2) and finite field F_q there is an explicit family of (ω,s)-locally testable classical LDPC codes with parameters [n, k ≥ Rn, d = Θ(n)]_q (Theorem 1, answering the c3 conjecture), and for every R in (0,1) there is an explicit family of quantum LDPC codes [[n, k ≥ Rn, d = Θ(n)]]_q (Theorem 2, answering the qLDPC conjecture). The quantum family is not claimed to be locally testable, and a linear-time decoder for it is stated as a conjecture rather than proved.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ParityTester.SampledParity.runSchedule_values_and_reads",
+      "note": "取二元域并每行仅列实际支撑位置。抽样结论取 t=1，未证明定理 1 的构造满足健全性下界。"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ParityTester.SampledParity.uniform_schedule_missMass",
+      "note": "取二元域并每行仅列实际支撑位置。抽样结论取 t=1，未证明定理 1 的构造满足健全性下界。"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.SparseSyndrome.RowScan.syndrome_change_le_column_reads",
+      "note": "取二元域并每行仅列实际支撑位置。抽样结论取 t=1，未证明定理 1 的构造满足健全性下界。"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ParityTester.SampledParity.amplified_test_accuracy_and_reads",
+      "note": "取二元域并每行仅列实际支撑位置。抽样结论取 t=1，未证明定理 1 的构造满足健全性下界。"
+    }
+  ],
   "title": "Asymptotically Good Quantum and Locally Testable Classical LDPC Codes",
   "venue": "Proceedings of the 54th Annual ACM SIGACT Symposium on Theory of Computing",
   "year": "2021"

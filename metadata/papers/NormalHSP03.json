@@ -41,8 +41,8 @@
         "math"
       ],
       "id": "c004",
-      "locator": "Claim 2.1 and its proof, following eq. (1.1)",
-      "statement": "For the normalized indicator f of a left coset cH, the Fourier matrix factors as f̂(ρ) = (sqrt(d_ρ)/(sqrt(|G|)|H|)) ρ(c) Σ_{h∈H} ρ(h); since ρ(c) is unitary, the squared Hilbert–Schmidt norm ‖f̂(ρ)‖_2^2, and hence the probability of observing the irreducible label ρ, is independent of the coset representative c."
+      "locator": "Claim 2.1 and proof, p. 923",
+      "statement": "For the normalized left-coset indicator, the Fourier block is √(dρ/(|G|·|H|)) ρ(c) ∑_{h∈H} ρ(h). Its squared Hilbert–Schmidt norm, and hence the probability of observing ρ, is independent of the coset representative c."
     },
     {
       "aspects": [
@@ -100,7 +100,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Only the normal-case tail failureMass <= |G| 2^(-n) and the per-step retention bounds are formalized; there is no formal sample-complexity or runtime theorem for the full algorithms, and the symmetric-group lower bound is absent.",
+      "boundary": "For normal H, assuming the quotient dimension identities and independent weak readout law, the probability of a wrong kernel intersection after n trials is at most |G|·2^(−n). This directly bounds the sample tradeoff for normal H. The logarithmic cutoff, arbitrary-H core analysis, and polynomial-time kernel and generator computations are not proved.",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.NormalHSP03.KernelSampling.failureMass_le"
@@ -112,11 +112,11 @@
           "fqn": "Qatlib.Papers.NormalHSP03.KernelSampling.retention_le_half"
         }
       ],
-      "rank": "D",
-      "target": "O(log |G|) samples for normal-core recovery and polynomial-time post-processing for the abelian and Hamiltonian-group cases."
+      "rank": "C",
+      "target": "Logarithmically many independent weak Fourier trials for normal-core recovery, and polynomial-time reconstruction in the abelian and Hamiltonian cases."
     },
     "circuit": {
-      "boundary": "No circuit, synthesis, or end-to-end register experiment is formalized; only the abstract label distribution and kernel algebra are present.",
+      "boundary": "For a normalized left coset and a unitary representation, the corresponding Fourier block factors through the subgroup average, and summing its squared entries gives the weak-label mass. The normal-case kernel law is available separately. There is no end-to-end oracle preparation, assembly into a unitary transform over a complete catalogue, or Hamiltonian-group implementation. Independence is an input.",
       "covered_by": [
         {
           "fqn": "Qatlib.Concepts.HspRecovery.CosetProjector.weakWeight_leftCosetState"
@@ -125,11 +125,14 @@
           "fqn": "Qatlib.Papers.NormalHSP03.KernelSampling.labelWeight_eq_weak"
         },
         {
-          "fqn": "Qatlib.Papers.NormalHSP03.KernelSampling.WeakFourierReadout.sourceLaw"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/CosetProjector/FourierSampling.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.CosetProjector.matrixFourierBlock_leftCosetState",
+          "note": "Fourier block of the normalized coset before the label measurement."
         }
       ],
-      "rank": "D",
-      "target": "The nonabelian weak Fourier sampling experiment, including the group Fourier transform and the Hamiltonian-group tensor-product representation construction."
+      "rank": "C",
+      "target": "Prepare the hidden coset, perform the group Fourier transform, read only the representation label, and implement the Hamiltonian-group construction of §6."
     },
     "math": {
       "boundary": "Formalized: the subgroup-average projection, the left-coset Born weight, conjugate-subgroup invariance, the normal-case label law with nonnegativity and normalization, the kernel-containment and per-step retention bounds, kernel-separation correctness, and the normal-case failure tail. Not formalized: construction of the full irreducible catalogue, the arbitrary normal-core argument beyond normal H, the symmetric-group total-variation lower bound, and the Hamiltonian-group algorithm.",
@@ -163,21 +166,27 @@
       "target": "Weak Fourier label law (representation dimension times invariant dimension over the subgroup index), normal-core recovery by intersecting sampled kernels, conjugate-subgroup indistinguishability, and the abelian and Hamiltonian reconstruction computations."
     },
     "resource": {
-      "boundary": "No implementation-level query or cost accounting; the Lean development records only mathematical bounds on failure mass and retention.",
+      "boundary": "The normal-H bound charges n independent labels through the actual length-n transcript and bounds its kernel-intersection failure by |G|·2^(−n). The law of the transcript is assumed. The prescribed trial budget for general H, one f call per trial, and post-processing costs have not been derived.",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.NormalHSP03.KernelSampling.failureMass_le"
         },
         {
           "fqn": "Qatlib.Papers.NormalHSP03.KernelSampling.retention_le_half"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/NormalHSP03/KernelSampling.lean",
+          "fqn": "Qatlib.Papers.NormalHSP03.KernelSampling.transcript_survival_le",
+          "note": "For normal H with the quotient dimension identity, an outside element survives n independent labels with mass at most 2^(−n)."
         }
       ],
-      "rank": "D",
-      "target": "Oracle trials and the cost of computing representation kernels and their intersections in the source model, including polynomial-time linear algebra over Z_N for Hamiltonian groups."
+      "rank": "C",
+      "target": "Count independent weak labels and oracle trials in Algorithm 4.1, then the kernel, linear-system and generator-sampling work of §6."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1137/S009753970139450X",
@@ -376,6 +385,12 @@
       "claims": [],
       "fqn": "Qatlib.Papers.NormalHSP03.KernelSampling.transcript_survival_le",
       "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.CosetProjector.matrixFourierBlock_leftCosetState"
     }
   ],
   "title": "The Hidden Subgroup Problem and Quantum Computation Using Group Representations",

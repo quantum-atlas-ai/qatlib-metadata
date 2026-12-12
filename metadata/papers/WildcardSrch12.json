@@ -8,8 +8,10 @@
   "claims": [
     {
       "aspects": [
+        "math",
         "asymptotic",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c001",
       "kind": "theorem",
@@ -18,8 +20,10 @@
     },
     {
       "aspects": [
+        "math",
         "asymptotic",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c002",
       "kind": "theorem",
@@ -38,7 +42,8 @@
     {
       "aspects": [
         "math",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c004",
       "kind": "lemma",
@@ -103,7 +108,8 @@
     {
       "aspects": [
         "asymptotic",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c011",
       "locator": "Section 4, pp. 8-9, analysis of the CGT subroutine",
@@ -152,7 +158,8 @@
     {
       "aspects": [
         "asymptotic",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c017",
       "locator": "Section 2, stage sequence and query accounting",
@@ -205,7 +212,7 @@
       "target": "原文 §1.2 的 oracle 接口线路 |S⟩|y⟩|z⟩ ↦ |S⟩|y⟩|z ⊕ Q_x(S,y)⟩ 与 CGT 版 |S⟩|z⟩ ↦ |S⟩|z ⊕ Q_x(S)⟩；Lemma 4 的 H^{⊗n}–O–H^{⊗n} 词（§4 step 1–3）；§2 Stage s 的“无查询重排、U_{n_s,n_{s−1}}、子集查询验证、二进制搜索修复、反计算清垃圾”流程。"
     },
     "math": {
-      "boundary": "Lemma 3/7/9 的真实 Gram 平方根保证和 Lemma 4 的 Walsh 振幅结论有证明，单次 CGT 隔离及验证推进率亦已证明。已新增 Lemma 8 需要的任意合法度和参数上的 Krawtchouk 互易式。仍缺真实 Gram 平方根的一般非对角 Fourier 和、固定重量字符计数和最终式 (3) 的连接。",
+      "boundary": "The real Gram-square-root implementation gives bounded PGM expected mismatch in the stated Lean near-full-weight range and the diagonal estimates. Walsh readout, verification of isolated CGT hits and the one-round progress estimate are proved. The staged wildcard algorithm, full adaptive CGT success, and the general off-diagonal Gram formula are still missing.",
       "covered_by": [
         {
           "coverage": "full",
@@ -256,11 +263,11 @@
           "note": "Computes the exact isolation weight under the independent sample distribution, including unrestricted coordinates."
         }
       ],
-      "rank": "B+",
-      "target": "论文 §3 与 Appendix A 的数学内容：对 |ψ_x^k⟩ = C(n,k)^{-1/2}Σ_{|S|=k}|S⟩|x_S⟩，PGM 输出的期望 Hamming 距离为 O(1)（k = n − O(√n)，Lemma 3）；k=1 时 CGT 的相位函数 Walsh 变换为 |x⟩ 上的点质量（Lemma 4）；(√G_xx)² 的下界 1 − 2a² − O(1/√n)（Lemma 7）与上界 4e^{−a²/32}（Lemma 9）；Lemma 8 的 Krawtchouk 精确式 (3)。模型：有限 n、Bool^n 均匀计数测度、复数 Hilbert 空间、实际 Gram 矩阵的矩阵平方根。"
+      "rank": "C+",
+      "target": "Prove correctness of the staged wildcard and group-testing algorithms in Theorems 1–2 and their PGM, Gram and one-query ingredients in §3, §4 and Appendix A."
     },
     "resource": {
-      "boundary": "已证：阶段递推 n_{i−1} = ⌈n_i − √n_i⌉ 的定义与非增性；条件查询核算 n0 + l·c ≤ (1+c)√n；下界所需查询度量 programQueries（= observedQueryDepth）存在并被 lemma6 真实使用；CGT 单命中概率 (1−1/k)^{k−1} ≥ 1/e 的标量下界。§4 单次尝试含一次 Walsh 查询和至多一次单点验证查询。未证：Stage 0 态制备、每阶段 O(D log n) 与 D = O(1)、修复循环的期望计数均未与程序耦合。",
+      "boundary": "There is a real query-depth metric in the wildcard lower bound, a conditional stage sum, and a counted CGT verification variant that uses one phase query plus at most one actual singleton test. The exact-k source routine uses a single phase query per sampling attempt. Its stopping-time cost, the staged search/repair ledger and the guessing budget are unproved.",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -279,6 +286,18 @@
           "file": "Qatlib/Papers/WildcardSrch12/MainResults/Sampling.lean",
           "fqn": "Qatlib.Papers.WildcardSrch12.MainResults.GroupTesting.one_sub_inv_pow_ge_exp_neg_one",
           "note": "type: (k : ℕ) → 2 ≤ k → Real.exp (−1) ≤ (1 − (k:ℝ)⁻¹)^(k−1)。只覆盖 §4 采样估计的常数下界，不含采样集构造与 O(k)/O(log k) 计数。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/WildcardSrch12/MainResults/GroupTestingAttempt.lean",
+          "fqn": "Qatlib.Papers.WildcardSrch12.MainResults.masked_bit_kickback",
+          "note": "Identifies the single bit-oracle call on the answer minus-state with the phase query for one attempt."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/WildcardSrch12/MainResults/WildcardLowerBound.lean",
+          "fqn": "Qatlib.Papers.WildcardSrch12.MainResults.WildcardLowerBound.lemma6_wildcard_query_lower_bound",
+          "note": "The lower bound uses the query depth of a concrete counted observed-circuit model."
         }
       ],
       "rank": "C-",
@@ -286,7 +305,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

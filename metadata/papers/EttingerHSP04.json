@@ -76,26 +76,28 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "子群数 r=2^{O(n^2)}、生成集规模、二分深度及显式 Nat 查询参数上界已证，但没有以这些预算实际运行的算法，故不构成算法渐近复杂度定理；exactQueryCount 用 Nat.log2 的 floor 代理，未证明等于原文 ceiling 预算，Q_E/Q_1 的专门上界亦未形式化为算法级陈述。",
+      "boundary": "已证 s=⌈2 log₂(4r³)⌉≤16(⌊log₂|G|⌋+1)²，并得条件读出预算至多 144(⌊log₂|G|⌋+1)⁴。还需证明实际 oracle 实现达到上述测试精度与调用界，并补齐 §3 的精确及单侧错误判定算法。",
       "covered_by": [
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/EttingerHSP04/MainResults/ExactQueryBound.lean",
-          "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.exactQueryCount_le",
-          "note": "证明 exactQueryCount(|Subgroup G|) ≤ 64(log2|G|+1)^4，是查询参数的四次算术上界。"
+          "file": "Qatlib/Papers/EttingerHSP04/MainResults/SampleBudget.lean",
+          "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.exact_decision_sample_count_le"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/EttingerHSP04/MainResults/ExactReadout.lean",
           "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.readoutQueryCount_quartic",
           "note": "证明读出预算 readoutQueryCount r ⌈2log2(4r^3)⌉ ≤ 144(log2|G|+1)^4，仍为预算表达式而非执行轨迹。"
+        },
+        {
+          "file": "Qatlib/Papers/EttingerHSP04/MainResults/ExactReadout.lean",
+          "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.generator_readout_source_budget"
         }
       ],
-      "rank": "C+",
+      "rank": "C",
       "target": "以 n=log|G| 为输入规模，刻画有界误差与精确 HSP 的 oracle 查询 O(log^4|G|)、失败率随 n 指数小，以及 §3 的 Q_E(HSP)=O(log^2|G|) 与 Q_1(HSP)=O(log|G|)，同时保留总时间指数而非多项式时间。"
     },
     "circuit": {
-      "boundary": "Lean 对抽象 QState 线性映射 testFun 证明了周期传输与非周期距离，属状态级部分语义；没有具体 Q_μ、oracle 门词、U_μ/V_μ 网络、受控旋转、振幅放大线路或测量后处理，HSPAlgorithm 结构仅暴露可任意提供的 queries/outputDist 字段，未用作算法存在性证据。",
+      "boundary": "已证 testFun 的传输与扰动，且对归一、对角准确的测试态族在 r≥4 时可选旋转参数，反射后逐位概率为 0 或 1。未从预言机门词实现完整的 Qμ、计数器和按序测试，也未综合制备及逆制备线路。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -108,14 +110,38 @@
           "file": "Qatlib/Papers/EttingerHSP04/MainResults/EttingerHSP04MainResults.lean",
           "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.lemma4_distance_bound",
           "note": "在严格 H-periodic 且 K 非周期时给出 testFun 作用后状态与初态的距离上界 2·2^{-s/2}，仍属抽象状态算子层。"
+        },
+        {
+          "file": "Qatlib/Papers/EttingerHSP04/MainResults/ExactReadout.lean",
+          "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.test_sequence_distance"
+        },
+        {
+          "file": "Qatlib/Papers/EttingerHSP04/MainResults/ExactReadout.lean",
+          "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.exists_exact_readout"
+        },
+        {
+          "file": "Qatlib/Papers/EttingerHSP04/MainResults/ExactReadout.lean",
+          "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.counted_generator_readout"
         }
       ],
       "rank": "C",
       "target": "实现 2+2s 寄存器上的 s 次 oracle 初态制备、Test_μ=Q_μ⊗P_{s,μ}+I⊗P_{s,μ}^⊥、按 |K| 递减的候选测试、ExactTest=R·(Test⊗I)、受控旋转以及振幅放大/二分过程，并验证原文的误差或精确语义。"
     },
     "math": {
-      "boundary": "周期/非周期态级引理、累计距离、测量概率 Lipschitz 界与 Neumann 修正已有实质证明；但具体 Q_μ、计数器、U_μ/V_μ 及完整 Test 族未实例化，Theorem 2 所需状态距离仍作前提，ExactTest 的旋转与测量链未整体构造。",
+      "boundary": "周期传输、非周期扰动和保范测试序列距离已证。给定理想态支撑和距离可得定理 2 的概率界，r≥4 且测试态归一、对角准确度达标时还可精确读出生成集。缺从实际 oracle 制备、控制计数器与候选顺序推出这些前提，并处理小 r。",
       "covered_by": [
+        {
+          "file": "Qatlib/Papers/EttingerHSP04/MainResults/EttingerHSP04MainResults.lean",
+          "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.lemma3_test_transport"
+        },
+        {
+          "file": "Qatlib/Papers/EttingerHSP04/MainResults/EttingerHSP04MainResults.lean",
+          "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.lemma4_distance_bound"
+        },
+        {
+          "file": "Qatlib/Papers/EttingerHSP04/MainResults/ExactReadout.lean",
+          "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.test_sequence_distance"
+        },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/EttingerHSP04/MainResults/EttingerHSP04MainResults.lean",
@@ -123,37 +149,35 @@
           "note": "从归一化、理想支撑与状态距离前提推出 1−4r(1/2)^{s/2} ≤ outcomeProb Ψ ν；未从具体 Test 序列导出该距离。"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/EttingerHSP04/MainResults/ExactTest.lean",
-          "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.lemma6_correction_unit",
-          "note": "在 |Δ_ij| ≤ r^{-2} 与 x−y=Δx 下证明修正向量落在 [0,1]，可支撑旋转参数合法性；不含概率矩阵来源、R_μ 旋转或测量过程。"
+          "file": "Qatlib/Papers/EttingerHSP04/MainResults/ExactReadout.lean",
+          "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.generator_readout_source_budget"
         }
       ],
-      "rank": "B-",
-      "target": "对任意有限群 G 与严格 H-periodic oracle，证明 Test 的周期性传输、非周期扰动与累计距离界、Theorem 2 的成功率下界，以及 ExactTest 的 M^{-1} 修正、1/4 与 3/4 区分和精确读出所需的代数事实。"
+      "rank": "C",
+      "target": "由任意有限群上的严格 H 周期函数出发，证明有界误差和允许任意单比特门时的精确生成集恢复，并给出测试的成功率。"
     },
     "resource": {
-      "boundary": "已有 r 的组合计数、候选树深度与 exactQueryCount ≤ 64(log2|G|+1)^4 的算术；没有实际 oracle 调用计数器、按预算执行的过程或 Q_E/Q_1 的专门预算，指数时间与经典精确实数预处理未形式化。",
+      "boundary": "按每位两次正向和一次逆向制备，清单合计 3s(⌊log₂ r⌋+1)，原文上取整的 s 已接到条件生成集读出和 144 倍四次上界。仍需把每次制备及逆操作落实到 s 个 oracle 调用，另外核算 §3 的两个判定预算。",
       "covered_by": [
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/EttingerHSP04/MainResults/ExactQueryBound.lean",
-          "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.exactQueryCount_le",
-          "note": "仅证明预算表达式的算术上界，未验证任何算法按该单位实际计费。"
+          "file": "Qatlib/Papers/EttingerHSP04/MainResults/ExactReadout.lean",
+          "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.readoutQueryCount_eq"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/EttingerHSP04/MainResults/EttingerHSP04MainResults.lean",
-          "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.exists_test_count",
-          "note": "证明对任意 ε>0 存在 s 使 4r(1/2)^{s/2} ≤ ε；未给出 Θ(n^2+log(1/ε)) 的具体选择，也不把 s 绑定到某实现的真实查询数。"
+          "file": "Qatlib/Papers/EttingerHSP04/MainResults/ExactReadout.lean",
+          "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.readoutQueryCount_quartic"
+        },
+        {
+          "file": "Qatlib/Papers/EttingerHSP04/MainResults/ExactReadout.lean",
+          "fqn": "Qatlib.Papers.EttingerHSP04.MainResults.generator_readout_source_budget"
         }
       ],
-      "rank": "C+",
+      "rank": "C",
       "target": "按 oracle 调用计费：初态制备 s 次、ExactTest 每轮 s=⌈2log(4r^3)⌉ 次、二分至多约 log r 轮，总计 O(log^4|G|)；并分别记录 §3 单次放大的 Q_E/Q_1 查询预算，不把指数经典预处理或门时间计为多项式。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1016/j.ipl.2004.01.024",

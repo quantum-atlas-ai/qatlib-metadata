@@ -266,38 +266,54 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Lean 侧只有标量表达式之间的算术，没有任何以 n 为规模变量的算法样本/查询界。corollary27_exponent_identity 是定义式 ntcUpper^{a(λ)}=nscLower 的恒等式；corollary27_exponent_le_inv_lambda 只给 λ≤1/2 时的上界 a(λ)≤log4/(4λ)，缺 Θ 的下界方向；nsc_exponential_in_n 只说定义式 nscLower≥2^n；ntc_at_zero_noise 只在 λ=0 精确点等于 n，未覆盖 λ→0 的邻近行为；single_block_bound / single_block_bound_multi 只是 2^{−n(1−log₂ f(λ))} 的改写；heisenberg_threshold_noise 在显式模型 4ητn≤1 下给出两个自定义阈值 ≤1/(4ηn) 与 ≤8ηn，但阈值取 τ/(2p)、2p/τ，未由 HNLS 协议的可达精度导出。IsBigO/IsBigOmega/IsTheta 已定义而本论文无任何定理使用；RelAlgorithm.queries 为自由字段。故仅有渐近主张的算术骨架，C-。",
+      "boundary": "在标准精确 Simon 承诺下，n+k 个独立样本的译码失败率至多 2⁻ᵏ，每样本一次查询。另有 N 层总变差传递。尚缺将末 n 位为零的提升 oracle 化为普通访问、带噪单节点指数界、自适应样本下界与端到端两副本及传感保证。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.NoisyLearn26.MainResults.PauliIdentification.corollary27_exponent_identity"
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/HspRecovery/Reduction/CountedSimonDecoder.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.ReductionCore.simon_gaussian_accessible_budget",
+          "note": "精确二对一或单射情形，固定 k 的线性样本预算。"
         },
         {
-          "fqn": "Qatlib.Papers.NoisyLearn26.MainResults.PauliIdentification.corollary27_exponent_le_inv_lambda"
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/HspRecovery/Reduction/CountedSimonDecoder.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.ReductionCore.simon_actual_preparation_and_quantum_cost",
+          "note": "同一译码运行的实际查询数。"
         },
         {
-          "fqn": "Qatlib.Papers.NoisyLearn26.MainResults.PauliIdentification.nsc_exponential_in_n"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/NoisyLearn26/MainResults/LearningTree.lean",
+          "fqn": "Qatlib.Papers.NoisyLearn26.MainResults.LearningTree.distinguishability_propagation",
+          "note": "定理 D.18 的 N 倍损失，仍需引理 D.16 的物理输入。"
         },
         {
-          "fqn": "Qatlib.Papers.NoisyLearn26.MainResults.PauliIdentification.ntc_at_zero_noise"
-        },
-        {
-          "fqn": "Qatlib.Papers.NoisyLearn26.MainResults.ShadowNoise.single_block_bound"
-        },
-        {
-          "fqn": "Qatlib.Papers.NoisyLearn26.MainResults.ShadowNoise.single_block_bound_multi"
-        },
-        {
-          "fqn": "Qatlib.Papers.NoisyLearn26.MainResults.Sensing.heisenberg_threshold_noise"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/NoisyLearn26/MainResults/PauliIdentification.lean",
+          "fqn": "Qatlib.Papers.NoisyLearn26.MainResults.PauliIdentification.corollary27_exponent_le_inv_lambda",
+          "note": "仅 0<λ≤1/2 的标量指数上界。"
         }
       ],
-      "rank": "C-",
-      "target": "固定原文的复杂度主张与统一口径，规模变量为 n（辅以 k、r、c、η、τ），单位为样本数或 oracle 调用次数，成功概率口径 2/3（或 1−δ）：(a) Thm 2.2：BQP 侧 O(n) 次查询可解 lifted Simon，NBQP 侧任何 N≤poly(n) 不能以 2/3 成功，故为超多项式分离；(b) Thm 2.3：BPPQNC_d 成功概率 O(poly(n)/2^{n/2})，NISQ 被 O((2^{−n/2}+(1−λ)^{poly(n)})·poly(n)) 控制；(c) Thm 2.4/E.2：Ω(min{2^{n/2},(4/(1+3(1−λ)^4))^n})；(d) Thm 2.5/E.3：O(1) 份拷贝对 Ω(2^{exp r}) 次单拷贝测量，L_r=Θ(4^{r−1})；(e) Thm 2.6：F.6 为 Ω(max{(2/f(λ))^n,3/(1−λ)^{2n}})，F.8 为 Ω(min{2^n/(f(λ)^n c),2^{n−k}e^{−2c}/(f(λ)^n c^3)})，F.13 为 Ω(2^{(n−k)/3}(1−λ)^{−n/3})，F.16 为 O(n3^n(1−λ)^{−2n})，F.17 为 O(n(1−λ)^{−4n})；(f) Cor 2.7：NSC=Ω(NTC^{a(λ)})，λ=Θ(1) 时 a(λ)=Θ(λ^{−1})，λ→0 时 NSC=exp(Ω(n))、NTC=poly(n)；(g) Thm 2.8/G.2：nητ≪1 时 t̃=O(1/(ηn))、ε̃=O(ηn)。"
+      "rank": "C",
+      "target": "比较无噪声与带噪查询复杂度、不同量子存储下的样本上下界及噪声对精度的限制。"
     },
     "circuit": {
-      "boundary": "无任何门、寄存器或信道复合的形式化。EncodedShufflingOracle.encodedShufflingOracle 的 eval := fun x => x、isShuffling := True、shadow 亦为恒等，是占位接口而非 Def D.4 的编码 oracle；o2h_encoded_oracle 只是把平方差假设开方，未构造 flag 酉或 shadow 酉。Channel 只有实线性与范数压缩，无正性/完全正性/保迹，不能充当量子信道；RelAlgorithm.depth 是自由函数字段；LayerTree 是概率核树，不是寄存器过程。SWAP 检验、greedy decoder、BellMeasure、Haar 随机层与 FT 模拟均无对应声明。该维目标明确、接口命名已在 Models/InterfaceModels.lean 出现，但直接建设尚未开始，D+。",
-      "covered_by": [],
-      "rank": "D+",
-      "target": "固定原文的过程/线路目标：(i) Def B.6 的 λ-噪声电路 C_n^{U_O}[ρ]=V_k D_λ V_{k−1} D_λ … V_1 ρ V_1† … V_k†，每层深度-1 酉后接逐比特去极化，允许 mid-circuit 测量/复位以做容错；(ii) Def D.4 的编码 oracle O^enc_{f,d}=U_enc∘(O_{f,d}⊗|0⟩⟨0|^{m−n})⊕1_{C^⊥} 与 Lemma D.6：λ<λ_th 时以对数深度开销模拟 [CCL23] 的 2d+1 深度电路（编码可保护深度 3d）；(iii) Lemma D.9 的 encoded flag 酉 U^{F/S} 与 encoded shadow 的语义（Eq. (3) 的 POVM 元素迹差 ≤√(2qp)）；(iv) Thm E.3 的 greedy decoder G 加两拷贝 SWAP 检验（O(log 1/δ) 次重复，接受概率 1/2+tr(ρσ)/2）；(v) Def C.14 的 BellMeasure(2k,·) 与 Algorithm 2 的数据采集；(vi) Algorithm 1 的单层 Haar 随机单比特旋转加计算基测量（及深度 D brickwork 扩展）。"
+      "boundary": "普通 Simon 子程序已证明从零态经 Hadamard 准备、加法查询和 Fourier 读出的线路语义。未实现提升寄存器、逐层噪声、编码打乱或噪声双副本 Bell 测量与判决。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/HspRecovery/Reduction/CountedSimonDecoder.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.ReductionCore.simon_actual_preparation_and_quantum_cost",
+          "note": "普通加法 oracle 上的酉线路与 Run 等式，尚未接提升映射。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/Reduction/CountedSimonDecoder.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.ReductionCore.simon_register_record_physical_bridge",
+          "note": "译码输出是字符样本记录的推前。"
+        }
+      ],
+      "rank": "C",
+      "target": "实现有效子空间上的 Simon 查询、带噪和编码 oracle、联合测量与解码。"
     },
     "math": {
       "boundary": "仅前置命题闭合：Lemma C.8（swap_trick，任意有限指标复矩阵恒等式）与 Lemma D.17（distinguishability_propagation，抽象有限核树上的 ε·N）为完整证明；Lemma C.13 的 χ² 乘积判别（chiSq_prod、product_advantage_bound、product_samples_lower_bound）、F.4/F.5 的去极化标量展开（four_lemma、five_lemma）、G.3 的抽象通道望远镜界（channel_telescoping_bound）为受限或部分形式。论文级定理（2.2、2.3、2.4、2.5、2.6、2.8 及形式版 D.18、E.2、E.3、F.6、F.8、F.13、G.2）的结论均未陈述：本论文文件没有量子信道/态/POVM、Haar 随机、MPS、张量网络或容错码模型；NBQP/BQP/NISQ 只是 RelAlgorithm 记录上的谓词（queries、successProb、depth 为自由字段），depolarizePauli 原样返回输入，depolScale 只是标量 (1−λ)^w，故直接陈述头条定理会空洞或循环。综合 C-：有若干完整前置引理与关键代数内核，但该维核心目标远未闭合。",
@@ -334,14 +350,33 @@
       "target": "固定原文（arXiv:2512.10929v2）的数学目标：(1) Thm 2.2/2.3 在相对化模型下给出 NBQP^O1 ⊊ BQP^O1 与 NISQ^O2 ⊊ NBQP^O2 的存在性，NBQP 定义为每比特每层常数去极化噪声率 λ<λ_th（Thm 2.2 只需查询前后各一层噪声）；(2) Thm 2.4/E.2：ρ 等概率为 1/2^n 或 Haar 随机纯态时，允许对 D_λ^{⊗n}[ρ]⊗D_λ^{⊗n}[ρ] 作任意 2n 比特 POVM 的算法需 Ω(min{2^{n/2},(4/(1+3(1−λ)^4))^n}) 样本；(3) Thm 2.5/E.3：半径 R 的六边形 HaPPY 码挖去半径 r（R≥r+O(log r)），每 out-leg 独立擦除 λ<1/48，两拷贝联合测量 O(1) 份可高概率区分纯/最大混，单拷贝需 Ω(2^{exp r})；(4) Thm 2.6/F.6、F.8、F.13 的三模型样本下界与 F.16/F.17 的算法；(5) Cor 2.7：NSC=Ω(NTC^{a(λ)})，a(λ)=n log(2/f(λ))/(log n−4n log(1−λ))；(6) Thm 2.8/G.2：HNLS 判据下单参数传感在每轮控制后界面去极化（λ=1−e^{−4ητ}）时仅当 ε>ε̃ 且 t<t̃ 保持 Heisenberg 极限，否则退化为 SQL，nητ≪1 时 t̃=O(1/(ηn))、ε̃=O(ηn)。计费口径：成功概率 ≥2/3（或 ≥1−δ）；λ∈[0,1]、λ<1/48、k≤n、nητ≪1 等按各定理前提。"
     },
     "resource": {
-      "boundary": "Lean 侧只把原文计数公式写成定义：twoCopySampleCost n lam = n(1−λ)^{−4n}、nscLower n lam = (2/f(λ))^n、ntcUpper n lam = n(1−λ)^{−4n}，另有 ntc_at_zero_noise 说明 ntcUpper 在 λ=0 时等于 n、single_block_bound* 的指数改写。没有任何算法/协议的可达代价被证明：无 BellMeasure 调用计数、无 SWAP 检验重复次数、无 Haar 随机层数或查询次数，也没有「该算法使用 ≤C·f(n) 个样本」的陈述。该维目标与计费口径已定位，但直接计数证明尚未开始，D+。",
-      "covered_by": [],
-      "rank": "D+",
-      "target": "固定原文的费用主张与计费单位：(i) Thm 2.2 的 BQP 侧 O(n) 次 oracle 查询；(ii) Thm 2.4/E.2 的 Ω(min{2^{n/2},(4/(1+3(1−λ)^4))^n}) 个样本，Thm 2.5/E.3 的 O(1) 份拷贝对 Ω(2^{exp r}) 次单拷贝测量（L_r=Θ(4^{r−1})，λ<1/48）；(iii) Thm 2.6：F.6 的 Ω(max{(2/f(λ))^n,3/(1−λ)^{2n}}) 样本、F.8 的 Ω(min{2^n/(f(λ)^n c),2^{n−k}e^{−2c}/(f(λ)^n c^3)}) 树深、F.13 的 Ω(2^{(n−k)/3}(1−λ)^{−n/3}) 样本、F.16 的 O(n3^n(1−λ)^{−2n}) 个单拷贝样本、F.17 的 O(n(1−λ)^{−4n}) 次 oracle 查询（至多 2 份 2n 比特态联合测量）；(iv) Lemma D.6 的多项式级深度开销。计费口径：成功概率 ≥2/3（或 ≥1−δ），按各证明的 Hoeffding/union bound 口径；单位分别为样本、oracle 调用、电路层与拷贝数。"
+      "boundary": "对普通 Simon 的 m 轮执行已证 m 次查询、2m 个宏门与 m 份样本。独立二元测验在 q 严格正、χ²(p∥q)≤Δ 且存在 2/3 对 1/3 判决事件时需 N≥log(10/9)/Δ。未落实提升访问、带噪多对一自适应树界、Bell 复制及其他物理预算。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/HspRecovery/Reduction/CountedSimonDecoder.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.ReductionCore.simon_actual_preparation_and_quantum_cost",
+          "note": "实际普通 f 查询及宏门、样本三元组。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/HspRecovery/Reduction/CountedSimonDecoder.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.ReductionCore.simon_gaussian_accessible_budget",
+          "note": "m=n+k 时对应成功保证。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/NoisyLearn26/MainResults/Models/InfoFinite.lean",
+          "fqn": "Qatlib.Papers.NoisyLearn26.MainResults.InfoFinite.product_samples_lower_bound",
+          "note": "固定二元积律的样本必要条件，非定理 F.6 的全模型结论。"
+        }
+      ],
+      "rank": "C",
+      "target": "区分普通及提升查询次数、带噪单副本测量数、Bell 联合测量轮次、实际拷贝数及传感时间。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

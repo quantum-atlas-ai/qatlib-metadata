@@ -259,138 +259,45 @@
       "target": "固定 v1 的规模目标：维度 d 与迭代次数 n0 下的时间/内存上界。主文声称对快收敛问题 time 与 memory 均为 O(poly log d)（摘要、Discussion），附录给出 memory = O((poly(p) log d)^{n0})；单步相位估计 O(χ²) 基本门、χ=n_p+⌈log₂(2+1/(2δ_P))⌉ 比特（Eq 29–30）；稀疏模拟查询 O(s‖A‖max τ/m + log(1/ε̃)/log log(1/ε̃))、门 O(log d + χ' polylog χ')；并明言 gate/query 复杂度留待后续。"
     },
     "circuit": {
-      "boundary": "已建：真实的 counted 相位估计词（QFT–threshold loop–QFT†），其 Run 语义给出 qpeOutput 与 clean flag，并证明 M−1 查询与酉性；ControlledPowers 第 j 块恰为时间 jτ 的演化，与 C_UD 的块对角语义一致；K 的双倍空间 program 实现 (I+E)/2，酉且 0→0 块等于 K，后选择概率为 1−|x_0|²。未建：五寄存器的 Stage-1 制备词、CR_x(θ) 多控旋转与 arccos 角度算术、CU_F^{-1} 反计算接线、qPCA/哈密顿模拟的受控演化后端、K 在 k 寄存器上的受控装配与整体后选择。另：Lean 的相位词是 threshold-loop 变体（每幂步一次 oracle 调用），不与原文 χ 个不同幂 U^{2^j} 的词同构；原文 τ=1/2^χ 的字面时序会给出 −λ/2^χ 标签（Timing.source_shrunk_actual_packet），故 Lean 采用修正的固定 τ 模型。约一半关键组件有实际词，取 C+。",
+      "boundary": "There is an actual threshold-loop phase-estimation word with a clean flag, a controlled-powers matrix semantics, and an isolated projection construction. The physical register assembly, coherent signed eigenvalue decoding, conditional rotation/uncomputation and qPCA or sparse simulation backend remain open. The literal evolution parameter of Eq. (26) produces a phase packet at −λ/2^χ in the public convention.",
       "covered_by": [
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/QGradient20/PhaseOracle/HermitianQpe.lean",
-          "fqn": "Qatlib.Papers.QGradient20.PhaseOracle.actual_counted_run",
-          "note": "counted 相位估计词的 Run 语义、M−1 查询与酉性。"
+          "fqn": "Qatlib.Papers.QGradient20.MainResults.PhaseAccess.actual_dressed_qpe_Born"
         },
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/QGradient20/PhaseOracle/HermitianQpe.lean",
-          "fqn": "Qatlib.Papers.QGradient20.PhaseOracle.controlledPowers_actual_evolution",
-          "note": "第 j 个受控块为时间 jτ 的演化，对应 C_UD 块对角。"
+          "fqn": "Qatlib.Papers.QGradient20.PhaseOracle.actual_counted_run"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QGradient20/PhaseOracle/Timing.lean",
-          "fqn": "Qatlib.Papers.QGradient20.PhaseOracle.Timing.source_shrunk_actual_packet",
-          "note": "原文 τ=1/2^χ 字面时序会给出缩小标签，Lean 改用修正固定 τ。"
+          "fqn": "Qatlib.Papers.QGradient20.PhaseOracle.controlledPowers_actual_evolution"
         },
         {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/QGradient20/FilterBranch/Projection.lean",
-          "fqn": "Qatlib.Papers.QGradient20.FilterBranch.Projection.source_projection_program_unitary",
-          "note": "K 的 program 实现为酉，且 0→0 块等于 K。"
+          "fqn": "Qatlib.Papers.QGradient20.FilterBranch.Projection.source_projection_program_unitary"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QGradient20/FilterBranch/Projection.lean",
-          "fqn": "Qatlib.Papers.QGradient20.FilterBranch.Projection.source_native_projection_Born",
-          "note": "后选择 = native POVM，抽象分支而非完整装配词。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/QGradient20/FilterBranch/Projection.lean",
-          "fqn": "Qatlib.Papers.QGradient20.FilterBranch.Projection.source_projection_success_corner",
-          "note": "后选择概率为输入在零坐标基态之外的权重。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QGradient20/MainResults/PhaseAccess.lean",
-          "fqn": "Qatlib.Papers.QGradient20.MainResults.PhaseAccess.actual_dressed_qpe_Born",
-          "note": "谱读出接到 dressed 相位访问，但非完整 HHL 模块。"
+          "fqn": "Qatlib.Papers.QGradient20.FilterBranch.Projection.source_projection_success_corner"
         }
       ],
-      "rank": "C+",
-      "target": "固定 v1 的线路目标：Fig.1 的三阶段五寄存器（k、up、d、e、v）词——Stage-1 制备 |X⟩_v；Stage-2 的 HHL-like 模块（H_e、C_UD=Σ_j |j⟩⟨j|⊗e^{−iD2πj/2^χ}、CU_F^{-1}、多控 CR_x(θ)（θ=arccos λ_k）、反计算）；Stage-3 的 K = |0⟩⟨0|_k⊗Id + |1⟩⟨1|_k⊗E（E=diag(−1,1,…)），随后 R_x(∓η) 与 |0⟩_k|0⟩_d 后选择。要求实际指令、寄存器与组合顺序，并在指定输入上验证语义。"
+      "rank": "C",
+      "target": "Validate the five-register Fig. 1 sequence, including input preparation, j-controlled evolution, eigenvalue-controlled rotations, uncomputation, projection and joint postselection."
     },
     "math": {
-      "boundary": "已闭（逐条对应原文恒等）：Eq 2 的对称系数表示、Eq 3/5 的全 slot 梯度恒等、Eq 4 的 DAE 齐次缩放、Eq 10 的三角权重与 Eq 10–11 的平方范数口径及 ξ=1/3 的严格 >3/16，以及 ξ≥0 时精确成功向量的归一化与梯度解码（与 e001 指出的子程序 4 印刷遗漏的正确形式一致）。未闭：Eq 29–30 的 χ 比特精度与 1−δ_P 预算、Eq 26–28 受控旋转的振幅算术、Eq 32 的 qPCA channel 收敛误差与乘积公式误差、Eq 37 的 ε_D=ε_pca+ε_hs 同度量合成。Lean 用 ‖D‖≤1 给出更强的 ((1−ξ)/(1+ξ))² 下界（0≤ξ≤1）而非原文 ξ=tan²η 的一般三角界，覆盖范围更大；成功概率取抽象收缩 instrument 的 native POVM，而非装配完成的 Fig.1 分支，故不能据此抬到 A。核心一步代数与成功率已实质闭合，精度与误差合成仍缺，取 B-。",
+      "boundary": "The ideal finite-dimensional contraction gives the decoded coordinate update for a symmetric coefficient matrix and the physical Born success bound at ξ=1/3. The actual source sequence has no joint trace or state error bound; the qPCA copy channel, sparse simulation, signed eigenvalue decoding and error composition remain open.",
       "covered_by": [
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/QGradient20/Polynomial/Coefficients.lean",
-          "fqn": "Qatlib.Papers.QGradient20.Polynomial.coefficientMatrix_represents",
-          "note": "Eq 2：任意 ≤2p 次实多项式由实对称系数矩阵表示。"
+          "fqn": "Qatlib.Papers.QGradient20.MainResults.PhysicalStep.actual_polynomial_step"
         },
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/QGradient20/Polynomial/TensorGradient.lean",
-          "fqn": "Qatlib.Papers.QGradient20.Polynomial.objective_partial",
-          "note": "Eq 3：objective 沿第 i 坐标的偏导等于 gradient 分量。"
+          "fqn": "Qatlib.Papers.QGradient20.MainResults.PhysicalStep.actual_success_gt_source"
         },
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/QGradient20/Polynomial/TensorGradient.lean",
-          "fqn": "Qatlib.Papers.QGradient20.Polynomial.derivativeMatrix_mulVec",
-          "note": "Eq 5：D̂ 作用在 X 上给出全 slot 梯度向量。"
+          "fqn": "Qatlib.Papers.QGradient20.MainResults.PhaseAccess.actual_dressed_qpe_Born"
         },
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/QGradient20/DressedUpdate/Encoding.lean",
-          "fqn": "Qatlib.Papers.QGradient20.DressedUpdate.encoded_norm",
-          "note": "Eq 4：DAE 归一化后量子态范数为 1。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/QGradient20/Polynomial/Scaling.lean",
-          "fqn": "Qatlib.Papers.QGradient20.Polynomial.gradient_scale",
-          "note": "Eq 4/6：齐次缩放使 gradient 带 c^{2p−1} 因子。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/QGradient20/DressedUpdate/GradientStep.lean",
-          "fqn": "Qatlib.Papers.QGradient20.DressedUpdate.outputVector_decode",
-          "note": "Eq 6：成功向量按常数坐标解码即得梯度步。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/QGradient20/FilterBranch/AngleWeights.lean",
-          "fqn": "Qatlib.Papers.QGradient20.FilterBranch.actual_source_angle_vector",
-          "note": "Eq 10：cos²η 与 sin²η 的三角权重。"
-        },
-        {
-          "coverage": "generalization",
-          "file": "Qatlib/Papers/QGradient20/MainResults/PhysicalStep.lean",
-          "fqn": "Qatlib.Papers.QGradient20.MainResults.PhysicalStep.actual_success_gt_source",
-          "note": "ξ=1/3 时成功概率严格 >3/16，且由 ‖D‖≤1 得到更强下界。"
-        },
-        {
-          "coverage": "generalization",
-          "file": "Qatlib/Papers/QGradient20/FilterBranch/ActualVector.lean",
-          "fqn": "Qatlib.Papers.QGradient20.FilterBranch.successMass_lower",
-          "note": "0≤ξ≤1 时 ((1−ξ)/(1+ξ))² 下界，强于原文 ξ≤1/2 的三角界。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/QGradient20/MainResults/PhysicalStep.lean",
-          "fqn": "Qatlib.Papers.QGradient20.MainResults.PhysicalStep.actual_polynomial_step",
-          "note": "单步物理更新即多项式梯度步。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/QGradient20/DressedUpdate/Stationary.lean",
-          "fqn": "Qatlib.Papers.QGradient20.DressedUpdate.decoded_stationary_iff",
-          "note": "成功向量解码驻点 ⟺ 非恒定坐标梯度为零，消除球面伪驻点。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QGradient20/MainResults/PhaseAccess.lean",
-          "fqn": "Qatlib.Papers.QGradient20.MainResults.PhaseAccess.actual_dressed_qpe_Born",
-          "note": "Eq 26–29：谱读出把 D 的特征值映到相位标签（Born 口径）。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QGradient20/DressedUpdate/Stationary.lean",
-          "fqn": "Qatlib.Papers.QGradient20.DressedUpdate.decodedRate_pos",
-          "note": "s001：decodedRate 为正，比值解码不丢归一化常数。"
+          "fqn": "Qatlib.Papers.QGradient20.DressedUpdate.decoded_stationary_iff"
         }
       ],
-      "rank": "B-",
-      "target": "固定 v1 的数学主线：任意次数 ≤ 2p 的实多项式用 X=(1,x) 齐次化为 (1/2)(X^⊗p)^T A X^⊗p 且 A 取实对称（Eq 2）；梯度是 D̂X 去掉常数坐标后的分量，D̂ = Σ_k X^{T⊗(p−1)} P_k A P_k^T X^{⊗(p−1)}（Eq 3,5）；DAE 归一并按 c^{2p} 与 c^{2p−1} 缩放 objective 与 gradient（Eq 4,6）；成功分支为 cos²η|X⟩ ± sin²η K D̂|X⟩，ξ=tan²η ≤ 1/2 时 P_succ ≥ cos⁴η − 2 sin²η cos²η，ξ=1/3 时 P_succ > 3/16（Eq 10,11 及附录 Eq 45–48）；K 消去 κ 后解码得无约束经典梯度步；谱读出把 D 的特征值映到相位标签（Eq 26–29）。"
+      "rank": "C",
+      "target": "Establish the polynomial update for dressed-amplitude inputs, its successful branch and the controlled approximation of the spectral filter using the source phase-estimation and simulation steps."
     },
     "resource": {
       "boundary": "已证：同一 D 的 counted 词恰 M−1 次 oracle 调用与 2(M−1)+2 宏门（宏门不等于基本门）；ξ=1/3 时单步物理成功概率 >3/16，一般 0≤ξ≤1 有 ((1−ξ)/(1+ξ))² 下界；自定义准备树的 k^n 输入调用、Σk^j filter 调用与 qubits·k^n 预留 bit 账本。未证：Eq 29–30 的 χ 比特与 O(χ²) 门、子程序 4 的 Toffoli/ancilla 计数、Eq 33–34 的副本与 swap、Eq 36 的稀疏模拟查询、每步 m(p−1)+1 份副本、峰值内存。计费口径差异必须记录：Lean 的 M−1 次是每幂步调用同一固定 U，原文是 χ 个不同幂 U^{2^k}，故不能把 M−1 直接当作原文 controlled-U 次数；宏门也未折算为基本门或 T 门。已证部分计数与成功率、原文声明的预算全缺，取 C。",
@@ -437,7 +344,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/physreva.103.042403",
@@ -473,6 +380,30 @@
         "locator": "Appendix, Subroutine-4, lines 659-662 of data/papers/263.md (arXiv:2004.11086v1)"
       },
       "summary": "The Subroutine-4 display writes the dressed state as cos gamma (|0> + sum_i |i>) without the x_i amplitudes and writes the optimized update as |X^op> proportional to |X^op> - K D |X^op> without the learning rate xi, contradicting the main-text DAE (Eq. 4) and update (Eq. 6). The omission is local typesetting and does not change the argument."
+    },
+    {
+      "assessment": {
+        "basis": "Putting M=2^χ, the j-exponent yields a Fourier packet at phase −λ_k/M in the public QPE convention. Reversing the Fourier sign would only change the sign; the factor 1/M persists. Equation (27) uses λ_k directly without a conversion and Eq. (29) uses the unscaled precision.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c012"
+      ],
+      "classification": "boundary",
+      "id": "e002",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/QGradient20/PhaseOracle/Timing.lean",
+          "fqn": "Qatlib.Papers.QGradient20.PhaseOracle.Timing.source_shrunk_actual_packet"
+        }
+      ],
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2004.11086v1#page=9"
+        ],
+        "locator": "arXiv:2004.11086v1, Appendix Subroutine 2, Eqs. (26)–(30), PDF p. 9"
+      },
+      "summary": "The phase register in Eq. (26) is immediately labeled by λ_k, but the written evolution has phase magnitude scaled by 2^−χ. A sign convention and a rescaled decoding with corresponding precision, or a different evolution period, are required before the controlled arccos rotation."
     }
   ],
   "id": "QGradient20",

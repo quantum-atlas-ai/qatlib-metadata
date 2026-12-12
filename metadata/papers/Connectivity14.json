@@ -44,7 +44,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "渐近只覆盖显式有效耦合与时间函数；从实际图动力学到成功概率趋于 1/2 的微扰误差界、两阶段算法端到端（含离散换 γ）的渐近未证；四种连通度的完整渐近标度未形式化，joined 的 Θ(1/N) 结论存疑。",
+      "boundary": "已证有效耦合 γc1∼2/M 与两组显式峰值时间函数的阶，且 √M 是 M√M 的低阶项。尚缺控制真实图在这些时间内的演化偏差、切换时的状态传递和成功率，因而未得出原图上的算法复杂度。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.Connectivity14.MainResults.gammaC1_asymp"
@@ -62,8 +62,8 @@
           "fqn": "Qatlib.Papers.Connectivity14.MainResults.sqrt_littleO_mul_sqrt"
         }
       ],
-      "rank": "B-",
-      "target": "γc1=(−M+√(M(M+8)))/(2M) 满足 γc1∼2/M；joined 峰值时间 (π/2)√(N/2)=Θ(√N)；simplex 两阶段时间 πM^{3/2}/4+π√M/2=Θ(M^{3/2})=Θ((M(M+1))^{3/4})=Θ(N^{3/4})，其中 √M=o(M√M) 使第二阶段为低阶。"
+      "rank": "C",
+      "target": "在真实图的连续时间搜索模型中证明 joined 的 Θ(√N) 和 N=M(M+1) 时 simplex 两阶段的 Θ(N^(3/4)) 成功搜索时间。"
     },
     "circuit": {
       "boundary": "全文只使用连续时间 Hamiltonian 演化与两次跳跃率切换，没有门级线路、oracle 门词、量子寄存器编译或基本门计数，故本维无证据。",
@@ -73,7 +73,7 @@
       "target": "不适用：算法为连续时间 Schrödinger 行走，没有门级线路表述。"
     },
     "math": {
-      "boundary": "有效 3x3 与两阶段二能级模型的完整演化、精确 Born 概率和峰值均已形式化，且 joinedH5 的 5 维子块等于 joinedEff3；但真实 N 顶点图 Hamiltonian 经微扰余项（含 O(1) 近似正则误差）到有效块的统一归约未证明，simplex 第一阶段输出态到第二阶段输入的衔接未桥接；joined 的 normalized algebraic connectivity Θ(1/N) 依据无效的近似正则论证，不视为已确立。",
+      "boundary": "已证 joined 的有效三维演化与峰值，以及 simplex 两个二能级模型分别从指定初态出发的概率和峰值。五维矩阵的子块等式不能控制真实图的微扰误差。尚缺真实图归约、两阶段交接和支撑连通度结论的谱比较。附录的近正则近似不能确立 joined 的归一化代数连通度阶。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.Connectivity14.MainResults.joinedH5_block"
@@ -89,13 +89,31 @@
         },
         {
           "fqn": "Qatlib.Papers.Connectivity14.MainResults.simplex_stage2_success_prob"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/Connectivity14/MainResults/JoinedComplete.lean",
+          "fqn": "Qatlib.Papers.Connectivity14.MainResults.joined_success_at_peak",
+          "note": "有效三维模型的峰值概率为 1/2。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/Connectivity14/MainResults/SimplexComplete.lean",
+          "fqn": "Qatlib.Papers.Connectivity14.MainResults.simplex_stage1_success_at_peak",
+          "note": "第一阶段有效模型从 twoKet1 出发在指定时间达到概率 1。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/Connectivity14/MainResults/SimplexComplete.lean",
+          "fqn": "Qatlib.Papers.Connectivity14.MainResults.simplex_stage2_success_at_peak",
+          "note": "第二阶段有效模型以自己的 twoKet1 为输入；两阶段接口还需证明。"
         }
       ],
-      "rank": "B",
-      "target": "在 H=-γA-|a><a| 与均匀初态下：joined complete 的 5 维有效块给出 E0,E1,E2=-1∓√(2/N),-1，成功振幅 (1/√2)e^{it}i sin(√(2/N)t)，峰值成功概率精确为 1/2；simplex 两阶段二能级块给出 sin²(2t/M^{3/2}) 与 sin²(t/√M)，分别在 πM^{3/2}/4 与 π√M/2 达到 1；据此四种连通度与运行时间无紧关系。"
+      "rank": "C",
+      "target": "从真实 joined complete 和 simplex of complete graphs 的均匀初态出发，在 H=−γA−|a⟩⟨a| 下证明前者峰值成功概率趋于 1/2、后者切换跃迁率后高概率成功，并比较连通度与搜索速度。"
     },
     "resource": {
-      "boundary": "只形式化了有效模型的连续演化时间与峰值时刻；未证真实图成功概率对应的重复次数与期望总时间，未给门数或 oracle 查询账本，simplex 换率与阶段接口未桥接。",
+      "boundary": "有效模型中 joined 在 π√(N/2)/2 达到 1/2，simplex 在两个指定初态下分别于 πM^(3/2)/4 和 π√M/2 达到 1。尚缺真实图上的首段输出到次段输入的衔接，以及由实际成功率推出重复次数和期望总时间。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.Connectivity14.MainResults.joined_runtime_isTheta"
@@ -111,14 +129,26 @@
         },
         {
           "fqn": "Qatlib.Papers.Connectivity14.MainResults.simplex_total_runtime_isTheta"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/Connectivity14/MainResults/SimplexComplete.lean",
+          "fqn": "Qatlib.Papers.Connectivity14.MainResults.simplex_stage1_success_at_peak",
+          "note": "第一阶段有效模型从 twoKet1 出发在指定时间达到概率 1。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/Connectivity14/MainResults/SimplexComplete.lean",
+          "fqn": "Qatlib.Papers.Connectivity14.MainResults.simplex_stage2_success_at_peak",
+          "note": "第二阶段有效模型以自己的 twoKet1 为输入；两阶段接口还需证明。"
         }
       ],
-      "rank": "B-",
-      "target": "按连续演化时间计费：joined 单次峰值时间 Θ(√N) 且成功概率 1/2，常数次重复后总时间 Θ(√N)；simplex 两阶段总演化时间 πM^{3/2}/4+π√M/2=Θ(N^{3/4})，慢于低连通例子的 Θ(√N)。"
+      "rank": "C",
+      "target": "以连续演化时间计费，求 joined 在常数次重复下的总时间和 simplex 在切换跃迁率前后的两段演化时间及成功保证。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

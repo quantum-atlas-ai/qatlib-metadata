@@ -20,6 +20,8 @@
     },
     {
       "aspects": [
+        "math",
+        "asymptotic",
         "circuit",
         "resource"
       ],
@@ -221,9 +223,23 @@
       "target": "固定 v3 的复杂度目标（均为上界，原文无下界）：Theorem 3.2 总样本 Õ(1/(ε²υ)·S_WAL+1/(ε¹⁶υ⁷)log(1/δ))、总时间 Õ(1/(ε²υ)·T_WAL+n²/(ε¹⁶υ⁷)log(1/δ))，υ=η(Cε²/16)、C=(2/3)^{1/η2+1}；Theorem 3.7 κ≤4/(ε_sη(ε_s))、样本 κS_WAL+Õ(κ/η(ε_s)²log(1/δ))、时间 κT_WAL+Õ(κn/η(ε_s)²log(1/δ))；Lemma 3.11 与 Theorem 3.12 的 k³/(ε²μ²) 与 κ/(ε_p²μ⁶) 标度；Lemma 4.2/4.5/4.9 的 1/(τε²)、s²/(τε²)、s*²/(τε²)；Theorem 4.1 Õ(n/ε³log(1/δ))；Theorem 4.3 poly(n,s,1/ε,1/δ)；Corollary 4.6 poly(n,2^k,1/ε)；Theorem 4.7 poly(n,(s/ε)^{log log(s/ε)·log(1/ε)},1/ε,log(1/δ))；Theorem 4.14 poly(n,m,(s/ε)^{log(s/ε)·log log(s/ε)},log(1/δ))；Theorem A.3 样本 poly(k,2^k,1/ε,log(1/δ))、时间 poly(n,k,2^k,1/ε,log(1/δ))。规模变量为 n、s、t、k、m、1/ε、1/δ，统一在量子 PAC/不可知模型及量子样本数/门数口径下。"
     },
     "circuit": {
-      "boundary": "Lean 侧没有门、寄存器、测量、后选择、控制、SWAP test、Hadamard、Clifford 合成或 oracle 的语义。RandomizedAlgorithm 只有有限种子与 run : seeds → α；AlgorithmExecution 以任意 State/Instruction/step/readout/sampleCharge 为参数，只有 word、output_eq、time_bound、samples_bound，没有论文算法的实例；AlgorithmExecution.time_pos 只给 0 < A.time。QVec、phaseState、parityState、projState 是振幅层定义，不是线路。故 circuit=D。 待实际量子程序及成功输出。",
-      "rank": "D",
-      "target": "固定 v3 的线路/寄存器过程目标：Algorithm 2 的 Hadamard^{⊗n}+计算基测量+对候选 z 的 SWAP test；Algorithm 1 的结构学习（以 {I−Λ_T, Λ_T} 测量 |ψ⟩ 并后选择制备 |ψ_{t+1}⟩、在 |ψ_t⟩ 上调用 AWAL、SWAP test 估计 |⟨ψ_t|χ_t⟩|²、估计 α_{t+1}²）与参数学习（制备 |χ_j^R⟩=(|χ_1⟩+|χ_j⟩)/√2、|χ_j^I⟩=(|χ_1⟩+i|χ_j⟩)/√2，用 Lemma 3.6 的 Clifford 合成 O(n²) 门，SWAP test 估计 γ_j^R/γ_j^I）；Algorithm 3 的 depth-3 结构学习；Claim 4.15 的 oracle O_{t−1}:|x⟩|0⟩↦|x⟩|ceil(Σβ_iχ_i(x))⟩（O(t) 算术）；Lemma 3.5 的 stabilizer 叠加与 Lemma 3.6 的 Clifford 合成语义。"
+      "boundary": "对任意归一化的 n 量子比特输入，取共享 SWAP 读出中的 I=Fin n→Bool，H–受控交换–H 的两分支概率为 (1±保真度)/2。由此得到算法中单次重叠检验的语义。缺重复估计与自适应后选、弱学习器、系数恢复和深度三 oracle 的组合实现。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/TensorRegisters/SwapReadout.lean",
+          "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.circuit_unitary",
+          "note": "H–受控交换–H 实际矩阵为酉。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Foundations/TensorRegisters/SwapReadout/BranchWeights.lean",
+          "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.normalized_outcome_weights",
+          "note": "归一化输入给出两分支概率，覆盖 Lemma 3.4 的单次读出。"
+        }
+      ],
+      "rank": "C",
+      "target": "Algorithm 2 的 Hadamard 基测量及 SWAP 检验，Algorithm 1 的弱学习器、残差投影后选、Clifford 叠加态制备及系数估计，Algorithm 3 与 Claim 4.15 中的深度三结构学习和可逆求值。"
     },
     "math": {
       "boundary": "The Hadamard representation preserves Dirac overlaps and the Euclidean norm. The deterministic structure theorem gives sparse support and fidelity under a fixed residual-progress promise and a heavy seed. Parameter stability assumes a nonzero, supported approximation to the learned coefficients. The appendix guarantees assume a supplied sparse Fourier support. Obtaining progress from the weak learner, preparing and measuring states, recovering coefficients, deriving junta support, and proving the end-to-end probability and fidelity guarantees remain open. 待从实际后选结构学习到回归输出及各类实例。",
@@ -263,13 +279,14 @@
       "target": "固定 arXiv:2509.14461v3 的数学目标：Definition 3.1 的弱不可知承诺 η(τ)=η1τ^{η2}；Theorem 3.2 的强不可知保证（以概率 ≥1−δ 输出 |φ̂⟩=Σ_{i=1}^κ β_i|χ_i⟩，κ≤O(1/(ε²υ))，|⟨φ̂|ψ⟩|²≥opt−ε）；Theorem 3.7 的结构学习（κ≤4/(ε_sη(ε_s))、每个 |⟨χ_i|ψ⟩|²≥ε_sη(ε_s)/4、分解 |ψ⟩=Λ_T|ψ⟩+α_{κ+1}|ψ_{κ+1}⟩ 且 |α_{κ+1}|²F_C(|ψ_{κ+1}⟩)<ε'_s、归一化投影满足 |⟨φ̂|ψ⟩|²≥opt−2√ε'_s）；Lemma 3.11 的投影系数恢复（⟨ψ|Σβ̂_i|χ_i⟩²≥|⟨ψ|Λ_T|ψ⟩|²−ε 且 ‖β̂‖₂²≤|⟨ψ|Λ_T|ψ⟩|²+ε）；Theorem 3.12 的参数学习（|⟨φ̂|ψ⟩|²≥opt−2ε_p）；Lemma 3.4 的 SWAP test 估计；Lemma 4.2/4.5/4.9 的宇称/决策树/DNF 弱学习器保真度下界；Theorem 4.1/4.3/4.7/4.14 的强学习保证（Theorem 4.14 的 PAC 输出事件为 Pr_{x∼U}[g(x)=f(x)]≥1−ε）；Lemma 4.11/4.12 与 Claim 4.15 的判别器链；Lemma 5.1/Theorem 5.2 的分布模型转移；附录 Lemma A.1/A.2 的 Schmidt 秩与 bond dimension、Lemma A.4/Corollary A.5/Theorem A.3 的无 boosting junta 学习。模型为 n 量子比特纯态、均匀量子样本/相位态，C 取 C_Par、C_DT(s)、C_Jun(k)、C_DNF(s)、C_AC0_3(s)、C_TAC0_2(s)，opt=F_C(|ψ⟩)，概率口径为算法随机性与样本的联合概率。"
     },
     "resource": {
-      "boundary": "Lean 侧 WeakAgnosticLearner.samples/time 与 RandomizedAlgorithm.samples/time 都是未验证的 ℝ 标签，docstring 明写 unverified；AlgorithmExecution 只把 word.length 与 sampleCharge 和这些标签相联系，但没有论文算法的执行词、sampleCharge 或计数定理，且 docstring 明确排除初始化、读出和词生成费用。boostingUpsilon、structureEpsPrime、dnfStar 只是常数定义，不与任何样本/门数陈述相连。AlgorithmExecution.time_pos 只证明 time>0。故 resource=D。 待同一协议的账。",
+      "boundary": "在重种子和残差进展假设下，存在基数 ≤1/μ 的重坐标集合。代入 μ=εsη(εs)/4 可对齐输出支持上限，但没有证明算法实际返回该集合，未控制停止前的 AWAL 调用或后选副本。系数稳定性只以给定估计为前提。单次 SWAP 概率未带重复次数、样本或门数。",
+      "covered_by": [],
       "rank": "D",
-      "target": "固定 v3 的计费口径：量子样本副本数（copies of |ψ⟩）与量子门数/时间（单、双量子比特门，量子 PAC 模型 p.15；Clifford 合成按 O(n²) 单/双 Clifford 门，Lemma 3.6）；另有对 AWAL 的调用次数 κ。原文账本：Lemma 3.4 O(1/ε²log(1/δ)) 副本、O(n/ε²log(1/δ)) 时间；Theorem 3.7 κ≤4/(ε_sη(ε_s))、样本 κS_WAL+Õ(κ/η(ε_s)²log(1/δ))、时间 κT_WAL+Õ(κn/η(ε_s)²log(1/δ))；Lemma 3.11 O(k³/(ε²μ²)log(k/δ)) 样本、O(k³n²/(ε²μ²)log(k/δ)) 时间；Theorem 3.12 Õ(κ/(ε_p²μ⁶)log(1/δ)) 样本、Õ(κn²/(ε_p²μ⁶)log(1/δ)) 时间；Theorem 3.2 Õ(1/(ε²υ)S_WAL+1/(ε¹⁶υ⁷)log(1/δ)) 样本、Õ(1/(ε²υ)T_WAL+n²/(ε¹⁶υ⁷)log(1/δ)) 时间；Theorem 4.1/4.3/4.7/4.14 与 A.3 的 poly/指数账本。概率口径为成功概率 ≥1−δ 的随机算法，样本与门数为最坏情形上界（原文用 O/Õ/poly）。"
+      "target": "按原文量子样本副本、AWAL 调用及单、双量子比特门计费。Lemma 3.4 要求 O(ε⁻² log(1/δ)) 对副本及 O(n ε⁻² log(1/δ)) 时间。Thm 3.7 给出 κ≤4/(εsη(εs)) 与 κS_WAL、κT_WAL 之外的测量开销。还需核对 Lemma 3.11、Thms 3.2、3.12、4.1、4.3、4.7、4.14、A.3 的总样本和时间，含 Clifford 合成与后选。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -429,6 +446,20 @@
         "c023"
       ],
       "fqn": "Qatlib.Papers.Depth3Learn26.MainResults.sparse_projection_fidelity"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.circuit_unitary",
+      "note": "一次 SWAP 检验的组合矩阵酉性。"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.normalized_outcome_weights",
+      "note": "取 I=Cube n，直接给出单次控制位概率。未证明重复样本保证。"
     }
   ],
   "title": "Learning depth-3 circuits via quantum agnostic boosting",

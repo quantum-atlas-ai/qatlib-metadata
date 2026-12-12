@@ -32,7 +32,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c004",
       "locator": "§5.1, Lemma 1",
@@ -81,6 +82,7 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c010",
@@ -90,6 +92,7 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c011",
@@ -130,7 +133,9 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit",
+        "resource"
       ],
       "id": "c016",
       "locator": "§6, Lemma 9",
@@ -156,29 +161,33 @@
     {
       "aspects": [
         "math",
-        "asymptotic"
+        "asymptotic",
+        "resource"
       ],
       "id": "c019",
       "locator": "§5.2 (Parseval count after (5.1)) and §5.3 (running QSAMP′ 2^{2d+1} ln(2n/δ) times for each j)",
-      "statement": "If |f̂(s)| ≥ τ, each run of QSAMP′ returns χ_s with probability at least τ²/2, so the probability that runs independent runs all miss is (1 − τ²/2)^runs ≤ exp(−runs·τ²/2); hence runs ≥ 2 ln(1/δ)/τ² makes the miss probability at most δ. The same bound applies to the masked function f⊕mask used to encode the Boolean function θ_j·f, whose labelled probability is the square of the corresponding Fourier coefficient divided by 2."
+      "statement": "For a Boolean function with a Walsh coefficient of modulus at least τ>0, the probability of observing that address with label one is at least τ²/2. The probability of missing this labelled event on r independent trials is at most (1−τ²/2)^r ≤ exp(−rτ²/2), hence at most δ for 0<δ<1 and r≥2 ln(1/δ)/τ². Apply this to the masked function with sign θⱼ f. Dropping the label can increase the probability of the zero address."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Only the logarithmic confidence budget runs ≥ 2 ln(1/δ)/τ² and the repetition count 2^{2d+1} ln(2n/δ) with d = O(log(s/ε³)) are represented; the total time bound Õ(ns⁶/ε¹²) and the number of boosting stages are not formalized.",
+      "boundary": "对任意重系数阈值 τ>0 和 0<δ<1，runs·τ²/2≥ln(1/δ) 足以使独立带标签采样的漏采幂 ≤δ，亦适用于异或掩码。该界给出单个候选的对数置信度开销。尚未导出完整的轮数、估计开销、学习时间或 §6 的模拟下界。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.DnfQuantum99.heavy_coefficient_miss_le"
         },
         {
           "fqn": "Qatlib.Papers.DnfQuantum99.masked_parity_miss"
+        },
+        {
+          "fqn": "Qatlib.Papers.DnfQuantum99.heavy_coefficient_failure_le"
         }
       ],
-      "rank": "D+",
-      "target": "Asymptotic sample-repetition counts and total learner running time."
+      "rank": "C",
+      "target": "证明掩码重复数随阈值和失败率的增长，推导 HS′ 的 Õ(ns⁶/ε¹²) 时间界，并核实 QEX 对成员查询的多项式时间模拟限制。"
     },
     "circuit": {
-      "boundary": "Formalized: Fourier-example state amplitudes and normalization of the uniform example state. Not formalized: the reversible masking step of QSAMP′, gate-level synthesis of the Fourier operator, and the QTM readout.",
+      "boundary": "对任意 n 和布尔标记，已证均匀例态归一化，按联合 Walsh 核算出 (y,1) 分支振幅 f̂(y)/√2 与概率 f̂(y)²/2。这给出 QSAMP 的一部分读出语义，尚缺零标签分支、可逆掩码与 Obs 的完整组合、丢弃标签后的输出律和一次 MEM 模拟。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.DnfQuantum99.fourier_example_amplitude_true"
@@ -190,11 +199,11 @@
           "fqn": "Qatlib.Papers.DnfQuantum99.labelled_probability_eq"
         }
       ],
-      "rank": "D",
-      "target": "Coherent example oracle, Fourier transform, and masked-label circuit."
+      "rank": "C",
+      "target": "核实 QEX 的制备、可逆标签变换、n+1 位 Fourier 操作和观测组成的 QSAMP 与 QSAMP′，以及从 MEM 模拟均匀 QEX 的操作顺序。"
     },
     "math": {
-      "boundary": "Formalized: weighted correlation–error identities, Parseval heavy-coefficient counting, sampling miss bounds, and selection of a weak parity from a masked trace with its error and budget. Not formalized: existence of a weakly approximating parity for DNF, end-to-end boosting, and the strong-learning guarantee.",
+      "boundary": "已证带标签 Fourier 概率、重系数漏采界和带符号弱假设的误差界。给定足够重且相关的见证、漏采事件界和估计失败界，可合并两项失败预算。仍缺从 DNF 推出该见证、实现估计和提升、证明强学习及 §6 的不可模拟性。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.DnfQuantum99.accepted_candidate_error_le"
@@ -216,13 +225,19 @@
         },
         {
           "fqn": "Qatlib.Papers.DnfQuantum99.weighted_correlation_eq"
+        },
+        {
+          "fqn": "Qatlib.Papers.DnfQuantum99.labelled_probability_eq"
+        },
+        {
+          "fqn": "Qatlib.Papers.DnfQuantum99.masked_weak_parity_spec"
         }
       ],
-      "rank": "C+",
-      "target": "Uniform quantum-example weak learning of DNF: sampling heavy Fourier coefficients, verifying masked candidates, and weighted correlation/error bounds."
+      "rank": "C",
+      "target": "验证均匀 QEX 下的 QSAMP、掩码弱学习、DNF 和 P_dT₁ 的强学习保证和 §6 中 QEX 与成员查询的能力分离。"
     },
     "resource": {
-      "boundary": "Formalized: the budget-preservation inequality between trace length and estimator examples, and the total runs bound. Not formalized: the end-to-end count of quantum examples and the overall time account.",
+      "boundary": "单个掩码重系数的漏采界给出充分重复预算。给定轨迹长不超过 runs，每次产生一条候选并另用 estimatorExamples 个例子时，总量至多 runs·(1+estimatorExamples)。尚未从程序推出轨迹分布和估计样本数，也未汇总所有掩码、提升轮次或证明一次 MEM 的模拟计数。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.DnfQuantum99.weak_parity_trace"
@@ -234,12 +249,12 @@
           "fqn": "Qatlib.Papers.DnfQuantum99.masked_parity_miss"
         }
       ],
-      "rank": "D+",
-      "target": "Quantum-example budget for drawing and verifying candidates."
+      "rank": "C",
+      "target": "按 QSAMP′ 调用、验证所需的 EX/QEX 样本和提升轮次分别计数，核实 Fig. 5.2 的每掩码预算及 Lemma 9 的单次 MEM 调用。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1137/S0097539795293123",
@@ -327,9 +342,12 @@
     },
     {
       "claims": [
-        "c001"
+        "c001",
+        "c004",
+        "c017"
       ],
-      "fqn": "Qatlib.Papers.DnfQuantum99.labelled_probability_eq"
+      "fqn": "Qatlib.Papers.DnfQuantum99.labelled_probability_eq",
+      "note": "同一 QSAMP 带标签分支的联合概率，未包括 QSAMP′ 丢弃标签后的零地址附加质量。"
     },
     {
       "claims": [],
@@ -338,9 +356,11 @@
     },
     {
       "claims": [
+        "c011",
         "c019"
       ],
-      "fqn": "Qatlib.Papers.DnfQuantum99.masked_parity_miss"
+      "fqn": "Qatlib.Papers.DnfQuantum99.masked_parity_miss",
+      "note": "给定掩码重系数的充分重复界，尚未证明该掩码的存在。"
     },
     {
       "claims": [

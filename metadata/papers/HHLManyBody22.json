@@ -144,32 +144,38 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "仅有 κ·d_min 的标量等式与充分谱条件下的形式比较；实际 QPE 模拟、成功概率和源渐近成本尚未联成，O(1/ε) 与 O(1/ε²) 的代价亦未校准。",
+      "boundary": "已证明 κd_min 与 λ_max 两种表达式在 d_min=λ_min 时相等及在 λ_min≤d_min 时的条件比较，也比较了线性微扰准备计数和立方对角化计数。仍缺从模拟与成功放大推得 O(log²(N)s²κd_min/ε²) 的证明，以及与原 HHL 精度代价的统一比较。原文此处排除态制备、HOM 和本征值反演。",
       "covered_by": [
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/HHLManyBody22/HhlCost.lean",
           "fqn": "Qatlib.Papers.HHLManyBody22.HhlCost.adaptHHLComplexity_eq_lambdaMax_form",
-          "note": "仅证明声明式 adaptHHLComplexity N s (λmax/λmin) λmin ε = log²N·s²·λmax/ε²；等式两侧都是被声明的表达式，不计量 QPE 或线路运行。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/HHLManyBody22/HhlCost.lean",
-          "fqn": "Qatlib.Papers.HHLManyBody22.HhlCost.adaptHHLComplexity_ge_lambdaMax_form",
-          "note": "在 λmin ≤ d_min 的假设下给出 λ_max 形式不小于 κ·d_min 形式；这是原文段落的不等式方向，仍属标量层，不是复杂度上下界。"
+          "note": "λ_min 非零时，d_min=λ_min 给出 λ_max 形式的标量等式。未从 QPE 执行成本推出。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/HHLManyBody22/HhlCost.lean",
           "fqn": "Qatlib.Papers.HHLManyBody22.HhlCost.subKappa_coefficient",
           "note": "给出 κ·d_min < κ（d_min<1）的乘法算术；未与 ε 的 O(1/ε)→O(1/ε²) 代价一起校准。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/HHLManyBody22/HhlCost.lean",
+          "fqn": "Qatlib.Papers.HHLManyBody22.HhlCost.adaptHHLComplexity_ge_lambdaMax_form",
+          "note": "0<λ_min≤d_min、λ_max≥0 且 ε≠0 时，log²(N)s²λ_max/ε² ≤ 以 κd_min 计的表达式。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/HHLManyBody22/PerturbEstimate.lean",
+          "fqn": "Qatlib.Papers.HHLManyBody22.PerturbEstimate.perturbedSetupCost_lt_classical",
+          "note": "N≥2 时比较 N+(N−1) 与 N³。尚未由实际算法执行导出这些费用。"
         }
       ],
       "rank": "C",
       "target": "核验原文在排除部分子程序后的 AdaptHHL 复杂度及其谱参数依赖，并核验经典预处理与微扰估计方案各自的费用条件。"
     },
     "circuit": {
-      "boundary": "已有前后向量子词、HOM 语义、给定扇区的指令简化及有限输出误差。实际离散谱置信度、完整优化编译和密度矩阵模拟的误差链未闭合。",
+      "boundary": "已证精确栅格的成功概率与条件态、非栅格受限误差、HOM 读出及保留时钟扇区内的控制简化。尚未把完整输入经近似固定、流水线优化、时钟清理与复用连到最终读出，也缺密度矩阵模拟方案的执行误差。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -181,7 +187,7 @@
           "coverage": "full",
           "file": "Qatlib/Papers/HHLManyBody22/HomOverlap/BornReadout.lean",
           "fqn": "Qatlib.Papers.HHLManyBody22.HomOverlap.hom_actual_born_overlap",
-          "note": "实际门级 HOM 模块：homBell = homHadamardFirst * homCnot，张量酉性由 homTensor_unitary 给出，奇偶 Born 期望由实际门矩阵推出。"
+          "note": "CNOT 后接 Hadamard 的张量矩阵给出奇偶加权 Born 期望。"
         },
         {
           "coverage": "full",
@@ -206,13 +212,19 @@
           "file": "Qatlib/Papers/HHLManyBody22/FixedControl/ActualCompiler.lean",
           "fqn": "Qatlib.Papers.HHLManyBody22.FixedControl.compileFixed_length",
           "note": "发射的 native target 指令数不超过原受控词长度；严格下降未被证明。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/HHLManyBody22/AdaptHhl/ActualGrid.lean",
+          "fqn": "Qatlib.Papers.HHLManyBody22.AdaptHhl.adapt_actual_probability_output",
+          "note": "在酉基、可逆栅格矩阵及 d>0 下，给出成功概率与条件态。"
         }
       ],
-      "rank": "B-",
+      "rank": "C",
       "target": "核验有限时钟 HHL、受控逆旋转、成功标志与 HOM，核验固定控制、可清洁复用与原优化程序。"
     },
     "math": {
-      "boundary": "已有有限块关联能、精确及有条件的非栅格读出；一般矩阵的安全谱窗、完整正规序和近似固定的概率与能量误差尚缺。偏迹与谱窗勘误见 e001、e002。",
+      "boundary": "已证有限厄米块投影、正定时的符号、精确栅格 HHL/HOM 幅值及受谱窗和时钟长度限制的非栅格误差。经典贪心固定给出阈值幂的事件质量下界。仍缺正规序到该块的完整推导、微扰估计选窗保证，以及量子边缘固定和近似固定对成功概率与关联能的影响。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -249,13 +261,19 @@
           "file": "Qatlib/Papers/HHLManyBody22/HhlCore.lean",
           "fqn": "Qatlib.Papers.HHLManyBody22.HhlCore.actual_hhl_hom_lcc_readout",
           "note": "在厄米 H、参考对角为零、激发块为栅格矩阵且耦合非零的前提下同时给出 HHL 输出、成功概率与能量幅值；仅幅值，带符号恢复需另加正定前提。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/HHLManyBody22/GreedyFixing.lean",
+          "fqn": "Qatlib.Papers.HHLManyBody22.GreedyFixing.greedyFix_normalized_event",
+          "note": "归一权重、非负阈值下，保留事件质量至少为阈值的已选位数次幂。仅指递归条件选择。"
         }
       ],
-      "rank": "B",
+      "rank": "C",
       "target": "核验线性化耦合簇方程的态与关联能、HHL/HOM 归一与恢复、有限相位窗、微扰与多比特固定，以及原实验范围。"
     },
     "resource": {
-      "boundary": "已有实际激发编码、固定扇区的指令上界和均匀时钟资源子账。完整源编译、状态制备和量子模拟的联合计数、实验本机门账仍缺。",
+      "boundary": "已证激发态寄存器位数、固定控制后的指令数上界，以及给定 M 的均匀时钟 HHL 词计数。尚未合并态制备、演化模拟、参考态与 HOM 成本，未从时钟复用和编译得到表中的总位数、双比特门数与测量用量。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -273,7 +291,7 @@
           "coverage": "full",
           "file": "Qatlib/Papers/HHLManyBody22/StateRegisters/ActualExcitations.lean",
           "fqn": "Qatlib.Papers.HHLManyBody22.StateRegisters.excitation_encoding_minimal",
-          "note": "任一单射 f : S → Fin (2^r) 都有 stateRegisterQubits |S| ≤ r：最小比特数下界。"
+          "note": "实际激发集合到 r 位寄存器的任一单射均满足 stateRegisterQubits |S| ≤ r。"
         },
         {
           "coverage": "restricted",
@@ -288,12 +306,12 @@
           "note": "固定控制删除后发射指令数 ≤ 原长度，是深度压缩的计数前置，但不是深度或两比特门账本。"
         }
       ],
-      "rank": "C+",
+      "rank": "C",
       "target": "核验化学激发编码位数、时钟与辅助位的生命周期、固定与未固定线路的查询和门数、模拟与硬件试验的测量口径。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [

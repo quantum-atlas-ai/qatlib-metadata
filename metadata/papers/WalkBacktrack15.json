@@ -152,132 +152,96 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已验证：source_prop8 给出以 n 为规模的经典期望树规模指数上下界（条件于 Prop8Certificate 的逐项界，含 (n+1) 因子）；naive_term_exponential_bound 是 1−x≤e^{−x} 的初等步骤。未闭合：量子查询上界没有推导，只作为 DetectionExecution.query_bound、FindingExecution.query_bound_general/query_bound_unique 的字段假设进入 source_theorem1/2；n^{3/2}、log n、log³n、log(1/δ) 因子、doubling-T 的 O(n²) 次复用、以及 §4.1 的期望指数分离（c012，含作者常数重算）均无 Lean 对应。",
+      "boundary": "The classical expectation inequalities with scoped exponent functions follow from a supplied certificate of the underlying estimates. The O(√(Tn) log(1/δ)) detection bound and the two finding bounds still require a costed tree execution. The current wrapper assumes the query bounds of that execution.",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/WalkBacktrack15/MainResults/NaiveSAT/SourceNaiveSAT.lean",
           "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.NaiveSAT.source_prop8",
-          "note": "经典全树顶点数的指数阶；不是量子查询复杂度。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/WalkBacktrack15/MainResults/SourceMainResults.lean",
-          "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.source_theorem1",
-          "note": "√(Tn)log(1/δ) 仅出现在 let bound 中并由 witness 的 query_bound 提供。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/WalkBacktrack15/MainResults/SourceMainResults.lean",
-          "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.source_theorem2",
-          "note": "两个 regime 的 n^{3/2}log n 与 log³n 因子都只作为 FindingExecution 的界参数出现。"
+          "note": "Conditional classical expected tree-size exponent bounds with a visible n+1 factor."
         }
       ],
       "rank": "C-",
-      "target": "固定原文 §1.1、§2.1、§2.2、§4.1 的规模结论：Theorem 1 的 P/h 各 O(√(Tn)·log(1/δ)) 次调用；Theorem 2 的 O(√T·n^{3/2}·log n·log(1/δ)) 次与唯一解情形 O(√(Tn)·log³n·log(1/δ)) 次；§4.1 的 2^{C'n}≤E≤O(n·2^{Cn})（k=3 时 C≤0.907/√α、C'≥0.906/√α−0.142/α²）及 pm∝2^{−0.454n^{3/2}/√m} 给出的 2^{Ω(n)} 期望分离。规模变量为 n、T、δ，模型为对黑箱 P、h 的调用计数。"
+      "target": "Per-P,h query bounds of Theorems 1–2 in n,T,δ for detection, general finding and unique-solution finding, and the classical expected tree-size and comparison exponents of §4.1."
     },
     "circuit": {
-      "boundary": "已验证：TreeDetection/MarkedPath 给出标记路径振幅的平方范数 n+|path|、根重叠≥1/2、对未标记顶点的局部扩散内积为 0，以及 diffuseLayer 保持标记路径态；TreeDetection/ThresholdRepeat 给出独立 0/1 变量的 Chernoff 型界（正/负错误率各≤e^{−K/32}）与 K≥32·log(1/δ) 时错误≤δ。未闭合：Algorithm 3 的寄存器布局、宇称处理细节、S 的相干计算与反计算、U_{α,S} 的酉性与门实现、R_B 的根恒等特殊情形均无 Lean 形式化；Theorem 4 的相位估计线路（2^s 次受控 U、O(s²) 其他门）未形式化，故线路级覆盖只到状态与接受概率层面。",
+      "boundary": "The shared counted QPE word and its off-grid kernel cover phase readout for an input unitary. The source-specific marked path is invariant under layer diffusion. The coherent P,h computations, clean workspace and the compilation of R_A/R_B on valid partial assignments have yet to be connected to QPE and the threshold test.",
       "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpectralReadout/OffGridPhaseReadout.lean",
+          "fqn": "Qatlib.Concepts.SpectralReadout.OffGridPhaseReadout.counted_offgrid_qpe_clean_flag",
+          "note": "Executes the counted QPE word with a returned clean flag."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpectralReadout/OffGridPhaseReadout.lean",
+          "fqn": "Qatlib.Concepts.SpectralReadout.OffGridPhaseReadout.offgrid_phase_geometric_and_periodic",
+          "note": "Geometric zero-clock kernel and exact readout at grid phases."
+        },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/WalkBacktrack15/TreeDetection/MarkedPath.lean",
           "fqn": "Qatlib.Papers.WalkBacktrack15.TreeDetection.diffuseLayer_marked_path",
-          "note": "在路径/子节点条件下，diffuseLayer 作用在标记路径振幅上保持不变，对应 |φ〉 被 R_B R_A 保持的不变性。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/WalkBacktrack15/TreeDetection/MarkedPath.lean",
-          "fqn": "Qatlib.Papers.WalkBacktrack15.TreeDetection.marked_path_sq_norm",
-          "note": "∑_v amp(v)²=n+|path|，对应 Lemma 6 证明中的 ‖|φ〉‖²=n+ℓ(x0)≤2n。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/WalkBacktrack15/TreeDetection/MarkedPath.lean",
-          "fqn": "Qatlib.Papers.WalkBacktrack15.TreeDetection.marked_path_root_overlap",
-          "note": "根分量平方占比≥1/2，对应 Lemma 6 证明中的 〈r|φ〉/‖|φ〉‖≥1/√2。"
+          "note": "Preservation of the marked-path vector at the abstract layer level."
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/WalkBacktrack15/TreeDetection/ThresholdRepeat.lean",
-          "fqn": "Qatlib.Papers.WalkBacktrack15.TreeDetection.false_negative_le",
-          "note": "K 个独立 [0,1] 变量均值≥1/2 时，接受数<3K/8 的概率≤e^{−K/32}，对应有标记顶点时的假阴性界。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/WalkBacktrack15/TreeDetection/ThresholdRepeat.lean",
-          "fqn": "Qatlib.Papers.WalkBacktrack15.TreeDetection.false_positive_le",
-          "note": "均值≤1/4 时，接受数≥3K/8 的概率≤e^{−K/32}，对应无标记顶点时的假阳性界。"
-        },
-        {
-          "coverage": "restricted",
           "file": "Qatlib/Papers/WalkBacktrack15/TreeDetection/ThresholdRepeat.lean",
           "fqn": "Qatlib.Papers.WalkBacktrack15.TreeDetection.threshold_error_le_target",
-          "note": "K≥32log(1/δ) ⇒ exp(−K/32)≤δ，对应 Algorithm 2 取 K=⌈γlog(1/δ)⌉ 使总失败概率≤δ。"
+          "note": "Quantitative repetition condition after the base test probabilities are available."
         }
       ],
       "rank": "C-",
-      "target": "§2 的树游走线路与 §3 的 Algorithm 3：在 H(n)=C^{n+1}⊗(C^{n+1}⊗C^{d+1})^{⊗n} 的有效部分赋值基上，用相干 P、h 与局部 U_{α,S}（α∈{1,n}，|φ_{α,S}〉∝|∗〉+√α·Σ_{i∈S}|i〉）实现 R_A=⊕_{x∈A}D_x（奇层映回父层、暂存标签、相干计算允许子集 S、反射后反计算并复原编码），并以宇称互换与根恒等变体实现 R_B；另含 §2 的标记路径态 |φ〉 不变量、零相位测试与 3K/8 接受阈值。"
+      "target": "Implement Algorithm 3's coherent parity-block reflections and the zero-phase test of Theorem 4 applied to R_B R_A in Algorithm 2. Keep the marked path invariant and implement the 3K/8 acceptance threshold."
     },
     "math": {
-      "boundary": "已验证：source_lemma7 在 Π_A·ξ=0、‖ξ‖≤√(Tn/2) 等假设下由有效谱隙给出 ‖P_ε(Π_B ξ)‖≤ε√(Tn)；source_xi_norm_bound/source_xi_norm_sq_bound 给出 |α_x|≤√(n/2) ⇒ ‖ξ‖ 的二次界；source_prop8 在 Prop8Certificate 逐项界下求和得 cLo·2^{C'n}≤E≤cHi(n+1)·2^{Cn}；source_prop8_k3_constants 给出 k=3 常数。未闭合：Lemma 6 的标记/非标记接受概率（≥1/2、≤1/4）与 Algorithm 2 的整体正确性未形式化；Appendix A 的 ξ 构造（α_x 递推、Π_B ξ=|φ⊥〉、α_x0 的具体值）只以范数假设出现；§2.2 的唯一解路径抽样与 δ=O(1/log n) 的误差累积未形式化；source_theorem1/2 只是把已带 decides/query_bound 的 witness 重包装成算法记录，且 trace_complete 要求 trace 含全部完整赋值，在 T≪d^n 的剪枝树上为空真。",
+      "boundary": "Public declarations prove the QPE clock marginal on an orthonormal eigenstate expansion, the effective-gap estimate with supplied ξ hypotheses, and the classical expectation inequalities from the supplied certificate. The construction of ξ from the actual tree, marked and unmarked acceptance, and extraction of a marked path are open. Detection and finding records require the result and cost from a witness whose trace contains every complete assignment.",
       "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpectralReadout/OffGridPhaseReadout.lean",
+          "fqn": "Qatlib.Concepts.SpectralReadout.OffGridPhaseReadout.offgrid_qpe_eigen_and_spectral_law",
+          "note": "Clock-label marginal retaining squared coefficients of the orthonormal data eigenstates."
+        },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/WalkBacktrack15/MainResults/Lemma7/SourceSpectralMass.lean",
           "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.Lemma7.source_lemma7",
-          "note": "实际类型：P、L 为正交投影、V 酉、反射乘积 = V·diag(e^{i·angles})·Vᴴ、L·ξ=0、‖ξ‖≤√(T·n/2) ⇒ ‖P_ε(Π_P ξ)‖≤ε√(T·n)。仅覆盖 Lemma 7 的谱隙一半，ξ 的存在性为假设。"
+          "note": "Effective-gap conclusion under the ξ support and norm assumptions."
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/WalkBacktrack15/MainResults/NaiveSAT/SourceNaiveSAT.lean",
           "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.NaiveSAT.source_prop8",
-          "note": "实际类型：在 Prop8Certificate 下 ∃ cLo cHi>0，cLo·2^{C'n}≤naiveExpectedVertices n k m≤cHi(n+1)·2^{Cn}；逐项界由 certificate 字段提供，定理只做求和。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/WalkBacktrack15/MainResults/SourceMainResults.lean",
-          "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.source_theorem1",
-          "note": "实际类型：对任意 BacktrackingProblem 与 δ 及任意 DetectionExecution witness，存在 DetectionAlgorithm 记录使 successProb≥1−δ、queriesP/H≤c√(Tn)log(1/δ)、space≤(n+1)^k。查询界与正确性来自 witness 字段，定理不证明可达性。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/WalkBacktrack15/MainResults/SourceMainResults.lean",
-          "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.source_theorem2",
-          "note": "实际类型：一般情形 generalBound=c√T·n^{3/2}log n log(1/δ)、唯一解情形 uniqueBound=c√(Tn)log³n log(1/δ)，均由 FindingExecution 字段假设提供；两个分支共用同一 witness 结构，未建模路径抽样。"
+          "note": "Expectation inequalities follow from the stated Prop8Certificate."
         }
       ],
       "rank": "C-",
-      "target": "固定原文 arXiv:1509.02374v2 的树游走检测/找解模型与核心概率结论：§2 的局部扩散 D_x 与反射 R_A/R_B、Lemma 6（Algorithm 2 失败概率≤δ、O(√(Tn)·log(1/δ)) 次调用）、Lemma 7（‖P_χ|φ⊥〉‖=O(χ√(Tn))）、§2.1 的 doubling-T 与全标记点枚举、§2.2 的唯一路径抽样，以及 Proposition 8 的期望树规模指数界。"
+      "target": "Tree-walk detection and finding in Theorems 1–2, the zero-phase law of Theorem 4, the acceptance bounds of Lemma 6, the spectral-mass estimate of Lemma 7 and the expectation estimate of Proposition 8."
     },
     "resource": {
-      "boundary": "已验证：source_theorem1/2 构造的记录取 space:=n+1、auxPerQuery:=1，故 space≤(n+1)^k 与每次 oracle 调用 O(1) 辅助操作在记录层面成立；threshold_error_le_target 给出 K 轮重复把 e^{−K/32} 压到 δ 的代价条件。未闭合：P、h 的实际调用次数完全继承 witness 的 query_bound（queriesP/queriesH 取 w.trace.length），K=⌈γlog(1/δ)⌉ 与精度 β/√(Tn) 的常数选取、§2.1 的 k 倍搜索计数均无 Lean 内容，也没有 gate、测量或线路级费用。",
+      "boundary": "The shared QPE word counts M−1 controlled queries in its gate abstraction, and the threshold result bounds the K needed to reduce the error to δ. QFT macro gates have no binary gate decomposition here. Tree-model query, space and auxiliary-operation bounds remain open. Giving numerical values to fields of the witness wrapper supplies no execution ledger.",
       "covered_by": [
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/WalkBacktrack15/MainResults/SourceMainResults.lean",
-          "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.source_theorem1",
-          "note": "space:=p.n+1、auxPerQuery:=1、successProb:=1 是真实构造；queriesP/queriesH 直接取 w.trace.length 并由 w.query_bound 约束，不构成可达调用计数。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/WalkBacktrack15/MainResults/SourceMainResults.lean",
-          "fqn": "Qatlib.Papers.WalkBacktrack15.MainResults.source_theorem2",
-          "note": "同上，仅空间与辅助操作是构造出的量；两个 regime 的查询界来自 FindingExecution 字段。"
+          "file": "Qatlib/Concepts/SpectralReadout/OffGridPhaseReadout.lean",
+          "fqn": "Qatlib.Concepts.SpectralReadout.OffGridPhaseReadout.counted_offgrid_qpe_clean_flag",
+          "note": "For M=2^s, M−1 controlled calls for a single shared routine with a macro-level gate ledger."
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/WalkBacktrack15/TreeDetection/ThresholdRepeat.lean",
           "fqn": "Qatlib.Papers.WalkBacktrack15.TreeDetection.threshold_error_le_target",
-          "note": "给出重复轮数 K 与目标失败概率 δ 的定量关系。"
+          "note": "Derives exp(−K/32)≤δ given K≥32 log(1/δ)."
         }
       ],
       "rank": "C-",
-      "target": "固定原文的计费口径：按对 P 与 h 的 oracle 调用计，Theorem 1 各 O(√(Tn)·log(1/δ)) 次、Theorem 2 各 O(√T·n^{3/2}·log n·log(1/δ)) 次（唯一解 O(√(Tn)·log³n·log(1/δ)) 次）；每次调用 O(1) 辅助操作、poly(n) 空间；Algorithm 2 取 K=⌈γ·log(1/δ)⌉ 轮、精度 β/√(Tn)、以 3K/8 为接受阈值；§2.1 求全部 k 个解为 O(k·√T·n^{3/2}·log n·log(k/δ))。"
+      "target": "Count controlled walk operations for the phase test and actual P,h calls, auxiliary operations and space for Theorems 1–2. Account for the K trials in Algorithm 2 and the nested subtrees and multiple solutions."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -847,6 +811,27 @@
         "c008"
       ],
       "fqn": "Qatlib.Papers.WalkBacktrack15.TreeDetection.threshold_error_le_target"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.SpectralReadout.OffGridPhaseReadout.offgrid_qpe_eigen_and_spectral_law",
+      "note": "General QPE output on a finite orthonormal eigenstate combination, with Born clock weights retaining the squared input coefficients. Set M=2^s and the phase variable to θ/π."
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.SpectralReadout.OffGridPhaseReadout.offgrid_phase_geometric_and_periodic",
+      "note": "The finite geometric kernel and grid value give the zero-clock response after the same change of phase units."
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.SpectralReadout.OffGridPhaseReadout.counted_offgrid_qpe_clean_flag",
+      "note": "Counted QPE word with clean flag and M−1 controlled calls. QFT is a macro gate in this count."
     }
   ],
   "title": "Quantum walk speedup of backtracking algorithms",

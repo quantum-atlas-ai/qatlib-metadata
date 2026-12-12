@@ -132,17 +132,17 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Lean 仅证明实数 rpow 指数恒等式、完整图 gap 的常数估计和增益比；没有算法级 Θ/O/Ω 声明。尤其不能把 N^(1/2)·N^(2/3)=N^(7/6) 当作 Theorem 4 的时间复杂度证明，也不能把有限归约当作 Theorem 3 的下界。",
+      "boundary": "KE2 在相同的 N 个密钥上保持解集，单对 d-KE4 化为在 Fin M 上搜索两个子判定的合取。这两个保持输入规模的归约是上界证明的起点。尚缺正逆查询的常数成本模拟、四对检查、随机输入下界和实际运行的时间估计。单独的幂次等式不能推出这些界。",
       "covered_by": [
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/CipherAttack14/MainResults/AttackComplexity.lean",
-          "fqn": "Qatlib.Papers.CipherAttack14.MainResults.theorem4_timeComparable",
-          "note": "完整类型：{N : ℝ} (hN : 0 < N) : N ^ (1/2 : ℝ) * N ^ (2/3 : ℝ) = N ^ (7/6 : ℝ)。实际边界：只是 M=N 代入后的标量幂次恒等式；原文只要求 M,N comparable，且 Lean 没有量子游走及其运行时间上界。"
+          "fqn": "Qatlib.Papers.CipherAttack14.MainResults.keyPairs_eq_claws"
+        },
+        {
+          "fqn": "Qatlib.Papers.CipherAttack14.MainResults.dKE4_iff_SEARCH_composition"
         }
       ],
-      "rank": "C",
-      "target": "对 M≥N 证明 ED/CF 查询与时间 Θ(N²ᐟ³)；对 KE2 证明时间 O(N²ᐟ³)、随机输入查询下界 Ω(N²ᐟ³)；对四对数据且 M,N 同阶的 KE4 证明时间 O(M¹ᐟ²N²ᐟ³)=O(N⁷ᐟ⁶)，并保留原文未给 KE4 下界的边界。"
+      "rank": "C-",
+      "target": "核对给定 ED/CF 查询界时 KE2 的时间上界、随机输入查询下界及可比规模下 KE4 的 O(M^(1/2) N^(2/3)) 时间上界。"
     },
     "circuit": {
       "boundary": "现有声明是有限经典置换、Finset 和 Prop 归约，没有量子线路、量子游走算子、oracle 交替执行或测量语义，故该维直接建设尚未开始。",
@@ -151,46 +151,46 @@
       "target": "构造并验证原文 KE2 的量子 claw/element-distinctness 攻击、KE4 在完全图上的量子游走与 setup/update/check 组合，以及 Appendix 的交替 oracle/工作酉寄存器过程；保留正逆置换查询接口。"
     },
     "math": {
-      "boundary": "有限置换上的 KE2 解集与 claw 解集相等、KE4 命题分解已证；没有量子查询机、adversary 矩阵 ΓKE2=ΓCF⊗J 的构造、范数计算或随机输入下界。Corollary 1 是最省时攻击所达到的 time-space 上界，不是 time-space 乘积的最优性下界。",
+      "boundary": "对有限置换族，KE2 解集等于 claw 解集。式 (1) 的单对判定按正文在 M 个中间值上分解，共同四元组推出逐对可解。表中部分对数比已按给定幂次核实。逐对可解不能据此反推共享同一四元组。仍缺对抗矩阵、随机化论证和完整算法成功保证。",
       "covered_by": [
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/CipherAttack14/MainResults/KeTwoClaw.lean",
-          "fqn": "Qatlib.Papers.CipherAttack14.MainResults.keyPairs_eq_claws",
-          "note": "完整类型：在 {N M : ℕ} 下，(F : PermFamily N M) (P C : Fin M) : keyPairs F P C = claws F P C。实际边界：只证明经典有限解集归约，不构造 claw 量子算法，也不运输时间、查询或空间费用。"
+          "fqn": "Qatlib.Papers.CipherAttack14.MainResults.keyPairs_eq_claws"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/CipherAttack14/MainResults/KeFourDissection.lean",
-          "fqn": "Qatlib.Papers.CipherAttack14.MainResults.dKE4_iff_SEARCH_composition",
-          "note": "完整类型：在 {N M : ℕ} 下，(F : PermFamily N M) (P C : Fin M) : dKE4 F P C ↔ SEARCH fun X => fValue F P X ∧ gValue F C X。实际边界：覆盖 Eq.(1) 的单对命题分解，不覆盖四对数据的同一密钥四元组输出、量子游走或费用。"
+          "fqn": "Qatlib.Papers.CipherAttack14.MainResults.dKE4_iff_SEARCH_composition"
+        },
+        {
+          "fqn": "Qatlib.Papers.CipherAttack14.MainResults.dKE4_of_dKE4Pairs"
+        },
+        {
+          "fqn": "Qatlib.Papers.CipherAttack14.MainResults.gain_mitm_time"
+        },
+        {
+          "fqn": "Qatlib.Papers.CipherAttack14.MainResults.gain_dissection_time"
+        },
+        {
+          "fqn": "Qatlib.Papers.CipherAttack14.MainResults.gain_dissection_product"
         }
       ],
       "rank": "C",
-      "target": "在随机置换族、已知明文/密文及正向和逆向量子查询模型中，证明 KE2/claw 归约、d-KE2 的广义 adversary 下界、随机输入自归约，以及 KE4 的中间值分解和正确性。"
+      "target": "核对 KE2 与 claw 的等价、随机输入下界归约、KE4 中间值分解和四对数据的共同密钥条件，以及表 1、2 的增益计算。"
     },
     "resource": {
-      "boundary": "已有 time-space 幂次乘法与 Grover 乘积比较，但没有算法内存模型、查询计数或费用运输。原文 Corollary 1 并未主张所有攻击的 time-space 乘积下界；KE4 也没有最优性主张。",
+      "boundary": "已核实给定时间与空间幂次后的乘法。没有从运行过程导出查询次数、存储峰值或各子程序间的成本传递，因而尚未证明原文所用资源。",
       "covered_by": [
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/CipherAttack14/MainResults/AttackComplexity.lean",
-          "fqn": "Qatlib.Papers.CipherAttack14.MainResults.corollary1_timeSpaceProduct",
-          "note": "完整类型：{N : ℝ} (hN : 0 < N) : N ^ (2/3 : ℝ) * N ^ (2/3 : ℝ) = N ^ (4/3 : ℝ)。实际边界：只核算 Corollary 1 的指数乘法，不证明最省时攻击及其空间费用。"
+          "fqn": "Qatlib.Papers.CipherAttack14.MainResults.corollary1_timeSpaceProduct"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/CipherAttack14/MainResults/AttackComplexity.lean",
-          "fqn": "Qatlib.Papers.CipherAttack14.MainResults.theorem4_timeSpaceProduct",
-          "note": "完整类型：{M N : ℝ} (hN : 0 < N) : M ^ (1/2 : ℝ) * N ^ (2/3 : ℝ) * N ^ (2/3 : ℝ) = M ^ (1/2 : ℝ) * N ^ (4/3 : ℝ)。实际边界：保留 M,N 两个参数的标量簿记，不含量子游走空间或时间×空间费用的算法级证明。"
+          "fqn": "Qatlib.Papers.CipherAttack14.MainResults.theorem4_timeSpaceProduct"
         }
       ],
-      "rank": "C",
-      "target": "按原文单位核算：KE2 最省时算法空间 O(N²ᐟ³) 与 time-space O(N⁴ᐟ³)，Grover 的对数空间及 O(N) 乘积；KE4 空间 O(N²ᐟ³)、精确形式 time-space O(M¹ᐟ²N⁴ᐟ³)，同阶时 O(N¹¹ᐟ⁶)；并覆盖相应正逆 oracle 查询费用。"
+      "rank": "D",
+      "target": "核对 KE2、KE4 的正逆查询、O(N^(2/3)) 空间及相应时间空间乘积，区分 Grover 的对数空间比较。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -376,9 +376,11 @@
       "supplemental": "s003"
     },
     {
-      "claims": [],
+      "claims": [
+        "c013"
+      ],
       "fqn": "Qatlib.Papers.CipherAttack14.MainResults.dKE4_iff_SEARCH_composition",
-      "supplemental": "s002"
+      "note": "Single plaintext/ciphertext pair. The SEARCH domain is Fin M as specified in the prose. This proves the Boolean equivalence only."
     },
     {
       "claims": [],
@@ -386,9 +388,11 @@
       "supplemental": "s002"
     },
     {
-      "claims": [],
+      "claims": [
+        "c012"
+      ],
       "fqn": "Qatlib.Papers.CipherAttack14.MainResults.dKE4_of_dKE4Pairs",
-      "supplemental": "s002"
+      "note": "A common key quadruple gives a solution for each individual pair. The reverse implication and the algorithmic cost are outside this result."
     },
     {
       "claims": [],
@@ -396,19 +400,25 @@
       "supplemental": "s002"
     },
     {
-      "claims": [],
+      "claims": [
+        "c018"
+      ],
       "fqn": "Qatlib.Papers.CipherAttack14.MainResults.gain_dissection_product",
-      "supplemental": "s001"
+      "note": "Ratio of logarithms for the displayed powers at N > 1. No algorithm cost is derived."
     },
     {
-      "claims": [],
+      "claims": [
+        "c018"
+      ],
       "fqn": "Qatlib.Papers.CipherAttack14.MainResults.gain_dissection_time",
-      "supplemental": "s001"
+      "note": "Ratio of logarithms for the displayed powers at N > 1. No algorithm cost is derived."
     },
     {
-      "claims": [],
+      "claims": [
+        "c017"
+      ],
       "fqn": "Qatlib.Papers.CipherAttack14.MainResults.gain_mitm_time",
-      "supplemental": "s001"
+      "note": "Time gain of the meet-in-the-middle row for the displayed powers, assuming N > 1."
     },
     {
       "claims": [],

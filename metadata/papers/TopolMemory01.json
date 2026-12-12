@@ -342,23 +342,53 @@
       "target": "Prove the polynomial minimum-chain decoder and finite-window storage tradeoff, exponential logical error bounds in L, and the stated logical-computation scaling under its hypotheses."
     },
     "circuit": {
-      "boundary": "Separate complete explicit local circuits, schedules that need boundary variants, and purification or heat-bath steps whose implementations are described or cited only. Preserve prep, readout, and feedback.",
-      "rank": "D",
-      "target": "Formalize ordered syndrome extraction, readout, planar deformation, transverse and routed logical gates, and the specified local 4D update gadgets."
+      "boundary": "公开通用 CSS CNOT 门词与联合 syndrome projector 已建立实现语义，为 Fig. 14 的理想奇偶检查提供直接子程序。源图采用的 X 辅助位方向、交错格点顺序、hook 故障与边界门词仍需实例化。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/CodingDecoding/CssRecovery/CssCircuit.lean",
+          "fqn": "Qatlib.Concepts.CodingDecoding.CssRecovery.css_extract",
+          "note": "任意实现两类检查矩阵的校验门词，依序读出 X 和 Z 的实际仪器分支由联合 CSS syndrome projector 给出。"
+        }
+      ],
+      "rank": "C",
+      "target": "核对 Fig. 14–15 的局部综合征提取、§VIII 的读出及变形、§IX 的逻辑门和 §X 的四维更新。"
     },
     "math": {
-      "boundary": "Preserve the paper’s original thresholds as model-scoped estimates. Retain source defects on channel multiplication, open path exchange, gate rate doubling, phase injection, and 4D local elimination.",
-      "rank": "D",
-      "target": "Verify CSS surface code and homological recovery, spacetime probability and disorder models, weighted path bounds, circuit fault propagation and logical operations."
+      "boundary": "正交 CSS 检查族的对易性已有证明。源晶格链复形、码维数和码距、同调解码与阈值仍需衔接。Eq. (9) 和四维更新的源缺陷见勘误。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/CodingDecoding/CssTesters/CodingDecoding.lean",
+          "fqn": "Qatlib.Concepts.CodingDecoding.CssTesters.CodingDecoding.cssCheck_commute",
+          "note": "二元 CSS 检查矩阵满足其正交条件时，任意两检查算符对易。把环面顶点和面的偶重叠变成该条件仍需实例化。"
+        }
+      ],
+      "rank": "C",
+      "target": "核对环面/平面 CSS 码的同调正确性、时空误差模型和路径概率界以及逻辑操作的保证。"
     },
     "resource": {
-      "boundary": "Keep both gate and classical cost assumptions. Conditional purification needs expected attempts and acceptance before an end-to-end count.",
-      "rank": "D",
-      "target": "Count physical and logical qubits, checks and ancillas, extraction and deformation time/locations, history retention, stack routing, and phased purification costs for the stated implementations."
+      "boundary": "对给定 CSS 检查矩阵，已精确计得 CNOT 数和每个检查的一次读出。这覆盖源 Fig. 14 四体检查的局部计数前置。缺源晶格数据数和行重实例化，以及实际并行轮、解码、路由和纯化总成本。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/CodingDecoding/CssRecovery/CheckWords.lean",
+          "fqn": "Qatlib.Concepts.CodingDecoding.CssRecovery.length_checkWord",
+          "note": "给定校验矩阵的具体 parity word 的 CNOT 数为各行重量之和，对四体行给出四 CNOT 的直接计数步骤。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/CodingDecoding/CssRecovery/CheckWords.lean",
+          "fqn": "Qatlib.Concepts.CodingDecoding.CssRecovery.syndromeMeasurements_eq",
+          "note": "编译模型对每个 X 或 Z 辅助线各计一次测量，为源 §VII A 每检查一次读出的对应子结论。"
+        }
+      ],
+      "rank": "C",
+      "target": "按 §III、§VII–X 核对数据及辅助 qubit、检查 CNOT 和读出、提取轮与解码窗口、形变与逻辑阶段成本。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1063/1.1499754",
@@ -388,8 +418,8 @@
     },
     {
       "assessment": {
-        "basis": "The claim content quotes the printed ZρX term; direct matrix algebra shows ZρX is not the independent Pauli conjugation and that ZρZ is the intended map. No independent copy of the typeset equation was rechecked, so the status stays documented rather than confirmed.",
-        "status": "documented"
+        "basis": "SHA-256 相符的 v1 PDF p. 10 Eq. (9) 直接印 ZρX。对于 ρ=I/2 和 0<p<1，该项贡献反厄米分量 i p(1−p)Y/2。独立相翻转需要相同 Pauli Z 的共轭。",
+        "status": "confirmed"
       },
       "claims": [
         "c006"
@@ -630,7 +660,36 @@
   },
   "summary": "Topological quantum memory (Dennis, Kitaev, Landahl, and Preskill, 2001) analyzes Kitaev's surface codes as a route to fault-tolerant quantum computation with local operations. Qubits are placed on the edges of a toric or planar lattice; vertex and face checks generate the stabilizer, while encoded Pauli operators correspond to nontrivial homology cycles, so logical information is protected by the code distance. The paper formulates error recovery in spacetime: data and measurement faults form chains whose common boundary is the observed syndrome, and correctability is tied to the order-disorder transition of a three-dimensional Z2 lattice gauge theory with quenched disorder. It studies minimum-weight matching and renormalization-group decoding, derives exponential failure bounds below estimated accuracy thresholds, and discusses an alternative local recovery procedure that requires four spatial dimensions. It further presents circuits and schedules for syndrome extraction, encoding, readout, transversal logical gates, phase injection, and Toffoli-ancilla purification, and reports threshold estimates including p_c approximately 0.1094 for ideal syndrome extraction together with sufficient bounds near 0.0114 when readout is noisy.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.CodingDecoding.CssTesters.CodingDecoding.cssCheck_commute",
+      "note": "二元 CSS 检查矩阵满足其正交条件时，任意两检查算符对易。把环面顶点和面的偶重叠变成该条件仍需实例化。"
+    },
+    {
+      "claims": [
+        "c021"
+      ],
+      "fqn": "Qatlib.Concepts.CodingDecoding.CssRecovery.css_extract",
+      "note": "任意实现两类检查矩阵的校验门词，依序读出 X 和 Z 的实际仪器分支由联合 CSS syndrome projector 给出。"
+    },
+    {
+      "claims": [
+        "c021"
+      ],
+      "fqn": "Qatlib.Concepts.CodingDecoding.CssRecovery.length_checkWord",
+      "note": "给定校验矩阵的具体 parity word 的 CNOT 数为各行重量之和，对四体行给出四 CNOT 的直接计数步骤。"
+    },
+    {
+      "claims": [
+        "c021"
+      ],
+      "fqn": "Qatlib.Concepts.CodingDecoding.CssRecovery.syndromeMeasurements_eq",
+      "note": "编译模型对每个 X 或 Z 辅助线各计一次测量，为源 §VII A 每检查一次读出的对应子结论。"
+    }
+  ],
   "title": "Topological quantum memory",
   "venue": "Journal of Mathematical Physics",
   "year": "2001"

@@ -212,55 +212,73 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已有 ODEComplexity/BVPComplexity 结构与 odeQueryCount/bvpQueryCount 定义，在 m+p≤2‖A‖T、n≤polylog、errorBound≤ε、successProb≥1/2 等前提下合并计数（含 (n+1)⁴ 项与 (‖A‖T)⁴ 的拆分）。缺口：没有实际算法、oracle 与调用账本，误差界与成功概率是结构字段而非导出量（尤其 Theorem 2 直接以 errorBound≤ε 为前提），故只是复杂度算术核心。",
+      "boundary": "对初值 (m+p)n⁴ 与边值 (p+2)n⁴ 的查询表达式，在 m+p≤2‖A‖T 或 p≤1 及各自 n 上界下完成代入。时不变误差推导使用 ‖γ‖+2τ‖f‖。尚缺从算法导出截断阶、成功率、调用式及基本门的额外对数因子。",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/SpectralDE19/MainResults/MainComplexity.lean",
           "fqn": "Qatlib.Papers.SpectralDE19.MainResults.theorem1_main_result",
-          "note": "在 (4.1) 型误差界与成功概率作前提时给出 errorBound≤ε、successProb≥1/2、odeQueryCount P ≤ 2κ_V s‖A‖T q·polylog⁴；原文 (8.1) 的计数骨架，「存在量子算法」未证。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/SpectralDE19/MainResults/MainComplexity.lean",
-          "fqn": "Qatlib.Papers.SpectralDE19.MainResults.corollary1_time_independent",
-          "note": "对应 (8.21) 的时不变替换：以 κ_V(‖γ‖+2τ‖f‖) 替代 m g′ 的误差项，查询上界同型；同样以误差与成功概率为前提。"
+          "note": "在 (4.1) 型误差界与成功概率作前提时给出 errorBound≤ε、successProb≥1/2、odeQueryCount P ≤ 2κ_V s‖A‖T q·polylog⁴，原文 (8.1) 的计数骨架，「存在量子算法」未证。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/SpectralDE19/MainResults/MainComplexity.lean",
           "fqn": "Qatlib.Papers.SpectralDE19.MainResults.theorem2_bvp_query_complexity",
-          "note": "给出 bvpQueryCount P ≤ 3κ_V s‖A‖⁴T⁴ q·polylog⁴ 的 (9.13) 计数形；p≤1、误差与成功概率均作前提，算法本身未构造。"
+          "note": "给出 bvpQueryCount P ≤ 3κ_V s‖A‖⁴T⁴ q·polylog⁴ 的 (9.13) 计数形，p≤1、误差与成功概率均作前提，算法本身未构造。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SpectralDE19/MainResults/MainComplexity.lean",
+          "fqn": "Qatlib.Papers.SpectralDE19.MainResults.corollary1_time_independent",
+          "note": "式 (8.19) 的误差前提含 mκᵥ(‖γ‖+2τ‖f‖)，(8.21) 计数对数含 γ‖A‖‖f‖。在截断阶和成功率前提下完成合并。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/SpectralDE19/MainResults/MainComplexity.lean",
           "fqn": "Qatlib.Papers.SpectralDE19.MainResults.corollary2_time_independent_bvp",
-          "note": "时不变 BVP 的 (9.14) 计数合并（同一 ‖A‖⁴T⁴ 骨架，polylog 换成 bvpPolylogTI）；误差与成功概率仍为假设。"
+          "note": "时不变 BVP 的 (9.14) 计数合并（同一 ‖A‖⁴T⁴ 骨架，polylog 换成 bvpPolylogTI），误差与成功概率仍为假设。"
         }
       ],
       "rank": "C",
-      "target": "Theorem 1 的 O(κ_V s‖A‖T q poly(log(κ_V s‖A‖g′T/(εg)))) 查询；Corollary 1 的时不变情形以 ‖γ‖+2τ‖f‖ 替换 g′；Theorem 2 的 BVP 计数 O(κ_V s‖A‖⁴T⁴ q poly(log(…)))；Corollary 2 的时不变 BVP。规模变量为 d,s,m,p,n 与精度 ε。"
+      "target": "初值、边值查询主因子分别为 κᵥs‖A‖Tq 和 κᵥs‖A‖⁴T⁴q，乘相应精度对数多项式。时不变推论的对数中有 γ‖A‖‖f‖，另核门开销。"
     },
     "circuit": {
-      "boundary": "库内只有 statePreparationQueries 的计数与 (7.2)/(7.3) 的归一化恒等式；文件头明确声明 (7.4) 的门合成未重证，QLSA 与振幅放大线路完全没有构造，故线路维度的直接成果未开始。",
-      "rank": "D",
-      "target": "Lemma 6 的 |B⟩ 制备线路（(7.4) 的 (m+1)(n+1) 标签均匀叠加、一次 O_x、mn 次 O_f(h,l)）以及 QLSA 与振幅放大读出的寄存器级过程，需给出实际门词、寄存器与语义。"
+      "boundary": "双重求和修正后，在 γnorm>0 且分母为正时已证振幅平方和为 1。共享 complexPrepare 对任意归一化有限向量给出酉及指定基向量的像，支持 (7.4) 的带权制备步骤。仍缺把标量展开为实际三寄存器、受控 oracle 保持其他支路、线性门数综合、求解与放大读出。",
+      "covered_by": [
+        {
+          "file": "Qatlib/Papers/SpectralDE19/MainResults/StatePreparation.lean",
+          "fqn": "Qatlib.Papers.SpectralDE19.MainResults.lemma6_amplitudes_normalized"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/BlockEncoding/EncodingCore/PrepareUnitary.lean",
+          "fqn": "Qatlib.Concepts.BlockEncoding.EncodingCore.complexPrepare_unitary",
+          "note": "对 (7.4) 的有限标签振幅向量，归一化蕴含制备矩阵酉。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/BlockEncoding/EncodingCore/PrepareUnitary.lean",
+          "fqn": "Qatlib.Concepts.BlockEncoding.EncodingCore.complexPrepare_mulVec_ket",
+          "note": "指定基向量被制备矩阵送到给定振幅向量，未计门或 oracle。"
+        }
+      ],
+      "rank": "C-",
+      "target": "按 b₀₀、bₕₗ 制备带权标签态，再用 Oₓ 和各 O_f(h,l) 装载右端态，组合量子线性系统算法与振幅放大、成功标志。"
     },
     "math": {
-      "boundary": "已证分量：Lemma 3 的误差递推与常量界 (4.13)–(4.16)（分段误差 hbase/hstep 作前提，另有 (4.1) 的显式常量形式）、Lemma 4 的条件数乘法与 (n+1)^3·(n+1)^{1/2}=(n+1)^{7/2} 指数代数（‖L‖ 与 ‖L⁻¹‖ 估计作前提）、Lemma 5 的 good/bad 概率比较（(6.9)/(6.12) 质量作前提）、Lemma 6 的 (7.3) 归一化恒等式、Lemma 7 的 Chebyshev 正交性与投影恒等式。缺口：每子区间 Lemma 2 估计与 (4.2)–(4.4) 的 n 选择、L 的显式块结构与 (5.14)/(5.41)、由 Chebyshev 正交性算出的 (6.9)/(6.12)、以及 Lemma 7 的 L² 收敛与唯一性（仅有 HasChebyshevExpansion 谓词）均未证。",
+      "boundary": "已证分段递推的误差合并、给定算子范数界后的条件数界、给定好坏质量后的读出下界、修正后的振幅归一化和 Chebyshev 投影。缺从具体配置系统导出这些前提，以及对真实制备、求解和读出结果的端到端误差及成功率。",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/SpectralDE19/MainResults/SolutionError.lean",
           "fqn": "Qatlib.Papers.SpectralDE19.MainResults.lemma3_error_bound_explicit",
-          "note": "逐字对应 (4.1) 的常量形式 ‖x̂(m)−x(m)‖ ≤ m·K·e^{n+1}/(2n)^n；(4.13) 的迭代与 Lemma 2 的单步误差作为 hstep/hbase 前提。"
+          "note": "逐字对应 (4.1) 的常量形式 ‖x̂(m)−x(m)‖ ≤ m·K·e^{n+1}/(2n)^n，(4.13) 的迭代与 Lemma 2 的单步误差作为 hstep/hbase 前提。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/SpectralDE19/MainResults/ConditionNumber.lean",
           "fqn": "Qatlib.Papers.SpectralDE19.MainResults.lemma4_condition_number_bound",
-          "note": "覆盖 (5.42) 的组装：由 ‖L‖ ≤ (n+1)^3 与 ‖L⁻¹‖ ≤ (πm+p+1)(n+1)^{1/2}(2κ_V+eγ) 推出 (5.1) 形条件数界；不覆盖 L 的具体块结构与两条范数估计。"
+          "note": "覆盖 (5.42) 的组装：由 ‖L‖ ≤ (n+1)^3 与 ‖L⁻¹‖ ≤ (πm+p+1)(n+1)^{1/2}(2κ_V+eγ) 推出 (5.1) 形条件数界，不覆盖 L 的具体块结构与两条范数估计。"
         },
         {
           "coverage": "restricted",
@@ -269,20 +287,18 @@
           "note": "覆盖 (6.1) 的最终比较：good=((p+1)(n+1))x_T² 与 bad ≤ πm q² x_T² 作前提，推出 (p+1)(n+1)/(πmq²+(p+1)(n+1)) ≤ good/(good+bad)。"
         },
         {
-          "coverage": "restricted",
           "file": "Qatlib/Papers/SpectralDE19/MainResults/StatePreparation.lean",
-          "fqn": "Qatlib.Papers.SpectralDE19.MainResults.lemma6_state_preparation",
-          "note": "覆盖 (7.2)/(7.3) 的归一化恒等式与 (7.4)/(7.5) 的查询计数 statePreparationQueries m n ≤ 2(m+1)(n+1)；均匀叠加的门合成显式未证。"
+          "fqn": "Qatlib.Papers.SpectralDE19.MainResults.lemma6_amplitudes_normalized"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/SpectralDE19/MainResults/ChebyshevExpansion.lean",
           "fqn": "Qatlib.Papers.SpectralDE19.MainResults.cheb_projection_inner",
-          "note": "给出 (A.12) 的投影不变性 (P_N u, T_k)_w=(u,T_k)_w；配合 chebInner_of_ne 与 chebInner_self_* 构成正交投影结构，但 (A.9) 的收敛与唯一性无定理。"
+          "note": "给出 (A.12) 的投影不变性 (P_N u, T_k)_w=(u,T_k)_w，配合 chebInner_of_ne 与 chebInner_self_* 构成正交投影结构，但 (A.9) 的收敛与唯一性无定理。"
         }
       ],
       "rank": "C",
-      "target": "原文量子谱方法的数学骨架：Lemma 3 的解误差界 (4.1)、Lemma 4 的配置系统条件数界 (5.1)、Lemma 5 的 QLSA 读出成功概率 (6.1)、Lemma 6 的右端态归一化 (7.3)、Lemma 7 的 Chebyshev 展开与正交投影 (A.9)–(A.10)。"
+      "target": "在 A(t) 可对角化且特征值实部非正等原文假设下，证明初值及边值问题的归一化解态误差不超过 ε、成功率为常数量级，及配置误差、条件数和 Chebyshev 投影。"
     },
     "resource": {
       "boundary": "已证：Lemma 6 的 1+mn ≤ 2(m+1)(n+1)（仅查询计数，不含门数）；Theorem 1/2 与推论在给定假设下由 odeQueryCount/bvpQueryCount 合并出总查询上界。缺口：总查询数未对应实际算法的调用账本（结构字段而非计数），gate 复杂度的 polylog 因子未形式化。",
@@ -305,7 +321,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -644,6 +660,20 @@
         "c007"
       ],
       "fqn": "Qatlib.Papers.SpectralDE19.MainResults.theorem2_bvp_query_complexity"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.BlockEncoding.EncodingCore.complexPrepare_unitary",
+      "note": "对 (7.4) 的有限标签振幅向量，归一化蕴含制备矩阵酉。"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.BlockEncoding.EncodingCore.complexPrepare_mulVec_ket",
+      "note": "指定基向量被制备矩阵送到给定振幅向量，未计门或 oracle。"
     }
   ],
   "title": "Quantum spectral methods for differential equations",

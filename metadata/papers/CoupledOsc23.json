@@ -456,9 +456,10 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Lean 无规模变量与计算模型：Algorithm.queries/gates 是任意 ℝ 字段，N 只作为 ℝ 因子出现在对数中，没有 O/Ω 记号，也没有经典下界声明。上界与下界两个方向均未开始。",
+      "boundary": "声明量化 N=2^n、d、ε 及常数，但对每个输入单独选择输出与费用记录。没有从统一的预言机程序导出这些增长率，也未给出经典查询下界。",
+      "covered_by": [],
       "rank": "D",
-      "target": "按 Theorem 1 的 Q=O(τ+log(1/ε))、G=O(Q·log²(Nτ·mmax/(ε·mmin))) 与 Theorem 2 的 2^Ω(n) 经典查询下界，核定对 N、τ、ε、d 的复杂度阶与方向。"
+      "target": "τ=t√(ℵd)≥1 时，模拟查询 O(τ+log(1/ε))、两比特门 O(Q log²(Nτm_max/(εm_min)))，另有 PSD 模拟与初态制备界及 Thm 2 的经典 2^{Ω(n)} 下界。"
     },
     "circuit": {
       "boundary": "当前证据只有状态编码与 Algorithm 记录层面的陈述，没有门语言、寄存器过程或线路组合顺序；SourceModel 未定义 oracle 访问或测量过程，也没有把弹簧/哈密顿量表示接到块编码的表示桥。待实际门字到仿真与测量端点。",
@@ -466,83 +467,35 @@
       "target": "原文 Lemmas 8–9 的 U_B、U_H 实际门词（O(1) 次 S 及其逆、O(n+log²(mmax/(mmin ε′))) 个两比特门；U_H 用一次受控 U_B 加 O(n) 个门）以及 Theorems 1/4 的 block-encoding + QSVT 模拟线路。"
     },
     "math": {
-      "boundary": "Lean 侧只覆盖状态编码与定理陈述形状：已证 Eq.(2)(4)(5)(7) 的归一化与两个寄存器块的能量支持恒等式、ℵ>0 与 τ≥0 的类型事实，以及 Theorem 1/4/ Lemma 10 的 ∃C 形状陈述；这些陈述中 Algorithm 的输出由 Classical.choose 直接从轨迹取 oscillatorState，不含 QSVT 演化、块编码或测量。未证 Theorem 2 的 2^Ω(n) 经典下界、Theorem 3 的 BQP 完全性、Theorems 5–6 的 (1−δ) 读出概率，以及 Lemmas 7–9 的 glued-trees 网络与块编码线路。",
+      "boundary": "能量与状态归一化、两个分支的局部质量恒等式是能量读出的关键前置。归一化要求 E 等于该时刻的总能量且为正。现有轨迹直接用非负弹簧表 K 计算 −Kx，缺少原式 (1) 的力矩阵 F、能量守恒、随时间的有效制备与统计判决。亦未闭合 BQP 归约、PSD 模拟或经典下界。",
       "covered_by": [
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/CoupledOsc23/MainResults/SourceModel.lean",
-          "fqn": "Qatlib.Papers.CoupledOsc23.MainResults.SourceModel.oscillatorState_normSq",
-          "note": "Eq.(2) 状态归一化：l2NormSq (oscillatorState K M E x v) = (kineticEnergy M v + potentialEnergy K x)/E；只覆盖状态定义层，不含制备或演化。"
-        },
-        {
-          "coverage": "partial_support",
+          "coverage": "restricted",
           "file": "Qatlib/Papers/CoupledOsc23/MainResults/SourceModel.lean",
           "fqn": "Qatlib.Papers.CoupledOsc23.MainResults.SourceModel.oscillatorState_normSq_one",
-          "note": "总能量等于 E 时状态归一化为 1，补足 Eq.(2) 的归一化读法。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/CoupledOsc23/MainResults/SourceModel.lean",
-          "fqn": "Qatlib.Papers.CoupledOsc23.MainResults.SourceModel.oscillatorState_inl_normSq",
-          "note": "位移分量模方 = M j * v j^2 / (2E)，对应 Eq.(2) 中 √M ẋ 的逐分量编码。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/CoupledOsc23/MainResults/SourceModel.lean",
-          "fqn": "Qatlib.Papers.CoupledOsc23.MainResults.SourceModel.oscillatorState_inr_normSq",
-          "note": "弹簧分量模方 = springVector K x p ^ 2 / (2E)，对应 Eq.(5) 的 μ 分量。"
+          "note": "给定正的瞬时总能量得到归一化。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/CoupledOsc23/MainResults/SourceModel.lean",
           "fqn": "Qatlib.Papers.CoupledOsc23.MainResults.SourceModel.oscillatorState_kineticMass",
-          "note": "子集 V 上的动能质量恒等式 Σ‖ψ(inl j)‖² = (½Σ M j v j²)/E，即 K_V/E；Theorem 5 的前置恒等式，不是 Theorem 5 本身。"
+          "note": "对指定子集，左分支质量等于动能份额。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/CoupledOsc23/MainResults/SourceModel.lean",
           "fqn": "Qatlib.Papers.CoupledOsc23.MainResults.SourceModel.oscillatorState_potentialMass",
-          "note": "弹簧子集 V 上的势能质量恒等式 Σ‖ψ(inr p)‖² = (½Σ springVector²)/E，即 U_V/E；Theorem 6 的前置恒等式。"
+          "note": "右分支质量等于弹性势能份额。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/CoupledOsc23/MainResults/SourceModel.lean",
           "fqn": "Qatlib.Papers.CoupledOsc23.MainResults.SourceModel.psdState_normSq",
-          "note": "Eq.(7) Problem 4 的状态归一化：l2NormSq (psdState A E y v) = (kineticEnergy4 v + potentialEnergy4 A y)/E。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/CoupledOsc23/MainResults/SourceModel.lean",
-          "fqn": "Qatlib.Papers.CoupledOsc23.MainResults.SourceModel.aleph_pos",
-          "note": "κmax>0、mmin>0 时 ℵ=κmax/mmin>0，固定 Theorem 1 的参数域。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/CoupledOsc23/MainResults/SourceModel.lean",
-          "fqn": "Qatlib.Papers.CoupledOsc23.MainResults.SourceModel.tau_nonneg",
-          "note": "t≥0 时 τ=t√(ℵd)≥0，固定 Theorem 1 的时间参数域。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/CoupledOsc23/MainResults/Theorem1OscillatorSim.lean",
-          "fqn": "Qatlib.Papers.CoupledOsc23.MainResults.Theorem1OscillatorSim.theorem1_oscillator_simulation",
-          "note": "Theorem 1 的 ∃C 形状：usesW=1、queries≤C(τ+log(1/ε))、gates≤C·queries·log²(...) 并满足 SolvesProblem1；但 A 的输出与资源字段是见证记录，不含 QSVT/块编码演化。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/CoupledOsc23/MainResults/Theorem4PSDDynamics.lean",
-          "fqn": "Qatlib.Papers.CoupledOsc23.MainResults.Theorem4PSDDynamics.theorem4_psd_dynamics",
-          "note": "Theorem 4 的 ∃C 形状：queries≤C·‖A‖max·d·log(1/ε)·min(t√‖A⁻¹‖/ε, t²/ε²)、gates≤C·queries·polylog；正确性同样由见证记录给出。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/CoupledOsc23/MainResults/Lemma10InitialStatePrep.lean",
-          "fqn": "Qatlib.Papers.CoupledOsc23.MainResults.Lemma10InitialStatePrep.lemma10_initial_state_preparation",
-          "note": "Lemma 10 的初态制备上界与 l2Dist≤ε 只作为 ∃A 的见证形状成立（queries=gates=0），不含实际制备线路。"
+          "note": "PSD 编码的范数关系，未实现动力学模拟。"
         }
       ],
       "rank": "C-",
-      "target": "固定 arXiv:2303.13012v3 的 Theorems 1、4、5、6 与 Lemmas 7–10：在对称非负 d-稀疏 K、mmin≤M≤mmax、κmax 上界、τ=t√(ℵd)、ℵ=κmax/mmin 下，给出 |ψ(t)⟩=(√M ẋ, iμ)/√(2E) 的 ε-欧氏逼近、能量读出概率与 BQP 归约。"
+      "target": "在对称非负 d 稀疏弹簧表、正质量界及相应能量条件下，从 Eq. (1) 验证 Eqs. (2)、(4)–(5) 的状态及其演化，Thms 1、4 的 ε 逼近，Thms 5–6 的能量估计概率和 Thm 3 的 BQP 归约。"
     },
     "resource": {
       "boundary": "资源账本是 Algorithm 记录的自由字段：theorem1_oscillator_simulation 取 queries:=τ+log(1/ε)、gates:=queries·log²(·) 并以 C=1 满足常数不等式；theorem4 取 gates:=queries、k=0；lemma10 取 queries=gates=0。没有任何调用或门逐项计数，SourceModel.tau/aleph 只固定参数记号。待从实际词给出各原预算。",
@@ -551,7 +504,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -854,15 +807,27 @@
       ],
       "id": "s002",
       "statement": "设 t ≥ 0、d ∈ ℕ，κ_max 与 m_min 为实数，ℵ := κ_max / m_min，则参数 τ := t√(ℵd) 满足 τ ≥ 0。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "对照 §II Eq. (1) 与 Theorem 1",
+        "note": "原文力矩阵为 F，非对角项为 −κjk。"
+      },
+      "id": "s003",
+      "scope": "K 是非负弹簧表。记录不要求可执行，也不要求生成轨迹。",
+      "statement": "对采用 Mx″=−Kx 的轨迹谓词，逐个合法输入存在满足该谓词的输出记录，其实数费用字段可按给定包络赋值。"
     }
   ],
   "theorem_bindings": [
     {
       "claims": [
-        "c010",
-        "c046"
+        "c010"
       ],
-      "fqn": "Qatlib.Papers.CoupledOsc23.MainResults.Lemma10InitialStatePrep.lemma10_initial_state_preparation"
+      "fqn": "Qatlib.Papers.CoupledOsc23.MainResults.Lemma10InitialStatePrep.lemma10_initial_state_preparation",
+      "note": "只比较目标初态向量，未刻画 S、U 或放大轮数，不支持费用结论。"
     },
     {
       "claims": [],
@@ -917,16 +882,17 @@
       "supplemental": "s002"
     },
     {
-      "claims": [
-        "c001"
-      ],
-      "fqn": "Qatlib.Papers.CoupledOsc23.MainResults.Theorem1OscillatorSim.theorem1_oscillator_simulation"
+      "claims": [],
+      "fqn": "Qatlib.Papers.CoupledOsc23.MainResults.Theorem1OscillatorSim.theorem1_oscillator_simulation",
+      "note": "轨迹方程和资源模型均不同于原文，不能作原定理的算法保证。",
+      "supplemental": "s003"
     },
     {
       "claims": [
         "c004"
       ],
-      "fqn": "Qatlib.Papers.CoupledOsc23.MainResults.Theorem4PSDDynamics.theorem4_psd_dynamics"
+      "fqn": "Qatlib.Papers.CoupledOsc23.MainResults.Theorem4PSDDynamics.theorem4_psd_dynamics",
+      "note": "给定轨迹的抽象输出见证，无模拟线路和实际费用。"
     }
   ],
   "title": "Exponential quantum speedup in simulating coupled classical oscillators",

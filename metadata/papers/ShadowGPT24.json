@@ -34,16 +34,34 @@
       "reason": "The source contains no circuit construction, gate count, or depth result. Randomized single-qubit Pauli measurements appear only as the data-collection step of classical shadow tomography, and the variational quantum eigensolver is treated as a black-box ground-state preparation device with no circuit-level analysis."
     },
     "math": {
-      "boundary": "The two Pauli projectors sum to identity and the uniform-Born weighted one-qubit snapshot is exactly unbiased for every density state. Tensor-product generalization and the two-site importance-weight normalization of c002 are not proved; existing e001 is not newly kernel-certified.",
+      "boundary": "The public tensor theorem gives unbiased reconstruction at any width for arbitrary density operators. The public uniform Born law and Pauli-word mean cover the weighted two-site correlator through the product estimator, with a factor of three at each selected site. An explicit two-Z specialization and a machine-checked counterexample to the unweighted printed expression remain.",
       "covered_by": [
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/ShadowGPT24/SourceStatements.lean",
           "fqn": "Qatlib.Papers.ShadowGPT24.SourceStatements.shadow_reconstruction_exact",
           "note": "The single-qubit Eq. (1) reconstruction is unbiased for every density operator. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_snapshot_reconstructs_entangled_input",
+          "note": "For every n and density operator on 2^n dimensions, including entangled states, the exact expectation of the local tensor snapshot under the physical record law is the input state."
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law",
+          "note": "The record probability is 3^(-n) times the conditional circuit branch Born weight, and each axis tuple has mass 1/3^n."
+        },
+        {
+          "coverage": "generalization",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensorPauliValue_mean",
+          "note": "For any Pauli word and physical uniform-axis record law, the product of local scores (three times a matching sign at each nonidentity site) has the exact trace mean."
         }
       ],
-      "rank": "C",
+      "rank": "B",
       "target": "The paper's mathematical core is the randomized Pauli shadow protocol: each qubit is measured in a uniformly random Pauli axis (p(P) = 3^-N), and Eq. (1) reconstructs the state as the ensemble average of per-qubit shadows (1 + 3 b_i P_i)/2, which yields correlator estimators such as the importance-weighted 9 b_i b_j 1_{P_i=Z}1_{P_j=Z} for <Z_i Z_j>."
     },
     "resource": {
@@ -52,7 +70,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.48550/arXiv.2411.03285",
@@ -91,6 +109,24 @@
   "summary": "ShadowGPT addresses the quantum many-body problem by learning a classical generative model of randomized-measurement data. Classical shadows (P, b), obtained by measuring each of N qubits in a uniformly random Pauli basis, serve as training data: a decoder-only transformer (embedding dimension 128) is trained by maximum likelihood on the conditional distribution p(b|P, g) of ground states of a parameterized Hamiltonian family, with the real-valued parameter vector g prepended as a token to the interleaved (P_i, b_i) sequence. Training data are simulated for N = 10 qubits, using 8x10^4 shadows at 8 parameter points for the transverse-field Ising model and 24x10^4 shadows at 24 points for the Z2 x Z2 cluster-Ising model. At prediction time the model generates shadows on demand and applies the shadow-reconstruction formula to estimate ground-state energy, order and disorder correlation functions, and the second Renyi entanglement entropy, interpolating to parameter values absent from training. Predictions track exact solutions well across both phase diagrams, with the X-string (disorder) correlators less accurate at large string length, as expected for strictly local Pauli measurements. The work is explicitly a proof of principle on simulated rather than experimental data, so it does not demonstrate an advantage from learning on quantum data.",
   "supplemental_results": [],
   "theorem_bindings": [
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensorPauliValue_mean"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_snapshot_reconstructs_entangled_input"
+    },
     {
       "claims": [
         "c001"

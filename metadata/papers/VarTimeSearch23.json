@@ -109,20 +109,23 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Upper-bound shapes are proved with explicit constants: expectedCost <= C * sqrt(T/m) * (log(n/m)+1) and the empty-case scan <= C * sqrt T * (log n + 1), so the log(2n/m) and log n forms are recovered up to the absorbing +1 and a constant. The per-stage time bCost k <= c * k * 3^k * sqrt(T/n) (the paper's use of Lemma 1 with m = k) is a hypothesis, not derived; the constant C is defined from the finite weighted batch sum rather than a closed form; the lower bound Omega(sqrt(T log T)) has no Lean statement whatsoever, and the adversary reduction to pSEARCH is absent.",
+      "boundary": "The finite batch sums for given n, d, ℓ and m are bounded under the assumed per-batch prices. The positive coefficient C is chosen after the size and schedule parameters and is defined using a size-dependent finite sum. Uniform geometric summation, the Lemma 1 invocation bound and the hard-family lower bound remain open.",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.VarTimeSearch23.MainResults.lemma4_cost_bound"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/VarTimeSearch23/MainResults/Lemma4GeneralStages.lean",
+          "fqn": "Qatlib.Papers.VarTimeSearch23.MainResults.lemma4_cost_bound",
+          "note": "Bounds the weighted finite sum given prices; the existential C is inside the fixed n,d,ℓ,m quantifiers."
         },
         {
-          "fqn": "Qatlib.Papers.VarTimeSearch23.MainResults.lemma4_empty_cost"
-        },
-        {
-          "fqn": "Qatlib.Papers.VarTimeSearch23.MainResults.lemma4_algorithm2_nonempty"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/VarTimeSearch23/MainResults/Lemma4GeneralStages.lean",
+          "fqn": "Qatlib.Papers.VarTimeSearch23.MainResults.lemma4_empty_cost",
+          "note": "Factors the empty-case sum for a fixed n,d with assumed prices."
         }
       ],
       "rank": "C",
-      "target": "Complexity targets in the paper's variable-time model with supplied T >= sum_i t_i^2: Lemma 1 fixed-stage O(sqrt(T/m) log(n/m) log(1/delta)) checking time at failure <= delta; Lemma 4 nonempty expected O(sqrt(T/m) log(n/m)) and empty O(sqrt T log n); Theorem 2 worst-case Omega(sqrt(T log T)) on the hard family with sum_i t_i^2 = Theta(T), n = Theta(T/log T). Direction: upper bounds are expected (paper's own reading), lower bound is an existence/worst-case family; the paper notes the log T vs log n gap is not a contradiction because the family has T = Theta(n log n)."
+      "target": "Under the supplied T ≥ Σ_i t_i², prove the checking-time bounds in Lemmas 1 and 4, including the expected O(√(T/m) log(n/m)) for nonempty inputs, with an endpoint convention at m=n, and O(√T log n) for empty inputs. Theorem 2 gives worst-case Ω(√(T log T)) on the specified hard family."
     },
     "circuit": {
       "boundary": "Applicable and not started. The whole paper namespace in the pinned tree contains only amplitude and arithmetic modules; there is no gate word, unitary register process, checking-oracle semantics, or measurement rule. The abstract stage model fixes the amplitude recurrence A_j(1) as a field rather than deriving it from gates.",
@@ -162,21 +165,27 @@
       "target": "Mathematical content of the paper at its own model: Lemma 2 (Eq. (3.1) sin^2 alpha_j = (s_j/n) prod_{k<j}(sin 3alpha_k/sin alpha_k)^2 and every live amplitude equal to sin alpha_j/sqrt s_j), Lemma 3 C-1/C-2/C-3, the Eq. (3.4) readout bound 32/729 > 0.04, Lemma 4's success probability 5/6, and the weighted-adversary content of Theorem 2. Model: unknown individual times t_i >= 1, exact reversible checking circuits C_tau with coherent halt labels y_i in {x_i, star}, input-independent processing free, and a supplied estimate T >= sum_i t_i^2."
     },
     "resource": {
-      "boundary": "The expected-cost rule is formalized exactly: expectedCost d ell bCost = sum_{j in 1..d} delta^(j-ell) * sum_{k in 1..j} bCost k, with failure weights delta^(j-ell) and the paper's delta = 1/6, and both the nonempty and empty totals are bounded by explicit constants. Remaining gaps of this dimension: the per-invocation cost bCost (the paper's O(k 3^k sqrt(T/n)) use of Lemma 1) is a hypothesis; the fixed-stage identity (3+ell)T_ell is not proved; the per-round inverse/uncompute overhead is not accounted. Since the source declares its own complexity target to be checking time, no gate-level resource claim exists that this dimension could over-claim.",
+      "boundary": "The abstract account weights Σ_{k≤j} bCost k by δ^(j−ℓ) with truncated subtraction and δ=1/6. The checked finite-sum inequalities take the individual prices as hypotheses. Derivation of reach probabilities from the actual early-stopping loop, a uniform bound on the sum, and the nested forward and inverse checking costs remain open.",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.VarTimeSearch23.MainResults.lemma4_cost_bound"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/VarTimeSearch23/MainResults/Lemma4GeneralStages.lean",
+          "fqn": "Qatlib.Papers.VarTimeSearch23.MainResults.lemma4_cost_bound",
+          "note": "Conditional fixed-schedule weighted checking-time bound."
         },
         {
-          "fqn": "Qatlib.Papers.VarTimeSearch23.MainResults.lemma4_empty_cost"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/VarTimeSearch23/MainResults/Lemma4GeneralStages.lean",
+          "fqn": "Qatlib.Papers.VarTimeSearch23.MainResults.lemma4_empty_cost",
+          "note": "Conditional finite checking-time upper account, with no stopping on the empty input."
         }
       ],
       "rank": "C",
-      "target": "Cost accounting in the paper's own unit, checking time, i.e. the sum of the time budgets actually invoked: the fixed-stage total T_{ell+1} + T_ell + 3(T_{ell-1} + 3(...)) = (3+ell) T_ell with T_j = 3^j sqrt(T/n); and Algorithm 2's expected total where batch j is executed with probability delta^{j-ell} and runs B_1..B_j with each B_k costing O(k 3^k sqrt(T/n)). The unit is checking time; the paper gives no gate counts, no oracle-call counts and no qubit counts."
+      "target": "Account for checking time in paper units. Derive the fixed-stage nested cost (3+ℓ)T_ℓ and the expected cost of Algorithm 2 with previous failures and early stopping, using T_j=3^j√(T/n)."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [

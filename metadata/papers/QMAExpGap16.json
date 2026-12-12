@@ -136,11 +136,22 @@
       "id": "c015",
       "locator": "Section 1.1, Introduction (PEPS versus local-Hamiltonian ground states)",
       "statement": "Since $\\mathsf{QMA}_{\\mathrm{exp}}=\\mathsf{PSPACE}$, if $O_{LH}$ is an oracle that on input the description of a local Hamiltonian outputs its unique ground state, then $\\mathsf{PSPACE}=\\mathsf{QMA}_{\\mathrm{exp}}\\subseteq\\mathsf{PQP}^{O_{LH}}_{k,\\text{classical}}$. Consequently, at least in the unbounded-error setting, PEPS do not capture the full computational complexity of general local-Hamiltonian ground states unless $\\mathsf{PP}=\\mathsf{PSPACE}$, in contrast with $\\mathsf{BQP}^{O_{PEPS}}_{k,\\text{classical}}=\\mathsf{PostBQP}=\\mathsf{PP}$ for classical nonadaptive queries to a PEPS oracle."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c016",
+      "kind": "theorem",
+      "locator": "Theorem 8 and its proof, §3.1, arXiv:1601.01975v1, PDF p. 4",
+      "statement": "As printed, for r>0 a (t,k)-bounded QMA_m(c,s) protocol is claimed to amplify without increasing witness width to completeness 1−2^(−r), soundness 2^(−r), with time O(rt(c−s)) and work space O(k+r log(c−s))."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "库中没有形式化的渐近界：IsPolynomial/IsExponentialOfPolynomial 只把界编码成谓词，唯一的显式多项式时间陈述是 PolyReduction.time_poly（归约时间，不是模拟时间）。amp8_counter 还反证了把放大时间界写成 Ct·r·t·(c−s)、空间界写成 Ck·(k+r·log(c−s)) 的强形式对一般协议不成立。",
+      "boundary": "公开谓词表示多项式和指数预算。原文 Thm. 8 的放大参数有倒数与对数符号问题；尚无从实际程序得到剩余模拟或归约复杂度的定理。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -149,7 +160,7 @@
         }
       ],
       "rank": "D",
-      "target": "定理8 的就地放大界：(t,k)-bounded QMA_m(c,s) ⊆ (O(rt(c−s)), O(k+r log(c−s)))-bounded QMA_m(1−2^{−r},2^{−r})；推论9/10 的 (r2^poly, r·poly) 与 (2^poly, poly) 参数界；定理15 的稀疏哈密顿量模拟 poly(n,d,‖A‖,t,log(1/ε)) 操作数；定理2 的 3≤k≤O(log n) 参数范围。"
+      "target": "核对 §3 放大与 PSPACE 模拟的时间和空间增长、Cor. 9–10 的 (r·2^poly,r·poly) 及 (2^poly,poly) 界，以及 §4–5 的谱间隙、归约开销和精确局部哈密顿量的参数范围。Thm. 8 印刷式见 e001。"
     },
     "circuit": {
       "boundary": "已验证范围：仓库无量子线路/门词/迹语义；BoundedProtocol 与 QuantumSpaceDecider 都只保留 time/workspace/witness 数值与 accept 谓词，上述四条线路一条也未陈述，故该维直接证明尚未开始。badLogAssum 又表明旧线路层参数中 k≥3 与 k≤C log(n+2) 的假设自相矛盾，不能直接沿用。",
@@ -157,33 +168,63 @@
       "target": "类证明中实际构造的验证器线路：定理12 的内层模拟（把 QMA_exp 验证器的迹在多项式空间内重放）、定理17 的 PSPACE⊆QMA_exp 验证器（PSPACE 计算可逆化 + 稀疏哈密顿量模拟）、引理1 的 QMA_exp 协议线路（PSD 稀疏矩阵与 0 或 ≥2^{−g(n)} 的最小特征值）、以及定理11 的 PQPSPACE 模拟线路。"
     },
     "math": {
-      "boundary": "SourceModel.lean 只有 PromiseProblem、BoundedProtocol、InBoundedQMA、QMAexp、PSPACE、PQSPACE、SuccinctMatrixEncoding 等词汇层定义，外加两条良定性事实（gst_wellPosed、preciseKLocalHamiltonian_wellPosed）；上述相等、包含与完全性命题均未成句。DecoderRefute.lean/AmplifyRefute.lean 中是针对旧形式化假设的反例，不是原文定理的证明。",
+      "boundary": "共享 mixed-witness 定理取 d=2ᵐ，给出 PSD 验收效果在混态上的 3/(4d) 与 1/(4d) 阈值，覆盖 PSPACE 方向去见证的关键谱步骤。还缺验证器到效果矩阵、均匀资源实现、反向归约及完整性主结果。",
       "covered_by": [
         {
           "coverage": "partial_support",
-          "fqn": "Qatlib.Papers.QMAExpGap16.MainResults.gst_wellPosed",
-          "note": "只形式化定义7的 promise 良定性，不覆盖定理14的硬度结论。"
+          "file": "Qatlib/Papers/UnitarySpace16/MainResults/MixedWitness.lean",
+          "fqn": "Qatlib.Papers.UnitarySpace16.MainResults.mixed_witness_acceptance_eq_mean",
+          "note": "Hermitian 验收效果的混态概率为全部特征值的平均，对应式 (14) 的归一化迹。"
         },
         {
-          "coverage": "partial_support",
-          "fqn": "Qatlib.Papers.QMAExpGap16.MainResults.preciseKLocalHamiltonian_wellPosed",
-          "note": "只形式化定义8的 a<b 前提下的良定性，不覆盖定理2的完全性结论。"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/UnitarySpace16/MainResults/MixedWitness.lean",
+          "fqn": "Qatlib.Papers.UnitarySpace16.MainResults.mixed_witness_thresholds",
+          "note": "对 PSD 验收效果取 d=2^m。若最大特征值至少 1−1/(4d)，混态验收至少 3/(4d)；若全部至多 1/(4d)，则至多 1/(4d)。尚未把 V'_x 接到该效果。"
         }
       ],
-      "rank": "D",
+      "rank": "C",
       "target": "复杂度类层面的主结论：定理1（QMA_exp = ∪_{c−s>exp(−poly)} QMA(c,s) = PSPACE）、定理2（3≤k≤O(log n) 时精确 k-local Hamiltonian 在 b−a>exp(−poly) 下 PSPACE-完全）、推论3（基态能量算到多项式位精度为 FPSPACE-完全）、推论9/10 的放大包含、定理11/12（QMA_exp⊆PSPACE）、定理14+引理1+定理17（PSPACE⊆QMA_exp）。"
     },
     "resource": {
-      "boundary": "InBoundedQMA/FastAmplifiedClass/AmplifiedClass 只把界写成谓词（IsPolynomial、IsExponentialOfPolynomial），没有由协议到线路规模/空间预算的证明或计数。amp8_counter 对空承诺类退化协议给出矛盾，反证旧放大合同（时间线性于 r·t·(c−s)、空间线性于 k+r·log(c−s)）的强形式，修复放大语义前该维不能推进。",
+      "boundary": "定义储存时间和见证/工作寄存器宽度，未由运行计数推出。旧负空间合同的反例不能给出修正合同的费用。",
       "rank": "D",
-      "target": "按原文类别参数计费的预算：定义2 的 (t,k)-bounded QMA_m(c,s) 中 t(n)≤2^poly、工作量子位 k(n)≤poly、见证量子位 m(n)≤poly；推论10 的 (2^poly,poly) 界与推论9 的 (r2^poly,r·poly) 界；定理11 的 PQPSPACE 模拟只用多项式空间；定理2/推论3 的精度界 b−a>exp(−poly) 与多项式位输出。"
+      "target": "核对实际均匀验证器和 witness-free 模拟的操作数、工作和见证量子位，以及精确能量输出的位宽。Thm. 8 原始放大计费及订正边界见 e001。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "Let Δ=c−s. Resolving the phase gap by the described routine takes precision of order Δ in the worst case, hence O(1+log(1/Δ)) bits of clock precision. With a=ceil(log₂(C/Δ)) the routine's O(2^a) controlled-operation estimate scales as O(1/Δ). The literal signed workspace expression also fails pointwise in the public abstract contract, using k=0, r=1 and Δ=1/2. The Lean counterexample addresses this pointwise workspace expression only.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c016"
+      ],
+      "classification": "typo",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/QMAExpGap16/MainResults/AmplifyRefute.lean",
+          "fqn": "Qatlib.Papers.QMAExpGap16.MainResults.amp8_counter"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1601.01975v1"
+        ],
+        "locator": "arXiv:1601.01975v1, §3.1, Theorem 8 and proof, PDF p. 4"
+      },
+      "summary": "Theorem 8 and its proof have the wrong gap dependence in the displayed time and workspace estimates. The stated phase-estimation argument resolves the gap with positive bit width proportional to log(1/(c−s)), with a reciprocal gap dependence in the controlled-operation count."
+    }
+  ],
   "id": "QMAExpGap16",
   "relations": [
     {
@@ -477,6 +518,20 @@
       "claims": [],
       "fqn": "Qatlib.Papers.QMAExpGap16.MainResults.preciseKLocalHamiltonian_wellPosed",
       "supplemental": "s016"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.UnitarySpace16.MainResults.mixed_witness_acceptance_eq_mean",
+      "note": "式 (14) 的归一化迹步骤。"
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Papers.UnitarySpace16.MainResults.mixed_witness_thresholds",
+      "note": "取见证维数 d=2^m 给式 (11)–(14) 的混态阈值，缺实际线路和空间模拟。"
     }
   ],
   "title": "Quantum Merlin Arthur with Exponentially Small Gap",

@@ -102,11 +102,21 @@
       "kind": "theorem",
       "locator": "arXiv:2511.10267v4, Appendix D.7 “Cost of the direct Taylor–LCU baseline”, Eqs. (D30)–(D33)",
       "statement": "Appendix D.7 (Cost of the direct Taylor–LCU baseline): For wave, Bessel J₀, and Airy dynamics, the direct Taylor circuit builds its block of A/(‖L‖+‖H‖) from the same two supplied blocks H/‖H‖ and L/‖L‖ using a two-term LCU, costing O(1) calls to the supplied oracles. The full scalar absolute-coefficient sums are cosh(t√(‖L‖+‖H‖)), I₀(t√(‖L‖+‖H‖)) and ₀F₁(; 2/3; (‖L‖+‖H‖)t³/9) for wave, Bessel and normalized Airy respectively (D30). A monomial degree O(1 + τ√(‖L‖+‖H‖) + log(2 + 1/(ϵη))) suffices to make the omitted absolute-coefficient sum, and hence the operator error, at most ϵη/8 by the geometric tail bound (D31). Each full sum in (D30) is at least ‖G(A)|ψ₀⟩‖ ≥ η, the retained sum is at least 1−ϵ/8 times the full sum, a single unsegmented LCU of these monomials uses the retained sum as its normalization, and the retained sum divided by η bounds the number of amplitude-amplification calls up to a constant, each call needing O(1) input-state queries and matrix queries at most proportional to the monomial degree; the wave matrix-query upper bound is O((‖u₀‖/‖u(t)‖)·cosh(t√(‖L‖+‖H‖))) × (1 + t√(‖L‖+‖H‖) + log(2 + ‖u₀‖/(ϵ‖u(t)‖))) (D32)-(D33). The comparison concerns this monomial construction only and gives no lower bound on other LCU constructions or on general algorithms. For the explicit instance t = 1, H = I, L = diag((2πn)²,((2n+1)π)²), |u₀⟩ = (1,1)ᵀ/√2 (κ = O(1), ‖L‖ = Θ(n²), ‖u(1)‖/‖u₀‖ → 1), at fixed precision the CBMD matrix-query upper bound is O(n) while the stated Taylor construction's retained sum grows as exp(Θ(n)), so the unamplified success probability is exp(−Θ(n)) even though the output norm tends to one, and raising the success probability to a constant costs exponentially many amplitude-amplification calls in n."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c010",
+      "kind": "bound",
+      "locator": "Appendix B.4, pp. 24–25, last sentence before Appendix C",
+      "statement": "For positive T, with r the supplied constant-factor upper estimate of the input-to-output norm ratio and ℓ = log(2r/ε), the LCU index uses O(log(2 + (α_A T + ℓ)ℓ)) qubits in addition to the simulation registers."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "主定理的有限显式界蕴含所打印的渐近阶，保留实际 ν、真实条件数和估计因子；没有另造 mathlib IsBigO 包装。Appendix C 的核截断阶和 Appendix D.7 Taylor 基线的指数/对数比较未覆盖，因此为 B。 待把已有实标量和费用账接完整选支、输出归一与实际查询。",
+      "boundary": "有限项数、频率、系数质量及主算法查询上界支持所列阶，含真实输出范数、条件数及估计因子。未见将有限索引基数转为 B.4 所列量子位上界的完整证明。附录 C 的其他核与 D.7 的直接 Taylor 比较仍缺。",
       "covered_by": [
         {
           "coverage": "full",
@@ -134,10 +144,10 @@
         }
       ],
       "rank": "B",
-      "target": "Lemma 3 的样本数、频率和系数质量阶；Theorem 4 的静态 O(r(1+α_AT)log(2r/ε))、时变带 tilde 的平方对数账和 O(r) 输入调用；Theorem 5–7 的矩阵及输入态查询阶，包括 Airy 的 t^(3/2) 和 ε^(-1/2)。"
+      "target": "Lemma 3 的样本数、频率和系数质量阶；Theorem 4 的静态 O(r(1+α_AT)log(2r/ε))、时变带 tilde 的平方对数账和 O(r) 输入调用；Theorem 5–7 的矩阵及输入态查询阶，包括 Airy 的 t^(3/2) 和 ε^(-1/2)。另核对附录 B.4 的 LCU 索引空间阶。"
     },
     "circuit": {
-      "boundary": "主结果均返回实际 circuit validity、unitary、heralded conditional output 和查询证书；保留 coherent oracle 与加权时间网格前提。原文明确排除系数加载、可逆算术、时间索引算术和相位/门综合费用，这些不计为缺口。真正缺口是 Appendix D.7 direct Taylor–LCU 的实际基线线路，以及 Appendix C 比较所需的专门化端点。 待在相同 oracle 语义下组合完整线路和常数成功概率。",
+      "boundary": "在给定精确块编码及受控访问、输出估计和时变情形式 (B13) 的网格前提下，已给出具体线路、酉性、常数成功概率与条件输出。二阶方程采用分开的 H、L 接口。附录 D.7 的直接 Taylor–LCU 比较尚缺对应实现。相位和可逆算术的基本门综合不在主查询模型内。",
       "covered_by": [
         {
           "coverage": "full",
@@ -168,7 +178,7 @@
       "target": "Theorem 4–7 的实际 LCU、Hamiltonian 模拟、Dyson/时间网格、振幅放大和解码线路，以及三个二阶方程的 separate H/L oracle 和零时刻恒等线路。"
     },
     "math": {
-      "boundary": "七个编号主结果均有直接论文端点，保留原始输入、正定/耗散条件、真实输出范数和相位归一误差。Appendix C 的 Cauchy、次指数、Gaussian 三种核比较及 Appendix D.7 的 direct Taylor–LCU 基线尚无论文端点，故核心已证但整篇不能评 A。 待统一实际算子误差、有限截断以及全部归一态构造。",
+      "boundary": "已从原始算子前提出发证明留数和级数恒等式、有限 LCU 的算子误差以及主算法的归一态输出保证，含耗散、正定、输出范数与全局相位条件。附录 C 的三类比较核及 D.7 的直接 Taylor–LCU 基线仍缺相应结果。",
       "covered_by": [
         {
           "coverage": "full",
@@ -223,7 +233,7 @@
       "target": "Lemma 1–3、Theorem 4–7 的留数恒等式、耗散传播子级数、有限 LCU、静态/时变非 Hermitian 动力学，以及 wave、Bessel、Airy 特殊函数动力学和相应误差保证。"
     },
     "resource": {
-      "boundary": "Theorem 4–7 的主查询账和零时刻计数已证，separate oracle 合并的常数 2/8 放松被渐近阶吸收。系数加载、可逆算术和门综合不属于该资源模型。Appendix C 的核截断费用及 Appendix D.7 direct Taylor–LCU 的矩阵/输入调用与指数放大比较未形式化，故为 B。 待完整可运行流程的逐路径账与源的预测模型同一化。",
+      "boundary": "已有主算法的矩阵及输入态查询证书，含单独 H、L 接口及其合并费用和零时刻程序。附录 B.4 的索引量子位上界仍需从有限标签实现推导。附录 C 的截断成本与 D.7 的直接 Taylor–LCU 成本比较尚缺。",
       "covered_by": [
         {
           "coverage": "full",
@@ -251,11 +261,11 @@
         }
       ],
       "rank": "B",
-      "target": "按原文 oracle-query 口径核算原始矩阵 oracle、两个 separate matrix oracle 和输入态 oracle 的期望及逐路径调用；成功概率为常数，预算使用实际输出范数、固定因子估计和真实谱条件数。"
+      "target": "按矩阵与输入态预言机调用核算定理 4–7，区分期望和逐路径费用，保留输出范数与谱估计。另核对附录 B.4 的 LCU 索引量子位及附录 C、D.7 比较成本。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1088/2058-9565/ae7b7e",

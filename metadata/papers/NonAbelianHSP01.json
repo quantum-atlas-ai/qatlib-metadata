@@ -10,8 +10,7 @@
     {
       "aspects": [
         "math",
-        "asymptotic",
-        "circuit"
+        "asymptotic"
       ],
       "id": "c001",
       "kind": "corollary",
@@ -21,8 +20,7 @@
     {
       "aspects": [
         "math",
-        "asymptotic",
-        "circuit"
+        "asymptotic"
       ],
       "id": "c002",
       "kind": "theorem",
@@ -32,8 +30,7 @@
     {
       "aspects": [
         "math",
-        "asymptotic",
-        "circuit"
+        "asymptotic"
       ],
       "id": "c003",
       "kind": "theorem",
@@ -43,8 +40,7 @@
     {
       "aspects": [
         "math",
-        "asymptotic",
-        "circuit"
+        "asymptotic"
       ],
       "id": "c004",
       "kind": "theorem",
@@ -76,8 +72,7 @@
     {
       "aspects": [
         "math",
-        "asymptotic",
-        "circuit"
+        "asymptotic"
       ],
       "id": "c007",
       "kind": "theorem",
@@ -87,8 +82,7 @@
     {
       "aspects": [
         "math",
-        "asymptotic",
-        "circuit"
+        "asymptotic"
       ],
       "id": "c008",
       "kind": "corollary",
@@ -98,8 +92,7 @@
     {
       "aspects": [
         "math",
-        "asymptotic",
-        "circuit"
+        "asymptotic"
       ],
       "id": "c009",
       "kind": "theorem",
@@ -109,7 +102,7 @@
     {
       "aspects": [
         "math",
-        "circuit"
+        "asymptotic"
       ],
       "id": "c010",
       "locator": "Theorem 6, Proof",
@@ -126,6 +119,7 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "circuit"
       ],
       "id": "c012",
@@ -135,6 +129,7 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "circuit"
       ],
       "id": "c013",
@@ -144,7 +139,7 @@
     {
       "aspects": [
         "math",
-        "circuit"
+        "asymptotic"
       ],
       "id": "c014",
       "locator": "Theorem 13, Proof (cyclic factor group case)",
@@ -153,26 +148,78 @@
     {
       "aspects": [
         "math",
-        "circuit"
+        "asymptotic"
       ],
       "id": "c015",
       "locator": "Theorem 13, Proof (general case)",
       "statement": "In the general case a complete set $V$ of coset representatives of $G/N$ can be built starting from $V=\\{1\\}$ and adjoining, in each round, a representative $vg$ of a new coset for every $v\\in V$ and generator $g$ of $G$ with $vg\\notin wN$ for all $w\\in V$; each such membership test is decided by a quantum algorithm testing membership of $w^{-1}vg$ in the commutative group $N$, and the procedure stops when no new element can be added."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c016",
+      "locator": "p.8, proof of Lemma 9, five sampling steps",
+      "statement": "在有限交换群上，从单位元及空白寄存器出发作 Fourier 变换，每轮调用一次 f，再作 Fourier 变换并测首寄存器。若同陪集标签相同、异陪集标签正交，则采样在 H⊥ 上均匀。"
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "c017",
+      "locator": "p.9, proof of Theorem 11, definition of F",
+      "statement": "逐个枚举换位子群 G′ 的元素可用 |G′| 次对 f 的查询求得一次 F(x)={f(xg) : g∈G′}。"
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "库内只有 PolyBounded、PolyBoundedIn、CostLedger 等账本谓词与结构，未证明任何任务满足该多项式界，且账本不是执行模型、常数不对输入一致；渐近目标已陈述，直接证明尚未开始。",
-      "covered_by": [],
-      "rank": "D",
-      "target": "原文断言 Corollary 5、Theorem 6–8、Theorem 11 与 Theorem 13 的任务可由运行时间为 input size + ν(G)（或 ν(G/N)、|G′|、p、|G/N|）多项式的量子算法求解。"
+      "boundary": "Lemma 9 的布尔 Simon 子例中，n+k 个新样本使恢复失败概率至多 2⁻ᵏ，并有随样本数线性增长的查询和宏门计数。这给出重复次数及该子程序的部分代价界。缺一般正交标签、近似 Fourier 变换、经典解码及群归约的统一位时间分析。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/Reduction/CountedSimonDecoder.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.ReductionCore.simon_gaussian_accessible_budget",
+          "note": "布尔 Simon 特例的重复次数和失败率。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/Reduction/CountedSimonDecoder.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.ReductionCore.simon_actual_preparation_and_quantum_cost",
+          "note": "布尔实例的制备、查询及重复成本。"
+        }
+      ],
+      "rank": "C",
+      "target": "在量子图灵机模型核对以输入长度及 ν(G)、ν(G/N)、|G′|、p 或 |G/N| 为参数的多项式时间，以及循环商特例。"
     },
     "circuit": {
-      "rank": "not_applicable",
-      "reason": "原文在 black-box 群与量子图灵机模型中用 U_G、U_G⁻¹ 及 QFT/order-finding 原语表述算法，未构造门词、oracle 线路、寄存器过程或编译；量子原语按引用假设，整维不适用。"
+      "boundary": "有限交换群、加法基标签和给定字符标号下，已证明均匀输入经过查询及 Fourier 门后在湮灭子上均匀。给定酉制备门与正确字符表时可从零态执行。尚缺任意正交向量标签、Thm 10 的 |g^kN⟩ 接口和近似 Fourier 误差。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/Distinguisher/HiddenSubgroupSampling.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.marginalProbLeft_hiddenSubgroupSampling_singleton",
+          "note": "基标签特例的湮灭子均匀律。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/Distinguisher/HiddenSubgroupSampling.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.hiddenSubgroupSamplingCircuit_unitary",
+          "note": "给定字符标号时采样后缀的酉性。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/BackendAudit/CharacterTableRecoveryConsumers.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.BackendAudit.tablePreparedRecoveryRun_consumer",
+          "note": "给定制备与正确字符表的基标签实现，含从零态起算的账本。"
+        }
+      ],
+      "rank": "C",
+      "target": "核验从零态制备均匀叠加、调用 f、再作 Fourier 变换并测首寄存器得到 H⊥ 上均匀分布的过程，以及陪集态接口。"
     },
     "math": {
-      "boundary": "已形式化群论归约：任务可行性（合成列除外）、Theorem 6/7 的互素核判据与商群成员判定、Theorem 8 的正规闭包指数等式、Lemma 9 的交换 HSP 结构、Theorem 10 的商群阶、Theorem 11/Corollary 12 的代数重构、Theorem 13 的陪集交归约。未形式化任何量子算法的存在性、成功率与多项式运行时间，也未覆盖 Theorem 13 的 G/N 循环特例与正规闭包生成元的抽取过程。",
+      "boundary": "已有互素坐标判据、商群判定、正规闭包指数比较及给定生成元和代表元后的重构。共享层给出了基标签的均匀采样律。尚未得到通用量子算法、一般正交输出的恢复或循环商构造。Lemma 9 的本篇声明仅刻画隐藏函数的稳定子。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -245,18 +292,39 @@
           "file": "Qatlib/Papers/NonAbelianHSP01/MainResults/Claims/TheoremThirteen.lean",
           "fqn": "Qatlib.Papers.NonAbelianHSP01.MainResults.Claims.theorem_thirteen",
           "note": "初等交换 2-正规子群的陪集交归约与最终子群等式，不含循环商特例。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/Distinguisher/HiddenSubgroupSampling.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.marginalProbLeft_hiddenSubgroupSampling_singleton",
+          "note": "基标签特例的湮灭子均匀律。"
         }
       ],
       "rank": "C",
-      "target": "按 quant-ph/0102014v1 在黑盒群模型下求解若干非交换 HSP 实例：Corollary 5 的任务清单与 oracle 假设、Theorem 6（唯一编码）、Theorem 7/8（隐藏正规子群）、Theorem 10（生成元给出的正规子群）、Theorem 11（小换位子群）、Corollary 12（extra-special p-群）、Theorem 13（初等交换正规 2-子群小指数或循环商）。"
+      "target": "在原文的编码、正规性及预言机前提下完成构造性成员、商群任务和隐藏子群恢复，错误率受固定小于 1/2 的常数约束。"
     },
     "resource": {
-      "rank": "not_applicable",
-      "reason": "原文只给 polynomial-time 运行时间，未对查询、逻辑门、样本、工作空间或通信给出计数、单位或预算；时间规模律归 asymptotic 维，资源维不适用。"
+      "boundary": "基标签采样在线路中调用一次加法预言机。计入给定的均匀制备门时每轮为一次查询和两次宏门，不能推成基本门预算。已证集合相等的隐藏性判据，尚缺按 G′ 枚举的实际 F 求值与 |G′| 次计数，也未实现一般群接口。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/Distinguisher/HiddenSubgroupSampling.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.hiddenSubgroupSamplingCircuit_resources",
+          "note": "均匀输入上的一次查询和一次 Fourier 宏门。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/BackendAudit/CharacterTableRecoveryConsumers.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.BackendAudit.tablePreparedRecoveryRun_consumer",
+          "note": "给定制备与正确字符表的基标签实现，含从零态起算的账本。"
+        }
+      ],
+      "rank": "C",
+      "target": "区分 2n 量子位群预言机接口、Lemma 9 每轮的一次 f 调用及一次 F(x)={f(xg) : g∈G′} 所需的 |G′| 次 f 查询。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -895,6 +963,43 @@
         "c010"
       ],
       "fqn": "Qatlib.Papers.NonAbelianHSP01.MainResults.zpowProd_zero"
+    },
+    {
+      "claims": [
+        "c016"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.marginalProbLeft_hiddenSubgroupSampling_singleton"
+    },
+    {
+      "claims": [
+        "c016"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.hiddenSubgroupSamplingCircuit_unitary"
+    },
+    {
+      "claims": [
+        "c016"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.hiddenSubgroupSamplingCircuit_resources"
+    },
+    {
+      "claims": [
+        "c016"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.BackendAudit.tablePreparedRecoveryRun_consumer"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.ReductionCore.simon_gaussian_accessible_budget"
+    },
+    {
+      "claims": [
+        "c005",
+        "c016"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.ReductionCore.simon_actual_preparation_and_quantum_cost"
     }
   ],
   "title": "Efficient quantum algorithms for some instances of the non-Abelian hidden subgroup problem",

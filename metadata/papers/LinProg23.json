@@ -313,14 +313,26 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "尚无任何 Lean 成本模型、soft-O 记账或渐近复杂度定理，该维直接成果未开始。原文 d 方向的紧性仅有猜想，未给匹配上界的下界；Lemma 3.11 的查询界为期望口径，与其余高概率陈述不同。",
-      "rank": "D",
-      "target": "行查询模型下随 n,d,ε,p,δ 的复杂度结论：Theorem 3.1/3.13 的 Õ(√(nd)/ε) 行查询与 Õ(r√(nd)/ε+d^ω) 时间；Theorem 3.2 预处理 Õ(√(nd)/ε) 行查询、逐估计 1 行查询；Theorem 4.2 Lewis 权重预处理 Õ(p⁶d^{7/2}√n/ε²) 行查询；Theorem 1.1 在 logarithmic/volumetric/Lewis weight barrier 下分别为 Õ(nd)、Õ(n^{3/4}d^{5/4})、Õ(√(n d⁵)) 行查询，Lewis 权重时间 √n·poly(d, log n, log(1/ε))，n≫d 时次线性；Theorem 8.1/8.4 给出 Ω(√(nd))、Ω(√(nd)r) 量子行查询下界与 Ω(n)、Ω(nr) 经典下界。"
+      "boundary": "满列秩时杠杆总量恰为 d。若 CᵀC⪯κI 且 |vᵢ|≤α，均匀抽取 nvᵢCᵢ 的协方差迹≤κndα²。缺随机子矩阵的广义杠杆质量界、量子均值估计的维数依赖、三种 barrier 的累计成本和下界归约。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.LinProg23.MainResults.preconditioned_row_covariance_trace_le",
+          "note": "Thm. 5.1 均匀行样本的迹界 κndα²，κ 来自预条件谱上界。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.LinProg23.MainResults.sum_leverage_scores_eq_card",
+          "note": "p. 15 满列秩特例的杠杆分数总和 d，进入行采样质量及 Lem. 7.5 的精度选择。"
+        }
+      ],
+      "rank": "C",
+      "target": "行访问下谱近似 Õ(√(nd)/ε)、Thm. 5.1 矩阵向量积 Õ(√(nd)‖v‖∞/δ)、杠杆和 Lewis 权重查询与时间阶，Thm. 1.1 的三类 LP 查询界 Õ(nd)、Õ(n^(3/4)d^(5/4))、Õ(√(nd⁵)) 及 §8 的量子与经典查询下界。"
     },
     "circuit": {
-      "boundary": "原文只在 query+QRAM 模型给出黑盒费用，没有门级 word、寄存器初态与测量位置、地址电路、线路深度或编译细节；Grover 搜索与行比较均按黑盒计费。Lean 中无任何线路或 oracle 过程的形式化，该维直接成果未开始。",
+      "boundary": "已有一般字访问和固定标记集合的 Grover 程序。缺稀疏行编码、由 A 和 b 生成违反谓词及反计算、未找到违反行时的判决和折半子程序的组合语义。",
       "rank": "D",
-      "target": "预言机/线路层目标：以行查询与 QRAM 访问为原语，用 Grover 搜索结合杠杆分数采样实现谱近似与折半，组合随机子矩阵、谱近似与 Hessian/梯度近似完成内点法装配；Appendix A 的弱分离 oracle 对单条不等式 aᵢᵀx≥bᵢ 用 1 次行查询与 O(r) 时间验证，整体 Õ(√n r)。"
+      "target": "在叠加行访问与 QRAM 模型下实现折半和分离 oracle。App. A 的一次检测需要 A 的一行、b 的一项以及 O(r) 计算时间，还须用 Grover 搜索返回违反的不等式。"
     },
     "math": {
       "boundary": "现有 Lean 形式化只覆盖若干基础谱与局部范数引理：Gram 正定下的对角扰动逆 Gram 范数误差、预条件行样本协方差的迹界、逆 Gram 范数下的误差恢复、杠杆分数和恒等式、带权 Gram 形式的谱夹逼。主算法（谱近似、Lewis 权重、内点法）的正确性、随机化成功概率、收敛性与下界尚未形式化，故不构成对论文主要结果的证明覆盖。",
@@ -360,13 +372,25 @@
       "target": "论文的主要数学成果：矩阵 AᵀA 的 ε-谱近似（(1−ε)B̃ᵀB̃ ⪯ AᵀA ⪯ (1+ε)B̃ᵀB̃）、杠杆分数的 (1±ε) 估计、ℓp-Lewis 权重近似、预条件局部范数下的矩阵-向量积与梯度/Hessian 误差界、自协调 barrier 内点法的收敛保证，以及谱近似与 LP 求解的量子/经典查询下界。"
     },
     "resource": {
-      "boundary": "无 Lean 计数器、预算账本或对应定理，该维直接成果未开始。原文未声明 T-count、物理量子位数、容错开销或硬件工期；QRAM 仅说明可用 O(k) 因子模拟、深度 O(log k)，未显式计入主时间界。",
-      "rank": "D",
-      "target": "按原文计费单位核对预算：行查询次数（一次行查询返回整行，等价 r 个 sparse 查询）与时间（elementary classical/quantum gates + queries + QRAM ops），包括 Theorem 1.1 三类 barrier 的查询数、Theorem 3.2 预处理与逐估计 1 行查询、O(r²) 或 Õ(r/ε²) 时间、Lemma 7.2–7.7 的 Hessian/梯度估计预算，以及各结论的高概率或期望口径。"
+      "boundary": "已控制均匀预条件行向量的协方差迹及满列秩杠杆分数和。尚缺把迹界接到量子样本个数并落实每样本 1 次 B 行、1 次 v 查询及 dr 时间，也缺折半的期望调用和 IPM 的总计费。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.LinProg23.MainResults.preconditioned_row_covariance_trace_le",
+          "note": "Thm. 5.1 均匀行样本的迹界 κndα²，κ 来自预条件谱上界。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.LinProg23.MainResults.sum_leverage_scores_eq_card",
+          "note": "p. 15 满列秩特例的杠杆分数总和 d，进入行采样质量及 Lem. 7.5 的精度选择。"
+        }
+      ],
+      "rank": "C",
+      "target": "按整行查询、向量查询、QRAM 操作和基本门分别核算谱近似、杠杆估计、Thm. 5.1 的样本和 IPM 预算，保留期望与高概率的区别。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -809,9 +833,11 @@
     },
     {
       "claims": [
-        "c005"
+        "c005",
+        "c016"
       ],
-      "fqn": "Qatlib.Papers.LinProg23.MainResults.sum_leverage_scores_eq_card"
+      "fqn": "Qatlib.Papers.LinProg23.MainResults.sum_leverage_scores_eq_card",
+      "note": "The positive definite case gives the leverage mass used on pp. 15 and 29. Generalized leverage and random halving remain open."
     },
     {
       "claims": [

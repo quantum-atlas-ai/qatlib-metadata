@@ -8,7 +8,9 @@
   "claims": [
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit",
+        "resource"
       ],
       "id": "c001",
       "locator": "PDF pp. 2–3, Eqs. (2)–(10); Supplement §S1 p. 7",
@@ -34,7 +36,8 @@
     {
       "aspects": [
         "math",
-        "asymptotic"
+        "asymptotic",
+        "resource"
       ],
       "id": "c004",
       "locator": "PDF pp. 4–5, Eqs. (19)–(21), Table I",
@@ -91,7 +94,8 @@
     {
       "aspects": [
         "math",
-        "asymptotic"
+        "asymptotic",
+        "resource"
       ],
       "id": "c011",
       "locator": "Supplement §S4, PDF p. 16, Proposition S5 and Eqs. (S60)–(S68)",
@@ -114,26 +118,65 @@
       "target": "Source Δ, g, n, t, ε dependence for bounded/general grouping and the stated low-energy subspace or product-state advantage."
     },
     "circuit": {
-      "boundary": "Need exact implementation semantics and proof transport to the same word. Some source local models need an encoding bridge.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Ordered repeated Lie/Suzuki word with same commuting groups, signs, supports and source group examples."
+      "boundary": "For a supplied list of signed group stages on the supported Hermitian qubit model, each stage is actual evolution under its group Hamiltonian and the repeated list evaluates to the power of its single-step word. The source's grouping cases, order conditions and transfer of its reduced error estimates to the exact source word remain open.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/LowEnergyProd24/CenterTransport/PhysicalWord.lean",
+          "fqn": "Qatlib.Papers.LowEnergyProd24.CenterTransport.physical_stage_exp",
+          "note": "Each signed real stage exponent is the evolution of the corresponding physical group Hamiltonian for its scaled time."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/LowEnergyProd24/RetainedBound/StepBudget.lean",
+          "fqn": "Qatlib.Papers.LowEnergyProd24.stepWord_semantics",
+          "note": "The realized repeated group-exponential list multiplies to the single-step word raised to r and has length r·stages.length."
+        }
+      ],
+      "rank": "C",
+      "target": "Verify the signed ordered Lie/Suzuki group-exponential word in Eqs. (6)–(8) and its repeated-step semantics, including the correspondence to source commuting groups."
     },
     "math": {
-      "boundary": "Existing cutoff and support-bound modules are candidates. Check original Γ dependence, signed time and exact cutoff domains before considering evidence.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Spectrally restricted error, connected commutator bounds and leakage, plus energy-tail transfer within positive local Hamiltonian assumptions."
+      "boundary": "For a physical supported finite-qubit grouped Hamiltonian and actual exponential word, the r-step restricted-error inequality in Eq. (19) is proved on the original spectral cutoff. A related exponential high/low leakage bound holds for grouped nested commutators with bounded local support and centered strength. The positive-term g-extensive commutator estimate, Γ-dependent one-step error and source product-state extension remain open.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/LowEnergyProd24/RetainedBound/PhysicalCalculus.lean",
+          "fqn": "Qatlib.Papers.LowEnergyProd24.RetainedBound.Physical.repeated_error",
+          "note": "For the physical grouped Hermitian word and the original H cutoff, the r-step operator error is at most r times the one-step restricted error, as in Eq. (19)."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LowEnergyProd24/RetainedError/PhysicalSpectral.lean",
+          "fqn": "Qatlib.Papers.LowEnergyProd24.RetainedError.Physical.original_nested_leakage",
+          "note": "For bounded-strength supported terms of bounded site degree, the high-low block of a grouped nested commutator has an exponential energy-gap majorant. The source g-extensive estimate and its Γ dependence require a separate proof."
+        }
+      ],
+      "rank": "C",
+      "target": "Prove the low-energy projected error of Theorem 1 in both Γ regimes, the connected-commutator and leakage estimates in the supplement, and the extension to weakly correlated low-energy inputs."
     },
     "resource": {
-      "boundary": "Step count is the quantitative source budget. Hardware-gate counts require a charging model for every group and any local synthesis or encoding.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Count repeated source product steps and c_pΓ exponentials, scope group factorization and comparison to general inputs."
+      "boundary": "The actual word uses exactly r·stages.length group exponentials. A symmetric recursive Suzuki generator list on Γ inputs has length 2·Γ·5^k, providing a fixed-order instance of the c_pΓ list count. The source choice of r as a function of N, g, Δ, t and ε, both Γ regimes and implementation of group factors as elementary gates remain open.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/LowEnergyProd24/RetainedBound/StepBudget.lean",
+          "fqn": "Qatlib.Papers.LowEnergyProd24.stepWord_semantics",
+          "note": "The realized repeated group-exponential list multiplies to the single-step word raised to r and has length r·stages.length."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/TrotterFormula/RecursiveSuzuki/Basic.lean",
+          "fqn": "Qatlib.Concepts.TrotterFormula.RecursiveSuzuki.recursive_suzuki_length_and_mass",
+          "note": "For the symmetric Suzuki recursion at level k, the generator list has exactly 2·Γ·5^k entries when the base list contains Γ groups. The count is at exponential-word granularity."
+        }
+      ],
+      "rank": "C",
+      "target": "Count the c_pΓ group exponentials per step and r repeated source steps in Eqs. (6), (19)–(21), Table I and Proposition S5, and account for group implementation where needed."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/q87n-5xhz",
@@ -329,7 +372,45 @@
   },
   "summary": "This Letter asks whether product-formula (Trotter) simulation of Hamiltonian dynamics genuinely benefits from a low-energy initial state at arbitrary Trotter order p; earlier bounds helped only for Δ ≲ N^{1/(p+1)}g and weakened as p grew. Setup: an N-qubit k-local H = Σ_X h_X with h_X ≥ 0 and per-site extensiveness g (Σ_{X∋i}‖h_X‖ ≤ g, hence ‖H‖ ≤ Ng), decomposed into Γ groups of mutually commuting positive terms and implemented by an order-p word of c_pΓ exponentials with |α_v| ≤ 1, for initial states with Π_{≤Δ}|ψ⟩ = |ψ⟩. Main results: (i) a restricted error bound ε_{p,Δ}(t) = O((gt)^p Δ′t + ε) for Γ = O(1) and O({gt log(N/ε)}^p Δ′t + ε) otherwise, with Δ′ = Δ + O(g log(N/ε)) and step restriction |t| ≲ 1/g (resp. 1/(g log(N/ε))); (ii) the implied Trotter number r = O(gt((Δt + gt log(N/ε))/ε)^{1/p}), with logarithmic corrections for unbounded Γ. The proof combines commutator scaling of low-energy nested commutators with a leakage estimate localised on nested-commutator supports, which keeps Δ′ − Δ logarithmic in N. Since the bound is linear in Δ it is optimal (at Δ = Ng it must reproduce the Ω(N) arbitrary-state error) and polylogarithmic in N, so the gain holds throughout Δ ∈ o(Ng), becoming polylog(N) cost for Δ ∈ polylog(N)g. Supplement S1 counts the groupings Γ; S2–S3 prove Theorem 1; S4 gives the exact step count; S5 illustrates the bound numerically for AKLT and Majumdar–Ghosh chains; S6 extends the improvement to weakly correlated states with ⟨H⟩ ∈ o(Ng). The assumptions include positive-semidefinite local terms, obtained by the shift h_X → h_X + ‖h_X‖, which also fixes the meaning of Δ.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.LowEnergyProd24.RetainedBound.Physical.repeated_error",
+      "note": "Eq. (19) for actual grouped Hermitian words and the original total-H cutoff."
+    },
+    {
+      "claims": [
+        "c002",
+        "c008"
+      ],
+      "fqn": "Qatlib.Papers.LowEnergyProd24.RetainedError.Physical.original_nested_leakage",
+      "note": "Restricted high/low nested-commutator leakage precursor in the bounded-strength, bounded-degree model."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.LowEnergyProd24.CenterTransport.physical_stage_exp",
+      "note": "Actual signed stage evolution on the supported qubit model."
+    },
+    {
+      "claims": [
+        "c001",
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.LowEnergyProd24.stepWord_semantics",
+      "note": "Actual repeated exponential word at the group level and its exact length."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.TrotterFormula.RecursiveSuzuki.recursive_suzuki_length_and_mass",
+      "note": "Exact fixed-order Suzuki generator-list length for Γ input groups before any gate-level implementation."
+    }
+  ],
   "title": "Trotterization is substantially efficient for low-energy states",
   "venue": "Physical Review Letters (2025)",
   "year": "2025"

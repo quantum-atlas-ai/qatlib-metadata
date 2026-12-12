@@ -82,7 +82,7 @@
         "math"
       ],
       "id": "c009",
-      "locator": "PDF p. 61 (printed p. 59), Section 9.5, Lemma 9.6",
+      "locator": "PDF p. 58 (printed p. 56), Section 9.5, Lemma 9.6",
       "statement": "The oblivious and shadow Fisher-information objectives satisfy Gamma_p^ob <= Gamma_p for every p."
     },
     {
@@ -97,41 +97,73 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Finite design/linear-algebra identities do not yield asymptotic instance-optimal upper/lower copy bounds.",
-      "rank": "D",
-      "target": "Asymptotic (eps -> 0) sample-complexity scalings are established: Theta(Gamma_p^ob/eps^2) for single-copy and Omega(Gamma_p^ob/(c eps^2)) for c-copy oblivious protocols, O-tilde(Gamma_p/eps^2) versus Omega(Gamma_p/eps^2) for shadow estimation at p = infinity up to logarithmic factors, and for Pauli observables Gamma_p^ob = O(d log d) for p in [2, infinity] and O(d^(4/(p-1)) log d) for p in [1,2), with thresholds scaling as poly(d)^(-1) in the Pauli case."
+      "boundary": "对有限独立记录，取单坐标失败预算 δ/m，已证组数 K ≥ 8 log(m/δ) 时偏差半径为 2σⱼ/√B。该步给出 (9.32) 的对数开销。未将 B 与 p 范数 RMSE、Γₚ 及初始层析费用合成 (9.37)–(9.38)，也未证维数或下界。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/MonteCarloMean/FinDistBounds/BatchMedianConfidence.lean",
+          "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.variance_radius_confidence"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/MonteCarloMean/FinDistBounds/Estimator.lean",
+          "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.FinDist.union_bound"
+        }
+      ],
+      "rank": "C",
+      "target": "高精度下核对单副本 Θ(Γᵒᵇₚ/ε²)、阴影估计含对数上界和受限下界、c 副本 1/c 下界因子、Pauli 的 Γᵒᵇₚ 上界（1≤p<2 为 O(d^(4/p−1) log d)，2≤p≤∞ 为 O(d log d)）与精度门槛。"
     },
     "circuit": {
       "rank": "not_applicable",
       "reason": "The paper studies the sample complexity of adaptive single-copy and few-copy measurement protocols and states no quantum-circuit constructions, gate counts or depth bounds, so no source conclusion applies to the circuit dimension."
     },
     "math": {
-      "boundary": "The finite-family measure union bound and the real finite-vector p=1 l2/l1 comparison are genuine steps. They do not establish the adaptive instance-optimal Fisher objectives, lower and upper sample complexities or the conversion to optimal logarithmic overhead.",
+      "boundary": "有限并界与 (10.24) 的 p=1 支已证。有限 i.i.d. 记录的标量 MoM 已有逐坐标偏差半径 2σⱼ/√B 和失败率保证，含零方差。仍缺从 POVM 到无偏向量估计、p 范数聚合、Fisher 优化及自适应上下界。",
       "covered_by": [
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/InstOptShad26/SourceStatements.lean",
-          "fqn": "Qatlib.Papers.InstOptShad26.SourceStatements.oblivious_union_bound_exact",
-          "note": "The paper proof module establishes the union bound of Corollary 2.5 at the full\nfinite-family type. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+          "fqn": "Qatlib.Papers.InstOptShad26.SourceStatements.l2_sq_le_l1_sq_exact"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/InstOptShad26/SourceStatements.lean",
-          "fqn": "Qatlib.Papers.InstOptShad26.SourceStatements.l2_sq_le_l1_sq_exact",
-          "note": "The paper proof module establishes the `p = 1` norm comparison of Eq. (10.24) at\nthe full finite-vector type. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+          "fqn": "Qatlib.Papers.InstOptShad26.SourceStatements.oblivious_union_bound_exact"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/MonteCarloMean/FinDistBounds/BatchMedianConfidence.lean",
+          "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.variance_radius_confidence"
         }
       ],
-      "rank": "C-",
-      "target": "Instance-optimal characterization of high-precision shadow tomography with p-norm error: main results are Theta(Gamma_p^ob/eps^2) for oblivious estimation and distinguishing with adaptive single-copy measurements, Omega(Gamma_p^ob/(c eps^2)) and Omega(Gamma_p/(c eps^2)) with c-copy measurements, O-tilde(Gamma_p/eps^2) with a matching lower bound for unbiased kurtosis-bounded estimators, Gamma_p^ob <= Gamma_p, and Gamma_inf^ob = Gamma_inf, where Gamma_p and Gamma_p^ob are defined by inverse Fisher-information optimizations."
+      "rank": "C",
+      "target": "证明自适应测量的 Fisher 信息目标、估计与辨别上下界、Γᵒᵇₚ≤Γₚ 及 p=∞ 等价、Pauli 参数界与高精度阈值。"
     },
     "resource": {
-      "boundary": "No adaptive/oblivious copy-complexity tradeoff is established.",
-      "rank": "D",
-      "target": "Copy-complexity accounting for adaptive protocols acting on O(polylog(d)) copies at a time: N = Theta(Gamma_p^ob/eps^2) for oblivious estimation, O-tilde(log(2m) Gamma_p/eps^2) for shadow estimation, at most O(1/c) improvement from c-copy (entangled) measurements, and a union-bound argument turning per-observable log(1/delta) into log(m/delta)."
+      "boundary": "有限记录模型按 K×B 个样本执行，K ≥ 8 log(1/δ′) 即有单坐标失败概率 ≤δ′，且各组满足 4 Var ≤ Bε² 时可达 ε 误差。尚未把一次估计接到具体 POVM 及副本消耗，未完成组数与组长的合成、初始层析和 c 副本下界。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/MonteCarloMean/FinDistBounds/BatchMedianConfidence.lean",
+          "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.variance_radius_confidence"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/MonteCarloMean/FinDistBounds/BatchMedianConfidence.lean",
+          "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.quarter_median_confidence"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/MonteCarloMean/FinDistBounds/Estimator.lean",
+          "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.FinDist.union_bound"
+        }
+      ],
+      "rank": "C",
+      "target": "按量子副本计自适应估计总用量，区分每次联合测量的 c 份、起始层析、放大置信度的 K 组与每组 B 次估计。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.48550/arxiv.2602.04952",
@@ -181,6 +213,20 @@
         "c006"
       ],
       "fqn": "Qatlib.Papers.InstOptShad26.SourceStatements.oblivious_union_bound_exact"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.variance_radius_confidence",
+      "note": "Lemma 9.3, scalar finite-record case. The batch count is at least eight times the logarithm of inverse failure probability."
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.quarter_median_confidence",
+      "note": "Finite independent batches with the specified variance and scalar failure budget only."
     }
   ],
   "title": "Instance-optimal high-precision shadow tomography with few-copy measurements: A metrological approach",

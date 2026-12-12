@@ -36,7 +36,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic"
       ],
       "id": "c004",
       "kind": "theorem",
@@ -82,7 +83,8 @@
     {
       "aspects": [
         "math",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c009",
       "kind": "theorem",
@@ -120,11 +122,13 @@
     {
       "aspects": [
         "math",
-        "asymptotic"
+        "asymptotic",
+        "circuit",
+        "resource"
       ],
       "id": "c014",
-      "locator": "Theorem 3.3 proof, equation (3), p. 10 (source.txt lines 459-478, 564-604)",
-      "statement": "In the proof of Theorem 3.3, let Q = (I_m ⊗ ⟨0^k|) A† Π1 A (I_m ⊗ |0^k⟩), and let |ψ⟩ be a unit eigenvector of Q with eigenvalue p = ||Π1 A(|ψ⟩|0^k⟩)||², so p is the probability that the original m-qubit verification procedure A accepts |ψ⟩. Then the new m-qubit verification procedure B — which repeats N = 8q²r times the pair (apply A, measure {Π0, Π1}; apply A†, measure {Δ0, Δ1}), sets z_i = 1 iff consecutive measurement outcomes agree, and accepts iff Σ_i z_i ≥ N(a+b)/2 — accepts |ψ⟩ with probability Σ_{j: N(a+b)/2 ≤ j ≤ N} C(N,j) p^j (1−p)^{N−j}. By Chernoff-type bounds this probability is greater than 1 − 2^{−r} when p ≥ a and less than 2^{−r} when p ≤ b. For a general witness Σ_j α_j |ψ_j⟩, the acceptance probability is Σ_j |α_j|² Σ_{i: N(a+b)/2 ≤ i ≤ N} C(N,i) p_j^i (1−p_j)^{N−i} < 2^{−r}, where p_j are the eigenvalues of Q."
+      "locator": "PDF pp. 9–10, Theorem 3.3, procedure B and Eq. (3)",
+      "statement": "For an eigenstate of the acceptance operator with eigenvalue p, procedure B alternates A and A† with their respective measurements for N=8q²r measurement outcomes in total, reusing the m-qubit witness. Starting at y₀=1 it tests the number of consecutive agreements against N(a+b)/2. The asserted acceptance probability is the corresponding Binomial(N,p) upper tail."
     },
     {
       "aspects": [
@@ -138,7 +142,8 @@
     {
       "aspects": [
         "math",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c016",
       "locator": "Section 5, proof of Theorem 5.4, Arthur's actions 1-3, pp. 18-19 (source.txt lines 960-970)",
@@ -165,12 +170,34 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "类模型带 PolyBounded 与 sizeBound 字段并定义 LogBounded、QMAlog，但没有任何类包含、模拟或运行时结论被证明，也没有 uniform 生成器；直接证明尚未开始。需逐一闭合多项式族和实际决策/归约的复杂度桥。本批核对 p.19 的单币变换：分支字复用原字长，尚欠 polynomial-time uniform 生成、类别包含、并行重复与参数运输。",
-      "rank": "D",
-      "target": "原文的多项式口径：QMA = ⋃_{m ∈ poly} QMA_m、QMAlog = BQP、QAM ⊆ BP·PP，以及验证器族的 poly 门词长度与 poly 见证/辅助/硬币位数（QamProcedure.sizeBound、PolyBounded、LogBounded）。"
+      "boundary": "二项双尾引理给出 Nδ²≥4r ln 2 时误差 ≤2⁻ʳ，逐坐标单调支持并行最优策略归约。静态算子模型有空见证方向和全混态迹等式。尚缺从验证器到尾分布、源常数、多项式时间一致生成及类包含。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ArxivCs0506068/ParallelRep.lean",
+          "fqn": "Qatlib.Papers.ArxivCs0506068.ParallelRep.acceptWeight_mono_coord"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ArthurMerlin05/StaticGames/ErrorReduction/Theorem33.lean",
+          "fqn": "Qatlib.Papers.ArthurMerlin05.StaticGames.ErrorReduction.theorem_3_3"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ArthurMerlin05/StaticGames/Qam/Theorem42.lean",
+          "fqn": "Qatlib.Papers.ArthurMerlin05.StaticGames.Qam.theorem_4_2"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ArthurMerlin05/StaticGames/LogWitness/Theorem36.lean",
+          "fqn": "Qatlib.Papers.ArthurMerlin05.StaticGames.LogWitness.theorem_3_6"
+        }
+      ],
+      "rank": "C",
+      "target": "在逆多项式间隙下证明多项式开销的误差缩减，以及 QMA⊆PP、QMAlog=BQP、QAM⊆BP·PP、QIP 与 QMAM 变换所需的统一模拟。"
     },
     "circuit": {
-      "boundary": "p.19 的 HEADS 运行真实 V₂ 字并照原输出位读出；TAILS 运行实际 V₁ 的伴随字并测试验证寄存器全零。给原 QIP 诚实策略的两支接受率及 Hadamard 硬币的平均。完整 QMAM 验证器构造及对任意恶意策略的线路到健全性桥仍待。",
+      "boundary": "给定 QIP 字，正面实际运行 V₂，反面运行 V₁† 后测全零，诚实总接受率为 (1+p)/2。尚缺任意响应的测量到健全性、完整统一验证器和交替放大及并行重复线路。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -183,13 +210,23 @@
           "file": "Qatlib/Papers/ArxivCs0506068/MainResults/SingleCoinVerifier.lean",
           "fqn": "Qatlib.Papers.ArxivCs0506068.MainResults.coin_word_resources",
           "note": "两支字均为酉；有限指令编码的门计数等于所选原字长度。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ArxivCs0506068/MainResults/SingleCoinVerifier.lean",
+          "fqn": "Qatlib.Papers.ArxivCs0506068.MainResults.honest_heads_probability"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ArxivCs0506068/MainResults/SingleCoinVerifier.lean",
+          "fqn": "Qatlib.Papers.ArxivCs0506068.MainResults.honest_tails_accepts"
         }
       ],
-      "rank": "D+",
-      "target": "原文线路层：§3 的误差放大测量线路（Fig.1）、§5 的单硬币三消息 QMAM 线路、§2 QIP 的 V1/V2 过程，以及 QMA/QAM 的有限门词接口与寄存器顺序。"
+      "rank": "C",
+      "target": "验证交替测量放大、并行重复和三消息单币验证器的寄存器顺序、门词和接受事件。"
     },
     "math": {
-      "boundary": "已证：Lemma 5.3 的任意有限密度三元组、实对称 PSD 的迹夹逼与 3/4、1/4 端点、trace/D 读出、方程 (8) 的逐坐标单调、prop43 的有限阈值计数、Th 5.4 的诚实分支与由两支边缘界出发的保真度算术。未证：类包含全部只是 …_statement : Prop（thm33/thm34/thm36/thm42/thm44/thm54/cor55/cor56 均标注 Statement only — not proved），GapP 表示、BP·PP 模拟、QMAM 与 QIP 的等价缺失；TraceSpectrum 只覆盖实对称 PSD，复接受算子桥仍缺。Lemma 5.2 现覆盖有限非零接受投影的归一联合见证，零接受投影的存在量词边界由 zero_register_outcome_empty 给出。任意恶意反应的共同边缘、Prop 2.1 原模型最优值桥、完整验证器类与健全性仍待。",
+      "boundary": "已证实 PSD 情形的迹界、坐标单调、给定固定输入和正接受效应的 Prop. 4.3 两种阈值结论、有限维保真度与非零投影的边缘见证，并有诚实响应接受率。未闭合复接受算子与谱分析、任意恶意策略的共同边缘、GapP 和各类包含。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -228,10 +265,9 @@
           "note": "Prop 4.3 的 yes 侧 Markov 放大。"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/ArxivCs0506068/MainResults.lean",
-          "fqn": "Qatlib.Papers.ArxivCs0506068.MainResults.prop43_qam_threshold_probability",
-          "note": "Prop 4.3 的有限阈值计数。"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ArxivCs0506068/MarkovAmp.lean",
+          "fqn": "Qatlib.Papers.ArxivCs0506068.MarkovAmp.qam_no_amplification"
         },
         {
           "coverage": "full",
@@ -262,13 +298,28 @@
           "file": "Qatlib/Papers/ArxivCs0506068/MainResults/SingleCoinVerifier.lean",
           "fqn": "Qatlib.Papers.ArxivCs0506068.MainResults.coin_fidelity_bound",
           "note": "Th 5.4 健全性证明末段的保真度算术。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ArthurMerlin05/StaticGames/ErrorReduction/Theorem33.lean",
+          "fqn": "Qatlib.Papers.ArthurMerlin05.StaticGames.ErrorReduction.theorem_3_3"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ArthurMerlin05/StaticGames/Qam/Theorem42.lean",
+          "fqn": "Qatlib.Papers.ArthurMerlin05.StaticGames.Qam.theorem_4_2"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ArthurMerlin05/StaticGames/Qam/CoinSampling.lean",
+          "fqn": "Qatlib.Papers.ArthurMerlin05.StaticGames.CoinSampling.sourceBorn43"
         }
       ],
-      "rank": "C-",
-      "target": "在 MainResults 的寄存器级类模型下复现同一固定原文的数学核心：Th 3.4 的迹夹逼（3/4 与 1/4 端点）、Th 3.6 的全混态读出、Th 4.2 方程 (6)-(8) 的逐坐标支配、Prop 4.3 的 Markov 阈值，以及 Prop 2.1/Th 3.3/4.4/5.4/Cor 5.5/5.6 的精确命题。"
+      "rank": "C",
+      "target": "证明保持见证长度的 QMA 放大、QAM 并行重复、迹与复杂度类推论，以及单币变换的完备性、健全性和 QIP 与 QMAM 的关系。"
     },
     "resource": {
-      "boundary": "p.19 使用公平一比特公开硬币；有限线路表示中每支原样计费，伴随不增加该支指令数，QueryCount 为零。通信寄存器长度、完整线路费用、统一生成、并行重复和最终声称的类资源仍待。",
+      "boundary": "已证两支均无查询且门指令数等于对应原字长度，诚实接受率用一枚 Hadamard 公平币加权。还缺完整通信、测量和工作位计费，未证保持 m 的 N=8q²r 次测量或 QAM 并行复制总预算。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -283,12 +334,12 @@
           "note": "分支指令数与 QueryCount 的有限编码计费。"
         }
       ],
-      "rank": "D+",
-      "target": "原文资源口径：Th 3.3/4.2 的 m 不变与 N = 8q²r 次重复；Th 5.4/Cor 5.5/5.6 的 Arthur 消息仅 1 个硬币位；见证与工作寄存器规模。"
+      "rank": "C",
+      "target": "区分 QMA 交替过程中的 N 次测量与 QAM 的并行重复，核对见证长度、工作位、Arthur 的单比特公开消息和两支门数。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -468,18 +519,6 @@
   },
   "summary": "Marriott and Watrous study quantum Arthur-Merlin games, the quantum analogues of MA and AM in which Arthur exchanges quantum messages with a single Merlin, and compare them with QMA, QAM, QMAM, PP and QIP. Verification procedures are modelled as polynomial-time generated families of quantum circuits, acceptance probabilities are characterized through a fidelity maximization over reachable reduced states (Proposition 2.1), and the spectral properties of the positive semidefinite acceptance operator are used to bound acceptance traces. The main results are strong error reduction for QMA with no increase in Merlin's message length (Theorem 3.3), QMA contained in PP (Theorem 3.4), QMAlog equal to BQP (Theorem 3.6), parallel error reduction for QAM (Theorem 4.2), a Markov-type threshold bound for uniformly random Arthur coins (Proposition 4.3) giving QAM contained in BP.PP (Theorem 4.4), and a three-message quantum Arthur-Merlin game for every QIP language whose Arthur message is a single coin flip (Theorem 5.4), whence QIP is contained in QMAM(1, 1/2 + 2^-r) (Corollary 5.5) and, by parallel repetition, QIP = QMAM(1, 2^-r) (Corollary 5.6).",
   "supplemental_results": [
-    {
-      "aspects": [
-        "math"
-      ],
-      "basis": {
-        "locator": "Physical p. 19, proof of Theorem 5.4, honest responses.",
-        "note": "Acceptance identity of the coin-transformed honest strategy."
-      },
-      "id": "s001",
-      "scope": "The honest initial state and response are built from the original strategy; the equality covers imperfect as well as perfect acceptance.",
-      "statement": "For any original verifier strategy of acceptance p, the explicit honest fair-coin transformation has acceptance (1+p)/2."
-    },
     {
       "aspects": [
         "math"
@@ -700,9 +739,11 @@
       "supplemental": "s019"
     },
     {
-      "claims": [],
+      "claims": [
+        "c017"
+      ],
       "fqn": "Qatlib.Papers.ArxivCs0506068.MainResults.honest_coin_acceptance",
-      "supplemental": "s001"
+      "note": "The physical honest branches give (1+p)/2, including perfect completeness when p=1."
     },
     {
       "claims": [
@@ -720,7 +761,8 @@
       "claims": [
         "c006"
       ],
-      "fqn": "Qatlib.Papers.ArxivCs0506068.MainResults.prop43_qam_threshold_probability"
+      "fqn": "Qatlib.Papers.ArxivCs0506068.MainResults.prop43_qam_threshold_probability",
+      "note": "The joint hypotheses on the same μ are incompatible on a nonempty coin space. This wrapper provides no nonvacuous instance of Proposition 4.3. Use the separate YES and NO bounds instead."
     },
     {
       "claims": [
@@ -976,6 +1018,34 @@
       "claims": [],
       "fqn": "Qatlib.Papers.ArxivCs0506068.TraceSpectrum.trace_vecMulVec",
       "supplemental": "s017"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.ArthurMerlin05.StaticGames.ErrorReduction.theorem_3_3",
+      "note": "The two binomial tails under Nδ² ≥ 4r ln 2 only. The spectral bridge and the printed repetition constant remain open."
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.ArthurMerlin05.StaticGames.Qam.theorem_4_2",
+      "note": "Quantitative tails after reduction to independent play, without the tensor eigenbasis reduction."
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.ArthurMerlin05.StaticGames.LogWitness.theorem_3_6",
+      "note": "Empty-witness inclusion and the totally mixed trace identity in a static operator model only."
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.ArthurMerlin05.StaticGames.CoinSampling.sourceBorn43",
+      "note": "Proposition 4.3 for a fixed input and supplied positive contraction effects, with YES and NO under separate implications. The bridge from the gate-word verifier remains open."
     }
   ],
   "title": "Quantum Arthur-Merlin Games",

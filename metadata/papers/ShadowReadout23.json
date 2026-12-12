@@ -45,7 +45,7 @@
         "math"
       ],
       "id": "c005",
-      "locator": "Protocols in § calibration, Eqs. (9)–(12), (E1), PDF pp. 3, 9",
+      "locator": "PDF p. 4, calibration and shadow protocols, Eqs. (9)–(12), p. 9 Eq. (E1)",
       "statement": "The all-zero calibration shots with the same mask-and-unmask procedure produce samples of the error bitstring. Their empirical Walsh parity is an unbiased estimate of g(v); the experiment score uses the reciprocal of that estimate, with a nonzero calibrated parity required."
     },
     {
@@ -55,45 +55,93 @@
         "resource"
       ],
       "id": "c006",
-      "locator": "Appendix E, Eqs. (E2)–(E10), PDF pp. 9–10",
-      "statement": "Independent bounded calibration parities yield an inverse-calibration error with sufficient sample scaling g(v)⁻⁴ ε⁻² log(1/δ) for the absolute reciprocal-error target and g(v)⁻² ε⁻² log(1/δ) for the relative target. Given the true multiplier, independent target scores give sample scaling κ^(2|v|) g(v)⁻² ε⁻² log(1/δ)."
+      "locator": "PDF p. 4 Eqs. (10),(12), pp. 9–10 Appendix E Eqs. (E2)–(E10)",
+      "statement": "The paper claims an absolute reciprocal-error guarantee with calibration cost proportional to g(w)⁻² ε⁻² log(2/δ), using (E3) as sufficient for (E2). Assuming high-accuracy calibration, the target score uses a bound proportional to κ^(2|v|) g(v)⁻² ε⁻² log(2/δ)."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No concentration inequality, confidence bound or sample-complexity statement from Appendix E is formalised.",
+      "boundary": "共享集中界仅处理独立有界随机变量。尚未从校准记录建立无偏奇偶样本、控制倒数分母和推导目标估计量的 κ^(2|v|)|g(v)|⁻² ε⁻² log(1/δ) 界。式 (E3) 不足以推出 (E2)，原文的 |g|⁻² 校准预算需勘误。",
       "rank": "D",
-      "target": "Hoeffding-type sample scaling for inverse calibration, Mc = O(g(w)^-4 eps^-2 log(1/delta)) for the absolute reciprocal-error guarantee and O(g(w)^-2 eps^-2 log(1/delta)) for the relative one, and target-score scaling Mst = O(kappa^(2|v|) g(v)^-2 eps^-2 log(1/delta)) at fixed confidence."
+      "target": "核对原文的倒数绝对误差校准和已知 g 的目标估计复杂度，分开审查校准推导中的错误。"
     },
     "circuit": {
-      "boundary": "No unitary-level or circuit-level model of the masked measurement, the classical post-processing, or the calibration branch is formalised.",
-      "rank": "D",
-      "target": "The X-twirling data-collection circuit: random local basis rotation, random per-qubit X mask before measurement, computational-basis measurement, and matching classical XOR of the outcome bits, with the all-zero calibration branch using the same mask-and-unmask procedure."
+      "boundary": "目标态的均匀 Pauli 特例已有逐线程序、结果与叶子的双射及到 Born 联合律的连接。程序以理想投影器为准。尚需在测量前插入随机 X、接上读出核、解掩码以及校准支路。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+          "note": "每个固定轴串的可执行测量与结果叶子。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law",
+          "note": "联合分布及轴边缘。"
+        }
+      ],
+      "rank": "C",
+      "target": "构造随机局部基变换、X 掩码、计算基测量、匹配的经典翻位和全零校准。"
     },
     "math": {
-      "boundary": "Only the single-qubit Pauli case of the unbiasedness identity is formalised; the n-qubit tensor construction, invertible readout-matrix correction, XOR-translation invariance and Walsh-multiplier division remain informal.",
+      "boundary": "均匀独立三轴 Pauli 选择下，任意 n 比特密度矩阵含纠缠态的联合记录概率和无偏快照重构均已证明。仍缺一般方向族、噪声反演、XOR 变换、非零乘子校正与校准误差传播。",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Concepts/ChannelTheory/Stinespring/ShadowEstimator.lean",
           "fqn": "Qatlib.Concepts.ChannelTheory.Stinespring.pauliShadow_unbiased",
-          "note": "Single-qubit statement: the 1/3-weighted sum over the three Pauli settings of tr(P_a^b rho) times the Pauli dual equals rho for every density operator, i.e. the local factor of claim c001 without the multi-qubit tensor or noisy-readout parts."
+          "note": "单比特无偏性。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law",
+          "note": "均匀 Pauli 轴与测量结果联合律。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_snapshot_reconstructs_entangled_input",
+          "note": "包含任意纠缠输入的张量 Pauli 重构。"
         }
       ],
       "rank": "C",
-      "target": "Finite Born-rule joint law over generalised outcomes, the dual-snapshot identity sum_{nu,s} p(nu,s) rho^nu_s = rho, readout-matrix inversion of the dual snapshots, XOR-translation invariance of the twirled kernel Rbar(s|s') = Rbar(s+t|s'+t), and the diagonal Walsh multipliers g(w) used to divide Fourier components."
+      "target": "证明理想影子重构、读出反演、X 随机化后平移不变性、Walsh 除法与校准。"
     },
     "resource": {
-      "boundary": "No shot-count or resource-accounting result for the calibration and estimation branches is formalised.",
+      "boundary": "理想新鲜 Pauli 样本可统计门和测量次数。缺带掩码两支的分别计数与误差连接。附录 E 第二部分假定逆乘子已高精度估计，没有证明一次联合风险分配。",
       "rank": "D",
-      "target": "Separate shot accounting for matched calibration runs and independent target-state runs, with the risk split between the reciprocal-calibration error target and the correlator-error target at fixed total confidence."
+      "target": "区分全零校准的 Mc 次与目标态 Mst 次，核查各自保证和替代 ĝ 的误差。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "For g=1/10, ĝ=11/100 and ε=1/2 the calibration error is 1/100 ≤ 1/80 while the reciprocal error is 10/11 > 1/2. This checks the deterministic implication only.",
+        "status": "documented"
+      },
+      "claims": [
+        "c006"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2310.17328v1#page=9"
+        ],
+        "locator": "PDF pp. 9–10, (E2)–(E6)"
+      },
+      "summary": "The stated sufficient condition for reciprocal error fails for g=1/10, ĝ=11/100 and ε=1/2. The absolute-error repair needs a threshold of order ε|g|²."
+    }
+  ],
   "id": "ShadowReadout23",
   "relations": [
     {
@@ -326,6 +374,24 @@
         "c001"
       ],
       "fqn": "Qatlib.Concepts.ChannelTheory.Stinespring.pauliShadow_unbiased"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_snapshot_reconstructs_entangled_input"
     }
   ],
   "title": "Shadow tomography with noisy readouts",

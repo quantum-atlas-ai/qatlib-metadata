@@ -39,8 +39,8 @@
       ],
       "id": "c004",
       "kind": "proposition",
-      "locator": "Proposition 7",
-      "statement": "Proposition 7. The subgroups of $P _ { p , r }$ are the following:\n\n$\\langle x ^ { p ^ { 2 } } \\rangle$ for $0 \\leq i \\leq r ,$\n\n$\\langle x ^ { p ^ { i } } , y \\rangle \\ f o r \\ 0 \\leq i \\leq r ,$\n\n$\\langle x ^ { t p ^ { j } } y \\rangle$ with $0 \\leq j < r$ and $1 \\leq t < p$"
+      "locator": "PDF p. 6, §4.1, Proposition 7",
+      "statement": "The subgroups of P_{p,r} are ⟨x^(p^i)⟩ and ⟨x^(p^i), y⟩ for 0 ≤ i ≤ r, and ⟨x^(t p^j)y⟩ for 0 ≤ j < r and 1 ≤ t < p."
     },
     {
       "aspects": [
@@ -53,8 +53,10 @@
     },
     {
       "aspects": [
+        "math",
         "asymptotic",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c006",
       "kind": "theorem",
@@ -63,8 +65,10 @@
     },
     {
       "aspects": [
+        "math",
         "asymptotic",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c007",
       "kind": "proposition",
@@ -73,8 +77,10 @@
     },
     {
       "aspects": [
+        "math",
         "asymptotic",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c008",
       "kind": "theorem",
@@ -116,17 +122,57 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Lean 中没有运行时间或算法模型；HasPolynomialQueryHSPSolver 对任意群均可导出，其 HasPolyQuerySolverFor 的界按 token 基数 e.size^c 计，而非 log|G| 或门数，因此 theorem9_blackBox 与 theorem11_powerSemidirect 不能读作多项式时间结论。该维直接形式化尚未开始。",
-      "rank": "D",
-      "target": "以 log|G| 为规模变量，形式化 P_{p,r}（p 奇素数、r≥2）与 (Z_{p^r})^m ⋊ Z_p 上 HSP 的量子多项式时间算法（Theorem 9、11）及其复杂度界。"
+      "boundary": "只证阿贝尔采样次数这一项。在正确的字符核表和隐藏预言机前提下，m 次新纪录的解码失败率≤|A|·2⁻ᵐ，m=k+⌈log₂|A|⌉ 时≤2⁻ᵏ。尚缺限制预言机、有效生成元解码、正规分支、相干归约及总时间证明。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/BackendAudit/CharacterTableRecoveryProbability.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.BackendAudit.character_table_actual_subgroup_recovery_probability",
+          "note": "已知阿贝尔隐藏条件和正确字符表时的采样充分性，不计效率。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/BackendAudit/CharacterTableRecoveryProbability.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.BackendAudit.character_table_computed_sample_budget",
+          "note": "阿贝尔子过程的样本预算，需与失败率界合用。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/Distinguisher/HiddenSubgroupRepetition.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.hiddenSubgroupFreshSchedule_resources",
+          "note": "派生函数的独立采样开销，不含构造该函数。"
+        }
+      ],
+      "rank": "C-",
+      "target": "在非唯一编码 P_{p,r} 和唯一编码且给出分部生成元的幂半直积上，求 H 生成元的时间为 poly(log |G|)。"
     },
     "circuit": {
-      "boundary": "没有酉算子、寄存器、Fourier 变换或测量过程的 Lean 构造；Proposition 10 把条件 (iii) 替换为经典 token 映射与编码规模增长假设，属组合抽象而非量子线路。该维直接形式化尚未开始。",
-      "rank": "D",
-      "target": "形式化量子黑盒群 oracle V_G(|g⟩|h⟩)=|g⟩|gh⟩ 与 V'_G(|g⟩|h⟩)=|g⟩|g⁻¹h⟩、成员测试、Abelian Fourier 采样，以及 Proposition 10 (iii) 所需的 |g'⟩ ↦ |w_{g'}⟩ 多项式线路与测量后处理。"
+      "boundary": "共享层给均匀准备、加法查询、字符 Fourier 门及测量到零化子均匀分布的证明。取模 p^(r−1) 的双寄存器可用显式乘积字符。缺从原 f、X、Y 和编码构造 f′、处理多编码、实现 π⁻¹ 的相干线路。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/CfOrder/CompositeOrderDlogSampling.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.CfOrder.composite_dlog_explicit_character_and_real_program",
+          "note": "p. 7 的双剩余类寄存器所用的准备和字符。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/BackendAudit/CountedCharacterTableDecoder.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.BackendAudit.character_table_actual_preparation_and_resource_bridge",
+          "note": "只对应阿贝尔子过程的均匀准备及查询线路。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/Distinguisher/HiddenSubgroupSampling.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.marginalProbLeft_hiddenSubgroupSampling_singleton",
+          "note": "给定限制函数的隐藏关系后得到零化子分布。"
+        }
+      ],
+      "rank": "C",
+      "target": "在黑盒群上实现乘法、逆乘法、受限函数的 Fourier 采样与生成元回送。"
     },
     "math": {
-      "boundary": "Prop.4 的 (i)(ii)(iii) 三情形与 Prop.5 的同构结论、Thm.6 的穷尽性与两两互斥、Prop.7 的三族子群枚举均已有对应形式化；Thm.6 的互斥仍停留在参数谓词层面而非群同构层面的唯一性，Prop.8 只证全群非交换与循环子群交换，未证“除全群外所有子群交换”和“恰 p 个非正规子群”；Thm.9/11 的算法正确性仅落在 HasPolynomialQueryHSPSolver 谓词上。",
+      "boundary": "已有单位阶分类、参数谓词互斥穷尽、部分群同构及奇素数下的三族子群覆盖。缺全群同构类别互异、p=2 且 r>2 分支、所有真子群交换与恰 p 个非正规子群的证明，以及算法的生成元正确性。",
       "covered_by": [
         {
           "coverage": "full",
@@ -165,35 +211,60 @@
           "note": "五个类谓词 classVec 的穷尽与两两互斥（参数谓词层面）。"
         },
         {
-          "coverage": "full",
+          "coverage": "restricted",
           "file": "Qatlib/Papers/SemiDirectHSP04/MainResults/SubgroupClassification.lean",
           "fqn": "Qatlib.Papers.SemiDirectHSP04.MainResults.classify_subgroups",
           "note": "P_{p,r} 的全部子群归入 ⟨x^{p^i}⟩、⟨x^{p^i},y⟩、⟨x^{t p^{i-1}} y⟩ 三族（奇 p, r≥2）。"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/SemiDirectHSP04/MainResults/Proposition8.lean",
-          "fqn": "Qatlib.Papers.SemiDirectHSP04.MainResults.Proposition8.proposition8_nonabelian",
-          "note": "仅证全群非交换。"
+          "file": "Qatlib/Papers/SemiDirectHSP04/MainResults/Proposition7.lean",
+          "fqn": "Qatlib.Papers.SemiDirectHSP04.MainResults.Proposition7.proposition7_cyclic_normal"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/SemiDirectHSP04/MainResults/Proposition8.lean",
           "fqn": "Qatlib.Papers.SemiDirectHSP04.MainResults.Proposition8.proposition8_cyclic_subgroup_abelian",
           "note": "仅证循环子群 ⟨x⟩ 的子群交换。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SemiDirectHSP04/MainResults/Proposition8.lean",
+          "fqn": "Qatlib.Papers.SemiDirectHSP04.MainResults.Proposition8.proposition8_nonabelian",
+          "note": "仅证全群非交换。"
         }
       ],
-      "rank": "B-",
-      "target": "形式化 Z*_{p^r} 中 q 阶元的完整枚举（Prop.4）、半直积 Z_{p^r} ⋊_φ Z_q 的五类划分（Thm.6）与 P_{p,r} 的子群结构（Prop.7–8），为黑盒群上的 HSP 算法提供群论基础。"
+      "rank": "C",
+      "target": "作用分类、P_{p,r} 子群及正规性、黑盒归约与生成元恢复正确性。"
     },
     "resource": {
-      "boundary": "唯一相关的资源型声明是 HasQueryBound：存在大小 ≤ q 的固定 token 判定集，计量单位是 token 数而非 oracle 调用或基本门，且 hasPolyQuerySolverFor_self 用穷举整个 token 空间的求解器构造；原文的多项式费用结论未闭合。该维直接形式化尚未开始。",
-      "rank": "D",
-      "target": "按 oracle 调用与基本门计数，核对 Theorem 9 的两分支（正规子群用 Ivanyos–Magniez–Santha 算法，非正规子群在 Z_{p^{r-1}}×Z_{p^{r-1}} 上用 Abelian 采样）以及 Theorem 11 的归约费用为 poly(log|G|)。"
+      "boundary": "均匀制备计入时每条记录有一次派生加法查询、制备和 Fourier 两个宏门。给定均匀输入时 m 次独立采样共 m 次查询、m 个 Fourier 宏门。缺换算到原黑盒、候选检验、回送生成样本及总门数。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/BackendAudit/CountedCharacterTableDecoder.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.BackendAudit.character_table_actual_preparation_and_resource_bridge",
+          "note": "只对应阿贝尔子过程的均匀准备及查询线路。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/Distinguisher/HiddenSubgroupRepetition.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.hiddenSubgroupFreshSchedule_resources",
+          "note": "派生函数的独立采样开销，不含构造该函数。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/BackendAudit/CharacterTableRecoveryProbability.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.BackendAudit.character_table_computed_sample_budget",
+          "note": "阿贝尔子过程的样本预算，需与失败率界合用。"
+        }
+      ],
+      "rank": "C",
+      "target": "核算阿贝尔子程序查询与采样，命题 10 的多项式个近均匀生成样本，另计原群黑盒调用。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.26421/QIC7.5-6-9",
@@ -231,26 +302,21 @@
     },
     {
       "assessment": {
-        "basis": "本评审独立复核固定原文 405.md：打印式 \"⟨x^{p^2}⟩ for 0 ≤ i ≤ r\" 含未使用的指标 i，且与 0.1 节后文 \"2(r+1)+r(p−1)=O(pr) subgroups\" 的计数矛盾（第一族若恒为 ⟨x^{p²}⟩ 只能给出一个子群）；证明中 H ∩ ⟨x⟩ = ⟨x^{p^i}⟩ 也采用 p^i。属局部可恢复的印刷错误，不影响 claim 的 extraction 判定。",
-        "status": "confirmed"
+        "basis": "PDF 第 6 页的第一项和证明均使用上标 i，原文的指标与子群枚举一致。",
+        "status": "no_defect"
       },
       "claims": [
         "c004"
       ],
       "classification": "typo",
       "id": "e002",
-      "repair": {
-        "status": "unrepaired"
-      },
       "source": {
         "evidence_urls": [
-          "https://arxiv.org/pdf/quant-ph/0412033v3",
-          "https://arxiv.org/abs/quant-ph/0412033",
-          "https://doi.org/10.26421/QIC7.5-6-9"
+          "https://arxiv.org/pdf/quant-ph/0412033v3#page=6"
         ],
-        "locator": "Proposition 7 (405.md lines 167-173; arXiv:quant-ph/0412033v3 p.8)"
+        "locator": "PDF p. 6, §4.1, Proposition 7, first item and proof"
       },
-      "summary": "Proposition 7 第一族的生成元印作 ⟨x^(p²)⟩ for 0 ≤ i ≤ r，指标 i 未出现在表达式中；由证明与其后 §4.2 的子群计数 2(r+1)+r(p−1)（要求第一、二族各 r+1 个不同子群）可知应为 ⟨x^(p^i)⟩。"
+      "summary": "固定 v3 的命题 7 第一族为 ⟨x^(p^i)⟩，指标范围是 0≤i≤r。"
     }
   ],
   "id": "SemiDirectHSP04",
@@ -940,7 +1006,8 @@
       "claims": [
         "c007"
       ],
-      "fqn": "Qatlib.Papers.SemiDirectHSP04.MainResults.Proposition10.proposition10_reduction"
+      "fqn": "Qatlib.Papers.SemiDirectHSP04.MainResults.Proposition10.proposition10_reduction",
+      "note": "群同构和经典 token 映射下的受限命题，不能处理一般双射。"
     },
     {
       "claims": [],
@@ -1152,7 +1219,8 @@
       "claims": [
         "c008"
       ],
-      "fqn": "Qatlib.Papers.SemiDirectHSP04.MainResults.Theorem11.theorem11_powerSemidirect"
+      "fqn": "Qatlib.Papers.SemiDirectHSP04.MainResults.Theorem11.theorem11_powerSemidirect",
+      "note": "仅为 token 决定集谓词，不含定理 11 的输入与时间保证。"
     },
     {
       "claims": [
@@ -1271,13 +1339,61 @@
       "claims": [
         "c006"
       ],
-      "fqn": "Qatlib.Papers.SemiDirectHSP04.MainResults.Theorem9.theorem9_blackBox"
+      "fqn": "Qatlib.Papers.SemiDirectHSP04.MainResults.Theorem9.theorem9_blackBox",
+      "note": "仅为奇素数下的 token 决定集谓词，未实现定理 9 的量子算法。"
     },
     {
       "claims": [
         "c004"
       ],
       "fqn": "Qatlib.Papers.SemiDirectHSP04.MainResults.classify_subgroups"
+    },
+    {
+      "claims": [
+        "c006",
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.BackendAudit.character_table_actual_subgroup_recovery_probability",
+      "note": "已知阿贝尔隐藏条件和正确字符表时的采样充分性，不计效率。"
+    },
+    {
+      "claims": [
+        "c006",
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.BackendAudit.character_table_computed_sample_budget",
+      "note": "阿贝尔子过程的样本预算，需与失败率界合用。"
+    },
+    {
+      "claims": [
+        "c006",
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.hiddenSubgroupFreshSchedule_resources",
+      "note": "派生函数的独立采样开销，不含构造该函数。"
+    },
+    {
+      "claims": [
+        "c006",
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.BackendAudit.character_table_actual_preparation_and_resource_bridge",
+      "note": "只对应阿贝尔子过程的均匀准备及查询线路。"
+    },
+    {
+      "claims": [
+        "c006",
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.marginalProbLeft_hiddenSubgroupSampling_singleton",
+      "note": "给定限制函数的隐藏关系后得到零化子分布。"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.CfOrder.composite_dlog_explicit_character_and_real_program",
+      "note": "p. 7 的双剩余类寄存器所用的准备和字符。"
     }
   ],
   "title": "Efficient Quantum Algorithms for the Hidden Subgroup Problem over a Class of Semi-direct Product Groups",

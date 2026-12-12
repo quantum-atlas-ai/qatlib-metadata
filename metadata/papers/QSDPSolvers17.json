@@ -84,7 +84,8 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "resource",
+        "circuit"
       ],
       "id": "c008",
       "locator": "Lemma 10",
@@ -225,7 +226,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c023",
       "locator": "Algorithm 6, Line 3 (App. D.4)",
@@ -300,136 +302,126 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已闭合：查询时域的 ceiling 形式（⌈16 ln D/ε²⌉ < 16 ln D/ε² + 1）、trace 估计 copies 的 8B²(log m + 1)/ε² 界、Gibbs 采样 Õ(Φ·poly) 形状、Algorithm 4/5 的标量账本不等式、fast-OR 的 20ξ⁻¹√m(p + log²m) 标量界。未闭合：这些界都作用于显式定义的标量成本表达式（sTr、tGibbs、tTr 或 S_Tr、T_Gibbs、T_Tr 为自由参数），没有算法运行模型，也未把子程序成本组合成 Theorem 3/4/Corollary 5/6 的端到端复杂度；Ω(√m) 仍以查询计数假设为前提。",
+      "boundary": "独立读数的判别误差随每支次数 q 按 2 exp(−qε²/(8B²)) 衰减，给出取逆多项式失败率所需的次数。角间隔有 1/(20√m) 下界，两类总成本仅在给定子程序费用下得到标量上界。尚缺真实调用次数、Gibbs 实现、组合复杂度和独立下界。",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QSDPSolvers17/MainResults/MasterAlgorithm.lean",
-          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.MasterAlgorithm.master_algorithm_query_bound",
-          "note": "仅给出查询时域 ceiling 的严格上界：⌈16 ln D/ε²⌉ < 16 ln D/ε² + 1，不含查询实现。"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSDPSolvers17/MainResults/SwapConcentration.lean",
+          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.SwapConcentration.trace_estimate_tail"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QSDPSolvers17/MainResults/Costs.lean",
-          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.plain_model_gate_count",
-          "note": "Algorithm 4 总成本 ≤ 512(s/ε⁴)logBudget⁴(sTr·tGibbs + √m·tTr)，与 Corollary 6 的 s² 形式一致但成本项为自由参数。"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSDPSolvers17/MainResults/SwapConcentration.lean",
+          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.SwapConcentration.trace_test_error"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QSDPSolvers17/MainResults/Costs.lean",
-          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.quantum_input_solver",
-          "note": "量子输入模型下成功率 ≥0.96 且总成本 ≤ 16/ε²·logBudget³(S_Tr·T_Gibbs + √m·T_Tr)，对应 Theorem 4/Corollary 5 的 √m + poly(r) 形状。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QSDPSolvers17/MainResults/TraceEstimation.lean",
-          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.TraceEstimation.trace_estimation_copy_bound",
-          "note": "swapTestCopies B ε m ≤ 8B²(log m + 1)/ε²，即 Lemma 10 的 S_Tr = O(B² log m/ε²) 方向。"
-        },
-        {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/QSDPSolvers17/MainResults/AngularGap.lean",
-          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.FastOrGap.fast_or_operations_bound",
-          "note": "fast-OR 操作数 ≤ 20ξ⁻¹√m(p + (log m + 1)²)，复现 Lemma 2 的 O(ξ⁻¹√m(p + polylog m)) 标量界。"
+          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.FastOrGap.arccos_gap_lower"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSDPSolvers17/MainResults/Costs.lean",
+          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.plain_model_gate_count"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSDPSolvers17/MainResults/Costs.lean",
+          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.quantum_input_solver"
         }
       ],
-      "rank": "C-",
-      "target": "按 Oracle 1.1 的查询/门计费与 m、n、s、r、B、ε 的原文参数，核对 Theorem 3（s/ε⁴·Õ(S_Tr·T_Gibbs + √m·T_Tr)）、Theorem 4、Corollary 5、Corollary 6 与 Theorem 13（Ω(√m)）的复杂度方向与统一前提。"
+      "rank": "C",
+      "target": "核对普通输入 Õ((s/ε⁴)(S_Tr T_Gibbs+√m T_Tr)) 和量子输入 Õ((S_Tr T_Gibbs+√m T_Tr)/ε²) 的求解规模、快速 OR 开销、迹估计 O(B² log(m)/ε²) 及量子输入 Ω(√m) 下界。"
     },
     "circuit": {
-      "boundary": "库内仅见 avgOp 的平均算符定义与 Hermiticity，以及 arccos 角间隔与 fastOrOperations 的标量界；AngularGap 模块头明确说明不构造受控反射、相位估计线路或可执行查询成本模型。没有门词、线路语义或寄存器过程，故该维直接构造尚未开始，不能给出 A/B/C 等级。",
-      "rank": "D",
-      "target": "给出 Oracle A.1/D.1–D.3 下 Algorithm 2、4、5、6、7 与 Lemma 2 fast-OR 的受控反射、相位估计及 poly(log n) Gibbs 采样线路的门词与寄存器过程，并在指定输入上验证语义或原文误差保证。"
+      "boundary": "已证对混态张量输入施加对称 SWAP 效应，Born 概率为 (1+Re Tr(σρ))/2。两支独立读数经加权和中点判别得到误差保证。尚缺 D.1–D.3 接口实现、受控反射、相位估计、Gibbs 制备和完整自适应组合。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSDPSolvers17/MainResults/SwapConcentration.lean",
+          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.SwapConcentration.swap_probability_eq_born"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSDPSolvers17/MainResults/SwapConcentration.lean",
+          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.SwapConcentration.swap_probability_mem_Icc"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSDPSolvers17/MainResults/SwapConcentration.lean",
+          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.SwapConcentration.trace_test_error"
+        }
+      ],
+      "rank": "C",
+      "target": "验证受控反射和快速 OR、输入查询、SWAP 测量及其有符号组合、Gibbs 与相位估计线路。"
     },
     "math": {
-      "boundary": "已证精确 Gibbs 迭代下的主算法 soundness（存在可行解时不可能每一轮都报出 ε-违反）与自适应 transcript 在逐轮首错概率前提下的 ≥0.96 成功率；已证混态 SWAP 带符号 trace 估计的集中界与中点判别错误率、Gibbs 门预算与 trace 距离的形状引理、一致相位估计，以及条件化的 Ω(√m) 实例对。未闭合：从具体输入 oracle 推出逐轮首错概率界，构造可执行的 Gibbs 采样与相位估计归约，并把条件化下界落实为 Grover 前提下的无条件结论；shadow tomography 与学习应用的端到端正确性尚未在库内展开。",
+      "boundary": "维度至少 2、0<ε≤1/2、矩阵谱受限且达到轮数要求时已证可行实例不能持续违反，逐轮首错概率至多 1/(25T) 时总成功率至少 0.96。另证独立 SWAP 读数的有符号迹判别。尚缺真实预言机首错上界、Gibbs 制备、无条件查询下界及学习流程。",
       "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSDPSolvers17/MainResults/MasterAlgorithm.lean",
+          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.MasterAlgorithm.master_algorithm_soundness"
+        },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/QSDPSolvers17/MainResults/MasterTranscript.lean",
-          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.MasterTranscript.master_success_probability",
-          "note": "在逐轮首错事件概率不超过 1/(25T) 的前提下，返回正确可行性结果的概率至少为 0.96；该首错概率界仍是输入 oracle 侧的前提。"
+          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.MasterTranscript.master_success_probability"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/QSDPSolvers17/MainResults/MasterAlgorithm.lean",
-          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.MasterAlgorithm.master_algorithm_soundness",
-          "note": "若实例存在可行解，则 MMW 迭代不可能在所有 T 轮都报出 a_j + ε < Tr(A_j ρ_t)，即主算法的健全性方向。"
-        },
-        {
-          "coverage": "restricted",
           "file": "Qatlib/Papers/QSDPSolvers17/MainResults/SwapConcentration.lean",
-          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.SwapConcentration.trace_test_error",
-          "note": "每分支 q 次独立 SWAP 读数、q ≥ 8B² log(2/δ)/ε² 时，带符号 trace 的中点判别错误概率至多 δ。"
+          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.SwapConcentration.swap_probability_eq_born"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/QSDPSolvers17/MainResults/GibbsSampler.lean",
-          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.GibbsSampler.gibbs_state_preparation",
-          "note": "给出 Gibbs 制备门预算 gibbsGateBudget n r B ε 的存在性与 trace 距离 ≤ ε 的形状结论，未连接到具体线路实现。"
+          "file": "Qatlib/Papers/QSDPSolvers17/MainResults/SwapConcentration.lean",
+          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.SwapConcentration.trace_estimate_tail"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/QSDPSolvers17/MainResults/GibbsSampler.lean",
-          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.GibbsSampler.consistent_phase_estimation",
-          "note": "一致相位估计在 2rξ ≤ 0.04 等前提下同时给出成功概率 ≥0.96、特征值误差 < δ 与 O(√ξ) 的态扰动界。"
+          "file": "Qatlib/Papers/QSDPSolvers17/MainResults/SwapConcentration.lean",
+          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.SwapConcentration.trace_test_error"
         },
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/QSDPSolvers17/MainResults/LowerBound.lean",
-          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.LowerBound.lower_bound_sqrt_m",
-          "note": "条件化形式：若查询计数函数区分不可行/可行实例对时至少需 √m/4，则该类实例对存在；Ω(√m) 的方向成立，但依赖对查询计数函数的假设。"
+          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.LowerBound.instance_one_infeasible"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSDPSolvers17/MainResults/LowerBound.lean",
+          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.LowerBound.instance_two_feasible"
         }
       ],
-      "rank": "C+",
-      "target": "固定 arXiv:1710.02581v3，在 Oracle A.1 与 Oracle D.1–D.3 输入模型下核对 SDP 可行性判定的正确性（S_ε 输出事件与至少 0.96 的成功率）、trace 估计与 Gibbs 制备/相位估计的误差保证，以及 Theorem 13 的 Ω(√m) 下界。"
+      "rank": "C",
+      "target": "分别核对普通输入和量子输入的 SDP 可行性、至少 0.96 的成功率、迹估计与 Gibbs 制备、下界实例以及学习应用。"
     },
     "resource": {
-      "boundary": "Algorithm 6 的有限乘积读出模型下每分支使用 q 次 SWAP 读数，q ≥ 8B² log(2/δ)/ε² 时判别错误概率至多 δ；其预算等式与 Algorithm 4/5、Gibbs 采样、fast-OR 的标量成本界已登记。未闭合：仍需从输入 oracle、实际门词与 Gibbs 制备核对门数和端到端总开销，且 S_Tr、T_Gibbs、T_Tr 等仍为接口参数。",
+      "boundary": "已证正负两支各 q 次独立读数，在 0<u+v≤B 且 q≥8B² log(2/δ)/ε² 时判错质量至多 δ。读数共有 2q 个，尚未计入分量制备、输入访问、Gibbs 调用、快速 OR 所需门及学习总副本。",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QSDPSolvers17/MainResults/TraceEstimation.lean",
-          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.TraceEstimation.swap_test_copies_eq",
-          "note": "swapTestCopies B ε m = 4B² log m/ε² 的显式计数定义，是 Algorithm 6 读数量的基础。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QSDPSolvers17/MainResults/TraceEstimation.lean",
-          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.TraceEstimation.trace_estimation_copy_bound",
-          "note": "给出常数 8 的 O(B² log m/ε²) copies 上界，与 Lemma 10 的 S_Tr 预算相符。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QSDPSolvers17/MainResults/MasterAlgorithm.lean",
-          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.MasterAlgorithm.master_algorithm_query_bound",
-          "note": "16 ln D/ε² 查询时域的 ceiling 计数上界，对应 Theorem 3 的查询预算规模。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QSDPSolvers17/MainResults/Costs.lean",
-          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.plain_model_gate_count",
-          "note": "Algorithm 4 的门/查询总预算按 s/ε⁴ 与 sTr·tGibbs + √m·tTr 记账。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QSDPSolvers17/MainResults/Costs.lean",
-          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.quantum_input_solver",
-          "note": "量子输入模型的总成本预算含 1/ε² 因子与 √m·T_Tr 项，对应 Theorem 4 的计费口径。"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSDPSolvers17/MainResults/SwapConcentration.lean",
+          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.SwapConcentration.swap_probability_eq_born"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/QSDPSolvers17/MainResults/GibbsSampler.lean",
-          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.GibbsSampler.gibbs_state_preparation",
-          "note": "以 gibbsGateBudget n r B ε 给出 Gibbs 制备的门预算并保证非负与 trace 距离 ≤ ε。"
+          "file": "Qatlib/Papers/QSDPSolvers17/MainResults/SwapConcentration.lean",
+          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.SwapConcentration.trace_estimate_tail"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSDPSolvers17/MainResults/SwapConcentration.lean",
+          "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.SwapConcentration.trace_test_error"
         }
       ],
-      "rank": "C-",
-      "target": "按原文计费口径（Oracle 1.1 查询、two-qubit gates、ρ 的 copies）核对 S_Tr(B,ε)、T_Gibbs、16 ln n/ε² 查询以及 Algorithm 4/5、Lemma 3、Lemma 10–12 的精确计数或预算。"
+      "rank": "C",
+      "target": "区分每支迹测试的独立副本、预言机查询、双量子位门和学习用副本。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -630,7 +622,8 @@
       "claims": [
         "c017"
       ],
-      "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.GibbsSampler.consistent_phase_estimation"
+      "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.GibbsSampler.consistent_phase_estimation",
+      "note": "给定逐特征值误差及距离，不代表实现了一致相位估计。"
     },
     {
       "claims": [
@@ -642,7 +635,8 @@
       "claims": [
         "c016"
       ],
-      "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.GibbsSampler.gibbs_state_preparation"
+      "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.GibbsSampler.gibbs_state_preparation",
+      "note": "距离由输入保证，未构造制备。"
     },
     {
       "claims": [
@@ -666,7 +660,8 @@
       "claims": [
         "c011"
       ],
-      "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.LowerBound.lower_bound_sqrt_m"
+      "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.LowerBound.lower_bound_sqrt_m",
+      "note": "只构造实例对，查询下界为条件。"
     },
     {
       "claims": [
@@ -865,7 +860,8 @@
       "claims": [
         "c009"
       ],
-      "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.TraceEstimation.mixture_preparation_copies"
+      "fqn": "Qatlib.Papers.QSDPSolvers17.MainResults.TraceEstimation.mixture_preparation_copies",
+      "note": "自反等式不证明实际混合制备或其费用。"
     },
     {
       "claims": [

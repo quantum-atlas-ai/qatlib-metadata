@@ -279,7 +279,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The depth theorem uses its stated dense-regime and known rank-upper-bound assumptions. Nondense general depth, external input loading, and classical-comparison baselines remain incomplete.",
+      "boundary": "已证直接/紧凑式深度的条件合成、幅度估计的迭代次数与置信放大。measured_dense_depth 需要显式假设制备和过滤次数，direct_depth/compact_depth 也假设单次局部深度。仍缺证实实际单纯形线路满足这些预算，并从已知 B ≥ β 导出原 Eq. (1) 所述依赖，及非稠密和经典比较的范围。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -295,22 +295,34 @@
         },
         {
           "coverage": "restricted",
-          "file": "Qatlib/Papers/StreamlineTDA22/MainResults/BettiExperiment.lean",
-          "fqn": "Qatlib.Papers.StreamlineTDA22.MainResults.measured_betti",
-          "note": "The actual two-run reconstruction at the prescribed precision."
-        },
-        {
-          "coverage": "restricted",
           "file": "Qatlib/Papers/StreamlineTDA22/MainResults/Confidence.lean",
           "fqn": "Qatlib.Papers.StreamlineTDA22.MainResults.repeatPairs_bound",
           "note": "The required logarithmic repetition count from the finite confidence schedule."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/StreamlineTDA22/MainResults/MappingDepth.lean",
+          "fqn": "Qatlib.Papers.StreamlineTDA22.MainResults.direct_depth",
+          "note": "在制备、过滤和局部门深假设下映射至直接编码深度。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/StreamlineTDA22/MainResults/MappingDepth.lean",
+          "fqn": "Qatlib.Papers.StreamlineTDA22.MainResults.compact_depth",
+          "note": "带同类预算假设的紧凑编码深度合成。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/StreamlineTDA22/MainResults/RankAmplitude.lean",
+          "fqn": "Qatlib.Papers.StreamlineTDA22.MainResults.rank_ae_steps",
+          "note": "幅度估计次数 M 的显式取整及误差界。"
         }
       ],
-      "rank": "B",
+      "rank": "C",
       "target": "证明 Theorem 1 式(1) 的深度标度：在 s=Θ(D)、k=O(√N)、k log k log log N=O(N)、membership 深度 Õ(N)、已知 B≥max(β,1) 选精度的统一前提下，深度为 Õ(N^{3/2}·sqrt(k β_k^{i,j}·C(N,k+1)) / (Δ Λ_ΠΠ^{1/2} min(Λ_∂_k^i, Λ_∂_{k+1}^j)))（direct 编码再小 sqrt(k+1) 因子），成功概率 >1−η 只需 O(log(1/η)) 次重复；并核对 c018 的 nondense 一般式与 c023 的 classical 比较项不被删除。"
     },
     "circuit": {
-      "boundary": "已证的仅是 Lemma 1 的代数角落与显式指令表账本：对精确 ProjectedUnitaryEncoding A U L R、任意实现实多项式 p（次数 d>0、奇偶性与 |p|≤1）给出长度 d 的相位表，奇/偶角落分别等于 odd/rightSingularTransform，且 queryCount=d、controlledProjectorCount=2d、otherGateCount=1。该 1 是矩阵宏而非原生门；每个 phase gadget 的两次控制投影是规定口径，未由 gadget 合成导出；无 robustness、无相位计算、无原生门综合。边界块编码、两种过滤、uniform 制备与放大线路全部未建设，故低于 C。",
+      "boundary": "已证给定投影编码的 QSVT 词，Eq. (51) 直接边界的两个成员标记加 Majorana 宏的酉性和零辅助位块，以及给定输入编码后的交集过滤词及误差。还缺紧凑边界编译、成员查询和 Majorana 宏的原生门综合、实际单纯形制备/固定点放大，以及全部词的端到端组合。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -329,13 +341,31 @@
           "file": "Qatlib/Papers/StreamlineTDA22/MainResults/QSVT/Lemma1QSVT.lean",
           "fqn": "Qatlib.Papers.StreamlineTDA22.MainResults.QSVT.qsvtWord_queryCount",
           "note": "完整类型：queryCount (qsvtWord U P Q zs) = zs.length。按指令表计数据查询，等于相位表长度；不涉及相位综合或查询实现。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/StreamlineTDA22/MainResults/BoundaryCircuit.lean",
+          "fqn": "Qatlib.Papers.StreamlineTDA22.MainResults.direct_word_unitary",
+          "note": "输入输出成员标记与归一化 Majorana 算子组成酉词。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/StreamlineTDA22/MainResults/BoundaryCircuit.lean",
+          "fqn": "Qatlib.Papers.StreamlineTDA22.MainResults.direct_word_corner",
+          "note": "该词的零辅助位角落等于 √N 归一化的受限边界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/StreamlineTDA22/MainResults/CompiledOverlap.lean",
+          "fqn": "Qatlib.Papers.StreamlineTDA22.MainResults.compiled_overlap",
+          "note": "给定投影酉编码和谱隙，存在实际相位词并给出交集近似界。"
         }
       ],
-      "rank": "C-",
+      "rank": "C",
       "target": "原文线路目标：compact/direct 边界算子的块编码（α=√((N+1)(k+1)) 或 √N）、kernel/image 的奇偶 QSVT 过滤与 P_Ker·P_Im 交集过滤、uniform 合法单纯形制备与固定点幅度放大，以及 Lemma 1（p.40）的投影酉编码线路：d 次 U/U†、2d 次 C_{Π_L}NOT/C_{Π_R}NOT、O(d) 其他单/双比特门。"
     },
     "math": {
-      "boundary": "已证：真实受限链域的像、给定 R/C 边界及链条件时持久 Laplacian 的零空间维数、嵌套投影之差的秩、乘积投影的单位右奇异子空间、Theorem 3 的确定性幅度误差传播，以及 Corollary 3.1 的条件性有限误差合成。尚缺从有向单纯复形构造边界、purification 到归一化秩的等式、幅度估计线路与成功概率、零秩判定及 Theorem 1 的整体正确性。",
+      "boundary": "已证受限边界、持久 Laplacian 零空间、嵌套投影秩差、标签纯化的交集占比，以及在给定编码角落、制备误差或 RankExperiment.Accurate 前提下的幅度估计与两路 Betti 成功事件。仍缺实际单纯形制备与过滤词对这些前提的实现、任意投影到归一化秩的衔接、零 Betti 整体正确性。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -372,13 +402,31 @@
           "file": "Qatlib/Papers/StreamlineTDA22/MainResults/ClippedBettiEstimate.lean",
           "fqn": "Qatlib.Papers.StreamlineTDA22.clipped_betti_error_le",
           "note": "Proves the clipped reconstruction with both tolerances chosen using a supplied bound B ≥ β, for positive Δ ≤ β and positive early size. This is conditional on both estimates being accurate and leaves the zero-rank decision and success law open."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/StreamlineTDA22/MainResults/RankPurify.lean",
+          "fqn": "Qatlib.Papers.StreamlineTDA22.MainResults.label_rank_prob",
+          "note": "均匀标签纯化在标记集上的 Born 概率是交集基数比。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/StreamlineTDA22/MainResults/RankConfidence.lean",
+          "fqn": "Qatlib.Papers.StreamlineTDA22.MainResults.rank_ae_confident",
+          "note": "在给定态误差、角落误差与测量质量等式下控制估计事件，带标记指令数。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/StreamlineTDA22/MainResults/BettiExperiment.lean",
+          "fqn": "Qatlib.Papers.StreamlineTDA22.MainResults.measured_betti",
+          "note": "在两路准确性前提下证明合成误差的测量事件。"
         }
       ],
       "rank": "C",
       "target": "固定 v3 的数学目标：Theorem 2/Theorem 3 对 sqrt(rank Π / rank Π̃) 的加性 δ 估计与成功概率 ≥ 1−η；Corollary 3.1 的两实例合成（X=sqrt(|S_k^i|/C(N,k+1))、Y=sqrt(β_k^{i,j}/|S_k^i|)，clip 后误差 ≤ Δ）；式(5)/(24) 的 β_k^{i,j}=dim Ker ∂_k^i − dim(Ker ∂_k^i ∩ Im ∂_{k+1}^j) 及其 projector 秩形式；Theorem 1 的加性 Δ 正确性。模型为 R/C 上有向有限单纯链复形、正交单纯基与 P_β=P_Ker−P_∩。"
     },
     "resource": {
-      "boundary": "已证的只是 QSVT 词的符号计数（查询=角度数、受控投影=2d、矩阵宏=1）与条件性总调用账本 estimator_total_calls（E.calls = E.reps × 词内 oracle 调用和）。宏计数不是原生门数，2d 控制投影属规定口径；无 per-repetition 深度预算、无 qubit 宽度界、无 lookup/坐标算术工作位、无 classical 数据构造费用；theorem1DepthBudget/theorem1QubitScale 未被任何定理用作界。",
+      "boundary": "已证 QSVT 数据调用和受控投影的符号账、本地交集过滤编译的原语分类计数、已给 RankExperiment 的标记调用数。其他门数 1 是矩阵宏口径。尚缺成员查询、算术及数据加载的门/工作位账、实体宽度与全算法深度。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -403,6 +451,18 @@
           "file": "Qatlib/Papers/StreamlineTDA22/MainResults/Definitions.lean",
           "fqn": "Qatlib.Papers.StreamlineTDA22.MainResults.estimator_total_calls",
           "note": "完整类型：(E : IncoherentEstimator Ω) (M : EstimatorCircuitModel Ω) → EstimatorExecution E M → E.calls = E.reps * (h.word.map M.oracleCalls).sum。仅是条件性账本恒等式；不证明估计器存在、不界定单次词深/宽，也不触及 Theorem 1 的 qubit 与深度界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/StreamlineTDA22/MainResults/CompiledOverlap.lean",
+          "fqn": "Qatlib.Papers.StreamlineTDA22.MainResults.compiled_overlap",
+          "note": "实际交集相位词的四类编译原语各为 d 次。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/StreamlineTDA22/MainResults/BettiExperiment.lean",
+          "fqn": "Qatlib.Papers.StreamlineTDA22.MainResults.measured_betti",
+          "note": "两条幅度估计子词各有 steps−1 次标记查询。"
         }
       ],
       "rank": "C-",
@@ -410,7 +470,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "55d2a079bdf4e0a483878e4af841c581c4ed6021",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "note": "Assessed against the fixed paper and the exact compiled library. Scope and open parts are recorded for each dimension.",
     "status": "reviewed"
   },

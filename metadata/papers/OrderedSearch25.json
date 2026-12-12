@@ -217,16 +217,33 @@
       "id": "c027",
       "locator": "Corollary 27",
       "statement": "For any finite subset G of the unit circle, the program L(G) is feasible."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c028",
+      "locator": "Definition 3(iv), p. 5, Eq. (11)",
+      "statement": "The outcome vector for position y on the 2n-dimensional register has amplitudes 1/√2 at y and (−1)^k/√2 at y+n, with every other amplitude zero."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "pin 树中不存在任何渐近陈述：没有 5·log_7265 n 或 log₂ 形式的定义，没有 k 查询 m 长算法 ⇒ k·log_m n 算法的递归组合引理，没有 Corollary 24 的单调性，也没有 7265 见证。唯一可复用的是逐实例查询计数：TiPolynomialActualAlgorithm/TiSdpActualAlgorithm 中的 QueryCount (tiPolynomialQueryWord n k p) = k、GateCount … = k（前置 QFT 后 k+1），以及 Proposition10UncontrolledAccess 的 QueryCount (ospRemoveControlledCircuit C) = QueryCount C。它们只给出 same number of queries 的有限实例等式，不能推出任何对数上界。整维为 D 的依据即：目标明确（原文 §1 与 §4 明写上界与递归），但直接证明尚未开始。",
-      "rank": "D",
-      "target": "核定 Theorem 2 之后的 5·log_7265 n ≈ 0.390·log₂ n 精确查询上界（由 5 查询 7265 长度算法递归得到），以及 Theorem 1 蕴含的查询复杂度等价（每个 n、ε 下平移不变类达到与一般算法相同的 k）。计费口径：比较/相位 oracle 模型的查询次数，递归组合为 k·log_m n；原文不涉及门数或空间项。"
+      "boundary": "A generic exact threshold refinement is proved for size-m base procedures, giving h·k queries and correct output for list length m^h. The n=7265 base, the bridge that executes it as a quantum query subroutine, the padding extension and the general-to-invariant optimum theorem remain open.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/OrderedInsert99/MainResults/ExactInsertion.lean",
+          "fqn": "Qatlib.Papers.OrderedInsert99.MainResults.refineInsertion_correct",
+          "note": "Nontrivial source recursion is already proved conditional on an exact threshold base procedure with query count k; 7265 is not supplied."
+        }
+      ],
+      "rank": "C",
+      "target": "§1, p. 2 and §4, pp. 23–27: obtain the exact-query upper rate 5 log_7265 n up to a rounding term, and compare translation-invariant and general algorithms under the same phase-query budget."
     },
     "circuit": {
-      "boundary": "已证：tiPolynomialQueryWord n k p 为 k 轮（query，矩阵门）的真实词，tiPolynomialPreparedWord 在其前加一个 QFT 矩阵门；两词的酉性、逐门与 tiTranslation n 交换、tiPolynomialReadoutVector 的正交性、以及对每个 j : Fin (2n) 的 Run 状态等式与成功质量 normSq(p_k(0)) 全部给出（TiPolynomialActualAlgorithm）。tiPolynomialTransitionKernel 给出每次转移的动量形式（仅奇偶匹配模有值，值为 (√n)⁻¹·p_i(动量根)）与由根匹配构造的相位对角酉矩阵；tiInvariantProgramCharacterization 给出任意逐门平移交换酉词到多项式与 SDP 的前向运输；Proposition10UncontrolledAccess 逐条替换 .query 为 perm-query-perm 的显式电路并保持单位性、归一化、QueryCount 与成功事件。未闭合：未在 k = 5、n = 7265 的具体数据上实例化门词（缺 LP 系数）；QFT 与每步 transition 只按矩阵宏门计，未编译到基本门集合（原文亦未给出门级费用，故不作为缺陷）；Definition 3(iv) 的基向量等式在库里由 tiPolynomialReadoutVector := tiPolynomialState n k (Ket y) 隐式承载，未单列成与式 (11) 逐坐标对应的等式。",
+      "boundary": "The k-round polynomial/SDP query word, initial QFT macro, unitary transitions, success measurement, coordinatewise Eq. (11) readout and controlled-query removal are proved at the register level. The workspace-eliminating circuit construction for arbitrary ε-error algorithms in Theorem 1 and the five-query 7265 instance remain open.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -251,9 +268,15 @@
           "file": "Qatlib/Concepts/OrderedOracle/TiSdpBridge/TiInvariantProgramCharacterizationTransport.lean",
           "fqn": "Qatlib.Concepts.OrderedOracle.TiSdpBridge.tiInvariantProgramCharacterization",
           "note": "程序侧：对任意单寄存器 2n 维、逐门 unitary 且 tiTranslation n * U t = U t * tiTranslation n 的词，若读出成功 ≥ 1−ε，则词本身 IsUnitaryCircuit、QueryCount = k、GateCount = k，并给出所有 t、j 的前缀状态 Run … = ApplyGate ((tiTranslation n)^j.val) (tiPolynomialState n t (p t))。即 Definition 3(i)–(iii) 的语义被直接消费。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/OrderedSearch25/MainResults/ReadoutBasis.lean",
+          "fqn": "Qatlib.Papers.OrderedSearch25.MainResults.readout_vector_coordinates",
+          "note": "Exact coordinates in Definition 3(iv) for the shared readout used by tiPolynomialActualAlgorithm."
         }
       ],
-      "rank": "A-",
+      "rank": "C",
       "target": "核定 Definition 3 的平移不变线路模型（单一 2n 维寄存器、均匀初态、与 T 交换的逐时刻酉算子、基 |φ_j⟩ = (|j⟩ + (−1)^k|j+n⟩)/√2 的测量），Theorem 7 的多项式→酉线路实现，以及 Prop 10 的受控→非受控模拟线路。判据按实际指令、接口、寄存器与组合顺序核对，并验证指定输入上的语义或原文误差保证。"
     },
     "math": {
@@ -396,7 +419,7 @@
       "target": "核定 Theorem 1（对一切 ε ≥ 0，任意 ε-错误 k 查询有序搜索算法都存在同查询数、ε-错误、workspace-free 平移不变算法）、§3 的 SDP 链（Prop 10、Prop 19、Lemma 17、Cor 18、Cor 20、Prop 21–23、Lemma 29、Theorem 9）与 Theorem 2（5 查询精确搜索长度的最优性 n = 7265）。模型：对称化问题 y = T^j w（2n 位循环输入）、phase oracle、经典误差 ε、输出为 j mod n 的投影测量。"
     },
     "resource": {
-      "boundary": "多项式构造在单一 2n 维寄存器上恰用 k 次查询。Proposition 10 的变换保持查询数。Theorem 1 从任意带工作区的有界错误算法到多项式构造的完整衔接、Theorem 2 的具体 LP 见证及 §4 的 LP/SDP 表示内存比仍缺相应的完整 Lean 证明。",
+      "boundary": "A polynomial witness produces a one-register word with exact query count k. Removing controlled access preserves query count, and the conditional threshold refinement counts h·k queries. Equal cost after eliminating workspace for arbitrary algorithms, the 7265 witness and the LP/SDP storage comparison remain open.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -415,14 +438,20 @@
           "file": "Qatlib/Concepts/OrderedOracle/TiSdpBridge/Proposition10UncontrolledAccessTran.lean",
           "fqn": "Qatlib.Concepts.OrderedOracle.TiSdpBridge.proposition10UncontrolledAccess",
           "note": "QueryCount (ospRemoveControlledCircuit C) = QueryCount C：受控查询被替换为两次置换门加一次无权查询，查询数严格不变，成功概率保持 ≥ 1−ε。这是 same number of queries 在受控访问消除步骤上的精确资源结论。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/OrderedInsert99/MainResults/ExactInsertion.lean",
+          "fqn": "Qatlib.Papers.OrderedInsert99.MainResults.refineInsertion_correct",
+          "note": "Actual recursive count conditional on the exact base procedure and its cost contract."
         }
       ],
-      "rank": "B",
-      "target": "核对 Theorem 1 的等查询数与无工作区、Theorem 2 的 7265 项五次查询实例、Proposition 10 的等查询数模拟，以及 §4 比较 LP 和 SDP 表示所需内存的声明。"
+      "rank": "C",
+      "target": "Theorems 1–2 and Proposition 10: equal phase-query counts, standardization to one 2n-dimensional register, the 7265-element five-query instance and §4's LP versus SDP storage comparison."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -722,13 +751,6 @@
       ],
       "id": "s034",
       "statement": "For y < N, (x mod N + y) mod N = (x + y) mod N."
-    },
-    {
-      "aspects": [
-        "math"
-      ],
-      "id": "s035",
-      "statement": "The readout vector of the polynomial translation-invariant construction has coordinates 1/√2 at y, (-1)^k/√2 at y + n, and 0 elsewhere."
     },
     {
       "aspects": [
@@ -1126,9 +1148,10 @@
       "fqn": "Qatlib.Papers.OrderedSearch25.MainResults.prop25_recurrence_vn"
     },
     {
-      "claims": [],
-      "fqn": "Qatlib.Papers.OrderedSearch25.MainResults.readout_vector_coordinates",
-      "supplemental": "s035"
+      "claims": [
+        "c028"
+      ],
+      "fqn": "Qatlib.Papers.OrderedSearch25.MainResults.readout_vector_coordinates"
     },
     {
       "claims": [],
@@ -1218,6 +1241,12 @@
       "claims": [],
       "fqn": "Qatlib.Papers.OrderedSearch25.MainResults.toeplitzOf_apply_zero",
       "supplemental": "s048"
+    },
+    {
+      "claims": [
+        "c024"
+      ],
+      "fqn": "Qatlib.Papers.OrderedInsert99.MainResults.refineInsertion_correct"
     }
   ],
   "title": "Translation-Invariant Quantum Algorithms for Ordered Search are Optimal",

@@ -17,7 +17,7 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "asymptotic"
       ],
       "id": "c002",
       "kind": "corollary",
@@ -158,11 +158,20 @@
       "kind": "lemma",
       "locator": "Lemma 5.5 ([CKG23] to g(t))",
       "statement": "Lemma 5.5 ([CKG23] to g(t)). Let H be a k-local Hamiltonian of bounded degree d and maximum\npairwise interaction strength J (Definition 1.1). There exists a universal constant c > 0 such that\nfor any β < (Jdcqk )−1 :\n       X ZZ ∞                                            1\n                                                            Z ∞      X\n                   hM (ω)g(t) · [Âa (ω, t), O]∥2ρ dtdω ≥ ·     g(t)     ∥[A(t), O]∥2ρ dt     (118)\n          1    −∞                                        4   −∞        1\n      a∈S[n]                                                                              a∈S[n]"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic"
+      ],
+      "id": "c018",
+      "locator": "p.3, paragraph immediately after Corollary 1.4",
+      "statement": "在定理 1.3 的条件下，演化在 O(n+log(1/ε)) 时间内达到与 Gibbs 态相距 ε 的迹距离。"
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已有从谱隙到 trace 距离指数衰减的桥（g2 及底层 lindblad_traceDistance_le_of_heisenberg_kmsGap）：在 ρ 为正定密度算子、gkslHeisenbergMap 为 KMS 自伴、KmsGapAtLeast ρ γ 时，traceDistance(evolveAt t σ, ρ) ≤ e^{−γt}·kmsNorm ρ(kmsDensityRatio ρ(σ−ρ))/2；这支撑 log(1/ε)/γ 部分。另有 ExpectationEstimator/PartitionFunctionEstimator 的 runtime_poly 与 err 字段界（runtime ≤ (n+1/ε)^2、|est−M| ≤ ε），但它们只是抽象估计器结构的字段性质，不构成算法构造。缺口：O(n) 态制备项与系统尺寸无关性的端到端组合（γ 仍是假设，Theorem 1.3 的核心谱隙未证）；库中无 t_mix 定义，也无 poly(n,1/ε) 算法的完整构造或采样模型；Lemma 2.9 的 log(2/‖ρ^{-1/2}‖) 维度因子未形式化。故为 C。",
+      "boundary": "正定参考密度、Heisenberg 生成元 KMS 自伴且谱隙至少 γ>0 时，已证迹距离 ≤exp(−γt)‖ρ⁻¹ᐟ²‖/2，且 0<η≤1 时 mixingTime 有限、至多 log((‖ρ⁻¹ᐟ²‖+1)/η)/γ。仍需由高温模型得到一致 γ 与对数前因子 O(n)，再给出模拟和两种估计的执行时间。未声称精确还原式 (30) 的常数。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -178,25 +187,19 @@
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/FastMixing26/MainResults/MainConclusions/SourceMainConclusions.lean",
-          "fqn": "Qatlib.Papers.FastMixing26.MainResults.MainConclusions.ExpectationEstimator.runtime_poly",
-          "note": "抽象 ExpectationEstimator 结构满足 runtime ≤ (n+1/ε)^2；只给出多项式时间字段上界，不构造算法。"
+          "file": "Qatlib/Concepts/LindbladFlow/GkslSemigroup/LindbladSemigroupKmsMixing.lean",
+          "fqn": "Qatlib.Concepts.LindbladFlow.GkslSemigroup.lindblad_traceDistance_le_inverse_sqrt",
+          "note": "对正定密度给出带前因子的迹距离衰减。"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/FastMixing26/MainResults/MainConclusions/SourceMainConclusions.lean",
-          "fqn": "Qatlib.Papers.FastMixing26.MainResults.MainConclusions.ExpectationEstimator.err",
-          "note": "抽象 ExpectationEstimator 的估计误差 |est M − M| ≤ ε；对应 Corollary 1.4 的加性误差要求，但为结构字段性质。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/FastMixing26/MainResults/MainConclusions/SourceMainConclusions.lean",
-          "fqn": "Qatlib.Papers.FastMixing26.MainResults.MainConclusions.PartitionFunctionEstimator.runtime_poly",
-          "note": "抽象 PartitionFunctionEstimator 结构满足 runtime ≤ (n+1/ε)^2；对应 Corollary 1.4 的 poly(n,1/ε) 时间，但为结构字段性质。"
+          "file": "Qatlib/Concepts/LindbladFlow/GkslSemigroup/LindbladSemigroupKmsMixing.lean",
+          "fqn": "Qatlib.Concepts.LindbladFlow.GkslSemigroup.mixingTime_le_inverse_sqrt",
+          "note": "从正谱隙得到带 η 的时间界。"
         }
       ],
       "rank": "C",
-      "target": "核对固定版 Lemma 2.9 Eq. (30) 的混合界 t_mix(L) ≤ log(2‖ρ^{-1/2}‖)/λ_gap(L)，以及 Corollary 1.4 及其后的迹距离混合时间 t_mix(ε) ≤ O(n + log(1/ε)) 与 poly(n,1/ε) 量子算法运行时间。"
+      "target": "由高温一致谱隙推出 t_mix(ε)=O(n+log(1/ε))，并在 poly(n,1/ε) 时间以相对误差 ε 估计配分函数、以加性误差 ε 估计全局期望。"
     },
     "circuit": {
       "rank": "not_applicable",
@@ -259,11 +262,11 @@
     },
     "resource": {
       "rank": "not_applicable",
-      "reason": "固定 v2 未给出查询、逻辑门、样本、工作空间或通信的计费主张：无 T-count、无 oracle 调用数、无 sample/gate 预算；Corollary 1.4 的 poly(n,1/ε) 是时间渐近陈述，已归入 asymptotic 维；库中 runtime_poly 只是抽象估计器的多项式时间上界，同属 asymptotic 证据；Lemma 2.9 只给物理混合时间。整维不适用。"
+      "reason": "多项式算法运行时间与物理混合时间均未指定查询、逻辑门、样本、空间或通信预算。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -470,6 +473,18 @@
         "c006"
       ],
       "fqn": "Qatlib.Papers.FastMixing26.cluster_tree_majorant"
+    },
+    {
+      "claims": [
+        "c018"
+      ],
+      "fqn": "Qatlib.Concepts.LindbladFlow.GkslSemigroup.lindblad_traceDistance_le_inverse_sqrt"
+    },
+    {
+      "claims": [
+        "c018"
+      ],
+      "fqn": "Qatlib.Concepts.LindbladFlow.GkslSemigroup.mixingTime_le_inverse_sqrt"
     }
   ],
   "title": "Fast mixing of all-to-all quantum systems at high temperatures",

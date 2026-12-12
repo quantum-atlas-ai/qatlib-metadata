@@ -114,6 +114,7 @@
       "aspects": [
         "math",
         "asymptotic",
+        "circuit",
         "resource"
       ],
       "id": "c013",
@@ -142,49 +143,44 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Only the exponent 1-1/h of the truncated/removal mean estimates is available. No formal statement of the design-order tradeoff, of the log(M/delta)/gamma^2 sample counts, or of the lower-bound scaling in M and d.",
-      "covered_by": [
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/RobustShadow25/RemovalAndTrim.lean",
-          "fqn": "Qatlib.Papers.RobustShadow25.RemovalAndTrim.removal_mean_bound",
-          "note": "Retained-mean bias scales as removedMass^(1-1/h), the exponent underlying the gamma^(1-1/t) rate; no sample-size or design-order statement."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/RobustShadow25/RemovalAndTrim.lean",
-          "fqn": "Qatlib.Papers.RobustShadow25.RemovalAndTrim.unit_moment_removal",
-          "note": "Unit central moment specialization gives the 2*removedMass^(1-1/h) bound, still without a copy-count rate."
-        }
-      ],
-      "rank": "C-",
-      "target": "Rates eps = Omega-tilde(gamma min{sqrt(M),sqrt(d)}) and eps = O(t gamma^(1-1/t) max_i ||O_i||_HS) with n = O(log(M/delta)/gamma^2), plus eps = O-tilde(gamma sqrt(r)) with O-tilde(dr/gamma^2) copies for rank-r tomography."
+      "boundary": "有限分布删除偏差含质量指数 1−1/h，只控制均值偏移。没有建立样本量与失败概率的关系，也未由覆盖数推出低秩复杂度。",
+      "covered_by": [],
+      "rank": "D",
+      "target": "将污染误差保证与副本复杂度联立，得到 O(log(M/δ)/γ²) 和低秩情形 Õ(dr/γ²) 的充分样本规模。"
     },
     "circuit": {
-      "boundary": "No circuit-level construction, gate count or explicit randomized-measurement implementation is developed or formalized; the analysis stays at the abstract POVM level, so the implementation claims remain informal.",
-      "rank": "D",
-      "target": "Single-copy measurement model in which every copy is measured by a POVM, the Haar uniform POVM being implementable by a random unitary followed by a computational-basis measurement, with t-designs serving as finite-moment substitutes (Remark 2.3, Thm 2.6)."
-    },
-    "math": {
-      "boundary": "Formalized: two-outcome trace-distance Lipschitzness, the exact Holevo-Helstrom separation gap, the finite cover decoder with its surrogate-distance guarantee, and the trimmed-mean removal/unit-moment bounds. Missing: the coupling/one-versus-many lower bound (Def. 5.1, Lemmas 5.2-5.4, Thm 5.6), the Born-tilt moment and hypercontractivity estimates (Thm 2.5, Lemma 6.1, Thm 6.2), the t-design design-order rate, and the cover-cardinality counting.",
+      "boundary": "共享层对任意有限酉系综证明实际分支 U†|b⟩⟨b|U 和 Born 加权的记录概率，覆盖有限设计测量的前半段。未接连续 Haar、设计矩条件、快照的仿射重构及受污染读出。",
       "covered_by": [
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/RobustShadow25/CoverDecoder.lean",
-          "fqn": "Qatlib.Papers.RobustShadow25.CoverDecoder.two_outcome_tv",
-          "note": "Total variation on two outcomes equals the probability gap, the distance form used in the lower-bound and matched-readout arguments."
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/FiniteEnsembleMeasurement.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.ensembleAxisLeaf_eq",
+          "note": "有限酉系综下，第 2–5 行的基测量与回转投影。"
         },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/FiniteEnsembleMeasurement.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.ensembleInstrument_actual_branch",
+          "note": "有限抽样权重下的实际测量分支。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/FiniteEnsembleMeasurement.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.ensembleInstrument_trace_branch",
+          "note": "只对应单次记录的 Born 权重。"
+        }
+      ],
+      "rank": "C",
+      "target": "抽取酉、作用于单份 ρ、计算基测量得到 b 并构造 U†|b⟩ 对应的快照。"
+    },
+    "math": {
+      "boundary": "已有有限分布的删除偏差、按秩截尾长度、二元总变差修正、二元 POVM 分离与有限覆盖解码。覆盖半径和各观测量误差均≤ε/5 时可选出迹距离≤ε 的点。缺对抗耦合下界、Born 加权高阶矩、污染样本集中和低秩覆盖数。",
+      "covered_by": [
         {
           "coverage": "equivalent",
           "file": "Qatlib/Papers/RobustShadow25/CoverDecoder.lean",
           "fqn": "Qatlib.Papers.RobustShadow25.CoverDecoder.accepted_sub_le",
           "note": "Acceptance-probability difference bounded by trace distance; the two-outcome POVM primitive recorded as supplemental s001."
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/RobustShadow25/CoverDecoder.lean",
-          "fqn": "Qatlib.Papers.RobustShadow25.CoverDecoder.separatingPOVM_gap",
-          "note": "Holevo-Helstrom observable attains exactly the trace distance between two cover states."
         },
         {
           "coverage": "restricted",
@@ -203,26 +199,72 @@
           "file": "Qatlib/Papers/RobustShadow25/CoverDecoder.lean",
           "fqn": "Qatlib.Papers.RobustShadow25.CoverDecoder.matched_readout_tv",
           "note": "Total variation of the matched Bernoulli readouts equals 3*eps/2, the corrected coefficient recorded in erratum e002."
+        },
+        {
+          "coverage": "full",
+          "file": "Qatlib/Papers/RobustShadow25/CoverDecoder.lean",
+          "fqn": "Qatlib.Papers.RobustShadow25.CoverDecoder.separatingPOVM_gap",
+          "note": "Holevo-Helstrom observable attains exactly the trace distance between two cover states."
+        },
+        {
+          "coverage": "full",
+          "file": "Qatlib/Papers/RobustShadow25/CoverDecoder.lean",
+          "fqn": "Qatlib.Papers.RobustShadow25.CoverDecoder.two_outcome_tv",
+          "note": "Total variation on two outcomes equals the probability gap, the distance form used in the lower-bound and matched-readout arguments."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RobustShadow25/RemovalAndTrim.lean",
+          "fqn": "Qatlib.Papers.RobustShadow25.RemovalAndTrim.removal_mean_bound"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RobustShadow25/RemovalAndTrim.lean",
+          "fqn": "Qatlib.Papers.RobustShadow25.RemovalAndTrim.trim_ranks_length"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RobustShadow25/RemovalAndTrim.lean",
+          "fqn": "Qatlib.Papers.RobustShadow25.RemovalAndTrim.unit_moment_removal"
         }
       ],
-      "rank": "B-",
-      "target": "Worst-case lower bound for nonadaptive single-copy shadow tomography (Thm 1.2, Rem. 1.3), the truncated-mean analysis of the t-design estimator (Thms 2.4-2.6, Sec. 6), and the rank-r cover reduction with Holevo-Helstrom observables (Lemma 2.7, Lemma 7.1, Thm 7.2, Cor. 1.5)."
+      "rank": "C",
+      "target": "非自适应单副本污染下界、截尾阴影估计及低秩态恢复。"
     },
     "resource": {
-      "boundary": "No formal statement of any sample count, failure-probability allocation or post-processing cost. Only deterministic finite-record bounds on retained means and trimmed rank counts are formalized, so the end-to-end resource claims are untouched.",
-      "rank": "D",
-      "target": "Copy complexity of adversarially robust shadow tomography: n = O(log(M/delta)/gamma^2) copies at error O-tilde(gamma max_i ||O_i||_HS), and O-tilde(dr/gamma^2) copies for rank-r full-state tomography, together with the copy-independent lower bound."
+      "boundary": "有限系综实测分支序列长 n 时消耗 n 个新记录、n 次测量。两端各除 k 秩后剩 n−2k 条（自然数截断）。未由污染率和置信度导出足够的 n，也未实现低秩覆盖及其样本预算。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/FiniteEnsembleMeasurement.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.ensembleFreshResourceCounts_spec",
+          "note": "给定记录长时新记录数与测量数，未证成功所需 n。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/FiniteEnsembleMeasurement.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.ensembleAxisLeaf_eq",
+          "note": "有限酉系综下，第 2–5 行的基测量与回转投影。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RobustShadow25/RemovalAndTrim.lean",
+          "fqn": "Qatlib.Papers.RobustShadow25.RemovalAndTrim.trim_ranks_length"
+        }
+      ],
+      "rank": "C",
+      "target": "每副本一次基测量，M 项复用 n 条记录，按两端秩截尾。欲以 n=O(log(M/δ)/γ²) 和 Õ(dr/γ²) 份分别保证阴影与低秩恢复。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
     {
       "assessment": {
-        "basis": "The metadata record m001 is a source_defect_confirmed counterexample; no local PDF or transcription is available offline to re-check Def. 6.6, and its Lean witness tied_quantile_counterexample is absent from every sanctioned root, so the assessment stays documented.",
-        "status": "documented"
+        "basis": "固定 v1 第 6 页算法 1 按秩删除，第 18 页定义 6.6 用严格开区间。已证所有相同记录且 2k<n 时，两者的保留数分别为正和零。",
+        "status": "confirmed"
       },
       "claims": [
         "c003",
@@ -249,8 +291,8 @@
     },
     {
       "assessment": {
-        "basis": "The metadata record m002 is a source_defect_confirmed counterexample with the rational witness eps = 1/6; no local PDF is available and the Lean witnesses matched_readout_tv and matched_readout_counterexample are absent from every sanctioned root, so the assessment stays documented.",
-        "status": "documented"
+        "basis": "固定 v1 第 14 页给出的 Bernoulli 参数之差为 3ε/2。对 0≤ε≤1/3 有精确 TV 公式，ε=1/6 时为 1/4，异于印刷值 1/2。",
+        "status": "confirmed"
       },
       "claims": [
         "c002",
@@ -656,6 +698,34 @@
         "c003"
       ],
       "fqn": "Qatlib.Papers.RobustShadow25.RemovalAndTrim.unit_moment_removal"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.ensembleAxisLeaf_eq",
+      "note": "有限酉系综下，第 2–5 行的基测量与回转投影。"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.ensembleInstrument_actual_branch",
+      "note": "有限抽样权重下的实际测量分支。"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.ensembleInstrument_trace_branch",
+      "note": "只对应单次记录的 Born 权重。"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.ensembleFreshResourceCounts_spec",
+      "note": "给定记录长时新记录数与测量数，未证成功所需 n。"
     }
   ],
   "title": "Shadow Tomography Against Adversaries",

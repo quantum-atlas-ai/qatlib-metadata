@@ -74,8 +74,8 @@
         "math"
       ],
       "id": "c009",
-      "locator": "Physical pp. 4–5 and pp. 10–11 Appendix H",
-      "statement": "Prove the optimality guarantee for the octahedron on the stated Pauli-observable task and retain the stated assumptions on the target state and allowed measurements."
+      "locator": "Physical pp. 4 and 10–11, Appendix H, Eq. (H13)",
+      "statement": "For informationally complete qubit measurements with equal-trace effects, the maximum squared shadow norm over all pure-state rank-one projectors is at least 3/2. The octahedron attains this value."
     },
     {
       "aspects": [
@@ -85,33 +85,35 @@
       "id": "c010",
       "locator": "Physical p. 9 Appendix E Table I, and pp. 3–4 Figs. 2–3",
       "statement": "Verify the effects and inverse coefficients of the other tabulated polytopes and higher-dimensional designs and separately account for the reported numerical comparisons."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c011",
+      "locator": "Physical p. 4, Eq. (8) and the paragraphs on tensoring the shadow construction",
+      "statement": "Measure each qubit locally. For a string of outcomes the joint snapshot is the tensor product of local snapshots, and a product observable has a product score and factorized shadow norm. The estimate can be formed from local data without constructing a full density matrix."
+    },
+    {
+      "aspects": [
+        "asymptotic"
+      ],
+      "id": "c012",
+      "locator": "Physical pp. 4–5, Optimising generalised measurements for many-body systems, immediately before Example 2",
+      "statement": "The unrestricted measurement parameter count grows exponentially with the number of qubits. With identical local measurements and product observables the computation for the restricted optimization is linear in the number of qubits and in the number of observables."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Only first-moment exactness and Chebyshev-type finite-sample bounds are covered; the infinite-sample limit, median-of-means estimation, confidence intervals and large-deviation asymptotics are not formalised.",
-      "covered_by": [
-        {
-          "coverage": "restricted",
-          "fqn": "Qatlib.Papers.GenMeasShad22.OctahedronGram.VarianceBound.independent_mean",
-          "note": "The N-sample average has the exact target mean."
-        },
-        {
-          "coverage": "restricted",
-          "fqn": "Qatlib.Papers.GenMeasShad22.OctahedronGram.VarianceBound.independent_failure",
-          "note": "Chebyshev bound lambda_max/(N epsilon^2) on the single-observable failure probability."
-        },
-        {
-          "coverage": "restricted",
-          "fqn": "Qatlib.Papers.GenMeasShad22.OctahedronGram.VarianceBound.simultaneous_failure",
-          "note": "Union bound for a finite family of observables under the same independent record."
-        }
-      ],
-      "rank": "B",
-      "target": "finite-sample tail control for repeated independent octahedron measurements: exact mean, Chebyshev failure bound with spectral variance, and union bound over a finite observable family"
+      "boundary": "The Pauli product formulas describe scores and their moments. The number of optimization parameters and the work to evaluate the factorized objective as the input sizes vary have not been derived. Estimator convergence and a failure bound at a given shot count do not establish this computation bound.",
+      "covered_by": [],
+      "rank": "D",
+      "target": "Account for the unrestricted parameter growth and the computation linear in qubits and observable count under the identical local measurement and product-observable restrictions on pp. 4–5."
     },
     "circuit": {
-      "boundary": "The effects and their duals are explicit, but ancilla dilation, gate-level synthesis, measurement-setting calibration and alternative physical implementations are not formalised.",
+      "boundary": "The Pauli axis leaves implement the projectors, the record law gives the axis weight 1/3 and the inverse recovers each local snapshot. The tensor Pauli program supplies the corresponding local readouts for arbitrary qubit count. The general local POVMs and their physical reconstruction interface remain open.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -127,13 +129,28 @@
           "coverage": "restricted",
           "fqn": "Qatlib.Papers.GenMeasShad22.OctahedronGram.octahedral_inverse",
           "note": "Inverse effect equals nine times the effect minus the identity."
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.PauliClifford.ExactRank.pauli_axis_actual_leaf",
+          "note": "The observed program for each Pauli axis has the corresponding projector and binary outcome."
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.PauliClifford.ExactRank.pauli_record_dist_physical",
+          "note": "The recorded distribution is the physical instrument law, with axis mass 1/3."
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+          "note": "For n local Pauli settings every readout string is a leaf with the specified scaled tensor Kraus operator."
         }
       ],
-      "rank": "C+",
-      "target": "explicit six-outcome octahedral POVM effects at weight one third, their inverse duals, and the equivalent randomisation of the three Pauli measurements"
+      "rank": "C",
+      "target": "Realize the effect-based measurement and reconstruction protocol, including random choice of Pauli axis and strings of local measurements in Eq. (8)."
     },
     "math": {
-      "boundary": "Covers the qubit octahedron POVM: Born probabilities, first and second snapshot moments, exact single-shot variance, the spectral variance bound, the closed-form effect Gram and its inverse, and the depolarised Gram with inversion at nonzero contrast. General informational completeness for arbitrary POVMs, symmetry covariance and coefficients for general uniform rigidly symmetric measurements, bit-flip noise, octahedron optimality and other polytopes are not formalised.",
+      "boundary": "For the octahedral qubit measurement the inverse, moments, spectral bound and depolarized inversion are established. Tensor Pauli snapshots reconstruct even entangled states, with exact moments for Pauli words. General measurements, symmetry classes, bit-flip comparisons, arbitrary product scores and the minimax bound of Appendix H remain open.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -159,13 +176,28 @@
           "coverage": "restricted",
           "fqn": "Qatlib.Papers.GenMeasShad22.OctahedronNoise.inverse_noise",
           "note": "Inversion of the depolarised Gram at nonzero contrast."
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.GenMeasShad22.OctahedronGram.VarianceBound.variance_le_largest",
+          "note": "Estimator variance bounded by the largest eigenvalue of the Hermitian moment operator."
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_snapshot_reconstructs_entangled_input",
+          "note": "The local Pauli tensor snapshot reconstructs arbitrary n-qubit densities in expectation, including entangled inputs."
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_word_exact_moments",
+          "note": "For Pauli words the product score has second moment 3 raised to the word weight under the actual product POVM."
         }
       ],
-      "rank": "B+",
-      "target": "qubit octahedral POVM: Born outcome law, snapshot mean, second moment and variance, effect Gram formula with two-sided inverse, and depolarised Gram inversion"
+      "rank": "C",
+      "target": "Establish the general least-squares reconstruction, observable variance and shadow norm, symmetry and noise formulas, tensor factorization, and optimality for all qubit rank-one projections under the equal-trace restriction."
     },
     "resource": {
-      "boundary": "Spectral-variance and Chebyshev sample bounds are covered; numerical simulated-annealing optimisation of the maximal shadow norm, derandomisation and optimal outcome counts for given observable sets are not formalised.",
+      "boundary": "The octahedral law has a spectral variance bound and a finite-family sample-mean failure bound linear in family size. The tensor Pauli model counts local measurements on fresh copies and gives the second moment for words. General product-measurement accounting, the norm for arbitrary factors and the full reconstruction workload are missing.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -181,14 +213,29 @@
           "coverage": "restricted",
           "fqn": "Qatlib.Papers.GenMeasShad22.OctahedronGram.VarianceBound.independent_failure",
           "note": "Explicit 1/(N epsilon^2) sample scaling of the confidence bound."
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.GenMeasShad22.OctahedronGram.VarianceBound.simultaneous_failure",
+          "note": "Union bound for a finite family of observables under the same independent record."
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_fresh_born_and_cost",
+          "note": "For K groups of L shots, the n-qubit Pauli Born law agrees with the grouped record law and uses n·K·L local measurements. Gate counts belong to this implementation only."
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_word_exact_moments",
+          "note": "For Pauli words the product score has second moment 3 raised to the word weight under the actual product POVM."
         }
       ],
-      "rank": "B-",
-      "target": "shot-count scaling through the maximum eigenvalue of the second-moment operator, the octahedron shadow norm and the factorised many-qubit shadow norm"
+      "rank": "C",
+      "target": "Account for repeated measurements, the shadow-norm variance scale and local records for product observables without materializing a full state matrix."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/physrevlett.129.220502",
@@ -609,6 +656,50 @@
         "c006"
       ],
       "fqn": "Qatlib.Papers.GenMeasShad22.OctahedronNoise.zero_contrast"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.PauliClifford.ExactRank.pauli_axis_actual_leaf",
+      "note": "The observed program for each Pauli axis has the corresponding projector and binary outcome."
+    },
+    {
+      "claims": [
+        "c003",
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.PauliClifford.ExactRank.pauli_record_dist_physical",
+      "note": "The recorded distribution is the physical instrument law, with axis mass 1/3."
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+      "note": "For n local Pauli settings every readout string is a leaf with the specified scaled tensor Kraus operator."
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_snapshot_reconstructs_entangled_input",
+      "note": "The local Pauli tensor snapshot reconstructs arbitrary n-qubit densities in expectation, including entangled inputs."
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_word_exact_moments",
+      "note": "For Pauli words the product score has second moment 3 raised to the word weight under the actual product POVM."
+    },
+    {
+      "claims": [
+        "c003",
+        "c011"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_fresh_born_and_cost",
+      "note": "For K groups of L shots, the n-qubit Pauli Born law agrees with the grouped record law and uses n·K·L local measurements. Gate counts belong to this implementation only."
     }
   ],
   "title": "Optimising shadow tomography with generalised measurements",

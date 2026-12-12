@@ -38,7 +38,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c006",
       "locator": "Physical pp. 9–10, supplement §I.B, Eqs. (15)–(20)",
@@ -62,26 +63,65 @@
     },
     {
       "aspects": [
+        "circuit",
         "resource"
       ],
       "id": "c009",
       "locator": "Physical pp. 13–17, supplement §II, Eqs. (32)–(37) and Tables I–II",
       "statement": "Keep the source preparation, local Clifford optical settings, measurement decompositions and separate data-acquisition lanes. Preserve the 50 tabulated observables and the actual conditioning on accepted coincidences."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c010",
+      "kind": "bound",
+      "locator": "PDF p. 10, supplement §I.B, sample bound and Eq. (18)",
+      "statement": "For local observables with maximum support m, the paper gives an O(3^m log(L)/ε²) uniform-shadow sample budget for L estimates and discusses a large-sample variance and confidence sizing rule."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Direct formal work on this dimension has not started: no sample-complexity, concentration, variance, or decay-rate result appears among the bound declarations, and the paper's error-scaling statements are largely numerical or empirical.",
-      "rank": "D",
-      "target": "Asymptotic and finite-sample guarantees: the O(log^2 M) sample complexity for M observables, variance and confidence bounds for the linear estimators, and the reported 1/Ns error decay for purity and partial-transpose moments."
+      "boundary": "The library proves exact ideal Pauli-word moments and simultaneous finite-sample median-of-means concentration on common fresh records. Block size proportional to 3^w/ε² and logarithmically many blocks suffice for the uniform word case. The five-strategy setting allocations, the normal approximation behind Eq. (18) and nonlinear moment scaling remain open.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_word_exact_moments",
+          "note": "Ideal uniform single-record word estimator has second moment 3^w and variance 3^w minus the squared mean."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_many_words_same_record_concentration",
+          "note": "Under a block-size condition proportional to 3^w/ε², independent blocks of fresh copies give failure probability at most M·3^(⌊K/2⌋)/2^K for M Pauli words."
+        }
+      ],
+      "rank": "C",
+      "target": "Prove the observable-count, support, precision and confidence dependence of sample complexity and the nonlinear sample and postprocessing scaling."
     },
     "circuit": {
-      "boundary": "Direct formal work on this dimension has not started: the optical source, the Clifford-to-waveplate correspondence and the measurement circuits are not modeled, so only the abstract matrix-level snapshot and swap identities are checked.",
-      "rank": "D",
-      "target": "Circuit-level implementation: local Clifford settings realized by waveplate configurations on the four-qubit hyper-entangled GHZ state, and the measurement-basis decompositions covering the 50 tabulated observables."
+      "boundary": "The ideal observed register program applies the Pauli bases and measures each wire, with the exact Born law for uniform settings. Path-polarization preparation, the Clifford-to-waveplate mapping, coincidence conditioning and the full experimental process remain open.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+          "note": "Observed register program implements fixed local axis choices and their sign records."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law",
+          "note": "Ideal uniform axis law agrees with the measurement instrument and weighted observed branch probabilities."
+        }
+      ],
+      "rank": "C",
+      "target": "Realize the local Pauli/Clifford measurement of the shadow protocol and the optical preparation and readout specified for the experiments."
     },
     "math": {
-      "boundary": "Lean covers the trace-one tensor Pauli snapshot, the printed tensor-product purity estimator collapsing to one (with a tracial maximally mixed qubit counterexample) and the swap-corrected two-copy mean for independently drawn finite uniform Pauli Born records. The five-strategy mean/covariance comparison, higher cyclic moments, and the PPT spectral inequality with its strict-violation certificate are not formalized.",
+      "boundary": "The ideal uniform local Pauli inverse reconstructs arbitrary density inputs in expectation; the corresponding Pauli-word and real Pauli-sum means and moment bounds are verified. The printed two-copy tensor-product trace fails and the swap-corrected purity kernel is unbiased on independent ideal records. The five-strategy covariance comparison, higher cyclic moments and PPT inequality remain open.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -106,19 +146,51 @@
           "file": "Qatlib/Papers/ZhangExpShad21/PauliPair.lean",
           "fqn": "Qatlib.Papers.ZhangExpShad21.PauliPair.paired_purity",
           "note": "The swap-corrected two-copy score has product-law mean equal to the reduced purity for independently redrawn finite uniform Pauli records."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_snapshot_reconstructs_entangled_input",
+          "note": "Unbiased tensor-Pauli inverse of arbitrary density input under the ideal uniform axis law."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_word_exact_moments",
+          "note": "Ideal uniform single-record word estimator has second moment 3^w and variance 3^w minus the squared mean."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_linear_observable_variance",
+          "note": "Unbiased real Pauli-sum estimate and a support-dependent variance upper bound, with the tighter covariance expression beyond this statement."
         }
       ],
       "rank": "C+",
       "target": "Unified Pauli-basis shadow framework: the unbiased single-copy inverse and its linear estimator, the two-copy trace kernel for reduced purity and partial-transpose moments, and the PPT implication p3 >= p2^2 used for entanglement certification."
     },
     "resource": {
-      "boundary": "Direct formal work on this dimension has not started: the exact off-diagonal pair-count normalization of the two-copy average is proven as algebra, but no setting, shot, optical or classical-time resource accounting is formalized.",
-      "rank": "D",
-      "target": "Measurement-cost accounting: the number of settings and shots, accepted-coincidence conditioning, and the measured comparison of measurement cost across the five strategies."
+      "boundary": "The ideal uniform Pauli protocol has a verified register ledger for KL fresh records and a sufficient support-dependent batch size for simultaneous word estimates. The experiment repeats coincidences within settings and compares five strategies. Setting reuse, detection rates and the reported nonlinear storage and classical work remain open.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_many_words_same_record_concentration",
+          "note": "Under a block-size condition proportional to 3^w/ε², independent blocks of fresh copies give failure probability at most M·3^(⌊K/2⌋)/2^K for M Pauli words."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_fresh_born_and_cost",
+          "note": "For KL fresh copies the grouped Born law and register ledger give 2nKL ideal gates and nKL one-site measurements. Optical coincidences are outside the ledger."
+        }
+      ],
+      "rank": "C",
+      "target": "Account for copies, settings, accepted coincidences and classical work for the linear and nonlinear estimation protocols."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/physrevlett.127.200501",
@@ -600,6 +672,60 @@
         "c007"
       ],
       "fqn": "Qatlib.Papers.ZhangExpShad21.PurityInsertion.swap_pair"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_snapshot_reconstructs_entangled_input",
+      "note": "Uniform independent local Pauli inverse expectation for arbitrary density input."
+    },
+    {
+      "claims": [
+        "c001",
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_word_exact_moments",
+      "note": "Uniform strategy for one word with exact Born-law variance and mean."
+    },
+    {
+      "claims": [
+        "c001",
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_linear_observable_variance",
+      "note": "Uniform strategy for real Pauli sums with a general variance bound."
+    },
+    {
+      "claims": [
+        "c006",
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+      "note": "Ideal local basis measurement, with optical implementation outside the statement."
+    },
+    {
+      "claims": [
+        "c006",
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law",
+      "note": "Random uniform-axis acquisition agrees with the observed register law."
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_many_words_same_record_concentration",
+      "note": "Uniform-word sample bound for independent blocks and median-of-means."
+    },
+    {
+      "claims": [
+        "c001",
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_fresh_born_and_cost",
+      "note": "Ideal fresh-copy register ledger for the uniform strategy."
     }
   ],
   "title": "Experimental quantum state measurement with classical shadows",

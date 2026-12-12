@@ -18,7 +18,8 @@
     {
       "aspects": [
         "math",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c002",
       "locator": "Physical pp. 2–3, §II.B, Eqs. (4)–(6), and pp. 13–14 Appendix A",
@@ -66,7 +67,6 @@
     {
       "aspects": [
         "math",
-        "asymptotic",
         "circuit",
         "resource"
       ],
@@ -77,7 +77,6 @@
     {
       "aspects": [
         "math",
-        "asymptotic",
         "resource"
       ],
       "id": "c008",
@@ -87,9 +86,8 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No formalized complexity bound, convergence or shot-scaling statement exists for the gate-parameter search or for shadow-estimation variance; these remain at the prose and numerical level.",
-      "rank": "D",
-      "target": "Efficient parameter-determination algorithms for the practical and general SIC-POVM circuits, together with the shot/variance behavior of the tensorized shadow estimator used in the numerical experiments."
+      "rank": "not_applicable",
+      "reason": "Algorithms 1 and 2 give parameter recipes for fixed two-qubit circuits. The CNOT counts in Propositions 1 and 2 are constant budgets. Section IV and Figs. 6–7 compare finite-shot variance and bias numerically without a complexity bound in size or precision."
     },
     "circuit": {
       "boundary": "Only the abstract two-qubit unitary together with its designated input columns and computational-basis readout is formalized. Gate-level compositions, the 2-CNOT and 1-CNOT compilations, the relabeling gate and the Bell-readout circuit are not formalized.",
@@ -111,7 +109,7 @@
       "target": "Explicit two-qubit circuit realization of a four-outcome qubit IC-POVM, with a 2-CNOT compilation for any minimal IC-POVM and a 1-CNOT Bell-measurement-based circuit for any SIC-POVM, including Algorithm 1 and Algorithm 2 parameter recipes."
     },
     "math": {
-      "boundary": "Only the dilation backbone is formalized: effect completeness implies isometry, the bra matrix embeds as designated columns of a two-qubit unitary, and Born diagonals equal the effect traces. The SIC overlap conditions, the Cartan/determinant local-equivalence tests, the Gamma/Theta parameter classification and Propositions 1-2 remain unformalized.",
+      "boundary": "Completeness gives an isometry, a unitary completion with the designated columns, and the correct Born traces for every input state. The local-equivalence tests, SIC constraints and both compilation propositions are missing.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -130,19 +128,33 @@
           "file": "Qatlib/Papers/ICPOVMOpt24/Dilation.lean",
           "fqn": "Qatlib.Papers.ICPOVMOpt24.Dilation.mul_zeroEmbedding",
           "note": "The bra matrix is recovered as the image of the zero-ancilla embedding under the two-qubit unitary."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ICPOVMOpt24/Dilation.lean",
+          "fqn": "Qatlib.Papers.ICPOVMOpt24.Dilation.two_qubit_readout",
+          "note": "The theorem constructs a unitary on Fin 2 × Fin 2 with an auxiliary input |0⟩ and proves the trace rule for every joint outcome."
         }
       ],
-      "rank": "C+",
-      "target": "For a complete four-outcome rank-one qubit POVM, the bra (effect) matrix is isometric, extends to a two-qubit unitary, and the measured zero-ancilla columns reproduce the POVM effects via Born traces; SIC-POVM overlap constraints then pin the minimal CNOT classes."
+      "rank": "C",
+      "target": "Establish the rank-one qubit dilation and the conditions on unitary completions and local equivalence that yield the two-CNOT IC and one-CNOT SIC constructions."
     },
     "resource": {
-      "boundary": "No formal CNOT-count or gate-resource theorem is established; resource statements of the paper are not yet mechanized.",
-      "rank": "D",
-      "target": "CNOT-count reduction from the conventional three-CNOT decomposition to at most two CNOTs for any single-qubit minimal IC-POVM and one CNOT for any SIC-POVM, with the corresponding noise-resilience advantage in shadow estimation."
+      "boundary": "Only the space requirement is established. The dilation uses one auxiliary qubit per system qubit and reproduces every outcome probability. The two-CNOT and one-CNOT bounds still need counted gate decompositions.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ICPOVMOpt24/Dilation.lean",
+          "fqn": "Qatlib.Papers.ICPOVMOpt24.Dilation.two_qubit_readout",
+          "note": "The theorem constructs a unitary on Fin 2 × Fin 2 with an auxiliary input |0⟩ and proves the trace rule for every joint outcome."
+        }
+      ],
+      "rank": "C-",
+      "target": "Realize each four-outcome rank-one qubit measurement using one auxiliary qubit in the joint readout model of Fig. 1, and compile the IC and SIC cases with at most two and one CNOTs respectively."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/physrevapplied.23.014021",

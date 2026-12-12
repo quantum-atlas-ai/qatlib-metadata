@@ -210,14 +210,8 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Lean 只有 queryBound 定义与 theorem_two_two_query_complexity：在 μmax ≤ C·log^{1/β}(‖u_I‖/(ε‖u(T)‖)) 的前提下，把总查询写成 C(‖u_I‖/‖u_T‖)α_H T log^{1/β}(·)。未证 (2.24) 的 μmax ≃ π(1/ε)^{1/r}‖ψ^{(r)}‖^{1/r}，未建模 r ≃ log(1/ε) 的取整与统一适用范围，Theorem 4.1 的 (H2) 已证明，但用于 β=1 的高阶导数增长 (H3) 未证明；Theorem 3.1 只给条件性的 r² 增长，故 β=1/2 近优界同样停在条件层。",
+      "boundary": "对满足逐点导数包络和左尾消失的 ψ，证明 L² 导数范数的 1/r 次幂≤8000 r²。这是 β=1/2 分支选频的关键输入。仍缺具体 ψ 的全部假设、式 (2.24) 网格与 μmax 估计、β=1 及查询次数的推出。",
       "covered_by": [
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/Schrodinger25/MainResults/Complexity/QueryComplexity.lean",
-          "fqn": "Qatlib.Papers.Schrodinger25.MainResults.Complexity.theorem_two_two_query_complexity",
-          "note": "类型：(uI uT : ι → ℂ) (ε αH T β C μmax : ℝ) (_hε : 0 < ε) (_hβ : 0 < β) (hT : 0 ≤ T) (_hC : 0 ≤ C) (hα : 0 ≤ αH) (_huT : 0 < stateNorm uT) (hμ : μmax ≤ C * (Real.log (stateNorm uI / (ε * stateNorm uT)))^(1/β)) : ∃ sim, sim.oracleQueries ≤ queryBound uI uT ε αH T β C，其中 queryBound = C*(‖uI‖/‖uT‖)*αH*T*(log(‖uI‖/(ε‖uT‖)))^(1/β)。给出 log^{1/β} 规模的形式化骨架，但输入是 μmax 假设本身。"
-        },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/Schrodinger25/MainResults/Initialization/SmoothInitialization.lean",
@@ -226,15 +220,29 @@
         }
       ],
       "rank": "C-",
-      "target": "矩阵查询复杂度关于精度 ε 的规模：由 μmax ≃ π(1/ε)^{1/r}‖ψ^{(r)}‖^{1/r}（(2.24)）与 r ≃ log(1/ε) 得 μmax ≲ log^{1/β}(‖u_I‖/(ε‖u(T)‖))，进而 HAM-THμ 查询 O((‖u_I‖/‖u(T)‖)α_H T log^{1/β}(·))；β=1（erf 初值）为最优，β=1/2（mollifier / cut-off）为 O(log²(1/ε)) 近优；时变情形多一个 log 因子。"
+      "target": "定常情形的矩阵查询随精度的 log^(1/β) 因子，特别是截断初值的 log² 与 erf 的 log，以及时变情形额外维度的代价。"
     },
     "circuit": {
-      "boundary": "Lean 只有 Complexity.HamTSimulation 记录（oracleQueries、prepQueries、successProb、flagSuccess、stateError 五个字段）与对它的存在性断言；没有 QFT/IQFT 词、HAM-THμ 或 SEL0 的块编码接口、QSVT 多项式、振幅放大与测量后处理的线路语义，也没有与 |u(T)⟩ 的表示桥。模块头明确说明 oracles/amplitude amplification/success flag 的模型在论文层之外，故线路目标的直接证明尚未开始。",
-      "rank": "D",
-      "target": "原文 §2.3-§2.4 与 Fig. 1 的线路：|ψ_h⟩ 经 IQFT、U(T) = Σ_k |k⟩⟨k| ⊗ e^{−i(μ_k H₁ − H₂)T}（由 HAM-THμ 块编码 (2.20) 加 SEL0 与 QSVT 实现，误差 ‖V_k^a − V_k‖ ≤ δ）、再经 QFT，最后在恢复索引集 I₃ 上投影并用振幅放大（重复次数 g = O((‖u₀‖ + T‖b‖_smax)/‖u(T)‖)）获得 |u(T)⟩，同时输出成功标志。"
+      "boundary": "2^n 网格有正相位 QFT 和伴随门词。给定 Hermitian 矩阵的精确投影酉编码，共享 QSVT 还给定误差的缩放 8 模拟词。缺中心频率重标、式 (2.20) 的编码合成、缩放与误差处理及 I₃ 投影放大。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_positive_matrix",
+          "note": "仅对应图 1 的二幂长度 Fourier 与伴随部分，须补中心索引。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QspSimulation/Achievability/CountedHamiltonian.lean",
+          "fqn": "Qatlib.Concepts.QspSimulation.Achievability.hamiltonianSimulation_counted_exists",
+          "note": "仅对应给定精确投影编码时的模拟子程序，缩放 8，控制查询单位有别。"
+        }
+      ],
+      "rank": "C",
+      "target": "在辅助寄存器运行 IQFT、分频块模拟与 QFT，投影到 I₃ 并振幅放大，输出带成功标志的解态。"
     },
     "math": {
-      "boundary": "在 Model.charSolution 的特征线模型内完整证明了 Lemma 5.1、Theorem 5.1、5.2、Lemma 5.3，以及 Lemma 5.5 的别名版本；Theorem 2.1 只证两段 ε 级误差的合成步（4ε²‖u_I‖²），Theorem 2.2 只证 μmax 上界 ⇒ 查询界与成功概率 ≥ 1/2 的抽象记录存在性，Theorem 3.1 与 Lemma 3.1 以原文的导数界 / Q_k 表示与系数界为假设。Theorem 4.1 已证明 erf 构造的恢复精度 (H2)。Lemma 5.2 的非周期通量与 Lemma 5.4 的周期通量均在对角输运模型中由初值平方质量控制，常数为 1。周期情形要求特征线在积分期间至多绕行一周。尚待证明：Lemma 3.2（cut-off 存在性）、Theorem 4.1 的 (H1) 与 (H3)、Theorem 5.3（截断误差 w − W ≲ ε‖u_I‖）以及 (2.23) 的 Fourier aliasing 估计。模型层面 PDE (2.4) 被代以标量特征线解，H₂ 共轭与 H₁ = QΛQ* 对角化按原文归约处理，不在 Lean 中构造算子层解。",
+      "boundary": "在标量特征线模型有锥内恢复、L² 误差及边界控制。erf 初值在 p≥1/2 时有 ε/2 点态界。离散误差只合并两个已给误差。缺一般非对易系统的归约、完整高阶导数和截断混叠证明，也缺算法输出态。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -309,25 +317,18 @@
           "note": "类型：{ι} [_scopeInst0 : Fintype ι] (ψ : ℝ → ℂ) (lam : ι → ℝ) (u : ι → ℂ) (hψ : Differentiable ℝ ψ) (t p : ℝ) (j : ι) : HasDerivAt (fun s => charSolution ψ lam u s p j) (deriv ψ (p − lam j*t) * (−(lam j)) * u j) t ∧ deriv (fun q => charSolution ψ lam u t q j) p = deriv ψ (p − lam j*t) * u j。保证 Model 的特征线模型非空（逐分量满足标量输运方程），但不对原 (2.4) 的算子值解作等价陈述。"
         }
       ],
-      "rank": "C+",
-      "target": "Schrödingerization 的正确性与误差：扭曲相变换方程 (2.4) 的解恢复（Lemma 5.1、Theorem 5.1、5.2）、截断与 Fourier 谱离散误差（Lemma 5.2-5.5、Theorem 5.3、Theorem 2.1）、辅助初值的光滑性与导数增长（Lemma 3.1、3.2、Theorem 3.1、4.1），以及 ε-近似制备 |u(T)⟩ 且成功概率 Ω(1)、带成功标志的算法结论（Theorem 2.2）。"
+      "rank": "C",
+      "target": "光滑初值、恢复、边界和 Fourier 截断误差，以及有成功标志的 ε 近似态。"
     },
     "resource": {
-      "boundary": "theorem_two_two_query_complexity 对抽象记录给出 oracleQueries ≤ (‖u_I‖/‖u_T‖)α_H T μmax 且 ≤ queryBound、prepQueries ≤ 2‖u_I‖/‖u_T‖。记录是按构造取值的，所以这些界是代数重排而非从 (2.22) 的 HAM-THμ/QSVT 计数推出；态制备常数 2 不是原文导出；没有振幅放大重复次数 g 与投影成功概率的计数衔接，也没有经典/量子比特或门数预算。",
-      "covered_by": [
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/Schrodinger25/MainResults/Complexity/QueryComplexity.lean",
-          "fqn": "Qatlib.Papers.Schrodinger25.MainResults.Complexity.theorem_two_two_query_complexity",
-          "note": "结论含 sim.oracleQueries ≤ (stateNorm uI / stateNorm uT) * αH * T * μmax、sim.oracleQueries ≤ queryBound uI uT ε αH T β C、sim.prepQueries ≤ 2 * (stateNorm uI / stateNorm uT)。这正是原文 Theorem 2.2 的两个 oracle 预算，但作为记录字段的构造性取值成立，未验证任何实际 oracle 调用序列。"
-        }
-      ],
-      "rank": "C-",
-      "target": "两类 oracle 的查询预算，按原文 (2.22) 的计费单位：HAM-THμ 查询数 O((‖u_I‖/‖u(T)‖)·α_H T·log^{1/β}(‖u_I‖/(ε‖u(T)‖)))，态制备 oracle（w̃₀）查询数 O(‖u_I‖/‖u(T)‖)；其中 α_H ≥ ‖H_i‖、β ∈ (0,1]。"
+      "boundary": "论文层仅构造实数预算记录。共享模拟有某个 n 下 4n+1 次受控并行编码查询，未证明这种访问折合多少次原文 HAM-THμ、n 与精度的关系或放大后制备调用数。",
+      "covered_by": [],
+      "rank": "D",
+      "target": "分别核算 HAM-THμ 与初态预言机调用，包含每次模拟 O(α_H μmax T+log(1/δ)) 和放大重复因子。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -743,7 +744,8 @@
       "claims": [
         "c002"
       ],
-      "fqn": "Qatlib.Papers.Schrodinger25.MainResults.Complexity.theorem_two_two_query_complexity"
+      "fqn": "Qatlib.Papers.Schrodinger25.MainResults.Complexity.theorem_two_two_query_complexity",
+      "note": "给定 μmax 界后的数值重排。没有实际模拟、概率或查询费用。"
     },
     {
       "claims": [
@@ -861,6 +863,20 @@
       "claims": [],
       "fqn": "Qatlib.Papers.Schrodinger25.MainResults.vecNormSq_zero",
       "supplemental": "s011"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_positive_matrix",
+      "note": "仅对应图 1 的二幂长度 Fourier 与伴随部分，须补中心索引。"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.QspSimulation.Achievability.hamiltonianSimulation_counted_exists",
+      "note": "仅对应给定精确投影编码时的模拟子程序，缩放 8，控制查询单位有别。"
     }
   ],
   "title": "On the Schrödingerization method for linear non-unitary dynamics with optimal dependence on matrix queries",

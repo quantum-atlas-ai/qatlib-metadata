@@ -50,28 +50,48 @@
       "target": "Theorem 1: O(sqrt(rB) ε^{-2} log M) multicopy sample complexity for rank-r mixed states with ‖O_i‖∞ ≤ 1 and Tr(O_i²) ≤ B, and Theorem 3: Var[Tr(O P̂)] = O(1 + rB/n) for the population estimator."
     },
     "circuit": {
-      "boundary": "No algorithm, POVM or circuit construction is formalized; there is no unitary synthesis, pre-processing routine or estimator circuit in the library.",
-      "rank": "D",
-      "target": "Algorithms 1–4: Schur-label projection, transport of the measured symmetric-group copy to a canonical weight-preserving copy, the row-symmetric joint POVM with label-dependent Haar density, and the population-to-mixed-state reduction with its identity-term subtraction."
-    },
-    "math": {
-      "boundary": "The library formalizes only the Appendix-D Dicke variance moment computation for local dimension two; the Schur-Weyl decomposition, Young-symmetrizer orthonormality and weight-space constraints that constitute the paper's main representation-theoretic result are not formalized.",
+      "boundary": "The native Haar-weighted Born law of the Definition 31 measurement is realized and normalized for the already prepared two-qubit, one-row Dicke branch. The Schur-label projection, transport, operator-valued POVM normalization on arbitrary inputs, and end-to-end estimator implementation remain open.",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/SchurShadow24/DickeVariance.lean",
-          "fqn": "Qatlib.Papers.SchurShadow24.DickeVariance.pauli_y_discrepancy",
-          "note": "Records the corrected two-copy Dicke variance statistic under the Born-weighted Haar law (unit mass, mean zero, second moment 32/5) against the printed off-diagonal square giving 16/5; supports only the Appendix-D variance analysis, not the Schur basis construction."
+          "fqn": "Qatlib.Papers.SchurShadow24.DickeVariance.born_weight",
+          "note": "For d=n=2, λ=(2), and the already prepared Dicke input with p=q=1, computes the real Born density from the Haar column as 6w(1−w)."
         },
         {
-          "coverage": "partial_support",
+          "coverage": "restricted",
           "file": "Qatlib/Papers/SchurShadow24/DickeVariance.lean",
-          "fqn": "Qatlib.Papers.SchurShadow24.DickeVariance.born_second",
-          "note": "Proves the 32/5 second moment of the signed statistic, one concrete instance of the variance quantities appearing in Appendix D."
+          "fqn": "Qatlib.Papers.SchurShadow24.DickeVariance.born_mass",
+          "note": "The Born density for the one-row Dicke input integrates to one under the normalized qubit Haar law."
         }
       ],
       "rank": "C-",
-      "target": "Orthonormal 'nice' Schur basis for (C^d)^{⊗n}: an explicit construction whose basis vectors each lie in the permutation orbit of a standard basis vector, together with the compatible weight-preserving Young-symmetrizer construction and the Schur-Weyl decomposition behind it (Theorems 2 and 14, Lemmas 15 and 22)."
+      "target": "Verify Schur-label projection, transport to a canonical weight-preserving copy, the row-symmetric joint measurement of Definition 31, and the estimator postprocessing (Algorithms 1–4 and Lemmas 27, 32–34)."
+    },
+    "math": {
+      "boundary": "For the d=n=2, λ=(2) Dicke branch, the physical Born density is normalized and the Pauli-Y statistic has mean zero and second moment 32/5. General Schur-Weyl and Young-symmetrizer constructions, arbitrary row estimator expectation and the population or mixed-state variance bounds remain open. Appendix D’s printed off-diagonal term has a separate erratum.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SchurShadow24/DickeVariance.lean",
+          "fqn": "Qatlib.Papers.SchurShadow24.DickeVariance.born_mass",
+          "note": "The Born density for the one-row Dicke input integrates to one under the normalized qubit Haar law."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SchurShadow24/DickeVariance.lean",
+          "fqn": "Qatlib.Papers.SchurShadow24.DickeVariance.born_mean",
+          "note": "For the same prepared branch and Pauli Y, the centered statistic from the row estimator has mean zero."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SchurShadow24/DickeVariance.lean",
+          "fqn": "Qatlib.Papers.SchurShadow24.DickeVariance.born_second",
+          "note": "For the same prepared branch and Pauli Y, computes the true second moment 32/5 under the explicit Born density."
+        }
+      ],
+      "rank": "C-",
+      "target": "Establish the nice Schur basis and weight-space construction, row-symmetric estimator correctness, and the variance results for multicopy shadows (Theorems 1–3 and 14, Lemmas 32–34, Appendix D)."
     },
     "resource": {
       "boundary": "No copy-count, measurement-count or runtime theorem is formalized; the library has no resource accounting for the protocol.",
@@ -80,14 +100,14 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
     {
       "assessment": {
-        "basis": "Recorded as known-mistake m001 with verification_status source_defect_confirmed and pinned source sha256 29f2c9ca578496df80ff475952e150e0aa35159efc76fbdb935fbc277dde24af; no local transcription is available for independent re-derivation and the Lean record QatlibDev.Papers.SchurShadow24.DickeVariance.pauli_y_discrepancy is absent from the sanctioned roots, so the assessment stays documented rather than confirmed.",
-        "status": "documented"
+        "basis": "The fixed v1 PDF prints the square of the off-diagonal entry in Lemma 63. For the d=n=2, p=q=1 Dicke branch with O=Pauli Y, the public declaration gives unit Born mass, mean zero, and second moment 32/5. Direct evaluation of the literal printed square gives 16/5 for the same Hermitian observable. The counterexample concerns the printed formula; a general corrected identity is not formalized.",
+        "status": "confirmed"
       },
       "claims": [
         "c004"
@@ -227,9 +247,11 @@
   "theorem_bindings": [
     {
       "claims": [
+        "c002",
         "c004"
       ],
-      "fqn": "Qatlib.Papers.SchurShadow24.DickeVariance.born_mass"
+      "fqn": "Qatlib.Papers.SchurShadow24.DickeVariance.born_mass",
+      "note": "The Born density for the one-row Dicke input integrates to one under the normalized qubit Haar law."
     },
     {
       "claims": [
@@ -245,9 +267,11 @@
     },
     {
       "claims": [
+        "c002",
         "c004"
       ],
-      "fqn": "Qatlib.Papers.SchurShadow24.DickeVariance.born_weight"
+      "fqn": "Qatlib.Papers.SchurShadow24.DickeVariance.born_weight",
+      "note": "For d=n=2, λ=(2), and the already prepared Dicke input with p=q=1, computes the real Born density from the Haar column as 6w(1−w)."
     },
     {
       "claims": [

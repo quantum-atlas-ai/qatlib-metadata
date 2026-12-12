@@ -59,12 +59,14 @@
     {
       "aspects": [
         "math",
-        "asymptotic"
+        "asymptotic",
+        "circuit",
+        "resource"
       ],
       "id": "c006",
       "kind": "theorem",
-      "locator": "Theorem 4.13",
-      "statement": "Theorem 4.13 If QTM M accepts language with probability $2 / 3$ in time $T ( n ) > n ,$ , with $T ( n )$ time-constructible, then for any $\\varepsilon > 0$ , there is a QTM M<sup>′</sup> which accepts $\\mathcal { L }$ with probability $1 - \\varepsilon$ in time $c T ( n )$ where c is polynomial in log $1 / \\varepsilon$ but independent of n."
+      "locator": "Theorem 4.13 and proof, §4.2 pp. 15–16",
+      "statement": "Theorem 4.13 If QTM M accepts language with probability $2 / 3$ in time $T ( n ) > n ,$ , with $T ( n )$ time-constructible, then for any $\\varepsilon > 0$ , there is a QTM M<sup>′</sup> which accepts $\\mathcal { L }$ with probability $1 - \\varepsilon$ in time $c T ( n )$ where c is polynomial in log $1 / \\varepsilon$ but independent of n. The construction uses k independent executions, with k logarithmic in 1/ε, stages k input copies separated by 2T(n) blank cells, and takes the majority of the k answers."
     },
     {
       "aspects": [
@@ -177,7 +179,7 @@
       "target": "验证 §2 的 oracle 查询端口语义（|x,b⟩ ↦ |x,b⊕A(x)⟩，b 可为 ± 基）与 §4 的 QTM 程序构造：加 track（Lemma 4.6）、track 置换（4.7）、顺序合成（4.8）、k 次迭代（4.9）、因子 5 反算（4.11），以及 Theorem 4.13 的四步装配与 4.14 的 copy–反算。"
     },
     "math": {
-      "boundary": "Theorem 3.1 完整。Theorem 3.3 的印刷预算 ε²/T 在标准 Boolean-XOR 查询端口上有已核实的真实反例（一次归一 basis 查询、charge 1、末态距离² 2），库保留修正版 ε²/(4T) 与反例，不能把修正版记作原命题已证。Corollary 3.4 只在有限地址查询词上给出 4Q²/ε² 的坏集，且按 QueryCount 计费。Theorem 3.5 只在固定 n、固定 query 词长 T、均匀值 oracle、单个输入 1^n 上给出至少 1/8 的失败比例，缺单一全长度概率空间、条件失败与可数机器并、BQTime/NP 语言类提升。Theorem 3.6 已有有限换位耦合、标准 XOR 位查询的逐步混合界以及固定端点的有界错误互斥，但尚未把随机链期望预算搬到 bit-query 轨迹，也未得到可数统一机器与跨长度的概率 1 分离。Corollary 3.7 与 Corollary 4.15 无直接声明。Theorem 4.13/4.14 是 query-free 有限线路的多数放大与 copy–反算，不是 native QTM 的 cT(n)。取 − 的理由：三条主线都有实质有限核心，但概率 1 与类分离、BQP^BQP 两个端点尚未开始。",
+      "boundary": "The finite oracle-port hybrid estimates, the finite random-oracle failure fraction, permutation coupling bounds, and majority amplification and cleanup of finite circuits give substantive portions of the paper. The printed hybrid constant has the documented oracle-port defect. Probability-one separation for a single oracle across all lengths, language-class endpoints, native QTM amplification and cleanup, and BQP^BQP = BQP remain open.",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.QWeakness97.MainResults.theorem31_source"
@@ -219,16 +221,37 @@
           "fqn": "Qatlib.Papers.QWeakness97.MainResults.clause80_complete"
         }
       ],
-      "rank": "B-",
+      "rank": "C",
       "target": "在固定 v1 的 oracle QTM 模型中验证 §3 的随机 oracle / 随机置换 oracle 分离（Theorem 3.5、3.6、Corollary 3.7）、§4 的放大与 tidy 子程序（Theorem 4.13、4.14、Corollary 4.15），以及作为工具的 Theorem 3.1、3.3、Corollary 3.4；保留原文 BQTime(T(n))、2/3 有界错误与概率 1 的口径。"
     },
     "resource": {
-      "rank": "not_applicable",
-      "reason": "固定 v1 全文只在 §2 把 oracle 调用定义为单位时间，并用 T(n) 总步数陈述 Theorem 3.3/3.5/3.6；Theorem 4.13 的 cT(n) 也是时间界。这些属于时间复杂性（已在 asymptotic 维评估），原文没有查询次数、逻辑门、样本、工作空间或通信的精确计数或预算定理；摘要中 Grover 的 O(2^{n/2}) 上界引自 [13]，不是本文结果。库中 OracleCostBridge 与 clause80 的 query/gate 计数是审阅侧为有限 query 词建立的计费桥，不是原文资源主张。"
+      "boundary": "Finite circuits realize the independent-copy count and multiply the compiled finite gate budget by that count. The tidy Boolean-oracle implementation also gives a logarithmic repetition bound and a query ledger. Native QTM tape layout, movement and tally are outside these circuit budgets.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/QueryComplexity/Amplification/Theorem413MajorityVoteAmpStre.lean",
+          "fqn": "Qatlib.Concepts.QueryComplexity.Amplification.theorem4_13MajorityVoteAmplification",
+          "note": "Query-free finite circuits realize 2r+1 copies and an exact (2r+1)-fold gate count for the copied circuit."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/QueryComplexity/Amplification/Theorem414TidySubroutineStre.lean",
+          "fqn": "Qatlib.Concepts.QueryComplexity.Amplification.theorem4_14TidySubroutine",
+          "note": "Query-free finite forward-copy-reverse construction with gate budget 2(2r+1)G+1."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QWeakness97/MainResults/QueryComparisonMachine.lean",
+          "fqn": "Qatlib.Papers.QWeakness97.MainResults.clause80_complete",
+          "note": "Finite Boolean-oracle tidy word counts 2(2r+1) base queries with an explicit logarithmic bound on r."
+        }
+      ],
+      "rank": "C",
+      "target": "Account for the k independent runs, tally and tape layout in the amplification construction, and the forward, copy and reverse calls of its tidy subroutine."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1137/S0097539796300933",

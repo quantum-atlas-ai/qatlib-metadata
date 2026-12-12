@@ -282,8 +282,8 @@
         "resource"
       ],
       "id": "c029",
-      "locator": "Section E.2, Eqs. (85)-(89)",
-      "statement": "The N-site Hubbard-Holstein model (85)-(87) can be simulated up to time T with error ε, assuming the initial state has at most Λ_0 bosons per mode, with gate complexity O(N√T(√Λ_0 + T) polylog(ε^{-1})); the polynomial √Λ̃ dependence arises because the boson-fermion coupling terms cannot be fast-forwarded, with ‖Π^{all}_{[0,Λ̃]}(b_x† + b_x)(n_{x,↑} + n_{x,↓} − 1)Π^{all}_{[0,Λ̃]}‖ ≤ √(2(Λ̃+1)) fixing the encoding subnormalization."
+      "locator": "Appendix E.2, p. 30, Eqs. (85)–(89) and block cost",
+      "statement": "For the N-site Hubbard–Holstein model with at most Λ₀ initial bosons per mode, HHKL decomposition and interaction-picture simulation use Õ(NT(√Λ₀+T) polylog(1/ε)) gates. The coupling contributes a √Λ̃ scale. Equation (89) bounds the norm of the truncated (bₓ†+bₓ)(nₓ,↑+nₓ,↓−1) by 2√(Λ̃+1)."
     },
     {
       "aspects": [
@@ -352,8 +352,8 @@
         "resource"
       ],
       "id": "c036",
-      "locator": "Appendix F.4, Eqs. (132)-(134)",
-      "statement": "For the Hubbard-Holstein model, using $\\Lambda^0_1=\\left(\\sqrt{\\Lambda_0}+O(T\\,\\mathrm{polylog}(N\\epsilon^{-1}))\\right)^2$ (which follows from $\\chi=O(1)$) and the fact that each Trotter step can be implemented with $\\tilde O(N\\,\\mathrm{polylog}(\\Lambda_0T\\epsilon^{-1}))$ gates, the total gate complexity of the Trotter-based simulation is $O\\!\\left(N^{1+1/p}(\\sqrt{\\Lambda_0}+T)^{1+2/p}\\,T^{1+1/p}\\,\\epsilon^{-1/p}\\right)$, which for large $p$ nearly matches the gate complexity obtained from the HHKL decomposition."
+      "locator": "Appendix F.4, p. 38, Eqs. (132)–(134)",
+      "statement": "For the Hubbard–Holstein model with χ=O(1), Λ′₁=(√Λ₀+Õ(T polylog(N/ε)))². A p-th order formula takes Õ(N^(1/p)(√Λ₀+T)^(1+2/p) T^(1+1/p) ε^(−1/p)) steps and Õ(N polylog(Λ₀T/ε)) gates per step, giving Õ(N^(1+1/p)(√Λ₀+T)^(1+2/p) T^(1+1/p) ε^(−1/p)) gates."
     },
     {
       "aspects": [
@@ -384,14 +384,16 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "原文的渐近目标由参数 r、χ、t、Λ、N、T、ε 的 Θ/Ω/exp 标度刻画；Lean 侧只有有限矩阵、投影与有序乘积的定值恒等式，没有任何大参数渐近、阈值选择或指数抑制的形式化，覆盖为 0，直接建设未开始。",
+      "boundary": "分段泄漏与乘积范数不等式尚未给出按 ε 选取的截断阈值、Trotter 步数、分块工作量或门数下界。单独的误差衰减与谱尾估计归数学。",
+      "covered_by": [],
       "rank": "D",
-      "target": "核对 Theorem 5 的 poly(χt, Λ0, Λ)·exp(−Ω((Λ^{1−r} − Λ0^{1−r})/(χt + 1))) 抑制、Theorem 3/5 的 Λ(t) 阈值增长（Eq.(52)–(55)）、Theorem 12 的 Λ^{1−r} 谱尾界，以及 Theorem 10 的 Ω̃(NT²) 下界随 N、T 的标度。"
+      "target": "核验格点规范场的 O(NT polylog(Λ₀NT/ε)) 和 Hubbard–Holstein 的 Õ(NT(√Λ₀+T) polylog(1/ε)) 门上界、式 (133)–(134) 的 Trotter 标度，以及定理 10 的 Ω̃(NT²) 下界。"
     },
     "circuit": {
-      "boundary": "Lean 侧没有门词、寄存器过程或编译语义；GaugeSim21 目录只在矩阵层定义投影、leakage 与乘积恒等式，不含任何 Circuit 或门计数结构。适用目标已确认，但直接建设未开始。",
+      "boundary": "现有乘积差界对任意酉矩阵序列成立，未实例化为目标模拟线路，未验证相应分块、辅助寄存器和合成误差。",
+      "covered_by": [],
       "rank": "D",
-      "target": "核对 §E.2/§F 的 Trotter 与 HHKL 仿真线路（逐块演化、相互作用绘景、polylog 门数）以及 Theorem 10 的门线路模型（任意 ancilla、可非局域门、可能无限门集）。"
+      "target": "核验附录 E.1–E.2 的 HHKL 分块、相互作用绘景演化和附录 F 的 Trotter 实现，并区分附录 G 的一般两比特门模型。"
     },
     "math": {
       "boundary": "已证明 Lemma 2 的两条结论（Eq.(48) 精确分段分解、Eq.(49) 逐段范数上界）、Lemma 8 的交换投影并集界、Lemma 9 的望远镜恒等式与范数不等式，并给出扇区投影的收缩性；但 Lemma 1（短时界）、Theorem 3/5/6 的指数抑制与 Theorem 12 的谱尾界都未形式化，故整维停在 C。",
@@ -431,13 +433,14 @@
       "target": "在条件 (24)（H = H_W + H_R，H_W 至多改变 ±1 个量子数且 ‖H_W Π_[−Λ,Λ]‖ ≤ χ(Λ+1)^r，H_R 与 Π_λ 交换）下，核对状态截断 Theorem 5 与 Hamiltonian 截断 Theorem 6 的泄漏误差界，以及支撑它们的 Lemma 1/2/8/9 证明链与 Eq.(24)/(34) 的 leakage 定义。"
     },
     "resource": {
-      "boundary": "原文同时给出仿真门数上界与量子线路门数下界两类费用主张，资源维适用；Lean 侧没有任何门计数、空间计数或计费模型，覆盖为 0，直接建设未开始。",
+      "boundary": "缺分块与单步门计数、乘上步数的总账，以及允许任意辅助位与非局域门时定理 10 的计数下界。",
+      "covered_by": [],
       "rank": "D",
-      "target": "按 2-qubit 门（含 ancilla 与非局域门可达性）口径核对 §F 的 O(N_e T polylog(Λ0 ε^{−1})) 仿真上界与 Theorem 10 的 Ω̃(NT²) 门数下界。"
+      "target": "核算附录 E 的两种分块模拟、附录 F.4 每步及总门数，以及 √N≤T≤2^(N/2) 时满足式 (135) 的电路所需两比特门数。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

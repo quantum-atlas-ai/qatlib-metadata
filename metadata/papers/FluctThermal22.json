@@ -62,8 +62,8 @@
       ],
       "id": "c006",
       "kind": "corollary",
-      "locator": "Corollary 1.7",
-      "statement": "Corollary 1.7 (Number of amplitude ampliﬁcation rounds forU = 1 l). LetU = 1 l. Then, the aver-\nage number of amplitude ampliﬁcation rounds of our quantum algorithm is Q = ˜O(e( 3\nϵ+ 1\n2 )β‖V‖) for\ngeneral Hamiltonians,Q = ˜O(eβ‖V‖) for commuting Hamiltonians, andQ = ˜O((6/ϵ)βhgke(ξ+ 1\n2 )β‖V‖)\nfor local Hamiltonians. The ˜O notation hides the term e\n√\nln(1/ϵ) that is subpolynomial in 1/ϵ."
+      "locator": "p. 8, Corollary 1.7",
+      "statement": "For U=I the average number Q of amplitude amplification rounds is Õ(exp((3/ε+1/2)β‖V‖)) for general Hamiltonians, Õ(exp(β‖V‖)) for commuting Hamiltonians and Õ((6/ε)^(βhgk) exp((ξ+1/2)β‖V‖)) for the local case under Mv≤ξ‖V‖. The suppressed factor is exp(√ln(1/ε))."
     },
     {
       "aspects": [
@@ -424,9 +424,26 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No Lean declaration defines the round count Q, the cutoff wl(beta,eps), a big-O or tilde-O, or the dependence on beta, ||V||, h, g, k and eps; the formalized results are fixed-eps algebraic cutoff and free-energy bounds and contain no asymptotic complexity statement.",
-      "rank": "D",
-      "target": "Theorem 1.2's average round count Q = O(exp(sqrt(ln(1/eps))) * exp((beta/2)*(ΔA - wl(beta,eps)))) and Corollary 1.7's tilde-O bounds Q = tilde-O(exp((3/eps + 1/2)*beta*||V||)), exp(beta*||V||) and (6/eps)*beta*h*g*k*exp((xi + 1/2)*beta*||V||) for U = 1, together with the per-round controlled-U cost O((ln(1/eps) + beta*(wmax - wl))^(3/2))."
+      "boundary": "The exponent substitution in Corollary 1.7 is partially proved. For β>0 the free-energy term is bounded by the perturbation norm, and a supplied shared diagonal basis with energy shifts bounded by B gives zero cutoff tail at w_l=−B. The general ε-dependent cutoff still requires a moment bound. The norm and Fourier estimates leading to the round count in (129)–(137), the local case and the per-round cost remain open.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/FluctThermal22/MainResults/SourceWorkCutoff.lean",
+          "fqn": "Qatlib.Papers.FluctThermal22.MainResults.freeEnergyDiff_abs_le_opNorm"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/FluctThermal22/MainResults/SourceWorkCutoff.lean",
+          "fqn": "Qatlib.Papers.FluctThermal22.MainResults.workCutoff_commuting"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/FluctThermal22/MainResults/SourceWorkCutoff.lean",
+          "fqn": "Qatlib.Papers.FluctThermal22.MainResults.workCutoff_general"
+        }
+      ],
+      "rank": "C-",
+      "target": "Bound mean amplification rounds by O(exp(√ln(1/ε)) exp(β(ΔA−w_l)/2)), specialize this to general, commuting and local Hamiltonians in Corollary 1.7, and bound the per-round controlled evolution cost."
     },
     "circuit": {
       "boundary": "The FluctThermal22 modules (Framework/StateNorms, Framework/ThermalWorkModel, SourceWorkCutoff, OptimalUnitary) contain no gate word, ancilla register, select/prepare unitary or signal-processing phase sequence; generic LCU/QSP/qubitization machinery elsewhere in Qatlib is not instantiated or bridged to this paper's J, alpha_j, L, delta and beta.",
@@ -434,59 +451,41 @@
       "target": "Lemma 3.5 (LCU with m = log2(2J+2) ancillas, O(J) controlled-U and U† operations, O(J) two-qubit gates and the isometry S_LCU|0>|Psi>), Lemma 3.6 (QSP with 3 ancillas), and Theorem A.1 (qubitization plus QSP simulation of exp(i*delta*beta*W/2) with tilde-O(L^2*m*((alpha0+alpha1)*delta*beta + log(Q'/eps))) two-qubit gates on O(log L) ancillas)."
     },
     "math": {
-      "boundary": "Formalized: Theorem 1.6 in full for finite-dimensional Hermitian H0, H1 and beta > 0, giving |ΔA| ≤ ||H1-H0||; Theorem 1.4 in the diagonal shared-basis model (cutoffSum = 0 for wl ≤ -B with |eps1 n - eps0 n| ≤ B); Lemma 3.3 as the scalar equivalence of Eq.(62) and Eq.(4); Theorem 1.3 only conditionally on a supplied exponentially tilted second-moment hypothesis; Theorem B.1 for a supplied optimal permutation and Corollary B.2 as the basis-change identity U = V1 V0†. Not closed: Lemma 3.1 and 3.2 (relative approximation and the state-norm-to-trace-distance step), the Fourier approximation and coefficient bound of Lemma 3.4, the local-Hamiltonian and eigenspace-modification results (Theorem 1.5, Lemma 4.2, Lemma E.1), the shared-eigenbasis construction identifying B with ||V||, and the Crooks equality; the Jarzynski identity exists only as a finite weighted-sum statement, not as a purified-state norm identity.",
+      "boundary": "For β>0 the finite Hermitian free-energy bound is proved. There is a finite weighted-sum Jarzynski identity, an exact cutoff in a supplied common basis and a general cutoff conditional on a tilted second moment. The unitary construction takes a permutation and pointwise inequalities as inputs. The purification norm, Fourier approximation, trace-distance guarantee, local cutoff and optimizing permutation remain open.",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/FluctThermal22/MainResults/SourceWorkCutoff.lean",
-          "fqn": "Qatlib.Papers.FluctThermal22.MainResults.freeEnergyDiff_abs_le_opNorm",
-          "note": "Theorem 1.6 in full: |freeEnergyDiff| ≤ ||H1 - H0|| for finite dimension and beta > 0."
+          "fqn": "Qatlib.Papers.FluctThermal22.MainResults.freeEnergyDiff_abs_le_opNorm"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/FluctThermal22/MainResults/SourceWorkCutoff.lean",
-          "fqn": "Qatlib.Papers.FluctThermal22.MainResults.workCutoff_commuting",
-          "note": "Theorem 1.4 in the diagonal shared-basis model with supplied eigenvalue lists and shift bound B."
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/FluctThermal22/MainResults/SourceWorkCutoff.lean",
-          "fqn": "Qatlib.Papers.FluctThermal22.MainResults.workCutoff_equiv",
-          "note": "Lemma 3.3: scalar equivalence between the weighted work tail and cutoffSum conditions."
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/FluctThermal22/MainResults/SourceWorkCutoff.lean",
-          "fqn": "Qatlib.Papers.FluctThermal22.MainResults.cutoffSum_eq_exp_mul_tail",
-          "note": "cutoffSum = exp(beta*ΔA) times the weighted work tail, the algebraic core of Lemma 3.3."
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/FluctThermal22/MainResults/SourceWorkCutoff.lean",
-          "fqn": "Qatlib.Papers.FluctThermal22.MainResults.workCutoff_general",
-          "note": "Theorem 1.3 derived from an explicit tilted second-moment hypothesis instead of proving that hypothesis."
+          "fqn": "Qatlib.Papers.FluctThermal22.MainResults.workCutoff_commuting"
         },
         {
           "coverage": "restricted",
+          "file": "Qatlib/Papers/FluctThermal22/MainResults/SourceWorkCutoff.lean",
+          "fqn": "Qatlib.Papers.FluctThermal22.MainResults.workCutoff_general"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/FluctThermal22/MainResults/SourceWorkCutoff.lean",
+          "fqn": "Qatlib.Papers.FluctThermal22.MainResults.workCutoff_equiv"
+        },
+        {
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/FluctThermal22/MainResults/Framework/ThermalWorkModel.lean",
-          "fqn": "Qatlib.Papers.FluctThermal22.MainResults.Framework.jarzynski",
-          "note": "Jarzynski correspondence as a finite weighted-sum identity for unitary overlap matrices."
+          "fqn": "Qatlib.Papers.FluctThermal22.MainResults.Framework.jarzynski"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/FluctThermal22/MainResults/OptimalUnitary/SourceOptimalUnitary.lean",
-          "fqn": "Qatlib.Papers.FluctThermal22.MainResults.OptimalUnitary.optimalNonEquilibriumUnitary",
-          "note": "Theorem B.1 for a supplied optimal permutation sigma and cutoff wlstar."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/FluctThermal22/MainResults/OptimalUnitary/SourceOptimalUnitary.lean",
-          "fqn": "Qatlib.Papers.FluctThermal22.MainResults.OptimalUnitary.optimalUnitaryZeroError",
-          "note": "Corollary B.2 as existence of a unitary mapping basis V0 to V1 (U V0 = V1)."
+          "fqn": "Qatlib.Papers.FluctThermal22.MainResults.OptimalUnitary.optimalNonEquilibriumUnitary"
         }
       ],
-      "rank": "C+",
-      "target": "The paper's central mathematical chain for thermal-state preparation (TSPP): the two-time-measurement work distribution P(w), the Jarzynski correspondence, the work-cutoff bounds of Theorems 1.3/1.4/1.5, the free-energy bound |ΔA(β)| ≤ ||V|| of Theorem 1.6, and the optimal non-equilibrium unitary of Theorem B.1 / Corollary B.2."
+      "rank": "C",
+      "target": "Verify purified thermal-state preparation to trace-distance error ε, the work-cutoff and free-energy bounds, and the optimal non-equilibrium unitary."
     },
     "resource": {
       "boundary": "No Lean declaration counts queries, controlled-U uses, two-qubit gates or ancillas; the formalized lemmas bound only cutoffSum and the free-energy difference, so they are mathematical constraints rather than resource accounting.",
@@ -495,7 +494,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

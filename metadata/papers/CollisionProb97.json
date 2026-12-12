@@ -95,7 +95,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "查询侧已证显式常数上界与整数 cube root 选择；Corollary 3 对每个整数 1≤S≤T 与 |image F|≤S·T² 给出实际 K 和 ≤C·T 期望，并在 S>N 时走全表提前返回。折衷只证可达性，不登记 ST² 必要性。未证：p.8 的排序/二分查找时间项 log k，以及经典 Θ(√N) 最优期望与 c≈1.18。 待把原第 3 节的时代价组合到实际排序和读表，并复核定理 5 的选择前提。",
+      "boundary": "已证正则碰撞的期望查询上界、立方根选参和 ST²≥|im F| 时的可达折衷。双射爪在非空 K 上、正则爪在 1≤k 且 2k≤|im F| 上有分别针对 F 和 G 的期望界。仍缺 §3 排序和二分访问带来的比较模型时间项，以及非正则推广。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -126,6 +126,30 @@
           "file": "Qatlib/Papers/CollisionProb97/MainResults/ClawParameters.lean",
           "fqn": "Qatlib.Papers.CollisionProb97.MainResults.ClawParameters.sampled_cube_root",
           "note": "r-to-one claw 在 k=∛|R| 时 F 期望 ≤2|R|^(1/3)、G 期望 O(|R|^(1/3))，给出 Theorem 5 的规模标度。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/CollisionProb97/MainResults/BijectiveClaw.lean",
+          "fqn": "Qatlib.Papers.CollisionProb97.MainResults.BijectiveClaw.run_Fmean",
+          "note": "双射情形下 F 的期望调用数等于表长。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/CollisionProb97/MainResults/BijectiveClaw.lean",
+          "fqn": "Qatlib.Papers.CollisionProb97.MainResults.BijectiveClaw.run_Gbound",
+          "note": "双射情形下 G 的期望调用数至多为常数乘 √(N/k)。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/CollisionProb97/MainResults/SampledClaw.lean",
+          "fqn": "Qatlib.Papers.CollisionProb97.MainResults.SampledClaw.run_Fbounds",
+          "note": "2k≤|im F| 时 F 的期望调用数在 k 与 2k 之间。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/CollisionProb97/MainResults/SampledClaw.lean",
+          "fqn": "Qatlib.Papers.CollisionProb97.MainResults.SampledClaw.run_Gbound",
+          "note": "同一随机建表程序中 G 的期望调用数至多为常数乘 √(N/(kr_G))。"
         }
       ],
       "rank": "B",
@@ -169,7 +193,7 @@
       "target": "核对原文算法的实际量子词：k 行只读表的构建（步骤1）、以 F 值表成员为相位的 Grover 迭代（步骤4）、末次验证（步骤5）、以及 Claw 的 G 搜索；原文只给 query-model 过程，不固定 native 门基。"
     },
     "math": {
-      "boundary": "五个主定理的返回正确性与期望查询界已在实际 costed law 上闭合：r=2 与一般 r≥2 均覆盖任意有限输出字母表（等势编码），整数 cube root 参数覆盖所有正整数 image 大小，不假设完全立方。未覆盖：Section 2 的非 regular 推广（随机初表与可能无解的 unknown-count 搜索）、Section 2 的经典 Θ(√N) 下界与 c≈1.18 生日常数、Section 3 的比较模型运行时间。空间只按 pair record 布局计，不是物理 qubit/bit 账本。 已有实际查询法覆盖主结果的大部分。非规则推广的随机成功事件与定理 5 取参范围仍开。",
+      "boundary": "已证正则碰撞和双射、正则爪程序在非零概率输出上的正确性，并有期望查询界和可达折衷。定理 5 的随机建表要求 k>0、2k≤|im F|，在原文满射条件下为 k≤N/(2r)。取整数立方根时要求值域至少有两个元素。未覆盖非正则函数的随机初表及无解分支，也未证明建表尝试次数的高概率说法。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -224,7 +248,7 @@
       "target": "固定 quant-ph/9705002v1 的碰撞与爪算法：Theorem 1（two-to-one，期望 O(k+√(N/k)) 次 F 求值、空间 Θ(k)）、Theorem 2（r-to-one，O(k+√(N/(rk)))）、Corollary 3（每个 1≤S≤T 且 S·T²≥|F(X)| 的空间—时间折衷）、Theorem 4（双射 claw，恰 k 次 F 与 O(√(N/k)) 次 G）、Theorem 5（r-to-one claw）。计费单位为函数求值次数，空间以 (input, value) pair record 计。"
     },
     "resource": {
-      "boundary": "查询与 record 计数已精确证明（K.card、2、2j+1、k+1≤2k、basis_card=(|X||R|)(|S||R|)^k），whole-law 期望含所有失败验证与 cached lookup 返回。未证：排序/二分比较的 C_F+log k 时间预算（c006）、物理 qubit/bit 或特定 qRAM 实现费用；原文也未冻结这些模型。 待源比较时间和额外访问分支的实际资源账。",
+      "boundary": "已证建表、查询词、失败验证和只读记录空间的费用。双射爪的 F 期望为 k，正则爪在 2k≤|im F| 时 F 期望介于 k 和 2k，G 期望分别有 √(N/k) 与 √(N/(rk)) 量级上界。尚缺排序、相干二分访问的时间核算及非正则初表分支。",
       "covered_by": [
         {
           "coverage": "full",
@@ -261,14 +285,38 @@
           "file": "Qatlib/Papers/CollisionProb97/MainResults/ActualSearchProtocol.lean",
           "fqn": "Qatlib.Papers.CollisionProb97.MainResults.ActualSearch.expected_queries",
           "note": "完整类型：0 < |X| → 0 < |marked| → ∃ q, HasSum (fun τ => terminalMass τ * terminalQueries τ) q ∧ 0 ≤ q ∧ q ≤ (1+4*SourcePhaseConstant l)*√(|X|/|marked|)。含所有失败 attempt 与终验。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/CollisionProb97/MainResults/BijectiveClaw.lean",
+          "fqn": "Qatlib.Papers.CollisionProb97.MainResults.BijectiveClaw.run_Fmean",
+          "note": "双射情形下 F 的期望调用数等于表长。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/CollisionProb97/MainResults/BijectiveClaw.lean",
+          "fqn": "Qatlib.Papers.CollisionProb97.MainResults.BijectiveClaw.run_Gbound",
+          "note": "双射情形下 G 的期望调用数至多为常数乘 √(N/k)。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/CollisionProb97/MainResults/SampledClaw.lean",
+          "fqn": "Qatlib.Papers.CollisionProb97.MainResults.SampledClaw.run_Fbounds",
+          "note": "2k≤|im F| 时 F 的期望调用数在 k 与 2k 之间。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/CollisionProb97/MainResults/SampledClaw.lean",
+          "fqn": "Qatlib.Papers.CollisionProb97.MainResults.SampledClaw.run_Gbound",
+          "note": "同一随机建表程序中 G 的期望调用数至多为常数乘 √(N/(kr_G))。"
         }
       ],
       "rank": "B",
-      "target": "以函数求值（oracle query）与 pair record 为原文计费单位，核对：建表恰 k 次 F、search 期望 ≤(1+4c)√(|X|/t)、每次 attempt 2j+1、表占 k 行加一个 query record、Corollary 3 的 S/T 预算；原文 p.8 另声明排序/二分比较的时间账本。"
+      "target": "按函数求值和输入值对记录数核算碰撞与爪算法，区分 F 与 G、固定费用与期望费用，并核对 §3 的比较时间。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1007/bfb0054319",

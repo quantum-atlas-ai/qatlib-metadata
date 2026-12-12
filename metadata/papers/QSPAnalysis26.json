@@ -99,64 +99,140 @@
       "kind": "lemma",
       "locator": "Lemma 6.1 (Nonlinear Plancherel inequality [1, Lemma 15])",
       "statement": "Lemma 6.1 (Nonlinear Plancherel inequality [1, Lemma 15]).               If γ = (a, b) for some\n      2\nγ ∈ ℓ (Z), then\n                                 Z                      X\n(6.6)                          − log(1 − |b(z)|2 ) ≤       log(1 + |γk |2 ).\n                                  T                     k∈Z\n\nThe equality holds if and only if a∗ is outer."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c013",
+      "kind": "algorithm",
+      "locator": "§7.1, pp. 12–13, Eq. (7.5) and the following operation count",
+      "statement": "For finite SU(2) data on indices 0 through d, sequential layer stripping recovers the parameters by successively removing the first factor. Updating the two polynomial arrays at step k requires O(d−k) operations up to the terminal constant work, for O(d²) arithmetic operations overall."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c014",
+      "kind": "algorithm",
+      "locator": "§7.3, p. 14, Eqs. (7.11)–(7.16)",
+      "statement": "For the finite inverse SU(2) nonlinear Fourier transform, divide-and-conquer recovery with fast polynomial multiplication has an O(d log² d) arithmetic-operation count."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "原文目标明确且带显式规模变量 d 与精度 ε；本论文 Lean 模块只有多项式存在性，没有任何复杂度、位精度或收敛速率声明，式 (7.16) 的分治求和本身也未形式化。整维记 D：适用目标已确认，直接证明未开始。",
-      "rank": "D",
-      "target": "按原文规模与精度变量计：层剥离 O(d²)（§7.1）；Riemann–Hilbert 逐步求解 O((d−k)³)、整体 O(d⁴)，half-Cholesky 改进 O(d²)（§7.2）；逆非线性 FFT 的 d log d + 2(d/2)log(d/2) + 4(d/4)log(d/4) + … = O(d log² d)（式 (7.16)），并称其为近最优（下界 O(d)）；数值稳定的位精度口径 r = O(polylog(d,1/ε))、不稳定为 r = Ω(poly d)（§8.1–8.3）；FPI 每次迭代 O(d²)、快速多项式乘法后 O(d log² d)（§9）。"
-    },
-    "circuit": {
-      "boundary": "本论文模块未构造任何门词、寄存器或组合顺序，CompletedPair 只描述多项式层。响应递推（response/responseP_cons）与 response_normalization 给出该词 (1,1) 项的酉性代数，可作为前置结果，但不构成线路语义，故记 D+ 并在 boundary 明示。",
-      "rank": "D+",
-      "target": "QSP 门词：U_d(x,Ψ) = e^{iψ0Z} ∏_{j=1}^{d} W(x) e^{iψjZ}，W(x)=e^{i arccos(x) X}（式 (1.2)）；以及 §10 的 QSVT 提升——块编码 U_A 上用 d 次 U_A/U_A† 查询与 d+1 个单比特旋转实现 f^{SV}(A) 的块编码（式 (10.2)）。"
-    },
-    "math": {
-      "boundary": "已闭合：CompletedPair（次数、奇偶、单位化多项式恒等式 P·P̄+(1−X²)Q·Q̄=1）与相位表 (base,zs) 存在性的双向等价，条件 (3) 的逐点实形式，以及推论 3.2 的严格界与 ‖f‖∞≤1 两版（后者要求 d≥1）。缺口：定理 3.1 只到响应多项式层，未证式 (3.2) 的 2×2 矩阵元等式；定理 3.3 的对称相位唯一性与 maximal solution、§4 NLFT 双射与引理 4.2、§5 iQSP 收敛与 Lipschitz 界、§6 定理 6.2 与 Weiss 算法均无本论文声明；IsPhase 未与 ψ∈[−π,π) 参数化建立等价。",
+      "boundary": "共享实现剥离 n 步计 3n²+8n，有限逆变换 n≥1 时计数至多 2048n(⌈log₂ n⌉+5)²。取 n=d+1 可比较两种标度。未由给定 QSP 目标产生全部输入，未证明各路线浮点精度、Riemann–Hilbert 代价及 FPI 成本。",
       "covered_by": [
         {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/QSPAnalysis26/MainResults/SourceQSPExistence.lean",
-          "fqn": "Qatlib.Papers.QSPAnalysis26.MainResults.SourceQSPExistence.theorem3_1_qsp_existence",
-          "note": "定理 3.1 的条件 (1)–(3) 到相位表存在性的多项式层形式；结论不含式 (3.2) 的矩阵元桥，故非 full。"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/NativeNumerics/NlfftPipeline/NonlinearFourierSU2.lean",
+          "fqn": "Qatlib.Concepts.NativeNumerics.NlfftPipeline.layerStripSU2_operations",
+          "note": "The sequential stripping counter is exactly 3n²+8n at n steps. The unit is a modeled arithmetic operation."
         },
         {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/QSPAnalysis26/MainResults/SourceQSPExistence.lean",
-          "fqn": "Qatlib.Papers.QSPAnalysis26.MainResults.SourceQSPExistence.responsePairNorm_eval_real",
-          "note": "定理 3.1 条件 (3) 在 x∈[−1,1] 上的逐点实形式。"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/NativeNumerics/NlfftPipeline/InverseNLFFTSU2Finite.lean",
+          "fqn": "Qatlib.Concepts.NativeNumerics.NlfftPipeline.inverseNLFFTFiniteSU2_operations",
+          "note": "Bounds the finite inverse transform counter for n ≥ 1, without any floating-point or bit-time guarantee."
         },
         {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/QSPAnalysis26/MainResults/SourceQSPExistence.lean",
-          "fqn": "Qatlib.Papers.QSPAnalysis26.MainResults.SourceQSPExistence.corollary3_2_real_target",
-          "note": "推论 3.2 的非严格情形（‖f‖∞≤1，d≥1），结论为存在 P,Q 使 Re P = f。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QSPAnalysis26/MainResults/SourceQSPExistence.lean",
-          "fqn": "Qatlib.Papers.QSPAnalysis26.MainResults.SourceQSPExistence.corollary3_2_of_strict",
-          "note": "推论 3.2 的严格情形（|f|<1 于 [−1,1]）；非严格界由 corollary3_2_real_target 补足。"
-        },
-        {
-          "coverage": "equivalent",
-          "file": "Qatlib/Concepts/QsvtCore/PhaseExistence/PhaseSynthesis.lean",
-          "fqn": "Qatlib.Concepts.QsvtCore.PhaseExistence.PhaseSynthesis.completedPair_iff_response",
-          "note": "条件 (1)–(3) 与相位表存在性的双向等价，即原文「既必要又充分」的多项式层形式。"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/NativeNumerics/NlfftPipeline/InverseNLFFTSU2Finite.lean",
+          "fqn": "Qatlib.Concepts.NativeNumerics.NlfftPipeline.inverseNLFFTFiniteSU2_gammas",
+          "note": "Under LayerStripExact the finite inverse FFT returns the sequential gammas and their forward pair."
         }
       ],
-      "rank": "C+",
-      "target": "核定 §3 的 QSP 表示存在性与实目标补全：对满足 deg P ≤ d、deg Q ≤ d−1、相应奇偶性以及 |P(x)|²+(1−x²)|Q(x)|²=1 的复多项式 P,Q，构造相位因子 Ψ∈[−π,π)^{d+1} 使 U_d(x,Ψ) 的矩阵元为 P 与 iQ√(1−x²)（定理 3.1）；以及实多项式 f（parity d mod 2、‖f‖∞≤1）的 f=Re P 表示（推论 3.2）。"
+      "rank": "C",
+      "target": "核对有限序列的层剥离 O(d²)、分治逆 NLFT O(d log²d)，区分 Riemann–Hilbert 直接解与 half-Cholesky 的 O(d⁴)、O(d²)，以及 §8–9 讨论的位精度与每次迭代的算术代价。"
+    },
+    "circuit": {
+      "boundary": "已证 CompletedPair 等价于存在 d 次信号旋转的 signalWord，在 [−1,1] 上给出全部四个矩阵元。尚缺指定实角的选择、具体示例门词、Hadamard 共轭与 NLFT 的衔接。§10 引述的 QSVT 接口单独区分。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QsvtCore/PhaseExistence/GslwSourceQsvt.lean",
+          "fqn": "Qatlib.Concepts.QsvtCore.PhaseExistence.GslwSourceQsvt.clause74",
+          "note": "The third equivalence gives the full ordered signal matrix on [−1,1] for a completed pair. Its witnesses are unit complex phases, without the chosen real angle interval."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSPAnalysis26/MainResults/SourceQSPExistence.lean",
+          "fqn": "Qatlib.Papers.QSPAnalysis26.MainResults.SourceQSPExistence.theorem3_1_qsp_existence",
+          "note": "相位存在性是输入，单独不表示执行语义。"
+        }
+      ],
+      "rank": "C",
+      "target": "核对实例及 QSP–NLFT 转换使用的初始 Z 相位、逐次 W(x) 与后继 Z 相位的顺序和矩阵元语义。"
+    },
+    "math": {
+      "boundary": "已证实目标补全和单位复相位到整个信号矩阵的存在性。满足共轭反序恒等式、次数约束和首项正实条件的有限 SU(2) 数据可被剥离恢复。尚缺指定角区间、式 (4.6) 的符号与奇点处理、本文示例指定相位及浮点误差链。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSPAnalysis26/MainResults/SourceQSPExistence.lean",
+          "fqn": "Qatlib.Papers.QSPAnalysis26.MainResults.SourceQSPExistence.theorem3_1_qsp_existence",
+          "note": "完成对给出的是单位复相位和 P、Q 递推。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSPAnalysis26/MainResults/SourceQSPExistence.lean",
+          "fqn": "Qatlib.Papers.QSPAnalysis26.MainResults.SourceQSPExistence.corollary3_2_real_target",
+          "note": "d≥1，实多项式同奇偶且在区间上绝对值不超过 1。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QsvtCore/PhaseExistence/GslwSourceQsvt.lean",
+          "fqn": "Qatlib.Concepts.QsvtCore.PhaseExistence.GslwSourceQsvt.clause74",
+          "note": "The third equivalence gives the full ordered signal matrix on [−1,1] for a completed pair. Its witnesses are unit complex phases, without the chosen real angle interval."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/NativeNumerics/NlfftPipeline/NonlinearFourierSU2.lean",
+          "fqn": "Qatlib.Concepts.NativeNumerics.NlfftPipeline.layerStripSU2_correct",
+          "note": "Recovers the polynomial pair and terminal residual at d+1 for degree ≤ d, the conjugate-reversal identity and a positive real constant coefficient."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/NativeNumerics/NlfftPipeline/InverseNLFFTSU2Finite.lean",
+          "fqn": "Qatlib.Concepts.NativeNumerics.NlfftPipeline.inverseNLFFTFiniteSU2_gammas",
+          "note": "Under LayerStripExact the finite inverse FFT returns the sequential gammas and their forward pair."
+        }
+      ],
+      "rank": "C",
+      "target": "核对实例的 QSP 响应、QSP 与 NLFT 的转化、有限逆变换的恢复与数值误差。"
     },
     "resource": {
-      "boundary": "两处均为原文明确给出的费用；本论文模块无查询账本、门计数或操作计数声明。整维记 D。",
-      "rank": "D",
-      "target": "按原文计费口径：QSVT 构造使用 d 次对 U_A 或 U_A† 的查询与 d+1 个单比特旋转（§10，式 (10.2)）；FPI 每次迭代 O(d²) 次操作（§9）。"
+      "boundary": "两种有限逆变换已有运算计数和与剥离结果一致的条件证明。未核算端到端求相位的浮点或 FPI 账。§10 的 d 次 U_A/U_A† 与 d+1 个单比特旋转源自先前工作，不能用投影相位宏门数直接替代。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/NativeNumerics/NlfftPipeline/NonlinearFourierSU2.lean",
+          "fqn": "Qatlib.Concepts.NativeNumerics.NlfftPipeline.layerStripSU2_operations",
+          "note": "The sequential stripping counter is exactly 3n²+8n at n steps. The unit is a modeled arithmetic operation."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/NativeNumerics/NlfftPipeline/InverseNLFFTSU2Finite.lean",
+          "fqn": "Qatlib.Concepts.NativeNumerics.NlfftPipeline.inverseNLFFTFiniteSU2_operations",
+          "note": "Bounds the finite inverse transform counter for n ≥ 1, without any floating-point or bit-time guarantee."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/NativeNumerics/NlfftPipeline/InverseNLFFTSU2Finite.lean",
+          "fqn": "Qatlib.Concepts.NativeNumerics.NlfftPipeline.inverseNLFFTFiniteSU2_gammas",
+          "note": "Under LayerStripExact the finite inverse FFT returns the sequential gammas and their forward pair."
+        }
+      ],
+      "rank": "C",
+      "target": "分开核算有限逆变换的算术操作、迭代求解每轮代价和 QSVT 示例中查询与旋转的单位。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -206,6 +282,49 @@
         "c003"
       ],
       "fqn": "Qatlib.Papers.QSPAnalysis26.MainResults.SourceQSPExistence.theorem3_1_qsp_existence"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.QsvtCore.PhaseExistence.GslwSourceQsvt.clause74",
+      "note": "The third equivalence gives the full ordered signal matrix on [−1,1] for a completed pair. Its witnesses are unit complex phases, without the chosen real angle interval."
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Concepts.NativeNumerics.NlfftPipeline.layerStripSU2_correct",
+      "note": "Recovers the polynomial pair and terminal residual at d+1 for degree ≤ d, the conjugate-reversal identity and a positive real constant coefficient."
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Concepts.NativeNumerics.NlfftPipeline.layerStripSU2_operations",
+      "note": "The sequential stripping counter is exactly 3n²+8n at n steps. The unit is a modeled arithmetic operation."
+    },
+    {
+      "claims": [
+        "c013",
+        "c014"
+      ],
+      "fqn": "Qatlib.Concepts.NativeNumerics.NlfftPipeline.layerStripExact_of_pos",
+      "note": "A positive real first constant coefficient supplies LayerStripExact at every length."
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Concepts.NativeNumerics.NlfftPipeline.inverseNLFFTFiniteSU2_gammas",
+      "note": "Under LayerStripExact the finite inverse FFT returns the sequential gammas and their forward pair."
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Concepts.NativeNumerics.NlfftPipeline.inverseNLFFTFiniteSU2_operations",
+      "note": "Bounds the finite inverse transform counter for n ≥ 1, without any floating-point or bit-time guarantee."
     }
   ],
   "title": "Mathematical and numerical analysis of quantum signal processing",

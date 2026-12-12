@@ -760,69 +760,45 @@
       "target": "固定作者手稿的数学目标：双向无穷带 QTM 的良构等价于酉演化（Theorem A.0.12，正文 p.12 宣告，p.54-55 证明）；局部单位长度、输入对正交、左/右受限向量正交与良构的等价（Theorem 5.2.2）；幅度扰动到演化算子与 T 步状态的误差界（Theorem 3.4.1、Theorem 3.4.3、Corollary 3.4.4、Lemma 3.2.6）；可逆 TM 视为良构 QTM（Theorem 4.1.2）；符号函数 Fourier 采样的输出概率（Theorem 8.4.2）与 parity oracle 的精确恢复概率。"
     },
     "resource": {
-      "boundary": "已证：QueryCount = 1 的精确恢复与 QueryCount = 2 的两调用词，且后者对任意 workspace 成立；经典有界错误下每次 secret 成功至少 2/3 时 n ≤ T，以及确定性零错误的 n 次下界；oracle 访问显式分解为 input/label/record 三项，单次费用、k 次重复的 k 倍计费、slot 账单 ≤ steps·(三项费用和)，且 copy 程序不改写 oracle log；逐项阈值 2|Σ||Q|·ε/(24|Σ||Q|T) = ε/(12T) 与原生 card(Move×Q×A) 版本的精确换算。未证：2n+4 作为真实机器迭代步数（现仅为 nfCtrlRun 控制迹预算）；Lemma 4.2.7 的 +4 与 Lemma 4.2.9 的 +2 步精确开销；O(log T) 位精度的位数计量（只有阈值算术）；Theorem 7.0.2 的慢化；native ℓ² 上的查询/空间计费。",
+      "boundary": "The finite parity instance has an actual one-query recovery circuit, a two-call phase subword, and a classical n-query bounded-error lower bound. The Walsh control trace runs for a budget 2n+4 and returns to the initial head position. Actual full-state QTM steps at this budget, the +4/+2 primitive overhead, a transition-bit precision budget and universal slowdown remain unverified.",
       "covered_by": [
         {
-          "coverage": "generalization",
+          "coverage": "restricted",
           "file": "Qatlib/Papers/QComplexity97/XorSeparation/ParityOracleSeparationRestricted.lean",
           "fqn": "Qatlib.Papers.QComplexity97.XorSeparation.bv_one_query_recovery",
-          "note": "(n : ℕ) (k : Reg n)，结论 Run … = TensorState (Ket k) Minus ∧ QueryCount (bvOneCallCircuit n) = 1。量子侧查询计数的精确实例；比源的两调用更强，故记为推广。"
+          "note": "Parity instance, using a one-call Boolean-oracle word."
         },
         {
-          "coverage": "full",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/QComplexity97/XorSeparation/ParityOracleSeparationRestricted.lean",
           "fqn": "Qatlib.Papers.QComplexity97.XorSeparation.bv_two_query_phase",
-          "note": "(n : ℕ) (f : Reg n → Bool) (ψ : QState (Reg n × Bool))，结论 Run … = ApplyGate (TensorGate (PhaseOracle f) PauliZ) ψ ∧ QueryCount (bvTwoCallWord n) = 2。与源两次子程序调用的查询口径逐字一致。"
+          "note": "Actual two-query compute/phase/uncompute subword with exact phase semantics."
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/QComplexity97/XorSeparation/ParityBoundedErrorSeparationBern.lean",
           "fqn": "Qatlib.Papers.QComplexity97.XorSeparation.parityBoundedErrorSeparation",
-          "note": "结论 ParityBoundedErrorSeparation：对 BoolQueryTree.BoundedQueries P T 且每 secret 成功 ≥ 2/3 的 PMF 查询树给出 n ≤ T，并对 bvOneCallCircuit 给出 IsUnitaryCircuit、归一初态、QueryCount = 1、每 secret 的 {k} × Bool 测量概率 1。有界错误随机查询树模型的 n 下界与量子常数查询上界。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QComplexity97/XorSeparation/ParityOracleSeparationRestricted.lean",
-          "fqn": "Qatlib.Papers.QComplexity97.XorSeparation.parityOracleSeparationRestricted",
-          "note": "结论 ParityOracleSeparationRestricted，即 bv_one_query_recovery ∧ bv_two_query_phase ∧ bv_classical_zero_error_lower_bound 的合取。确定性零错误经典下界的 n 次口径。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QComplexity97/MachineModel/StandardOracleQtm.lean",
-          "fqn": "Qatlib.Papers.QComplexity97.MachineDefs.StandardOracleQtm.clause3_complete",
-          "note": "结论 LocalQTMFiveConditions oracleMachine ∧ (∀ r, (oracleCharge r).accesses = [.inputAccess, .labelCompare, .recordAccess] ∧ (∀ t, (oracleCharge r).fee t = t.inputFee + t.labelFee + t.recordFee)) ∧ (∀ t r k, oracleBillRepeat t (oracleCharge r) k = k * (t.inputFee + t.labelFee + t.recordFee)) ∧ (∀ w m steps ans x t, 0 ≤ 三项费用 → NativeOracleUnitMass … → oracleSlotBill … ≤ steps * (t.inputFee + t.labelFee + t.recordFee)) ∧ (∀ O k s, run copyProgram O k s).log = s.log)。给出 oracle 调用的显式计费模型与不重复计费的 copy 语义；是加载/标签/记录三项访问口径，不是单个 oracle 调用的 1 单位口径。"
+          "note": "The classical n-query necessity holds for success at least 2/3 on every secret."
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/QComplexity97/MachineModel/LocalMachineUniform.lean",
-          "fqn": "Qatlib.Papers.QComplexity97.MachineDefs.LocalMachineUniform.clause4_complete",
-          "note": "结论含 (∀ n, nfBudget n = 2 * n + 4) 与 (∀ n ≥ 1, nfCtrlRun n (nfBudget n) = (.halt, 1))。2n+4 只在控制迹层面成立，未证明为实际机器迭代步数。"
+          "fqn": "Qatlib.Papers.QComplexity97.MachineDefs.LocalMachineUniform.nfCtrlRun_halt",
+          "note": "The control/head trace halts at start cell at its 2n+4 budget for n≥1."
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QComplexity97/PrecisionModel/PerturbationComposition.lean",
-          "fqn": "Qatlib.Papers.QComplexity97.PrecisionModel.corollary_3_4_4_bound",
-          "note": "同 math 维完整类型；把每步 ε/(12T) 的幅度预算转换为 T 步状态误差 ε/4，是源的精度费用口径。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QComplexity97/PrecisionModel/OperatorAssembly.lean",
-          "fqn": "Qatlib.Papers.QComplexity97.PrecisionModel.paper_threshold",
-          "note": "(hAl : 0 < card Al) (hQ : 0 < card Qs) (hT : 0 < T)，结论 (2 * card Al * card Qs) * (ε / (24 * card Al * card Qs * T)) = ε / (12 * T)。逐项精度预算到步误差预算的精确常数换算。"
-        },
-        {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/QComplexity97/PrecisionModel/OperatorAssembly.lean",
           "fqn": "Qatlib.Papers.QComplexity97.PrecisionModel.native_threshold",
-          "note": "{Q A} [Fintype Q] [Fintype A] (hQ : 0 < card Q) (hA : 0 < card A) (hT : 0 < T)，结论 card (Move × Q × A) * (ε / (12 * card (Move × Q × A) * T)) = ε / (12 * T)。原生模型的对应阈值；因 Move 含 stay，因子为 3|Q||A|。"
+          "note": "Scalar conversion of per-transition to per-step precision."
         }
       ],
-      "rank": "B-",
-      "target": "固定原文的费用目标与计费口径：section 8.4 oracle 调用次数，即量子算法对每个 secret 精确恢复（1 次回踢可得，源构造为 2 次可逆子程序调用）对经典每次成功概率至少 2/3 时需至少 n 次调用；Theorem 8.4.1 的精确 2n+4 QTM 步与磁头回位；Lemma 4.2.7 的额外 4 步与 Lemma 4.2.9 的额外 2 步；Corollary 3.4.4 的 O(log T) 位幅度精度；Theorem 7.0.2 的 poly(T,1/ε) 慢化。费用单位：oracle 调用/访问、QTM 步、幅度位。"
+      "rank": "C",
+      "target": "Verify the §8.4 query costs and exact Walsh-machine step count, the §4.2 QTM primitive costs and the bit-precision and universal simulation budgets."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1137/s0097539796300921",

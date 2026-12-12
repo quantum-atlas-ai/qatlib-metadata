@@ -410,22 +410,8 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The only asymptotic content in Lean is the two aggregation theorems, and both take the four cost bounds as hypotheses and return the same bounds (the ∃C form is obtained by absorbing the hypothesis constants). No derivation from Lemmas 9-10, from the Lemma 24/LCU cost, or from the quoted QSVT/LCHS query counts (Theorems 1-2 of the paper) is present, so the scaling in ε, T, d, Γ is assumed rather than proved. The mesh-size laws (32) and (67) have no Lean statement, and theorem6_spatial_error only assumes δ·T ≤ ε_N. The hyperbolic gate bound in Lean carries T^{3/2} where the paper states T².",
-      "covered_by": [
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/MethodOfLines26/ParabolicBase/Source/TotalComplexity.lean",
-          "fqn": "Qatlib.Papers.MethodOfLines26.ParabolicBase.Source.theorem11_total_complexity",
-          "note": "Takes gate/Os/OvObOc/qubit bounds as hypotheses and concludes the same four bounds up to constants, with gateCount ≤ Kaa(Cv+Cb)·qT²d²Γ/(uT·ε), osQueries ≤ C·qT²dΓ/(uT·ε), ovObOcQueries ≤ C·q and qubits ≤ C(d·log(TΓ/(uT·ε)) + log log(TΓ/(uT·ε)))."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/MethodOfLines26/HyperbolicBase/Source/TotalComplexity.lean",
-          "fqn": "Qatlib.Papers.MethodOfLines26.HyperbolicBase.Source.theorem18_total_complexity",
-          "note": "Hypothesis-to-conclusion restatement with gateCount ≤ Kaa(Cv+Cb)·qT^{3/2}d^{3/2}(Γ/(uT·ε))^{1/2}, osQueries ≤ C·qT²d^{1/2}(Γ/(uT·ε))^{1/2}, ovObOcQueries ≤ C·q, qubits ≤ C·d·log(TΓ/(uT·ε)); the T^{3/2} gate exponent disagrees with the paper's T²."
-        }
-      ],
-      "rank": "C-",
+      "boundary": "两个公开总复杂度定理以前提给定的费用函数上界作常数合并。Theorem 6 的已证稳定性引理假设统一截断界及 δT≤ε_N。缺网格定标、具体 LCHS/LCU 与 Hamiltonian 模拟费用推导和成功分支放大账。原文 Theorem 18 基本门项使用 T²，现有 Lean 输入输出都使用 T^{3/2}。",
+      "rank": "D",
       "target": "Theorem 11: for the parabolic solver, Õ(q·T²d²Γ/(‖[u(x,T)]_x‖⋆·ε)) basic gates, Õ(q·T²dΓ/(‖[u(x,T)]_x‖⋆·ε)) queries to O_s, O(q) queries to O_v, O_b, O_c, and Õ(d·log(TΓ/(‖[u(x,T)]_x‖⋆ε)) + log log(‖[u₀]_x‖⋆/‖[u(x,T)]_x‖⋆) + log log(∫₀ᵀ‖[f]_x‖⋆ds/‖[u(x,T)]_x‖⋆)) qubits, with q = (‖[u₀]_x‖⋆ + ∫₀ᵀ‖[f]_x‖⋆ds)/‖[u(x,T)]_x‖⋆, Γ = max_l max{‖u⁽³⁾_{x_l}‖∞, ‖u⁽⁴⁾_{x_l}‖∞}, ε ∈ (0,1) and Ω(1) success probability with a success flag. Theorem 18: for the hyperbolic solver, Õ(q·T²d^{3/2}·(Γ/(‖[u(x,T)]_x‖⋆ε))^{1/2}) basic gates, Õ(q·T²d^{1/2}·(Γ/(‖[u(x,T)]_x‖⋆ε))^{1/2}) O_s queries, O(q) O_v/O_b/O_c queries and Õ(d·log(TΓ/(‖[u(x,T)]_x‖⋆ε))) qubits. Mesh scaling: N_l = O(√(Td/ε_N)·a_l·exp(Σ_{l′∈S₁∪S₂}|c_{l′}|a_{l′}/4)·(max{|c_l|,1}·max{‖u⁽³⁾_{x_l}‖∞,‖u⁽⁴⁾_{x_l}‖∞})^{1/2}) for Theorem 6 and the T²d analogue for Theorem 15."
     },
     "circuit": {
@@ -551,39 +537,13 @@
       "target": "arXiv:2606.03407v1 proves the analysis behind both solvers for u_t = Δu + Σ_l c_l u_{x_l} + f and u_tt = Δu + Σ_l c_l u_{x_l} - c₀²u + f on Ω = [0,a₁]×…×[0,a_d] with mixed Dirichlet/Neumann/periodic data: uniqueness of classical solutions by the energy method (Theorems 3, 12); exact boundary lifting through Coons interpolation that preserves the differential operator and moves the inhomogeneity into the source and initial data (Theorems 4, 13, eqs. 12-15); the midpoint/Neumann truncation decomposition (Lemma 5); second-order spatial error in the mean l2 norm ‖v‖⋆ = (1/N)‖v‖₂ under the mesh condition (32)/(67) (Theorems 6, 15); composite Gauss-Legendre coefficient bounds (Lemmas 7, 16) and quadrature accuracy (Lemmas 8, 17); diagonal similarity, Gram factorisation and spectral bounds for the Dirichlet, Neumann and periodic stencils (Lemmas 19-21); tensor-product block-encoding composition with its error ledger (Lemma 23); and the normalised-vector distance bound (Lemma 25)."
     },
     "resource": {
-      "boundary": "The two total-complexity theorems assume exactly the budgets they conclude, so no gate, query or qubit count is established. The quadrature lemmas provide only the LCU normalisation Σ_j c_j ≤ (3/2)·I (hence the O(q) oracle count) and assume the quadrature-accuracy hypothesis. Nothing formalises Gate(U_v), Gate(U_b), Gate(U_L), Gate(U_H), the Q_v/Q_b expressions, or the qubit counts m_v, m_b, m_L, m_H. Theorem 11's qubit hypothesis collapses the paper's two log-log terms into log log(TΓ/(uT·ε)), and Theorem 18's gate exponent is T^{3/2} instead of T².",
-      "covered_by": [
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/MethodOfLines26/ParabolicBase/Source/TotalComplexity.lean",
-          "fqn": "Qatlib.Papers.MethodOfLines26.ParabolicBase.Source.theorem11_total_complexity",
-          "note": "Conditional aggregation only: the parabolic gate, oracle and qubit budgets are hypotheses of the theorem."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/MethodOfLines26/HyperbolicBase/Source/TotalComplexity.lean",
-          "fqn": "Qatlib.Papers.MethodOfLines26.HyperbolicBase.Source.theorem18_total_complexity",
-          "note": "Same conditional pattern with the T^{3/2} gate exponent; the paper's T² gate budget is neither reproduced nor refuted."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/MethodOfLines26/ParabolicBase/Source/Quadrature.lean",
-          "fqn": "Qatlib.Papers.MethodOfLines26.ParabolicBase.Source.lemma7_quadrature_coefficients",
-          "note": "Supplies the 3/2 normalisation bound behind the O(q) oracle accounting, only under the assumed accuracy hypothesis."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/MethodOfLines26/HyperbolicBase/Source/Quadrature.lean",
-          "fqn": "Qatlib.Papers.MethodOfLines26.HyperbolicBase.Source.lemma16_quadrature_coefficients",
-          "note": "Hyperbolic counterpart of the same normalisation bound for the O(q) O_v/O_b/O_c accounting."
-        }
-      ],
-      "rank": "C-",
+      "boundary": "现有张量块编码使用乘积索引，Gauss–Legendre 引理证明特定假设下系数和。基本门、预言机调用与逻辑量子位仍未按实际电路计费，两项总复杂度声明以待证上界为前提。Theorem 11 的量子位表达式与原文的两项 log-log 项也未对齐。",
+      "rank": "D",
       "target": "Costs in the paper's units and models: basic gates from G, queries to O_s, queries to O_v/O_b/O_c, and logical qubits, for both solvers. Component budgets: Gate(U_v) and Gate(U_b) with Q_v = Q_b = O(log(cond(P)/ε)·T·Σ_l n_l N_l²/a_l²) and m_v = m_b = O(log(T‖L‖₂ + log(cond(P)/ε)) + max_l (n_l + ⌈log n_l⌉) + log d + Σ_{l∈S₁∪S₂} n_l); Gate(U_L) = O(log d·Σ_l n_l² log n_l) with m_L = max_l(n_l + ⌈log n_l⌉ + 3) + ⌈log d⌉; Gate(U_H) = O(log|S|·Σ_l n_l² log n_l) with m_H = max_l(n_l + ⌈log n_l⌉ + 2) + ⌈log|S|⌉; and the Theorem 11/Theorem 18 totals as in the asymptotic target, up to polylogarithmic factors, worst case over the algorithm and with Ω(1) success probability."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

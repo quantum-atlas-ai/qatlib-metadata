@@ -9,7 +9,8 @@
     {
       "aspects": [
         "math",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c001",
       "locator": "§II.A p.2 Fig.1 Eqs.(1)–(3)",
@@ -65,6 +66,7 @@
     },
     {
       "aspects": [
+        "asymptotic",
         "circuit",
         "resource"
       ],
@@ -90,6 +92,7 @@
     },
     {
       "aspects": [
+        "asymptotic",
         "circuit",
         "resource"
       ],
@@ -108,7 +111,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No theorem in the library states the n-scaling or the AMA and sparse variance bounds themselves; only finite-dimension identities that feed those bounds are present.",
+      "boundary": "已证平方迹重叠恒等式和跨基稀疏 Born 界，它们是源方差和样本复杂度推导的前置。尚缺 MUB 同一输出律上的 (n,ε,δ) 规模界、§IV 的编译运行时间、及指定观察量表示的实际算术费用。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -124,10 +127,10 @@
         }
       ],
       "rank": "C-",
-      "target": "Polynomial versus exponential variance in the qubit count for AMA and MUBs-sparse observables or states (Theorem 1, Theorem 2, Eqs. (11)-(14))."
+      "target": "§II–III 的方差尺度对给定精度及置信度的采样复杂度影响，以及 §IV 的 MUB 综合、系数生成和观察量后处理复杂度。"
     },
     "circuit": {
-      "boundary": "Only the d=2 Pauli frame and one concrete qubit channel instance have finite semantics; prime-power MUB construction and the cited H/S/CZ schedules are not formalized.",
+      "boundary": "d=2 时已有 Pauli 基变换与实际测量支路的 Kraus 语义，并证均匀基编号与结果的联合 Born 质量。一般 n 的 H/S/CZ 门序、带偏设置抽样及与具体原文 frame 的接口仍缺。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -140,13 +143,25 @@
           "file": "Qatlib/Papers/MUBShadowWC23/PrintedInverse.lean",
           "fqn": "Qatlib.Papers.MUBShadowWC23.PrintedInverse.qubit_forward_fixed",
           "note": "A concrete qubit frame and bias instantiate the forward channel used by the procedure."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/PauliClifford/ExactRank/MeasuredPauliShadows.lean",
+          "fqn": "Qatlib.Concepts.PauliClifford.ExactRank.pauli_axis_actual_leaf",
+          "note": "对三个 Pauli 轴的实际读出词，给定支路记录和 Kraus 投影。词包含终端逆旋转，测量边际相同。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/PauliClifford/ExactRank/MeasuredPauliShadows.lean",
+          "fqn": "Qatlib.Concepts.PauliClifford.ExactRank.pauli_record_kraus_and_mass",
+          "note": "均匀单比特 Pauli 轴的实际联合质量为 (1/3)tr(P_jkρ)。"
         }
       ],
       "rank": "C-",
       "target": "The 2^n+1 MUB settings, the H/S/CZ synthesis with O(n^3) time and at most (n^2+7n)/2 elementary gates per nontrivial setting, and the sampling and measurement procedure."
     },
     "math": {
-      "boundary": "The uniform law (A1)-(A11), the full favored-basis inverse (A14), the trace-overlap sum and the Proposition 1 crossing bound are formalized under the frame assumptions. General MUB construction, the Theorem 1 and Theorem 2 variance bounds, and concentration remain open; three formula boundaries have explicit finite evidence.",
+      "boundary": "完整投影 frame 下的均匀和带偏反演、平方迹重叠和跨基稀疏 Born 界已经形式化，并有公式勘误的具体证据。AMA 和稀疏族的 Theorems 1/2 及由方差到样本置信度的完整保证仍缺。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -197,11 +212,11 @@
           "note": "The qubit Pauli example gives second moment 3 while the squared trace is zero."
         }
       ],
-      "rank": "B-",
+      "rank": "C",
       "target": "Reconstruction channels for uniform and biased MUB sampling, their inverses, the trace-overlap identity, the sparse Born bound, and the finite boundaries recorded in the errata."
     },
     "resource": {
-      "boundary": "Only a one-shot Bernoulli indicator variance bound and a concrete qubit variance value are formalized; sampling confidence, median-of-means and general observable post-processing costs remain open.",
+      "boundary": "已证给定 K×L 记录上的精确 KL 次打分和至多 K² 次比较，另有单次 Bernoulli 和单比特方差证据。打分中的观察量收缩、一般 n 的实际 gate 账本与指定置信度所需的拷贝数仍待证明。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -214,6 +229,12 @@
           "file": "Qatlib/Papers/MUBShadowWC23/PauliExample.lean",
           "fqn": "Qatlib.Papers.MUBShadowWC23.PauliExample.qubit_z_variance",
           "note": "Exact variance 3 for the maximally mixed qubit and the traceless Pauli Z."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/FiniteEnsembleShadows.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.ensembleMedianOfMeansCounted_spec",
+          "note": "对给定 K×L 记录等价于 medianOfMeans，使用 KL 次得分求值与至多 K² 次比较。"
         }
       ],
       "rank": "C-",
@@ -221,7 +242,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -863,6 +884,27 @@
         "c002"
       ],
       "fqn": "Qatlib.Papers.MUBShadowWC23.UniformChannel.same_basis_atom"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.PauliClifford.ExactRank.pauli_axis_actual_leaf",
+      "note": "单比特测量支路。"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.PauliClifford.ExactRank.pauli_record_kraus_and_mass",
+      "note": "单比特均匀记录的 Born 质量。"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.ensembleMedianOfMeansCounted_spec",
+      "note": "Fig. 1 的 median-of-means 聚合后端。"
     }
   ],
   "title": "Classical Shadow Tomography with Mutually Unbiased Bases",

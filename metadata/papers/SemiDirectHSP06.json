@@ -146,17 +146,68 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Confirmed target: the source states 'total time complexity is O((r log p)^2)' (Appendix, p.5, after Eq. (A.29)) and 'efficient quantum algorithm' with polynomial-in-log|G| meaning (Section I, p.1). No Lean statement of any complexity bound, cost model, or even a formalization of log|G| for these groups exists; the public tree contains only group-theoretic and arithmetic results. Direct proof of this dimension has not started, so D rather than C.",
-      "rank": "D",
-      "target": "Theorem 1's 'efficient' claim, i.e. a time bound polynomial in log|G|, and the Appendix's explicit total running time O((r log p)^2) for Z_{2p^r} semidirect Z_p. Scale variables p, r and the number n of prime factors of N; model is a quantum circuit plus classical post-processing."
+      "boundary": "仅限 p. 5 求 H′=H∩⟨x⟩ 的阿贝尔采样阶段。对 A=ℤ/(2p^r)，正确字符核表与隐藏预言机下，k′+⌈log₂|A|⌉ 条记录可把失败率控制到 2⁻ᵏ′。没有高效表解码、CRT 成本、附录常数重复证明或总时间界。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/BackendAudit/CharacterTableRecoveryProbability.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.BackendAudit.character_table_actual_subgroup_recovery_probability",
+          "note": "限求 H′ 的循环群采样，正确字符表下的成功下界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/BackendAudit/CharacterTableRecoveryProbability.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.BackendAudit.character_table_computed_sample_budget",
+          "note": "只取 A=⟨x⟩ 的采样数，未证明读表时间达标。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/Distinguisher/HiddenSubgroupRepetition.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.hiddenSubgroupFreshSchedule_resources",
+          "note": "求 H′ 时各独立样本所需的派生查询。"
+        }
+      ],
+      "rank": "C-",
+      "target": "证明总体时间为 poly(log |G|)，附录对 ℤ/(2p^r)⋊ℤ/p 的总时间为 O((r log p)²)。"
     },
     "circuit": {
-      "boundary": "Applicable target confirmed from the fixed text (Eq. (A.23)-(A.29) and the two case analyses). The Lean development contains no state, measurement, Fourier transform or register semantics for this procedure; only the group presentation and subgroup classification used by it. The paper does not decompose F_p into elementary gates, so even a full formalization would stop at the register level. Direct proof not started: D.",
-      "rank": "D",
-      "target": "The explicit register procedure of Appendix 2 (p.5): prepare p^{-1} sum_{a,b} |a>|b>|f(x^{a 2^t p^{s-1}} y^b)>; measure the third register; apply F_p (x) F_p to the first two registers; measure c-tilde and d-tilde; treat c-tilde = 0 as failure, else compute h-tilde = -c-tilde^{p-2} d-tilde mod p. Appendix 3 analyses the two branches H = <x^{2^t p^s}, x^{h 2^t p^{s-1}} y> and H = <x^{2^t p^s}>."
+      "boundary": "共享层有素数对均匀准备、正相位乘积字符及给定隐藏条件下的单次采样语义。论文层命题 6 给 (A.27) 的群包含。缺实际标签函数的精确纤维、先测后丢弃的对应、两分支分布与判决。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/CfOrder/PrimeOrderDlogSampling.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.CfOrder.primeDlogSamplingPrepare_prepares",
+          "note": "(A.23) 的前两寄存器均匀态。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/CfOrder/PrimeOrderDlogSampling.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.CfOrder.prime_dlog_actual_character_dot_product",
+          "note": "(A.24) 的双坐标相位。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/BackendAudit/CountedCharacterTableDecoder.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.BackendAudit.character_table_actual_preparation_and_resource_bridge",
+          "note": "给定标签编码及均匀准备时的查询、变换及宏计数。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/Distinguisher/HiddenSubgroupSampling.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.marginalProbLeft_hiddenSubgroupSampling_singleton",
+          "note": "需补两分支隐藏条件和测量对应。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SemiDirectHSP06/MainResults/Proposition6GeneratedInclusion.lean",
+          "fqn": "Qatlib.Papers.SemiDirectHSP06.MainResults.proposition6_generated_inclusion"
+        }
+      ],
+      "rank": "C",
+      "target": "在 ℤ/p×ℤ/p 上均匀准备，写入 f(x^(a·2^t p^(s−1))y^b)，读出标签后做 Fₚ⊗Fₚ，测 c、d 并解码。"
     },
     "math": {
-      "boundary": "The structural core is essentially complete: `lemma1_componentwise`, `lemma2_factor_decomposition`, `lemma3_coprime_product`, `proposition1_unit_order`, `proposition3_presentation`, `proposition5_subgroup_classification`, `proposition6_generated_inclusion` are full statements on the source hypotheses; `proposition2_automorphism_iso` covers the consistent 1<=i,j<=p-1 range and drops the source's i=0 case (recorded as erratum). Still open: `proposition4_cyclic_subgroup` proves only that zpowers of the composite generator is its bounded power set, not the source's explicit element list x^{ai}y^{bi} with the two exponent ranges and the resulting cardinality; `theorem1_main_reduction` keeps h1/h2 as hypotheses, so no derivation of them from the factorization N = prod p_j^{r_j} and p not dividing p_j-1, and no multi-factor CRT assembly; the Appendix algorithm's state, output distribution and success probability 1 - (2^k p - p + 1)/p^k are not formalized at all. Hence the dimension is not B: the paper's algorithmic correctness/success claim has no proof yet, although its classification prerequisites are closed.",
+      "boundary": "已有单素幂平凡作用、两因子分离和互素积子群分解。主归约仍假设 CRT 下两条作用条件。附录有受限自同构同构、幂集、子群分类和生成元包含。缺一般多因子组装、显式元素表、测量分布和成功概率。",
       "covered_by": [
         {
           "coverage": "full",
@@ -216,26 +267,51 @@
           "coverage": "restricted",
           "file": "Qatlib/Papers/SemiDirectHSP06/MainResults/Theorem1MainReduction.lean",
           "fqn": "Qatlib.Papers.SemiDirectHSP06.MainResults.theorem1_main_reduction",
-          "note": "Theorem 1, Eq. (9) (p.2). Type: `{M pk p : N} (_hp : p.Prime) (hcop : Nat.Coprime pk M) (phi : Multiplicative (ZMod p) ->* MulAut (Multiplicative (ZMod (pk * M)))) (h1 : forall g a, (MulAut.congr (crtMulEquiv hcop)) (phi g) (a, 1) = (a, 1)) (h2 : forall g b, ((MulAut.congr (crtMulEquiv hcop)) (phi g) (1, b)).1 = 1) : exists psi, Nonempty (SemidirectProduct (Multiplicative (ZMod (pk * M))) (Multiplicative (ZMod p)) phi =* (Multiplicative (ZMod M) x SemidirectProduct (Multiplicative (ZMod pk)) (Multiplicative (ZMod p)) psi))`. h1/h2 are external hypotheses: no derivation from N = prod p_j^{r_j}, no assembly of several prime-power factors, and no quantum algorithm."
+          "note": "已假设两条 CRT 作用条件，仅为群同构层归约。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/SemiDirectHSP06/MainResults/Theorem1TrivialAction.lean",
           "fqn": "Qatlib.Papers.SemiDirectHSP06.MainResults.theorem1_cyclic_factor_action_trivial",
           "note": "Arithmetic input for h2. Type: `{p q r : N} (hp : p.Prime) (hq : q.Prime) (hpq : p != q) (hr : 0 < r) (hq1 : not p | q - 1) (phi : Multiplicative (ZMod p) ->* MulAut (Multiplicative (ZMod (q ^ r)))) : phi = 1`. Supplies the trivial-action fact per prime-power factor, but not its packaging into the multi-factor CRT hypotheses h1/h2."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SemiDirectHSP06/MainResults/Theorem1TrivialAction.lean",
+          "fqn": "Qatlib.Papers.SemiDirectHSP06.MainResults.theorem1_cyclic_factor_split"
         }
       ],
-      "rank": "C+",
-      "target": "Theorem 1's HSP reduction and the Appendix algorithm's correctness and success probability: for N = prod_j p_j^{r_j} with p not dividing p_j-1, every hidden subgroup H of Z_N semidirect_phi Z_p splits as H_1 x H_2 (Lemma 3) with H_2 inside one p_k-factor Z_{p_k^{r_k}} semidirect_psi Z_p (Lemma 1-2, Eq. (7)-(9)), and the Appendix procedure recovers h with probability 1 - (2^k p - p + 1)/p^k."
+      "rank": "C",
+      "target": "由 N 的给定分解和 p∤(pⱼ−1) 归约 HSP，并证明附录的两种隐藏子群判决与 k 次成功率。"
     },
     "resource": {
-      "boundary": "The source gives only the repetition budget k = Theta(1) and the asymptotic total time, with no explicit gate or query count for a single run (the eigenspace/measurement cost is left at the F_p level). The Lean tree has no counter, query ledger, probability-of-success theorem, or circuit-size accounting for this algorithm, so the applicable budget has no proof: D. The asymptotic growth statement is registered separately in the asymptotic dimension; this entry records the per-run/repetition accounting target.",
-      "rank": "D",
-      "target": "Per-run and repeated cost in the source's units: one oracle query and two F_p transforms per run; k = Theta(1) independent repetitions; success probability 1 - (2^k p - p + 1)/p^k used to choose the constant k; total time O((r log p)^2)."
+      "boundary": "对素数对字符及任意准备矩阵，重复 m 次表采样词恰有 m 次加法查询和 2m 个宏门，宏门为均匀制备和整体乘积 Fourier。缺实际标签构造与换算、刷新测量、两个单坐标变换的分解、求 t、s 及 k 的选取。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/CfOrder/PrimeOrderDlogSampling.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.CfOrder.prime_dlog_sampling_actual_query_macro_ledger",
+          "note": "只计素数对采样词的重复，单次门为制备和联合 Fourier。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/CfOrder/PrimeOrderDlogSampling.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.CfOrder.prime_dlog_actual_character_dot_product",
+          "note": "(A.24) 的双坐标相位。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/BackendAudit/CountedCharacterTableDecoder.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.BackendAudit.character_table_actual_preparation_and_resource_bridge",
+          "note": "给定标签编码及均匀准备时的查询、变换及宏计数。"
+        }
+      ],
+      "rank": "C",
+      "target": "对每轮一次函数求值及两个坐标 Fourier 变换计费，证明常数 k 轮的成功预算，另计预处理。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -977,7 +1053,8 @@
       "claims": [
         "c004"
       ],
-      "fqn": "Qatlib.Papers.SemiDirectHSP06.MainResults.theorem1_main_reduction"
+      "fqn": "Qatlib.Papers.SemiDirectHSP06.MainResults.theorem1_main_reduction",
+      "note": "已假设两条 CRT 作用条件，仅为群同构层归约。"
     },
     {
       "claims": [
@@ -1002,6 +1079,62 @@
         "c006"
       ],
       "fqn": "Qatlib.Papers.SemiDirectHSP06.MainResults.zpowers_pow_eq_zpowers"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.BackendAudit.character_table_actual_subgroup_recovery_probability",
+      "note": "限求 H′ 的循环群采样，正确字符表下的成功下界。"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.BackendAudit.character_table_computed_sample_budget",
+      "note": "只取 A=⟨x⟩ 的采样数，未证明读表时间达标。"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.hiddenSubgroupFreshSchedule_resources",
+      "note": "求 H′ 时各独立样本所需的派生查询。"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.CfOrder.primeDlogSamplingPrepare_prepares",
+      "note": "(A.23) 的前两寄存器均匀态。"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.CfOrder.prime_dlog_actual_character_dot_product",
+      "note": "(A.24) 的双坐标相位。"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.BackendAudit.character_table_actual_preparation_and_resource_bridge",
+      "note": "给定标签编码及均匀准备时的查询、变换及宏计数。"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.marginalProbLeft_hiddenSubgroupSampling_singleton",
+      "note": "需补两分支隐藏条件和测量对应。"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.CfOrder.prime_dlog_sampling_actual_query_macro_ledger",
+      "note": "只计素数对采样词的重复，单次门为制备和联合 Fourier。"
     }
   ],
   "title": "Notes on the hidden subgroup problem on some semi-direct product groups",

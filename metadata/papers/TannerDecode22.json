@@ -32,8 +32,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c004",
       "locator": "§2.2, Eq. (3), PDF p. 8",
@@ -50,8 +49,6 @@
     {
       "aspects": [
         "math",
-        "asymptotic",
-        "circuit",
         "resource"
       ],
       "id": "c006",
@@ -68,8 +65,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c008",
       "locator": "Theorem 6 and following remark, §2.7, PDF p. 12",
@@ -109,8 +105,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c013",
       "locator": "Theorems 1 and 9, §§1, 3, PDF pp. 4, 13–14",
@@ -244,18 +239,27 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Choose degree sufficiently large for the proof, then fix it for the scaling in n. Verify the local update worklist and parallel round assumptions.",
+      "boundary": "The shared mismatch lemma controls Hamming weight. It does not count processing work or construct the worklist or parallel schedule. Constant rate and linear distance are coded-family properties covered under mathematics.",
+      "covered_by": [],
       "rank": "D",
-      "target": "Prove constant rate, linear distance, and linear sequential work and logarithmic parallel time at fixed degree and inner codes."
+      "target": "Prove O(n) sequential work and O(log n) parallel rounds for the exact-syndrome decoder at fixed degree and fixed inner codes."
     },
     "circuit": {
       "rank": "not_applicable",
       "reason": "The complete source presents algebraic stabilizers and classical correction algorithms with perfect syndrome input. It provides no ordered quantum implementation of syndrome extraction, encoding, or recovery."
     },
     "math": {
-      "boundary": "Preserve adversarial Pauli errors, not a stochastic or circuit-level threshold. The stated distance constant and the correction radii depend on a proof repair.",
-      "rank": "D",
-      "target": "Verify the four-corner incidence and CSS model, random product expansion as cited, logical distance, and the sequential and parallel exact-syndrome decoding guarantees."
+      "boundary": "For two finite families with one owner per symbol in each family, local minimum-weight representatives yield the 4|e| mismatch bound of Lemma 17 after taking the families to be V01 and V10. The source syndrome adapter, row/column decomposition norm, corrected distance constant, and the decoder convergence, output coset and radii remain open.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QCodeDecoding22/MainResults/MismatchBudget.lean",
+          "fqn": "Qatlib.Papers.QCodeDecoding22.exists_local_representatives_mismatch_le",
+          "note": "Proves the first inequality of Lemma 17 in an abstract owner/check model for two disjoint local-view families. The source incidence and product-expansion bound on the four-part norm are separate."
+        }
+      ],
+      "rank": "C",
+      "target": "Verify the four-corner square-incidence CSS construction, its rate and distance, and the exact-syndrome sequential and parallel decoding guarantees, with the cited product-expansion input."
     },
     "resource": {
       "boundary": "Keep constant-degree local work and scheduling assumptions explicit. Counts apply to the same decoder and omit unspecified quantum gates.",
@@ -264,15 +268,15 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1109/tit.2023.3267945",
   "errata": [
     {
       "assessment": {
-        "basis": "Derived from the fixed metadata statement of c013, whose content records Lemma 8 as δ²κn/(512Δ²), the averaging step as |x| ≥ κΔ‖x‖/2 and the resulting denominator 1024Δ. The arithmetic is independently checked here: (δ²κn/(512Δ²))·(κΔ/2) = δ²κ²n/(1024Δ), which is four times smaller than δ²κ²n/(256Δ). The original PDF text is not available offline, so the finding is recorded as documented rather than confirmed.",
-        "status": "documented"
+        "basis": "In the SHA-256-matched v3 source, Lemma 8 supplies δ²κn/(512Δ²) and the averaging step on p. 14 multiplies by κΔ/2. Their product has denominator 1024Δ. This verifies the gap in the displayed argument. Eq. (1) on p. 4 is the product-expansion hypothesis.",
+        "status": "confirmed"
       },
       "claims": [
         "c013"
@@ -288,9 +292,9 @@
           "https://arxiv.org/pdf/2208.05537v3",
           "https://doi.org/10.1109/TIT.2023.3267945"
         ],
-        "locator": "Section 1 and Section 3, Theorems 1 and 9, Lemma 8, Eq. (1), PDF pp. 4, 13-14"
+        "locator": "Fixed v3 PDF pp. 4, 13–14, Theorems 1 and 9, Lemma 8, and the displayed averaging step in the proof of Theorem 9"
       },
-      "summary": "Theorems 1 and 9 and Eq. (1) state a minimum distance at least δ²κ²n/(256Δ), but Lemma 8 supplies the four-part-norm bound δ²κn/(512Δ²) and the displayed averaging step |x| ≥ κΔ‖x‖/2; their product is δ²κ²n/(1024Δ), a factor 4 below the stated constant. As printed, the constant in the main distance theorem is not supported by the displayed argument (either Theorem 1 or Lemma 8 needs a corrected constant)."
+      "summary": "Theorems 1 and 9 state d_min ≥ δ²κ²n/(256Δ). The displayed deduction combines Lemma 8 with |x| ≥ (κΔ/2)‖x‖ and yields only d_min ≥ δ²κ²n/(1024Δ). The stronger constant requires a separately justified estimate."
     }
   ],
   "id": "TannerDecode22",
@@ -514,7 +518,16 @@
   },
   "summary": "Problem. Asymptotically good quantum low-density parity-check codes promise constant-rate, linear-distance quantum memory, but they are useful only with decoders that correct adversarial errors of weight linear in the block length, ideally in highly parallel logarithmic time. The paper supplies such decoders for quantum Tanner codes and shows how the same procedure transfers to expander lifted-product codes.\n\nMethods. The code is built on a left-right Cayley square complex: four vertex classes V00, V01, V10, V11 carry left A-edges and right B-edges, qubits are indexed by squares, and local checks are tensor codewords of CA (x) CB on V0 and of the dual tensor code on V1; shared rows and columns make the two check families commute, yielding a CSS code with rate at least (1-2rho)^2 and constant check weight. The analysis combines the bipartite expander mixing lemma for Ramanujan complexes with kappa-robustness of random tensor codes. A mismatch vector is written as Z = C0 + R0 + C1 + R1, and the decoder searches for local dual-tensor increments that reduce its weight; minimal-norm decompositions and clustering of active vertices control the process.\n\nResults. For large constant degree Delta, the minimum distance is at least delta^2 kappa^2 n/(256 Delta), matching the n/Delta upper bound up to constants and improving on earlier bounds. The sequential greedy decoder (Algorithm 1) corrects every error of weight below about 2^-11 min(epsilon^3/16, kappa)(1-epsilon) delta^2 kappa^2 n/Delta using O(n) local operations, while the parallel decoder (Algorithm 3), with four ordered substeps per round over disjoint neighborhoods, corrects errors below 2^-12 min(epsilon^3/16, kappa) delta^2 kappa^2 n/Delta in a logarithmic number of rounds. Both guarantees assume exact syndrome information and fixed local codes and degree; numerical constants are not optimized.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c014",
+        "c020"
+      ],
+      "fqn": "Qatlib.Papers.QCodeDecoding22.exists_local_representatives_mismatch_le",
+      "note": "Supplies minimum local representatives and the |Z| ≤ 4|e| part of Lemma 17 given two owner partitions and the local check functions."
+    }
+  ],
   "title": "Decoding quantum Tanner codes",
   "venue": "IEEE Transactions on Information Theory",
   "year": "2022"

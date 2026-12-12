@@ -222,12 +222,13 @@
     {
       "aspects": [
         "math",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c023",
       "kind": "proposition",
-      "locator": "Proposition 17",
-      "statement": "Proposition 17. Consider the unitary U acting on |ψa⟩|0⟩ as\nU|ˆ0⟩|0⟩ =|ˆ0⟩\n(\nu|0⟩ +\n√\n1−u2|1⟩\n)\nwith u =\n√\nω⊥\n(1−ω⊥)(q− 1)\nU|ˆα⟩|0⟩ =|ˆα⟩|0⟩ ∀α∈ F∗\nq\nWith our choice of function f , the above unambiguous state discrimination quantum measu rement\ncan be done by applying U on|ψα⟩|0⟩ and and then measuring the output state in the computational"
+      "locator": "Proposition 17 and proof, arXiv:2310.20651v1, PDF pp. 30–31",
+      "statement": "For the q-ary noise state, the unitary fixes the nonzero Fourier components with flag |0⟩ and rotates the zero Fourier component to u|0⟩+√(1−u²)|1⟩, where u=√(ω⊥/((1−ω⊥)(q−1))). Measuring the output in the computational basis returns the input symbol when the flag is zero and Fail otherwise. The proof uses one flag qubit and two Fourier transforms and gives time O(polylog q)."
     },
     {
       "aspects": [
@@ -431,9 +432,9 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "仅形式化了结论词汇：ExpSmall（f ≤ 2^{−c n} 最终成立）、OmegaOne、TendsToZero（o(1)）与 EventuallyAtLeast（成功概率阈值）。没有任何 QDP 算法、运行时间函数或成功概率定理，也没有 QDP 谓词，故 time poly(n) 目标无法陈述。判 D+ 而非 D：目标已确认且结论谓词就位；判 D+ 而非 C：不存在已证明的部分结论。",
-      "rank": "D+",
-      "target": "Thm 1/2/4：R ∈ [0,1] 且 p < (R/2)^⊥（二元）或 p < ((q−1)R/q)^⊥（一般 q）时，存在量子算法在 time poly(n) 内以 1−2^{−Ω(n)} 概率解 QDP；Thm 6：q·ω^⊥/(q−1) > R 时在 time poly(n, log q) 内解 QDP；Thm 8/Prop 24：同一归约链在 poly(n, log q) 时间内解 SCP 且成功概率 Θ(1)；Thm 3/7 在 n→∞、q = Ω(1) 下给出 PGM 成功概率 Ω(1) 与 o(1) 的阈值二分。规模变量为码长 n 与域大小 q，计算模型为原文的量子多项式时间算法，原文没有给出线路深度或门数模型。"
+      "boundary": "The public library defines asymptotic probability predicates. It provides no decoding process with an associated time function, no derivation of the polynomial time bound, and no end-to-end success theorem.",
+      "rank": "D",
+      "target": "Theorems 1, 2 and 4 give polynomial-time binary or q-ary quantum decoding with exponentially small failure. Theorem 6 gives time polynomial in n and log q, and the Regev reduction (Theorem 8 and Proposition 24) gives polynomial time at constant success in the stated regime."
     },
     "circuit": {
       "boundary": "已有移位、相位与 Fourier 变换的交换关系、Fourier 等距性及一步经典重构。寄存器级测量、受控转动、擦除、门级组合和实现费用仍待形式化；现有声明都是振幅函数层面的恒等式，未给出酉矩阵或线路语义。",
@@ -552,12 +553,13 @@
       "target": "原文的数学层目标：在有限域 F_q（q = |𝔽| ≥ 2）、码长 n 与常数率 R = k/n 下定义 QDP(q,n,k,ω) 及其 Bernoulli 噪声态 |ψ_c⟩ = ∑_e √f(e)|c+e⟩；证明二态与 q 元 USD 的精确成功概率（Prop 1/2/3/7/16/17）；字符与 QFT 的代数恒等式（Prop 9/10/11、Lemma 3/4）；生成矩阵满秩与 puncture 重构（Prop 4/5/Lemma 2）；PGM 判别概率分析（Prop 18/19/22/23、Thm 3/7）；Tractability 阈值 (δ_min(1−R))^⊥ 的二分判据（Thm 3/7）以及 QDP→SCP 的 Regev 归约（Thm 8、Prop 24）。概率在随机 G 与 Bernoulli 噪声上计，渐近量以 n→∞、q = Ω(1) 计。"
     },
     "resource": {
-      "rank": "not_applicable",
-      "reason": "全文没有以查询次数、逻辑门数、样本数、工作空间或通信量为单位给出任何精确计数或预算。Thm 1/2/4/6/8 与 Prop 24 只声明 time poly(n) / poly(n, log q) 与成功概率 1−2^{−Ω(n)}、1−o(1)、Θ(1)，属渐近时间与正确性，已计入 asymptotic 与 math 维；p.30-31 的 O(polylog q) 是 U 的实现时间估计，不是门数或量子位计数；§2.2.3 的 Θ(√n) 次重复属于转述的 Prange 变体背景结论，不是本文算法或协议的费用；输入为单份 |ψ_c⟩，没有 oracle 调用需要计费。故按原文计费口径整维不适用。"
+      "boundary": "The public Fourier lemmas give coefficient identities. The unitary on the data and flag registers, the final measurement, and a count derived from the resulting sequence remain open.",
+      "rank": "D",
+      "target": "Proposition 17, pp. 30–31, uses one explicit flag qubit and two Fourier transformations for the q-ary USD measurement. The flag and Fourier-transform counts are at register and macro-operation level."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [

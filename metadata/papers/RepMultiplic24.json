@@ -200,92 +200,135 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "取 B- 而非 B 的理由：定理 1/3 的阶数与常数（33(H+R+D)(dα/dβ)²、33(G+R)(...)²）已证，Lemma 6 给出 ∃ c>0, ∀ s : KroneckerShot n, s.perShot ≤ c*n^4，Lemma 7 给出 99 n^{2k+4}，Cor 1 给出 32(k! n^k/d_α)²+1——阶数与原文一致。缺口是整条 Kostka 线的多项式上界：Theorem 2（d_ν ≤ poly(n) 时经典 poly(n) 时间）与 Lemma 4 没有任何 Lean 源，而这是论文三条主结果之一；此外 Lemma 6/7 的 n^4 依赖被引用的 S_n-QFT 编译界 [23]，Lean 以 KroneckerShot.qft_le : qftGates ≤ n^4 等结构字段承载，未独立核验；Theorem 1/3 的复杂度只在给定线路规模下成立，未证明存在这些线路。",
+      "boundary": "在正重数和给定概率律下有显式样本上界，输入各项费用 ≤n⁴ 可推出每次 ≤3n⁴、总计 ≤99n^(2k+4)。诱导估计将 |G| 和 G-QFT 门数合用 G，不能自由独立变化。未证明一般测量律、实际门实现或 Kostka 时间，故主要复杂度范围未达到 B。",
       "covered_by": [
         {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RepMultiplic24/MainResults/Theorem1Restriction.lean",
           "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.theorem1_restriction"
         },
         {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RepMultiplic24/MainResults/Theorem3Induction.lean",
           "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.theorem3_induction"
         },
         {
-          "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.lemma6_gate_bound"
-        },
-        {
-          "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.lemma7_kronecker_gates"
-        },
-        {
-          "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.corollary1_kronecker_poly"
-        }
-      ],
-      "rank": "B-",
-      "target": "以线路规模参数与分区规模为变量的成长率：O((ℋ+ℛ+𝒟)(d_α/d_β)²)（Theorem 1）、O((𝒢+ℛ)(d_β|G|/d_α|H|)²)（Theorem 3）、每次 shot 的 O(n^4)（Lemma 6）、总门数 O(n^{2k+4})（Lemma 7）、Kronecker 与 Kostka 侧的 O(poly(n)) 时间（Corollary 1、Theorem 2、Lemma 4）。计费模型为基本门，shot 之间独立；Kostka 侧按 unary 输入与 Turing 机时间。"
-    },
-    "circuit": {
-      "boundary": "已验证范围：仓库既无 S_n（或一般有限群）不可约表示、限制/诱导、特征标，也无任何门词、寄存器或测量语义；RestrictionShotCost/InductionShotCost/KroneckerShot 只保留三个 ℕ 规模字段。上述线路一条也未陈述，故该维直接证明尚未开始。",
-      "covered_by": [],
-      "rank": "D",
-      "target": "原文实际构造的采样线路与编译：Algorithm 1 / Fig. 1 的 restriction 采样（准备 ρ_G^α = U(|α⟩⟨α| ⊗ I_{dα} ⊗ I_{dα})U†，Eq. (8)；作用 H-QFT；受控正则表示作用；测量 H-irrep 标签 β），Theorem 3 的 induction 版本（准备 ρ_H^β 后作用 G-QFT 并测量 G-irrep 标签 α），Corollary 1 / Lemma 6 的 Kronecker 线路（两次 S_n-QFT + 态准备 + 受控正则作用）以及 S_n-QFT 本身的门编译。目标是在给定 irrep 标签输入上线路输出分布的语义（Eq. (10) p = mult·d_β/d_α，Eq. (17) p = mult·|H|d_α/(|G|d_β)）。"
-    },
-    "math": {
-      "boundary": "已达 B- 之上但未到 B：Proposition 1 与 Lemma 5 在各自模型内完整证明（proposition1_bijection、lemma5_dimension_bound 及 sharp 版），估计引擎（Chebyshev + 取整）也完整（shot_estimation_bound、shots_constant_probability、lemma2_shots）。核心仍有四处缺口：(1) Eq. (10)/(17) 的单次测量概率 p = mult·d_β/d_α（resp. mult·|H|d_α/(|G|d_β)）在 Lean 中是 restrictionProb/inductionProb 的定义，未从限制/诱导表示的重数推出，Theorem 1/3/Cor 1/Lemma 7 均以它为模型输入；(2) Theorem 2 与 Lemma 4（d_ν ≤ poly(n) 时的经典多项式时间 Kostka）没有任何 Lean 源；(3) hookDim 以 hook-length 公式为定义（ℚ 值），未连接到 S_n 不可约维数或 SYT 计数，Lemma 5 覆盖的是公式推导而非 d_μ 的表示论对象；(4) Lemma 6 的 n^4 与态准备界以结构字段承载引用界。取整边界用 ε/4 而非原文 ε/2，只改常数。",
-      "covered_by": [
-        {
-          "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.proposition1_bijection"
-        },
-        {
-          "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.lemma5_dimension_bound_sharp"
-        },
-        {
-          "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.lemma5_dimension_bound"
-        },
-        {
-          "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.shot_estimation_bound"
-        },
-        {
-          "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.lemma2_shots"
-        },
-        {
-          "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.theorem1_restriction"
-        },
-        {
-          "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.theorem3_induction"
-        },
-        {
-          "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.corollary1_kronecker_poly"
-        },
-        {
-          "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.lemma7_kronecker_gates"
-        }
-      ],
-      "rank": "C+",
-      "target": "算法正确性：给定 irrep 标签 (α,β)，以 O((d_α/d_β)²) 次测量以常数概率恢复 mult(r_H^β, r_G^α↓_H^G)（Theorem 1、Lemma 2），以及其诱导版本（Theorem 3）、Kronecker 侧的 Corollary 1 与 Lemma 7；经典 Kostka 多项式时间（Theorem 2、Lemma 4）；SYT(λ) 与 Yamanouchi 词的双射（Proposition 1）；维数界 d_μ ≤ k! n^k/d_α（Lemma 5）。概率口径为常数成功概率，输入为 unary 分区。"
-    },
-    "resource": {
-      "boundary": "取 B 的理由：四类计数都有实际声明且带显式常数——lemma2_shots（33(dα/dβ)²）、theorem1_restriction（总门数 33(H+R+D)(dα/dβ)²）、lemma6_per_shot_gates（3n^4）、lemma7_kronecker_gates（99n^{2k+4}）、corollary1_kronecker_poly（32(...)²+1）。缺口：每次 shot 的三个组成部分门数是结构字段给定的预算（qft≤n^4 等），不是从实际门词计数；测量与经典后处理费用、S_n-QFT 的精确常数、以及 shot 之间的独立副本假设都未进入账本；Theorem 2/Lemma 4 所需的经典时间预算完全没有。",
-      "covered_by": [
-        {
-          "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.lemma2_shots"
-        },
-        {
-          "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.theorem1_restriction"
-        },
-        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RepMultiplic24/MainResults/Lemma6GateCount.lean",
           "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.lemma6_per_shot_gates"
         },
         {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RepMultiplic24/MainResults/Lemma7KroneckerGates.lean",
           "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.lemma7_kronecker_gates"
         },
         {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RepMultiplic24/MainResults/Corollary1Kronecker.lean",
           "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.corollary1_kronecker_poly"
         }
       ],
-      "rank": "B",
-      "target": "按原文单位的费用：shot 数 O((d_α/d_β)²)（Lemma 2）、O((d_β|G|/d_α|H|)²)（Theorem 3）；每次 shot 的门数（H-QFT + 态准备 + 受控正则作用，或两次 S_n-QFT + 态准备 + 受控作用）；O(n^4) 每次 shot（Lemma 6）、O(n^{2k+4}) 总门数（Lemma 7）、32(k! n^k/d_α)²+1 次 shot（Corollary 1）。成功概率口径为 ≥1/2（原文为常数概率）。"
+      "rank": "C",
+      "target": "按 QFT 门数、态制备与受控作用规模、表示维数及群阶给出两类量子上界，核对 Kronecker 的 O(n⁴) 及 O(n^(2k+4)) 和 unary Kostka 多项式时间。"
+    },
+    "circuit": {
+      "boundary": "16 条同维绑定均为数值预算投影、算术或在定义好的 Bernoulli 律上的估计。未证明制备、受控作用或嵌入后的实际标签测量。共享层能给纯陪集态的单块权重，尚缺从文中寄存器过程到该态和重数的接口，维持 D。",
+      "covered_by": [],
+      "rank": "D",
+      "target": "从给定 irrep 标签制备态，执行受控正则作用、子群或全群 QFT、陪集嵌入及弱傅里叶测量，并证明输出律与 Kronecker 实现。"
+    },
+    "math": {
+      "boundary": "表与词双射、hookDim 公式界和给定 Bernoulli 成功率下的取整估计已证。定理要求正重数，未从表示论推出 (10)/(17)，未覆盖零重数或 Thm. 3 的高成功概率，亦缺 Kostka 主算法。缺口涉及并列主结论，采用 C。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RepMultiplic24/MainResults/Proposition1Bijection.lean",
+          "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.proposition1_bijection"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RepMultiplic24/MainResults/Lemma5DimensionBound.lean",
+          "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.lemma5_dimension_bound_sharp"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RepMultiplic24/MainResults/Lemma5DimensionBound.lean",
+          "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.lemma5_dimension_bound"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RepMultiplic24/MainResults/SourceModel.lean",
+          "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.shot_estimation_bound"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RepMultiplic24/MainResults/Lemma2Shots.lean",
+          "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.lemma2_shots"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RepMultiplic24/MainResults/Theorem1Restriction.lean",
+          "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.theorem1_restriction"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RepMultiplic24/MainResults/Theorem3Induction.lean",
+          "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.theorem3_induction"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RepMultiplic24/MainResults/Corollary1Kronecker.lean",
+          "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.corollary1_kronecker_poly"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RepMultiplic24/MainResults/Lemma7KroneckerGates.lean",
+          "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.lemma7_kronecker_gates"
+        }
+      ],
+      "rank": "C",
+      "target": "由限制与诱导测量恢复重数，证明 Kronecker 特例、Kostka 枚举及表与词的双射、维数界。"
+    },
+    "resource": {
+      "boundary": "给定成功率时已证限制分支 N≤33(dα/dβ)² 及估计正确概率 ≥1/2，诱导和 Kronecker 有条件计数。成本见证取给定预算，未从执行求值。群阶与门数耦合、输入分布与高成功概率缺失，不能将条件乘法当作全部主费用已证。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RepMultiplic24/MainResults/Lemma2Shots.lean",
+          "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.lemma2_shots"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RepMultiplic24/MainResults/Theorem1Restriction.lean",
+          "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.theorem1_restriction"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RepMultiplic24/MainResults/Theorem3Induction.lean",
+          "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.theorem3_induction"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RepMultiplic24/MainResults/Lemma6GateCount.lean",
+          "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.lemma6_per_shot_gates"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RepMultiplic24/MainResults/Lemma7KroneckerGates.lean",
+          "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.lemma7_kronecker_gates"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RepMultiplic24/MainResults/Corollary1Kronecker.lean",
+          "fqn": "Qatlib.Papers.RepMultiplic24.MainResults.corollary1_kronecker_poly"
+        }
+      ],
+      "rank": "C",
+      "target": "区分独立测量次数、一次准备和傅里叶变换的门数、受控作用及总门数。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

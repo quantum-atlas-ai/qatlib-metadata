@@ -102,9 +102,22 @@
       "target": "区分并形式化四种实现变体：全局 Clifford 群配合常规 RB、CNOT-二面体滤波 RB 独立标定、单个随机 Clifford 门加 m 个二面体门的自校准线路，以及并行单量子比特 Clifford 的局域方案；同一 CNOT-二面体序列的测量记录同时用于拟合 λ_Z 与构造校正后的影子。"
     },
     "math": {
-      "boundary": "直接形式化成果尚未开始（无定理绑定、无 Lean 声明）；且上述结论依赖门无关噪声与重数自由的不可约分解等假设，门依赖噪声下仅有定性讨论与数值，没有定量框架误差界。",
-      "covered_by": [],
-      "rank": "D",
+      "boundary": "A fixed post-rotation noise channel is already connected to the mean noisy shadow score. For a single diagonal qubit with known nonzero depolarizing retention, the actual local Pauli inverse recovers the Z mean exactly. The general Clifford Fourier-sector formula, calibration of the retention from RB data, and gate-dependent behavior remain open.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SymAdjShadow24/SymmetryRatio.lean",
+          "fqn": "Qatlib.Papers.SymAdjShadow24.SymmetryRatio.noisy_score_expect",
+          "note": "For a fixed post-rotation channel, the observed score expectation equals the trace pairing against the noisy effective shadow. The paper's scalar Fourier-block calculation remains open."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/NoisyDepthSh24/ZeroDepth.lean",
+          "fqn": "Qatlib.Papers.NoisyDepthSh24.ZeroDepth.verified_zero_depth",
+          "note": "For a single diagonal qubit, uniform Pauli readout and nonzero depolarizing retention f, the physical inverse Z score recovers the input polarization exactly. This is a one-observable special case of the mean recovery."
+        }
+      ],
+      "rank": "C-",
       "target": "在非交换傅里叶框架下刻画噪声框架算子 M=φ_FT[Ad](B) 的不可约块结构：门无关噪声时无迹扇区系数为 λ_Z/(d+1)，理想逆产生偏差 (λ_Z−1)Π_adj，CNOT-二面体/自校准协议给出 λ_Z^(m+1) 衰减与物理框架 Π_triv+λ_Z^(m+1)Π_adj/(d+1)，全局 Clifford 情形给出乘性标定误差 λ_Z/λ_adj−1，并对全局/局部去极化、比特翻转、振幅阻尼分别给出解析公式。"
     },
     "resource": {
@@ -115,7 +128,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -415,7 +428,20 @@
   },
   "summary": "论文研究随机测量（随机基测量与经典影子估计）中随机化门噪声的抑制问题：随机门的高保真实现困难会使影子估计产生系统性偏差，而单独标定又可能受 SPAM 影响。作者用非交换傅里叶变换把含噪实现映射 φ 的框架算子 M=E_G[Ad†(g)Bφ(g)]=φ_FT[Ad](B) 与随机基准测试（RB）联系起来，指出 RB 的衰减参数正是该傅里叶变换的主特征值；在门无关噪声假设下，CNOT-二面体 RB 的 Z 参数 λ_Z 恰好等于重建物理框架算子所需的系数（M♮=Π_triv+λ_Z Π_adj/(d+1)），从而在期望意义上完全抵消噪声。据此给出四条协议：全局 Clifford 群配合常规 RB（需 λ_adj≈λ_Z 的附加假设）、CNOT-二面体滤波 RB 的独立标定、把单个随机 Clifford 门置于 CNOT-二面体序列首位并用同一批测量数据同时完成标定与影子估计的自校准协议，以及仅用并行单量子比特 Clifford 的局域版本（按支撑块学习局部退相干强度，对 O(log n) 支撑的观测量保持可扩展）。理论部分给出 CNOT-二面体方案方差上界 V≤c·Tr(O²)（与 n、m 无关）与全局 Clifford 标定方案的方差界，并对全局/局部去极化、比特翻转、振幅阻尼等噪声模型解析给出 λ_Z/λ_adj 比值。数值实验以 GHZ 态保真度估计验证了偏差显著减小；附录 F 讨论门依赖噪声下标量 RB 数据不足以确定受扰子空间等局限。",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.NoisyDepthSh24.ZeroDepth.verified_zero_depth"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.SymAdjShadow24.SymmetryRatio.noisy_score_expect"
+    }
+  ],
   "title": "Noise-mitigated randomized measurements and self-calibrating shadow estimation",
   "year": "2024"
 }

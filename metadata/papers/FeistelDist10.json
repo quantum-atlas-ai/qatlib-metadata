@@ -92,23 +92,23 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The bounded experiment has exact forward-query counts 4n+4 at slack n, a Feistel-branch acceptance of at least 1 - 2^(-n) and a conditional random-branch bound under an explicit premise on the verification mass. The source's expected-iteration argument and the unconditional uniform-permutation error bound are outside the verified result.",
+      "boundary": "A capped block with k=n uses 4n+4 forward calls. Its Feistel acceptance is at least 1−2^(−n), but its random-branch guarantee is conditional. The expected duration of the printed rank loop cannot be inferred from this cap. The unconditional separation requires a justified stopping rule and a random-ensemble bound.",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.FeistelDist10.linear_query_decision"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/FeistelDist10/Distinguisher/Execution.lean",
+          "fqn": "Qatlib.Papers.FeistelDist10.paid_queries_eq",
+          "note": "Exact forward count for the capped block."
         },
         {
-          "fqn": "Qatlib.Papers.FeistelDist10.decision_acceptance_le"
-        },
-        {
-          "fqn": "Qatlib.Papers.FeistelDist10.paid_queries_eq"
-        },
-        {
-          "fqn": "Qatlib.Papers.FeistelDist10.decision_feistel_success"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/FeistelDist10/Distinguisher/Execution.lean",
+          "fqn": "Qatlib.Papers.FeistelDist10.linear_query_decision",
+          "note": "At slack n both branches cost 4n+4, with conditional random-branch control."
         }
       ],
       "rank": "C",
-      "target": "Establish the O(n) query separation and the approximately 2^(-n) error reported for the source algorithm."
+      "target": "Prove the expected O(n) query complexity of the rank-stopping procedure and the linear-query separation with bounded error."
     },
     "circuit": {
       "boundary": "A clean two-call simulation implements the oracle on the entire zero-scratch subspace, and the copy, mask and routing steps are register-level operations. The source's assertion that a single U_V invocation suffices is only met up to this boundary, which is recorded in e002.",
@@ -136,61 +136,76 @@
       "target": "Realize the source two-slice sampling circuit and its clean additive oracle for f from forward access to the permutation V."
     },
     "math": {
-      "boundary": "The formal block covers the period identity including the diagonal case, the uniform mass on orthogonal characters and zero elsewhere, the exact verification mass and the FP-branch acceptance lower bound. The average over the whole uniform-permutation reference class and the oracle-dependent adaptive candidate distribution are not closed in this formalization (see e004).",
+      "boundary": "With injective middle map the Feistel branch has the promised period, orthogonal sample law and acceptance at least 1−2^(−k) in the bounded block. For distinct slices the fixed-pair collision probability is 2^n/(2^(2n)−1). The random-branch bound assumes a uniform verification-mass premise. Averaging the oracle-dependent decoded candidate over the random permutation is still open.",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.FeistelDist10.feistel_label_simon_promise"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/FeistelDist10/Distinguisher/Execution.lean",
+          "fqn": "Qatlib.Papers.FeistelDist10.feistel_label_simon_promise",
+          "note": "The exact Simon promise on the Feistel branch."
         },
         {
-          "fqn": "Qatlib.Papers.FeistelDist10.feistel_label"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/FeistelDist10/Distinguisher/Execution.lean",
+          "fqn": "Qatlib.Papers.FeistelDist10.feistel_sample_law",
+          "note": "The actual sampling circuit gives the orthogonal-character law."
         },
         {
-          "fqn": "Qatlib.Papers.FeistelDist10.period_ne_zero"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/FeistelDist10/Distinguisher/Execution.lean",
+          "fqn": "Qatlib.Papers.FeistelDist10.decision_feistel_success",
+          "note": "Lower bound for bounded-block Feistel acceptance."
         },
         {
-          "fqn": "Qatlib.Papers.FeistelDist10.feistel_sample_law"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/FeistelDist10/Distinguisher/Execution.lean",
+          "fqn": "Qatlib.Papers.FeistelDist10.fixed_cross_slice_collision",
+          "note": "Fixed inputs on distinct slices, before any adaptive candidate selection."
         },
         {
-          "fqn": "Qatlib.Papers.FeistelDist10.verify_feistel_period"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/FeistelDist10/Distinguisher/Execution.lean",
+          "fqn": "Qatlib.Papers.FeistelDist10.verification_mass",
+          "note": "Verification mass for a fixed candidate with leading bit one."
         },
         {
-          "fqn": "Qatlib.Papers.FeistelDist10.verification_mass"
-        },
-        {
-          "fqn": "Qatlib.Papers.FeistelDist10.decision_acceptance"
-        },
-        {
-          "fqn": "Qatlib.Papers.FeistelDist10.decision_acceptance_le"
-        },
-        {
-          "fqn": "Qatlib.Papers.FeistelDist10.decision_feistel_success"
-        },
-        {
-          "fqn": "Qatlib.Papers.FeistelDist10.fixed_cross_slice_collision"
-        },
-        {
-          "fqn": "Qatlib.Papers.FeistelDist10.swapped_halves_constant"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/FeistelDist10/Distinguisher/Execution.lean",
+          "fqn": "Qatlib.Papers.FeistelDist10.decision_acceptance_le",
+          "note": "Random-branch control requires the stated bound for every eligible candidate."
         }
       ],
-      "rank": "B",
-      "target": "Derive the exact hidden period from the two slices, the orthogonal character law of the measured sample, the exact verification mass and the acceptance probability of the two-ensemble decision procedure of Section III."
+      "rank": "C",
+      "target": "Establish the period and sampling law and the two-ensemble decision error, including averaging over the uniform random permutation."
     },
     "resource": {
-      "boundary": "The paid-query ledger is exact: 2(n+k)+4 forward calls, giving 4n+4 at k=n, with two padded basis calls per coherent sample. Elementary gate costs and the classical cost of the final verification are outside this accounting.",
+      "boundary": "The clean word makes two forward calls. The bounded variant makes n+1+k coherent samples plus two final basis queries, padded on failed decoding, for 2(n+k)+4 calls. At k=n this is 4n+4. The printed single-call claim and expected cost of the uncapped rank loop are not established by this ledger.",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.FeistelDist10.paid_queries_eq"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/FeistelDist10/Distinguisher/Execution.lean",
+          "fqn": "Qatlib.Papers.FeistelDist10.clean_word_queries",
+          "note": "Exact count for one clean projected call."
         },
         {
-          "fqn": "Qatlib.Papers.FeistelDist10.linear_query_decision"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/FeistelDist10/Distinguisher/Execution.lean",
+          "fqn": "Qatlib.Papers.FeistelDist10.paid_queries_eq",
+          "note": "The count includes two final verification calls, also on decode failure."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/FeistelDist10/Distinguisher/Execution.lean",
+          "fqn": "Qatlib.Papers.FeistelDist10.linear_query_decision",
+          "note": "Slack n specializes to 4n+4."
         }
       ],
-      "rank": "B",
-      "target": "Count the quantum forward queries paid by the decision procedure."
+      "rank": "C",
+      "target": "Count full forward calls for the clean projected oracle, sampling and verification, distinguishing the printed expected rank-stopping cost from a fixed sample cap."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1109/isit.2010.5513654",

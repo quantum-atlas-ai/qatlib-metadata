@@ -34,7 +34,8 @@
     {
       "aspects": [
         "math",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c004",
       "locator": "PDF pp. 6–10 and 24–25, Eq. (21), §3.4, App. C",
@@ -52,7 +53,10 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
       ],
       "id": "c006",
       "locator": "PDF pp. 16–18 and 25–27, Apps. A and D",
@@ -61,32 +65,52 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Distinguish analytical parameter dependence from extrapolation of numerical evaluations.",
-      "covered_by": [],
+      "boundary": "Only a fixed inner Suzuki factor has a verified length. No link from the full CFQM error to the number of steps for a target accuracy was found. The scaling observed in the plots is specific to the selected regimes.",
       "rank": "D",
-      "target": "Step-order and cost scaling in the source analytic model and selected quantum simulation comparisons."
+      "target": "Check the primitive-exponential cost as a function of T, tolerance and spin count for the Heisenberg comparisons, including the T^(1+1/(2s)) and ε^(−1/(2s)) regimes of §4 and the multi-product overhead in Appendix D."
     },
     "circuit": {
-      "boundary": "Fast-forwarding requires the stated local decomposition and real coefficient data.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Ordered exponential word, Suzuki realization, split-operator option and multi-product variant at their stated interfaces."
+      "boundary": "Algorithm 1 step 6 admits an actual unitary recursive Suzuki word for a given anti-Hermitian split of one exponent. The ordered list of sampled splits, their fast-forwarding circuits and the split and multi-product variants are still missing.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/TrotterFormula/RecursiveSuzuki/RecursiveSuzukiConsumers.lean",
+          "fqn": "Qatlib.Concepts.TrotterFormula.RecursiveSuzuki.recursive_suzuki_actual_simulation_and_cost",
+          "note": "The conclusion certifies the actual exponential list and its product for one split in (19), assuming anti-Hermitian generators."
+        }
+      ],
+      "rank": "C",
+      "target": "Implement the ordered sample-exponential product, including the product-formula stage (19), the self-commuting split variant (20) and Appendix D multi-product implementation."
     },
     "math": {
-      "boundary": "Anchor each error to the same word and coefficient data.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "CFQM construction and analytical tail, quadrature and realization error bounds under source regularity."
+      "boundary": "For one sampled exponent split into anti-Hermitian matrices the recursive Suzuki theorem proves a finite norm error against the exponential of their sum. This addresses the realization term in Algorithm 1, not the specific local bound (41). Matching coefficients, the Magnus and quadrature tails and the full error sum are open.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/TrotterFormula/RecursiveSuzuki/RecursiveSuzukiConsumers.lean",
+          "fqn": "Qatlib.Concepts.TrotterFormula.RecursiveSuzuki.recursive_suzuki_actual_simulation_and_cost",
+          "note": "Take generators −iB,−iC from §4.1 with real weights, k=s−1, r=1 and time h. The norm bound has power 2s+1 for this factor."
+        }
+      ],
+      "rank": "C",
+      "target": "Bound the analytical tail, Gauss quadrature perturbation and product-formula error for the same CFQM coefficients and ordered word."
     },
     "resource": {
-      "boundary": "Track the actual implementation and cost unit for each variant.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Primitive exponentials and circuit budgets for the compared realizations at specified time and tolerance."
+      "boundary": "The inner word length is r·2·length(hs)·5^k. For two generators, k=s−1 and one segment this counts 4·5^(s−1) list entries before any merging. No whole-method count from sampled coefficients, total steps and tolerance has been established.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/TrotterFormula/RecursiveSuzuki/RecursiveSuzukiConsumers.lean",
+          "fqn": "Qatlib.Concepts.TrotterFormula.RecursiveSuzuki.recursive_suzuki_actual_simulation_and_cost",
+          "note": "The length counts individual exponentials for one recursive two-term implementation, not hardware gates or the full costs plotted in Figs. 2–3."
+        }
+      ],
+      "rank": "C",
+      "target": "Count fast-forwardable exponentials for the selected fourth- and sixth-order formulas at the prescribed duration and tolerance, distinguishing split, non-split and multi-product realizations."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.22331/q-2024-12-17-1567",
@@ -537,7 +561,16 @@
   },
   "summary": "Time-dependent Hamiltonian simulation by product formulas is dominated by the Suzuki and Dyson-series approaches, while the Magnus operator, standard in classical numerical analysis, had required exponentials of commutators and, in its commutator-free quasi-Magnus (CFQM) form, lacked an a priori error bound suitable for quantum algorithms. This paper derives such a bound for bounded time-dependent Hamiltonians whose Taylor coefficients are uniformly bounded: the one-step error is decomposed into the Taylor remainder of the exact Magnus propagator (Proposition 1), the Taylor remainder of the 2s-order m-exponential CFQM (Proposition 2), the Gauss-Legendre quadrature error for the univariate integrals (Proposition 3, using unitary-product telescoping and an anti-Hermitian perturbation bound, Corollary 1), and the final Trotter-Suzuki approximation, each estimated from the same coefficient data. The resulting analytical budgets are combined into a cost model and evaluated on a normalized time-dependent Heisenberg model, comparing fourth- and sixth-order non-split CFQMs, split-operator CFQMs (GS6-4 and GS10-6, valid when the Hamiltonian splits into two self-commuting fast-forwardable terms), and the Suzuki method in primitive-exponential counts as functions of total time and target tolerance. The comparison indicates that CFQMs, especially split-operator variants, can be more than an order of magnitude cheaper than Suzuki for these models at error around 1e-3 while retaining similar asymptotic scaling, and the appendices extend the construction to alternative time-dependent rules and multi-product combinations. Stated limitations include a quadrature bound converging only as O(h^{s+2}) rather than the expected O(h^{2s+1}) (recoverable with more quadrature points), bounds that are not tight and scale worse than Trotter's quasi-linear dependence on the number of spins, and the restriction to bounded operators with fast-forwardable split terms.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c004",
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.TrotterFormula.RecursiveSuzuki.recursive_suzuki_actual_simulation_and_cost",
+      "note": "Algorithm 1 step 6 and §4.1 only. Given the two anti-Hermitian generators of one sampled exponent, k=s−1 and r=1 give the order-2s inner word, its operator error and raw number of exponentials. This does not establish Eq. (41) or a full CFQM cost."
+    }
+  ],
   "title": "Quantum simulation of time-dependent Hamiltonians via commutator-free quasi-Magnus operators",
   "venue": "Quantum 8, 1567 (2024)",
   "year": "2024"

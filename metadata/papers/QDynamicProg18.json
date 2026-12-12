@@ -214,11 +214,20 @@
       "id": "c021",
       "locator": "Section 6.1 (p. 15), recursion depth and final running time",
       "statement": "In the Set Cover algorithm, each recursive call at Step 2 reduces the universe size by $d=\\beta n$, so the recursion depth $t$ satisfies $(1-\\beta)^{t}N<cN$, i.e. $t<\\log_{1-\\beta}c=O(1)$ for fixed $\\beta$, and the total additional subexponential cost is $\\mathrm{poly}(m,n)$. Balancing the preprocessing bound $2^{H((1-\\alpha)/4+\\beta/2)n}$ with the quantum subroutine bound yields $\\alpha=0.055362$ and total time $O(\\mathrm{poly}(m,n)\\,2^{0.788595n})=O(\\mathrm{poly}(m,n)\\,1.727391^{n})$, with $\\beta$ negligibly small."
+    },
+    {
+      "aspects": [
+        "circuit"
+      ],
+      "id": "c022",
+      "kind": "algorithm",
+      "locator": "Section 2, QRAM model (p. 4), and Section 3, Algorithm 1 step 2 and Reachable base case (p. 6)",
+      "statement": "The preprocessing stage stores the reachability bit for each first-layer vertex. The base case of the quantum Reachable procedure reads this stored bit for the queried vertex."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "仅熵界（entropy_approximation）、γ 的 √ 缩放（gamma_scaling）与 γ_μ²/μ ≤ μ₀（proposition7）提供了指数推导所需的局部输入；所有 O*(c^n) 结论都由零运行时见证平凡满足，未证明任何真实算法达到该上界，也未形式化 Theorem 1 的变时搜索成本组合，故只有部分前置结果。",
+      "boundary": "已证预处理熵上界、γ 的缩放及固定点条件下的 Proposition 7。尚缺变时搜索和递归的实际计时、层参数平衡与指数底数认证。零运行时间见证不能证明这些复杂度。Bandwidth 须保留 e002 的舍入差异。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -237,12 +246,29 @@
         }
       ],
       "rank": "C-",
-      "target": "各问题的指数底数上界 O*(1.817^n)、O*(2.945^n)、O*(1.728^n log L)、O(poly(m,n)1.728^n)，以及由熵估计与 γ_μ 缩放组合出的指数平衡计算与变时搜索 √(Σ T_i²) 组合。"
+      "target": "在 QRAM 模型下证明各递归的指数时间界，含超立方体 1.817、Bandwidth 的 Theorem 6 印刷值 2.945 与表 1 的 2.946、TSP 等问题的 1.728 及相应多项式和权重因子。"
     },
     "circuit": {
-      "boundary": "Model.lean 只给出 BoundedErrorQuantumAlgorithm 接口，并把 isQuantum 明确记为未履行的义务；没有 QRAM 存储、oracle 调用、变时搜索或递归过程的线路/寄存器模型。",
-      "rank": "D",
-      "target": "§3–6 量子过程的线路/寄存器模型：QRAM 访问、变时 Grover 搜索与量子最小查找、Reachable 递归及集合覆盖带搜索在寄存器上的实现与语义。"
+      "boundary": "对给定的第一层布尔表，已证定宽字单项更新后的干净读出、叠加输入的 XOR 读取与相同快照下的反计算。此处只覆盖 Reachable₁ 的读取。尚缺由图生成正确表、递归控制流和有界错误搜索实现。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QRAM/WordAccess/Lookup.lean",
+          "fqn": "Qatlib.Concepts.QRAM.WordAccess.query_after_write"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QRAM/WordAccess/Lookup.lean",
+          "fqn": "Qatlib.Concepts.QRAM.WordAccess.query_mulVec"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QRAM/WordAccess/Lookup.lean",
+          "fqn": "Qatlib.Concepts.QRAM.WordAccess.query_mul_self"
+        }
+      ],
+      "rank": "C-",
+      "target": "按 QRAM 模型访问预处理表，组合 Reachable 递归、变时搜索和量子最小值查找。"
     },
     "math": {
       "boundary": "Theorem 3（entropy_approximation）、Proposition 7（proposition7）与 Proposition 11（proposition11）是真实证明；但 theorem4_hypercubePath、theorem6_bandwidth、theorem8_tsp、theorem10_setCover 仅以 runtime := 0、failure := 0、isQuantum := True 的见证满足 Solves*InTime，未构造 QRAM 算法，也未证明递归成本或指数下界，算法正确性与复杂度这一核心目标尚未闭合。",
@@ -273,7 +299,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -574,6 +600,24 @@
         "c006"
       ],
       "fqn": "Qatlib.Papers.QDynamicProg18.MainResults.theorem8_tsp"
+    },
+    {
+      "claims": [
+        "c022"
+      ],
+      "fqn": "Qatlib.Concepts.QRAM.WordAccess.query_after_write"
+    },
+    {
+      "claims": [
+        "c022"
+      ],
+      "fqn": "Qatlib.Concepts.QRAM.WordAccess.query_mulVec"
+    },
+    {
+      "claims": [
+        "c022"
+      ],
+      "fqn": "Qatlib.Concepts.QRAM.WordAccess.query_mul_self"
     }
   ],
   "title": "Quantum Speedups for Exponential-Time Dynamic Programming Algorithms",

@@ -90,7 +90,9 @@
     {
       "aspects": [
         "math",
-        "circuit"
+        "asymptotic",
+        "circuit",
+        "resource"
       ],
       "id": "c009",
       "kind": "proposition",
@@ -142,6 +144,7 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c014",
@@ -151,7 +154,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Only the upper-bound direction is proved, and only as explicit-constant inequalities over the model's own cost ledgers: vecSimCost T k q m <= 6 (T + k) logBits (q*m), matSimCost T k q m n <= 12 (T + k) logBits (q*m*n), and quantumProtocolBits T m n <= 6 T logBits (q*m*n), each in the scale variables T, k, q, m, n with a fixed constant. Open: every Omega-tilde statement. All lower-bound declarations conclude an inequality whose right-hand side still contains the free symbol T that was assumed to bound a protocol's cost, so no statement of the form 'any algorithm needs Omega-tilde(f)' exists; there is no Omega, Theta or tilde-O predicate, no asymptotic filter or Tendsto, and no convention for the log(qmn) factor in the tree. The eps-dependence (eps^-1, eps^-2), the gamma-dependence and the kappa_F-dependence are likewise only algebraic identities about the constructed instances, not bounds on a query count.",
+      "boundary": "对任意正维数已得向量与矩阵账本 6(T+k)logBits(qm)、12(T+k)logBits(qmn) 及条目协议账本 6T logBits(qmn) 上界。另有定理 28 向量分支的 2φkT logBits(qm) 界。尚未从合法通信过程导出这些账本或任一完整查询下界。",
       "covered_by": [
         {
           "coverage": "full",
@@ -170,19 +173,25 @@
           "file": "Qatlib/Papers/QInspired25/MainResults/Quantum/CommunicationProtocols.lean",
           "fqn": "Qatlib.Papers.QInspired25.MainResults.Quantum.quantumProtocolBits_le_six",
           "note": "type: (T m n q : Nat) -> 0 < m -> 0 < n -> 0 < q -> quantumProtocolBits T m n <= 6 * T * logBits (q * m * n), where quantumProtocolBits T m n = T * perEntryCommBits m n. Theorem 20's O(T log(mn)) in explicit form. Boundary: linear in T with no additive player term, reflecting the paper's remark that the quantum case costs kT rather than k + T."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QInspired25/MainResults/Combination/HierarchicalCost.lean",
+          "fqn": "Qatlib.Papers.QInspired25.MainResults.Combination.hierarchical_cost_bound",
+          "note": "定理 28 的正参数向量成本上界，φ 尚为输入。"
         }
       ],
       "rank": "C",
-      "target": "The growth statements of Table 1 and Theorems 10, 20, 28: an Omega-tilde(kappa_F^2) lower bound for dense linear regression, Omega-tilde((kappa^2 + kappa_F)/gamma) for the row-sparse case, Omega-tilde(||A||_F^4 ||b||^4 eps^-1 + eps^-2) for supervised clustering, Omega-tilde(||A||_F^2) for PCA, recommendation systems and Hamiltonian simulation; and the upper bounds O((T+k) log(qmn)) bits, O((T+k) log(qm)) bits, O(T log(mn)) qubits and O(k T phi_A log(qmn)) bits, with all polylogarithmic factors absorbed by the Omega-tilde/O notation."
+      "target": "协调者模拟的比特与量子通信上界、加权分块模拟，以及从通信困难性导出的经典采样与量子查询下界。"
     },
     "circuit": {
-      "boundary": "Applicable and unstarted. What exists is the numeric side only: perEntryCommBits m n = 2 logBits (m*n), perColumnCommBits m n = 2 * (2 logBits m + logBits n), blockEncCommBits, quantumProtocolBits and the algebraic identity blockEncParam_sq (blockEncParam a1 a2 ^ 2 = a1^2 + a2^2, with blockEncParam = sqrt (a1^2 + a2^2)). There is no quantum state, no channel, no oracle unitary, no matrix W of the block shape (A/alpha, .; ., .), no composition of unitaries and no notion of a qubit in the tree, so Proposition 18's protocols, Proposition 19's construction, Theorem 20's protocol and Eqs.(10)-(11) all have zero formal content. The queries of Section 5.1 (QSVT, Berry-Childs walk, HHL) are cited, not built, by the source itself.",
+      "boundary": "已有标量归一化和通信账本。共享层有通用协议及集中式稀疏块编码。缺少双方局部操作、寄存器传送和列偏移反算的正确性，也未证明两方块编码合成。",
       "covered_by": [],
       "rank": "D",
-      "target": "The register-level content of Section 5: Proposition 18's protocol in which Alice applies O_A^(1), ships the state to Bob who applies O_A^(2) and ships it back (2 log(mn) qubits), the analogous O_R protocol and the O_C protocol with 2(2 log m + log n) qubits; Proposition 19's composition of two (alpha_i,1,0) block-encodings into an (sqrt(alpha_1^2 + alpha_2^2),2,0) block-encoding using O(log(mn)) qubits; Theorem 20's protocol built from an algorithm of the oracle form (7) or the block-encoding form (9); and Eqs.(10)-(11), the block-encoding W = U_1 (O_R^-1) (O_A^-1) U_2 O_A O_C U_3 of a sparse matrix from O_A, O_R, O_C."
+      "target": "在两方各持行块的模型实现条目、行、列预言机的相干往返及两块编码合成，再模拟查询序列。"
     },
     "math": {
-      "boundary": "Instance algebra closed, implications open. The pinned library proves the hierarchical sampling law of Theorem 10, the normal-equation least-squares characterisation, the row-sparse Gram matrix diag(beta_A^2,1,...,1) with A^T b, x*, optimality, ||A||_F^2, kappa^2, kappa_F^2, gamma^2 and the intersection mass, the dense instance (A^T A = 1, ||D_f H^n||_F^2 = 2^n, ||b|| = 1, gamma = 1), the supervised-clustering distance identity with eps = 1/n and the scale identity ||A||_F^4 ||b||^4 eps^-1 = 16 n d, the PCA/recommendation Gram matrix diag(a_j^2 + b_j^2), its two promise-case eigenvalues and the truncation A_{>=delta} = 2|i><i| or 0, the Hamiltonian-simulation algebra (U involutive, A = (1/2)(1-U) idempotent and symmetric, ||A||_F^2 = 2^(n+1)/2), and Theorem 28's three identities and cost bounds. Open: (i) the implication from a T-query algorithm to a protocol is nowhere proved - QicAlgorithm appears only in a respect lemma and no lower-bound theorem consumes it, while every lower-bound declaration takes the protocol cost bound as a hypothesis, so no Omega-tilde statement about algorithms is established; (ii) the per-problem reduction 'an eps-approximate sampler for this instance solves Set-Disjointness / Gap-Hamming / Distributed Fourier Sampling' is not formalized, and the headline numeric theorems do not mention the instance matrices; (iii) the Distributed Fourier Sampling hardness hypothesis is encoded unsatisfiably, so the dense-case implications for Propositions 13 and 17 are vacuous; (iv) the library studies the single projection (1-U)/2 whereas Proposition 17 averages local projections (1-H_j)/2, so the tensor-register specialization and norm estimates remain open; (v) Definition 8's approximate sampling appears as SamplesApprox and is never tied to a hardness hypothesis.",
+      "boundary": "已证明非零块的分层概率、稀疏实例的 Gram 矩阵与若干范数、投影恒等式。仍缺从实际近似采样器构造合法协议、正确事件和困难实例的连接。直接允许读取完整输入的零成本函数不能承担通信困难性。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -243,31 +252,13 @@
           "file": "Qatlib/Papers/QInspired25/MainResults/Combination/HierarchicalCost.lean",
           "fqn": "Qatlib.Papers.QInspired25.MainResults.Combination.sampling_identity",
           "note": "type: (k m : Nat) -> (mu : Fin k -> Real) -> (b : Fin k -> Fin m -> Real) -> (j : Fin m) -> (forall i, frobSqFun (b i) != 0) -> sum i, mu i^2 * frobSqFun (b i) != 0 -> (sum i, ((mu i)^2 * frobSqFun (b i) / sum t, (mu t)^2 * frobSqFun (b t)) * ((b i j)^2 / frobSqFun (b i))) = (sum i, (mu i * b i j)^2) / (sum t, (mu t)^2 * frobSqFun (b t)). Theorem 28 step (2.c); with bTilde_frobSq (||b-tilde||^2 = phi_b ||b||^2), bTilde_abs_ge (|b_j| <= |b-tilde_j|) and hierarchical_cost_bound it covers the statement of Theorem 28. Boundary: the Coordinator/player message structure of the Appendix A protocol is not modelled."
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/QInspired25/MainResults/Quantum/QueryLowerBounds.lean",
-          "fqn": "Qatlib.Papers.QInspired25.MainResults.Quantum.kappa_over_log_lower_bound",
-          "note": "type: (kappa hard C B L' : Real) -> 0 < L' -> 0 <= C -> hard <= C * B * L' -> kappa <= hard -> kappa / L' <= C * B. The generic 'divide the hardness by log(mn)' step shared by Propositions 21-23. It is pure arithmetic; the two inputs it consumes (the protocol cost bound and hard <= kappa) are supplied by hypotheses at every call site, so it supports the shape of the propositions without proving any of them."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QInspired25/MainResults/Reductions/RowSparse.lean",
-          "fqn": "Qatlib.Papers.QInspired25.MainResults.Reductions.rowSparse_query_lower_bound",
-          "note": "type: (CSD : Real) -> SetDisjointnessHardness CSD -> 0 <= CSD -> (k n T q : Nat) -> 3200*k <= n -> (p : RandProtocol k (SetDJInput k n)) -> p.Succeeds setDJAnswer (1 - 1/k^3) -> (p.worstCost : Real) <= 6 * (T + k) * logBits (q * (k*n)) -> (k : Real) * n <= 6 * CSD * (T + k) * logBits (q * (k*n)). Proposition 12's lower bound in conditional form: the protocol p and its cost bound are hypotheses, and T is only the symbol that appears in that bound, so nothing relates p to a QicAlgorithm. The isomorphic statements pca_lower_bound and recommendation_lower_bound are the same numeric step and do not mention stackA or truncatedGram at all."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QInspired25/MainResults/Reductions/DenseSampling.lean",
-          "fqn": "Qatlib.Papers.QInspired25.MainResults.Reductions.dense_query_lower_bound",
-          "note": "type: (c : Real) -> DistributedFourierSamplingHardness c -> (n T q : Nat) -> 32 <= n -> (C : Real) -> (p : RandProtocol 2 (DFSInput n * DFSInput n)) -> p.Succeeds (fun _ => false) (2/3 : Rat) -> (p.worstCost : Real) <= C * (T + 2) * logBits (q * 2^n) -> c * 2^n <= C * (T + 2) * logBits (q * 2^n). Registered as restricted rather than as coverage: the hypothesis DistributedFourierSamplingHardness c is unsatisfiable as defined, so this implication and hamiltonian_lower_bound are vacuously true and their content is not evidence for Proposition 13 or 17."
         }
       ],
-      "rank": "C+",
-      "target": "Theorem 10 (a T-query quantum-inspired classical algorithm yields a coordinator protocol of O((T+k) log(qmn)) bits), Propositions 12-17 (Omega-tilde lower bounds of kappa_F^2, (kappa^2 + kappa_F)/gamma, ||A||_F^4 ||b||^4 eps^-1 + eps^-2 and ||A||_F^2 for the five tasks), Theorem 20 and Propositions 18, 19, 21-23 (the quantum-case analogue with Omega(kappa/log(mn)), Omega(e^t/log(mn)) and Omega((kappa^d + 1/gamma)/log(mn))), and Theorem 28 (the linear-combination coordinator with oversampling factors phi_b, phi_A), over the SQ access model of Definitions 1-3 with Set-Disjointness, Gap-Hamming and Distributed Fourier Sampling as cited hardness inputs."
+      "rank": "C",
+      "target": "证明分层抽样与协议模拟，给出回归、聚类、主成分、演化和量子矩阵问题从近似解到通信任务的归约。"
     },
     "resource": {
-      "boundary": "Substantially formalized on the accounting side. The ledgers perVecAccessBits q m = 2 log m + 2 log q + 2, perMatAccessBits q m n = 2 log(qmn) + 2 log(mn) + 2, vecSimCost, matSimCost, quantumProtocolBits, hierarchicalOracleCost k T q m = T log q + k T log(qm) and their exact bounds 6(T+k) log(qm), 12(T+k) log(qmn), 6T log(qmn) and 2kT log(qm) are all proved unconditionally, and perEntryCommBits_le_six/perColumnCommBits_le_six give the per-oracle-use qubit counts. Gaps that keep this below A. (i) Because no coordinator protocol is constructed, each ledger is a defined function and the equality 'cost of the real protocol = this ledger' is a definition, not a theorem; the accounting is verified, the protocol is not. (ii) The query side of the resource dimension - the number of SQ or oracle calls as a function of the target accuracy, i.e. the Omega-tilde counts of Propositions 12-17 and 21-23 - has no ledger at all; in the Lean statements T is a free variable. (iii) The per-problem protocol costs of Propositions 12-17 enter as the hypothesis hcost. (iv) Theorem 10's additive k term is proved for the ledger but the paper's separate k and T contributions are not distinguished in matSimCost.",
+      "boundary": "已证正维数下逐次条目和列账本的上界、协调者两种账本的常数界及向量加权费用界。quantumProtocolBits 只把条目单价乘 T。尚缺实际消息长度、混合查询序列和总开销的联系。",
       "covered_by": [
         {
           "coverage": "full",
@@ -292,14 +283,20 @@
           "file": "Qatlib/Papers/QInspired25/MainResults/Combination/HierarchicalCost.lean",
           "fqn": "Qatlib.Papers.QInspired25.MainResults.Combination.hierarchical_cost_bound",
           "note": "type: (k T q m : Nat) -> 0 < k -> 0 < T -> 0 < q -> 0 < m -> (phi : Real) -> 0 <= phi -> hierarchicalCost k T q m phi <= 2 * phi * k * T * logBits (q * m), with hierarchicalOracleCost k T q m = T log q + k T log(qm) and hierarchicalCost = phi * that. Theorem 28's O(k T phi_b log(qm)) after the phi_b oversampling amplification. Boundary: phi_b itself is defined as a ratio of sums (phiB) but the amplification argument from Lemma 27 of [2] is not formalized; the bound is parametric in phi."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QInspired25/MainResults/Quantum/CommunicationProtocols.lean",
+          "fqn": "Qatlib.Papers.QInspired25.MainResults.Quantum.quantumProtocolBits_le_six",
+          "note": "仅计 T 次条目单价的上界，未覆盖混合调用。"
         }
       ],
-      "rank": "B-",
-      "target": "The communication budgets of Theorem 10 (O((T+k) log(qm)) bits for O(T) uses of SQ(b), O((T+k) log(qmn)) for O(T) uses of SQ(A)), Proposition 18 (2 log(mn) qubits per O_A or O_R use, 2(2 log m + log n) per O_C use, O(k log(mn)) with k players and a coordinator), Theorem 20 (2T log(mn) qubits) and Theorem 28 (O(k T phi_b log(qm)) bits), all counted in bits of transcript with each entry specified by O(log q) bits and with the coordinator's local computation not charged."
+      "rank": "C",
+      "target": "按经典 bit、传送 qubit、状态副本和各类查询分别核算协调者模拟与两方协议。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

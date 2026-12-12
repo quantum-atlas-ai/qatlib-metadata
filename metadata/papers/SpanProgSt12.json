@@ -74,7 +74,8 @@
       "aspects": [
         "circuit",
         "math",
-        "resource"
+        "resource",
+        "asymptotic"
       ],
       "id": "c008",
       "kind": "theorem",
@@ -135,12 +136,24 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No query, time or space upper or lower bound is proved in Lean. The EmptyRegister declarations only show that the legacy all-n formulations fail at n = 0; they establish no asymptotic statement, so direct proof has not started.",
-      "rank": "D",
-      "target": "Theorem 3: O(n√d) quantum queries; Theorems 5/7/8/14: O(n) queries; Theorem 9: Õ(n√d) time for Theorem 3 and Õ(n) time for Theorems 7/8, with O(log n) bits and qubits of space for Theorems 3 and 7; Proposition 4: Ω(n) quantum and Ω(n²) randomized query lower bounds."
+      "boundary": "Theorem 13 的 W 是可随输入规模变化的查询预算。已有 ⌈W⌉≤2W 的标量账与同一对偶可行模型的真实 O(W) bit-query 实现。未把 W 配给各图问题的 n、d，未得 §3–4 上下界、§5.3 时间和空间界。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.SpanProgSt12.MainResults.SpanProgramEval.phaseEstimationApplications_bound",
+          "note": "控制步数按逆精度定义时的整取界。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.QueryComplexity.Reflections.twoReflectionQueryAlgorithm",
+          "note": "在有限规范型对偶可行模型对 W≥1 和非空 query register 证明实际 bit-query 上界，采用双反射平均幂试验及放大。"
+        }
+      ],
+      "rank": "C-",
+      "target": "Theorem 13 的 O(W) 评估预算，Theorem 3 的 O(n√d) 与 Theorems 5/7/8/14 的 O(n) 邻接矩阵查询，Theorem 9 的量子时间和空间，以及 Proposition 4 的查询下界。"
     },
     "circuit": {
-      "boundary": "Proved: operator identities for R_Λ and R_Π (Δ a fixed orthogonal projector with exact kernel characterization), the PhaseOracle identity for the complemented mark, and unitary semantics of the edge-query and involutive-permutation oracles. Missing: the phase-estimation circuit, register layout, gate words, and the problem-specific span-program circuits.",
+      "boundary": "RΠ 的相位恒等式和边 oracle 的酉性已证。共享双反射电路能在有限对偶模型读出 f，采用平均幂试验与放大。论文一般 span program 的 V、相位估计线路和各图寄存器编排仍缺。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -165,6 +178,11 @@
           "file": "Qatlib/Papers/SpanProgSt12/MainResults/SourceModel.lean",
           "fqn": "Qatlib.Papers.SpanProgSt12.MainResults.SourceModel.involutivePermutation_mem_unitary",
           "note": "General permutation-matrix unitarity lemma used to type the edge query as a unitary operator."
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.QueryComplexity.Reflections.twoReflectionQueryAlgorithm",
+          "note": "共享对偶输入模型中实际 finite-workspace bit-query 线路与事件读出。"
         }
       ],
       "rank": "C",
@@ -202,7 +220,7 @@
       "target": "Correctness and success probability of the graph-problem algorithms: Theorem 3 st-connectivity under the path-length promise, the Proposition 4 query lower bounds, Theorems 5/7/8/14 and Corollary 6, and the correctness of the span-program phase-estimation algorithm of Theorem 13."
     },
     "resource": {
-      "boundary": "Proved: ⌈1/Θ⌉ ≤ 2W at Θ = 1/W for W ≥ 1, and the one-oracle-query identity for R_Π. Missing: the front constant C₁ (fixed to 1), the actual gate and call ledger, all O(n) query budgets, and the O(log n) space budget.",
+      "boundary": "对偶模型有量级为 W 的实际 bit-query 数。论文原口径仍缺由门词计出的受控 U 调用、原图 oracle 访问与 O(log n) 空间装配。Theorem 3 的预算是 O(n√d)。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -215,14 +233,19 @@
           "file": "Qatlib/Papers/SpanProgSt12/MainResults/SpanProgramEval/SourceTheorem13.lean",
           "fqn": "Qatlib.Papers.SpanProgSt12.MainResults.SpanProgramEval.source_theorem13",
           "note": "Resource conjunct: R_Π = 2Π_x − 1 is exactly one PhaseOracle query, and the application count is bounded; the O(n) query budgets and O(log n) space budget are absent."
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.QueryComplexity.Reflections.twoReflectionQueryAlgorithm",
+          "note": "共享对偶输入模型具有实际 counted bit-query word，不提供本文的一般 span program 与图空间账。"
         }
       ],
       "rank": "C",
-      "target": "Theorem 13 charges controlled applications of U: assuming C₁W ≥ 1 and precision Θ = 1/W, O(W) controlled applications are used, R_Λ needs no input-oracle access and R_Π one query; plus the O(n) query budgets of Theorems 3/5/7/8/14 and the O(log n) space budget of Theorem 9."
+      "target": "Theorem 13 的 O(W) 次受控 U 调用与每次反射的输入查询口径，Theorem 3 的 O(n√d)、Theorems 5/7/8/14 的 O(n) 输入查询，以及 Theorem 9 的时间和空间用量。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -515,7 +538,8 @@
       "claims": [
         "c008"
       ],
-      "fqn": "Qatlib.Papers.SpanProgSt12.MainResults.SpanProgramEval.phaseEstimationApplications_bound"
+      "fqn": "Qatlib.Papers.SpanProgSt12.MainResults.SpanProgramEval.phaseEstimationApplications_bound",
+      "note": "按定义取受控步数为 ⌈1/Θ⌉ 时证明 Θ=1/W 的线性整取上界，未执行相位估计。"
     },
     {
       "claims": [
@@ -543,6 +567,13 @@
       "claims": [],
       "fqn": "Qatlib.Papers.SpanProgSt12.MainResults.noUniversalTriangle",
       "supplemental": "s009"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.QueryComplexity.Reflections.twoReflectionQueryAlgorithm",
+      "note": "有限对偶输入模型的相关替代实现，构造同一双反射思想的实际 bit-query 线路。它不直接实现原文的一般 span program 上的受控 U 相位估计。"
     }
   ],
   "title": "Span programs and quantum algorithms for st-connectivity and claw detection",

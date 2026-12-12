@@ -48,6 +48,15 @@
       "kind": "theorem",
       "locator": "arXiv:1204.5242v2, p.1 Eq. (2) and Appendix A (pp.5-6): 'A proof that (2) gives an optimal lambda for a least-square fit is given in the appendix', with the A9 conclusion 'applying the Moore-Penrose pseudoinverse to y provides fit parameters that minimize the least-square error'.",
       "statement": "For a complex design matrix F and data vector y, the least-squares parameters lambda = F+y = (F^dag F)^{-1} F^dag y, i.e. the Moore-Penrose pseudoinverse applied to y, minimise the residual E(lambda) = |F lambda - y|^2 over all lambda, and among all minimisers the pseudoinverse solution is the unique one of minimal norm."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c005",
+      "locator": "arXiv:1204.5242v2, PDF p. 4, Algorithm 2, SWAP-test paragraph immediately after Eq. (16)",
+      "statement": "For the normalized prepared data and fitted states, preparing the swap-test ancilla in |+⟩, applying controlled SWAP and then Hadamard, and measuring produces outcome 1 with probability (1−|⟨y|I(F)|λ⟩|²)/2."
     }
   ],
   "coverage_claims": {
@@ -62,53 +71,83 @@
       "target": "Prove, in the source sparse-oracle model, O~(log N s^3 kappa^6/epsilon) and alternatively O~(log N s kappa^6/epsilon^2) for Algorithm 1, O~(log N s^3 kappa^4/(epsilon delta^2)) for Algorithm 2, and O~(log N s^3 (kappa^4/(epsilon delta^2) + M'^2 kappa^6/epsilon^3)) for Algorithm 3, including O(delta^-2) sampling and the tomography scaling."
     },
     "circuit": {
-      "boundary": "There is an actual computed range-projection phase word, preparation matrix and amplitude-estimation law with proved unitary and residual-estimation semantics. Its ProjectedUnitaryEncoding/data-preparation assumptions and range-projection/AE algorithm differ from the source sparse-HHL plus swap-test process; the original register sequence and tomography workflow are absent.",
+      "boundary": "The SWAP-test state and its ancilla-one Born law are proved on two supplied normalized states. The alternative projected-unitary preparation and estimation word is proved in its own model. Source sparse-HHL assembly, fresh preparation/repetition, and selection and tomography have not been composed with these results.",
       "covered_by": [
         {
-          "fqn": "Qatlib.Concepts.LinearLearning.ConcisePipeline.dataFitActualQualityRestricted"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QDataFit12/SparseHHL/SwapFitReadout.lean",
+          "fqn": "Qatlib.Papers.QDataFit12.SparseHHL.fit_swap_reject_probability",
+          "note": "Born probability of the actual SWAP-test ancilla branch for two supplied normalized input states."
         },
         {
-          "fqn": "Qatlib.Concepts.LinearLearning.ConcisePipeline.dataFitActualParameterRestricted"
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/LinearLearning/ConcisePipeline/DataFitActualQualityRestrictedQuan.lean",
+          "fqn": "Qatlib.Concepts.LinearLearning.ConcisePipeline.dataFitActualQualityRestricted",
+          "note": "Computed projected-unitary quality pipeline uses different access assumptions."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/LinearLearning/ConcisePipeline/DataFitActualParameterRestrictedQuan.lean",
+          "fqn": "Qatlib.Concepts.LinearLearning.ConcisePipeline.dataFitActualParameterRestricted",
+          "note": "Computed projected-unitary parameter routine with a different access interface."
         }
       ],
       "rank": "C",
-      "target": "Construct and verify the source's sparse-oracle HHL/pseudoinverse procedures, Eqs.(6)-(15) register transformations, controlled rotations/postselection, swap test and the sampling/tomography workflow for Algorithms 1-3."
+      "target": "Verify Algorithms 1–3 register transformations, controlled rotations/postselection, fit-quality SWAP test and tomography workflow."
     },
     "math": {
-      "boundary": "Public proves Appendix-A normal-equation optimality and scalar fit-error/sampling identities. A different projected-unitary model also has restricted parameter and residual-estimation results. The original sparse-HHL state-preparation correctness, source swap-test execution, classical tomography/bit-string reconstruction and end-to-end concise algorithm are not proved.",
+      "boundary": "The normal equation implies the exact squared-residual decomposition and optimality. The supplied-input SWAP-test Born formula and the phase-aligned fit-error identity are proved. The bridge from a source pseudoinverse to the normal equation, sparse-HHL state preparation and end-to-end concise recovery remain open.",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.QDataFit12.SparseHHL.SourceClaims.leastSquares_pseudoinverse_optimal"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QDataFit12/SparseHHL/SourceClaims/FittingAlgorithm.lean",
+          "fqn": "Qatlib.Papers.QDataFit12.SparseHHL.SourceClaims.leastSquares_residual_decomposition",
+          "note": "Exact decomposition conditional on the normal equation."
         },
         {
-          "fqn": "Qatlib.Papers.QDataFit12.SparseHHL.SourceClaims.exists_leastSquares_minimiser"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QDataFit12/SparseHHL/SourceClaims/FittingAlgorithm.lean",
+          "fqn": "Qatlib.Papers.QDataFit12.SparseHHL.SourceClaims.leastSquares_pseudoinverse_optimal",
+          "note": "Optimality once the normal equation is given."
         },
         {
-          "fqn": "Qatlib.Papers.QDataFit12.SparseHHL.SourceClaims.fitError_eq_two_one_sub_abs_of_phase_aligned"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QDataFit12/SparseHHL/SwapFitReadout.lean",
+          "fqn": "Qatlib.Papers.QDataFit12.SparseHHL.fit_swap_reject_probability",
+          "note": "Born probability of the actual SWAP-test ancilla branch for two supplied normalized input states."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QDataFit12/SparseHHL/SourceClaims/FitQualityEstimate.lean",
+          "fqn": "Qatlib.Papers.QDataFit12.SparseHHL.SourceClaims.fitError_eq_two_one_sub_abs_of_phase_aligned",
+          "note": "Fit-error identity when the comparison states are phase aligned."
         }
       ],
       "rank": "C",
-      "target": "Verify least-squares pseudoinverse optimality and the three algorithms: Euclidean-epsilon preparation of the normalized F^+y direction, delta-accurate fit-overlap estimation, and concise classical parameter/function output with the stated errors and access assumptions."
+      "target": "Verify Appendix A's Moore–Penrose least-squares guarantee, normalized parameter-state preparation, fit-overlap estimation and concise parameter recovery."
     },
     "resource": {
-      "boundary": "Public proves an explicit Chebyshev sampling budget and exact finite-inverse/AE access counts in the restricted projected-unitary model. It does not connect those counts to the source sparse-oracle algorithms, prove the source repetition budget, or implement fresh-copy preparation and compressed-sensing tomography with their stated total costs.",
+      "boundary": "The Chebyshev component supplies the sample budget given the variance premise. The exact finite-access ledger applies to the alternative projected-unitary construction. The source call costs, Bernoulli variance bridge, preparation/retry costs and tomography remain open.",
       "covered_by": [
         {
-          "fqn": "Qatlib.Concepts.LinearLearning.ConcisePipeline.dataFitActualParameterRestricted"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QDataFit12/SparseHHL/SourceClaims/FitQualityEstimate.lean",
+          "fqn": "Qatlib.Papers.QDataFit12.SparseHHL.SourceClaims.chebyshev_sample_mean_bound",
+          "note": "Explicit sample budget given an upper bound on the sample-mean variance."
         },
         {
-          "fqn": "Qatlib.Papers.QDataFit12.SparseHHL.SourceClaims.chebyshev_sample_mean_bound"
-        },
-        {
-          "fqn": "Qatlib.Papers.QDataFit12.SparseHHL.clause26_endpoint"
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/LinearLearning/ConcisePipeline/DataFitActualParameterRestrictedQuan.lean",
+          "fqn": "Qatlib.Concepts.LinearLearning.ConcisePipeline.dataFitActualParameterRestricted",
+          "note": "Exact access accounting under the alternative projected-unitary model."
         }
       ],
       "rank": "C",
-      "target": "Account in the source's units for sparse-matrix and input-state oracle calls, O(kappa) or O(kappa^2) postselection repetitions, O(delta^-2) swap-test samples, O(M') selection measurements, and O(M' log(M')^2) settings with O(M'/epsilon^2) measurements per setting, leading to Eqs.(3),(4),(14),(17) and the Algorithm-3 total."
+      "target": "Verify source sparse-matrix/state-preparation calls, repeated fresh-copy costs for Algorithm 2 and selection/tomography counts for Algorithm 3."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -143,6 +182,34 @@
         "locator": "p.4, section 2 'Estimating Fit Quality' (the paragraph after the O(1/delta^2) sampling step): 'The quantity E can be estimated from the output of algorithm 2 by E <= 2(1 - |<y|I(F)|lambda>|)'"
       },
       "summary": "p.4 states 'The quantity E can be estimated from the output of algorithm 2 by E <= 2(1 - |<y|I(F)|lambda>|)'. With E = || |y> - I(F)|lambda> ||^2 = 2 - 2 Re<y|psi> this inequality needs the global-phase alignment Re<y|psi> = |<y|psi>|; without it the direction reverses, and for psi = -y one has E = 4 while 2(1 - |<y|psi>|) = 0. The correct identity is E = 2(1 - Re<y|psi>) for unit vectors, and the swap test only yields |<y|psi>|^2, so the E readout requires the aligned-phase convention."
+    },
+    {
+      "assessment": {
+        "basis": "The preceding decomposition is a sum of squared norms and yields a squared residual on the lower-bound side. With F=0 and ‖y‖=1/2, the printed inequality would give 1/4≥1/2. The squared comparison is valid and preserves the minimizer conclusion.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c004"
+      ],
+      "classification": "typo",
+      "id": "e002",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/QDataFit12/SparseHHL/SourceClaims/FittingAlgorithm.lean",
+          "fqn": "Qatlib.Papers.QDataFit12.SparseHHL.SourceClaims.leastSquares_residual_decomposition"
+        },
+        {
+          "file": "Qatlib/Papers/QDataFit12/SparseHHL/SourceClaims/FittingAlgorithm.lean",
+          "fqn": "Qatlib.Papers.QDataFit12.SparseHHL.SourceClaims.leastSquares_pseudoinverse_optimal"
+        }
+      ],
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1204.5242v2#page=6"
+        ],
+        "locator": "arXiv:1204.5242v2, PDF p. 6, Appendix A, Eq. (A9)"
+      },
+      "summary": "Appendix A, Eq. (A9) drops the square on the right-hand residual norm in the lower-bound line."
     }
   ],
   "id": "QDataFit12",
@@ -454,13 +521,15 @@
       "claims": [
         "c004"
       ],
-      "fqn": "Qatlib.Papers.QDataFit12.SparseHHL.SourceClaims.leastSquares_pseudoinverse_optimal"
+      "fqn": "Qatlib.Papers.QDataFit12.SparseHHL.SourceClaims.leastSquares_pseudoinverse_optimal",
+      "note": "Correct least-squares comparison of squared residuals conditional on the adjoint normal equation."
     },
     {
       "claims": [
         "c004"
       ],
-      "fqn": "Qatlib.Papers.QDataFit12.SparseHHL.SourceClaims.leastSquares_residual_decomposition"
+      "fqn": "Qatlib.Papers.QDataFit12.SparseHHL.SourceClaims.leastSquares_residual_decomposition",
+      "note": "Appendix A residual-square decomposition conditional on the adjoint normal equation."
     },
     {
       "claims": [],
@@ -656,9 +725,11 @@
     },
     {
       "claims": [
-        "c001"
+        "c001",
+        "c005"
       ],
-      "fqn": "Qatlib.Papers.QDataFit12.SparseHHL.fit_swap_reject_probability"
+      "fqn": "Qatlib.Papers.QDataFit12.SparseHHL.fit_swap_reject_probability",
+      "note": "Proves the Born weight of ancilla one for the SWAP-test state on two supplied normalized inputs. It does not prepare the fitted state or implement repeated sampling."
     }
   ],
   "title": "Quantum Data Fitting",

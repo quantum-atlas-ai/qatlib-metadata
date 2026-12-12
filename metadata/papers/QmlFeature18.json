@@ -151,26 +151,59 @@
       "target": "Verify efficient finitely connected gate-family feature construction, the product/single-layer classical additive upper bounds, and the stated training kernel norm sample complexity."
     },
     "circuit": {
-      "boundary": "The source describes gate sequences and readout statistics informally rather than as compiled circuits; the two-layer additive-hardness claim remains a conjecture, and the SWAP variant is specified only at the level of paired CNOTs plus Hadamards diagonalizing the product observable.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Construct the actual H/phase feature word, graph entangler and observed two-label circuit, and both direct inverse-preparation and destructive SWAP estimators with their native readout semantics."
+      "boundary": "Fig. S5(a) 有实际 CNOT 后 H 字及其奇偶 Born 读出。Fig. S5(b) 未绑定原图特征字的反制备，分类器亦未接到实际门与测量。",
+      "covered_by": [
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/HHLManyBody22/HomOverlap/BornReadout.lean",
+          "fqn": "Qatlib.Papers.HHLManyBody22.HomOverlap.hom_actual_born_overlap",
+          "note": "任意 n、两份复振幅，实际 CNOT 后 H 的 Bell 字按 (-1)^{∑sᵢtᵢ} 加权 Born 权重，精确给出内积模方。对归一化振幅就是 Eq. (36) 的期望。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/FreshCopyExec/QpeConsumers/LocalCopyWordSemantics.lean",
+          "fqn": "Qatlib.Concepts.FreshCopyExec.QpeConsumers.local_bell_basis_register_swap_parity",
+          "note": "Bell 基制备字 B 满足 Bᴴ SWAP B 为逐对 11 的奇偶对角算子。原文读出字是 Bᴴ。"
+        }
+      ],
+      "rank": "C",
+      "target": "验证 H/phase 特征字、图纠缠字、分类测量与两种核估计线路。"
     },
     "math": {
-      "boundary": "The two-layer classical additive hardness claim remains a conjecture. Source threshold, bias sign and ties need source-faithful guards.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Establish the feature Hilbert–Schmidt and Walsh formulas, the two Born readouts, variational and SVM decision semantics, binary/multiclass error events and fixed-confidence matrix accuracy."
+      "boundary": "归一化纯态的破坏式 SWAP 核值已有证明。尚缺给定特征词的 Walsh 展开、反制备和训练/分类误差。",
+      "covered_by": [
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/HHLManyBody22/HomOverlap/BornReadout.lean",
+          "fqn": "Qatlib.Papers.HHLManyBody22.HomOverlap.hom_actual_born_overlap",
+          "note": "任意 n、两份复振幅，实际 CNOT 后 H 的 Bell 字按 (-1)^{∑sᵢtᵢ} 加权 Born 权重，精确给出内积模方。对归一化振幅就是 Eq. (36) 的期望。"
+        }
+      ],
+      "rank": "C",
+      "target": "验证特征态 Hilbert–Schmidt/Walsh 核、两种 Born 读出与分类判别误差。"
     },
     "resource": {
-      "boundary": "Shot counts (R=200 during training, 2000 and 10,000 in the variational experiment, 50,000 per kernel entry) and the O(t^4/epsilon^2) total are experimental choices or asymptotic counts with unspecified constants; there is no compilation-level gate/time accounting of the full experiment.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Tie training and inference to explicit shots per input or compared pair, support-vector-dependent kernel calls, pair count, elementary selected gates/parameter count and source device timing when applying the hardware example."
+      "boundary": "公开 Bell 基制备字的长度是 2n。取伴随得到 Fig. S5(a) 的逆序读出字，仍为 n 个 CNOT 加 n 个 H。缺状态制备、总训练 shots、支持向量调用与设备时间的账本。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/FreshCopyExec/QpeConsumers/LocalCopyWordSemantics.lean",
+          "fqn": "Qatlib.Concepts.FreshCopyExec.QpeConsumers.localCopyBellSteps_length",
+          "note": "公开子词按 H 后 CNOT 制备 Bell 基，恰有 2n 个门。取伴随即原文的 CNOT 后 H 读出，reflectionAdjoint_length 保留门数。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/FreshCopyExec/QpeConsumers/LocalCopyWordSemantics.lean",
+          "fqn": "Qatlib.Concepts.FreshCopyExec.QpeConsumers.local_bell_basis_register_swap_parity",
+          "note": "Bell 基制备字 B 满足 Bᴴ SWAP B 为逐对 11 的奇偶对角算子。原文读出字是 Bᴴ。"
+        }
+      ],
+      "rank": "C",
+      "target": "核计破坏式 SWAP 门、特征态制备、训练和推断的 shots 与核调用。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1038/s41586-019-0980-2",
@@ -391,7 +424,29 @@
   },
   "summary": "Problem: supervised binary classification where classically supplied data are mapped nonlinearly to rank-one density states in a quantum feature space; a quantum advantage requires kernel functions that are classically hard to estimate, since product-state and single-diagonal-layer feature maps remain classically simulable. Methods: two protocols are proposed and run on a superconducting transmon processor. The variational classifier alternates a data-dependent diagonal Z phase layer with Hadamard layers to prepare the feature state, applies a parameterized graph-entangler word with l graph-CZ layers, l+1 local Y/Z rotation layers and 2n(l+1) angles, then measures in the Z basis so that the empirical label probabilities follow the Born rule; parameters are trained by numerical minimization (SPSA in the experiment). The quantum kernel estimator instead samples fidelity overlaps between feature states, either by composing a feature word with the inverse feature word on the zero register or by a paired-register SWAP-test circuit with transversal CNOTs and Hadamards, and feeds the estimated Gram matrix to a classical maximal-margin SVM dual. Results: the paper derives the Walsh/Hilbert-Schmidt form of the feature amplitudes, the two readout semantics, the SVM decision rule and support-vector structure, and binary/multiclass error events. It shows that product-state overlaps factor and are computable in time linear in n, and that a single-diagonal-layer kernel is estimable additively with O(epsilon^-2) uniform classical samples, while the two-layer Hadamard-phase-Hadamard-phase family is only conjectured to be additively hard. For the kernel method, O(t^4/epsilon^2) shots suffice for operator-norm error epsilon at fixed confidence, and inference needs kernel estimates only against positive-weight support vectors. Experimentally both classifiers approach 100% success on perfectly separable two-qubit data, with per-entry kernel sampling and error mitigation, though finite-shot noise can make the estimated kernel non-positive-semidefinite.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Papers.HHLManyBody22.HomOverlap.hom_actual_born_overlap",
+      "note": "配对 Bell 字计算原文 Eq. (36) 的 Born 期望。"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Concepts.FreshCopyExec.QpeConsumers.local_bell_basis_register_swap_parity",
+      "note": "Bell 基制备字共轭对角化 SWAP，原文读出取其伴随。"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Concepts.FreshCopyExec.QpeConsumers.localCopyBellSteps_length",
+      "note": "原文读出是该 Bell 基制备字的伴随，门数由 reflectionAdjoint_length 保持。"
+    }
+  ],
   "title": "Supervised learning with quantum enhanced feature spaces",
   "venue": "Nature. vol. 567, pp. 209-212 (2019)",
   "year": "2018"

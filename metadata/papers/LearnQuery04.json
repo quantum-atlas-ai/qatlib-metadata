@@ -47,20 +47,23 @@
     {
       "aspects": [
         "math",
-        "asymptotic"
+        "asymptotic",
+        "circuit",
+        "resource"
       ],
       "id": "c005",
-      "locator": "§3.2 (after Theorem 3.4) and §3.3–§4.2 (tightness remarks after Theorems 3.7 and 4.2)",
+      "locator": "PDF pp. 8–9, §3.2 after Theorems 3.4 and 3.7, and p. 12, §4.2 after Theorem 4.2",
       "statement": "The quantum lower bounds are tight in the following senses: (i) Theorem 3.4 is tight up to constant factors, since Grover search uses O(√N) queries for a database of N items; (ii) the factor n in the denominator of Theorems 3.7 and 4.2 cannot be replaced by any g(n) = o(n), as witnessed by the class of all 2^n parity functions over {0,1}^n (of VC-dimension n), which the Deutsch–Jozsa algorithm exactly identifies from a single quantum query."
     },
     {
       "aspects": [
         "math",
+        "circuit",
         "resource"
       ],
       "id": "c006",
-      "locator": "§3.3 (remark after Theorem 1.1) and §4.3 (remark after Theorem 1.2)",
-      "statement": "In both learning models the quantum oracle simulates the classical one, so the quantum sample complexity is never larger: a QMQ_c gate can be used to simulate an MQ_c oracle (hence Q ≤ D for exact learning), and a QEX(c,D) gate can be simulated by an EX(c,D) oracle by immediately measuring its output, which yields each labeled example ⟨x,c(x)⟩ with probability D(x) (hence Q ≤ D for PAC learning)."
+      "locator": "PDF pp. 5, 10–11, 13, §§3.1, 3.3, 4.1 and 4.3",
+      "statement": "The QMQ_c gate maps |x,b⟩ to |x,b XOR c(x)⟩, so a blank answer bit yields a classical membership answer. Measuring the output of QEX(c,D) on the prescribed blank input simulates EX(c,D), returning (x,c(x)) with probability D(x). Thus Q ≤ D in both learning models."
     },
     {
       "aspects": [
@@ -74,7 +77,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "形式化的是以实数假设给出的预算合成算术：由 log|C|≤sizeFactor·n·Q 与 γ̂^{-1}≤splitFactor·Q^2 推出 log|C|/γ̂ 的 Q^3 界，以及由 VC≤lower·n·Q 把经典 VC 上界替换为 nQ 的 PAC 预算。真正的渐近下界（定理 3.4 的 Ω(γ̂^{-1/2})、定理 3.7 的 Ω(log|C|/n)、定理 4.2 的 Ω(d/n)）及其紧性讨论（Grover、parity/Deutsch–Jozsa）均未形式化，作为前提保留。",
+      "boundary": "给定平衡选择器可统一证明 tγ ≥ log|C| 的停止界。奇偶类对任意 n 只需一次成员查询，支持定理 3.7 的紧性例子。精确与 PAC 比较仍依赖给定的量子下界与经典 VC 界，尚未推出一般网络上的全部复杂度结论。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -87,18 +90,56 @@
           "file": "Qatlib/Papers/LearnQuery04/OracleCompare.lean",
           "fqn": "Qatlib.Papers.LearnQuery04.pac_sample_budget_le",
           "note": "把经典 VC 上界中的 d 替换为 n·Q，保留 ε、δ 依赖。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/LearnQuery04/OracleCompare.lean",
+          "fqn": "Qatlib.Papers.LearnQuery04.identify_of_log_query_budget",
+          "note": "给定每个非单例候选集上的 γ 平衡选择，log|C| ≤ tγ 时只剩目标。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SingleQuery97/MainResults/ParityRecovery.lean",
+          "fqn": "Qatlib.Papers.SingleQuery97.MainResults.ParityRecovery.singleQuery_recovery",
+          "note": "任意 n 位奇偶函数在给定初态上的运行结果为隐藏串和原辅助态，实际调用一次比特预言机。"
         }
       ],
-      "rank": "C-",
-      "target": "定理 1.1 的 D=O(nQ^3) 与定理 1.2 的 D=O(nQ)：精确学习与 PAC 学习下经典/量子样本复杂度的多项式关系。"
+      "rank": "C",
+      "target": "核对 Lemma 3.8 的对数消去界、定理 1.1 与 1.2 的经典和量子查询比较，以及定理 3.7 后的奇偶类紧性例子。"
     },
     "circuit": {
-      "boundary": "论文只把线路作为查询复杂度的载体，明确声明不关心线路规模；形式化侧仅有单次理想门在基态上的作用（membership_query_blank、example_born_eq）与振幅定义。完整学习网络的线路级实现、QEX 门的线路底部位次约束、中间测量到末端测量的归约，以及量子网络架构的整体语义均未开始。",
-      "rank": "D",
+      "boundary": "成员查询具备带工作位的酉矩阵与基态语义，奇偶类有精确恢复的完整单查询词。QEX 只核到标签振幅平方，未构造归一化样本的底部制备、一般网络组合或推迟测量的模拟。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/CircuitLang/XorOracle.lean",
+          "fqn": "Qatlib.Concepts.CircuitLang.XorOracle.xorOracle_ket",
+          "note": "QMQ 的基态作用保留地址和工作寄存器，并将标签 XOR 到任意答案位。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/CircuitLang/XorOracle.lean",
+          "fqn": "Qatlib.Concepts.CircuitLang.XorOracle.xorOracle_uni",
+          "note": "上述布尔查询矩阵为酉矩阵。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SingleQuery97/MainResults/ParityRecovery.lean",
+          "fqn": "Qatlib.Papers.SingleQuery97.MainResults.ParityRecovery.singleQuery_recovery",
+          "note": "任意 n 位奇偶函数在给定初态上的运行结果为隐藏串和原辅助态，实际调用一次比特预言机。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LearnQuery04/OracleCompare.lean",
+          "fqn": "Qatlib.Papers.LearnQuery04.example_born_eq",
+          "note": "在给定非负点质量下核对单点的平方振幅，未构造完整量子态。"
+        }
+      ],
+      "rank": "C",
       "target": "QMQ_c、QEX(c,D) 门与量子网络（酉序列加单一预言门、QEX 门置于线路底部、末端一次测量）的线路语义。"
     },
     "math": {
-      "boundary": "已形式化的只是若干受限构件：单次量子成员响应的基态读出、Born 振幅平方给出经典标签、平衡查询按比例缩小幸存集合，以及“剩余候选集始终包含目标且不扩张”的版本空间不变量。Lemma 3.1/3.5 的对抗下界、Lemma 3.3 的典型概念与量子态距离论证、定理 3.7/4.2 的多项式法与量子 PAC 下界均未形式化，仅为显式前提；计算复杂性分离（定理 1.3、PRF 构造）不在覆盖内。",
+      "boundary": "已有单次成员响应、非负点质量下的标签振幅平方、平衡消去的收缩与停止规则，以及任意位宽的奇偶函数单查询恢复。未从一般学习网络证明典型概念距离、量子多项式下界、PAC 下界或计算复杂性分离。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -117,13 +158,25 @@
           "file": "Qatlib/Papers/LearnQuery04/OracleCompare.lean",
           "fqn": "Qatlib.Papers.LearnQuery04.example_born_eq",
           "note": "非负质量下测量得到对应标签样本的概率恰为质量。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/LearnQuery04/OracleCompare.lean",
+          "fqn": "Qatlib.Papers.LearnQuery04.identify_of_log_query_budget",
+          "note": "给定每个非单例候选集上的 γ 平衡选择，log|C| ≤ tγ 时只剩目标。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SingleQuery97/MainResults/ParityRecovery.lean",
+          "fqn": "Qatlib.Papers.SingleQuery97.MainResults.ParityRecovery.singleQuery_recovery",
+          "note": "任意 n 位奇偶函数在给定初态上的运行结果为隐藏串和原辅助态，实际调用一次比特预言机。"
         }
       ],
       "rank": "C",
       "target": "成员查询与随机例子两种访问模型下的版本空间收缩、典型概念论证与经典消去法学习，以及由此合成定理 1.1–1.2 的查询复杂度比较。"
     },
     "resource": {
-      "boundary": "已有受限结果：平衡查询调度在 t·γ≥log|C| 后唯一保留目标，给出查询次数的对数停止规则；精确学习与 PAC 学习的预算合成以实数不等式呈现，但未构造可执行学习算法，也未统计量子网络的实际门数或量子查询次数，量子下界与经典 VC 定理仍为外部前提。",
+      "boundary": "任意位宽的奇偶类精确恢复词实际调用一次成员预言机。平衡消去的 t 步停止条件和两组预算合成已证。一般成员学习的查询计数与量子下界仍缺，PAC 样本数依赖外部 VC 及量子下界。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -142,14 +195,20 @@
           "file": "Qatlib/Papers/LearnQuery04/OracleCompare.lean",
           "fqn": "Qatlib.Papers.LearnQuery04.pac_sample_budget_le",
           "note": "PAC 样本预算显式保留 1/ε·log(1/δ) 与 VC 项的结构。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SingleQuery97/MainResults/ParityRecovery.lean",
+          "fqn": "Qatlib.Papers.SingleQuery97.MainResults.ParityRecovery.singleQuery_recovery",
+          "note": "任意 n 位奇偶函数在给定初态上的运行结果为隐藏串和原辅助态，实际调用一次比特预言机。"
         }
       ],
-      "rank": "C-",
-      "target": "实际成员查询/样本调用次数的预算：平衡查询的停止阈值 log|C|≤t·γ，以及随 ε、δ 与 VC 维变化的 PAC 样本数。"
+      "rank": "C",
+      "target": "核对奇偶类的单次成员查询、平衡消去的查询预算及精确与 PAC 学习的经典和量子样本比较。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1137/S0097539704412910",
@@ -185,9 +244,10 @@
     },
     {
       "claims": [
-        "c001"
+        "c006"
       ],
-      "fqn": "Qatlib.Papers.LearnQuery04.example_born_eq"
+      "fqn": "Qatlib.Papers.LearnQuery04.example_born_eq",
+      "note": "Pointwise square of the labeled example amplitude under nonnegative mass."
     },
     {
       "claims": [
@@ -197,15 +257,18 @@
     },
     {
       "claims": [
-        "c001"
+        "c001",
+        "c004"
       ],
-      "fqn": "Qatlib.Papers.LearnQuery04.identify_of_log_query_budget"
+      "fqn": "Qatlib.Papers.LearnQuery04.identify_of_log_query_budget",
+      "note": "给定每个非单例候选集上的 γ 平衡选择，log|C| ≤ tγ 时只剩目标。"
     },
     {
       "claims": [
-        "c001"
+        "c006"
       ],
-      "fqn": "Qatlib.Papers.LearnQuery04.membership_query_blank"
+      "fqn": "Qatlib.Papers.LearnQuery04.membership_query_blank",
+      "note": "Classical response on a blank membership-answer bit."
     },
     {
       "claims": [
@@ -215,9 +278,32 @@
     },
     {
       "claims": [
-        "c001"
+        "c001",
+        "c004"
       ],
-      "fqn": "Qatlib.Papers.LearnQuery04.survivors_card_le"
+      "fqn": "Qatlib.Papers.LearnQuery04.survivors_card_le",
+      "note": "Single-step contraction used by the classical elimination algorithm."
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.SingleQuery97.MainResults.ParityRecovery.singleQuery_recovery",
+      "note": "任意 n 位奇偶函数在给定初态上的运行结果为隐藏串和原辅助态，实际调用一次比特预言机。"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.CircuitLang.XorOracle.xorOracle_ket",
+      "note": "QMQ 的基态作用保留地址和工作寄存器，并将标签 XOR 到任意答案位。"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.CircuitLang.XorOracle.xorOracle_uni",
+      "note": "上述布尔查询矩阵为酉矩阵。"
     }
   ],
   "title": "Equivalences and Separations Between Quantum and Classical Learnability",

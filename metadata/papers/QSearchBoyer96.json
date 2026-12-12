@@ -138,7 +138,7 @@
       ],
       "id": "c014",
       "locator": "quant-ph/9605034v1, §5 printed p.4 (counting state and its period)",
-      "statement": "Let P be a power of 2 and f = P theta/pi the number of periods of k_j as j ranges over 0..P-1. The state |Psi0> = sum_{j=0}^{P-1} sum_{i=0}^{N-1} (1/sqrt(PN)) |j,i> transformed by |j>|Psi> -> |j> G^j |Psi> becomes sum_j (1/sqrt P) |j> (sum_{i in A} k_j |i> + sum_{i in B} l_j |i>); since k_{j+P} = k_j, the first register carries the periodic amplitude train, so Fourier sampling it and observing f~ close to f or P-f with high probability gives theta~ = f~ pi / P and t~ = N sin^2 theta~."
+      "statement": "Let P be a power of two and f=Pθ/π, generally nonintegral. The uniform two-register state becomes P^(-1/2) ∑_j |j⟩ ⊗ (∑_{i∈A} k_j |i⟩ + ∑_{i∈B} ℓ_j |i⟩) under |j⟩|Ψ⟩ ↦ |j⟩G^j|Ψ⟩. After measuring the data register, Fourier sampling of the remaining sinusoidal amplitudes yields a label near f or P−f with high probability in the regime discussed in the paper."
     },
     {
       "aspects": [
@@ -147,8 +147,8 @@
         "resource"
       ],
       "id": "c015",
-      "locator": "quant-ph/9605034v1, §5 printed p.4, Eq. (4) and the three accuracy regimes",
-      "statement": "If |f - f~| < 1 then |theta - theta~| < pi/P and |sin theta - sin theta~| < pi/P, hence |t - t~| < (2 pi/P) sqrt(tN) + (pi^2/P^2) N. Taking P = c sqrt N bounds the error by (2 pi/c) sqrt t + pi^2/c^2; taking a second pass with P = c sqrt(tN) bounds it by 2 pi/c + pi^2/(c^2 t), which is < 1/2 whenever c >= 14, so the second estimate is then exact with high probability."
+      "locator": "quant-ph/9605034v1, §5, printed p. 5, Eq. (4) and the two-pass discussion",
+      "statement": "If |f−f̃|<1, Eq. (4) bounds the count error by (2π/P)√(tN)+(π²/P²)N. At P=c√N the bound is (2π/c)√t+π²/c². For relative error the paper proposes doubling P until the measured frequency is large enough, giving the stated O(√(N/t)) time and (1+π/c)² accuracy factor in the proposed regime. The proposed second pass actually chooses P using the first estimate t̃. The bound 2π/c+π²/(c²t)<1/2 for c≥14 is derived for the simplified choice P=c√(tN); the paper distinguishes this simplification from the data-dependent procedure."
     },
     {
       "aspects": [
@@ -174,13 +174,13 @@
         "circuit"
       ],
       "id": "c018",
-      "locator": "quant-ph/9605034v1, §5 printed p.4 (Fourier transform after the data-first collapse)",
-      "statement": "Because the discrete Fourier transform of §5 acts only on the first (time) register, applying it to the collapsed data-first branch is the same as applying it to the full counting state and then projecting the data register on that outcome; summing these branch probabilities over all data labels i recovers the distribution of the count label f~ in the full Fourier output. Thus the data-first readout samples the Fourier transform of the periodic amplitude train, including zero-mass data branches."
+      "locator": "quant-ph/9605034v1, §5, printed pp. 4–5, data-first measurement and subsequent Fourier transform",
+      "statement": "Fourier acts only on the counting register. Projecting the full Fourier output onto a given data outcome gives the corresponding unnormalized state for data-first measurement followed by Fourier. Averaging the conditional outcomes by their data probabilities recovers the counting-register marginal, with zero-mass branches contributing zero."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "量化的单次和重复上界以及固定查询块的修正下界已证。动态计数与其数据依赖时间仍待证。",
+      "boundary": "Known- and unknown-count search have square-root upper bounds, with separate fixed-query lower bounds following the correction to the source's expected-query statement. The fixed-P sampler uses P−1 Grover queries and gives the Eq. (4) accuracy scale. The actual estimate-dependent second-pass and doubling costs remain open.",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -211,13 +211,19 @@
           "file": "Qatlib/Papers/QSearchBoyer96/MainResults/Sec5CountingAccuracy.lean",
           "fqn": "Qatlib.Papers.QSearchBoyer96.MainResults.count_error_bound_relative",
           "note": "§5 取 P = c√(N/t) 时相对误差在因子 (1+π/c)² 内。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QSearchBoyer96/MainResults/CountingSampler.lean",
+          "fqn": "Qatlib.Papers.QSearchBoyer96.MainResults.actual_counted_fourier_sampling_support",
+          "note": "QueryCount = P−1、GateCount = 5(P−1)+3 的宏门计费。"
         }
       ],
       "rank": "B+",
       "target": "核验已知及未知标记数、随机重启、超时、计数精度和两种下界口径下的渐近尺度。"
     },
     "circuit": {
-      "boundary": "原文的宏门模型中，原有证据给出相位与反射、符合式 (5) 的准备酉、实际 Grover 词、受控迭代及 QFT。现在还给出 §5 实际计数前缀的逐 j Grover 振幅，正质量数据结果的条件中间态，以及在数据先测的次序执行 Fourier 后各计数标签的概率。一格 P=1 时同一实际词零查询，先测任一数据标签后以概率一读出唯一计数标签。Kitaev 近似变换是 §6 引用的可选准备方式。",
+      "boundary": "The Grover iteration and its preparation/phase interfaces, fixed-P controlled iteration, the data-first conditional branch and Fourier outcome law are proved, including the one-label endpoint. The two-pass counting program that consumes a first measurement and chooses the next register size, and the doubling program, have no joint execution semantics.",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -310,11 +316,11 @@
           "note": "P=1 时每个早测数据标签概率 1/N；条件态经恒等 Fourier 后以概率一读出标签 0。"
         }
       ],
-      "rank": "A",
+      "rank": "B",
       "target": "按 v1 核验相位与反射、任意合格 T′ 的迭代、受控迭代和 Fourier 计数读出，包括数据寄存器提前测量。"
     },
     "math": {
-      "boundary": "已有三角和与搜索成功式、源调度及单遍实际计数误差。两遍停止、逐倍选择 P 的程序与原文历史下界缺口已保留。",
+      "boundary": "Known-count amplitudes and randomized success, termination and uniform marked output of the unknown-count schedule, and the actual fixed-P counting law and error are proved. Source Theorems 7–8 have separate corrected fixed-query bounds and an expected-query counterexample. The two-pass exact count with P selected from the first estimate and the doubling schedule remain open.",
       "covered_by": [
         {
           "coverage": "generalization",
@@ -363,13 +369,19 @@
           "file": "Qatlib/Papers/QSearchBoyer96/MainResults/CountingSampler.lean",
           "fqn": "Qatlib.Papers.QSearchBoyer96.MainResults.source_counting_born_accuracy",
           "note": "实际单遍计数词直接给出的 Born 概率误差界。"
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Concepts/SearchStopping/GroverSuccess/Lemma2Corrected.lean",
+          "fqn": "Qatlib.Concepts.SearchStopping.GroverSuccess.lemma2Corrected",
+          "note": "The averaged success formula handles the zero-denominator endpoints separately."
         }
       ],
       "rank": "B",
       "target": "核验 v1 的振幅、随机迭代、终止与输出、计数误差、查表下界及既有勘误。"
     },
     "resource": {
-      "boundary": "已有迭代、受控计数和期望 lookup 账本。缺真实查表编译和数据依赖的计数程序费用。",
+      "boundary": "Known-count queries, expected iterations and verification/lookup budgets for unknown-count search, and exact P−1 controlled iterations for a fixed counting register are proved at their respective interfaces. No lookup compilation cost or charged transcript for the estimate-dependent count is proved.",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -407,7 +419,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -445,11 +457,12 @@
     },
     {
       "assessment": {
-        "basis": "The defect follows directly from the recorded statement: at β = 0 the left side is (m : ℝ) * Real.cos α while the printed right side divides by Real.sin 0 = 0. It is documented rather than confirmed against the fixed text because no local transcription of the paper exists in this workspace; the library resolves it with the piecewise total form lemma1_cosine_sum_total plus the restricted quotient lemma1_cosine_sum.",
-        "status": "documented"
+        "basis": "The pinned PDF gives the Lemma 1 quotient without a non-vanishing hypothesis. At β=0 the left side is m cos α, and the odd-angle corollary has sum m at α=0. The Lemma 2 quotient has denominator 4m sin(2θ), which vanishes at the endpoint with all items marked. The randomized success there is one. The corrected declarations separate these cases.",
+        "status": "confirmed"
       },
       "claims": [
-        "c001"
+        "c001",
+        "c002"
       ],
       "classification": "boundary",
       "id": "e002",
@@ -457,6 +470,10 @@
         {
           "file": "Qatlib/Concepts/SearchStopping/GroverSuccess/Lemma1Corrected.lean",
           "fqn": "Qatlib.Concepts.SearchStopping.GroverSuccess.lemma1_cosine_sum_total"
+        },
+        {
+          "file": "Qatlib/Concepts/SearchStopping/GroverSuccess/Lemma2Corrected.lean",
+          "fqn": "Qatlib.Concepts.SearchStopping.GroverSuccess.lemma2Corrected"
         }
       ],
       "repair": {
@@ -464,12 +481,11 @@
       },
       "source": {
         "evidence_urls": [
-          "https://arxiv.org/abs/quant-ph/9605034v1",
-          "https://doi.org/10.1002/(SICI)1521-3978(199806)46:4/5<493::AID-PROP493>3.0.CO;2-P"
+          "https://arxiv.org/pdf/quant-ph/9605034v1#page=3"
         ],
-        "locator": "quant-ph/9605034v1, printed p.3: Lemma 1 and its α = β particular case"
+        "locator": "§4, printed p. 3, Lemmas 1–2"
       },
-      "summary": "Lemma 1 of the pinned v1 is printed for all real α and β as a quotient sin(mβ)cos(α+(m-1)β)/sin β, which is undefined at β with sin β = 0 while the left sum equals m*cos α there; the quotient form needs the implicit hypothesis sin β ≠ 0, and the analogous odd sum needs sin α ≠ 0."
+      "summary": "The quotient forms in Lemmas 1–2 need nonzero denominators. The degenerate cosine sum and randomized Grover probabilities have separate values."
     }
   ],
   "id": "QSearchBoyer96",

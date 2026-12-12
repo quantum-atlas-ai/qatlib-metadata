@@ -169,8 +169,8 @@
       ],
       "id": "c017",
       "kind": "proposition",
-      "locator": "289.md L420 (Section 2.2, Claim 6; arXiv:2201.13450v1)",
-      "statement": "Claim 6. For quantum states |φ⟩ and |ψ⟩, ‖|φ⟩ − |ψ⟩‖ = √(2·(1 − Re(⟨φ|ψ⟩))). (Stated in Section 2.2 immediately before Lemma 7 [BV97, Lemma 3.2.6] (c005), which converts an ℓ₂-distance bound between states into a total-variation bound between their measurement distributions; the norm is the Euclidean (ℓ₂) norm on normalized state vectors, and the inner product is the conjugate-linear-in-first-argument Hermitian inner product.)"
+      "locator": "Section 2.2, Claim 6, p. 8",
+      "statement": "For unit vectors φ and ψ, ‖φ−ψ‖ = √(2(1−Re⟨φ|ψ⟩)). Lemma 7 converts a state-distance bound into a bound on measurement distributions."
     },
     {
       "aspects": [
@@ -178,8 +178,8 @@
         "resource"
       ],
       "id": "c018",
-      "locator": "Section 5, paragraph after the proof of Theorem 21 (p. 18); Section 1 (p. 3)",
-      "statement": "For q-periodic lattices of finite group rank r, Theorem 21 yields subexponential approximation factors of the form ε1 = 2^{−n^δ} whenever r log q ≤ n^δ (equivalently r log q ≤ n^{2δ}). In particular, for finite group rank r = n^{1/4} and periodicity q = 2^{n^{3/8}}, BDD is solved with approximation factor 2^{−n^{3/8}} in poly(n, log q) time."
+      "locator": "Section 5, paragraph after Theorem 21, p. 17 and introductory example, p. 3",
+      "statement": "The paper describes the subexponential factor 2^(−n^δ) when √(r log q) ≤ n^δ, equivalently r log q ≤ n^(2δ). The example has r = n^(1/4), q = 2^(√n) and factor 2^(−n^(3/8))."
     },
     {
       "aspects": [
@@ -187,8 +187,25 @@
         "resource"
       ],
       "id": "c019",
-      "locator": "Algorithm 22 step 2(a) and proof of Theorem 23 (pp. 17–18)",
-      "statement": "In the Schnorr-hierarchy tradeoff with 2 ≤ β ≤ r log q, sampling dimension m = (β−1)√(r log q/(β log β)) + 1 ≤ √(r log q·β/log β) maximizes the BDD decoding radius for given r log q and β; with this m, Schnorr's CVP algorithm gives ‖ṽ − t̃‖ ≤ ε1·β^{(m−1)/(β−1)}·q^{√(r/m)}·√m·p20(n, log q)·λ1(G̃) ≤ ε1·exp(2√(r log q·β log β))·√m·p20(n, log q)·λ1(G̃) ≤ λ1(G̃)/2 with probability at least 0.9."
+      "locator": "Algorithm 22, step 2(a), p. 17 and Theorem 23, Eqs. (48)–(52), p. 18",
+      "statement": "Step 2(a) prints m = (β−1)√(β r log q)+1 ≤ √(β r log q / log β). The proof instead chooses m = √(β r log q / log β) in Eq. (51). For the sampled instance, Eq. (49) uses √ε₁ β^((m−1)/(β−1)) q^(r/m) √m p₂₀(n,log q) λ₁(G̃) with probability 0.9. Eqs. (50)–(52) claim a bound of λ₁(G̃)/2 after the exponential estimate with exponent 2√(r log q log β / β)."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c020",
+      "locator": "p. 15, Algorithm 17, step 1",
+      "statement": "SampleHIP uses Algorithm 15 to obtain a label a and a phased cube state on (n+r) log q qubits before phase estimation."
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "id": "c021",
+      "locator": "pp. 15–16, Algorithm 19, steps 1–4",
+      "statement": "SampleBDD sets the phase-estimation error allowance to p_err/(2m) and runs SampleHIP once for every i in [m] to obtain the m rows and output coordinates."
     }
   ],
   "coverage_claims": {
@@ -203,7 +220,7 @@
       "target": "Circuit-level construction and semantics: preparation of |C(y)> and the shift action (Lemma 14), Algorithm 15 preparation of the phased cube state with its approximate-eigenvector property (Lemma 16), Algorithm 17 hidden-inner-product sampling (Lemma 18), phase estimation with controlled U^T and measurement (Theorem 8, Lemma 12), and the end-to-end procedure of Algorithm 22."
     },
     "math": {
-      "boundary": "The pinned material formalises the periodic-lattice and decomposed-subgroup model (zvecNorm, digit lifts, lift sets, signed boxes, cube and shift operators, PCSPhase) in LatticeModel.lean, and Lemma 10 in full plus the orthogonal phase-clock estimate of Lemma 11 in PhaseClock.lean. Cube-state geometry (Lemma 14), the phased-cube-state eigenvector bounds (Lemma 16), hidden-inner-product sampling (Lemma 18), coefficient-preserving sampling (Lemma 20) and the decoding theorems 21, 23, 27 are not formalised; quantum measurement, the common Fourier isometry and the classical post-processing are outside the model.",
+      "boundary": "For a complex linear isometry, a unit-modulus phase and a one-step residual at most ε, the k-step error is at most kε (Lemma 10). For T > 0 the normalized branch norm is at most Tε/√3 (the clock estimate in Lemma 11). The proof does not transport this estimate through a Fourier transform and measurement to Lemma 12, establish the cube, sampling and coefficient-preservation guarantees of Lemmas 14–20, or derive the decoding and dual-lattice results.",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -218,16 +235,17 @@
           "note": "The T eps/sqrt(3) bound of Lemma 11 in the orthogonal phase-clock norm, without the Fourier isometry or measurement step."
         }
       ],
-      "rank": "D",
-      "target": "Correctness and success probability of the paper's decoding results: eps1-BDD on n-dimensional q-periodic lattices of finite group rank r via the phased-cube-state approximate eigenvector and hidden-inner-product sampling, giving 2^{-Omega(sqrt(r log q))}-BDD in Theorem 21, Theorem 23 for 2 <= beta <= r log q with success probability at least 0.9, Corollaries 24-25, and exp(-Omega(sqrt(r ln q)))-BDD with SIVP in the dual in Theorem 27."
+      "rank": "C",
+      "target": "Prove approximate-eigenvector phase estimation and hidden-inner-product sampling for phased cubes, then the BDD guarantees of Theorems 21 and 23 (including success at least 0.9) and the BDD and dual SIVP bounds of Theorem 27."
     },
     "resource": {
-      "rank": "not_applicable",
-      "reason": "Every cost statement in the fixed source is an asymptotic quantum-time expression (poly(n, log q), beta^beta poly, the etime(U,T) oracle composition); the paper gives no exact gate, oracle-call, sample or workspace count, so there is no exact resource ledger to assess in its own units. The growth-rate content is graded under the asymptotic dimension."
+      "boundary": "The lattice and phase-clock declarations describe state spaces and errors. They do not derive register widths from an encoding or count calls in an executed sampling loop. The stated state width is not a peak workspace bound for the decoder.",
+      "rank": "D",
+      "target": "Account for the (n+r) log q qubits specified for the state and label in Algorithm 17 and the m SampleHIP calls per SampleBDD invocation in Algorithm 19. Distinguish this per-invocation count from the loop over guesses in Algorithm 22."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -458,28 +476,28 @@
         "math"
       ],
       "id": "s004",
-      "statement": "For every T >= 1, 3 sum_{k=0}^{T-1} k^2 = (T-1)T(2T-1)/2 <= T^3. This is the discrete sum estimate used in equation (11) of the proof of Lemma 11 to turn eps_ev (1/T sum_k k^2)^{1/2} into the bound eps_ev T/sqrt(3)."
+      "statement": "For every natural clock size T, the estimate 3 ∑_{k<T} k² ≤ T³ bounds the normalized root mean square of the k-step error by Tε/√3."
     },
     {
       "aspects": [
         "math"
       ],
       "id": "s005",
-      "statement": "Definition 13(1): for side length 2 sigma and centre y in Z_q^n the cube state is |C(y)> = (2 sigma)^{-n/2} sum_{z in [+-sigma]^n} |y+z>, so its amplitude at x in Z_q^n is the indicator that x - y lies in the zero-centred cube [+-sigma]^n, normalised by (2 sigma)^{-n/2}."
+      "statement": "cubeState evaluates to cubeFun. The amplitude at x is the normalization factor times the number of signed-box lifts z for which y+z = x modulo q. This is an indicator formula when reduction is injective on the box."
     },
     {
       "aspects": [
         "math"
       ],
       "id": "s006",
-      "statement": "Definition 13 and Lemma 14(2): the shift operator acts as U_x|y> = |x+y> on Z_q^n, equivalently (U_x f)(y) = f(y-x) for a state f; it sends |C(y)> to |C(x+y)> and the transformation |C(y)>|x> -> |C(x+y)>|x> is computable in time poly(n log q)."
+      "statement": "For n-dimensional vectors over Z/qZ with q nonzero, the bundled translation isometry satisfies (shiftOp x f)(y) = f(y−x). Its action on the cube-state family and the cost of controlled translation are separate requirements of Lemma 14(2)."
     },
     {
       "aspects": [
         "math"
       ],
       "id": "s007",
-      "statement": "Zero-centred cube of side 2 sigma: [+-sigma] = {q-sigma+1,...,sigma} in Z_q has 2 sigma elements, and a vector z in Z^n belongs to the signed box signedBox(n,sigma) exactly when -sigma <= z_i <= sigma-1 for every coordinate i (source Section 4.1, p. 11, and Definition 13)."
+      "statement": "Membership in the integer box used by the Lean model is equivalent to −σ ≤ zᵢ ≤ σ−1 for every coordinate. The residue interval printed before Definition 13 corresponds to 1−σ ≤ zᵢ ≤ σ, a translate by one in each coordinate."
     },
     {
       "aspects": [

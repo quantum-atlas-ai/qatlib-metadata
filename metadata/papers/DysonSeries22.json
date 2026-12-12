@@ -20,6 +20,7 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c002",
@@ -139,6 +140,7 @@
     {
       "aspects": [
         "math",
+        "circuit",
         "resource"
       ],
       "id": "c016",
@@ -163,7 +165,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic"
       ],
       "id": "c019",
       "locator": "Eqs. (71)–(77), (88), (92)",
@@ -188,6 +191,7 @@
     {
       "aspects": [
         "math",
+        "circuit",
         "resource"
       ],
       "id": "c022",
@@ -212,6 +216,7 @@
     },
     {
       "aspects": [
+        "asymptotic",
         "circuit",
         "resource"
       ],
@@ -221,6 +226,7 @@
     },
     {
       "aspects": [
+        "asymptotic",
         "circuit",
         "resource"
       ],
@@ -231,12 +237,31 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "未证任何 O(·) 命题：没有 K 的 log/loglog 反演，没有 R=2r 与 kappa_A=O(R) 的渐近，也没有 QLSP 复杂度与振幅放大的组合。ExactSource.lambdaAx、deltaT 与 lamA_mul_deltaT_le_one 只提供标量尺度定义和 lambda_A*Delta t<=1 的算术，不构成复杂度定理。待按论文给出的 oracle 复杂度完成形式化。",
-      "rank": "D",
-      "target": "在 lambda_A*Delta t <= 1、Delta t = T/ceil(lambda_A T)、r = O(lambda_A T)、K = O(log(lambda_Ax T/epsilon)/log log(lambda_Ax T/epsilon))、lambda_Ax = max(lambda_A, b_max/x_max) 与非正对数范数下，给出调用 U_A/U_b/U_x 与附加门数随 T、1/epsilon、kappa_A 的上界；求解器每次 O(kappa_A log(1/epsilon_QLSP))，kappa_A = O(R)。"
+      "boundary": "对含驱动项的实际单步缺陷已给出 (K+1)! 分母。共享截断定理求达到 2^m 的最小阶并证 K·⌊log₂ m⌋≤C m。取 m 覆盖单步所需尾界是式 (71)–(76) 的关键反演。仍缺把 m 统一换成原参数、控制推进范数、κ、离散化和平均放大费用。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/DysonSeries22/TimeSteps/DefectBound.lean",
+          "fqn": "Qatlib.Papers.DysonSeries22.TimeSteps.localDefect_le_factorial",
+          "note": "单步齐次和驱动尾界，未证选阶。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/DysonSeries22/MainResults/FactorialEndpoint.lean",
+          "fqn": "Qatlib.Papers.DysonSeries22.MainResults.finite_endpoint_rankone_factorial_error"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/CoherentSim/FactorialTaylor/FactorialTaylorSimulation.lean",
+          "fqn": "Qatlib.Concepts.CoherentSim.FactorialTaylor.factorial_taylor_native_cutoff_and_rate",
+          "note": "阶乘阈值反演，尚未代入论文参数。"
+        }
+      ],
+      "rank": "C",
+      "target": "求 K 的 log/loglog 阶、κ=O(r) 和平均查询与附加门数对时间、精度及导数的依赖。"
     },
     "circuit": {
-      "boundary": "已证：clockProjector 的自伴、幂等与范数 <=1；H-controlled-reflection-H 控制程序的酉性及其成功角等于该投影 (HistoryReadout)；通用非负权 PREP†SELECTPREP 的角恒等式 (Concepts.BlockEncoding.LinearCombination.lcu_corner_apply)。未建：Eqs (48)-(52) 的带符号 LCU 与 lambda_A*lambda_B 标度、Eq (54)-(57) 的非模 increment+carry 与 Dyson 块编码、Eq (59)-(61) 的 RHS PREP、K 个时间寄存器的 O(K log K log M) 排序、QLSP walk 与振幅放大。QuantumCompile block 在 Public 该版本无 Lean 声明。待原语合成、时钟寄存器和恢复。",
+      "boundary": "已证投影控制的酉性与成功角。共享声明有双制备压缩、复系数 LCU 和短时严格排序网格的酉编码。缺时钟进位、原文时间网格与尺度衔接、右端制备及求解器放大。QuantumCompile 已有归一化与数值振幅界，不包含制备词。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -255,13 +280,31 @@
           "file": "Qatlib/Papers/DysonSeries22/HistoryReadout.lean",
           "fqn": "Qatlib.Papers.DysonSeries22.HistoryReadout.endpoint_program_corner",
           "note": "Type: program (clockProjector S) (Sum.inl i) (Sum.inl j) = clockProjector S i j. This fixes the success corner semantics of the projection-control program; it does not cover LCU scales, carry flags, time-register sorting or the RHS preparation."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/BlockEncoding/EncodingCore/PairedPrepareAccess.lean",
+          "fqn": "Qatlib.Concepts.BlockEncoding.EncodingCore.paired_prepare_actual_corner_and_word",
+          "note": "双制备与 SELECT 的实际压缩和三宏门语义。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/BlockEncoding/EncodingCore/PrepareUnitary.lean",
+          "fqn": "Qatlib.Concepts.BlockEncoding.EncodingCore.coefficientLCUUnitary_blockEncoding",
+          "note": "复系数和绝对值归一化的酉分支情形。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/Cbmd26/Algorithms/DysonGridCircuitBridge.lean",
+          "fqn": "Qatlib.Papers.Cbmd26.Algorithms.CBMD.dyson_grid_lcu_counted",
+          "note": "限严格网格、精确取样和短段，计受控选择。"
         }
       ],
-      "rank": "C-",
-      "target": "构造 Eq (53)-(58) 历史块矩阵 A 与右端 B 的相干块编码：受控/逆 U_A,U_b,U_x、乘/加 LCU 与 lambda 标度、非模 clock increment + carry、K 个时间寄存器的 Dyson 块编码（排序或不等式测试）、RHS PREP（K-1 次 U_A + 1 次 U_b）、端点半正投影控制程序与振幅放大。"
+      "rank": "C",
+      "target": "组合带符号 LCU、时钟移位、Dyson 历史块和右端制备，并实现末端读出。"
     },
     "math": {
-      "boundary": "已证：forcing Dyson 级数可微且满足 v'=Av+b (ExactSource)、解的唯一分解、齐次/forcing 截断的阶乘-指数界 (Truncation)、耗散传播子谱收缩、有限 march 误差 <= 累积 localDefect (TimeSteps)、padding 历史 forward substitution 唯一性、端点读出概率 (HistorySystem/HistoryReadout)、向量距离代理的界 (PureDistance)。未闭：Appendix A 的离散化误差 (102)-(108)；Eq (30)-(38) 的显式 lower-bidiagonal 逆、||A^{-1}||<=R(1+epsilon) 与 kappa_A=O(R)；Eq (93)-(94) 的 1/epsilon_QLSP 到 d_BW 的折算；Theorem 4.1 的 epsilon*x_max 端到端保证。PureDistance 只定义并证明直接给出的 rankOneDistance，未从 Eq (78) 的 trace/sqrt 定义导出混态 d_BW，也不证 d_BW^2 的凸性。待原块编码、方程求解器与实际态整体组合。",
+      "boundary": "连续解、阶乘尾、有限推进、前代唯一性及精确历史态的末端概率比已证。秩一代理距离未接到近似混态输出，且缺一般非酉离散化、逆范数和 QLSP 精度的合成。",
       "covered_by": [
         {
           "coverage": "full",
@@ -334,19 +377,44 @@
           "file": "Qatlib/Papers/DysonSeries22/MainResults.lean",
           "fqn": "Qatlib.Papers.DysonSeries22.MainResults.long_endpoint_rankone_error",
           "note": "Type: rankOneDistance (finiteMarch A b t K (toEuclidean_fromVec (x (t 0))) n) (toEuclidean_fromVec (x (t n))) <= sum of localDefect, under dissipativity and a nondecreasing grid. Covers the endpoint-distance shape of Theorem 4.1, not its d_BW(x_hat, |x(T)><x(T)|) <= epsilon*x_max conclusion or the query budget."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/DysonSeries22/TimeSteps/DefectBound.lean",
+          "fqn": "Qatlib.Papers.DysonSeries22.TimeSteps.localDefect_le_factorial",
+          "note": "单步齐次和驱动尾界，未证选阶。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/DysonSeries22/HistorySystem/EndpointRatio.lean",
+          "fqn": "Qatlib.Papers.DysonSeries22.HistorySystem.actual_history_endpoint_Born_ratio"
         }
       ],
-      "rank": "C+",
-      "target": "在连续 A,b、非正对数范数 (HasNonpositiveLogNorm) 与已知 lambda_A/lambda_b/lambda_x 块编码输入下，证明 Dyson 级数解与截断误差 (A_max Delta t)^(K+1)/(K+1)! 型界、padding 历史系统的前代唯一性、端点读出质量比，并最终给出 d_BW(x_hat, |x(T)><x(T)|) <= epsilon*x_max。"
+      "rank": "C",
+      "target": "证明含驱动项的 Dyson 解、截断和离散误差、历史系统条件数、末端读出及相对于 ε x_max 的 Bures–Wasserstein 保证。"
     },
     "resource": {
-      "boundary": "没有任何调用数、门数或寄存器空间计数定理。RBound41、RBound42、DBound、lambdaAx、deltaT 只是标量定义；lamA_mul_deltaT_le_one 只给步长算术。HistoryReadout/HistorySystem 的成功概率属于数学维，不能充当资源预算。附加门数所需的 M = O(T*D/(lambda*epsilon)) 依赖尚未建立的 Discretization。待同一实际程序的精确单位核算。",
-      "rank": "D",
-      "target": "按 block-encoding oracle 调用与固定基本门（Toffoli/T + Clifford，不用任意精度旋转）计费：Theorem 4.1 的 O(R*lambda_A*T*log(1/epsilon)) 次 U_b,U_x、O(R*lambda_A*T*log(1/epsilon)*log(lambda_Ax*T/epsilon)) 次 U_A，与 O(R*lambda_A*T*log(1/epsilon)*log(lambda_Ax*T/epsilon)*[log(T*D/(lambda_A*epsilon)) + log(lambda_A*T/epsilon)]) 附加门；Theorem 4.2 同类但去掉时间寄存器算术，保留 log(lambda_A*T/epsilon) 旋转费用。"
+      "boundary": "在 ΛΔt≤log 2 且有精确样本块编码时，严格网格齐次词计 K 次受控选择、2K+3 个固定宏门。放大词把 k 次标记接到 2k+1 次制备访问。未把选择原语和带进位的 U_A 对齐，未证明 RHS 的 K−1、1、1 次调用或期望总成本。宏门数不等于排序、旋转合成的基本门数。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/Cbmd26/Algorithms/DysonGridCircuitBridge.lean",
+          "fqn": "Qatlib.Papers.Cbmd26.Algorithms.CBMD.dyson_grid_lcu_counted",
+          "note": "限严格网格、精确取样和短段，计受控选择。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/LchsSimulation/StaticLchs/PreparedAmplitudeAmplification.lean",
+          "fqn": "Qatlib.Concepts.LchsSimulation.StaticLchs.prepared_aa_separate_access_word",
+          "note": "仅给定制备酉、成功集合和轮次时的放大词。"
+        }
+      ],
+      "rank": "C",
+      "target": "按原文平均调用数分别计算 U_A、U_b、U_x 和附加基本门，区分常系数与时变情形。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.22331/q-2024-06-13-1369",
@@ -871,9 +939,11 @@
     {
       "claims": [
         "c004",
-        "c005"
+        "c005",
+        "c019"
       ],
-      "fqn": "Qatlib.Papers.DysonSeries22.TimeSteps.localDefect_le_factorial"
+      "fqn": "Qatlib.Papers.DysonSeries22.TimeSteps.localDefect_le_factorial",
+      "note": "单步齐次和驱动尾界，未证选阶。"
     },
     {
       "claims": [
@@ -916,6 +986,49 @@
         "c005"
       ],
       "fqn": "Qatlib.Papers.DysonSeries22.Truncation.source_error_le"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Concepts.BlockEncoding.LinearCombination.lcu_corner_apply",
+      "note": "正权重成功角。"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Concepts.BlockEncoding.EncodingCore.paired_prepare_actual_corner_and_word",
+      "note": "双制备与 SELECT 的实际压缩和三宏门语义。"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Concepts.BlockEncoding.EncodingCore.coefficientLCUUnitary_blockEncoding",
+      "note": "复系数和绝对值归一化的酉分支情形。"
+    },
+    {
+      "claims": [
+        "c015",
+        "c025"
+      ],
+      "fqn": "Qatlib.Papers.Cbmd26.Algorithms.CBMD.dyson_grid_lcu_counted",
+      "note": "限严格网格、精确取样和短段，计受控选择。"
+    },
+    {
+      "claims": [
+        "c022"
+      ],
+      "fqn": "Qatlib.Concepts.LchsSimulation.StaticLchs.prepared_aa_separate_access_word",
+      "note": "仅给定制备酉、成功集合和轮次时的放大词。"
+    },
+    {
+      "claims": [
+        "c019"
+      ],
+      "fqn": "Qatlib.Concepts.CoherentSim.FactorialTaylor.factorial_taylor_native_cutoff_and_rate",
+      "note": "阶乘阈值反演，尚未代入论文参数。"
     }
   ],
   "title": "Quantum algorithm for time-dependent differential equations using Dyson series",

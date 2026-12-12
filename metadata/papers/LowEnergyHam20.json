@@ -174,14 +174,28 @@
       "target": "Theorem 2 的 Trotter 数：存在 $r=\\tilde{\\mathcal{O}}\\!\\left(\\frac{t^{1+1/p}}{\\varepsilon^{1/p}}(L\\Delta+Ldkq(\\log q)J)^{1+1/p}\\right)+\\mathcal{O}\\!\\left(\\frac{t^{1+1/(2p+1)}}{\\varepsilon^{1/(2p+1)}}(L^2dMJ^2)^{1/2+1/(4p+2)}\\right)$ 使 $\\|(U(t)-(W_p(t/r))^r)\\Pi_{\\le\\Delta}\\|\\le\\varepsilon$，以及 Eq. (3)/(112) 的常数度形式 $r=\\tilde{\\mathcal{O}}((t(\\Delta+J))^{1+1/p}/\\varepsilon^{1/p})+\\mathcal{O}((tJ\\sqrt{N})^{1+1/(2p+1)}/\\varepsilon^{1/(2p+1)})$。"
     },
     "circuit": {
-      "boundary": "Lean 把词实现为矩阵的有序乘积 `wordProd` 与投影词 `projWordProd`，证明 `wordProd (fun i => P i * E i) q = projWordProd P E q`，即投影因子按序相乘的组合语义；没有局部项分解、寄存器/ancilla 结构、门序列或编译语义，也未把指数映射到任何实际指令族，因此只覆盖词级代数语义。",
+      "boundary": "已证明反厄米生成元满足至 p 阶系数匹配且 r>0 时，复制展平的指数词酉且有全空间范数误差界。二阶 Strang 词直接作用于厄米项。投影词给出辅助乘法顺序。尚未把每个 Hₗ 拆成 M 个对易局部演化并接到本文的低能误差。",
       "covered_by": [
         {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LowEnergyHam20/MainResults/LowEnergyModel.lean",
           "fqn": "Qatlib.Papers.LowEnergyHam20.MainResults.LowEnergyModel.wordProd_mul_eq_projWordProd"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/TrotterFormula/GeneralOrder/GeneralTrotterOrderConsumers.lean",
+          "fqn": "Qatlib.Concepts.TrotterFormula.GeneralOrder.general_order_actual_word_error_and_cost",
+          "note": "反厄米生成元、至 p 阶系数匹配和 r>0 下的重复词长度、酉性和全空间误差。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/TrotterFormula/FiniteStrang/FiniteStrangCommutatorConsumers.lean",
+          "fqn": "Qatlib.Concepts.TrotterFormula.FiniteStrang.finite_strang_same_word_error_and_tariffs",
+          "note": "固定厄米项次序的二阶对称词。只计组因子和外给价格，不推出局部编译或低能误差。"
         }
       ],
       "rank": "C",
-      "target": "构造 $p$ 阶乘积公式词 $W_p(s)=e^{-is_qH_{l_q}}\\cdots e^{-is_1H_{l_1}}$ 及其 $r$ 次幂，并把每个 $e^{-is_jH_{l_j}}$ 分解为 $M$ 个局部对易因子，验证低能投影 $\\Pi_{\\le\\Delta}$ 下的组合顺序与语义。"
+      "target": "验证 p 阶有序指数词 Wₚ(t/r) 的 r 次重复、组内对易分解及低能输入上的作用。"
     },
     "math": {
       "boundary": "已形式化的只是证明骨架与算子代数：投影算子 $\\Pi_{\\le\\Lambda}/\\Pi_{>\\Lambda}$ 的互补、幂等、自伴与范数 $\\le 1$，$e^{-isA}$ 的酉性/范数 1，有效算子 $\\Pi_{\\le\\Delta}A\\Pi_{\\le\\Delta}$ 的自伴性与范数控制，以及把 $W-W^{\\Lambda}$ 化为 $q$ 项望远镜和并逐项用泄漏界 $b_i$ 求和。缺 Lemma 1 的 $e^{-\\alpha_1(\\Lambda'-\\Lambda)/J}(e^{\\alpha_2 J|s|N}-1)$ 估计、Lemma 2 的两条替换估计与 Theorem 1 的 $(\\Delta_0 s)^{p+1}$ 结论。",
@@ -209,14 +223,27 @@
       "target": "证明 Theorem 1 的低能误差界 $\\|(U(s)-W_p(s))\\Pi_{\\le\\Delta}\\|=O((\\Delta_0 s)^{p+1})$，其中 $\\Delta_0=\\Delta+\\beta_1 J\\log(\\beta_2/(J|s|))+\\beta_3 J^2 N|s|$，及其前置 Lemma 1（高能泄漏指数界）、Lemma 2（有效/原始演化替换界）与 Corollary 1-4（组合出 5δ 误差）。"
     },
     "resource": {
-      "boundary": "无任何 Lean 计数：`LocalHam` 只记录 $L$、$M\\le dN$、项范数界 $\\|H_l\\|\\le JM$ 与 $H=\\sum_l \\mathrm{term}_l$，不声明 $qMr$、指数数或门数；原文对 $e^{-isH_l}$ 的实现只引用 [12] 的线性于 $kM$ 成本，Lean 未建模该编译步骤。",
-      "covered_by": [],
-      "rank": "D",
-      "target": "按原文计费口径证明 Trotter 数为 $r$ 时总指数数为 $qMr=O(Mr)$，且实现每个 $e^{-isH_l}$ 的二比特门数线性于 $kM$，从而把 Theorem 2 的复杂度换算成二比特门数。"
+      "boundary": "对 r>0 的系数匹配指数词，展平长度恰为 r 乘单步词长。二阶 Strang 词有 2Lr 个组因子，每组出现 2r 次，总价为 2r 乘各组价格之和。尚缺一般阶的 M 项对易拆分、实际局部指数数目和双比特门换算。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/TrotterFormula/GeneralOrder/GeneralTrotterOrderConsumers.lean",
+          "fqn": "Qatlib.Concepts.TrotterFormula.GeneralOrder.general_order_actual_word_error_and_cost",
+          "note": "反厄米生成元、至 p 阶系数匹配和 r>0 下的重复词长度、酉性和全空间误差。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/TrotterFormula/FiniteStrang/FiniteStrangCommutatorConsumers.lean",
+          "fqn": "Qatlib.Concepts.TrotterFormula.FiniteStrang.finite_strang_same_word_error_and_tariffs",
+          "note": "固定厄米项次序的二阶对称词。只计组因子和外给价格，不推出局部编译或低能误差。"
+        }
+      ],
+      "rank": "C",
+      "target": "区分 r 轮的 q r 个组指数、q M r 个局部指数及按每组 O(kM) 换算的双比特门开销。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -678,6 +705,20 @@
         "c018"
       ],
       "fqn": "Qatlib.Papers.LowEnergyHam20.MainResults.LowEnergyModel.wordProd_sub_wordProd_mul"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Concepts.TrotterFormula.GeneralOrder.general_order_actual_word_error_and_cost",
+      "note": "系数匹配下对实际展平词计组指数，尚未推出每组 M 个局部指数。"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Concepts.TrotterFormula.FiniteStrang.finite_strang_same_word_error_and_tariffs",
+      "note": "二阶对称词 q=2L 的受限实例，逐项次数与外给价格之和。"
     }
   ],
   "title": "Hamiltonian simulation in the low-energy subspace",

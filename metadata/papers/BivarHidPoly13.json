@@ -35,8 +35,8 @@
         "resource"
       ],
       "id": "c003",
-      "locator": "Theorem 3",
-      "statement": "Fix constants m,r,D. Let f:F->F^m have f_i(x)=sum_(s=1)^D a_is(v)x^s, where a_is(v)=sum_(j=1)^r a_isj v_j are known homogeneous linear functions of the unknown parameter vector v in F^r. In the identifiable setting of the source phase-linearization algorithm (coefficient map injective and polynomial-function representation unambiguous), O(1) normalized states |F|^(-1/2) sum_(x in F)|w+f(x)>|x> with unknown offsets w in F^m suffice to recover v in time polynomial in log|F|. Without injectivity one can at most recover the induced polynomial coefficient vector, not all coordinates of v."
+      "locator": "PDF p. 7, Eq. (6) and Theorem 3",
+      "statement": "For fixed m, r and D with known homogeneous linear coefficient functions a_is(v), Theorem 3 asserts efficient recovery of the parameter vector v from O(1) level-set states with unknown offsets. The printed statement does not impose injectivity on the coefficient map."
     },
     {
       "aspects": [
@@ -61,7 +61,7 @@
       "target": "Construct and verify the paper's normalized level-set states |F|^(-1/2) sum_x |w+f(x)>|x>, the finite-field QFT with measurement, the auxiliary uniform register in superposition, the delta_i x shifts, the inverse QFT, the recursive elimination of high-degree phase terms (with the power-of-characteristic case of Subsection 2.6), and the Section 3 fibre map U_g together with the oracle verification."
     },
     "math": {
-      "boundary": "Present: identifiability from the full level-set amplitude function when D < |F| (hiddenPoly_determined_by_levelSetAmplitude), uniqueness of two independent linear constraints (twoConstraints_determine), uniqueness of coefficients from D+1 verified distinct points (theorem2_verification_determines), uniqueness for an invertible linear system supplied as a hypothesis (theorem3_parameters_determined, corollary4_coefficients_determined) and the one-step quadratic elimination identity (phaseLinearization_linear_in_x). Missing: the QFT, measurement, phase-linearization experiment itself, its success probability and error reduction, and the invertibility/injectivity of the coefficient map is an input assumption rather than a consequence (theorem3_parameters_determined takes IsUnit A externally); the non-injective case is a confirmed counterexample recorded as erratum e001, so the printed Theorem 3 needs an identifiability caveat.",
+      "boundary": "D<|F| 时已证整张标签表的可识别性、一次二次项消去、给定 D+1 个不同点的唯一性及外给可逆系统的参数唯一性。非单射反例限定 Thm. 3。尚缺量子读出、成功概率和递归恢复。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -76,10 +76,20 @@
           "note": "Identifiability: if two offsets w, w' and coefficient vectors nu, nu' (D < |F|) give the same level-set amplitude function on all of F, then nu = nu'. Supplies the uniqueness behind the level-set input model, without state preparation or measurement."
         },
         {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BivarHidPoly13/MainResults/SourceTheorem1.lean",
+          "fqn": "Qatlib.Papers.BivarHidPoly13.MainResults.phaseLinearization_linear_in_x"
+        },
+        {
           "coverage": "restricted",
           "file": "Qatlib/Papers/BivarHidPoly13/MainResults/SourceTheorem1.lean",
           "fqn": "Qatlib.Papers.BivarHidPoly13.MainResults.twoConstraints_determine",
           "note": "Two linear equations with nonzero determinant determine the two unknowns. Does not cover how the quantum algorithm obtains the constraints or the probability that they are independent."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BivarHidPoly13/MainResults/SourceTheorem2.lean",
+          "fqn": "Qatlib.Papers.BivarHidPoly13.MainResults.theorem2_guessVerification_correct"
         },
         {
           "coverage": "restricted",
@@ -101,7 +111,7 @@
         }
       ],
       "rank": "C",
-      "target": "Cover Theorem 1 (constant-degree hidden polynomial recovery from level-set states), Theorem 2 (oracle version with guess verification), Theorem 3 (linearly parametrized vector-valued recovery) and Corollary 4; keep the fixed constants, the zero constant term, the unknown offsets and the identifiability premises."
+      "target": "在区分原断言与可识别修正版的前提下，核对未知偏移下的标量、多分量和线性参数恢复、oracle 猜测验证及相位线性化。"
     },
     "resource": {
       "boundary": "No bound is proved on the number of state copies, oracle calls, gates, samples or the time budget; the quadratic algebraic identity of one elimination step provides no resource count, and the constant-probability outer loop of Theorem 2 is not given an explicit repetition budget.",
@@ -110,10 +120,35 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "Take m=D=r=1 and the zero coefficient map. Parameters 0 and 1 give the same label for every field element and offset, hence identical level-set states at any copy count. Injectivity of the coefficient map is necessary, and the polynomial representation must also be identifiable.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c003"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/BivarHidPoly13/MainResults/ParameterIdentifiability.lean",
+          "fqn": "Qatlib.Papers.BivarHidPoly13.MainResults.source_parameter_collision"
+        }
+      ],
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1305.1543v2"
+        ],
+        "locator": "PDF p. 7, Eq. (6) and Theorem 3"
+      },
+      "summary": "Theorem 3 needs identifiability of the parameter vector."
+    }
+  ],
   "id": "BivarHidPoly13",
   "relations": [
     {

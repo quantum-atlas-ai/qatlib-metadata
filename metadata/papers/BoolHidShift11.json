@@ -68,6 +68,7 @@
       "aspects": [
         "math",
         "asymptotic",
+        "circuit",
         "resource"
       ],
       "id": "c007",
@@ -93,7 +94,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已证：经典侧 Ω(2^{n/2})（2^n ≤ 3t² + 2）；单次采样线路恰 2 次查询。未证：O(n/√γ_f) 与 O(n log(1/ε)/√δ) 只有标量（⌊π/(4θ)⌋ ≤ π/(4√a)、几何尾存在性），没有把振幅放大接到采样词的算法；Theorem 2 的量子 O(n) 侧还依赖未形式化的 Chernoff 集中；非放大版本 O(n/γ_f) 也无执行计数。给定非零方向的共同影响下界 γ 时，未放大算法有 O((n+log(1/δ))/γ) 固定查询界。仍需各检测的可生成门词、停止律和均匀 oracle 精确绑定。",
+      "boundary": "已证随机经典查询树在均匀实例上成功率至少 1/2 时满足 2ⁿ≤3t²+2。给定非零方向共同影响下界 0<γ≤1，固定 r 次独立采样共用 2r 次查询，rγ≥n log 2−log δ 时失败率至多 δ。迭代次数的标量估计尚未接到放大程序与停止律，故未得到定理 1 和推论 1 的平方根界，也未证明定理 2 的平均量子上界与多项式时间。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -105,20 +106,26 @@
           "coverage": "full",
           "file": "Qatlib/Papers/BoolHidShift11/RandomFunctions/ClassicalLowerBound/SourceClassicalLowerBound.lean",
           "fqn": "Qatlib.Papers.BoolHidShift11.RandomFunctions.ClassicalLowerBound.source_lemma2_classical_lower_bound",
-          "note": "同前。给出 Theorem 2 下界侧的 Ω(2^{n/2})（以 2^n ≤ 3t² + 2 表述），对任何 BoundedQueries 的随机经典决策树成立。"
+          "note": "均匀随机实例上，任意查询数至多为 t 且平均成功率至少为 1/2 的随机经典决策树满足 2ⁿ≤3t²+2。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/BoolHidShift11/RankGrowth/AmpBounds.lean",
           "fqn": "Qatlib.Papers.BoolHidShift11.RankGrowth.AmpBounds.iterBound",
           "note": "type: {a θ : ℝ} → 0 < a → 0 < θ → θ ≤ π/2 → sin²θ = a → (Nat.floor (π/(4θ)) : ℝ) ≤ π/(4√a)。只有 O(1/√a) 迭代因子的标量估计，无放大算子、无成功率的查询耦合。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BoolHidShift11/RankGrowth/FixedRecovery.lean",
+          "fqn": "Qatlib.Papers.BoolHidShift11.RankGrowth.recovery_failure_bound",
+          "note": "独立重复时同时给出失败界及实际采样词的查询总数。"
         }
       ],
       "rank": "C+",
       "target": "Theorem 1 期望 O(n/√γ_f) 次 oracle 查询（期望时间多项式）；Corollary 1 在 γ_f ≥ δ 下 ≤ O(n log(1/ε)/√δ) 查询且成功 ≥ 1−ε；Theorem 2 随机 f 下 O(n) 查询、poly(n) 时间 vs 经典 Ω(2^{n/2})。计费单位为对 O_f/O_g 的 oracle 调用。"
     },
     "circuit": {
-      "boundary": "已证：Gate 归纳类型与 matrix/eval/queryCount；采样词的每个矩阵 unitary、整体归一、字面查询数精确为 2（twoQueries、outputNorm），并给出精确幅度（outputExact）与 Born 分布（bornLaw）。未证：span{u_k} ≠ Z_2^n 的可逆标记线路、采样词的 adjoint、BHMT 振幅放大的成功率计数、GF2 消元恢复 s 的线路——即“反复采样直到满秩”的整体线路缺失。有实际两查询采样的联合律和可执行唯一解枚举器；相干放大未完成。需接整算法在位表上的实际生成、逆门/标志输出和停机恢复。",
+      "boundary": "图 1 的门词已证归一性、两次查询、式 (2) 的振幅和测量分布。排除所有错误移位后的解码已证。定理 1 还缺相干的子空间成员判定、逆采样与振幅放大组合，以及满秩停止和推论 1 的截断控制。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -143,13 +150,19 @@
           "file": "Qatlib/Papers/BoolHidShift11/ShiftSample/SampleCircuit.lean",
           "fqn": "Qatlib.Papers.BoolHidShift11.ShiftSample.SampleCircuit.outputExact",
           "note": "type: (inst : BHSPInstance n) → (b : Bool) → (u : Reg n) → output inst.f inst.g (b,u) = if b = parityDot inst.shift u then (fourierCoef (signedFun inst.f) u : ℂ) else 0。覆盖原文 eq.(2) 的带符号幅度。"
+        },
+        {
+          "coverage": "full",
+          "file": "Qatlib/Papers/BoolHidShift11/ShiftSample/SampleCircuit.lean",
+          "fqn": "Qatlib.Papers.BoolHidShift11.ShiftSample.SampleCircuit.bornLaw",
+          "note": "图 1 采样词在实际测量下的联合分布。"
         }
       ],
-      "rank": "B",
-      "target": "Figure 1 的采样词 H^{⊗n}（输入）、O_f、Z（单量子比特相位）、O_g、H^{⊗n} 作用于 |0⟩|0^n⟩ 与测量；Theorem 1 的相干 span-membership 可逆标记 + 采样词 adjoint + 振幅放大；Corollary 1 的截断/重复。"
+      "rank": "C",
+      "target": "证明图 1 的 Hadamard、O_f、Z、O_g、Hadamard 采样词和测量语义，并将其与定理 1 的相干子空间判定、振幅放大及推论 1 的截断重复组合。"
     },
     "math": {
-      "boundary": "已证：Lemma 1 完整（含 F²=1 前提、v=0 的零影响）；采样分布精确（outputExact/bornLaw/marginalLaw/exactEquation）；Lemma 2 完整——对 BoolQueryTree over Bool × Reg n 的任意 PMF、BoundedQueries t 且 avgSuccess ≥ 1/2，证 2^n ≤ 3t² + 2（即 Ω(2^{n/2})），覆盖自适应的未配对查询；非周期⇔无零化子（periodSupport/trivialKernel）；n=1 实例 γ=1（minimumOne）。未证：随机真值表的配对独立性、Chernoff 界与对全部非零方向的 union bound（c008）；完整振幅放大与经典自适应链。零方向 v=0 必须从最小值以及平均情形并集中排除。",
+      "boundary": "已证影响恒等式、真实采样的 Born 律、独立重复 r 次时失败率至多 (2ⁿ−1)(1−γ)ʳ，以及均匀随机实例上经典查询树的下界。γ 须下界所有非零方向的影响。尚缺放大采样直至满秩的正确性、停机保证，以及随机真值表的影响集中与平均情形量子成功率。",
       "covered_by": [
         {
           "coverage": "full",
@@ -194,11 +207,11 @@
           "note": "For each wrong direction, its survival mass under fresh samples is exactly the corresponding power of one minus its influence."
         }
       ],
-      "rank": "B+",
-      "target": "论文 Lemma 1（γ_{f,v} = Σ_{u:⟨v,u⟩=1} F̂(u)²）、Lemma 2（均匀随机 (f,s) 下成功率 ≥ 1/2 ⇒ Ω(2^{n/2})，含后验 1/(2^n − |S_k|)、Pr[s=s′|¬E_k] ≤ 1/(2^n − k²)）、Fig.1 采样态 Pr[(b,u)] = F̂(u)²·1[b=⟨u,s⟩]、§2 Definition 1/2 的 BHSP 与非周期⇔Fourier 支撑满秩、§4 随机函数 Chernoff 集中 Pr_f[γ_f < 1/3] ≤ e^{−Ω(2^n)}。模型：Z_2^n、均匀计数测度、实 Fourier 系数。"
+      "rank": "C",
+      "target": "在双 XOR 预言机模型下证明图 1 的 Fourier 采样律、非周期实例的移位恢复与推论 1 的成功率，并证明定理 2 的平均情形分离。最小影响取非零方向。"
     },
     "resource": {
-      "boundary": "实际两次查询采样独立重复 r 次，恰用 2r 次查询；给定影响下界 γ，失败率至多 (2^n−1)(1−γ)^r，已证明相应对数置信度条件。含振幅放大的平方根影响复杂度与自适应停止分布仍待完成；普通门与双 oracle 的统一账、平均下界的真实算法量词仍待。",
+      "boundary": "图 1 单次采样恰需两次预言机调用，r 次独立采样恰需 2r 次，失败率至多 (2ⁿ−1)(1−γ)ʳ。尚未把随秩增长的自适应停止和放大接到调用计数，因而缺定理 1 的期望费用、推论 1 的截断预算及定理 2 的平均情形量子预算。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -230,7 +243,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

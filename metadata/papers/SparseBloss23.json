@@ -13,7 +13,7 @@
       ],
       "id": "c001",
       "locator": "§2.1 and detector construction, PDF p. 3",
-      "statement": "Detector events are noisy measurement parities shifted by deterministic noiseless values. Logical bits are specified measurement combinations. Each independent mechanism is a binary column of H and L and has a Bernoulli prior; combine equivalent independent mechanisms by odd parity."
+      "statement": "Detector events are noisy measurement parities shifted by deterministic noiseless values. Logical bits are specified measurement combinations. Each independent mechanism is a binary column of H and L and has a Bernoulli prior; combine equivalent independent mechanisms by odd parity. For a binary error-mechanism indicator vector e, the detector syndrome is the binary matrix product s = H e."
     },
     {
       "aspects": [
@@ -227,53 +227,44 @@
       "target": "Establish the worst-case O(nq^3 + mq^2) matching time for q detection events, n vertices and m edges, and the conditional expected O(n) bound under an exponential tail on visited-component size, including the shared monotone priority queue."
     },
     "circuit": {
-      "boundary": "Only generic Clifford tableau execution correctness (normalized output in the code space, outcome probability tied to consumed fair bits) is available; no concrete repetition-memory or surface-code circuit, detector set, or logical observable is derived.",
+      "boundary": "已有通用 Clifford tableau 物理执行正确性。Fig. 16 的具体两轮线路及其逐故障 detector/observable 传播均缺，通用定理尚未实例化。",
       "covered_by": [
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Concepts/CliffordTheory/TableauSim.lean",
           "fqn": "Qatlib.Concepts.CliffordTheory.TableauSim.physicalExecute_correct",
-          "note": "Gives execution semantics for tableau-machine Clifford programs, infrastructure that would underlie detector derivation from circuits, but not the paper's circuits."
+          "note": "通用有效 Clifford 程序的条件执行正确性，可用于构造 Appendix D 的具体实例。"
         }
       ],
-      "rank": "D+",
+      "rank": "D",
       "target": "Formalize the Appendix D two-round [[2,1,2]] repetition-memory circuit with its detectors and logical observables, and the surface-code detector/observable model obtained by Pauli propagation."
     },
     "math": {
-      "boundary": "Only the row-scan syndrome product (parity matrix times error vector) and generic tableau state/code-space semantics are available; the maximum-likelihood reduction to matching, the primal-dual optimality certificates, and the sparse-blossom invariants are not formalized.",
+      "boundary": "公开 row-scan 精确计算已经给定检测行的 s=He，能直接支持 §2.1 的代数子结论。缺从 Pauli 故障推出 H/L、最小权 T-join 归约与 primal-dual 匹配不变量。",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Concepts/SparseSyndrome/RowScan.lean",
-          "fqn": "Qatlib.Concepts.SparseSyndrome.RowScan.scanRows_matrix_and_reads",
-          "note": "Formalizes syndrome computation as the parity-matrix-vector product obtained by scanning detector rows, a component of the paper's detector model."
-        },
-        {
           "coverage": "partial_support",
-          "file": "Qatlib/Concepts/CliffordTheory/TableauSim.lean",
-          "fqn": "Qatlib.Concepts.CliffordTheory.TableauSim.physicalExecute_correct",
-          "note": "Supplies normalized-state and code-space preservation for Clifford program execution, the state-side semantics the decoding model assumes."
+          "fqn": "Qatlib.Concepts.SparseSyndrome.RowScan.scanRows_matrix_and_reads",
+          "note": "对已经按翻转机制建立的二元检测矩阵证明 s=He 的行扫描语义。"
         }
       ],
       "rank": "C-",
       "target": "Formalize the detector/decoding model: detector events as noisy measurement parities, undetectable logical errors ker(H) minus ker(L), reduction of minimum-weight decoding to a T-join/matching problem with half-edge boundaries, Edmonds dual certificates, and sparse-blossom region and event invariants."
     },
     "resource": {
-      "boundary": "Only a per-row read bound (number of rows times maximum row length) is formalized; path counts, queue costs, label-word sizes and circuit gate/ancilla counts are not.",
+      "boundary": "行扫描的 reads≤行数×最大行长只处理给定 H。原文的到达/离开事件、队列、路径标签位宽及 toy check 门和 ancilla 账没有直接证明。",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Concepts/SparseSyndrome/RowScan.lean",
+          "coverage": "partial_support",
           "fqn": "Qatlib.Concepts.SparseSyndrome.RowScan.scanRows_matrix_and_reads",
-          "note": "Provides the row-scan read-count bound rows.length * w when every row has length at most w, a small syndrome-extraction cost component."
+          "note": "扫描给定二元矩阵的输入读取界，和稀疏 blossom 解码器账本是不同计费过程。"
         }
       ],
-      "rank": "D+",
+      "rank": "D",
       "target": "Account for decoder resources: explored paths and visited components, observable-label word widths, priority-queue operations and blossom stages, together with the toy check gadget's gate and ancilla counts."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.22331/q-2025-01-20-1600",
@@ -571,14 +562,6 @@
       ],
       "id": "s001",
       "statement": "For a Clifford program on an n-qubit, m-bit tableau machine, if a physical execution of the program from a normalized pure state consumes k fair random bits and succeeds, and if the program is valid for the starting tableau, that tableau is consistent, and the input state lies in the code space of the starting tableau, then the output state is normalized and lies in the code space of the resulting tableau, and the joint probability mass of that execution outcome equals 2^(-k)."
-    },
-    {
-      "aspects": [
-        "math",
-        "resource"
-      ],
-      "id": "s002",
-      "statement": "For a binary parity-check matrix presented as a list of detector rows, row-wise scanning of a vector x yields the syndrome entry indexed by each detector, i.e. the matrix-vector product of the row-built parity matrix with x, and also yields the concatenation of the scanned row entries as its read list; moreover, when every row has length at most w the total number of reads is at most the number of rows times w."
     }
   ],
   "theorem_bindings": [
@@ -588,9 +571,11 @@
       "supplemental": "s001"
     },
     {
-      "claims": [],
+      "claims": [
+        "c001"
+      ],
       "fqn": "Qatlib.Concepts.SparseSyndrome.RowScan.scanRows_matrix_and_reads",
-      "supplemental": "s002"
+      "note": "Supports the s = H e subclaim once detector rows are given. The same theorem records the read trace and a row-length bound; it does not derive H or L from faults."
     }
   ],
   "title": "Sparse Blossom: correcting a million errors per core second with minimum-weight matching",

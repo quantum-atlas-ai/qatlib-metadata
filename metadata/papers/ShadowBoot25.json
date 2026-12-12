@@ -17,7 +17,6 @@
     },
     {
       "aspects": [
-        "asymptotic",
         "math"
       ],
       "id": "c002",
@@ -26,9 +25,7 @@
     },
     {
       "aspects": [
-        "asymptotic",
-        "math",
-        "resource"
+        "math"
       ],
       "id": "c004",
       "locator": "Physical pp. 2–3 Eqs. (1)–(4) and p. 6 displayed sample budget",
@@ -36,9 +33,7 @@
     },
     {
       "aspects": [
-        "asymptotic",
-        "math",
-        "resource"
+        "math"
       ],
       "id": "c005",
       "locator": "Physical pp. 6–8, Risk Management for Quantum Circuits and Table I",
@@ -47,9 +42,8 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No consistency or conditional CLT is proved in the inventory; only the exact finite-N resampling law for the mean is available, so asymptotic tail claims remain open.",
-      "rank": "D",
-      "target": "Bootstrap consistency in Eq. (5) and the conditional central limit theorem for rescaled bootstrap replicates."
+      "rank": "not_applicable",
+      "reason": "p.4 式 (5) 与条件 CLT、p.7 尾概率讨论属于统计收敛。p.6 的测量复杂度来自 [17]，本文将其用于实验比较。Algorithm 1 给出重抽步骤，未提出自身的时间、查询或样本复杂度增长界。"
     },
     "circuit": {
       "boundary": "The circuit, state preparation and measurement runs are described only for the numerical experiment; no circuit semantics or circuit-level theorem is formalized.",
@@ -57,44 +51,44 @@
       "target": "Ten-qubit rotation circuit of Figure 2 used to generate shadow data for 27 adjacent two-qubit Pauli observables."
     },
     "math": {
-      "boundary": "Covers the resampling law for scalar shadow scores and their mean; the inverse measurement map, median-of-means aggregation and its separate error guarantee are not formalized.",
+      "boundary": "正长度固定标量记录的均值重抽分布具有精确的索引序列概率、条件均值和条件方差。有限可逆测量系综已有逆快照与独立样本的中位数界。未证同一重抽索引下多观测量分块中位数、分布逼近、分位点及预期短缺。",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/ShadowBoot25/Resampling.lean",
           "fqn": "Qatlib.Papers.ShadowBoot25.Resampling.bootstrap_mean_law",
-          "note": "Exact conditional tape mass and first two moments for the mean of scores on fixed whole-record resamples."
+          "note": "长度 n+1 下条件均值不变、方差等于经验方差除以 n+1。"
         },
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/ShadowBoot25/Resampling.lean",
-          "fqn": "Qatlib.Papers.ShadowBoot25.Resampling.slot_expectation",
-          "note": "Expectation of an arbitrary score under one resampling slot equals its observed empirical mean."
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/ShadowBoot25/Resampling.lean",
-          "fqn": "Qatlib.Papers.ShadowBoot25.Resampling.slot_variance",
-          "note": "Variance of an arbitrary score under one resampling slot equals its observed empirical variance."
-        },
-        {
-          "coverage": "full",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/ShadowBoot25/Resampling.lean",
           "fqn": "Qatlib.Papers.ShadowBoot25.Resampling.tape_probability",
-          "note": "Every length-N index tape has probability (1/N)^N under independent uniform resampling."
+          "note": "每条重抽索引带的质量。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/FiniteEnsembleShadows.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.finite_ensemble_inverse_snapshot_reconstruction",
+          "note": "有限可逆测量映射下重构原密度矩阵。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/FiniteEnsembleShadows.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.finite_ensemble_same_records_many_observables",
+          "note": "同一组独立新记录的估计界，未给出 bootstrap 分布。"
         }
       ],
-      "rank": "B",
-      "target": "Exact finite-sample conditional law of the i.i.d. empirical-distribution bootstrap for a mean score, including single-slot expectation, variance and the uniform N^{-N} probability of a resampling tape."
+      "rank": "C",
+      "target": "从经典影子观测构造条件重抽均值与分块中位数，界定分布近似及尾部风险。"
     },
     "resource": {
-      "boundary": "The sample-complexity bound and experimental budget are not formalized; the inventory supplies exact finite-sample resampling probabilities but no resource theorem.",
+      "boundary": "已有单条长度 N 索引序列的概率分布。共享新测量分组能计 K×L 个记录，不能替代重复使用旧记录的 B 轮执行。未由程序导出 BN 次索引读取及重抽阶段无新增量子测量。",
       "rank": "D",
-      "target": "Shot budget K = 2 log(2M/delta), N = (34/epsilon^2) max_i ||O_i - tr(O_i) I / 2^n||_shadow^2, and the B = 1000 bootstrap experiment."
+      "target": "分别核算一次取得的 N 条记录、B 轮每轮 N 次有放回的经典抽取与 K 个分块，区分对照预算 NK。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -279,8 +273,7 @@
   "theorem_bindings": [
     {
       "claims": [
-        "c001",
-        "c002"
+        "c001"
       ],
       "fqn": "Qatlib.Papers.ShadowBoot25.Resampling.bootstrap_mean_law"
     },
@@ -301,6 +294,18 @@
         "c001"
       ],
       "fqn": "Qatlib.Papers.ShadowBoot25.Resampling.tape_probability"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.finite_ensemble_inverse_snapshot_reconstruction"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.finite_ensemble_same_records_many_observables"
     }
   ],
   "title": "On the Classical Shadow Nonparametric Bootstrap",

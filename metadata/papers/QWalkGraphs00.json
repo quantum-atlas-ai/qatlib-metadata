@@ -72,7 +72,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "resource"
       ],
       "id": "c008",
       "kind": "lemma",
@@ -81,7 +82,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "resource"
       ],
       "id": "c009",
       "kind": "theorem",
@@ -90,7 +92,8 @@
     },
     {
       "aspects": [
-        "asymptotic"
+        "asymptotic",
+        "resource"
       ],
       "id": "c010",
       "kind": "theorem",
@@ -238,11 +241,31 @@
       "id": "c027",
       "locator": "Claim 7.7",
       "statement": "For any state $|\\alpha\\rangle$ and any $k \\in \\mathbb{N}$, $\\|P_X U^k|\\alpha\\rangle\\|^2 \\leq \\|P_X U^{k-1}|\\alpha\\rangle\\|^2 + \\|P_C U^{k-1}|\\alpha\\rangle\\|^2$, where $P_X$ is the projection onto the space supported by $X$ and $P_C$ the projection onto the cut-edge space."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c028",
+      "kind": "algorithm",
+      "locator": "§3.1, PDF p. 3, unnumbered U=S(C⊗I) and Eqs. (5)–(6)",
+      "statement": "A coined step applies the coin to the auxiliary register and then the label-dependent shift to the vertex register. The cycle uses the Hadamard coin, with the two labels shifting by +1 and −1 modulo n."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c029",
+      "kind": "algorithm",
+      "locator": "§5, PDF p. 8, amplification procedure preceding Lemma 5.1",
+      "statement": "In each amplification round, sample a time uniformly from 0 through Mε−1, evolve for that many walk steps, measure the vertex, and draw a fresh auxiliary basis state at the observed vertex for the next round."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已有 Lemma 4.3 的有限 T 误差界 2Σ|a_i|²/(T|λ_i−λ_j|) 与 Lemma 5.1 的 ε^k 收缩，这些是上述渐近界的关键前置。没有 n,ε 的 O/Ω 定理，没有 Theorem 6.1 的 Δ 依赖或 Ω(1/Φ')/Ω(1/Φ) 下界；cycle 的本征值间距 Claim 4.5–4.10 与一般图的 Δ 估计也未形式化。Theorem 3.12 的现有条件性蕴含在 0 ≤ ε < 1 时没有前提实例；在修正合法态域与源距离换算前，不能作为已可调用的渐近时间传递桥。",
+      "boundary": "已有依赖特征值间距的有限 T 误差界、抽象放大的 ε^k 收缩，以及在计算基态和 ℓ¹ 口径下从采样时限导出混合、填充、扩散时限的 Theorem 3.12。尚缺奇数环谱间距的具体估计、一般图 Theorem 6.1 的求和界、真正的放大时间和各 conductance 下界。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.QWalkGraphs00.MainResults.General.lemma_4_3"
@@ -258,11 +281,24 @@
       "target": "固定 v2 的混合/采样/填充/扩散时间随 n,ε 的渐近界：Theorem 4.2 的 M_ε ≤ O(n log n/ε^3)；Theorem 5.3 的 M'_ε ≤ O(n log n log(1/ε))、S',ξ',τ' ≤ O(n log² n log(1/ε))；Theorem 6.1 的 tv ≤ π(ln(nd/2)+1)/(TΔ)；以及 Theorem 7.1/7.5/7.8 的 Ω(1/Φ')、Ω(1/Φ) 下界。计费单位为 walk step，规模变量 n,d,ε，统一前提为奇数 n 与 Hadamard coin 或一般图。"
     },
     "circuit": {
-      "rank": "not_applicable",
-      "reason": "固定 v2 将 walk 定义为抽象酉矩阵 U=S·(C⊗I) 及其谱；第 3–7 节没有门级/oracle 线路、寄存器指令序列、编译目标或相应语义/误差保证。cycleStep、cayleyStep 与 Hadamard coin 的 Lean 矩阵模型是数学对象，不是原文线路目标，故整维不适用。"
+      "boundary": "n 环的 Hadamard coin 后接条件位移已证明为实际一步矩阵语义。Abelian Cayley 的存储表示通过 shift 与源顺序交织。尚缺把 §5 的随机运行、Born 测量与重启组合成过程并证明由此得到放大核。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QWalkGraphs00.MainResults.cycle_step_eq_shift_coin",
+          "note": "n 环实际单步与源文 coin 后接 shift 的等式。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.QWalkGraphs00.MainResults.cayley_step_intertwine",
+          "note": "通过位移连接存储的 Cayley 表示与源文组合顺序。"
+        }
+      ],
+      "rank": "C",
+      "target": "§3.1 的 coin 寄存器和位置寄存器按 coin→条件位移更新。§5 以均匀随机步数运行、测量节点、重新初始化随机 coin，再重复该过程。"
     },
     "math": {
-      "boundary": "已完整证明 Theorem 3.4、Corollary 3.5、Lemma 4.3（给定规范特征基与单位模特征值）与 Lemma 7.3。Theorem 3.6 在显式特征向量与互异单位模特征值假设下成立：cayleyStep、vertexShift 与 Hadamard coin 的酉性已形式化，但特征向量组完备性与从生成元构造 walk 未证。Lemma 5.1 以抽象 AmplificationStep 为输入，Theorem 5.2 的采样估计部分已覆盖但测量-重启协议未构造。Theorem 4.1/4.2、5.3、6.1、7.1/7.4/7.5/7.8 尚未直接证明。Theorem 3.12 仅有条件性谓词推导：全原始振幅量化与全输入参考质量为一使其前提在 0 ≤ ε < 1 时无实例。源时间定义采用计算基态和完整 ℓ¹ 距离；合法态域及源距离/误差参数桥仍待建立。",
+      "boundary": "已有有限时间谱平均极限、互异本征值推论、Lemma 4.3 和 Lemma 7.3。Theorem 3.12 的接口已按计算基态与完整 ℓ¹ 距离证明 S⇒M、ξ、τ，要求 S>0 且参考质量为一。Abelian Cayley 结论仍需源特征基的完整构造。§5 的抽象收缩与相对误差已证，测量重启实现及 §§4–7 的混合时间和瓶颈主要界仍缺。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.QWalkGraphs00.MainResults.Distribution.limiting_distribution_spectral"
@@ -293,12 +329,25 @@
       "target": "固定 v2 第 3–7 节的数学结论：时间平均极限 Theorem 3.4、Corollary 3.5、Abelian Cayley 均匀极限 Theorem 3.6、四类时间与 Theorem 3.12、cycle 的 Theorem 4.1/4.2、放大 Lemma 5.1/Theorem 5.2/5.3、一般图 Theorem 6.1、conductance 下界 Theorem 7.1/7.5/7.8 与 Lemma 7.3。模型为有限图上的 coined unitary walk，初态为基态或一般态，误差参数 ε。"
     },
     "resource": {
-      "rank": "not_applicable",
-      "reason": "固定 v2 只给出 walk step 计数的渐近混合时间界与时间量之间的序关系（Theorem 3.12/5.2），没有固定单位的 query/gate/sample/workspace/communication 精确计数或预算；按纯下界/无算法费用主张校准，资源维不适用。"
+      "boundary": "抽象 k 次核迭代的 ε^k 收缩与相对采样阈值已证，可用于选择放大轮数。仍缺从随机时长和测量重启导出的逐轮 U 调用账、整数轮数与 Theorem 5.2 总账，以及奇数环的时间实例。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QWalkGraphs00.MainResults.Amplify.lemma_5_1",
+          "note": "假定随机核合同后的 k 轮收缩，供预算选轮。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.QWalkGraphs00.MainResults.Amplify.amplified_sampling_bound",
+          "note": "给定 ε^kδ≤ε′ min π，得相对采样误差，尚无执行成本。"
+        }
+      ],
+      "rank": "C",
+      "target": "按 U 的调用次数计算放大预算。§5 每轮最多 Mε−1 次 U 和一次节点测量，k 轮预算至多 kMε 步；Theorem 5.2 给出按 min π 和 ε 控制的轮数，Theorem 5.3 给出奇数环的总上界。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -368,13 +417,6 @@
   },
   "summary": "The paper initiates the theory of quantum walks on graphs. It defines unitary coined walks U = S.(C x I) on d-regular graphs and non-unitary quantum Markov chains that respect a graph, and observes that a unitary walk does not converge, so it studies the time-averaged node distribution instead. It proves a spectral formula for the limiting average distribution (Theorem 3.4), its distinct-eigenvalue corollary (3.5), uniformity of the limit for coined walks on Abelian Cayley graphs with distinct eigenvalues (3.6), and the ordering M_eps, xi_eps, tau_eps <= S_eps of mixing, dispersion, filling and sampling times (3.12). For the odd n-cycle with the Hadamard coin it proves a uniform limiting distribution and an O(n log n / eps^3) mixing bound (4.1-4.2), then introduces an amplification procedure that reduces the error exponentially at polylogarithmic cost (5.1-5.3). It gives a general-graph bound in terms of the spectral gap (6.1) and conductance-based lower bounds Omega(1/Phi') and Omega(1/Phi) on filling, dispersion, mixing and sampling times (7.1-7.8).",
   "supplemental_results": [
-    {
-      "aspects": [
-        "math"
-      ],
-      "id": "s001",
-      "statement": "Coined quantum walk model: for a d-regular graph with an auxiliary (coin) Hilbert space of dimension d, a unitary coin C on that space and a shift S|a,v> = |a,u> (u the a-th neighbour of v, the edge labelling being a permutation), one step is U = S.(C x I); the shift is unitary because the edge labelling is a permutation, hence U is unitary. For the n-cycle viewed as the Cayley graph of Z_n with generators +1 and -1, S|R,i> = |R,i+1 mod n>, S|L,i> = |L,i-1 mod n>, and the Hadamard coin is C = 2^(-1/2)[[1,1],[1,-1]]. On an Abelian Cayley graph the step factors as S.(C x I) and satisfies the shift-intertwining identity used to move the shift through the coin register; unitarity is preserved by this factorization."
-    },
     {
       "aspects": [
         "math",
@@ -695,39 +737,46 @@
       "fqn": "Qatlib.Papers.QWalkGraphs00.MainResults.Times.theorem_3_12"
     },
     {
-      "claims": [],
-      "fqn": "Qatlib.Papers.QWalkGraphs00.MainResults.cayley_step_eq_coin_shift",
-      "supplemental": "s001"
+      "claims": [
+        "c028"
+      ],
+      "fqn": "Qatlib.Papers.QWalkGraphs00.MainResults.cayley_step_eq_coin_shift"
     },
     {
-      "claims": [],
-      "fqn": "Qatlib.Papers.QWalkGraphs00.MainResults.cayley_step_intertwine",
-      "supplemental": "s001"
+      "claims": [
+        "c028"
+      ],
+      "fqn": "Qatlib.Papers.QWalkGraphs00.MainResults.cayley_step_intertwine"
     },
     {
-      "claims": [],
-      "fqn": "Qatlib.Papers.QWalkGraphs00.MainResults.cayley_step_unitary",
-      "supplemental": "s001"
+      "claims": [
+        "c028"
+      ],
+      "fqn": "Qatlib.Papers.QWalkGraphs00.MainResults.cayley_step_unitary"
     },
     {
-      "claims": [],
-      "fqn": "Qatlib.Papers.QWalkGraphs00.MainResults.cycle_step_eq_shift_coin",
-      "supplemental": "s001"
+      "claims": [
+        "c028"
+      ],
+      "fqn": "Qatlib.Papers.QWalkGraphs00.MainResults.cycle_step_eq_shift_coin"
     },
     {
-      "claims": [],
-      "fqn": "Qatlib.Papers.QWalkGraphs00.MainResults.cycle_step_unitary",
-      "supplemental": "s001"
+      "claims": [
+        "c028"
+      ],
+      "fqn": "Qatlib.Papers.QWalkGraphs00.MainResults.cycle_step_unitary"
     },
     {
-      "claims": [],
-      "fqn": "Qatlib.Papers.QWalkGraphs00.MainResults.hadamard_coin_unitary",
-      "supplemental": "s001"
+      "claims": [
+        "c028"
+      ],
+      "fqn": "Qatlib.Papers.QWalkGraphs00.MainResults.hadamard_coin_unitary"
     },
     {
-      "claims": [],
-      "fqn": "Qatlib.Papers.QWalkGraphs00.MainResults.vertex_shift_unitary",
-      "supplemental": "s001"
+      "claims": [
+        "c028"
+      ],
+      "fqn": "Qatlib.Papers.QWalkGraphs00.MainResults.vertex_shift_unitary"
     }
   ],
   "title": "Quantum Walks On Graphs",

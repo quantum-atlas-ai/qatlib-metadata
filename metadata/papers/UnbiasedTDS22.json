@@ -119,44 +119,71 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No formal asymptotic or complexity result for segmentation, normalization growth, sampling overhead, or Clifford+T cost is present in the library.",
-      "rank": "D",
-      "target": "Constant sampling overhead with N_seg of order Lambda^2, M of order eps_samp^-2, O(Lambda^2) gate scaling, and O(Lambda^2(k+log(Lambda/eps_alg))) Clifford+T cost."
-    },
-    "circuit": {
-      "boundary": "The select identities formalize only the ancilla compression algebra (1/2)(RS+SR) and its R=1 specialization; the gate-level controlled Pauli rotation, CNOT parity folding, and grouped readout circuits are not formalized.",
+      "boundary": "有理角度的单个非受控 Pauli 门序列已有随位宽 q 线性增长的 6q+1 上界。有限独立测量的偏差可用加权尾界控制。未把旋转嵌入两条受控支路，也未从等质量分段证明 C_long 有界、总门数和容错综合阶。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Concepts.LcuPostselect.ScaledLCU.OrientedSelect.plus_select_compression"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/RandCompile/ReferenceModel/LocalPauliEvolution.lean",
+          "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.local_pauli_exact_and_finite_phase_gate_tables"
         },
         {
-          "fqn": "Qatlib.Concepts.LcuPostselect.ScaledLCU.OrientedSelect.plus_select_one"
-        }
-      ],
-      "rank": "C+",
-      "target": "One-ancilla left/right sampled controlled-word circuit for the LCU, chronological concatenation of segment circuits, Pauli-parity rotation synthesis, and joint compatible-Pauli grouped readout."
-    },
-    "math": {
-      "boundary": "The library provides time-ordered Dyson evolution semantics and a generic weighted Hoeffding bound, but not the e^lambda Poisson mixture, the P_dy normalization argument, the leading-order rotation identity, or concentration specifically tied to the LCU estimator.",
-      "covered_by": [
-        {
-          "fqn": "Qatlib.Concepts.TimeEvolution.TimeOrderedEvolution.ordered_evolution_dyson_semantics"
-        },
-        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ProbabilityCore/Concentration/ProbabilityInterfaces.lean",
           "fqn": "Qatlib.Concepts.ProbabilityCore.Concentration.ProbabilityInterfaces.independent_weighted_hoeffding"
         }
       ],
-      "rank": "C+",
-      "target": "Exact Dyson-series LCU representation of the time-ordered propagator, the normalized Poisson/conditional ordered-Pauli sampling law, the leading-order rotation decomposition with weights C_L and C_R, and unbiased observable estimation with weighted Hoeffding concentration."
+      "rank": "C",
+      "target": "大 Λ 下用 Θ(Λ²) 个等质量分段控制归一化，固定失败率与观测量范数时取 O(ε_samp⁻²) 次测量。每条线路按一般或 k 局域情形分别计 O(Λ²n)、O(Λ²k) 门，容错综合计 O(Λ²(k+log(Λ/ε_alg)))。"
+    },
+    "circuit": {
+      "boundary": "已证明换基与 CNOT 奇偶累积把非空 Pauli 串化为目标 Z，精确词在有理 u 上实现相差 exp(iu) 的演化。实现采用同一目标线的奇偶累积，未核同原文的相邻链、受控时的相对相位、双支路和分组读出。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/RandCompile/ReferenceModel/LocalPauliEvolution.lean",
+          "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.local_pauli_actual_diagonalization"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/RandCompile/ReferenceModel/LocalPauliEvolution.lean",
+          "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.local_pauli_exact_and_finite_phase_gate_tables"
+        }
+      ],
+      "rank": "C",
+      "target": "实现按时间排序的双支路受控 Pauli 词、相位旋转和 X⊗O 读出，保留分段顺序及兼容观测量的联合测量语义。"
+    },
+    "math": {
+      "boundary": "连续矩阵生成元的时序级数、微分方程与拼接成立，取 A=iH 可用。有限独立有界输出有加权 Hoeffding 界。仍缺可积系数下一般采样律、旋转与余项的混合权重及实际测量均值等于目标迹的证明。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/TimeEvolution/TimeOrderedEvolution.lean",
+          "fqn": "Qatlib.Concepts.TimeEvolution.TimeOrderedEvolution.ordered_evolution_dyson_semantics"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ProbabilityCore/Concentration/ProbabilityInterfaces.lean",
+          "fqn": "Qatlib.Concepts.ProbabilityCore.Concentration.ProbabilityInterfaces.independent_weighted_hoeffding"
+        }
+      ],
+      "rank": "C",
+      "target": "证明时序演化的归一化 Poisson–Dyson 表示、条件采样和首阶旋转分解，以及双支路观测量估计的无偏性与集中界。"
     },
     "resource": {
-      "boundary": "No formal gate-count, ancilla, sampling, or synthesis resource theorem is present; the select lemmas are algebraic identities without cost accounting.",
-      "rank": "D",
-      "target": "Native single- and two-qubit gate counts, one-ancilla overhead, per-run sample counts M and N_seg, and optional Clifford+T synthesis on the same circuit words."
+      "boundary": "对非空支撑 w，有理相位实现已计 2cX+4cY+2(w−1)+1 个局部门，逆序列同价，cX、cY 是 X、Y 标签数。该成本按一次单比特相位门计，未计受控开销、两支路总门、M 或 M_g 的实际运行数及 Clifford+T 分解。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/RandCompile/ReferenceModel/LocalPauliEvolution.lean",
+          "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.local_pauli_exact_and_finite_phase_gate_tables"
+        }
+      ],
+      "rank": "C",
+      "target": "核定一辅助位、每段及全程的单、双比特门数、分组测量次数和相位综合成本，分开单次运行与独立重复。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -319,18 +346,6 @@
   "theorem_bindings": [
     {
       "claims": [
-        "c003"
-      ],
-      "fqn": "Qatlib.Concepts.LcuPostselect.ScaledLCU.OrientedSelect.plus_select_compression"
-    },
-    {
-      "claims": [
-        "c003"
-      ],
-      "fqn": "Qatlib.Concepts.LcuPostselect.ScaledLCU.OrientedSelect.plus_select_one"
-    },
-    {
-      "claims": [
         "c003",
         "c012",
         "c013"
@@ -342,6 +357,22 @@
         "c001"
       ],
       "fqn": "Qatlib.Concepts.TimeEvolution.TimeOrderedEvolution.ordered_evolution_dyson_semantics"
+    },
+    {
+      "claims": [
+        "c006",
+        "c010"
+      ],
+      "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.local_pauli_actual_diagonalization",
+      "note": "支持附录 E 局部换基和奇偶累积。计数仅取有理相位词，精确演化等式另带全局相位，未覆盖受控实现。"
+    },
+    {
+      "claims": [
+        "c006",
+        "c010"
+      ],
+      "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.local_pauli_exact_and_finite_phase_gate_tables",
+      "note": "支持附录 E 局部换基和奇偶累积。计数仅取有理相位词，精确演化等式另带全局相位，未覆盖受控实现。"
     }
   ],
   "title": "Unbiased random circuit compiler for time-dependent Hamiltonian simulation",

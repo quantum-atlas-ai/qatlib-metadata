@@ -75,7 +75,8 @@
       "aspects": [
         "math",
         "asymptotic",
-        "resource"
+        "resource",
+        "circuit"
       ],
       "id": "c008",
       "locator": "Safe Grover and bounded-error predicate search",
@@ -112,7 +113,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已证：从三段各 ≤ c₀·n·(log n)^{d₀} 与 queryBound ≤ setupCost + walkCost + amplificationCost 推出 ∃c d, 0<c ∧ ∀n≥2, queryBound ≤ c·n^{5/4}·(log n)^d，核心是 3c₀ 合并与 n ≤ n^{5/4}（n≥2）。未证：四层递归的实际总成本、a=3/4 与 k=1/2 对七项和的代入、Prop 4.1 的三项上界、以及坏 X 情形「超过好情形预算即停机并把 ≤1/n 计为错误」的最坏情形口径；且承载上界的记录在 n=2 不可满足，故该条件上界只是受限的组合步骤。",
+      "boundary": "已证三段假定预算的条件式合并，及精确谓词 Safe Grover 的 log·sqrt 查询界。后者是 §4 多次用到的搜索前置。Theorem 1.1 的三段前提没有算法见证，n=2 的记录不可居留；双层游走、实际七项指数代入与坏样本截断尚缺。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -123,15 +124,32 @@
           "coverage": "partial_support",
           "fqn": "Qatlib.Papers.TriangleFind14.MainResults.TinyContract.noTwoFinder",
           "note": "算法记录在小规模不可居留，上界无实际算法见证。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.WalkSearch.QuantumAccess.sourceSafeGroverLaw_actual_resources",
+          "note": "有界几何日程每个支持轨迹的确定性 phase/validation 查询上界，含给定的谓词成本乘子。"
         }
       ],
       "rank": "C-",
       "target": "固定 1407.0085v2 Theorem 1.1 与 §4.1（pp.9–10）的查询复杂度上界：七项 Õ(n^{1+k/2} + n^{1/2+a} + n^{a+k} + n^{1−a/2+k} + n^{3/2+k−a} + n^{3/2−a/3} + n^{3/2−k/2}) 在 a=3/4、k=1/2 时逐项指数 ≤ 5/4，故总查询数 Õ(n^{5/4})；Prop 4.1 为 Õ(n^{1/2+k} + n^{1/2+2a/3} + n^{1/2+a−k/2})（p.9）。计费口径为对 O_G 的最坏情形 oracle 调用数，Õ 吸收 (log n)^d。"
     },
     "circuit": {
-      "boundary": "形式化只提供记录与概率律接口：算法记录给出 trace : Graph → Seed → List (EdgeQueryAnswer n)、trace_valid（每次查询答案与 oracle 一致）、output、output_card（输出 3 元集）、output_trace_invariant（输出由 trace 决定）与 queryBound/trace_length_le（预算约束 transcript 长度）；检查器记录给出 outcomes、prob 及非负性与和为 1。二者都不含酉算子、oracle 调用语义、游走算子、数据结构的增量更新或子程序组合顺序；线路目标需要实际过程与表示桥，此处皆无，且 n=2 时算法记录为空。",
-      "rank": "D",
-      "target": "原文的 oracle 线路与寄存器过程：相干 XOR oracle O_G|{u,v}⟩|b⟩|z⟩ = |{u,v}⟩|b⊕1_{{u,v}∈E}⟩|z⟩（p.4）；对 X 中顶点的三元组 Grover 搜索、J(V,⌈n^a⌉) 外层游走（数据 (v, N_G(v)∩X)）、对固定 w 的 J(A,⌈n^{2a/3}⌉) 内层游走（数据 (v,e_v)，e_v = 1_{{v,w}∈E}）、跨 w 的变时搜索，以及找到标记 A 后再用 Grover 搜出三角形的输出阶段。"
+      "boundary": "共享层已证明精确谓词的带验证 Grover 子线路及其 Born 接受律。论文中的图邻接 oracle 到标记/验证谓词的实现、双层 Johnson 游走及有误差检查器的可逆组合仍缺。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.WalkSearch.QuantumAccess.validatedGroverWord_actual",
+          "note": "对任意可精确访问的布尔谓词，证明指定词的酉性、运行语义、k+1 次逻辑查询和 3k+5 个宏门。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.WalkSearch.QuantumAccess.validatedGroverWord_born_success",
+          "note": "实际验证字的接受事件概率等于放大后标记集质量。"
+        }
+      ],
+      "rank": "C",
+      "target": "§2 的相干邻接访问和 Safe Grover 验证，以及 §4 外层 Johnson 游走、内层受控检查与末段证书验证的操作语义。"
     },
     "math": {
       "boundary": "已证：Lemma 4.3 的原文形式（含邻接前提）与去掉邻接前提的无序对推广均完整证明，计数对象为全部 2-子集；Lemma 4.1 只证「失败事件为逐 Y 违约之并 → 并界 → 补律」层，逐子集尾界是显式假设；Lemma 4.2 只证逐 w 失败之并的并界，估计器与其分支 Chernoff 由输入假设给出；Theorem 1.1 仅由三段成本 O(n(log n)^d) 与正确性前提条件复合。未证：Prop 4.1 在库中只有未证命题陈述，内层游走、Lemma 4.1 的逐对尾界与 Theorem 1.1 的算法本体均未给出；此外形式化记录在 n=2 无居留者，故条件上界没有实际算法见证。",
@@ -171,7 +189,7 @@
       "target": "固定 1407.0085v2 Theorem 1.1（p.3）与 §4 的数学目标：对 n 顶点无向无权简单图 G 的相干 XOR 邻接 oracle，存在有界误差量子算法，G 含三角形时以概率至少 2/3 输出一个三角形。支撑目标为 Lemma 4.1（替换式均匀抽 ⌈3n^k log n⌉ 个顶点所得 X 以概率 ≥ 1−1/n 为 k-good）、Lemma 4.2（m≥1 的确定性 O(m log n) 查询估计器，对所有 w 同时满足 1/3·|Δ| ≤ A(s,w) ≤ (3/2)·max(binomial(|A|,2)/m, |Δ|)）、Lemma 4.3（J(A,r) 中同时满足 {v1,v2}⊆B 与 |Δ_G(X,B,w)| 界的 B 之概率 ≥ (r−1)²/(2|A|²)）与 Proposition 4.1（已知 k-good X 与 Δ_G(X,A) 时以 2/3 成功判定）。"
     },
     "resource": {
-      "boundary": "已证：装配记录把成本拆为 setup/walk/amplification 三项并要求 queryBound ≤ setup + walk + amplification，加上三段成本求和得到显式常数族；queryBound 还被绑定到实际 transcript 长度，不是自由计数器。未证/未建模：每个子程序的计数都只是定义或无约束字段（抽样次数仅为定义，经典估计器的 queryCount 与检查器的 queries 无约束），坏 X 的预算截断与 ≤1/n 错误未建模，n=2 时整条账本不可实例化；原文没有门数、T-count、物理量子位或容错口径，本维只在 oracle 调用单位下核定。",
+      "boundary": "精确谓词 Grover 验证实际占 k+1 次逻辑查询，几何搜索的每个支持轨迹有带谓词费用的查询界。三段装配及 transcript 长度的条件关系已证。把逻辑谓词查询展开到实际邻接查询、每个游走子程序的计数与坏 X 的停机预算仍缺。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -187,6 +205,16 @@
           "coverage": "partial_support",
           "fqn": "Qatlib.Papers.TriangleFind14.MainResults.TriangleFindingQuantumAlgorithm.trace_length_le",
           "note": "queryBound 约束实际 transcript 长度，排除自由计数器。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.WalkSearch.QuantumAccess.validatedGroverWord_actual",
+          "note": "对任意可精确访问的布尔谓词，证明指定词的酉性、运行语义、k+1 次逻辑查询和 3k+5 个宏门。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.WalkSearch.QuantumAccess.sourceSafeGroverLaw_actual_resources",
+          "note": "有界几何日程每个支持轨迹的确定性 phase/validation 查询上界，含给定的谓词成本乘子。"
         }
       ],
       "rank": "C-",
@@ -194,7 +222,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1109/FOCS.2014.31",
@@ -649,6 +677,18 @@
       "claims": [],
       "fqn": "Qatlib.Papers.TriangleFind14.SamplingCore.oldPairs",
       "supplemental": "s003"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.WalkSearch.QuantumAccess.validatedGroverWord_actual"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.WalkSearch.QuantumAccess.validatedGroverWord_born_success"
     }
   ],
   "title": "Improved Quantum Algorithm for Triangle Finding via Combinatorial Arguments",

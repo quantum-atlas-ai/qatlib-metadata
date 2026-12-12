@@ -135,7 +135,9 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit",
+        "resource"
       ],
       "id": "c017",
       "locator": "§9, displayed computation after candidate (p. 7)",
@@ -176,10 +178,8 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已确认这些是原文明确提出的渐近目标，但 Public 与 Dev 中均无对应 Lean 声明；§9 已形式化的模型语义不产生任何随规模变化的界。",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Problems 3–5、10、12 提出的复杂度目标：collision 与 element distinctness 的查询-空间最优权衡（Problem 3）；总布尔函数 R(f) 与 Q(f) 的最大指数间隙（Problem 4）；部分函数 Q(f) 与近似度数 deg~(f) 的最大间隙及其是否可达指数（Problem 5）；glued trees 中找路径的 2^Ω(n) 查询下界（Problem 10）；满足 χ≈4 的采样的量子查询复杂度（Problem 12）。规模变量为 n 或 N。"
+      "rank": "not_applicable",
+      "reason": "§§3–5, 8 and 10 present open query-complexity questions and cite bounds due to prior work. The original finite oracle comparison of §9 gives no complexity bound as input size or precision varies."
     },
     "circuit": {
       "boundary": "§9 的门矩阵与寄存器语义已证；erasing oracle 只作为一般（非单射时非酉）矩阵，不建模为可逆线路，原文亦指出其非固有可逆；Unitary Synthesis Problem、盲/可验证量子计算的相对化、glued trees 路径输出均无 Lean 线路。",
@@ -223,12 +223,18 @@
       "target": "§9 pp.6–7 的量子查询模型语义与 Problem 11 候选：标准 oracle 为 |x,a⟩ ↦ |x,a⊕f(x)⟩，单射 f 的 erasing oracle 为 |x⟩ ↦ |f(x)⟩；候选 f(x)=⟨h(x),gar(x)⟩ 中 gar 使 f 单射，标准 oracle 第二次调用可 uncompute garbage。模型限于有限寄存器 Fin N × Reg b 与有限集合上的矩阵。"
     },
     "resource": {
-      "rank": "not_applicable",
-      "reason": "本文自身没有提出属于它的算法或协议费用预算：文中出现的 Θ(n^{1/3})、Θ(n^{2/3})、O(2^{n/3})、Ω̃(2^{n/4}) 等均为引用他人结果，Problems 3 与 12 的费用是待求目标而非已声明的账本，§9 只比较查询模型而不计费。按纯下界/无自身费用主张校准，整维不适用。"
+      "boundary": "The source explicitly uses a second invocation of the same oracle. The verified register action contains two gadgetQuery applications separated by gadgetCopy and leaves the garbage register clean. A cost theorem for the executed circuit word and its composition with Simon sampling remain open.",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.OpenProblems21.MainResults.standardOracle_simon_gadget"
+        }
+      ],
+      "rank": "C",
+      "target": "§9 (p. 7): count standard-oracle invocations in evaluating the clean Simon register via query, copy and uncompute."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

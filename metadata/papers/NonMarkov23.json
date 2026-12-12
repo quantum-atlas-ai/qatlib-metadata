@@ -16,7 +16,9 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit",
+        "resource"
       ],
       "id": "c002",
       "locator": "Section 2.2, Lemma 5, Eqs. (15)-(19)",
@@ -222,9 +224,17 @@
       "target": "定理 18 的查询复杂度 O(τ√K·log(τ/ε)/log log(τ/ε))，其中 τ = t(α(1+λ√M‖θ‖₁)+Kd_max²)。"
     },
     "circuit": {
-      "boundary": "上述块编码、初态制备与振幅放大构造均未在 Lean 中形式化；现有声明只覆盖标量记忆核的卷积/ODE 与抽象误差叠加，不涉及酉线路或等距实现。",
-      "rank": "D",
-      "target": "GQME 模拟的线路构件：块编码线性组合（引理 5）、Kraus 算子完全正映射实现（引理 6）、Γ₀ 初态制备（引理 13）、H 与 V_k 的块编码（引理 14–15）以及等距 oblivious amplitude amplification（引理 17）。"
+      "boundary": "For exact component block encodings with a common input corner, take weights w_j = y_j α_j and the source's preparation B. The shared SELECT conjugated by B and B† has the exact weighted corner. Compressing the common component ancilla gives the zero-error case of the Lemma 5 construction. The weighted approximate error, Kraus construction, source-specific preparations and composition with amplification remain open.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/BlockEncoding/StateBlockEncoding/Basic.lean",
+          "fqn": "Qatlib.Concepts.BlockEncoding.StateBlockEncoding.lcu_isBlockEncoding_of_isScaledPrepare",
+          "note": "Exact scaled PREPARE–SELECT compression with supplied unitary blocks. Applied at the outer label register with weights y_j α_j."
+        }
+      ],
+      "rank": "C",
+      "target": "Implement the unequal-scale LCU and Kraus-map primitives in Lemmas 5–6, state preparation and block encodings in Lemmas 13–15, and the isometric amplification in Lemma 17."
     },
     "math": {
       "boundary": "已形式化：标量记忆核 memoryMode 的卷积表示与 ODE 导数（d/dt = -a·m + g）、初值为零、极点参数计数 |Fin K × (Fin M ⊕ Bool)| = K(M+2)，以及抽象伪度量空间中非扩张近似的多步误差界 dist(approx^[r]x, exact^[r]x) ≤ rη 与单步 5(t/r·Λ)² 误差下的 5(tΛ)²/r 均匀界。未形式化：矩阵值辅助方程 (111)–(114) 的嵌入、引理 16 的 5(δΛ)² 菱形范数界、定理 10 的 O(λ³) 模型误差与推论 12 的迹/正性界。",
@@ -276,7 +286,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1007/s00220-023-04638-4",
@@ -353,6 +363,13 @@
         "c001"
       ],
       "fqn": "Qatlib.Papers.NonMarkov23.uniform_step_error_le"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.BlockEncoding.StateBlockEncoding.lcu_isBlockEncoding_of_isScaledPrepare",
+      "note": "Exact outer LCU compression for the construction in Lemma 5, before compressing the component ancilla."
     }
   ],
   "title": "Succinct Description and Efficient Simulation of Non-Markovian Open Quantum Systems",

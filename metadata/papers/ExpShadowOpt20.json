@@ -54,7 +54,9 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic",
+        "resource"
       ],
       "id": "c009",
       "locator": "Physical p. 9, Appendix B, Eqs. (B1)–(B3)",
@@ -71,9 +73,23 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Only a finite three-sample counterexample to the printed median-of-means constant exists; no formal sample-complexity or CLT statement, and no justified replacement constant, is established.",
-      "rank": "D+",
-      "target": "Sample-complexity statements: Theorem 1 with N proportional to log M max_i Tr O_i^2 over epsilon squared, and the Appendix B bounds (B3), (B6), (B8) with log 1/delta scaling and the Gaussian limit."
+      "boundary": "For finite i.i.d. scores the deviation bound is Var(X)/(N ε²). For scores in [0,1], N ≥ 1/(4 ε² δ) suffices. These restricted bounds do not establish the logarithmic confidence claims, the repeated-exposure law, or the O(2^n poly(n)) sampler with O(n²k) work per rank test.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ThermalRate98/MainResults/MonteCarloVariance.lean",
+          "fqn": "Qatlib.Papers.ThermalRate98.MainResults.chebyshev_sampleMean",
+          "note": "Gives the 1/N tail for the empirical mean on a finite product law."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ThermalRate98/MainResults/MonteCarloVariance.lean",
+          "fqn": "Qatlib.Papers.ThermalRate98.MainResults.repetition_bound",
+          "note": "Gives an integer sufficient count with inverse-square error and inverse-confidence scaling for unit-interval scores."
+        }
+      ],
+      "rank": "C-",
+      "target": "Bound the work of the explicit stabilizer sampler and the accuracy-dependent sample size in Appendix B. Separate the cited single-shot result from repeated optical exposures."
     },
     "circuit": {
       "boundary": "The paper deliberately replaces Clifford gates by explicit state vectors because the optical setup has no gate decomposition; no gate-level sampler, optical acquisition or calibration model is formalized.",
@@ -81,50 +97,58 @@
       "target": "Circuit-level model of the stabilizer measurement: explicit random stabilizer vectors, projective measurement of spatial modes via the SLM setup, and the classical post-processing chain."
     },
     "math": {
-      "boundary": "Trace normalization of the rank-one projectors, the frequency-weighted prediction identity, unit total frequency and the exact three-sample median tail are formalized; the stabilizer cardinality formulas (A1), (A10), (A11), the sampler correctness statement (A12), unbiasedness of the estimator and the Chebyshev/CLT bounds are not.",
+      "boundary": "Positive total counts and normalized vectors give a trace-one estimate and the prediction identity. Finite i.i.d. real scores obey the non-strict Chebyshev bound. The class sizes, uniform sampler, unbiasedness under the optical law, and the Gaussian approximation for repeated exposures remain open. The three-batch counterexample concerns (B5) only.",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/ExpShadowOpt20/CountInversion.lean",
-          "fqn": "Qatlib.Papers.ExpShadowOpt20.CountInversion.sum_frequency",
-          "note": "Observed frequencies normalized by the positive detection total sum to one, as used in Eq. (2)."
+          "fqn": "Qatlib.Papers.ExpShadowOpt20.CountInversion.counted_predictions",
+          "note": "Combines trace normalization and prediction under a positive count total and normalized vectors."
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/ExpShadowOpt20/CountInversion.lean",
-          "fqn": "Qatlib.Papers.ExpShadowOpt20.CountInversion.projector_trace",
-          "note": "A normalized vector defines a rank-one projector of unit trace, the building block of Eq. (2)."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/ExpShadowOpt20/CountInversion.lean",
-          "fqn": "Qatlib.Papers.ExpShadowOpt20.CountInversion.estimate_trace",
-          "note": "The counted linear inverse in Eq. (2) has trace one whenever the total count is positive."
-        },
-        {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/ExpShadowOpt20/CountInversion.lean",
           "fqn": "Qatlib.Papers.ExpShadowOpt20.CountInversion.prediction_eq",
-          "note": "Eq. (3) is the linear-inversion prediction expressed as a frequency-weighted sum of observable scores minus the identity term."
+          "note": "Expands the score as a weighted sum minus the trace of the observable."
         },
         {
           "coverage": "restricted",
-          "file": "Qatlib/Papers/ExpShadowOpt20/MedianBoundary.lean",
-          "fqn": "Qatlib.Papers.ExpShadowOpt20.MedianBoundary.median_tail",
-          "note": "The exact deviation mass for three independent singleton batches is 13/125, the witness against the printed Appendix B bound."
+          "file": "Qatlib/Papers/ThermalRate98/MainResults/MonteCarloBound.lean",
+          "fqn": "Qatlib.Papers.ThermalRate98.MainResults.sampleMean_expect",
+          "note": "For a positive sample count the product-law mean has the single-draw expectation."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ThermalRate98/MainResults/MonteCarloVariance.lean",
+          "fqn": "Qatlib.Papers.ThermalRate98.MainResults.chebyshev_sampleMean",
+          "note": "The finite i.i.d. law gives the non-strict deviation event of (B2)."
         }
       ],
-      "rank": "C+",
-      "target": "Formal account of the linear-inversion shadow estimator of Eqs. (2)-(3), the uniform stabilizer-state sampler of Theorems 2-4 and the Appendix B concentration bounds."
+      "rank": "C",
+      "target": "Prove the frequency-weighted inversion and prediction identities, the uniform stabilizer sampler and its cardinalities, and the concentration claims of Appendix B."
     },
     "resource": {
-      "boundary": "The complexity claims and the P < N regime are textual only; no cost model, measurement-budget theorem or resource scaling proof is formalized.",
-      "rank": "D+",
-      "target": "Resource accounting for explicit stabilizer-vector generation at O(2^n poly(n)) classical operations with O(n^2 k) rank testing, and for the measurement budget pair N (detections) and P (projectors) in the overexposure regime P << N."
+      "boundary": "A finite product law with scores in [0,1] has a sufficient integer observation count N ≥ 1/(4 ε² δ). The general variance-dependent integer choice, the mapping of observations to detections and projectors when P < N, and the classical generation and rejection costs remain open.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ThermalRate98/MainResults/MonteCarloVariance.lean",
+          "fqn": "Qatlib.Papers.ThermalRate98.MainResults.repetition_bound",
+          "note": "Counts independent observations under a bounded-score assumption, without identifying them with optical settings."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ThermalRate98/MainResults/MonteCarloBound.lean",
+          "fqn": "Qatlib.Papers.ThermalRate98.MainResults.sampleMean_expect",
+          "note": "Identifies the center of the sample-mean event with the single-observation expectation."
+        }
+      ],
+      "rank": "C-",
+      "target": "Count independent observations for Appendix B, distinguish total detections N from settings P in the optical experiment, and account for classical work to sample an explicit stabilizer vector."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/prxquantum.2.010307",
@@ -407,6 +431,24 @@
         "c010"
       ],
       "fqn": "Qatlib.Papers.ExpShadowOpt20.MedianBoundary.printed_failure"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.ThermalRate98.MainResults.sampleMean_expect"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.ThermalRate98.MainResults.chebyshev_sampleMean"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.ThermalRate98.MainResults.repetition_bound"
     }
   ],
   "title": "Experimental Estimation of Quantum State Properties from Classical Shadows",

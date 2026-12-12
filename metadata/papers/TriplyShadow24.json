@@ -199,9 +199,23 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No asymptotic statement is formalized in the library: neither upper bound, lower bound, adaptivity handling, nor uniformity of the sample-complexity claims has Lean content. Only finite constants and thresholds appear, so this dimension has no direct results.",
-      "rank": "D",
-      "target": "Sample-complexity separation between measurement tiers: Ω(n^k/ε²) copies for adaptive single-copy protocols on k-body fermionic observables, against O(χ log|S|/ε²) single-copy and O(log|S|/ε⁴) two-copy upper bounds, O(n log(n/ε)/ε⁴) samples for all Paulis, and poly(n)-bit compression at constant ε."
+      "boundary": "给定单块失败率 ≤1/3，独立重复取奇数中位数的失败率可降到 η，所需块数为 2⌈ln η/ln(8/9)⌉₊+1。令 η=0.01/|S| 对应式(34)后的对数因子，配合共同记录并集界。尚未从着色测量导出单块成功和 χ/ε²，双副本及自适应下界仍缺。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/StreamlineTDA22/MainResults/Confidence.lean",
+          "fqn": "Qatlib.Papers.StreamlineTDA22.MainResults.median_confidence",
+          "note": "同一 FinDist 形式的单块随机记录和显式对数次中位数放大，仍需本篇块估计量。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TriplyShadow24/UnionTail.lean",
+          "fqn": "Qatlib.Papers.TriplyShadow24.UnionTail.joint_success",
+          "note": "每个失败事件 ≤0.01/|S| 推出同时成功 ≥0.99，单独不计样本。"
+        }
+      ],
+      "rank": "C",
+      "target": "核验单副本 O(χ log|S|/ε²)、双副本 O(log|S|/ε⁴)、全 Pauli 的 O(n log(n/ε)/ε⁴) 样本界以及自适应单副本费米子下界、运行时间与压缩规模。"
     },
     "circuit": {
       "boundary": "Only the Bell analyzer expectation identity is formalized, at the level of the paired measurement operator. Explicit Clifford circuits and their compilation, preparation of the mimicking state, adaptive measurement tapes and gate counts are not covered.",
@@ -217,52 +231,60 @@
       "target": "Constant-copy measurement model: both protocols use Clifford measurements entangling at most two copies of ρ, with a common stabilizer measurement tape, O(n) quantum memory, and explicit state-preparation and postprocessing stages."
     },
     "math": {
-      "boundary": "Formal evidence stops at these finite Bell-cut algebraic steps and the finite union bound. The chi-bounded fractional-coloring bounds, the theta-number asymptotics behind the single-copy lower bounds, the multiplicative-weights mimicking-state construction and the fermionic induced-graph coloring are not formalized.",
+      "boundary": "配对 Bell 得分的期望为两个 Pauli 期望的乘积。给定平方误差门限可筛选，模拟态信号有下界时可恢复符号。共同记录上的有限并集界已证。仍缺模拟态构造、着色界、费米子自适应下界和完整协议的联合成功。",
       "covered_by": [
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/TriplyShadow24/BellCut.lean",
-          "fqn": "Qatlib.Papers.TriplyShadow24.BellCut.paired_product",
-          "note": "Bell-score sum on a two-copy analyzer applied to state⊗mimic equals the product of the two Pauli expectation values, i.e. the algebraic identity underlying magnitude and sign estimation."
+          "fqn": "Qatlib.Papers.TriplyShadow24.BellCut.paired_product"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/TriplyShadow24/BellCut.lean",
-          "fqn": "Qatlib.Papers.TriplyShadow24.BellCut.selected_cut",
-          "note": "Finite threshold lemma: a Bell-score magnitude estimate within (tolerance/4)^2 yields either truth at least tolerance/2 for retained high-magnitude Paulis or truth below tolerance for discarded ones."
+          "fqn": "Qatlib.Papers.TriplyShadow24.BellCut.selected_cut"
         },
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/TriplyShadow24/BellCut.lean",
-          "fqn": "Qatlib.Papers.TriplyShadow24.BellCut.sign_recovery",
-          "note": "Scalar sign-recovery step: magnitude bounds on state and mimicking value plus a small product-estimate error determine the sign of the quotient."
+          "fqn": "Qatlib.Papers.TriplyShadow24.BellCut.sign_recovery"
         },
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/TriplyShadow24/UnionTail.lean",
-          "fqn": "Qatlib.Papers.TriplyShadow24.UnionTail.joint_success",
-          "note": "Finite union bound on one tape: per-query failure at most 1/(100·count) gives joint success at least 99/100; the amplification supplying that per-query bound remains open."
+          "fqn": "Qatlib.Papers.TriplyShadow24.UnionTail.joint_success"
         }
       ],
-      "rank": "C+",
-      "target": "The paper's mathematical core is a Bell-measurement reduction to fractional coloring: paired Bell scores reproduce products of Pauli expectations, a clipped-magnitude threshold separates retained high-magnitude Paulis from those below the target tolerance, sign recovery divides by a denominator bounded away from zero, and a finite union bound converts per-query guarantees into simultaneous success."
+      "rank": "C",
+      "target": "核验单副本与双副本估计的正确性、Bell 幅值筛选与符号恢复、共同成功事件、模拟态的存在与构造、分数着色和费米子可观测量的上下界。"
     },
     "resource": {
-      "boundary": "Only the finite failure-probability allocation is formalized — 1/(100·count) per query yields 99/100 joint success on one tape. Independent-sample counts, measurement counts per color class, construction time, storage and per-query retrieval cost are not covered.",
+      "boundary": "已有给定块成功后的显式独立重复预算。Bell 协议中，N 轮 n 对结果的原始记录空间大小为 2^(2nN)，对一个 Pauli 串求和要 nN 次局部符号查表。仍缺从目标误差推出实际副本数、模拟态所用样本、着色开销和全程压缩与检索复杂度。",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/TriplyShadow24/UnionTail.lean",
-          "fqn": "Qatlib.Papers.TriplyShadow24.UnionTail.joint_success",
-          "note": "Expresses the only formalized resource-allocation step: the per-query failure budget 1/(100·count) on a shared tape implies 99/100 simultaneous success."
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/StreamlineTDA22/MainResults/Confidence.lean",
+          "fqn": "Qatlib.Papers.StreamlineTDA22.MainResults.median_confidence",
+          "note": "同一 FinDist 形式的单块随机记录和显式对数次中位数放大，仍需本篇块估计量。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ExpLearnHuang21/QuantumMemory/BellPauli.lean",
+          "fqn": "Qatlib.Papers.ExpLearnHuang21.raw_record_count",
+          "note": "同一 HomBits n 记录，给出原始记录空间基数，不是压缩后位数下界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ExpLearnHuang21/QuantumMemory/ReadoutCost.lean",
+          "fqn": "Qatlib.Papers.ExpLearnHuang21.score_shots_spec",
+          "note": "在每轮 n 个站点的列表上给出符号乘积之和和精确查表次数。"
         }
       ],
-      "rank": "C-",
-      "target": "Copy, time and storage budgets: O(χ log|S|/ε²) copies and O((T+n³)χ log|S|/ε²) time for the fractional-coloring scheme, O(log|S|/ε⁴) two-copy measurements for arbitrary Pauli subsets, O(n log(n/ε)/ε⁴) samples with poly(2^n,1/ε) time for all Paulis, and a poly(n)-bit representation with poly(n) retrieval time."
+      "rank": "C",
+      "target": "按未知态副本、着色抽样数、Bell 记录、时间和存储核验单副本与双副本方案，分开计算固定模拟态和由观测得到的模拟态。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/prxquantum.6.010336",
@@ -622,6 +644,30 @@
         "c011"
       ],
       "fqn": "Qatlib.Papers.TriplyShadow24.UnionTail.joint_success"
+    },
+    {
+      "claims": [
+        "c002",
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.StreamlineTDA22.MainResults.median_confidence",
+      "note": "同一 FinDist 形式的单块随机记录和显式对数次中位数放大，仍需本篇块估计量。"
+    },
+    {
+      "claims": [
+        "c003",
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.ExpLearnHuang21.raw_record_count",
+      "note": "同一 HomBits n 记录，给出原始记录空间基数，不是压缩后位数下界。"
+    },
+    {
+      "claims": [
+        "c003",
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.ExpLearnHuang21.score_shots_spec",
+      "note": "在每轮 n 个站点的列表上给出符号乘积之和和精确查表次数。"
     }
   ],
   "title": "Triply efficient shadow tomography",

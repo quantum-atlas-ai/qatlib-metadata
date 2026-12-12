@@ -190,11 +190,12 @@
     },
     {
       "aspects": [
+        "asymptotic",
         "resource"
       ],
       "id": "c028",
       "locator": "Outer cost-component counts and initial fields, p16",
-      "statement": "实际只证明C1的N(2^U−N)、C2的N(N−1)/2、C3的N²外层分项预算≤4L²，加initial-field计数≤5L²；尚未证明展开Pauli monomials或基本硬件耦合数。"
+      "statement": "With U=⌈log₂N⌉ and L=NU, C₁ has N(2^U−N) outer terms, C₂ counts unordered pairs and C₃ has N² outer terms. The initial Hamiltonian contributes L terms, yielding O(L²) outer terms in the full Hamiltonian."
     },
     {
       "aspects": [
@@ -296,29 +297,31 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已证 termCount_quadratic: termCount N ≤ 4·numQubits N²（N≥2），以及 cost_component_budget: numQubits N+termCount N ≤ 5·numQubits N²，后者含 H_i 的 L_N 项；这是 O(L_N²) 的显式常数形式。未证：L_N 与 log₂N! 的渐近等价（Stirling 与 ⌈log₂N⌉ 的 atTop 分析），也未用 Mathlib 的 IsBigO 重述；原文的 runtime/gap 未知是来源边界，不作为缺口。故取 B。 待接源项计数。无需为原文明确保留的开放运行时间给出界。",
+      "boundary": "对 N≥2，外层代价项总数 ≤4L²，加上 L 个驱动项仍 ≤5L²，覆盖 §V 的主要二次上界。已证有效编码有 N! 个，尚缺与 log₂(N!) 的渐近比较及将计数公式逐项对应到求和索引的证明。运行时间和谱隙随 N 的标度在原文中明确留作开放问题。",
       "covered_by": [
         {
-          "coverage": "equivalent",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/GraphIsom13/CostLedger.lean",
-          "fqn": "Qatlib.Papers.GraphIsom13.CostLedger.termCount_quadratic",
-          "note": "type: {N : ℕ} (hN : 2 ≤ N) : termCount N ≤ 4 * numQubits N ^ 2。numQubits N = N * encBits N = N * Nat.clog 2 N；termCount = termCount1 + termCount2 + termCount3。这是 T(L_N)=O(L_N²) 的显式常数形式（N≥2）。计费单位是外层 cost summand，不是展开 Pauli monomial。"
-        },
-        {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/GraphIsom13/CostLedger.lean",
-          "fqn": "Qatlib.Papers.GraphIsom13.CostLedger.cost_component_budget",
-          "note": "type: {N : ℕ} (hN : 2 ≤ N) : numQubits N + termCount N ≤ 5 * numQubits N ^ 2。把 H_i 的 L_N 项与 H_P 的 termCount 相加，对应原文完整 H(t) 的 O(L_N²) 项数。"
+          "fqn": "Qatlib.Papers.GraphIsom13.CostLedger.termCount_quadratic"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/GraphIsom13/CostLedger.lean",
-          "fqn": "Qatlib.Papers.GraphIsom13.CostLedger.termCount1_lt",
-          "note": "type: {N : ℕ} (hN : 2 ≤ N) : termCount1 N < 2 * N ^ 2。termCount1 N = N * (encSize N − N) = N(2^U−N)；配合 N≤L_N 得 T1<2L_N²。"
+          "fqn": "Qatlib.Papers.GraphIsom13.CostLedger.cost_component_budget"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GraphIsom13/CostLedger.lean",
+          "fqn": "Qatlib.Papers.GraphIsom13.CostLedger.termCount1_lt"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GraphIsom13/BinaryEncoding/PermutationCount.lean",
+          "fqn": "Qatlib.Papers.GraphIsom13.BinaryEncoding.card_permutation_codes"
         }
       ],
       "rank": "B",
-      "target": "§II B pp3–4：U=⌈log₂N⌉，编码长度 L_N=N⌈log₂N⌉；原文以 Stirling log₂N!∼Nlog₂N−N 说明该编码渐近接近表示 N! 所需位数。§V p16：C1 的 T1=N(M−N+1)，C2 的项数与 T3=N² 均为 O(L_N²)，加上 H_i 的 L_N 项，完整 H(t) 项数 T(L_N)=O(L_N²)。计费单位是外层 cost 项/summand，不是展开后的 Pauli monomial；原文明确声明 runtime/gap T(N),Δ(N) 未知，故不把算法复杂度当作本维目标。"
+      "target": "核对 L=N⌈log₂N⌉ 与 log₂(N!) 的编码效率，以及完整 Hamiltonian 的外层求和项数 O(L²)。"
     },
     "circuit": {
       "boundary": "已建寄存器与 problem Hamiltonian 的静态语义：Bits N=Fin(N·⌈log₂N⌉)→Bool，bitHamiltonian 为 diag(bitCost)，bitHamiltonian_basis 给出 CBS 本征作用，bitHamiltonian_hermitian 给出 Hermitian。未建：H_i 的 X_l 位翻转项与 uniform 基态、H(t) 的插值、Schrodinger 传播。已证末端测量的 Born 概率、零能读出的见证和负实例恒拒绝；也未建 EqB1 gadget、k-body 降阶、Chimera 图、ferromagnetic chain 与嵌入的 ground-space 保持。故核心过程尚未闭合，只有关键前置结果，取 C-。",
@@ -352,124 +355,122 @@
       "target": "§III pp4–5 的寄存器过程：L=N⌈log₂N⌉ qubit 寄存器，初态为 H_i=Σ_l (I^l−σ_x^l)/2 的基态（uniform superposition），按 H(t)=(1−t/T)H_i+(t/T)H_P 演化，末端在计算基测量，得到 s*_b 并以 C(s*) 判定。§V pp16–17/Appendix B pp20–21 的硬件编译：把 H_P 的 k-local 项经 P(a1,a2;b)=a1a2−2(a1+a2)b+3b 降为 2-local，再 minor-embed 到 4×4 unit cell、128 qubit、每 qubit≤6 coupler 的 D-Wave One Chimera 图，用 ferromagnetic chain 连接远端 qubit。原文只说 AQC 与 circuit model 等价（引用 [12–14]），不构造门级线路，故不把通用门线路当作目标。"
     },
     "math": {
-      "boundary": "已证静态核心：GI COP 零值等价、witness、正性、整数串最小代价、二进制 H_P 谱与最小能量、零本征空间维数=自同构数、SGI 的 induced/ordered 版本。已证末态 Born 读出正确性与能量控制的拒绝概率。未证：§III 的 H_i、H(t) 和绝热极限，到达指定能量精度的时间仍待证明；§IV C 的具体 Aut(C4…C7)、Aut(G2,3)、Aut(W7) 群表；§II B 的 N! 有效串基数与 Stirling 编码效率；§V/Appendix B 的 Boolean δ 多项式、locality、quadratization 与嵌入；§VI Eq59 的 literal C(N,n) 子集乘积（Lean 用 Fin n ↪ Fin N）。因此不能给 A；静态主定理完整且精确，故不低于 C，取 B-。",
+      "boundary": "已证 N! 个有效编码、GI 零代价与见证、最小能量及自同构零本征空间维数，也有有序嵌入模型的诱导子图存在性和条件末态读出。尚缺从初态经 H(t) 得到低能末态的保证及式 (59) 原子集乘积的对应。有限样例和硬件降阶也未全部核验。",
       "covered_by": [
         {
-          "coverage": "full",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/GraphIsom13/GiCost.lean",
-          "fqn": "Qatlib.Papers.GraphIsom13.GiCost.matIso_adjMatrix_iff",
-          "note": "type: {N : ℕ} (G G' : SimpleGraph (Fin N)) [DecidableRel G.Adj] [DecidableRel G'.Adj] : MatIso (G.adjMatrix ℤ) (G'.adjMatrix ℤ) ↔ Nonempty (G ≃g G')，其中 MatIso A A' := ∃ σ : Equiv.Perm (Fin N), A' = σ.permMatrix ℤ * A * (σ.permMatrix ℤ)ᵀ。覆盖原文 Eq1 的 A′=σAσᵀ 等价；不含绝热动力学。"
+          "fqn": "Qatlib.Papers.GraphIsom13.GiCost.gi_cop_zero_iff"
         },
         {
-          "coverage": "full",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/GraphIsom13/GiCost.lean",
-          "fqn": "Qatlib.Papers.GraphIsom13.GiCost.gi_cop_zero_iff",
-          "note": "type: {N : ℕ} (G G' : SimpleGraph (Fin N)) [DecidableRel G.Adj] [DecidableRel G'.Adj] : (∃ s : IntStr N, cost G G' s = 0) ↔ Nonempty (G ≃g G')。IntStr N := Fin N → Fin (2 ^ Nat.clog 2 N)；cost := cost1 + cost2 + cost3；cost3 为 sigmaMat s * G.adjMatrix ℤ * (sigmaMat s)ᵀ − G'.adjMatrix ℤ 的 entrywise natAbs 和。精确覆盖原文 COP 的零值 iff 同构；不含绝热/成功概率。"
+          "fqn": "Qatlib.Papers.GraphIsom13.GiCost.gi_cop_witness"
         },
         {
-          "coverage": "full",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/GraphIsom13/GiCost.lean",
-          "fqn": "Qatlib.Papers.GraphIsom13.GiCost.gi_cop_witness",
-          "note": "type: {N : ℕ} (G G' : SimpleGraph (Fin N)) [DecidableRel G.Adj] [DecidableRel G'.Adj] (s : IntStr N) (hs : cost G G' s = 0) : ∃ π : Equiv.Perm (Fin N), sigmaMat s = (π.permMatrix ℤ)ᵀ ∧ G'.adjMatrix ℤ = (π.permMatrix ℤ)ᵀ * G.adjMatrix ℤ * (π.permMatrix ℤ)。给出原文『σ(s*) 是连接 G→G′ 的置换』；Lean 的 sigmaMat 等于 πᵀ，故连接置换取 π。"
+          "fqn": "Qatlib.Papers.GraphIsom13.GiCost.gi_cop_positive_iff"
         },
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/GraphIsom13/GiCost.lean",
-          "fqn": "Qatlib.Papers.GraphIsom13.GiCost.gi_cop_positive_iff",
-          "note": "type: {N : ℕ} (G G' : SimpleGraph (Fin N)) [DecidableRel G.Adj] [DecidableRel G'.Adj] : (∀ s : IntStr N, 0 < cost G G' s) ↔ ¬ Nonempty (G ≃g G')。覆盖原文 C(s)>0 对所有 s iff 非同构。"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GraphIsom13/BinaryEncoding/PermutationCount.lean",
+          "fqn": "Qatlib.Papers.GraphIsom13.BinaryEncoding.card_binary_register"
         },
         {
-          "coverage": "full",
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GraphIsom13/BinaryEncoding/PermutationCount.lean",
+          "fqn": "Qatlib.Papers.GraphIsom13.BinaryEncoding.card_permutation_codes"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GraphIsom13/BinaryEncoding.lean",
+          "fqn": "Qatlib.Papers.GraphIsom13.BinaryEncoding.parse_bijective"
+        },
+        {
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/GraphIsom13/DiagonalModel/Basic.lean",
-          "fqn": "Qatlib.Papers.GraphIsom13.DiagonalModel.minimumCost_zero_iff_iso",
-          "note": "type: {N : ℕ} (G G' : SimpleGraph (Fin N)) [DecidableRel G.Adj] [DecidableRel G'.Adj] : minimumCost G G' = 0 ↔ Nonempty (G ≃g G')。minimumCost 是 energies = Finset.univ.image (cost G G') 的 min'；这是整数串模型的最小值，不是谱最小能量（见 bitHamiltonian_least_energy）。"
+          "fqn": "Qatlib.Papers.GraphIsom13.DiagonalModel.minimumCost_zero_iff_iso"
         },
         {
-          "coverage": "full",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/GraphIsom13/DiagonalModel/NativeSpectrum.lean",
-          "fqn": "Qatlib.Papers.GraphIsom13.DiagonalModel.bitHamiltonian_spectrum",
-          "note": "type: {N : ℕ} (G G' : SimpleGraph (Fin N)) [DecidableRel G.Adj] [DecidableRel G'.Adj] : spectrum ℂ (bitHamiltonian G G') = Set.range (fun b : Bits N => (bitCost G G' b : ℂ))。Bits N := Fin (N * encBits N) → Bool；bitHamiltonian := Matrix.diagonal (fun b => (bitCost G G' b : ℂ))。覆盖 Eq14 的静态谱；不含演化。"
+          "fqn": "Qatlib.Papers.GraphIsom13.DiagonalModel.bitHamiltonian_spectrum"
         },
         {
-          "coverage": "full",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/GraphIsom13/DiagonalModel/NativeSpectrum.lean",
-          "fqn": "Qatlib.Papers.GraphIsom13.DiagonalModel.bitHamiltonian_least_energy",
-          "note": "type: {N : ℕ} (G G' : SimpleGraph (Fin N)) [DecidableRel G.Adj] [DecidableRel G'.Adj] : IsLeast {e : ℝ | (e : ℂ) ∈ spectrum ℂ (bitHamiltonian G G')} (Qatlib.Foundations.MatrixGeometry.DiagonalKernels.minimumCost (bitCost G G') : ℝ)。最小实谱能量等于最小 bitCost；不含 ground vector 或绝热末态。"
+          "fqn": "Qatlib.Papers.GraphIsom13.DiagonalModel.bitHamiltonian_least_energy"
         },
         {
-          "coverage": "full",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/GraphIsom13/DiagonalModel/NativeSpectrum.lean",
-          "fqn": "Qatlib.Papers.GraphIsom13.DiagonalModel.bitHamiltonian_minimum_zero",
-          "note": "type: {N : ℕ} (G G' : SimpleGraph (Fin N)) [DecidableRel G.Adj] [DecidableRel G'.Adj] : Qatlib.Foundations.MatrixGeometry.DiagonalKernels.minimumCost (bitCost G G') = 0 ↔ Nonempty (G ≃g G')。覆盖 Eq14 的『基态能量零 iff 同构』静态版本。"
+          "fqn": "Qatlib.Papers.GraphIsom13.DiagonalModel.bitHamiltonian_minimum_zero"
         },
         {
-          "coverage": "full",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/GraphIsom13/DiagonalModel/NativeSpectrum.lean",
-          "fqn": "Qatlib.Papers.GraphIsom13.DiagonalModel.ground_eigenspace_finrank",
-          "note": "type: (G : SimpleGraph (Fin N)) [DecidableRel G.Adj] : Module.finrank ℂ (Module.End.eigenspace ((bitHamiltonian G G).toLin') 0) = Nat.card (G ≃g G)。覆盖 §IV C 的『|Aut(G)|=零本征空间维数』静态版本；不声称绝热末态落在该子空间。"
+          "fqn": "Qatlib.Papers.GraphIsom13.DiagonalModel.ground_eigenspace_finrank"
         },
         {
-          "coverage": "full",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/GraphIsom13/AutoEncoding.lean",
-          "fqn": "Qatlib.Papers.GraphIsom13.AutoEncoding.automorphism_card_zero_strings",
-          "note": "type: {N : ℕ} (G : SimpleGraph (Fin N)) [DecidableRel G.Adj] : Nat.card {π : Equiv.Perm (Fin N) // IsAut G π} = Nat.card {s : IntStr N // cost G G s = 0}，其中 IsAut G π := ∀ i j, G.Adj i j ↔ G.Adj (π i) (π j)。零代价串与保边置换的基数桥。"
+          "fqn": "Qatlib.Papers.GraphIsom13.AutoEncoding.automorphism_card_zero_strings"
         },
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/GraphIsom13/InducedCop.lean",
-          "fqn": "Qatlib.Papers.GraphIsom13.InducedCop.sgi_cop_zero_iff",
-          "note": "type: {N n : ℕ} (G : SimpleGraph (Fin N)) [DecidableRel G.Adj] (H : SimpleGraph (Fin n)) [DecidableRel H.Adj] : (∃ s : IntStr N, sgiCost G H s = 0) ↔ ContainsInduced G H。sgiCost3 是 ∏ α : Fin n ↪ Fin N, ∑ i j, natAbs (subgraphMatrix G s α i j − H.adjMatrix ℤ i j)；ContainsInduced 要求 ∃ β : Fin n ↪ Fin N, ∀ i j, G.Adj (β i) (β j) ↔ H.Adj i j。只覆盖 induced/ordered 版本；原文 Eq59 的 literal C(N,n) 子集乘积与非诱导 headline 未覆盖。"
+          "fqn": "Qatlib.Papers.GraphIsom13.InducedCop.sgi_cop_zero_iff"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/GraphIsom13/AdiabaticGI/BornReadout.lean",
-          "fqn": "Qatlib.Papers.GraphIsom13.AdiabaticGI.accepted_register_witness",
-          "note": "An accepted Boolean outcome decodes to a permutation realizing the graph isomorphism."
+          "fqn": "Qatlib.Papers.GraphIsom13.AdiabaticGI.accepted_register_witness"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/GraphIsom13/AdiabaticGI/BornReadout.lean",
-          "fqn": "Qatlib.Papers.GraphIsom13.AdiabaticGI.rejectionMass_le_energy",
-          "note": "Bounds terminal Born rejection by the expectation of the actual final Hamiltonian, allowing a degenerate zero eigenspace."
+          "fqn": "Qatlib.Papers.GraphIsom13.AdiabaticGI.rejectionMass_le_energy"
         }
       ],
-      "rank": "B-",
-      "target": "固定 v2 §II–§VI 的数学目标：对同阶简单无向图 G,G′，U=⌈log₂N⌉，s∈∏_{i<N}{0..2^U−1}，σ(s)_{ij}=δ_{i,s_j}（非法列为零），C(s)=C1+C2+C3，C1 计 s_i≥N，C2 计 i<j 的 s_i=s_j，C3 为 σ(s)Aσᵀ(s)−A′ 的 entrywise L1；证明 C(s)=0 iff G≅G′ 且 σ(s) 为连接置换、C(s)>0 对所有 s iff 非同构、H_P|s_b⟩=C(s)|s_b⟩ 的基态能量零 iff 同构、G′=G 时零本征空间维数=|Aut(G)|、以及 SGI COP 的零值等价。按原文量化范围：有限简单图、共同顶点集、N 任意；L1 计费；不把数值模拟 Egs/简并度当作定理。"
+      "rank": "C",
+      "target": "证明 GI 编码与代价等价、基态和自同构计数，以及 GI 和 SGI 绝热算法在原文条件下的输出正确性。"
     },
     "resource": {
-      "boundary": "已证精确外层账本：numQubits、termCount1=N(encSize−N)=N(2^U−N)、termCount2=N(N−1)/2、termCount3=N²、termCount 求和，以及 termCount≤4L²、L+termCount≤5L²（N≥2）。未证：Eq52 的 locality（且原文在 N=2^U 时把 4U(M−N+1) 给成 0-local，见 B4）、展开 Pauli monomial 数、D-Wave 128 qubit/6 coupler/ancilla 数、ferromagnetic chain 开销、runtime T≫ℏM/Δ²。给定末态能量误差后，已证独立重跑次数的对数条件及总测量位数。外层主账本完整，故取 B-。",
+      "boundary": "已证明寄存器与外层项的二次预算，以及给定末态能量上界 ε 时独立重跑的拒绝质量 ≤ε^k 和总读出位数 kL。尚缺从有限时演化得到能量前提、式 (52) 局域度的有效界、降阶辅助位与嵌入耦合开销。原式在 N=2^U 时需另核。",
       "covered_by": [
         {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/GraphIsom13/CostLedger.lean",
-          "fqn": "Qatlib.Papers.GraphIsom13.CostLedger.termCount_quadratic",
-          "note": "type: {N : ℕ} (hN : 2 ≤ N) : termCount N ≤ 4 * numQubits N ^ 2。总外层项数 ≤4L²。"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GraphIsom13/BinaryEncoding/PermutationCount.lean",
+          "fqn": "Qatlib.Papers.GraphIsom13.BinaryEncoding.card_binary_register"
         },
         {
-          "coverage": "equivalent",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/GraphIsom13/CostLedger.lean",
-          "fqn": "Qatlib.Papers.GraphIsom13.CostLedger.cost_component_budget",
-          "note": "type: {N : ℕ} (hN : 2 ≤ N) : numQubits N + termCount N ≤ 5 * numQubits N ^ 2。含 H_i 的 L_N 项，对应完整 H(t) 的 ≤5L² 外层预算。"
+          "fqn": "Qatlib.Papers.GraphIsom13.CostLedger.cost_component_budget"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GraphIsom13/CostLedger.lean",
+          "fqn": "Qatlib.Papers.GraphIsom13.CostLedger.termCount_quadratic"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/GraphIsom13/AdiabaticGI/BornReadout.lean",
-          "fqn": "Qatlib.Papers.GraphIsom13.AdiabaticGI.joint_rejection_le_confidence",
-          "note": "Starting from the terminal expected energy bound, the product Born failure probability meets the source logarithmic run budget."
+          "fqn": "Qatlib.Papers.GraphIsom13.AdiabaticGI.joint_rejection_le_confidence"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/GraphIsom13/AdiabaticGI/BornReadout.lean",
-          "fqn": "Qatlib.Papers.GraphIsom13.AdiabaticGI.joint_rejection_le_of_energy",
-          "note": "Independent runs use exactly runs * numQubits N measured bit positions and have joint rejection mass at most the supplied energy bound to the power runs."
+          "fqn": "Qatlib.Papers.GraphIsom13.AdiabaticGI.joint_rejection_le_of_energy"
         }
       ],
-      "rank": "B-",
-      "target": "按原文单位核定费用：qubit 数 L_N=N⌈log₂N⌉；H_P 的外层项 T1=N(M−N+1)=N(2^U−N)、T2=N(N−1)/2、T3=N²，总 T(L_N)=O(L_N²)；C1/C2 为 2U-local，C3 为 4U(M−N+1)-local（L1）/8U(M−N+1)-local（L2）；D-Wave One 128 qubit、4×4 unit cell、每 qubit≤6 coupler、k-body 降阶用 k−2 个 ancilla；有限 T 需 k∼O(ln(1−δ)/ln ε) 次独立运行；绝热条件 T≫ℏM/Δ²。计费模型：外层 cost summand、qubit、coupler、ancilla、运行次数分别计，不以展开 Pauli monomial 或门数替代。"
+      "rank": "C",
+      "target": "核对量子位、外层项、局域度、独立重跑、降阶辅助位和硬件耦合开销。区分原文给出的外层项计数与展开后的物理实现。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/physreva.89.022342",
@@ -968,10 +969,11 @@
     },
     {
       "claims": [
-        "c004",
-        "c031"
+        "c001",
+        "c008"
       ],
-      "fqn": "Qatlib.Papers.GraphIsom13.GiCost.gi_cop_zero_iff"
+      "fqn": "Qatlib.Papers.GraphIsom13.GiCost.gi_cop_zero_iff",
+      "note": "对同阶两图证明 GI 代价零值等价。子图存在性另由有序嵌入模型支持。"
     },
     {
       "claims": [

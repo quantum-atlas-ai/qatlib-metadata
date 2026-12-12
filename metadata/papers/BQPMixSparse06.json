@@ -167,27 +167,44 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Proved only the explicit sampling threshold of the bounded-variable Hoeffding step: (b-a)^2*log(2/alpha)/(2*eps^2) <= n implies a two-sided tail at most alpha, i.e. a 1/eps^2 and log(1/alpha) scale function with stated side conditions. Not proved: the total poly(n,1/eps,log(1/alpha)) time or query bound, a bit-precision model, the number 2^p-1 of controlled-U copies as a function of eps, and the poly(b/d) or poly(b*T) factors of §4.2 and §5.2. No big-O statement exists in Lean, so this aspect cannot exceed C. 现有局部次数账与统一稀疏模拟、置信度及正反归约尚未接通。",
+      "boundary": "独立有界样本的双侧尾界和阈值给出 (b−a)²log(2/α)/(2ε²) 的重复规模，此处 [a,b] 是取值区间。p 级宏门数为 2^p−1。仍缺把精度选择、真实测量样本、稀疏模拟和数值处理合成为上述总复杂度的证明。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.BQPMixSparse06.MainResults.lemma2_sample_size_e"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BQPMixSparse06/MainResults/Lemma2ExpectationEstimation.lean",
+          "fqn": "Qatlib.Papers.BQPMixSparse06.MainResults.hoeffding_two_sided"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BQPMixSparse06/MainResults/PhasePowerWord.lean",
+          "fqn": "Qatlib.Papers.BQPMixSparse06.MainResults.phase_power_count",
+          "note": "只计 p 级宏门，不计模拟成本。"
         }
       ],
       "rank": "C-",
-      "target": "Judged against Lemma 2 and §4.2/§5.2: complexity of the estimation as the precision changes, with the source units eps (accuracy), alpha (failure probability), n (qubit number), m=polylog(N) and T=polylog(N). The paper claims time and space polynomial in n, 1/eps and log(1/alpha), and an inverse-polylog accuracy in the decision problems."
+      "target": "在给定制备和模拟前提下核验关于 n、1/ε、log(1/α) 的时间空间界，以及路径差与热核估计对 m、d、b、T 的依赖。"
     },
     "circuit": {
-      "boundary": "§2 受控幂的显式门词已有验证，每级接 2^j 个该控制线的矩阵门。仍需证明控制矩阵构造、初态、逆 QFT、测量和有符号实相位钳制的端到端语义，以及 §§3、5–6 的真实线路。",
+      "boundary": "在实矩阵表示下，零态先经 H 再经 Z，配合任意顶点 j 的基向量，逐坐标得到反对称态。另有按位重复所给矩阵的宏门计数。尚缺受控矩阵的构造、逆 Fourier 与带符号相位读出误差、完整时钟和见证验证器。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.BQPMixSparse06.MainResults.phase_power_count"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BQPMixSparse06/WitnessPair.lean",
+          "fqn": "Qatlib.Papers.BQPMixSparse06.WitnessPair.witnessState_prep",
+          "note": "给定顶点 j，从零态经 H 后 Z 实现式 (17) 的符号，尚缺完整验证器。"
         }
       ],
-      "rank": "D",
-      "target": "The source circuits of §2 and §5-§6: the p-ancilla phase-estimation word with controlled-U^(2^j) blocks and the inverse Fourier transform on the ancillas, the clamping post-processing on the interval I, the clock unitary W = sum_l |l+1><l| (x) U_l with its reflection, the output flip Y' = X_out*Y, and the witness preparation (|0>-|1>)/sqrt2 (x) |j>. The target is the register-level word and its semantics and error guarantee (Eq.(1), (2), (5))."
+      "rank": "C",
+      "target": "核验式 (17) 的反对称见证态制备、受控幂和逆 Fourier 读出、反射时钟以及 QCMA 验证线路。"
     },
     "math": {
-      "boundary": "Proved: the clamped functional-calculus error (2*theta+D)*M+2*pi*K*eta; the lift decomposition A~ = |phi-><phi-| (x) A + |phi+><phi+| (x) |A|; (A^m)_jj = (G^m)_{(0,j),(0,j)} - (G^m)_{(0,j),(1,j)}; moment growth <-> spectral support; heat-kernel nonnegativity, decay support and the corrected mu=4-2*sqrt2, nu=4-2*sqrt2*cos(pi/M), T=log(M/eta)/(nu-mu); the QCMA decision reduction in its conditional form. Not closed: BQP/QCMA membership (an actual algorithm with a single-shot or amplified success probability and a uniform polynomial resource bound) and the hardness reductions (odd clock length, dummy-H reweighting, the sqrt2 rescaling, and the compatibility of the reprinted 2/(3M), 1/(2M) thresholds with that repair). Lemma 1's good-set mass, phase deviation and distribution perturbation remain inputs, not consequences of a controlled exp(iB) circuit. Source slips already accounted for: Lemma 1 prints 2^(p+1)*delta while Eq.(5) gives 2^(p+2)*delta; §4.1 prints |psi-> = (|q>+|r>)/sqrt2; §4.2 prints K <= m*(b/d)^m instead of m*(b/d)^(m-1); §5 prints mu=4-sqrt2 and nu=4-sqrt2*cos(pi/M), missing the factor 2. The Euclidean L2 operator norm of the lift is bounded by the common degree d, yielding a uniform d^m bound for the paired walk-count difference. For the lifted Laplacian, the matrix exponential has nonnegative entries bounded by one for nonnegative time. Its paired heat-kernel difference and antisymmetric expectation both equal the signed heat-semigroup entry. Constructing the spectral measure of this actual matrix kernel and deriving its decay rate remain open. 待闭合相位估计的源分布及模拟误差、热核和 QCMA 全归约。",
+      "boundary": "已证给定好事件质量和分布误差时的截断期望界、图提升的路径差及热核等式、矩增长与谱支撑关系，以及给定阈值假设的 QCMA 判决。尚缺实际测量好事件和模拟误差、从验证器到满足奇偶与缩放条件的稀疏时钟和热核阈值归约，以及完整的归属与困难性证明。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.BQPMixSparse06.MainResults.lemma1_continuous_functional_calculus"
@@ -229,11 +246,11 @@
           "fqn": "Qatlib.Papers.BQPMixSparse06.MainResults.LiftedHeatKernel.lifted_heatKernel_diag_bridge"
         }
       ],
-      "rank": "C+",
-      "target": "Judged against §2-§6 as printed in v2: correctness and error bounds of the phase-estimation functional calculus (Lemma 1, Lemma 2), the signed-to-unsigned graph lift and the walk-count identity of Theorem 2, the heat-kernel threshold constants of Theorem 3, and the BQP/QCMA-completeness statements of Theorems 1-4. Model: finite real symmetric sparse matrices, spectral measures, regular sparse graphs; accuracy units are the printed eps*b^m (walk counts) and a*exp(-mu*T) versus b*exp(-mu*T) (probability differences)."
+      "rank": "C",
+      "target": "核验相位估计函数演算、路径差与热核判据，以及有符号矩阵、图和见证问题的 BQP/QCMA 归约。"
     },
     "resource": {
-      "boundary": "已证 p 级的实际受控 U/V 次数 2^p−1，印刷的 2^(p+1)−1 见 m002。原 Hoeffding 重复与误差分配已有局部预算，尚缺 δ/ε 在统一稀疏模拟中的成本、全线路计数及 §5.2 重复。",
+      "boundary": "按 j=0,…,p−1 的词逐级重复 2^j 次，共 2^p−1 个给定矩阵宏门，与 p.6 印作 2^(p+1)−1 有别。已有独立有界变量的尾界、样本阈值和条件误差预算。尚缺各次制备和测量的独立性、每个宏门的模拟成本、逆变换与热核判决的总成本。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.BQPMixSparse06.MainResults.lemma2_sample_size_e"
@@ -243,14 +260,19 @@
         },
         {
           "fqn": "Qatlib.Papers.BQPMixSparse06.MainResults.phase_power_count"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BQPMixSparse06/MainResults/Lemma2ExpectationEstimation.lean",
+          "fqn": "Qatlib.Papers.BQPMixSparse06.MainResults.hoeffding_two_sided"
         }
       ],
       "rank": "C-",
-      "target": "Judged in the source accounting units: the 2^(p+1)-1 copies of the controlled-U (respectively controlled-V) in the phase-estimation word of §2, the number of runs needed for accuracy eps*(F+K) with failure alpha (Lemma 2), the claimed poly(n,1/eps,log(1/alpha)) time and space, and the poly(b*T) repetitions used in §5.2."
+      "target": "核验 p 位相位估计中受控 U 或 V 的次数、独立重复数、模拟所需精度以及热核判决成本。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [

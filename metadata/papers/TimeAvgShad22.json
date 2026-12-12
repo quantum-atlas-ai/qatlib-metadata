@@ -31,16 +31,15 @@
       ],
       "id": "c003",
       "locator": "PDF p. 3, Sec. II, Eq. (5)",
-      "statement": "For computing Tr(Oω) there is no difference between ω and the microcanonical state ρmc=(1/Ω)Σ_{E<Eₙ<E+Δ}|Eₙ⟩⟨Eₙ|, a maximally mixed state within an energy window [E, E+Δ] containing Ω states; the same equivalence extends to the second ensemble ρ'vn=|ψ(T)⟩⟨ψ(T)|."
+      "statement": "The paper invokes von Neumann's comparison with the uniform microcanonical energy-window state for coarse-grained observables in the thermodynamic limit, assuming nondegenerate level spacings/gaps and typical initial states. It discusses the corresponding comparison for the late-time pure-state ensemble, and eigenstate thermalization as a sufficient premise for microcanonical predictions."
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c004",
       "locator": "PDF p. 3, Sec. II, discussion after Eq. (5)",
-      "statement": "Equilibration is controlled by the effective dimension d_eff=1/√(p₂) of the state's energy distribution: a large effective dimension yields rapid equilibration with an equilibration time set by the second largest p_k when it is significantly smaller than 1/d_eff, and the distribution of the p_k's also affects equilibration times."
+      "statement": "The equilibration discussion relates the effective dimension of the initial energy distribution and the second-largest population to equilibration times via Refs. [38,39,45]. The discussion concerns relaxation of observables and does not give a complexity bound for the TACS algorithm."
     },
     {
       "aspects": [
@@ -99,42 +98,75 @@
       ],
       "id": "c013",
       "kind": "algorithm",
-      "locator": "arXiv:2211.01259v3, p. 13, Eqs. (20)-(21) with S₂ = −log₂γ; sample bound Eq. (22) quoted from [62]",
-      "statement": "Purity/Rényi-entropy shadow estimator: the two-copy U-statistic gamma_hat = (2/(N(N−1))) Σ_{n≠n'} Π_l Tr(sigma_l^(n) sigma_l^(n')) over the per-site inverse-channel snapshots of Eqs. (10)-(11) is an unbiased estimator of the purity Tr(rho²) (Eq. (20)-(21): the expectation of each pair term is the purity by independence), and the second Rényi entropy follows as S₂ = −log₂ gamma; the sample bound N ≥ (4n+1)gamma/(epsilon² delta) of Eq. (22) is quoted from [62]."
+      "locator": "arXiv:2211.01259v3, PDF p. 8, Eqs. (20)–(22)",
+      "statement": "Eq. (20) defines purity as Tr(ρ²). Eq. (21) estimates it using N⁻² times the sum over distinct ordered pairs of products of single-site inverse-channel snapshot traces, and the second Rényi entropy is −log₂ γ. The sample error estimate in Eq. (22) is attributed to Ref. [62]."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Entrywise infinite-time limit is directly proved, but no general full observable equilibration or effective-dimension rate.",
-      "rank": "D",
-      "target": "T -> infinity equilibration of all observables via Tr(rho_vn O) -> Tr(omega O), with the approach controlled by the effective dimension d_eff = 1/sqrt(p_2) of the energy distribution and by the second-largest p_k when it is well below 1/d_eff; a finite-time window [5,25] is used empirically for local-observable equilibration."
+      "rank": "not_applicable",
+      "reason": "§II 的 T→∞ 与典型初态平衡是物理极限，指数时间和有效维数来自 [26,31,38,39,45]。Eq. (22) 转引 [62]，Appendix E 的 (E1) 为数值拟合。该篇给出 TACS 过程和具体实验规模，原文未推出算法的规模或精度复杂度界。"
     },
     "circuit": {
-      "boundary": "No time-and-Pauli randomized TACS measurement circuit.",
-      "rank": "D",
-      "target": "Time-averaged classical shadows (TACS): sample t from P_T(t) = (1/T)(Theta(T-t) - Theta(-t)) and a random Pauli basis b, take one shot per sample, and assemble TACS_N[rho] = sum_i |t_i b_i sigma_i><t_i b_i sigma_i| as a classical-shadow tomography of the time-averaged density matrix, built on randomized Pauli measurements and the inverse-channel (Pauli-twirl) estimator of Eqs. (7)-(11)."
+      "boundary": "已实现均匀局部 Pauli 选择和固定轴下单份任意密度态的程序叶及 Born 律。尚缺时间抽样、1DTFIM 寄存器演化和联合时间/结果记录。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law",
+          "note": "任意 n-qubit 密度算符，逐比特均匀 Pauli 轴，给出实际线路叶概率及结果律。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+          "note": "固定所选 Pauli 轴时实现完整局部读出词、结果叶和 Kraus 语义。"
+        }
+      ],
+      "rank": "C",
+      "target": "实现 Fig. 1(a)、Eqs. (7)–(11)、(17)–(18) 的随机局部 Pauli 测量，以及先抽样演化时刻再测量的 TACS 记录。"
     },
     "math": {
-      "boundary": "Entrywise finite-basis normalized continuous phase average has the exact limit preserving degenerate-block coherence and removing cross-energy entries. No full observable sum/time bound, microcanonical equivalence, effective-dimension, TFIM phase, shadow estimator, diffusion maps or TACS protocol/shot guarantee is proved.",
+      "boundary": "谱基内逐条目时间平均收敛已证。独立均匀局部 Pauli 数据的快照重构与纯度双记录核期望已证。仍缺时间随机化后与混态矩阵的桥、原文有限样本归一化的精确期望、典型性条件及数值相分类。",
       "covered_by": [
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/TimeAvgShad22/SourceStatements.lean",
           "fqn": "Qatlib.Papers.TimeAvgShad22.SourceStatements.spectral_average_limit_exact",
           "note": "The paper proof module establishes the entire versioned proposition of Eq. (1). The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_snapshot_reconstructs_entangled_input",
+          "note": "产品均匀 Pauli 测量下，逆通道的张量快照期望重构任意密度算符。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowVariance/QuadraticPauliShadows.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowVariance.tensor_purity_actual_pair_kernel_and_mean",
+          "note": "两个独立 Pauli 记录的轨迹乘积核期望为纯度。有限样本无偏聚合须按实际配对数归一化。"
         }
       ],
       "rank": "C",
-      "target": "Von Neumann ergodic reduction: for |psi(t)> = e^{-iHt}|psi(0)>, the infinite-time average of the pure-state density matrix is omega = sum_n P_n |psi(0)><psi(0)| P_n (block-diagonal dephasing in the energy eigenbasis), so time-averaged observables equal Tr(omega O); omega is thermodynamically equivalent to a microcanonical state on the relevant energy window."
+      "target": "核对 Eq. (1)–(5) 的分块时间平均及其适用条件、Eqs. (7)–(11) 的 Pauli 重构、Eqs. (20)–(21) 的纯度核及扩散映射相分类。"
     },
     "resource": {
-      "boundary": "No estimator shot and finite-size experimental accounting.",
-      "rank": "D",
-      "target": "Shot and size accounting for the numerical studies: 100-qubit ground-state CS data for the 1DTFIM, a 20-qubit TACS run over 187 field values with 500 shots each (about 90,000 shots total) sufficient for diffusion-map phase discovery, and a 10-site exact-diagonalization run with 100,000 shots per field value for Bayesian Rényi-entropy extrapolation; the purity estimator is the two-copy U-statistic with sample bound N >= (4n+1)gamma/(eps^2 delta) quoted from prior work."
+      "boundary": "产品均匀 Pauli 部分有逐叶和重复记录的精确计数。尚缺这些记录与实际时变实验、相分类或 Rényi 精度的衔接。§VI 的 35 个场值各 100,000 shots 与同段所报 3,300,000 shots 相差 200,000，来源未交代筛除规则。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensorPauliFreshResourceCounts_spec",
+          "note": "固定 n、K、L 和记录，确认 K L 个新鲜叶、2n K L 个所用原语门及 n K L 个测量。"
+        }
+      ],
+      "rank": "C",
+      "target": "核对 Fig. 1、§V 的每时刻一个 shot 以及 500×187 的相图数据，§V–VI 的随机测量和纯度后处理。Eq. (22) 计为引用的样本误差背景。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.48550/arXiv.2211.01259",
@@ -607,6 +639,43 @@
         "c001"
       ],
       "fqn": "Qatlib.Papers.TimeAvgShad22.SpectralAverage.timeAveragedEntry_eq"
+    },
+    {
+      "claims": [
+        "c006",
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law",
+      "note": "任意 n-qubit 密度算符，逐比特均匀 Pauli 轴，给出实际线路叶概率及结果律。"
+    },
+    {
+      "claims": [
+        "c006",
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+      "note": "固定所选 Pauli 轴时实现完整局部读出词、结果叶和 Kraus 语义。"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_snapshot_reconstructs_entangled_input",
+      "note": "产品均匀 Pauli 测量下，逆通道的张量快照期望重构任意密度算符。"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowVariance.tensor_purity_actual_pair_kernel_and_mean",
+      "note": "两个独立 Pauli 记录的轨迹乘积核期望为纯度。有限样本无偏聚合须按实际配对数归一化。"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensorPauliFreshResourceCounts_spec",
+      "note": "固定 n、K、L 和记录，确认 K L 个新鲜叶、2n K L 个所用原语门及 n K L 个测量。"
     }
   ],
   "title": "Revealing microcanonical phases and phase transitions of strongly correlated electrons via time-averaged classical shadows",

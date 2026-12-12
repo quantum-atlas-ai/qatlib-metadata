@@ -8,7 +8,8 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "resource",
+        "circuit"
       ],
       "id": "c001",
       "locator": "Section 2.2",
@@ -25,7 +26,8 @@
     {
       "aspects": [
         "math",
-        "asymptotic"
+        "asymptotic",
+        "circuit"
       ],
       "id": "c003",
       "locator": "Theorem 6 and Section 3.3",
@@ -35,7 +37,8 @@
       "aspects": [
         "math",
         "asymptotic",
-        "resource"
+        "resource",
+        "circuit"
       ],
       "id": "c004",
       "kind": "theorem",
@@ -96,7 +99,8 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "resource",
+        "circuit"
       ],
       "id": "c010",
       "locator": "Section 3.2, Claim 5",
@@ -114,7 +118,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The expansion of a path of length L into L vertices of reciprocal weight 1 and the geometric doubling ledger give the O(D) resistance and O(t_v^2) squared cost within a factor 2. The O(sqrt(T D)) and O(sqrt(T D log t_max)) step counts, the optimal Theta(sqrt(T log min(n, t_max))) query complexity, and the divide-and-conquer and point-on-3-lines complexity analyses are not formalized.",
+      "boundary": "已证伸展总权 T=Σᵥtᵥ²、每段倒权和 1、路径见证范数平方 ≤2D。给定 2^a≤tᵥ，倍增块平方和 ≤2tᵥ²。尚需从首次停机证明此前提和深度增幅，连接谱隙和相位精度到游走次数，再证明变时搜索与两项应用。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.CompTree25.ExpandedWalk.inverse_weight_path_eq_depth"
@@ -124,23 +128,45 @@
         },
         {
           "fqn": "Qatlib.Papers.CompTree25.ExpandedWalk.doubling_cost_le_true_time"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/CompTree25/ExpandedWalk.lean",
+          "fqn": "Qatlib.Papers.CompTree25.ExpandedWalk.stretched_weight_eq_sum_sq"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/CompTree25/ExpandedWalk.lean",
+          "fqn": "Qatlib.Papers.CompTree25.ExpandedWalk.marked_path_norm_sq_le"
         }
       ],
-      "rank": "D",
-      "target": "Query and time bounds of Theorems 4 and 6-10, including the upper-bound estimates T' and t' and the QRAM model assumptions."
+      "rank": "C",
+      "target": "核验已知时长 O(√(TD)) 与未知时长 O(√(TD log t_max)) 次游走、给定 T′ 和 t′ 时的变时搜索紧界 Θ(√(T log min(n,t_max)))，以及分治与三线共点的查询和时间界。"
     },
     "circuit": {
-      "boundary": "Formal reversible transition traces and padding inverses give local reversible semantics of one step and its uncomputation. The full walk unitary U = R_B R_A, the coherent phase control and S state preparation, and the claimed O(poly log(t_max, Delta, D)) gate count are not implemented or counted.",
+      "boundary": "在给定可逆步和合法轨迹的模型内，顺序前缀重现轨迹，从空白态完成时解码出子节点。已知停止下标且槽位充足时，补齐作用等于完成前缀并可逆。未实现停止下标的相干产生、叠加控制、S 制备、反射和完整游走。",
       "covered_by": [
         {
           "fqn": "Qatlib.Concepts.ReversibleTree.Transitions.completed_trace_decodes_child"
         },
         {
           "fqn": "Qatlib.Concepts.ReversibleTree.Transitions.padded_roundtrip"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ReversibleTree/Transitions.lean",
+          "fqn": "Qatlib.Concepts.ReversibleTree.Transitions.prefix_follows_trace",
+          "note": "按地址归纳重现合法工作态序列，限可逆基态模型。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ReversibleTree/Transitions.lean",
+          "fqn": "Qatlib.Concepts.ReversibleTree.Transitions.padded_action_eq_completed",
+          "note": "外给 stop≤slots 时补齐执行等于完成前缀。"
         }
       ],
-      "rank": "D",
-      "target": "QRAM implementation of the walk reflections from the reversible computation step, child and time oracles, parity register and completion register."
+      "rank": "C-",
+      "target": "核验可逆计算 oracle 的逐步执行、补齐与反计算，以及含奇偶、停机和工作寄存器的双反射游走 U=R_B R_A 与相位判决过程。"
     },
     "math": {
       "boundary": "The reversible transition prefix and its padded inverse, the stretch weight total, the marked-path norm bound, the inverse-weight path count and the doubling squared-cost bound are formalized. The effective spectral-gap lemma, the phase-estimation acceptance gap and detection probability, and the variable-time-search / divide-and-conquer / point-on-3-lines soundness arguments remain unformalized.",
@@ -188,7 +214,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1137/1.9781611978964.24",
@@ -308,6 +334,18 @@
         "c002"
       ],
       "fqn": "Qatlib.Papers.CompTree25.ExpandedWalk.stretched_weight_eq_sum_sq"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ReversibleTree.Transitions.prefix_follows_trace"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.ReversibleTree.Transitions.padded_action_eq_completed"
     }
   ],
   "title": "Quantum Search on Computation Trees",

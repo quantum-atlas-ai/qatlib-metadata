@@ -140,12 +140,20 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Lean 侧只有对固定 J 的离散误差界，无任何 q、big-O、log 依赖或下界声明；也没有把 ε、J、q 三者联系起来的定理，未处理 αT≤ε 时退化为恒等线路的分支。",
+      "boundary": "对任意正 J 且 αT/J≤1 已证 βT²/(2J)+(αT)³/(12J²) 的离散误差。尚未证明满足精度的 q、二次幂 J 的选取与实际查询数、门数的关系。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/InteractionEvo/TransducerCore/CayleyApproxOrderedPropagatorTime.lean",
+          "fqn": "Qatlib.Concepts.InteractionEvo.TransducerCore.cayleyTransducerApproximatesOrderedPropagator",
+          "note": "给出任意合法网格的精度条件，仅辅助选择离散化规模。"
+        }
+      ],
       "rank": "D",
-      "target": "固定 v1 Theorem 9 的规模-精度结论：q = O(αT + log(1/ε)/log(e + log(1/ε)/(αT)))，电路用 12q 次 HAM-T 查询，并可实现于 O~(q(a+1)max{q, βT²/ε, (αT)^{3/2}/√ε}) 个一/二比特门；Theorem 1 声明该上界匹配时不变下界 (1)，故时间依赖不带来渐近查询开销。"
+      "target": "在 HAM-T 模型证明 q=O(αT+log(1/ε)/log(e+log(1/ε)/(αT))) 及 Õ(q(a+1)max{q,βT²/ε,(αT)^(3/2)/√ε}) 的基本门上界。"
     },
     "circuit": {
-      "boundary": "已实现并证明：transducerCircuit 作为 J 个 slice 嵌入反射的逆序乘积、其酉性、oracleDirectSum（= 1 ⊕ Matrix.blockDiagonal O，即 Eq (6)）的酉性、单查询恒等式与 catalyst 的 Gram/范数界。未实现：复用电路 P_N（N 次重复同一 transducer 而不回收 catalyst）、LCU 加权组合与块编码、三步 robust OAA、受控化与门级分解（论文 Appendix 亦明言不给门级线路），以及 U_sim 的整体组装。",
+      "boundary": "已证直和空间 H_S ⊕ ((H_A ⊗ H_S) ⊗ ℂ^J) 上一次受控 HAM-T 后的逆序反射乘积和催化剂复原。未实现 P_N、长度控制、加权组合和放大。",
       "covered_by": [
         {
           "coverage": "full",
@@ -166,11 +174,11 @@
           "note": "cayleyTransducer = transducerCircuit ∘ oracleDirectSum 的单查询恒等式；仅结构性表示一次查询，无门分解或局域性声明。"
         }
       ],
-      "rank": "C+",
-      "target": "固定 v1 的线路目标：§4 的单查询 Cayley transducer S = S(0) · (I ⊕ HAM-T)，其寄存器为 H_S ⊕ (H_A⊗H_S)^{⊗J}，HAM-T 由 Eq (6) 的 HAM-T_J = Σ_j |j⟩⟨j|_T ⊗ O_j 给出（Definition 3，O_j 为 Hermitian 酉且压缩为 H(t_j)/α，受控应用计一次查询）；以及 §7–§8 把复用电路 P_N 加权组合、robust OAA 组装成 Theorem 9 的 U_sim。"
+      "rank": "C",
+      "target": "实现受控 HAM-T 与独立切片反射、催化剂复用 P_N、长度加权组合及稳健放大的完整线路。"
     },
     "math": {
-      "boundary": "已证（有限维矩阵模型，任意有限维 H_S、H_A 与 J）：Proposition 3 的单查询 Cayley transducer 恒等式 S(ψ0 ⊕ Γψ0)=U_Cψ0 ⊕ Γψ0 与 ‖Γ‖²≤αT；Lemma 2 的局部 Cayley 恒等式 R(ψ ⊕ O x)=step(M)ψ ⊕ x 与 R 的酉性；Lemma 10 的 R 与 oracle 无关；以及离散误差 ‖cayleyProduct − orderedEvolution(I•H) 0 T‖ ≤ βT²/(2J)+(αT)³/(12J²)。未证：Lemma 4/5、Proposition 6/7/11/12、Lemma 8、Theorem 9 的 ε 级结论。注意 R/Cayley 反射是在 H_S ⊕ (H_A⊗H_S) 上的抽象分块算子，oracle 以 HamTOracle 记录压缩块，未展开为门电路。",
+      "boundary": "已证离散误差、局部酉反射、单查询作用和 ‖Γ‖²≤αT。尚缺去掉初始催化态后的复用误差、下三角块与阶乘衰减、加权消去、稳健放大及连续版本。",
       "covered_by": [
         {
           "coverage": "full",
@@ -209,17 +217,37 @@
           "note": "Proposition 3 的催化剂界 ‖catalystMap‖² ≤ αT。"
         }
       ],
-      "rank": "C+",
-      "target": "固定 v1 Theorem 9（含 Theorem 1）：对 [0,T] 上连续、Hermitian、‖H(t)‖≤α、β-Lipschitz 的时变 H，经 Definition 3 的 HAM-T 访问构造 U_sim，使对每个单位初态 ‖U_sim|0⟩_W|ψ0⟩ − |0⟩_W U_H(T)|ψ0⟩‖ ≤ ε（0<ε≤1/2）；数学链条含 §4 Cayley 乘积离散误差、Lemma 2 局部 Cayley 恒等式、Proposition 3 单查询恒等式与 ‖Γ‖²≤αT、Lemma 4/5 复用误差与下三角私有块、Proposition 6/12 阶乘衰减、Proposition 7 LCU 归一、Lemma 8 三步 robust OAA，以及 Lemma 10 的 R 与 oracle 无关。"
+      "rank": "C",
+      "target": "在 0<ε≤1/2、‖H(t)‖≤α 且 H 连续、Hermitian、β-Lipschitz 时，证明 Cayley 离散化、催化变换、复用消去及稳健放大，保证所有单位初态上包含辅助位复原的向量误差 ≤ε。"
     },
     "resource": {
-      "boundary": "Lean 只有单查询 transducer 的结构性事实（cayleyTransducer 含一个 oracleDirectSum 因式），没有 12q 计数、没有门数、没有 ancilla 位数或恒等线路分支的资源声明。",
-      "rank": "D",
-      "target": "固定 v1 的资源口径：Theorem 9 的 12q 次 HAM-T 查询（含 αT≤ε 时退化为恒等线路的分支）、O~(q(a+1)max{q, βT²/ε, (αT)^{3/2}/√ε}) 个一/二比特门、辅助寄存器 W 与 a 个 ancilla 的规模；Appendix 末明确不对连续时间构造给出门复杂度。"
+      "boundary": "已证与 oracle 无关的酉 Sc 与一次 (I ⊕ HAM-T) 相乘，在给定催化向量时实现 Cayley 乘积并复原催化剂。未证零辅助输入上的 4q 次复用、放大后的 12q 账本、基本门上界及零查询分支。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/InteractionEvo/TransducerCore/CayleyApproxOrderedPropagatorTime.lean",
+          "fqn": "Qatlib.Concepts.InteractionEvo.TransducerCore.cayleyTransducerApproximatesOrderedPropagator",
+          "note": "Sc 先于 oracle 选取，与单个 oracleDirectSum 相乘即给出受保证的作用。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/InteractionEvo/TransducerCore/CayleyTransducer.lean",
+          "fqn": "Qatlib.Concepts.InteractionEvo.TransducerCore.cayleyTransducer_identity",
+          "note": "具体变换对任意输入保留催化分量。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/InteractionEvo/TransducerCore/CayleyTransducer.lean",
+          "fqn": "Qatlib.Concepts.InteractionEvo.TransducerCore.transducerCircuit_unitary",
+          "note": "前因子只依赖 a₀、步长和 J，是不访问 oracle 的酉反射乘积。"
+        }
+      ],
+      "rank": "C",
+      "target": "受控 HAM-T 算一次查询，核对命题 3 的一次调用、定理 9 非平凡分支的 3×4q 次调用与基本门，以及 αT≤ε 时的恒等分支。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -264,6 +292,27 @@
         "c004"
       ],
       "fqn": "Qatlib.Concepts.InteractionEvo.TransducerCore.cayleyTransducer_identity"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.InteractionEvo.TransducerCore.transducerCircuit_unitary",
+      "note": "命题 3 的无查询反射乘积为酉。"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.InteractionEvo.TransducerCore.cayleyReflectionAt_unitary",
+      "note": "命题 3 中嵌入单切片的反射为酉，是组合证明的一步。"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Concepts.InteractionEvo.TransducerCore.cayleyProduct_orderedEvolution_error",
+      "note": "定理 9 使用的离散误差项，适用于正网格且 αT/J≤1。"
     }
   ],
   "title": "Time-Dependent Hamiltonian Simulation with Optimal Query Complexity",

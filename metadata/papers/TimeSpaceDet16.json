@@ -103,6 +103,7 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "circuit",
         "resource"
       ],
@@ -182,7 +183,8 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "resource",
+        "circuit"
       ],
       "id": "c019",
       "locator": "Connectivity-preserving bipartization and weighted-start index erasure",
@@ -191,22 +193,60 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "仅有在外部供给 ParityReduction 时的条件性 n ≤ 2Q 下界；§7.5 双轨 gadget、邻接数组到 bit-oracle 的模拟及其费用尚未构造，故不是无条件图下界。两个模型的端到端时间上界均未证明：theorem2 的理想 if 决策与 theorem4 的零反射接口不计作渐近证据，dense array bipartiteness 也不能由原文 sparse 预处理直接推出。",
+      "boundary": "对给定奇偶性归约可得 n ≤ 2Q。相位反射字在 M ≥ 2 时恰用 2k(M−1) 次受控正逆查询，非零相位的残差由零标签核的 k 次幂控制。未构造双轨图、邻接查询模拟或实际图反射。当前环谓词允许沿同一边折返，稀疏化也不能直接推广到稠密二分图判定。",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/TimeSpaceDet16/MainResults/LowerBounds/SourceLemma3.lean",
           "fqn": "Qatlib.Papers.TimeSpaceDet16.MainResults.LowerBounds.lemma3_query_lower_bounds",
-          "note": "在给定 ParityReduction、抽象 ArrayModelSolver 账本和电路的前提下推出 n ≤ 2 * queryCount；前提把待建 gadget 与费用模拟整体外置，因此只是条件性下界。"
+          "note": "条件式使用外给 ParityReduction，未给出合格图问题的归约。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpectralFilter/PhaseReadout/CountedPhaseReflection.lean",
+          "fqn": "Qatlib.Concepts.SpectralFilter.PhaseReadout.phase_reflection_actual_queries_and_macros",
+          "note": "对任意适用的受控酉及其逆计数，不含图查询模拟。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpectralFilter/PhaseReadout/CountedPhaseReflection.lean",
+          "fqn": "Qatlib.Concepts.SpectralFilter.PhaseReadout.phase_reflection_actual_eigenstate_error",
+          "note": "精确固定零相位，逐本征态控制非零相位的负反射误差。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpectralFilter/PhaseReadout/CountedPhaseReflection.lean",
+          "fqn": "Qatlib.Concepts.SpectralFilter.PhaseReadout.phase_detection_zero_label_gap_bound",
+          "note": "以相位间隔 η 给出零标签核模上界 1/(2Mη)。"
         }
       ],
       "rank": "C",
-      "target": "在邻接矩阵模型以 Õ(n√d) 做短路径连通、以 Õ(n^(3/2)) 做森林和二分图判定；在邻接数组模型以 Õ(n√d_m) 做相应判定，并证明 cycle detection 与 bipartiteness 的 Ω(n) 查询下界。保留 n、d、d_m、稀疏前提、QRAM 模型和输入访问方式。"
+      "target": "分别核验矩阵模型的短路径 Õ(n√d) 与图判定 Õ(n³ᐟ²)、数组模型的 Õ(n√dₘ) 和两种判定的 Ω(n) 查询下界。保留稀疏性、短路径承诺和 QRAM 假设。"
     },
     "circuit": {
-      "boundary": "仅有从已加载态出发的均匀索引投影数学结论；邻居加载、精确振幅放大与逆计算尚无线路。CycleDetectionAlgorithm、WalkDetector 和 ReflectionCost 只是接受率或费用字段，lemma2 的反射实现也只是带查询/额外门数上界的 ∃ 接口。普通双覆盖的偶路径问题、KF 顺序以及通用搜索与反射到端到端图算法的桥接仍待处理。",
-      "rank": "D",
-      "target": "实现并验证 ancillary-graph 隐式 oracle、短路径 span-program 双反射、有限精度 phase filter、QSearch 组合，以及数组模型的 R_A/R_B、局部邻居态制备、精确振幅放大和逆计算；线路须满足原文成功概率并保持寄存器、终端和查询顺序。"
+      "boundary": "给定互异邻居的已加载双寄存器态，已证明均匀索引投影后保留相对振幅及成功率 1/dᵥ。共享受控正逆查询词在零相位上精确，在非零本征态上有残差界。还缺图 oracle 加载、精确放大和逆计算、R_A/R_B 及其谱隙、负一本征空间的相位平移与搜索组合。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/TimeSpaceDet16/OracleAccess/WeightedIndexErasure.lean",
+          "fqn": "Qatlib.Papers.TimeSpaceDet16.OracleAccess.WeightedIndexErasure.uniform_index_erasure",
+          "note": "附录 D 的后选择分支，输入为已加载态，尚无加载器。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpectralFilter/PhaseReadout/CountedPhaseReflection.lean",
+          "fqn": "Qatlib.Concepts.SpectralFilter.PhaseReadout.phase_reflection_actual_eigenstate_error",
+          "note": "精确固定零相位，逐本征态控制非零相位的负反射误差。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpectralFilter/PhaseReadout/CountedPhaseReflection.lean",
+          "fqn": "Qatlib.Concepts.SpectralFilter.PhaseReadout.phase_reflection_actual_queries_and_macros",
+          "note": "对任意适用的受控酉及其逆计数，不含图查询模拟。"
+        }
+      ],
+      "rank": "C",
+      "target": "实现隐式辅助图、短路径双反射、有限精度相位筛选与搜索的组合，以及数组访问下的局部邻居态制备、精确放大、反射和逆算。"
     },
     "math": {
       "boundary": "Z2 双覆盖的定长提升、根分量奇简单环等价和环上根的路径长度界已证明；邻接表在其像空间的均匀索引投影保留相对复振幅，成功概率为表长的倒数。Z3 归约仅对有限连通图和以非零 walkDiff 表述的闭 walk 成立，尚未推出原文的简单环存在与方向条件；随机定向、QSearch、span program、反射谱和端到端检测正确性仍只有抽象接口或谓词定义，未证明。",
@@ -234,21 +274,27 @@
       "target": "证明 Z3/Z2 覆盖图的连通性归约、随机定向与短路径检测的成功概率、QSearch 停止分析、span program 与双反射谱工具，以及矩阵/数组模型下森林与二分图判定的正确性；保留短路径 promise、灰根情形、错误概率和原文证明中已识别的反例边界。"
     },
     "resource": {
-      "boundary": "条件下界与 asymptotic 维相同，尚缺 gadget 的无条件费用桥。没有从实际线路读出的查询、反射或工作空间账；theorem2 的手写 n√d polylog 账和 lemma2 的零成本 ReflectionCost 均不证明资源目标，O(log n) 空间完全未覆盖。",
+      "boundary": "相位反射每次用 2k(M−1) 次受控正逆查询与 4k(M−1)+4k+1 个宏门，另有给定奇偶性归约的条件查询下界。尚无每次受控查询到邻接访问的费用换算、局部扩散 O(√dₘ) 构造和全算法 O(log n) 空间证明。",
       "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpectralFilter/PhaseReadout/CountedPhaseReflection.lean",
+          "fqn": "Qatlib.Concepts.SpectralFilter.PhaseReadout.phase_reflection_actual_queries_and_macros",
+          "note": "对任意适用的受控酉及其逆计数，不含图查询模拟。"
+        },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/TimeSpaceDet16/MainResults/LowerBounds/SourceLemma3.lean",
           "fqn": "Qatlib.Papers.TimeSpaceDet16.MainResults.LowerBounds.lemma3_query_lower_bounds",
-          "note": "只支持给定 ParityReduction 后抽象 solver 账本的查询下界，不提供实际邻接数组线路的查询计数，更不提供反射实现或 O(log n) 工作空间。"
+          "note": "仅为条件下界，不充当图算法实际用量。"
         }
       ],
       "rank": "C",
-      "target": "按原文分别计邻接矩阵/数组查询、反射对调用、R_A/R_B 的 O(√d_m) 数组查询和 polylog 附加操作，以及 QRAM 工作 classical bits/qubits 的 O(log n) 空间；oracle 及其内部存储不计入工作空间。另核验数组模型的 Ω(n) 查询下界。"
+      "target": "分别核算矩阵与数组访问、反射调用、局部反射 O(√dₘ) 次查询及每次查询的附加门、O(log n) 工作位和数组模型查询下界。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -774,6 +820,27 @@
         "c019"
       ],
       "fqn": "Qatlib.Papers.TimeSpaceDet16.OracleAccess.WeightedIndexErasure.uniform_index_erasure"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Concepts.SpectralFilter.PhaseReadout.phase_reflection_actual_queries_and_macros",
+      "note": "对任意适用的受控酉及其逆计数，不含图查询模拟。"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Concepts.SpectralFilter.PhaseReadout.phase_reflection_actual_eigenstate_error",
+      "note": "精确固定零相位，逐本征态控制非零相位的负反射误差。"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Concepts.SpectralFilter.PhaseReadout.phase_detection_zero_label_gap_bound",
+      "note": "以相位间隔 η 给出零标签核模上界 1/(2Mη)。"
     }
   ],
   "title": "Time and Space Efficient Quantum Algorithms for Detecting Cycles and Testing Bipartiteness",

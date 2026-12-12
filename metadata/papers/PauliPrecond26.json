@@ -39,7 +39,9 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "resource",
+        "asymptotic",
+        "circuit"
       ],
       "id": "c004",
       "kind": "proposition",
@@ -150,7 +152,7 @@
       ],
       "id": "c015",
       "locator": "Appendix B, Eq. (B9)",
-      "statement": "By QSVT robustness, an error ε_sin in the signal unitary (the block-encoding of sin(tP)) accumulates at most linearly in the degree q, so the resulting (π/(2t), 2, ε_tot)-block-encoding of tP satisfies ε_tot ≤ ε_log + O(q ε_sin) ≤ ε_log + O(q ε_exp); this block-encoding is equivalent to a (π/(2t), 2, ε_tot)-block-encoding of P."
+      "statement": "By QSVT robustness, the degree-q transform of the approximate signal block has error ε_tot ≤ ε_log + O(q ε_sin) ≤ ε_log + O(q ε_exp). Equation (B9) assigns the resulting (π/2, 2, ε_tot)-block-encoding to tP. The next sentence identifies it with a (π/(2t), 2, ε_tot)-block-encoding of P, keeping the same printed error parameter."
     },
     {
       "aspects": [
@@ -289,7 +291,7 @@
       "target": "验证 Proposition 15 附录 B 的受控 U、U†、ZX 与加态压缩，连接 sin(H)、(2/π) arcsin 的 QSVT 近似、乘积公式 Pauli 指数线路和最终块编码。"
     },
     "math": {
-      "boundary": "分离编码障碍、单调求解器结论、两种 Pauli 合并、源的 QLS 参数替换，以及 σ_min 与结构代理界已有证明。Proposition 7 的构造性证据仍限抽象编码存在性和最大允许时间的归一化。附录 B 式 (B6) 的控制块恒等式已证。已证 U=e^{iH} 时输出确为 Hermitian 矩阵的 sin(H)。在原文谱域内对此信号施行 Hermitian 反正弦可精确恢复 H。 仍缺实际乘积公式与 arcsin 多项式到完整块编码的语义和误差。",
+      "boundary": "分离编码障碍、单调求解器推论、Pauli 合并、Neumann 奇异值下界和结构代理界已有证明。直接编码一侧证明了谱域内的精确正弦和反正弦恒等式、最大模拟时间的归一化以及给定归一化时的 QLS 参数替换。Propositions 7、15 的存在性由 W = I 与依赖目标矩阵的输入、输出框架得到，未将原文的乘积公式、受控信号和 QSVT 多项式组装成实际块编码，也未验证近似误差的传递。",
       "covered_by": [
         {
           "coverage": "generalization",
@@ -310,10 +312,10 @@
           "note": "sig: (s t : PauliSum n) (hHermL : evalSum (mulSum t s) = (evalSum (mulSum t s))ᴴ) (hHermS : evalSum (mulSum (mulSum t s) (adjSum t)) = (evalSum (mulSum (mulSum t s) (adjSum t)))ᴴ) : (∃ r : RealPauliSum n, r.length ≤ s.length * t.length ∧ evalRealSum r = evalSum t * evalSum s ∧ realWeight r ≤ coeffWeight s * coeffWeight t) ∧ (∃ r : RealPauliSum n, r.length ≤ s.length * t.length * t.length ∧ evalRealSum r = evalSum t * evalSum s * (evalSum t)ᴴ ∧ realWeight r ≤ coeffWeight s * coeffWeight t * coeffWeight t). This is Prop 6 items 1-2 with L=s.length, M=t.length; note the lists are not deduplicated, so the term count is the unregrouped bound LM/LM²."
         },
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/PauliPrecond26/DirectEncoding/SourceDirectEncoding.lean",
           "fqn": "Qatlib.Papers.PauliPrecond26.DirectEncoding.proposition7",
-          "note": "sig: (Q : Matrix ι ι ℂ) (Λ δ t εQ : ℝ) (hΛ : 0 < Λ) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (hQnorm : ‖Q‖ ≤ Λ) (hmax : t = Real.pi * (1 - δ) / (2 * Λ)) (_hεQ : 0 ≤ εQ) : (t * ‖Q‖ ≤ Real.pi * (1 - δ) / 2) ∧ (Real.pi / (2 * t) = Λ / (1 - δ)) ∧ ∃ (W : Matrix (ι ⊕ ι) (ι ⊕ ι) ℂ) (L R : Matrix (ι ⊕ ι) ι ℂ), BlockEncoding Q W L R (Real.pi / (2 * t)) εQ. Covers the block-encoding existence and Eqs (10)-(11); it does not assert Eq (9)'s Pauli-exponential count."
+          "note": "最大允许时间的归一化及抽象框架编码存在性。"
         },
         {
           "coverage": "restricted",
@@ -322,10 +324,10 @@
           "note": "sig: (Q : Matrix (Fin N) (Fin N) ℂ) (Λ δ αQ εQ ε : ℝ) (hα : αQ = Λ / (1 - δ)) (TA : ℝ → ℝ → ℝ → ℝ) : (kappaEffReal Q αQ = Λ / ((1 - δ) * sigmaMin Q)) ∧ (αQ / εQ = Λ / ((1 - δ) * εQ)) ∧ (TA (kappaEffReal Q αQ) (αQ / εQ) (1 / ε) = TA (Λ / ((1 - δ) * sigmaMin Q)) (Λ / ((1 - δ) * εQ)) (1 / ε)). This is Eq (13) with T_A abstract; the overheads T_r,T_x of Eqs (14)-(16) are not included."
         },
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/PauliPrecond26/DirectEncoding/SourceDirectEncoding.lean",
           "fqn": "Qatlib.Papers.PauliPrecond26.DirectEncoding.proposition15",
-          "note": "sig: (H U : Matrix ι ι ℂ) (δ ε : ℝ) (hδ : 0 < δ) (hε : 0 < ε) (hHnorm : ‖H‖ ≤ Real.pi / 2 * (1 - δ)) : sinPart U = (-Complex.I) • ancillaPlusReduce ((controlledU U)ᴴ * zxBlocks ι * controlledU U) ∧ ∃ (W : Matrix (ι ⊕ ι) (ι ⊕ ι) ℂ) (L R : Matrix (ι ⊕ ι) ι ℂ), BlockEncoding H W L R (Real.pi / 2) ε. The identity holds for arbitrary U and the encoding is the contraction-completion one; the relation U=e^{iH} and the query/gate counts of Prop 15 are not asserted."
+          "note": "受控块压缩恒等式与独立的抽象框架编码存在性。"
         },
         {
           "coverage": "equivalent",
@@ -338,10 +340,16 @@
           "file": "Qatlib/Papers/PauliPrecond26/DirectEncoding/SineSignal.lean",
           "fqn": "Qatlib.Papers.PauliPrecond26.DirectEncoding.arcsin_of_sine_part_exp",
           "note": "源 Proposition 15 p. 12。Hermitian H 的谱在 [−π/2,π/2] 时，实际指数信号经矩阵反正弦恰恢复 H。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/PauliPrecond26/PauliMerge/SourcePauliMerge.lean",
+          "fqn": "Qatlib.Papers.PauliPrecond26.PauliMerge.theorem13_structural_bound",
+          "note": "Neumann 区间下的结构代理界。"
         }
       ],
-      "rank": "A-",
-      "target": "在固定 v1 的 Pauli 输入模型 A=Σ_ℓ a_ℓA_ℓ、P=Σ_m β_mP_m（a_ℓ,β_m∈R）下，证明 Theorem 3 与 Corollary 4 的分离 block-encoding 障碍（κ_L,κ_S ≥ α_Aκ_A，奇异分支取 +∞）、Proposition 6 的合并展开/项数/权重界、Proposition 7 与 Proposition 15 的直接 block-encoding 与单 ancilla 编码存在性、Theorem 8 的 QLS 参数恒等式，以及 Theorem 13 的 σ_min 与结构代理界。"
+      "rank": "C",
+      "target": "证明分离编码的条件数障碍（Theorem 3、Corollary 4）、Pauli 合并与结构代理界（Proposition 6、Theorem 13），以及由乘积公式和矩阵对数构造的直接块编码的归一化、正确性和误差保证（Propositions 7、15、Theorem 8、Appendices A–B）。"
     },
     "resource": {
       "boundary": "项数与权重的精确界已证（且 realSymm 不增重），σ_min 的 Neumann 下界与结构代理 D_RQLS 的界也已成；但 Eq (9) 的指数计数、Eq (B12) 的总指数数、Prop 15 的门数与 ancilla 计数、Appendix A 的 LCU 块编码（U_prep/SELECT/U_P）、经典 formation/store 费用、Eq (19)-(20) 的样本与深度估计、以及 Sec VI 的 poly-size ansatz 与 hardware 成本均无声明；Table I 是数值见证，不是定理目标。",
@@ -382,10 +390,32 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "令 C 为同一 unitary 的压缩块。对 t > 0，‖P − (π/(2t)) C‖ = ‖tP − (π/2) C‖ / t，因此给定绝对误差 ε_tot 时可推出 ε_tot/t。欲使 P 仍满足指定误差 ε_Q，可令 tP 的误差预算为 t ε_Q。",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c015"
+      ],
+      "classification": "typo",
+      "id": "e001",
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2606.01733v1#page=13"
+        ],
+        "locator": "arXiv v1, PDF p. 13, Appendix B, statement immediately following Eq. (B9)"
+      },
+      "summary": "Eq. (B9) 后将编码的算子从 tP 缩放到 P 时仍写 ε_tot，对正文采用的绝对误差约定应同时将误差除以 t。"
+    }
+  ],
   "id": "PauliPrecond26",
   "relations": [
     {

@@ -66,6 +66,7 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c007",
@@ -92,9 +93,26 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The fixed-shot limit refutes size independence for the empirical estimator. The positive sample upper bound, learning runtimes and general lower bounds remain open.",
-      "rank": "D",
-      "target": "Verify upper and lower scaling for the prediction and classification learners, the hard-data reductions and the simultaneous-subsystem sample count, with all dependencies on n, m, r, error and confidence."
+      "boundary": "对 n,r>0、0<ε≤1、0<δ<1，取 T=⌈(8/3)·12^r·[r(log n+log 12)+log(1/δ)]/ε²⌉，已证明任意 n 比特态的独立 Pauli 记录以至少 1−δ 的概率同时控制所有至多 r 个位置的迹范数误差。缺预测和分类的端到端训练、推断复杂度及一般下界。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ManyBodyLearn21/GroundLearning/BornTraceConfidence.lean",
+          "fqn": "Qatlib.Papers.ManyBodyLearn21.GroundLearning.tensor_born_all_subsystems_trace_tail"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ManyBodyLearn21/GroundLearning/BornTraceConfidence.lean",
+          "fqn": "Qatlib.Papers.ManyBodyLearn21.GroundLearning.tensor_born_rounded_confidence"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ManyBodyLearn21/GroundLearning/SimultaneousBound.lean",
+          "fqn": "Qatlib.Papers.ManyBodyLearn21.GroundLearning.source_sample_count_controls_union"
+        }
+      ],
+      "rank": "C",
+      "target": "核对局部 Pauli 影子的样本上界随 n、r、ε、δ 的变化，以及基态预测和相分类所需训练数据、运行时间与下界。"
     },
     "circuit": {
       "boundary": "The locked local rotation and measurement program produces the decoded Born record with a uniform setting marginal. Ground-state preparation, hardness-reduction circuits and protocol-wide implementation remain open.",
@@ -198,21 +216,30 @@
       "target": "Ground-state prediction and phase classification with the source locality, smoothness, spectral gap, margin and distribution assumptions. Include Fourier risk, subsystem shadow estimates and the linear-readout obstruction."
     },
     "resource": {
-      "boundary": "The concrete measurement program uses T rounds on n sites with 2nT gate records, nT measurement records and 3nT storage bits. State preparation, trace-norm confidence, end-to-end training and lower-bound budgets remain open.",
+      "boundary": "给定 T 轮、n 个位置，局部程序有 2nT 条门记录、nT 次测量，轴及符号可用 3nT 位无损保存。对任意物理态，Lemma 1 的 (A7) 向上取整已足以保证 (A8) 的同时迹范数置信度。尚无整体制备、训练与测试的数据和运行预算及相应下界。",
       "covered_by": [
         {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ManyBodyLearn21/GroundLearning/ShadowStorage.lean",
           "fqn": "Qatlib.Papers.ManyBodyLearn21.record_storage"
         },
         {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ManyBodyLearn21/GroundLearning/ShadowStorage.lean",
           "fqn": "Qatlib.Papers.ManyBodyLearn21.measurement_work"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ManyBodyLearn21/GroundLearning/BornTraceConfidence.lean",
+          "fqn": "Qatlib.Papers.ManyBodyLearn21.GroundLearning.tensor_born_rounded_confidence"
         }
       ],
       "rank": "C",
-      "target": "Account for independent copies, samples, recorded settings and signs, learning data and source parameters across training and test tasks."
+      "target": "分别按独立副本、记录位、测量、门以及训练与测试数据量核算影子学习的资源。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1126/science.abk3333",

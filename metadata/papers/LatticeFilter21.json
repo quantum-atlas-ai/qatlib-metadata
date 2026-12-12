@@ -421,72 +421,126 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "这些渐近结论没有有效的 Lean 证明。`corollary18_arora_ge` 只给出抽象 PolyAlgorithm 的 m = C'·n·D·q²·(log₂q+1)，把原文的 n^D 改成 n·D，并用返回 inst.u 的算法使 LWESpec 与 successProb 平凡成立，未实现 Arora–Ge 的采样、线性化或成功率推导；其余主定理的 m 下界、poly(n) 时间与 negligible 失败概率均无对应形式化，故该维度直接成果未开始。",
-      "rank": "D",
-      "target": "证明原文在统一参数范围下的渐近结论：Theorem 8/32 的 m ∈ Ω(n·q/η²) ⊆ poly(n) 与量子多项式时间；Corollary 9/36 的 m ∈ Ω(n·q⁴·(2B+1))；Theorems 2/10/13/38/39/46 的 m ∈ Ω((q−c)³·n^(c+1)·q·log q)；Theorem 19 的常数素数 q 与 Ω(n^(q−1)·q²·log q/(0.9−1/(2β+1)))；Corollary 18 的 m = C·n^D·q²·log q、poly(m) 时间与 1−O(q^(−n^D)) 成功率；以及 Proposition 15 的 poly(d)、Theorem 16 的 poly(log q) 和 Appendix A 的 poly(m)。"
-    },
-    "circuit": {
-      "boundary": "库中只有振幅函数、qftVec/filteredAmplitude 等线性代数词汇与抽象 PolyAlgorithm，没有门级词、寄存器布局、酉线路语义或编译正确性定理。`Qatlib/Papers/LatticeFilter21/MainResults/Model/SourceModel.lean` 模块头明确说明该模型不是 circuit-level QPT model；两条 rfl 态等式与 QFT 振幅恒等式都不是线路构造，故该维度直接成果未开始。",
-      "rank": "D",
-      "target": "按 §3.2、§5.2、§6、§7 的实际寄存器顺序构造并验证：误差态与秘密叠加准备、逐寄存器 QFT、相干加法、随机偏移对应的 normalized-Gram–Schmidt 过滤酉、结果寄存器上的 Gaussian elimination 或 Arora–Ge、逆酉反计算，以及 EDCP 的 QFT—测量—QFT 归约；另含 Proposition 15 的两级通用门序列和 Theorem 16 的 poly(log q) 基本门 QFT。"
-    },
-    "math": {
-      "boundary": "现有 Lean 形式化只覆盖主结果的代数骨架：QFT 把 coherent-LWE 振幅态变为 SIS 振幅态（Proposition 20 层面的逐点等式）、移位态矩阵秩等于支撑大小与窗口 2B+1（Lemma 40）、以及若干标准加性特征求和恒等式；两条 lweState/clweState 与 raw 写法只是定义性桥。尚缺过滤成功概率分析、Gram–Schmidt 范数界、噪声/误差集中界、SIS/LWE/EDCP 的归约与正确性，以及附录递归算法的数学内容，故仅评为部分覆盖。",
+      "boundary": "Thm. 45 允许多项式规模的非素数模数。取 q=2^b，(24)–(26) 中单个循环 QFT 的实际门字有 b+b(b−1)/2+⌊b/2⌋ 门，给出 O(log² q) 子步骤。未证一般模数、全流程 QPT、各 m 界或可忽略失败率。",
       "covered_by": [
         {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/LatticeFilter21/MainResults/QFT/SisCollapse.lean",
-          "fqn": "Qatlib.Papers.LatticeFilter21.MainResults.qftVec_clweState_transpose",
-          "note": "证明 QFT 作用在 clweState f Aᵀ 上等于 q^n 倍的 sisState (fun x => f (-x)) A，即 Proposition 20 的 QFT 逐点恒等式（含符号翻转）。"
-        },
-        {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/LatticeFilter21/MainResults/QFT/SisCollapse.lean",
-          "fqn": "Qatlib.Papers.LatticeFilter21.MainResults.qftVec_clweState_transpose_of_even",
-          "note": "在 f 为偶函数时去掉符号翻转，给出 qftVec (clweState f Aᵀ) = q^n · sisState f A，对应用户实际使用的对称误差振幅。"
-        },
-        {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/LatticeFilter21/MainResults/ShiftRank.lean",
-          "fqn": "Qatlib.Papers.LatticeFilter21.MainResults.rank_centered_fourier_shifts",
-          "note": "对 centeredAmplitude B 证明任意偏移 y 下 fourierShiftMatrix 的转置秩恒为 2B+1（2B+1 ≤ q），对应 Lemma 40 的窗口秩结论。"
-        },
-        {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/LatticeFilter21/MainResults/ShiftRank.lean",
-          "fqn": "Qatlib.Papers.LatticeFilter21.MainResults.fourier_shift_rank",
-          "note": "一般形式：fourierShiftMatrix f y 的秩等于 f 的非零支撑基数，为 Lemma 40 的抽象版本。"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_gate_counts_and_wires"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/LatticeFilter21/MainResults/QFT/SisCollapse.lean",
-          "fqn": "Qatlib.Papers.LatticeFilter21.MainResults.sum_character_clweState_expansion",
-          "note": "给出 clweState 展开中特征和与 Aᵀ/A 乘法核的逐点重写，是推导 Proposition 20 的中间恒等式；不含归一化与物理解释。"
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_positive_matrix"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/LatticeFilter21/MainResults/Model/Problems.lean",
-          "fqn": "Qatlib.Papers.LatticeFilter21.MainResults.clweState_eq_raw",
-          "note": "rfl 定义性桥：clweState f A = rawClweState (fhat f) A，只统一 Fourier 振幅与 raw 写法。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/LatticeFilter21/MainResults/Model/Problems.lean",
-          "fqn": "Qatlib.Papers.LatticeFilter21.MainResults.lweState_eq_raw",
-          "note": "rfl 定义性桥：lweState f A u = rawLweState (fhat f) A u，不涉及归一性、可构造性或恢复秘密。"
+          "file": "Qatlib/Concepts/QuditTeleport/TeleportCore/Transform.lean",
+          "fqn": "Qatlib.Concepts.QuditTeleport.TeleportCore.zmodQFTGate_eq_relabelGate"
         }
       ],
       "rank": "C",
-      "target": "核对原文 SIS/LWE/EDCP 主结果的数学内容：Theorems 2、8、10、12、13、19、25、32、38、39、45、46、48、49 的正确性、成功概率与误差界，以及 Proposition 20、Lemmas 21–24、28、30、33–35、40–43、47 的 Fourier 变换、过滤、Gram–Schmidt 与集中/归约引理，保留原文参数范围、随机输入和 negligible/non-negligible 口径。"
+      "target": "核对量子过滤与归约的多项式时间、m 的参数阶和成功率，包括 η 非退化时 Ω(nq/η²)、常余量 c 时 Ω((q−c)³n^(c+1)q log q) 及所用 Fourier 操作的开销。"
+    },
+    "circuit": {
+      "boundary": "qftVec 与 characterQFT 一致，共享层已给酉矩阵的逐点作用，本篇给出相干输入的反射与尺度。二幂模数有实现正相位 QFT 的局部门序列。未连接整套寄存器、NGS 过滤酉、经典可逆子程序及测量后分支。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LatticeFilter21/MainResults/QFT/SisCollapse.lean",
+          "fqn": "Qatlib.Papers.LatticeFilter21.MainResults.qftVec_eq_characterQFT"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QuditTeleport/TeleportCore/CharacterQFT.lean",
+          "fqn": "Qatlib.Concepts.QuditTeleport.TeleportCore.characterQFT_eq_mulVec"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QuditTeleport/TeleportCore/CharacterQFT.lean",
+          "fqn": "Qatlib.Concepts.QuditTeleport.TeleportCore.characterQFTGate_mem_unitaryGroup"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LatticeFilter21/MainResults/QFT/SisCollapse.lean",
+          "fqn": "Qatlib.Papers.LatticeFilter21.MainResults.qftVec_clweState_transpose"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_positive_matrix"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QuditTeleport/TeleportCore/Transform.lean",
+          "fqn": "Qatlib.Concepts.QuditTeleport.TeleportCore.zmodQFTGate_eq_relabelGate"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QuditTeleport/TeleportCore/Transform.lean",
+          "fqn": "Qatlib.Concepts.QuditTeleport.TeleportCore.applyGate_zmodQFTGate"
+        }
+      ],
+      "rank": "C",
+      "target": "验证过滤、加法、逆计算、相干 LWE 到 SIS 的 Fourier 操作及 EDCP 双寄存器变换与测量。"
+    },
+    "math": {
+      "boundary": "正特征 QFT 作用于未归一化的相干 LWE 振幅得到 qⁿ 倍的 SIS 振幅，权重为 f(−x)，偶函数时去掉反射。已证移位矩阵秩等于支撑大小，2B+1≤q 时窗口秩为 2B+1。还缺归一化、过滤成功事件与反计算、集中界及完整归约。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LatticeFilter21/MainResults/QFT/SisCollapse.lean",
+          "fqn": "Qatlib.Papers.LatticeFilter21.MainResults.qftVec_clweState_transpose"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LatticeFilter21/MainResults/QFT/SisCollapse.lean",
+          "fqn": "Qatlib.Papers.LatticeFilter21.MainResults.qftVec_clweState_transpose_of_even"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LatticeFilter21/MainResults/ShiftRank.lean",
+          "fqn": "Qatlib.Papers.LatticeFilter21.MainResults.fourier_shift_rank"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LatticeFilter21/MainResults/ShiftRank.lean",
+          "fqn": "Qatlib.Papers.LatticeFilter21.MainResults.rank_centered_fourier_shifts"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LatticeFilter21/MainResults/QFT/SisCollapse.lean",
+          "fqn": "Qatlib.Papers.LatticeFilter21.MainResults.sum_character_clweState_expansion"
+        }
+      ],
+      "rank": "C",
+      "target": "核对相干 LWE、SIS 与 EDCP 的振幅转换、过滤后正确性、移位矩阵秩、Gram–Schmidt 下界和成功概率。"
     },
     "resource": {
-      "boundary": "没有源算法或线路的实际资源账本。`corollary18_arora_ge` 的 m = C'·n·D·q²·(log₂q+1) 与原文 C·n^D·q²·log q 不同，其见证算法令 cost := 0、successProb := 1 并返回 inst.u，这些字段只满足退化接口中的不等式，不证明 Arora–Ge 的样本数或运行费用，也不支持过滤算法的态份数与门数；故该维度直接成果未开始。",
-      "rank": "D",
-      "target": "按原文计费单位核对 LWE/EDCP 输入态份数 m、SIS 矩阵宽度 m、经典 LWE 样本数、QPT/poly(m) 时间、Proposition 15 的两级门数 m ∈ poly(d) 和 Theorem 16 的 poly(log q) 基本门数；分别保留期望/最坏情形、随机 A 与 y、成功率以及 negligible 近似口径，不把样本数、抽象 cost 与基本门数混为同一资源。"
+      "boundary": "q=2^b 时，一次循环 QFT 门表含 b 个 H、b(b−1)/2 个受控相位、⌊b/2⌋ 个交换。只计该门模型下的一个寄存器，未核算固定离散门集综合、全部 m 份与 n 个坐标的调用或样本阈值。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_gate_counts_and_wires"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_positive_matrix"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QuditTeleport/TeleportCore/Transform.lean",
+          "fqn": "Qatlib.Concepts.QuditTeleport.TeleportCore.zmodQFTGate_apply"
+        }
+      ],
+      "rank": "C",
+      "target": "区分输入态份数、矩阵宽度 m、经典样本和子程序门数，核算过滤与 EDCP 归约的实际费用。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -784,6 +838,27 @@
         "c011"
       ],
       "fqn": "Qatlib.Papers.LatticeFilter21.MainResults.sum_character_clweState_expansion"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_gate_counts_and_wires",
+      "note": "Gate count for the cyclic Fourier subroutine only at power-of-two moduli."
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_positive_matrix",
+      "note": "Positive-phase Fourier program at power-of-two moduli with a register relabeling."
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.QuditTeleport.TeleportCore.applyGate_zmodQFTGate",
+      "note": "Action of the cyclic Fourier matrix on ZMod amplitudes, without gate synthesis."
     }
   ],
   "title": "Quantum Algorithms for Variants of Average-Case Lattice Problems via Filtering",

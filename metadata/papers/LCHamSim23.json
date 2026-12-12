@@ -333,7 +333,7 @@
       "target": "论文的线路级成果：Eq (5) 的 prepared LCU/振幅放大词（SELECT/B/prepare/反射/mark 与精确计数）、时间依赖与非齐次统一 compile 的真实线路与 conditional output、interaction-picture 两因子分解 e^{-i(H+kL)t}=e^{-ikLt}T e^{-i∫H_I}，以及 Theorem 9 的 Hadamard 读出（受控块编码 + 两个固定 Hadamard 的有符号 Born 差恢复块矩阵元实部）。"
     },
     "math": {
-      "boundary": "已证：静态与时间依赖的精确 Cauchy 表示（连续有限矩阵、逐点 PSD L、Hermitian H、s≤t）；ordered forced solution 的 Duhamel 唯一性、导数与范数界；连续双积分表示；左网格 k-quadrature 的显式 2/(πK)+(2K/N)(2/π+∫‖L‖) 误差；k-trapezoid 的二阶误差；以及非齐次 unified raw vector 在显式前提下的 conditional density trace error≤4ε/τ。未证：Theorem 9 的幅度估计与传播子联合预算、Theorem 2/3 的端到端 ε-近似/Ω(1) flag、Lemma 4/5 作为独立主值命题，以及 Ω(q) 最优性下界（目前只有条件性密度误差，缺未知 norm 策略）。",
+      "boundary": "已证时变连续有限矩阵在 L 半正定、H 厄米下的 LCHS 恒等式，Duhamel 表示、混合可观测量积分及部分求积界。给定解范数下界 τ > 0 和 ε ≤ τ/2，齐次窗口可达加权成功率 ≥ 1/8，正概率分支的密度迹范数误差 ≤ 4ε/τ。非齐次梯形版本另需统一线性组合的原始向量误差 ≤ ε 及源项制备前提。尚缺从定理 2、3 的输入、传播子实现和误差分配导出完整的带标志制备保证，定理 9 的联合采样与幅度估计也未闭合。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -382,13 +382,37 @@
           "file": "Qatlib/Concepts/LchsSimulation/KTrapezoid/HomogeneousKTrapezoidQuadratureLine.lean",
           "fqn": "Qatlib.Concepts.LchsSimulation.KTrapezoid.homogeneousKTrapezoidQuadrature",
           "note": "k-trapezoid 真实误差 2/(πK)+(2K)³/(12M²)•(2(1+∫‖L‖+(∫‖L‖)²)/π)，对应 S19–S21；不含 source 二维项。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/LchsSimulation/WindowLchs/TimeDependentLCHSWindow.lean",
+          "fqn": "Qatlib.Concepts.LchsSimulation.WindowLchs.time_dependent_lchs_window_success",
+          "note": "给定 τ 与积分控制量，显式时变齐次窗口的实际加权标记成功率至少 1/8。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/LchsSimulation/WindowLchs/TimeDependentLCHSWindow.lean",
+          "fqn": "Qatlib.Concepts.LchsSimulation.WindowLchs.time_dependent_lchs_window_actual_conditional_output",
+          "note": "使用相同窗口参数，实际编译输出的正概率分支满足迹范数误差 ≤ 4ε/τ。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/LchsSimulation/TrapPrepared/InhomTrapWindowSuccessAndBudgetLine.lean",
+          "fqn": "Qatlib.Concepts.LchsSimulation.TrapPrepared.inhomogeneousTrapezoidWindowSuccessAndBudget",
+          "note": "在输入制备、解范数下界 τ、原始向量误差 ≤ ε ≤ τ/2 等条件下，非齐次梯形窗口的加权成功率 ≥ 1/8，输入与 SELECT 每个标号各 ≤ 2m+1。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/LchsSimulation/TrapPrepared/InhomTrapPreparedSolutionLine.lean",
+          "fqn": "Qatlib.Concepts.LchsSimulation.TrapPrepared.inhomogeneousTrapezoidPreparedSolution",
+          "note": "在原始向量误差界等前提下，非齐次梯形线路的正概率分支满足迹范数误差 ≤ 4ε/τ。"
         }
       ],
-      "rank": "B",
+      "rank": "C",
       "target": "固定 arXiv:2303.01029v2 的数学目标：Theorem 1（Eq (2)）对 A(t)=L(t)+iH(t)、L(t)⪰0 的精确 LCHS 恒等式；Supplement Lemma 4/5 的 Cauchy 主值消失；Eq (5)/(7) 的求积与 Duhamel 表示；Eq (6) 的 hybrid observable 双 Cauchy 积分；Theorem 2/3 的 ε-近似与 Ω(1) 成功概率；Theorem 9 的 Hadamard/Monte Carlo 估计；Lemma 11/13/14 的 block-encoding 语义。"
     },
     "resource": {
-      "boundary": "已证：实际 compiled word 的精确 QueryCount=k、inputF/inputB、selectF/selectB、coefF/coefB 计数与 word length=10k+4；窗口每标号 input 与 SELECT 各≤2m+1；静态/时间依赖窗口 m≤2α/τ+1 与 m≤4q+1；非齐次 trapezoid 的 m≤8q+1；trapezoid K/M schedule 的显式 ceil√；每个离散实部样本计一个受控块编码与两个固定 Hadamard。未证：O_L/O_H 与 O_prep/O_b 的 source-level 查询计数、ancilla qubit 数与额外单量子比特门数、Theorem 9 使用幅度估计的 (S35)–(S36) 样本与查询界；因此只有宏级访问账本，不能记 B。",
+      "boundary": "静态展开词中正反向 input 和 SELECT 各为 k+1、k，正反向系数制备各为 2k+1，标记查询 k 次，词长 10k+4。时变和非齐次窗口给出每标号输入与 SELECT 各 ≤ 2m+1 的界。实部读出每次用一个受控块查询与两个 Hadamard，独立样本有集中界。尚缺从上述宏操作到定理 2 的 H、L、初态与源项预言机访问、辅助位及基本门的换算，也缺定理 9 的 (S35)–(S36) 联合预算。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -406,7 +430,7 @@
           "coverage": "partial_support",
           "file": "Qatlib/Concepts/LchsSimulation/WindowLchs/TimeDependentLCHSWindow.lean",
           "fqn": "Qatlib.Concepts.LchsSimulation.WindowLchs.time_dependent_lchs_window_actual_access_ledger",
-          "note": "宏级访问账本：每标号 QueryCount=k、input/select/coef 精确计数与 word length=10k+4，且每标号 input 与 SELECT 各≤2m+1；不含基本门、ancilla 或 source oracle。"
+          "note": "时变齐次窗口逐标号的标记、input、SELECT 及词长计数。系数制备的正反向次数见静态展开词定理。"
         },
         {
           "coverage": "partial_support",
@@ -425,6 +449,24 @@
           "file": "Qatlib/Concepts/LchsSimulation/WindowLchs/TimeDependentLCHSWindowConsumers.lean",
           "fqn": "Qatlib.Concepts.LchsSimulation.WindowLchs.time_dependent_lchs_window_optimal_preparation_cost",
           "note": "已知 ‖u(T)‖ 时的制备窗口上界 m≤4q+1（q=1/‖v‖）；不含 Γ_p/T/ε 主复杂度、未知 norm 策略或 Ω(q) 下界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/LchsSimulation/StaticLchs/StaticNoncommutingLCHS.lean",
+          "fqn": "Qatlib.Concepts.LchsSimulation.StaticLchs.static_lchs_actual_expanded_prepare_select_amplification",
+          "note": "宏级 prepared LCU/AA 词与 preparedAACircuit 逐步等价，给出 SELECT/B/prepare/反射/mark 的精确计数、QueryCount=k、word length=10k+4；不含基本门或 source oracle 合成。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/LchsSimulation/TrapPrepared/InhomTrapWindowSuccessAndBudgetLine.lean",
+          "fqn": "Qatlib.Concepts.LchsSimulation.TrapPrepared.inhomogeneousTrapezoidWindowSuccessAndBudget",
+          "note": "在输入制备、解范数下界 τ、原始向量误差 ≤ ε ≤ τ/2 等条件下，非齐次梯形窗口的加权成功率 ≥ 1/8，输入与 SELECT 每个标号各 ≤ 2m+1。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/LchsSimulation/TrapPrepared/InhomTrapOptimalPreparationCostLine.lean",
+          "fqn": "Qatlib.Concepts.LchsSimulation.TrapPrepared.inhomogeneousTrapezoidOptimalPreparationCost",
+          "note": "非齐次 trapezoid 制备窗口 m≤8q+1（q=(1+∫‖b‖)/τ），显式 Mt=ceil√(...) 与误差≤ε 前提；不含主查询率。"
         }
       ],
       "rank": "C",
@@ -432,7 +474,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

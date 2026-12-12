@@ -569,92 +569,111 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Only pointwise BigOAt/BigOmegaAt predicates are available: bigOAt_add composes them, and lemma17_width_lower_bound/lemma17_rounded_rounds_lower_bound derive BigOmegaAt (Rw/epsilon) sqrt(l/(kL)) from the iteration-count arithmetic. There is no uniform-in-parameter family asymptotic, no Otilde bookkeeping of log factors, no composition of the T-iteration sum with per-iteration costs, and no Lean statement of Theorem 1, Lemma 34, Theorem 40/43, Theorem 29 or Corollary 30. The dimension has only partial supporting results.",
+      "boundary": "在 p≥p_min>0、0<μ≤1 时，相对估计的网格大小 M≤16π/(μ√p_min)+1，正逆访问线性依赖 M。给定支撑与轮数不等式，可导出 Lemma 17 的逐点宽度界。尚缺从实际输出支撑推导前提、真实总成本及完整下界族。",
       "covered_by": [
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/QSDPsolver17/MainResults/CostArithmetic.lean",
-          "fqn": "Qatlib.Papers.QSDPsolver17.MainResults.bigOAt_add",
-          "note": "Additivity of the pointwise BigOAt predicate, a basic composition rule only."
+          "file": "Qatlib/Concepts/AEMeanReadout/LocalAEBackend/AmplitudeReadoutRefinedDefs.lean",
+          "fqn": "Qatlib.Concepts.AEMeanReadout.LocalAEBackend.AmplitudeReadoutRefined.nextRelative_budget"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/AEMeanReadout/LocalAEBackend/AmplitudeReadoutRefinedDefs.lean",
+          "fqn": "Qatlib.Concepts.AEMeanReadout.LocalAEBackend.AmplitudeReadoutRefined.nextRelative_access_counts"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/AEMeanReadout/LocalAEBackend/AmplitudeReadoutRefinedDefs.lean",
+          "fqn": "Qatlib.Concepts.AEMeanReadout.LocalAEBackend.AmplitudeReadoutRefined.nextRelative_success"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/QSDPsolver17/MainResults/CostArithmetic.lean",
-          "fqn": "Qatlib.Papers.QSDPsolver17.MainResults.lemma17_width_lower_bound",
-          "note": "Formalizes the arithmetic step of Lemma 17, concluding BigOmegaAt (R*w/epsilon) sqrt(l/(k*L)) under T = 9 w^2 R^2 L / epsilon^2 and l <= k T + 1."
+          "fqn": "Qatlib.Papers.QSDPsolver17.MainResults.lemma17_rounded_rounds_lower_bound"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSDPsolver17/MainResults/CostArithmetic.lean",
+          "fqn": "Qatlib.Papers.QSDPsolver17.MainResults.lemma17_width_lower_bound"
         }
       ],
-      "rank": "C-",
-      "target": "The paper's asymptotic complexity statements: Theorem 1's Otilde(sqrt(nm) s^2 (Rr/epsilon)^8) queries and same-order gates; the LP specialization Otilde(sqrt(mn)(Rr/epsilon)^5); the classical instantiation Otilde(nm s^4 (Rr/epsilon)^7 + n s^2 (Rr/epsilon)^4); the trace-estimation and Hamiltonian-simulation costs of Lemma 34, Theorem 40, Corollary 42, Theorem 43 and Lemma 50; and the lower bounds of Lemma 17 (Rw/epsilon = Omega(sqrt(l/(k ln n)))), Theorem 24, Theorem 29 (Omega(sqrt(n) m^{3/2})) and Corollary 30 (Omega(sqrt(max{n,m})(min{n,m})^{3/2}))."
+      "rank": "C",
+      "target": "核对 SDP 的 Õ(√(nm) s²(Rr/ε)^8) 和 LP 的 Õ(√(nm)(Rr/ε)^5) 查询与门界、模拟和经典成本、宽度及查询下界。"
     },
     "circuit": {
-      "boundary": "No circuit semantics are formalized: there is no register, unitary, measurement or composition model, and the available interfaces (FlagCircuit/ProbabilityCircuit, GibbsPreparation) only record probability/query/gate fields without linking them to execution. DiagonalFlag.lean proves algebraic weight bounds and average identities used by Lemma 11, but neither builds the flag circuit nor proves its output state. No amplitude-estimation, Hamiltonian-simulation or Gibbs-preparation circuit is stated or verified, so this dimension has not been started.",
-      "rank": "D",
-      "target": "Circuit-level constructions: amplitude estimation for Tr(A rho) (Lemma 9/Corollary 10); the one-query diagonal flag circuit (Lemma 11); the block encoding/purification Utilde_{A,H} acting on the maximally entangled state (Lemma 13); the two-sparse oracle (Lemma 16); LCU and controlled Hamiltonian simulation (Lemma 39, Theorem 40, Corollary 42, Theorem 43); purified Gibbs preparation (Lemma 44); and phase estimation combined with generalized minimum finding (Lemma 50)."
-    },
-    "math": {
-      "boundary": "Formalized as reusable lemmas: the corrected Lemma 6 inclusion with c' = ctilde - (r+1)theta (lemma6_shifted_polytope, with trace_slack_normalized supplying the trace identity), the Lemma 7 and Corollary 8 ratio bounds including the matrix-exponential bridge (ratio_error, cor8_trace_ratio, gibbs_trace_ratio_error), the Lemma 45 recurrence/derivative/series bounds, the first-hit distribution of Lemma 47, the scaleRhs normalization of Lemma 53 (traceBound 1, dualL1Bound r, epsilon/R implication) together with Lemmas 54-55, and Lemma 11's diagonal-flag weight bounds. Still absent: convergence of Meta-Algorithm 1 and Theorem 1 itself (width bound, averaging, binary search), Lemma 9/Corollary 10 amplitude estimation, Lemma 13/15/16 oracle correctness, and the Section 3-4 lower-bound theorems (19/24/29/30). Only the supporting mathematical layer is closed, so the dimension stays at C+.",
+      "boundary": "给定制备酉和被标记子空间，已有振幅估计线路、清洁标志与测量律。以全零初态和首位为零的事件对应 Lemma 9。Lemma 11 的标志权重只证理想角公式，尚缺有限精度角寄存器、逐位受控旋转、一般迹预言机及整套制备和查找。",
       "covered_by": [
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/QSDPsolver17/MainResults/ShiftedPolytope.lean",
-          "fqn": "Qatlib.Papers.QSDPsolver17.MainResults.lemma6_shifted_polytope",
-          "note": "Proves both inclusions of Lemma 6 for the shifted objective c' = ctilde - (r+1)theta; trace_slack_normalized provides the underlying trace-slack identity."
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/QSDPsolver17/MainResults/UpperBound/RatioError.lean",
-          "fqn": "Qatlib.Papers.QSDPsolver17.MainResults.UpperBound.ratio_error",
-          "note": "Exact scalar form of Lemma 7 with hypotheses |alpha - alphat| <= alpha*theta/3 and |Z - Zt| <= Z*theta/3."
-        },
-        {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/QSDPsolver17/MainResults/UpperBound/RatioError.lean",
-          "fqn": "Qatlib.Papers.QSDPsolver17.MainResults.UpperBound.cor8_trace_ratio",
-          "note": "Corollary 8 matrix ratio bound, taking |W| <= Z as an explicit hypothesis; cor8_scalar gives the scalar variant."
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/QSDPsolver17/MainResults/GibbsTraceRatio.lean",
-          "fqn": "Qatlib.Papers.QSDPsolver17.MainResults.gibbs_trace_ratio_error",
-          "note": "Instantiates Corollary 8 with W = exp(-H), connecting the scalar ratio estimate to the actual matrix exponential."
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/QSDPsolver17/MainResults/HamiltonianSimulation/ExpDeriv.lean",
-          "fqn": "Qatlib.Papers.QSDPsolver17.MainResults.HamiltonianSimulation.lemma45_series_bound",
-          "note": "Lemma 45 equation (23); the recurrence (21) and derivative bound (22) are also proved in the same module."
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/PreparedAmplitudeEstimation.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.prepared_ae_expanded_access_and_output"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/QSDPsolver17/MainResults/FirstHit.lean",
-          "fqn": "Qatlib.Papers.QSDPsolver17.MainResults.lemma47_first_hit",
-          "note": "Verifies the directly defined first-hit distribution and total mass one, but does not model the conditional resampling of Meta-Algorithm 2."
+          "file": "Qatlib/Concepts/AEMeanReadout/LocalAEBackend/AmplitudeReadoutRefinedDefs.lean",
+          "fqn": "Qatlib.Concepts.AEMeanReadout.LocalAEBackend.AmplitudeReadoutRefined.nextRelative_success"
+        }
+      ],
+      "rank": "C",
+      "target": "验证相对振幅估计、对角及一般迹标志、稀疏查询、受控模拟、纯化 Gibbs 态和最小值查找。"
+    },
+    "math": {
+      "boundary": "已证带 c′=c̃−(r+1)θ 的多面体夹逼、Gibbs 迹比误差、对角标志的理想权重和部分精度归约。正下界的振幅估计有 8/π² 成功质量。尚缺真实迹估计到对偶迭代的闭合、一般稀疏情形、最小值查找与完整下界。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSDPsolver17/MainResults/ShiftedPolytope.lean",
+          "fqn": "Qatlib.Papers.QSDPsolver17.MainResults.lemma6_shifted_polytope"
         },
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/QSDPsolver17/MainResults/RhsNormalization.lean",
-          "fqn": "Qatlib.Papers.QSDPsolver17.MainResults.lemma53_rhs_normalization",
-          "note": "scaleRhs yields traceBound 1, dualL1Bound r and the epsilon/R to epsilon implication of Lemma 53; Lemma 54-55 have parallel scaleSdp versions."
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSDPsolver17/MainResults/GibbsTraceRatio.lean",
+          "fqn": "Qatlib.Papers.QSDPsolver17.MainResults.gibbs_trace_ratio_error"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/QSDPsolver17/MainResults/DiagonalFlag.lean",
-          "fqn": "Qatlib.Papers.QSDPsolver17.MainResults.lemma11_diagonal_flag_exact",
-          "note": "Algebraic diagonal-flag weight identity plus bounds in diagonalFlagWeight_bounds; the one-query flag circuit itself is not formalized."
+          "fqn": "Qatlib.Papers.QSDPsolver17.MainResults.lemma11_diagonal_flag_exact"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSDPsolver17/MainResults/RhsNormalization.lean",
+          "fqn": "Qatlib.Papers.QSDPsolver17.MainResults.lemma53_rhs_normalization"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/AEMeanReadout/LocalAEBackend/AmplitudeReadoutRefinedDefs.lean",
+          "fqn": "Qatlib.Concepts.AEMeanReadout.LocalAEBackend.AmplitudeReadoutRefined.nextRelative_success"
         }
       ],
-      "rank": "C+",
-      "target": "The paper's main correctness chain: Lemma 6's two-sided approximation of the SDP polytope from theta-approximate objective values, Lemma 7 and Corollary 8's estimation of the Gibbs trace ratio, and ultimately Theorem 1, where Meta-Algorithm 1 (Arora-Kale matrix multiplicative weights with the Section 2.2 trace estimator, the Section 2.3 two-sparse oracle and a binary search over OPT) outputs a dual-feasible y that is epsilon-optimal with high probability. Supporting lemmas include Lemma 11 (diagonal flag), Lemma 45 (smooth-function series), Lemma 47 (generalized minimum finding) and Lemmas 53-55 (parameter normalization)."
+      "rank": "C",
+      "target": "核对归一化迹估计、近似多面体分离、宽度及精度归约，最终得到高概率 ε 近优对偶解。"
     },
     "resource": {
-      "boundary": "Resource fields are annotations only: PrecisionSolver.cost is monotone in r and MinimumFindingCost.expectedUses is nonnegative, but no theorem ties a cost field to an executed circuit, and the QueryGap/MergeGap counterexamples (majority_counterexample, lp_counterexample, sum_counterexample, merge_counterexample) show that the annotation interfaces admit zero-query exact behaviour. There is no gate/query/ancilla counting theorem, no T-fold iteration sum, and no link from the Theorem 40/43 costs to Theorem 1. Only isolated cost arithmetic and interface-level negative results exist.",
-      "rank": "D+",
-      "target": "Resource accounting in the paper's units: Theorem 1's query/gate counts Otilde(sqrt(nm) s^2 (Rr/epsilon)^8), the LP count Otilde(sqrt(mn)(Rr/epsilon)^5), Lemma 11's one query and O(log^{O(1)}(1/mu)+log n) gates, the Corollary 12/14 and Lemma 13/16 counts, the sample complexities of Lemmas 31-34, the query/gate formulas of Theorem 40/Corollary 42/Theorem 43 and Lemma 50, and Lemma 56's log(1/epsilon) solver calls with the sum-over-subsets bound."
+      "boundary": "在 M 点振幅估计中，访问词有 M 次正向和 M−1 次逆向访问，另有 M−1 次标记查询与 5(M−1)+3 个宏门。M 的相对精度上界已证。尚缺 q 位基本门分解、对角 A 和 H 的实际单次查询、模拟及各轮累计费用。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/AEMeanReadout/LocalAEBackend/AmplitudeReadoutRefinedDefs.lean",
+          "fqn": "Qatlib.Concepts.AEMeanReadout.LocalAEBackend.AmplitudeReadoutRefined.nextRelative_access_counts"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/AEMeanReadout/LocalAEBackend/AmplitudeReadoutRefinedDefs.lean",
+          "fqn": "Qatlib.Concepts.AEMeanReadout.LocalAEBackend.AmplitudeReadoutRefined.nextRelative_budget"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/PreparedAmplitudeEstimation.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.prepared_ae_expanded_access_and_output"
+        }
+      ],
+      "rank": "C",
+      "target": "在 Lemma 9 计 U 和 U⁻¹ 次数与 q 位上的门费，在 Lemma 11 分开计 A、H 查询和其他门，并核对模拟、采样、精度递减及求解器总用量。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -1380,6 +1399,34 @@
       "claims": [],
       "fqn": "Qatlib.Papers.QSDPsolver17.MainResults.trace_slack_normalized",
       "supplemental": "s033"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.AEMeanReadout.LocalAEBackend.AmplitudeReadoutRefined.nextRelative_success",
+      "note": "取首位零为成功集合，p_min>0 时相对误差 μ 的成功质量至少 8/π²。"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.AEMeanReadout.LocalAEBackend.AmplitudeReadoutRefined.nextRelative_budget",
+      "note": "正下界下的相对精度网格预算。"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.AEMeanReadout.LocalAEBackend.AmplitudeReadoutRefined.nextRelative_access_counts",
+      "note": "区分制备酉正逆访问、标记查询和宏门。"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.prepared_ae_expanded_access_and_output",
+      "note": "实现给定制备酉的振幅估计及测量分布，未计基本门。"
     }
   ],
   "title": "Quantum SDP-Solvers: Better upper and lower bounds",

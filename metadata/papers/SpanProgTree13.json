@@ -115,14 +115,54 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "没有任何 O/Ω/Õ 的 Lean 陈述，没有查询模型、规模变量 n 或渐近记号的定义；只有抽象 span program 与有限根链组合恒等式，无法表达查询或时间上界。",
-      "rank": "D",
-      "target": "Theorem 1/3/4：n 为 G 的顶点数，O(n) 查询复杂度（由 Ω(n) 下界最优），Õ(n) 时间复杂度。"
+      "boundary": "给定谱分解，零相位检测以常数倍 max(1,⌈1/Θ⌉)·(⌈log(2/min(1,δ))⌉+1) 次调用达到误差 δ，给出了 §4 内层反射的逆间隔依赖。这只是内层费用。仍缺 −U(A,B) 的实际间隔 Θ、两反射的局部门实现和由正确见证推出的 W=O(n)。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/GramQueryCore/LowerBoundTools/PhaseDetectionQuan.lean",
+          "fqn": "Qatlib.Concepts.GramQueryCore.LowerBoundTools.phaseDetection",
+          "note": "§4 中对移相后酉的近似零相位反射，调用次数依赖相位间隔与误差。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpectralFilter/PhaseReadout/CountedPhaseReflection.lean",
+          "fqn": "Qatlib.Concepts.SpectralFilter.PhaseReadout.phase_reflection_actual_queries_and_macros",
+          "note": "内层反射的受控查询、逆查询和宏门。"
+        }
+      ],
+      "rank": "C-",
+      "target": "固定树邻接矩阵模型中，以 O(n) 查询及 Õ(n) 时间区分含子图与不含 minor，核对近线性时间的反射成本。"
     },
     "circuit": {
-      "boundary": "模块中没有反射算子、量子游走 U(A,B)、因子分解 V=√(4n)A†B、门词或寄存器过程，没有任何线路语义声明。",
-      "rank": "D",
-      "target": "Lemma 5/6：Ref_A 与 Ref_B 的 polylog(n) 门实现，以及 Theorem 4 中 U(A,B)=Ref_B·Ref_A 的相位估计实现。"
+      "boundary": "对给定受控酉的估相、零标签反射和反算已有实际门词。本征相位为零时保持原态，其余方向误差由估相核的 k 次幂控制。以 −U(A,B) 把 −1 移至 +1。仍缺树的 A、B 等距分解、受控负号、B 的嵌入、Ref_A、Ref_B 与外层判决。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpectralFilter/PhaseReadout/CountedPhaseReflection.lean",
+          "fqn": "Qatlib.Concepts.SpectralFilter.PhaseReadout.phase_reflection_actual_eigenstate_error",
+          "note": "内层反射在各本征态上的作用及误差。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpectralFilter/PhaseReadout/CountedPhaseReflection.lean",
+          "fqn": "Qatlib.Concepts.SpectralFilter.PhaseReadout.phase_detection_zero_label_gap_bound",
+          "note": "圆周相位间隔给出零标签泄漏上界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/GramQueryCore/LowerBoundTools/PhaseDetectionQuan.lean",
+          "fqn": "Qatlib.Concepts.GramQueryCore.LowerBoundTools.phaseDetection",
+          "note": "§4 中对移相后酉的近似零相位反射，调用次数依赖相位间隔与误差。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpectralReadout/OffGridPhaseReadout.lean",
+          "fqn": "Qatlib.Concepts.SpectralReadout.OffGridPhaseReadout.counted_offgrid_qpe_clean_flag",
+          "note": "对给定受控外层步算子的一次相位估计。"
+        }
+      ],
+      "rank": "C",
+      "target": "构造 Ref_B·Ref_A，在 −1 特征子空间上实现反射，并组合 RΛ、Rₓ 与外层相位估计。"
     },
     "math": {
       "boundary": "Lean 只覆盖正例的一半：CorrectEmbedding 的 color-coding 定义，加上 sum_root/sum_leaf/sum_edge/sum_inp 给出的目标向量见证分解，证明 program 接受 avail（lemma1_accepts）且正见证规模不超过 numEdges。但叶谓词退化（IsLeaf v ↔ v = root），leafSet/vleaf/leafInter/avail 都不是原文叶块，故 lemma1_positive 不能计为 Lemma 1。负例（Lemma 2）、Claim 1/2/3 的结构分解、Lemma 3 的谱引理与 Lemma 4 的 Ω(1) 谱隙均无 Lean 陈述；Theorem 1/3/4 本身只是被部分构件触及，未被形式化。",
@@ -147,13 +187,27 @@
       "target": "Theorem 1/3 的子图/非 minor 判定：对任意树 T，在邻接矩阵查询模型下判定 n 顶点图 G 含 T 子图还是不含 T minor；配套 Lemma 1/2 的正、负见证规模，Claim 2/3 的 excluded-minor 结构分解，以及 Lemma 4 的 Ω(1) 谱隙。"
     },
     "resource": {
-      "boundary": "无查询计数、无门数账本、无 oracle 接口或基本门费用模型，也没有可执行的检测程序可供计费。",
-      "rank": "D",
-      "target": "按原文单位记账：对邻接矩阵恰好 O(n) 次查询、Õ(n) 量子门时间，并与 Ω(n) 下界共同给出最优性。"
+      "boundary": "M≥2、k 轮的内层相位反射有 2k(M−1) 次受控查询或逆查询和 4k(M−1)+4k+1 个宏门，外层单次 M 档估相有 M−1 次受控调用。计数止于这两层子程序。未把步算子展开成邻接访问和基本门，亦未从见证和误差预算确定总次数。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpectralFilter/PhaseReadout/CountedPhaseReflection.lean",
+          "fqn": "Qatlib.Concepts.SpectralFilter.PhaseReadout.phase_reflection_actual_queries_and_macros",
+          "note": "内层反射的受控查询、逆查询和宏门。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpectralReadout/OffGridPhaseReadout.lean",
+          "fqn": "Qatlib.Concepts.SpectralReadout.OffGridPhaseReadout.counted_offgrid_qpe_clean_flag",
+          "note": "对给定受控外层步算子的一次相位估计。"
+        }
+      ],
+      "rank": "C-",
+      "target": "区分外层受控 RΛRₓ 次数、内层反射消耗、邻接查询次数及基本门时间。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -592,6 +646,41 @@
       "claims": [],
       "fqn": "Qatlib.Papers.SpanProgTree13.MainResults.vleaf_subset_parent",
       "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c016"
+      ],
+      "fqn": "Qatlib.Concepts.GramQueryCore.LowerBoundTools.phaseDetection",
+      "note": "§4 中对移相后酉的近似零相位反射，调用次数依赖相位间隔与误差。"
+    },
+    {
+      "claims": [
+        "c016"
+      ],
+      "fqn": "Qatlib.Concepts.SpectralFilter.PhaseReadout.phase_reflection_actual_queries_and_macros",
+      "note": "内层反射的受控查询、逆查询和宏门。"
+    },
+    {
+      "claims": [
+        "c016"
+      ],
+      "fqn": "Qatlib.Concepts.SpectralFilter.PhaseReadout.phase_reflection_actual_eigenstate_error",
+      "note": "内层反射在各本征态上的作用及误差。"
+    },
+    {
+      "claims": [
+        "c016"
+      ],
+      "fqn": "Qatlib.Concepts.SpectralFilter.PhaseReadout.phase_detection_zero_label_gap_bound",
+      "note": "圆周相位间隔给出零标签泄漏上界。"
+    },
+    {
+      "claims": [
+        "c016"
+      ],
+      "fqn": "Qatlib.Concepts.SpectralReadout.OffGridPhaseReadout.counted_offgrid_qpe_clean_flag",
+      "note": "对给定受控外层步算子的一次相位估计。"
     }
   ],
   "title": "Span-program-based quantum algorithm for tree detection",
