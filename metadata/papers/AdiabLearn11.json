@@ -206,7 +206,7 @@
       "target": "训练与测试的绝热哈密顿量构造：弱分类器分数编码为至多二局部 Pauli Z 项（含乘积辅助位与惩罚项），共享辅助位罚项的唯一性与严格降能，以及计算基上的 ±1 本征值。"
     },
     "math": {
-      "boundary": "已形式化配对计分下的完美/ε-完美结论与 Condition 2→3 的覆盖引理；但式 (41) 的二元并集去重权重需要额外的逐点桥接假设，源文该版本在重复索引下有反例。训练 QUBO 的有限温输出、真实终态采样与端到端优化尚未闭合。",
+      "boundary": "已证配对计分的完美及 ε-完美结论。对式 (41) 的二元并集权重，定理 1–3 的对应结论分别要求逐点计分等式，定理 2 还需计入独立分类器。重复索引下无条件版本有反例。修正后的局部评分和罚项已证，尚缺完整训练目标、有限温输出及真实终态采样。",
       "covered_by": [
         {
           "coverage": "full",
@@ -243,6 +243,24 @@
           "file": "Qatlib/Papers/AdiabLearn11/PairVoting/SourceAudit.lean",
           "fqn": "Qatlib.Papers.AdiabLearn11.PairVoting.SourceAudit.binaryFailure",
           "note": "有限反例：满足 Condition 1–3 且左右索引分离时，二元去重投票仍出错。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AdiabLearn11/PairVoting/SourceMainResults.lean",
+          "fqn": "Qatlib.Papers.AdiabLearn11.PairVoting.theorem1_perfect",
+          "note": "在 Condition 1–3 和逐点计分桥接条件下推出 Perfect。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AdiabLearn11/PairVoting/SourceMainResults.lean",
+          "fqn": "Qatlib.Papers.AdiabLearn11.PairVoting.theorem2_perfect",
+          "note": "使用 Condition 3a 和包含额外分类器的逐点计分等式。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AdiabLearn11/PairVoting/SourceMainResults.lean",
+          "fqn": "Qatlib.Papers.AdiabLearn11.PairVoting.theorem3_epsperfect",
+          "note": "在 Condition 2a、非负误差和逐点计分等式下，总误差受各对误差之和控制。"
         }
       ],
       "rank": "C+",
@@ -281,7 +299,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -363,6 +381,60 @@
         "locator": "§V.E p.14, conversion sentence before Eq. (78)"
       },
       "summary": "转换句把布尔位与自旋位写为 x=2x′−1，与随后给出的 Z 基态特征值不相容。"
+    },
+    {
+      "assessment": {
+        "basis": "如第 0 行要求输出为 0，取 z=0 则 −Z 的值为 −1，正确评分应为 +1。按原表编码穷尽所有合法输入，发生不符的行号恰为 0、2、4、6、9、11、13、15。",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c012"
+      ],
+      "classification": "counterexample",
+      "id": "e006",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/AdiabLearn11/PenaltyGadgets/ClassifierTable.lean",
+          "fqn": "Qatlib.Papers.AdiabLearn11.PenaltyGadgets.printed_score_mismatch_iff"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1109.0325v1"
+        ],
+        "locator": "§V.E, p. 14, Table I, implementation column and Eq. (78)"
+      },
+      "summary": "按式 (78) 的 Z 本征值约定，表 I 有八行在合法辅助位上未实现所列真值评分。"
+    },
+    {
+      "assessment": {
+        "basis": "取两个输入及辅助位为 (1,0,0)，式 (79) 的布尔罚值为 0。按 Z=(−1)^x 代入印式 (81) 得 1。相应一次项应为 (Z₁+Z₂)/4−Zₐ/2。",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c013"
+      ],
+      "classification": "counterexample",
+      "id": "e007",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/AdiabLearn11/PenaltyGadgets/ProductPenalty.lean",
+          "fqn": "Qatlib.Papers.AdiabLearn11.PenaltyGadgets.printed_penalty_on_valid_assignment"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/1109.0325v1"
+        ],
+        "locator": "§V.E, p. 15, Eqs. (79)–(81) with Eq. (78)"
+      },
+      "summary": "式 (81) 的三个一次项符号使合法乘积辅助位也可能受到惩罚。"
     }
   ],
   "id": "AdiabLearn11",

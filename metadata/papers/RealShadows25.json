@@ -62,9 +62,9 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No asymptotic or sample-complexity statement is formalized; the library contains only exact finite-dimensional channel and visible-space algebra, so none of the limiting statements has a Lean counterpart yet.",
+      "boundary": "The existing frame and range identities do not give the required variances or their conversion into copy complexity. The shared three-axis bound uses a different sampling law. The adaptive lower-bound argument is missing.",
       "rank": "D",
-      "target": "Large-d and large-k asymptotics of real shadows: the factor-of-two variance reduction for global real shadows (Eq. (16)), the 2^k and 3^k weight-k variance bounds of Corollaries 4-5, and the Omega(2^k/eps^2) adaptive single-copy lower bound for I/X/Z Pauli strings."
+      "target": "Derive the copy-complexity improvements from (1) for real orthogonal shadows, including local I/X/Z strings and k-local operators. For k=O(log n), prove the Ω(2^k/ε²) lower bound at constant success for estimating all such strings with possibly adaptive single-copy measurements."
     },
     "circuit": {
       "boundary": "Only the single-qubit frame identity is formalized; the n-fold tensor-product average channel, the per-site snapshot expression, and protocol-level sampling of orthogonal gates and outcomes are not covered, and no implemented circuit or gate-decomposition result is present.",
@@ -79,60 +79,74 @@
       "target": "Real shadow protocols run orthogonal (real Clifford) evolution from Cl_n cap O(d) or (Cl_1 cap O(2))^n with a product real basis, yielding the local measurement channel that projects onto span{I,X,Z} per wire and then applies 1/2 local depolarization, with snapshot 2 U^dagger |b><b| U - I/2."
     },
     "math": {
-      "boundary": "Only the frame and visible-space algebra is formalized: the rank-one third moment contractions, the Prop. 2 variance formula, and the arbitrary-reality basis channel and selective inverse of Prop. 6 (Eqs. (23)-(26)) are not covered, so the qubit story is complete but the general-d variance theory is not.",
+      "boundary": "For the specified formula orthChannel, the symmetric range, explicit preimage and dimension d(d+1)/2 are proved. The measured single-qubit X/Z frame realizes the formula. The arbitrary-dimensional ensemble average, third moments, local tensor law, variance estimates and general-basis inverse remain open.",
       "covered_by": [
         {
           "coverage": "partial_support",
+          "file": "Qatlib/Papers/RealShadows25/VisibleSpace.lean",
           "fqn": "Qatlib.Papers.RealShadows25.VisibleSpace.visible_law",
-          "note": "Packages the visible-space law for the orthogonal channel that the paper states right after Eq. (15)."
-        },
-        {
-          "coverage": "full",
-          "fqn": "Qatlib.Papers.RealShadows25.VisibleSpace.orth_channel_sym",
-          "note": "Image of the orthogonal channel lies in the symmetric matrices, matching Prop. 1, Eq. (11)."
-        },
-        {
-          "coverage": "full",
-          "fqn": "Qatlib.Papers.RealShadows25.VisibleSpace.orth_channel_range",
-          "note": "The range is exactly the symmetric matrices, i.e. the visible space of Eq. (15)."
-        },
-        {
-          "coverage": "full",
-          "fqn": "Qatlib.Papers.RealShadows25.VisibleSpace.orth_channel_preimage",
-          "note": "Explicit preimage (((d+2)/2) B - (tr B/2) 1) of a symmetric B, giving the shadow inverse on the visible space."
-        },
-        {
-          "coverage": "full",
-          "fqn": "Qatlib.Papers.RealShadows25.VisibleSpace.visible_finrank",
-          "note": "Visible dimension d(d+1)/2 for the complex symmetric space, correcting the printed antisymmetric numerator."
-        },
-        {
-          "coverage": "full",
-          "fqn": "Qatlib.Papers.RealShadows25.VisibleSpace.visible_qubit_witness",
-          "note": "d=2 witness: visible dimension 3 while the printed antisymmetric count gives 1."
-        },
-        {
-          "coverage": "full",
-          "fqn": "Qatlib.Papers.RealShadows25.VisibleSpace.real_effect_sym",
-          "note": "Rank-one real measurement effects are symmetric, the structural input to the real-basis frame computation."
+          "note": "Collects the range and rank of the given channel."
         },
         {
           "coverage": "partial_support",
+          "file": "Qatlib/Papers/RealShadows25/VisibleSpace.lean",
+          "fqn": "Qatlib.Papers.RealShadows25.VisibleSpace.orth_channel_sym",
+          "note": "The formula produces a symmetric output."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RealShadows25/VisibleSpace.lean",
+          "fqn": "Qatlib.Papers.RealShadows25.VisibleSpace.orth_channel_range",
+          "note": "Range of the given formula."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RealShadows25/VisibleSpace.lean",
+          "fqn": "Qatlib.Papers.RealShadows25.VisibleSpace.orth_channel_preimage",
+          "note": "Explicit preimage for a symmetric matrix."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RealShadows25/VisibleSpace.lean",
+          "fqn": "Qatlib.Papers.RealShadows25.VisibleSpace.visible_finrank",
+          "note": "Dimension of complex symmetric matrices, counting diagonal entries."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RealShadows25/VisibleSpace.lean",
+          "fqn": "Qatlib.Papers.RealShadows25.VisibleSpace.visible_qubit_witness",
+          "note": "Dimension three at d=2 distinguishes the printed numerator."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RealShadows25/VisibleSpace.lean",
+          "fqn": "Qatlib.Papers.RealShadows25.VisibleSpace.real_effect_sym",
+          "note": "A real rank-one effect is symmetric."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RealShadows25/VisibleSpace.lean",
           "fqn": "Qatlib.Papers.RealShadows25.VisibleSpace.skew_trace_zero",
-          "note": "Skew times symmetric has zero trace, an algebraic step used in the moment contractions of Appendix B."
+          "note": "A skew matrix pairs to zero with a symmetric effect."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/RealShadows25/VisibleSpace.lean",
+          "fqn": "Qatlib.Papers.RealShadows25.VisibleSpace.qubit_frame_eq",
+          "note": "The measured X/Z frame realizes the channel for one qubit."
         }
       ],
-      "rank": "B-",
-      "target": "The orthogonal measurement channel M(A) = ((tr A) I + A + A^T)/(d+2) and its visible space of complex symmetric operators of dimension d(d+1)/2, with range, injective preimage on the symmetric subspace, symmetry of the output, and the qubit frame identity."
+      "rank": "C",
+      "target": "Derive the global and local orthogonal measurement channels and visible spaces, the global variance of Proposition 2, the local I/X/Z bounds of Corollaries 4–5 and the general-basis channel and selective inverse of Proposition 6."
     },
     "resource": {
-      "boundary": "No resource accounting is formalized: the library records no copy counts, variance-to-sample conversions, gate counts, or runtime, so the paper's efficiency claims have no Lean support yet.",
+      "boundary": "A single-qubit frame identity has been proved. No estimation procedure with a derived copy count, simultaneous confidence bound or operational comparison of the two measurement ensembles is established. The global factor of two is conditional.",
       "rank": "D",
-      "target": "Sample-complexity gains of real shadows over unitary shadows: a constant factor of two for global schemes and an exponential-in-k factor for k-local I/X/Z observables (variance 3^k versus 4^k, 2^k versus 3^k for single Paulis), plus the matching lower bound."
+      "target": "Account for copies at a specified error and confidence via (1). Compare global schemes when the state-dependent variance terms are negligible and distinguish single I/X/Z strings (2^k versus 3^k variance bounds) from normalized k-local observables (3^k versus 4^k)."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [

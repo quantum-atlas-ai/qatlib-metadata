@@ -160,10 +160,23 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已验证范围：仓库没有任何算法、运行时间或采样复杂度的形式化；`SpectralGap`、`spectralDensity`、`bettiNumber` 都是静态谱量，`gap_square*` 与 `inverse_polynomial_gap_sq` 只是实数代数不等式。上述 poly(n) 时间与多项式空间上界一条也未证，故该维直接证明尚未开始。",
-      "covered_by": [],
-      "rank": "D",
-      "target": "原文的算法成长率：Theorem 7 声明 QBNE 在 d=O(log n)、任意 l 且 V[n] 可高效采样时由 phase estimation 加哈密顿量模拟在 poly(n) 时间求解（1/poly 加性精度）；Corollary 1 的 DQC1 版本要求 O(log n) 工作空间与 poly(n) 时间采样；Theorem 5 在 Δ_l 有 1/poly 间隙时给出 #P-完全性。规模变量为 n（或 m），方向为上界与硬度标度。"
+      "boundary": "对非负阈值 a≤b、q≥1 和 b−a≥1/q，已证平方后间隔至少 1/q²，并有幂零超荷的谱平方定理。这是 (3.16) 归约保持逆多项式精度的一步，仅支持 C-。未证具体编码保持低能子空间、局域性、计算规模或 QBNE 运行时间。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SusyCohom21/MainResults/SusyModel.lean",
+          "fqn": "Qatlib.Papers.SusyCohom21.MainResults.SusyModel.inverse_polynomial_gap_sq",
+          "note": "(3.16) 给出明确的 1/q 到 1/q² 承诺转换，未从输入规模构造 q。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SusyCohom21/MainResults/SusyModel.lean",
+          "fqn": "Qatlib.Papers.SusyCohom21.MainResults.SusyModel.hamiltonian_spectrum_square",
+          "note": "与阈值变换配套的谱平方，尚需接入费米编码。"
+        }
+      ],
+      "rank": "C-",
+      "target": "核对多项式归约所需的精度承诺保持、QBNE 的 DQC1 硬度及可采样、对数局域时的 poly(n) 时间算法。"
     },
     "circuit": {
       "boundary": "已验证范围：仓库无线路、门、寄存器或测量语义；`State ι := ι → ℂ` 与 `Matrix ι ι ℂ` 只支持线性代数陈述，`MembershipWorkspace n w` 仅是 `w ≤ n` 的谓词且未被任何线路消费。上述线路一条也未陈述，故该维直接证明尚未开始。",
@@ -172,83 +185,35 @@
       "target": "原文构造的线路：Theorem 7 把 Δ|V^l 的相位以 1/poly 精度估计并测量 0 概率的 QPE 加稀疏哈密顿量模拟线路；Corollary 1 的 DQC1 线路（O(log n) clean ancilla、受控 V、末端测第一个 qubit，含「∈ V^l ?」受控门）；Theorem 4 的 QMA 验证器线路；Theorem 3/6 归约中的 cochain complex 构造线路。"
     },
     "math": {
-      "boundary": "取 C- 的理由：有限维代数层成体系地证成了——`Supercharge` 的 Q²=0、H={Q,Q†}=QQ†+Q†Q 为 Hermitian PSD、H=(Q+Q†)²、ker H = ker(Q+Q†)、能量 = ‖(Q+Q†)ψ‖²（`SusyModel.Supercharge.hamiltonian_eq_shift_sq`、`.hamiltonian_mulVec_eq_zero_iff`、`.energy_hamiltonian_eq_normSq`），谱映射 H=B² 与 charpoly = ∏(X-λ_i²)（`SusyModel.hamiltonian_spectrum_square`），Hodge 核 ker Δ = ker d ∩ ker d† 与 β = dim ker(d+d†)（`SusyModel.hodge_kernel_characterization`、`SusyModel.bettiNumber_eq_kernelDim_shift`），以及 Eq. (3.16) 的间隙平方。但十条结果的分类内容（QMA/QMA_1/DQC1/BQP/sampTQC 成员与 #P-硬度）一条也没有证明：各 Theorem 文件的结论只是上述代数的合取，Theorem 1 的 `k` 是未被使用的参数（`4 ≤ k`），k-locality 未建模；Corollary 1 的 Lean 结论把原文的 dim(V^l)/2^n 换成 |V|^l/2^n，Corollary 2 只是各级比值的算术求和。故前置代数成立，核心分类目标完全未接，取 C-。",
+      "boundary": "已证有限维 H=(Q+Q†)²、谱平方、ker Δ=ker d∩ker d† 和全空间核维数恒等式。仅这些代数步骤支持 C-。缺分次 β_l、局域编码、验证器及实际分类。SpectralGap 要求每个归一化向量的期望能量非零时至少 1/q，强于原文的非零谱间隙。",
       "covered_by": [
         {
-          "coverage": "full",
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SusyCohom21/MainResults/SusyModel.lean",
+          "fqn": "Qatlib.Papers.SusyCohom21.MainResults.SusyModel.Supercharge.hamiltonian_eq_shift_sq",
+          "note": "幂零超荷的平方表示。"
+        },
+        {
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/SusyCohom21/MainResults/SusyModel.lean",
           "fqn": "Qatlib.Papers.SusyCohom21.MainResults.SusyModel.hamiltonian_spectrum_square",
-          "note": "`(S : Supercharge ι) : (∀ i, S.hamiltonian *ᵥ eigenvectorBasis i = (λ_i*λ_i) • eigenvectorBasis i) ∧ S.hamiltonian.charpoly = ∏ i, (X - C(λ_i*λ_i))`；谱映射 H=B² 的谱平方引理本身，完整证明。"
+          "note": "超荷关联 Hermitian 算子的谱平方。"
         },
         {
-          "coverage": "full",
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SusyCohom21/MainResults/SusyModel.lean",
+          "fqn": "Qatlib.Papers.SusyCohom21.MainResults.SusyModel.hodge_kernel_characterization",
+          "note": "Hodge 核条件。"
+        },
+        {
+          "coverage": "restricted",
           "file": "Qatlib/Papers/SusyCohom21/MainResults/SusyModel.lean",
           "fqn": "Qatlib.Papers.SusyCohom21.MainResults.SusyModel.bettiNumber_eq_kernelDim_shift",
-          "note": "`(C : GradedComplex ι) : bettiNumber C = kernelDim (C.d + C.dᴴ)`；覆盖 β_l = dim ker Δ_l 的核维数等式，但 bettiNumber 取整个空间而非第 l 分级。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/SusyCohom21/MainResults/Theorem1/SusyKLocalQMAComplete.lean",
-          "fqn": "Qatlib.Papers.SusyCohom21.MainResults.Theorem1.susy_klocal_hamiltonian_qma_complete",
-          "note": "`(k : ℕ) (_hk : 4 ≤ k) (S : Supercharge ι) : IsHermitian ∧ PosSemidef ∧ (Hψ=0 ↔ shiftψ=0) ∧ (energy = ‖shift ψ‖²) ∧ 间隙平方`；无 QMA-完全性，结论与 k 无关。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/SusyCohom21/MainResults/Proposition1/SusyKLocalInQMA.lean",
-          "fqn": "Qatlib.Papers.SusyCohom21.MainResults.Proposition1.susy_klocal_hamiltonian_in_qma",
-          "note": "`(k : ℕ) (S : Supercharge ι) (s : ℕ) (_hsparse : RowSparse s S.Q) : IsHermitian ∧ PosSemidef ∧ (能量=0 ↔ shift*ᵥψ=0) ∧ 能量=‖shift ψ‖²`；稀疏性前提未被使用，无 QMA 成员。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/SusyCohom21/MainResults/Theorem2/SusyFourLocalQMAHard.lean",
-          "fqn": "Qatlib.Papers.SusyCohom21.MainResults.Theorem2.susy_four_local_hamiltonian_qma_hard",
-          "note": "对任意 Hermitian A：`(A*A).IsHermitian ∧ (A*A).PosSemidef ∧ kernelDim (A*A) = kernelDim A ∧ charpoly = ∏(X-λ²) ∧ 间隙平方`；只有 gadget 的谱事实，无 QMA-硬度归约。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/SusyCohom21/MainResults/Theorem3/FourLocalCohomologyQMA1Hard.lean",
-          "fqn": "Qatlib.Papers.SusyCohom21.MainResults.Theorem3.four_local_cohomology_qma1_hard",
-          "note": "`(C : GradedComplex ι) : laplacian C.d = (C.d+C.dᴴ)*(C.d+C.dᴴ) ∧ (Δψ=0 ↔ dψ=0 ∧ d†ψ=0) ∧ bettiNumber C = kernelDim (C.d+C.dᴴ) ∧ 间隙平方`；无 QMA_1-硬度。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/SusyCohom21/MainResults/Theorem4/KLocalCohomologyInQMA.lean",
-          "fqn": "Qatlib.Papers.SusyCohom21.MainResults.Theorem4.klocal_cohomology_in_qma",
-          "note": "`(C : GradedComplex ι) : (laplacian C.d).IsHermitian ∧ PosSemidef ∧ (energy = ‖(C.d+C.dᴴ)*ᵥψ‖²) ∧ (energy=0 ↔ laplacian C.d *ᵥ ψ = 0)`；无 QMA 成员与验证器。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/SusyCohom21/MainResults/Theorem5/BettiNumberProblem.lean",
-          "fqn": "Qatlib.Papers.SusyCohom21.MainResults.Theorem5.betti_number_problem",
-          "note": "`(C) (q : ℕ) (hgap : SpectralGap (laplacian C.d) q) : bettiNumber C = kernelDim (C.d+C.dᴴ) ∧ Hodge 核 ∧ (∀ ψ, 0 ≤ energy) ∧ (∀ ψ, Normalized ψ → energy < 1/q → energy = 0)`；#P-硬度与 #P-完全性完全未建模。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/SusyCohom21/MainResults/Theorem6/QBNEDQC1Hard.lean",
-          "fqn": "Qatlib.Papers.SusyCohom21.MainResults.Theorem6.qbne_dqc1_hard",
-          "note": "`(S : Supercharge ι) : 谱平方 ∧ charpoly = ∏(X-λ²) ∧ 间隙平方`；DQC1-硬度、l=Θ(m) 与可采样 V[m] 均未出现。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/SusyCohom21/MainResults/Theorem7/QBNEInBQP.lean",
-          "fqn": "Qatlib.Papers.SusyCohom21.MainResults.Theorem7.qbne_in_bqp",
-          "note": "`(A) (hA : A.IsHermitian) [Nonempty ι] : (∀ b, 0 ≤ spectralDensity A hA b) ∧ (∀ b, ≤ 1) ∧ (∀ b b', b ≤ b' → mono)`；只有谱密度 N_A(b)（Eq. (5.2)）的界与单调性，无 BQP 算法。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/SusyCohom21/MainResults/Corollary1/QBNEInDQC1.lean",
-          "fqn": "Qatlib.Papers.SusyCohom21.MainResults.Corollary1.qbne_in_dqc1",
-          "note": "`(n q : ℕ) (V : Type) [Fintype V] (l w : ℕ) (hlogspace : MembershipWorkspace n w) (hV : card V = 2^n) (hratio : 1/q ≤ (card V ^ l : ℚ)/(2^n)) : 1/q ≤ (card V^l)/(card V) ∧ MembershipWorkspace n w`；把 dim(V^l) 换成基数的 l 次幂，且无 DQC1 线路。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/SusyCohom21/MainResults/Corollary2/QBNEInSampTQC.lean",
-          "fqn": "Qatlib.Papers.SusyCohom21.MainResults.Corollary2.qbne_in_samptqc",
-          "note": "`(m q : ℕ) (dim total : Fin (m+1) → ℚ) (hq : 0 < q) (h : ∀ p, 1/q ≤ dim p/total p) : (∀ p, ...) ∧ (m+1)*(1/q) ≤ ∑ p, dim p/total p`；纯算术求和，无 sampTQC 采样协议。"
+          "note": "全空间核维数，未限制等级 l。"
         }
       ],
       "rank": "C-",
-      "target": "全篇分类结论：Theorem 1（SUSY k-local Hamiltonian 对 k≥4 为 QMA-完全）、Proposition 1（对任意常数 k 在 QMA 内，且只要求 Q 稀疏时仍在 QMA）、Theorem 2（SUSY 4-local Hamiltonian 为 QMA-硬）、Theorem 3（4-local Cohomology 为 QMA_1-硬）、Theorem 4（k-local Cohomology 对 cochain complex 在 QMA 内）、Theorem 5（第 l 阶 Betti 数对 l=Ω(n) 为 #P-硬，且在 Δ_l 有 1/poly 间隙时 #P-完全）、Theorem 6（QBNE 对 d[log m]、l=Θ(m) 为 DQC1-硬）、Theorem 7（QBNE 对 d=O(log n) 在 BQP 内）、Corollary 1（DQC1 内）、Corollary 2（sampTQC 内），以及 N=2 超对称代数与 cohomology 的对应。"
+      "target": "证明超荷和 Hodge 对应，并建立局域 SUSY Hamiltonian、上同调、分次 Betti 数以及 QBNE 的复杂度分类。"
     },
     "resource": {
       "boundary": "已验证范围：无任何量子比特数、门数或样本数账本；`MembershipWorkspace n w : Prop` 只是 `w ≤ n` 的谓词，未被任何线路消费。上述预算全部未证，故该维直接证明尚未开始。",
@@ -258,7 +223,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

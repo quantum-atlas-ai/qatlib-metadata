@@ -35,10 +35,10 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Keep regularity, error scope and fixed-order regime explicit.",
+      "boundary": "No verified CFET error accumulation or tolerance-to-step-count bound is available. The numerical convergence order by itself does not count exponentials.",
       "covered_by": [],
       "rank": "D",
-      "target": "Numerical convergence order and precision/time dependence of source classical exponential-count model."
+      "target": "At fixed order N and positive leading constant c, derive the precision and time dependence s c^(1/N) T^(1+1/N) ε^(−1/N) in the exponential-count model on p. 13."
     },
     "circuit": {
       "covered_by": [],
@@ -46,20 +46,24 @@
       "reason": "The numerical algorithm uses classical matrix exponentials and vector propagation. The source specifies no quantum register, oracle, or gate circuit."
     },
     "math": {
-      "boundary": "Keep the local polynomial identities and analytical assumptions coupled to the same CFET formulas.",
-      "covered_by": [],
-      "rank": "D",
+      "boundary": "The unitary-factor assertion of §4 holds for every finite complex skew-Hermitian generator. This covers the exponential step in (28) once its generator has that property. The real Legendre combinations, ordered product, Magnus matching, error terms and quadrature are still to be verified for the CFET formulas.",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Foundations.PureStateMath.exp_unitary_of_skewHermitian"
+        }
+      ],
+      "rank": "C-",
       "target": "Classical Magnus/CFET order conditions, unitarity, approximation and quadrature for driven quantum dynamics."
     },
     "resource": {
-      "boundary": "No conversion to quantum oracle or gate costs is asserted by this source.",
+      "boundary": "No stage count for the tabulated coefficient arrays or s times the number of steps has been derived from an implementation. The accounting unit is a classical matrix exponential.",
       "covered_by": [],
       "rank": "D",
       "target": "Count the classical exponentials per step and the total exponentiation budget in the stated numerical effort model."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1016/j.jcp.2011.04.006",
@@ -200,7 +204,15 @@
   },
   "summary": "Addresses the numerical solution of the time-dependent Schroedinger equation i d_t psi = H(t) psi for driven quantum systems, where the propagator obeys d_t U = A(t)U with A = -iH. The method constructs commutator-free time-propagators as ordered products of exponentials of weighted sums of H(t) at Legendre-Gauss nodes, with real coefficient arrays fixed by matching the Magnus expansion in a Hall basis. Time reversal removes even-grade terms and orthogonality removes terms with a dominant Legendre index, yielding explicit fourth-, sixth- and eighth-order formulas whose anti-Hermitian generators preserve unitarity. The paper derives order conditions, compares leading error terms, optimizes the fourth- and sixth-order schemes, and gives an effort model relating local error coefficient c and order N to s exponentials per step with cost scaling as T^{1+1/N} eps^{-1/N}. Practical implementation via Krylov exponentials is discussed and efficiency is demonstrated for the hydrogen atom in an electric field and for pumped interacting spin systems.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Foundations.PureStateMath.exp_unitary_of_skewHermitian",
+      "note": "For every finite complex matrix satisfying A† = −A, exp(A) is unitary. This is the factor-level assertion only."
+    }
+  ],
   "title": "High-order commutator-free exponential time-propagation of driven quantum systems",
   "venue": "Journal of Computational Physics 230(15), 5930–5956 (2011)",
   "year": "2011"

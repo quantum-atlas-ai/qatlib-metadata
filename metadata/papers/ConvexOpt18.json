@@ -50,7 +50,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c005",
       "kind": "lemma",
@@ -60,7 +61,9 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "resource",
+        "asymptotic",
+        "circuit"
       ],
       "id": "c006",
       "kind": "lemma",
@@ -239,7 +242,8 @@
     },
     {
       "aspects": [
-        "resource"
+        "resource",
+        "asymptotic"
       ],
       "id": "c025",
       "kind": "lemma",
@@ -354,128 +358,82 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已建前置：`TildeO` 的 Õ 定义与 `tildeO_of_le`、`TildeO.add`、`TildeO.const`，下界常数函数 `wildcardSearchLowerBound`、`maxNormLowerBound`、`precisionLowerBound`、`classicalSubgradientLowerBound`，以及 `lower_bound_of_reduction`。但没有任何定理把某算法的代价函数与 n 联系起来：上界侧只有 `ConvexOptimizationAlgorithm`/`OptimizationOracleAlgorithm` 的未实例化字段，下界侧六个声明以辅助界为假设。`source_lemma_B_3` 的查询界可由 C = 0 满足，不能充当 O(log(1/ε)) 的渐近证据。 待实际字和输入 oracle 假设同时闭合主项与 logarithmic 依赖。",
+      "boundary": "有限表梯度门序列有单轮调用计数，但未把它连接到精度可调的 f 求值、T 次重复及基本门分解。六条下界声明都接收辅助下界和 auxiliary≤target。没有建立搜索归约或原口径下的规模界。高度求值声明允许直接返回真值、费用取零。",
       "rank": "D",
-      "target": "按原文 Õ 口径（抑制 n、R、r、ε 的 polylog，footnote 1）核对：Theorem 1.1/2.1 的 Õ(n) 成员查询、Õ(n) 求值查询与 Õ(n³) 门；Lemma 2.3 的 Õ(1) 求值查询与 Õ(n) 门；Lemma B.3 的 O(log(1/ε)) 成员查询；Theorem 2.4 的 Õ(1) 成员查询与 Õ(n) 门；下界 Theorem 1.2/3.2/3.4 的 Ω(√n) 成员查询与 Ω(√n/log n) 求值查询、Lemma 3.1 的 Ω(√n/log(1/δ))、Lemma A.1 的 Ω̃(n) 经典子梯度查询，以及 Theorem C.1 的 O(√n log n) 匹配上界。"
+      "target": "核验成员与求值各 Õ(n) 次、基本门 Õ(n³)，光滑梯度与分离的 Õ(1) 查询、Õ(n) 门，B.3 的对数查询，成员 Ω(√n) 与求值 Ω(√n/log n) 下界、精度相关下界、经典次梯度下界和附录 C 的匹配上界。"
     },
     "circuit": {
-      "boundary": "已证：`qftInv`、`qftGInv` 的矩阵定义与 `source_lemma_B_1` 的相位恒等式，即 (B.4)–(B.6) 的算子语义（含原文按全局相位略去的 e^{-πiN/2}，U = diag(e^{πix})）。缺口：未把 U 分解为 b 个单量子比特张量因子，未给出 O(b) 门的实际门表；Algorithm 1 的 H^{⊗n}、O_F 相位反冲、γ 重标号与 QFT_G 门序、Algorithm 2 的 T 次重复与中位数、Algorithm 3 的随机采样、Algorithm 4 的 (30000R+25)n³ε^{1/6}κ²/ρ 半空间、Algorithm 5 的 χ(b,σ⁻¹) 编码均无形式化声明。四个 oracle 结构只有语义可靠性子句，没有对应 unitary 或线路。 待实际门、oracle 模拟和最终输出状态。",
+      "boundary": "偶数 N 的有符号逆 QFT 已证等于两侧对角修饰的标准逆 QFT 乘整体相位。共享定理给出模加值表在字符辅助态上的相位反冲，随后实际傅里叶门序列读出并保持辅助态。尚缺由 f 实现缩放和舍入后的 F̃、γ 标签与边界符号处理、对角门分解、区间中位数和分离、离散化的完整组合。",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/ConvexOpt18/MainResults/QFT/SourceSignedQFT.lean",
-          "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.source_lemma_B_1",
-          "note": "矩阵级恒等式 `qftGInv N = exp(-(πiN/2)) • (diag(exp(πix)) * qftInv N * diag(exp(πix)))`，对应 Lemma B.1 的 (B.5)–(B.6)（只到全局相位）；未给出 U 的张量积分解、单比特门表与 O(b) 门数。"
+          "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.source_lemma_B_1"
+        },
+        {
+          "fqn": "Qatlib.Concepts.GradientOracle.ValueKickback.gradient_value_query_actual_kickback"
+        },
+        {
+          "fqn": "Qatlib.Concepts.GradientOracle.ValueKickback.gradient_value_one_query_clean_fourier_consumer"
+        },
+        {
+          "fqn": "Qatlib.Concepts.SignalPrimitive.GridGradient.gradient_coordinate_qft_word_unitarity"
         }
       ],
-      "rank": "C-",
-      "target": "核对原文线路侧内容：Algorithm 1 的门词（n 个 b-bit 寄存器的 Hadamard、相位 oracle O_F、|x⟩ ↦ |γ(x)⟩、逐寄存器对 G 的逆 QFT、测量）、Algorithm 2 的重复与区间中位数、Algorithm 4 的分离半空间、Algorithm 5 的离散化，以及 Lemma B.1 的 QFT_G^{-1} = U·QFT_N^{-1}·U 恒等式及其 O(b) 门实现。"
+      "rank": "C",
+      "target": "核验算法 1 的均匀网格、相位、带符号逆 QFT 和读出，以及算法 2–5 的重复、分离及离散化。"
     },
     "math": {
-      "boundary": "已证：Lemma C.1 在 c ∈ {0,1}ⁿ 上完全证明（`source_lemma_C_1`，含 (C.3)–(C.6) 投影恒等式）；Lemma A.3 以 f = |·| 为见证取 c = 1/4；Lemma B.1 的矩阵恒等式（计入原文按全局相位略去的因子）。另证 Proposition 2.1 / Lemma A.2 的四项性质及 Lemma 2.4 的确定性梯度转移。卷积使用公式 (2.11) 的正宽度径向核和欧氏空间 Lebesgue 体积。Lipschitz 保持涵盖公式 (2.2) 的坐标无穷范数，逼近和梯度转移采用同常数的欧氏 Lipschitz 前提。原文 Definition 2.9 的逐坐标次梯度界单独不足以推出公式 (2.2)。未闭合：Lemma 2.5 的偏差概率界、Theorem 2.2 的期望误差界、Theorems 2.3/2.4 的分离半空间、Theorem 2.6 与 Lemma 2.1 的归约、Theorem C.1 的匹配上界。下界侧六个声明只证了 `lower_bound_of_reduction` 的传递步：`QueryComplexityReduction.reduction`（辅助界 ≤ 目标界）与硬实例构造都是假设，§3.1 的成员查询模拟、§3.2 的二分与离散化（Lemmas 3.2–3.4）均未形式化，故原文的无条件下界尚未建立。 待把实际量子输出与凸归约、并联下界接到同一输入模型。",
+      "boundary": "已证光滑化性质、确定性次梯度转移、绝对值锐性例、二元中心最大范数目标的凸性以及带整体相位的傅里叶恒等式。共享网格读出还给出全局 C²、Hessian 有界、缩放偏导至多 1/4 时的联合事件估计。未对齐原文局部光滑性、近似求值和区间中位数规则。仍缺偏差和期望误差、可靠分离、完整优化及硬实例归约。",
       "covered_by": [
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/ConvexOpt18/MainResults/Mollification/EuclideanMollifier.lean",
-          "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.mollify_cont_diff",
-          "note": "性质 (i)：实际径向卷积将任意连续目标函数变为 C∞。"
+          "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.mollify_cont_diff"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/ConvexOpt18/MainResults/Mollification/EuclideanMollifier.lean",
-          "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.mollify_convex_on",
-          "note": "性质 (ii)：非负且质量为一的核保持连续目标函数的全局凸性。"
+          "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.mollify_convex_on"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/ConvexOpt18/MainResults/Mollification/EuclideanMollifier.lean",
-          "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.mollify_abs_sub_le",
-          "note": "性质 (iii)：保持任意统一的位移界，涵盖公式 (2.2) 的坐标无穷范数前提。"
+          "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.mollify_abs_sub_le"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/ConvexOpt18/MainResults/Mollification/EuclideanMollifier.lean",
-          "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.mollify_uniform_error",
-          "note": "性质 (iv)：在所有点上同时得到 Lδ 欧氏逼近界。"
+          "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.mollify_uniform_error"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/ConvexOpt18/MainResults/Mollification/SubgradientTransfer.lean",
-          "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.mollified_gradient_approx_subgradient",
-          "note": "以实际卷积梯度与统一坐标一范数误差上界 ζ 推出公式 (2.13)；未构造量子梯度估计。"
+          "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.mollified_gradient_approx_subgradient"
         },
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/ConvexOpt18/MainResults/Discretization/SourceMaxNormConvex.lean",
-          "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.source_lemma_C_1",
-          "note": "Lemma C.1 在 c ∈ {0,1}ⁿ 上完整证明，`maxNormObjective c x = (⨆ i, |piProj (x i) - c i|) + ∑ i, |piProj (x i) - x i|` 与 (C.1) 逐项相同。"
+          "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.source_lemma_C_1"
         },
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/ConvexOpt18/MainResults/Discretization/SourceMaxNormConvex.lean",
-          "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.projectionPenalty_identity",
-          "note": "(C.4)–(C.6) 的逐坐标投影恒等式，是 Lemma C.1 证明的组成步。"
+          "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.projectionPenalty_identity"
         },
         {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/ConvexOpt18/MainResults/Mollifier/SourceMollifierSharpness.lean",
-          "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.source_lemma_A_3",
-          "note": "以 f = |·| 为见证取 c = 1/4；原文只断言存在常数，前提较 β-smooth 更弱、结论更强。"
+          "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.source_lemma_A_3"
         },
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/ConvexOpt18/MainResults/Model/SourceComplexityInterface.lean",
-          "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.lower_bound_of_reduction",
-          "note": "所有下界声明共用的传递步 `c ≤ Q.auxiliary → c ≤ Q.target`；`target`、`auxiliary` 是自由实数，不对应具体算法或线路。"
+          "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.source_lemma_B_1"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/ConvexOpt18/MainResults/LowerBound/SourceSumCoordinates.lean",
-          "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.source_theorem_3_2",
-          "note": "只证传递步；C_s = ×ᵢ[sᵢ-2, sᵢ+1]、f = Σxᵢ、§3.1 的成员查询模拟与整数舍入恢复 s 未形式化。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/ConvexOpt18/MainResults/LowerBound/SourceMaxNorm.lean",
-          "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.source_lemma_3_1",
-          "note": "决策型 oracle O_{f_c,dec}、二分模拟 (3.19) 与 max-norm 到 wildcard 的模拟未形式化。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/ConvexOpt18/MainResults/LowerBound/SourceMaxNorm.lean",
-          "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.source_theorem_3_3",
-          "note": "f_c 的构造与 Ω(√n/log n) 推理只在辅助界假设内成立。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/ConvexOpt18/MainResults/LowerBound/SourceCombined.lean",
-          "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.source_theorem_3_4",
-          "note": "2n 维组合实例与 (3.43)–(3.44) 的成功率 0.8 仅以 `AccuracySpec` 记录，未构造。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/ConvexOpt18/MainResults/LowerBound/SourceCombined.lean",
-          "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.source_theorem_1_2",
-          "note": "原文 (1.7) 的存在量词 K、f、ε 被吸收进自由量 Qmem/Qeval，未给出具体实例。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/ConvexOpt18/MainResults/LowerBound/SourceClassicalSubgradient.lean",
-          "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.source_lemma_A_1",
-          "note": "经典算法模型、ℓ∞ 误差与 δ = 1/poly(n) 的精度前提均未进入类型。"
+          "fqn": "Qatlib.Concepts.SignalPrimitive.GridGradient.gradient_smooth_function_actual_consumer"
         }
       ],
       "rank": "C",
       "target": "按固定 arXiv:1809.01731v3 评估凸优化问题 (1.1) 的数学结论：上界侧 Theorem 1.1/2.1 依赖的梯度估计误差界（Lemmas 2.2–2.5、Theorem 2.2，Eζ ≤ 5000·L·n^{5/3}·ε^{1/3}/r₁^{1/3}）、mollifier 四性质（Prop 2.1 / Lemma A.2）、分离与优化 oracle 正确性（Theorems 2.3、2.4、2.6）；下界侧 Theorems 1.2、3.2、3.3、3.4 与 Lemmas 3.1、A.1 的硬实例与归约；辅助 Lemmas A.3、B.1、C.1。模型为 n 维欧氏空间、成员/求值 oracle、精度 ε 与成功率 0.9（Theorem 1.2/3.4 处为 0.8）。"
     },
     "resource": {
-      "boundary": "已建接口：`ConvexOptimizationAlgorithm`（memQueries、evalQueries、gates、memberError、ε、successProb、output、guarantee）、`OptimizationOracleAlgorithm`、`AccuracySpec`，以及 `membershipToOptimizationQueryCount sepQueries memPerSep = sepQueries * memPerSep`，均无定理填充或计数界。缺口：Theorem 1.1 的 Õ(n)/Õ(n)/Õ(n³)、Theorem 2.1 的 Õ(n)/Õ(n³)、Theorem 2.4 的 Õ(1)/Õ(n)、Lemma 2.3 的 Õ(1)/Õ(n)、Lemmas 3.2–3.4 的 1/2 查询模拟计数、Theorem 3.4 组合实例的 2n 维计费均未证明。`source_lemma_B_3` 取 evalFn = heightFunction、queries = 0、C = 0，且类型不要求经 `MembershipOracle` 求值，故不作为资源证据。 待完整程序的可重用资源证书。",
-      "rank": "D",
-      "target": "按原文计费单位核对费用账本：oracle 调用次数（成员/求值各计，Theorem 1.1 为 Õ(n) 与 Õ(n)，Theorem 2.1 为 Õ(n) 成员查询）与 elementary gate 数（Õ(n³)）；Lemma 3.2–3.4 的 1 次经典/2 次量子查询模拟口径；Lemma B.3 的成员查询次数。"
+      "boundary": "单轮、有限网格且已给可相干模加的值表时，实际门序列对该表查询 1 次并有 2d 个整坐标傅里叶宏门，辅助字符态恢复。这一受限计数是越过 D 的唯一依据。尚未从原文 f 的求值接口构造该表、将宏门拆成基本门、累计 T 轮或证明归约的查询开销。B.3 的零费用见证未访问成员预言机。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Concepts.GradientOracle.ValueKickback.gradient_value_one_query_clean_fourier_consumer"
+        },
+        {
+          "fqn": "Qatlib.Concepts.SignalPrimitive.GridGradient.gradient_coordinate_qft_word_unitarity"
+        }
+      ],
+      "rank": "C-",
+      "target": "核验算法 1 每轮求值及算法 2 重复的查询数，端到端成员、求值和基本门账本，查询模拟的经典一次与量子两次，以及高度函数的成员查询。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -938,13 +896,15 @@
       "claims": [
         "c016"
       ],
-      "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.source_lemma_3_1"
+      "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.source_lemma_3_1",
+      "note": "仅把给定辅助下界沿外给费用不等式传递，不含硬实例或预言机模拟。"
     },
     {
       "claims": [
         "c021"
       ],
-      "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.source_lemma_A_1"
+      "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.source_lemma_A_1",
+      "note": "仅把给定辅助下界沿外给费用不等式传递，不含硬实例或预言机模拟。"
     },
     {
       "claims": [
@@ -962,7 +922,8 @@
       "claims": [
         "c025"
       ],
-      "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.source_lemma_B_3"
+      "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.source_lemma_B_3",
+      "note": "见证选取精确函数值和零预算，未验证成员查询实现。"
     },
     {
       "claims": [
@@ -974,25 +935,29 @@
       "claims": [
         "c002"
       ],
-      "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.source_theorem_1_2"
+      "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.source_theorem_1_2",
+      "note": "仅把给定辅助下界沿外给费用不等式传递，不含硬实例或预言机模拟。"
     },
     {
       "claims": [
         "c014"
       ],
-      "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.source_theorem_3_2"
+      "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.source_theorem_3_2",
+      "note": "仅把给定辅助下界沿外给费用不等式传递，不含硬实例或预言机模拟。"
     },
     {
       "claims": [
         "c015"
       ],
-      "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.source_theorem_3_3"
+      "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.source_theorem_3_3",
+      "note": "仅把给定辅助下界沿外给费用不等式传递，不含硬实例或预言机模拟。"
     },
     {
       "claims": [
         "c020"
       ],
-      "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.source_theorem_3_4"
+      "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.source_theorem_3_4",
+      "note": "仅把给定辅助下界沿外给费用不等式传递，不含硬实例或预言机模拟。"
     },
     {
       "claims": [],
@@ -1008,6 +973,37 @@
       "claims": [],
       "fqn": "Qatlib.Papers.ConvexOpt18.MainResults.uniformProb_nonneg",
       "supplemental": "s020"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.SignalPrimitive.GridGradient.gradient_smooth_function_actual_consumer",
+      "note": "全局二阶连续可微且有 Hessian 界、梯度分量受限的无舍入网格估计。"
+    },
+    {
+      "claims": [
+        "c005",
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.ValueKickback.gradient_value_query_actual_kickback",
+      "note": "仅处理给定有限加法值表的单次相位反冲。"
+    },
+    {
+      "claims": [
+        "c005",
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.ValueKickback.gradient_value_one_query_clean_fourier_consumer",
+      "note": "算法 1 的给定模加值表版本，计一次表查询和 2d 个坐标宏门。"
+    },
+    {
+      "claims": [
+        "c005",
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.SignalPrimitive.GridGradient.gradient_coordinate_qft_word_unitarity",
+      "note": "相位查询版本的坐标 QFT、单查询及逆变换。未计算基本门。"
     }
   ],
   "title": "Quantum algorithms and lower bounds for convex optimization",

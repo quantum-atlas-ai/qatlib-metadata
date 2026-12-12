@@ -184,11 +184,12 @@
     },
     {
       "aspects": [
+        "circuit",
         "resource"
       ],
       "id": "c020",
-      "locator": "Section 5.3 (Memory analysis)",
-      "statement": "Memory requirements of Algorithm 1 with the quantum walk: classical memory $N^{1+o(1)}$ (the $N$ list vectors and their $\\alpha$-filter buckets, each vector lying in $N^{o(1)}$ buckets); quantum memory of $N^{c_1+\\rho_0}$ registers (a superposition of vertices, each storing the buckets $J^v(\\vec{t})$ of total size $N^{c_1+\\rho_0}$), the same amount of QRAM for the superposed insertions/deletions, plus $N^c$ QRAM access to the classically stored list $L_y$."
+      "locator": "§2.2, PDF p. 5, and §5.3, PDF pp. 18–19",
+      "statement": "Memory requirements of Algorithm 1 with the quantum walk: classical memory $N^{1+o(1)}$ (the $N$ list vectors and their $\\alpha$-filter buckets, each vector lying in $N^{o(1)}$ buckets); quantum memory of $N^{c_1+\\rho_0}$ registers (a superposition of vertices, each storing the buckets $J^v(\\vec{t})$ of total size $N^{c_1+\\rho_0}$), the same amount of QRAM for the superposed insertions/deletions, plus $N^c$ QRAM access to the classically stored list $L_y$. Access to the classical list uses the QRACM operation |i,y⟩ ↦ |i,y XOR xᵢ⟩ for stored words xᵢ."
     },
     {
       "aspects": [
@@ -265,13 +266,26 @@
       "target": "Theorem 1-6 与 Proposition 10 的指数增长律：时间 2^{τ_M d+o(d)}（Theorem 1 为 2^{0.2570d+o(d)}）、QRAM 2^{γ_M d}、量子内存 2^{μ_M d}、经典内存 poly(d)·2^{0.2075d}，其中 M∈[0,0.0495]、M'∈[0,0.0767]，含端点检索（M=0 得 0.2653，M=0.0495 回到 Theorem 1，M'=0 得 0.2925）。"
     },
     "circuit": {
-      "boundary": "适用目标已在原文确认（§2.1 明确采用门模型，§5.1 给出寄存器级顶点结构与更新规则，§5.2 给出 Setup/Update/Checking 三类操作与 Grover 检查），但冻结声明清单中没有任何对应的 Lean 陈述：无门计数、无寄存器过程、无更新酉算子或其语义定理；SieveComplexity.lean 只含指数算术。",
-      "covered_by": [],
-      "rank": "D",
-      "target": "§5.1-§5.2 的量子行走寄存器过程：顶点寄存器（无序表 L^v_y、对每个 t_i∈C₂ 的 J^v(t_i) 量子数据结构、marked 位）、Johnson 图 J(N^c,N^{c₁}) 上的插入/删除更新、marked 条件（∃t, ∃y_i≠y_j∈J̃^v(t) 可归约）及其在 §2.1 门模型下的计费（running time = 门数，width = 量子内存）。"
+      "boundary": "§5.3 需要对固定经典列表 Lᵧ 作相干访问。§2.2 的 QRACM 读取已具备任意振幅下的 XOR 语义和酉性，仅凭这一子过程越过 D。缺向量字编码、量子桶的叠加态插删、截断、标记位和完整的 Johnson 图游走，读取耗时也未由此推出。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/QRAM/WordAccess/Lookup.lean",
+          "fqn": "Qatlib.Concepts.QRAM.WordAccess.query_mulVec",
+          "note": "取地址为 Lᵧ 的下标、目标为定长比特串，在固定经典表上对任意振幅实现相干按址 XOR。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/QRAM/WordAccess/Lookup.lean",
+          "fqn": "Qatlib.Concepts.QRAM.WordAccess.query_unitary",
+          "note": "同一读取矩阵对每个固定内存快照均为酉矩阵。"
+        }
+      ],
+      "rank": "C-",
+      "target": "核对 §2.2、§§5.1–5.3 中的相干列表读取、Johnson 图顶点和过滤桶、可逆插删、标记位维护与 Grover 检查。"
     },
     "math": {
-      "boundary": "已证：Proposition 7 及其代数核心（cos_angle_offset、half_le_iff、cos_two_arcsin）在任意实内积空间中对单位向量完整成立；Corollary 1 的判据形式（corollary1_reduction_iff）完整；Proposition 9 的交界不等式、Lemma 2 的有限并界为通用形式；Proposition 6 的有限模型由独立抽样推出精确指数矩与 Chernoff 上尾。仍为条件或受限证明：Proposition 5 与 Corollary 1 的概率形式假设 cap 测度 hcap : μ.real {ω | angle (v ω) s ≤ α} = V d α；Proposition 6 的单次 cap 概率取自有限分布；Lemma 1 只证线性期望与 a·b ≤ Pr[E₁] 的传递，未证 Θ(min{N^{2c₁}V_d(β),1})；V 只保留 sin^d α 的指数因子（poly(d) 收入 o(1)）。球面 cap 测度、W_d(β,θ*_α)、|C₂| 的具体装配以及 Algorithm 1 的启发式成功概率均未形式化。",
+      "boundary": "已有单位向量上的归约角判据、有限独立抽样的指数矩与倍均值尾界，以及通用交集界和并界。球冠概率仍依赖给定的测度等式。Lemma 1 只有期望与事件包含的部分步骤，尚缺相关点对的存在概率、共同过滤器命中与标记比例下界，未推出筛法的成功保证。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.LatticeSieve21.MainResults.Geometry.prop7_angle_iff"
@@ -307,7 +321,7 @@
           "fqn": "Qatlib.Papers.LatticeSieve21.MainResults.bucket_twice_mean_tail"
         }
       ],
-      "rank": "C+",
+      "rank": "C",
       "target": "固定 v1 §3-§5 的数学结论：Proposition 5（cap 事件对称且等于 V_d(α)）、Proposition 6（M·V_d(α)=N^x 时 |S∩H_{v,α}|≥2N^x 的尾界 e^{-N^x/3}）、Proposition 7（桶对归约判据 θ(y₀,y₁)≤2arcsin(1/(2sin α)) ⇔ θ(x₀,x₁)≤π/3）、Corollary 1（同桶随机对为 reducing 的概率 V_{d-1}(θ*_α)）、Proposition 9 与 Lemma 1/2（标记顶点比例 ε≥Θ(min{N^{2c₁}V_d(β),1})），以及 Theorem 1-6 所依赖的启发式正确性论证。"
     },
     "resource": {
@@ -337,10 +351,29 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "The paper permits ζ < 0 and gives ζ = −0.4094 on p. 13. For this value N^{−ζ} grows without bound as the dimension grows, whereas every success probability is at most one. This objection concerns the negative branch only and does not derive a replacement probability.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c019"
+      ],
+      "classification": "boundary",
+      "id": "e001",
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2105.05608v1"
+        ],
+        "locator": "PDF p. 13, discussion after Proposition 8, and p. 18, end of §5.2"
+      },
+      "summary": "The probability in the ζ ≤ 0 branch of FindAllSolutions cannot scale as Θ(N^{−ζ}) for fixed ζ < 0."
+    }
+  ],
   "id": "LatticeSieve21",
   "relations": [
     {
@@ -1200,6 +1233,20 @@
       "claims": [],
       "fqn": "Qatlib.Papers.LatticeSieve21.MainResults.hit_exponential_moment",
       "supplemental": "s013"
+    },
+    {
+      "claims": [
+        "c020"
+      ],
+      "fqn": "Qatlib.Concepts.QRAM.WordAccess.query_mulVec",
+      "note": "取地址为 Lᵧ 的下标、目标为定长比特串，在固定经典表上对任意振幅实现相干按址 XOR。"
+    },
+    {
+      "claims": [
+        "c020"
+      ],
+      "fqn": "Qatlib.Concepts.QRAM.WordAccess.query_unitary",
+      "note": "同一读取矩阵对每个固定内存快照均为酉矩阵。"
     }
   ],
   "title": "Lattice sieving via quantum random walks",

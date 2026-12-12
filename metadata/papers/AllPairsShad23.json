@@ -30,7 +30,8 @@
     {
       "aspects": [
         "math",
-        "asymptotic"
+        "asymptotic",
+        "resource"
       ],
       "id": "c003",
       "locator": "pp.4–5 Eq. (14) Table I and supplement §III",
@@ -39,62 +40,86 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No asymptotic or volume-scaling statement is formalized. Only the finite per-pair constants 3/2 and 9/4 exist; the V-dependent shadow-norm bound, the closed-form inverse eigenvalues c_lambda^-1, and the optimality discussion are absent.",
-      "rank": "D",
-      "target": "Shadow-norm bound ||S||_s <= (3/2)^(n+ + 2 nz) (V^n+ / n+!)^(1/2) ||S||_infinity (Eq. (14)), giving poly(V) sample complexity for fixed few-body number-conserving strings and the claimed optimal V^n+ volume scaling."
-    },
-    "circuit": {
-      "boundary": "Formalized only as the abstract averaged 2x2 channel plus a single-state occupation witness. The random pairing ensemble, the multi-site depth-one circuit, the iSWAP-based gate set that suffices, and the shadow-table measurement bookkeeping are not formalized.",
+      "boundary": "已证 (49) 里单对跃迁的逐结果平方与 Born 加权矩，给出活跃块迹为 1 时的 3/2 因子。尚缺跨对估计、有效配对比例 f、Z 区界和随 V 变化的总体上界。",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "fqn": "Qatlib.Papers.AllPairsShad23.PairSector.channel_eq",
-          "note": "Averaged number-conserving two-body gate action on one pair."
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AllPairsShad23/PairSector.lean",
+          "fqn": "Qatlib.Papers.AllPairsShad23.PairSector.transitionMoment_eq"
         },
         {
           "coverage": "partial_support",
-          "fqn": "Qatlib.Papers.AllPairsShad23.PairSector.occupation_witness",
-          "note": "Occupation-measurement moment witness for a definite input state."
+          "file": "Qatlib/Papers/AllPairsShad23/PairSector.lean",
+          "fqn": "Qatlib.Papers.AllPairsShad23.PairSector.transitionSquare_eq"
+        }
+      ],
+      "rank": "C",
+      "target": "对固定少体支撑证明 ‖S‖ₛ² ≤ (3/2)^(n₊+2n_z) V^n₊ ‖S‖∞²/n₊! 及相应采样阶，并核对重建随 V 和支撑的复杂度。"
+    },
+    "circuit": {
+      "boundary": "只有单对 X/Y/Z 投影测量的实际平均通道使此项达到 C 档。尚缺门集 (15) 与这些基的对应、全局随机匹配、并行层和占据读出。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AllPairsShad23/PairSector.lean",
+          "fqn": "Qatlib.Papers.AllPairsShad23.PairSector.channel_eq"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/AllPairsShad23/PairSector.lean",
+          "fqn": "Qatlib.Papers.AllPairsShad23.PairSector.sectors_eq"
         }
       ],
       "rank": "C-",
-      "target": "The All-Pairs measurement layer: sample a random pairing of the V sites, apply an independent random number-conserving two-body gate to each pair, then measure occupations, with the averaged two-body gate action realizing the twirl."
+      "target": "证明随机配对、独立守数双体门及占据测量的组合语义，包括 (15) 所给离散门集。"
     },
     "math": {
-      "boundary": "Formalized only for a single pair of sites as 2x2 matrix algebra in PairSector. The V-site pair-twirled channel, the permutation-group irrep decomposition with eigenvalues c_lambda, the G/alpha_d/beta_d inversion relation, and the general tomographic-completeness argument are not formalized.",
+      "boundary": "已证单对的三个粒子数块及活跃块投影测量二阶矩。尚缺 V 站点的配对平均、置换分解、逆映射和整体层析完备性。",
       "covered_by": [
         {
           "coverage": "restricted",
-          "fqn": "Qatlib.Papers.AllPairsShad23.PairSector.channel_eq",
-          "note": "Eq. (7) active-sector depolarizing block, stated for all 2x2 matrices but only the single-pair channel."
+          "file": "Qatlib/Papers/AllPairsShad23/PairSector.lean",
+          "fqn": "Qatlib.Papers.AllPairsShad23.PairSector.channel_eq"
         },
         {
           "coverage": "restricted",
-          "fqn": "Qatlib.Papers.AllPairsShad23.PairSector.sectors_eq",
-          "note": "Sector-resolved action (vacuum, active, filled) of the two-site channel."
+          "file": "Qatlib/Papers/AllPairsShad23/PairSector.lean",
+          "fqn": "Qatlib.Papers.AllPairsShad23.PairSector.sectors_eq"
         },
         {
           "coverage": "partial_support",
-          "fqn": "Qatlib.Papers.AllPairsShad23.PairSector.transitionMoment_eq",
-          "note": "Exact 3/2 trace moment underlying the operator-table entries."
+          "file": "Qatlib/Papers/AllPairsShad23/PairSector.lean",
+          "fqn": "Qatlib.Papers.AllPairsShad23.PairSector.transitionMoment_eq"
         },
         {
           "coverage": "partial_support",
-          "fqn": "Qatlib.Papers.AllPairsShad23.PairSector.transitionSquare_eq",
-          "note": "Exact 9/4 / 0 squared transition factors for the Z-string action."
+          "file": "Qatlib/Papers/AllPairsShad23/PairSector.lean",
+          "fqn": "Qatlib.Papers.AllPairsShad23.PairSector.transitionSquare_eq"
         }
       ],
-      "rank": "C+",
-      "target": "Exact decomposition of the averaged two-site channel into number sectors: the vacuum and filled scalars are fixed while the active 2x2 block maps to (1/3)(rho + tr(rho) 1), matching Eq. (7); the per-pair transition moment 3/2 tr(rho) and squared factor 9/4 (0 in the a=2 case) reproduce the Fig. 2b operator table."
+      "rank": "C",
+      "target": "在粒子数守恒的可观测量上证明配对通道、逆通道、估计器及其二阶矩界，包括硬核玻色子与费米子的适用条件。"
     },
     "resource": {
-      "boundary": "No algorithmic or complexity result is formalized. The inversion pipeline G -> c_lambda -> beta_d -> M^-1, the O(V), O(4^nz) and one-time (nz)^3 cost claims, and the sample-count formula are absent.",
-      "rank": "D",
-      "target": "Linear-in-V per-shot reconstruction at fixed support via the (nz+1)x(nz+1) symmetry transform, with one-time preprocessing and an O(4^nz) sum over delocalized I/Z strings (Table I)."
+      "boundary": "已给出 (54) 样本预算中每个跃迁对贡献的局部二阶矩因子，且有达到该值的物理输入。尚缺组合后随 ε、f 的副本界、每次测量的门数和经典预处理及逐次重建代价。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AllPairsShad23/PairSector.lean",
+          "fqn": "Qatlib.Papers.AllPairsShad23.PairSector.transitionMoment_eq"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AllPairsShad23/PairSector.lean",
+          "fqn": "Qatlib.Papers.AllPairsShad23.PairSector.occupation_witness"
+        }
+      ],
+      "rank": "C",
+      "target": "核对 (54) 在给定标准误差下的副本数、偶数 V 时每轮 V/2 个双体门、表 I 的 O(n_z³) 预处理和 O(V+n_z·4^n_z) 逐次重建。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/physrevlett.133.060802",
@@ -314,9 +339,10 @@
     },
     {
       "claims": [
-        "c001"
+        "c003"
       ],
-      "fqn": "Qatlib.Papers.AllPairsShad23.PairSector.occupation_witness"
+      "fqn": "Qatlib.Papers.AllPairsShad23.PairSector.occupation_witness",
+      "note": "The input |01⟩ attains moment 3/2, a lower witness for the maximum in (49). The pointwise expression in (50) gives zero there, without refuting the maximized value."
     },
     {
       "claims": [

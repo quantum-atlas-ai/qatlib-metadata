@@ -110,7 +110,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c011",
       "kind": "lemma",
@@ -128,7 +129,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic"
       ],
       "id": "c013",
       "kind": "lemma",
@@ -216,142 +218,69 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No asymptotic statement is formalized. largeLatticeScale only defines M = c0 log(2 + nT/epsilon); the numeric conclusions of the block theorems carry an existentially chosen constant that is met by depth 1 and gateCount 1, so there is no rate variable, no uniformity in (n, T, epsilon) and no Omega or Theta calculus instantiated for this paper. The library's generic soft-O vocabulary is unused here.",
-      "rank": "D",
-      "target": "Fixed v2 asymptotics: M = c0 log(2 + nT/epsilon) (Eq. 4); block depth O(M), gate count O(vM), ancillas O(v) (Eq. 7); global depth O(TM), gates O(nTM), ancillas O(n) (Eq. 8); parameter scales r, Q, N = Theta(M/log M), w = Theta(log M) (Eq. 113); lower bound Omega(min{l_sys, T + log(n/epsilon)/log(e + log(n/epsilon)/T)}) (Eq. 11), its fixed-time form Omega(log(n/epsilon)/log log(n/epsilon)) (Eq. 12) and the growing-time comparison (Eq. 13). Accounting units are circuit layers, gates and wires."
+      "boundary": "仅靠深度下界证明中的定量前置跨过 D。给定接收器的因果一致和误差前提先得概率 ≤2ε。对所有前缀给定接收器界、参考联合概率及距离控制，K≥1、0<p≤1/4、η≤p/100 时推出 ε≥min(1,Kp)/8。命题 20 用此步把探针数和到达概率换成模拟误差。尚缺从电路深度推出因果锥、装填和到达率估计，以及反解深度。未建立几何上界。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.CircDepthShen26.DepthLowerBound.receiver_probability_le_of_causal_agreement"
+        },
+        {
+          "fqn": "Qatlib.Papers.CircDepthShen26.DepthLowerBound.separated_probe_error_lower_bound"
+        }
+      ],
+      "rank": "C-",
+      "target": "在最近邻格点模型下核验块与全局深度 O(M)、O(TM)，门数 O(vM)、O(nTM)，辅助位 O(v)、O(n)，以及式 (11)–(13) 的最坏深度下界和固定时间特例。"
     },
     "circuit": {
-      "boundary": "Only the semantic layer is formalized (Gate, Layer, Circuit, matrix, depth, gateCount, Simulates, Implements, IsNearestNeighbor, BoundedAncillaDensity) together with the OAA identity. The construction theorems instantiate a vacuous adjacency predicate and a single gate with full support, so IsNearestNeighbor is contentless and LocalTerm records no site or distance; the model cannot express nearest-neighbor structure on the lattice. The PREPARE/SELECT split, shared w-qubit words, reversible prefix arithmetic, subblock decoding, the signal reflection, register restoration and the fixed-scale refinement are absent.",
+      "boundary": "仅在已给酉 B 和等距嵌入 ι 时，证明 R=2ιι†−I 及 −BRB†RB 的作用和输出误差。这一实际组合顺序及保证支持 C−。尚缺原文工作子空间限制、有限支撑门、固定几何邻接、寄存器复原和单维编译。",
       "covered_by": [
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/CircDepthShen26/ShortTimeBlock/SourceLemma14.lean",
-          "fqn": "Qatlib.Papers.CircDepthShen26.ShortTimeBlock.source_lemma14_oaa",
-          "note": "Lemma 14: the full-output OAA identity and error bound are proved unconditionally for a unitary B with an isometry iota."
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/CircDepthShen26/ShortTimeBlock/SourceLemma6.lean",
-          "fqn": "Qatlib.Papers.CircDepthShen26.ShortTimeBlock.source_lemma6_orderedDistribution",
-          "note": "Lemma 6 stated with the paper's O(ell) depth, O(ell^{D+1}) gates and O(ell^D) ancillas, but witnessed by a single full-support gate under a vacuous adjacency predicate; no ordered distribution schedule."
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/CircDepthShen26/ShortTimeBlock/SourceCorollary13.lean",
-          "fqn": "Qatlib.Papers.CircDepthShen26.ShortTimeBlock.source_corollary13_selection",
-          "note": "Corollary 13 stated with depth O(ell), gates O(v ell) and O(v) work space; the witness is again a single gate, so no nearest-neighbor layout or address-controlled selection is built."
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/CircDepthShen26/ShortTimeBlock/SourceLemma12.lean",
-          "fqn": "Qatlib.Papers.CircDepthShen26.ShortTimeBlock.source_lemma12_subblockSelection",
-          "note": "Lemma 12 stated with depth O(w), gates O(w^2) and O(w) ancillas per stage and for the stage product; the equalities are met by a one-gate witness rather than a subblock circuit."
+          "fqn": "Qatlib.Papers.CircDepthShen26.ShortTimeBlock.source_lemma14_oaa"
         }
       ],
       "rank": "C-",
-      "target": "Fixed v2, Sections 2-5.1: nearest-neighbor gates on the lattice inside a constant-factor enlargement of each block; PREPARE in one parallel layer of single-qubit gates (Eqs. 84-85, depth O(1), O(Nw) gates); C_pre prefix arithmetic (Eq. 86, depth O(Nw), O(Nw^2) gates); D0 source coefficient phases (Eq. 87, depth O(Qw), O(NQw) gates); shared-word distribution and ordered data gates with the stage order of Eq. (22) (Lemma 6 for D >= 2, Lemma 23 for D = 1); the signal reflection of depth O(Nw); the one-step OAA U = -B R_sig B^dagger R_sig B (Eq. 100); and SELECT_prod (Corollary 13, Eq. 98) restoring register positions and clearing W."
+      "target": "核验格点近邻 PREPARE、SELECT、有序分发、清理、信号反射及一步放大组合的寄存器语义。"
     },
     "math": {
-      "boundary": "Verified ingredients: the full-output receiver estimate under a supplied causal-agreement hypothesis (Lemma 15); the uniform separated-probe 1/8 bound from supplied per-prefix independent-event and causal receiver estimates (Lemma 16); both exponential-tail estimates for bounded operators with matching low powers (Lemma 18); the OAA identity and 3 delta + delta^2 <= 4 delta bound (Lemma 14); telescoping error accumulation; the bounded-density count (Lemma 22); and the low-degree matching identity under a supplied label-to-path bijection. Not derived: causal agreement from nearest-neighbor layers, the reference-state construction, the XXZ arrival and ballistic estimates, Proposition 20, and the geometric depth conclusion of Theorem 3. The block theorems (Theorems 1 and 2) are present only as witnesses built from a single all-support gate and an existential constant, so the paper's approximation estimates and their composition are not established.",
+      "boundary": "给定酉块、等距嵌入和压缩为 A/2 的条件，已证一步反射组合的全输出恒等式及 3δ+δ²≤4δ。还证明带因果一致假设的接收器估计、式 (122) 的定量推断、低阶幂匹配下的指数尾界及误差累积。尚缺真实几何层的因果性、低阶路径对应、块近似、XXZ 到达概率及弹道传播。",
       "covered_by": [
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/CircDepthShen26/DepthLowerBound/ProbeEstimates.lean",
-          "fqn": "Qatlib.Papers.CircDepthShen26.DepthLowerBound.receiver_probability_le_of_causal_agreement",
-          "note": "Lemma 15, Eq. (119): proves the receiver-probability bound for a complete-output spectral-norm error once equal receiver probabilities and a dark ideal vacuum are assumed; the circuit causal cone is a supplied hypothesis."
+          "fqn": "Qatlib.Papers.CircDepthShen26.DepthLowerBound.receiver_probability_le_of_causal_agreement"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/CircDepthShen26/DepthLowerBound/ProbeEstimates.lean",
-          "fqn": "Qatlib.Papers.CircDepthShen26.DepthLowerBound.separated_probe_error_lower_bound",
-          "note": "Lemma 16, Eq. (122): proves the uniform 1/8 coefficient by capping the initial segment; per-prefix independent-event and causal receiver bounds are hypotheses."
+          "fqn": "Qatlib.Papers.CircDepthShen26.DepthLowerBound.separated_probe_error_lower_bound"
         },
         {
-          "coverage": "generalization",
-          "file": "Qatlib/Papers/CircDepthShen26/DepthLowerBound/PropagationTails.lean",
-          "fqn": "Qatlib.Papers.CircDepthShen26.DepthLowerBound.evolution_sub_norm_le_exp_tail_of_pow_agreement",
-          "note": "Lemma 18, Eq. (130): two-tail estimate for arbitrary bounded operators on a complete complex Hilbert space with matching powers 0..b-1."
+          "fqn": "Qatlib.Papers.CircDepthShen26.DepthLowerBound.evolution_sub_norm_le_exp_tail_of_pow_agreement"
         },
         {
-          "coverage": "generalization",
-          "file": "Qatlib/Papers/CircDepthShen26/DepthLowerBound/PropagationTails.lean",
-          "fqn": "Qatlib.Papers.CircDepthShen26.DepthLowerBound.projected_evolution_norm_le_exp_tail",
-          "note": "Lemma 18, Eq. (131): one-tail estimate for any contraction norm-bounded by one, with vanishing low powers as an input."
+          "fqn": "Qatlib.Papers.CircDepthShen26.DepthLowerBound.projected_evolution_norm_le_exp_tail"
         },
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/CircDepthShen26/ShortTimeBlock/SourceLemma14.lean",
-          "fqn": "Qatlib.Papers.CircDepthShen26.ShortTimeBlock.source_lemma14_oaa",
-          "note": "Lemma 14, Eqs. (100)-(102): OAA identity and the 3 delta + delta^2 <= 4 delta error bound."
+          "fqn": "Qatlib.Papers.CircDepthShen26.ShortTimeBlock.source_lemma14_oaa"
         },
         {
-          "coverage": "generalization",
-          "file": "Qatlib/Papers/CircDepthShen26/ShortTimeBlock/SourceTheorem2.lean",
-          "fqn": "Qatlib.Papers.CircDepthShen26.ShortTimeBlock.telescope_error",
-          "note": "Eqs. (115)-(116): telescoping bound for products of contractions in any normed ring."
+          "fqn": "Qatlib.Papers.CircDepthShen26.ShortTimeBlock.telescope_error"
         },
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/CircDepthShen26/ShortTimeBlock/SourceLemma22.lean",
-          "fqn": "Qatlib.Papers.CircDepthShen26.ShortTimeBlock.source_lemma22_boundedPhysicalDensity",
-          "note": "Lemma 22: O(v) total workspace and uniform per-site occupancy bound."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/CircDepthShen26/ShortTimeBlock/SourceLemma10.lean",
-          "fqn": "Qatlib.Papers.CircDepthShen26.ShortTimeBlock.source_lemma10_lowDegreeMatching",
-          "note": "Lemma 10, Eq. (70): sum reindexing under a supplied bijection between low-degree labels and paths; the combinatorial construction of that bijection is not formalized."
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/CircDepthShen26/ShortTimeBlock/SourceTheorem1.lean",
-          "fqn": "Qatlib.Papers.CircDepthShen26.ShortTimeBlock.source_theorem1_shortTimeBlock",
-          "note": "Theorem 1 stated with the claimed O(M)/O(vM)/O(v) shape, but witnessed by a single all-support gate and an existential constant, so it does not establish the block error analysis."
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/CircDepthShen26/ShortTimeBlock/SourceTheorem2.lean",
-          "fqn": "Qatlib.Papers.CircDepthShen26.ShortTimeBlock.source_theorem2_largeLattice",
-          "note": "Theorem 2 stated over largeLatticeScale with a one-gate witness; composition over the HHKL layers and error propagation are not derived."
+          "fqn": "Qatlib.Papers.CircDepthShen26.ShortTimeBlock.source_lemma10_lowDegreeMatching"
         }
       ],
-      "rank": "C-",
-      "target": "Fixed arXiv:2610.01839v2, Sections 1.2-6: the block error bound ||U iota0 - iota0 exp(-i H_blk tau)|| <= exp(-M) (Eq. 6) and its composition into the simulation problem of Eq. (3) at total error epsilon; the product-formula error C_p' v tau^{p+1}/r^p (Eqs. 37-38); the local residual-table expansion (Eqs. 40-41); the approximation error (e^{1/8}+2) xi^{-Q} with coefficient bounds (Eqs. 72-74); the one-step oblivious-amplitude-amplification full-output estimate (Eqs. 100-102); the O(v) workspace count of Lemma 22; the Lieb-Robinson restriction (Eq. 186); and the lower-bound chain Lemmas 15-19, Proposition 20, Lemma 21 and the depth bound of Theorem 3 (Eq. 11). Model: finite-range time-independent Hamiltonians of bounded local strength on a D-dimensional rectangular lattice, with complete-output operator-norm error."
+      "rank": "C",
+      "target": "核验块模拟与全局误差、残差展开和传递、一步无关振幅放大以及从局域性、分离探针到几何深度下界的误差估计。"
     },
     "resource": {
-      "boundary": "Circuit.depth and Circuit.gateCount are exact natural-number counters and BoundedAncillaDensity is a genuine predicate; Lemma 22 proves the O(v) total and per-site occupancy bound. But the numeric bounds in Theorems 1-2, Lemma 6, Corollary 13, Lemma 12 and Lemma 23 are satisfied only by a depth-1, one-gate circuit with an existential constant, and Theorem 1 allocates no ancillary wire at all. No theorem states the Section 5.2 per-component depths and gate counts, the ancillary reuse across the T intervals, or the Appendix C synthesis factor.",
+      "boundary": "引理 22 的证明内部从给定的每站点数目上限和位宽上限作了求和。公开结论在实例和体积给出之后才存在 C、q，未保留它们与六个上限的关系。没有从几何路径导出拥塞界。单门见证也不提供合法局域线路的资源账本。",
       "covered_by": [
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/CircDepthShen26/ShortTimeBlock/SourceLemma22.lean",
-          "fqn": "Qatlib.Papers.CircDepthShen26.ShortTimeBlock.source_lemma22_boundedPhysicalDensity",
-          "note": "Lemma 22: proves the O(v) total workspace and uniform per-site occupancy from bounded per-node sizes and bounded site multiplicity."
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/CircDepthShen26/ShortTimeBlock/SourceTheorem1.lean",
-          "fqn": "Qatlib.Papers.CircDepthShen26.ShortTimeBlock.source_theorem1_shortTimeBlock",
-          "note": "Theorem 1 records the O(M) depth, O(vM) gates and O(v) ancillas but with an existential constant and a one-gate witness; no ancillary wire is allocated."
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/CircDepthShen26/ShortTimeBlock/SourceTheorem2.lean",
-          "fqn": "Qatlib.Papers.CircDepthShen26.ShortTimeBlock.source_theorem2_largeLattice",
-          "note": "Theorem 2 records depth O(T M), gates O(n T M) and O(n) ancillas in the same witness style; ancillary reuse over time intervals is not modeled."
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/CircDepthShen26/ShortTimeBlock/SourceLemma6.lean",
-          "fqn": "Qatlib.Papers.CircDepthShen26.ShortTimeBlock.source_lemma6_orderedDistribution",
-          "note": "Lemma 6 records depth O(ell), gates O(ell^{D+1}) and ancillas O(ell^D), but only for a single full-support gate, so it does not support the per-component ledger."
+          "fqn": "Qatlib.Papers.CircDepthShen26.ShortTimeBlock.source_lemma22_boundedPhysicalDensity"
         }
       ],
-      "rank": "C-",
-      "target": "Fixed v2 accounting in circuit units: Eq. (7) depth O(M), gates O(vM), ancillas O(v) at bounded density; Eq. (8) depth O(TM), gates O(nTM), ancillas O(n) reused over the evolution; the Section 5.2 ledger (PREPARE O(1)/O(Nw), C_pre O(Nw)/O(Nw^2), D0 O(Qw)/O(NQw), distribution and local selection depth O(M), gates O(vM), ancillas O(v), reflections O(Nw)); Appendix C adds one ancilla and a factor O(log^{c_SK}((G_one+1)/epsilon_syn)) to gate count and worst-case depth."
+      "rank": "D",
+      "target": "核验几何模型下逐组件的深度、门数、工作位总量与每站点常数占用、跨时间段复用和有限门集合成开销。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -459,9 +388,11 @@
     },
     {
       "claims": [
-        "c012"
+        "c012",
+        "c003"
       ],
-      "fqn": "Qatlib.Papers.CircDepthShen26.DepthLowerBound.receiver_probability_le_of_causal_agreement"
+      "fqn": "Qatlib.Papers.CircDepthShen26.DepthLowerBound.receiver_probability_le_of_causal_agreement",
+      "note": "定理 3 下界链的接收器步骤，因果一致是前提，不能推出几何深度。"
     },
     {
       "claims": [],
@@ -470,9 +401,11 @@
     },
     {
       "claims": [
-        "c013"
+        "c013",
+        "c003"
       ],
-      "fqn": "Qatlib.Papers.CircDepthShen26.DepthLowerBound.separated_probe_error_lower_bound"
+      "fqn": "Qatlib.Papers.CircDepthShen26.DepthLowerBound.separated_probe_error_lower_bound",
+      "note": "式 (122) 的条件性前缀估计，用于命题 20。未建立几何参数与 K、p 的对应。"
     },
     {
       "claims": [],

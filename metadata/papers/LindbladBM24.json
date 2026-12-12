@@ -133,9 +133,22 @@
       "target": "The same two Hamiltonian half-steps, middle sampled gate or reset, and r-fold word, with optional Stinespring local-dilation or time-indexed extension."
     },
     "math": {
-      "boundary": "Time-dependent Theorem 2 needs a mathematical correction; finite truncations need a trace-preserving completion. Existing GKSL, norm and stochastic semantics are candidate dependencies.",
-      "covered_by": [],
-      "rank": "D",
+      "boundary": "For time-independent CPTP channels, the exact GKSL flow composes in time and the finite-reference diamond error of a repeated step grows at most linearly with the number of steps. The source stochastic ensemble, local cubic Strang bound and Pauli-noise approximation remain open. The time-dependent Eq. (10) has a verified counterexample; a finite Poisson truncation also needs trace-preserving completion.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ShallowLind26/ShallowSim/ChannelTransfer.lean",
+          "fqn": "Qatlib.Papers.ShallowLind26.ShallowSim.ChannelTransfer.finiteDiamondNorm_pow_sub_le",
+          "note": "For the same two CPTP maps, the finite-reference diamond error of their r-fold powers is bounded by r times their one-step error. This gives the static accumulation step in Eqs. (5) and (7) once the local channel estimates are supplied."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/LindbladFlow/GkslSemigroup/LindbladSemigroupCore.lean",
+          "fqn": "Qatlib.Concepts.LindbladFlow.GkslSemigroup.LindbladSemigroupCore.lindbladSemigroup_add",
+          "note": "The exact time-independent GKSL evolution composes by addition of times, identifying the exact r-step side of Eqs. (5) and (7)."
+        }
+      ],
+      "rank": "C-",
       "target": "Exact stochastic ensemble semantics, dissipative approximation and static/time-dependent diamond-norm error under the source generator classes; inverse propagator, Poisson expansion and Stinespring predicates."
     },
     "resource": {
@@ -146,7 +159,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/physrevresearch.7.023076",
@@ -340,7 +353,22 @@
   },
   "summary": "This Letter presents a quantum algorithm for simulating Markovian Lindblad master equations whose dissipator can be approximated by a probabilistic mixture of unitary channels and a fixed-state preparation. The generator is split as L = H + D and each simulation step applies two Hamiltonian half-steps around one dissipative block; the dissipation is compiled by sampling a unitary or reset operation instead of deterministically implementing every jump operator, so the circuit cost no longer scales with the number of jump operators. A second-order product formula with a diamond-norm error analysis gives, for time-independent L, r = O(sqrt((1+6c0)/eps) (||L||_pauli T)^{3/2}) calls to the sampling and Hamiltonian-simulation oracles for diamond-norm accuracy eps, with no ancillas beyond those of the Hamiltonian subroutine; a truncated-Taylor subroutine costs O~(dt ||H||_pauli s n log(dt ||H||_pauli/eps_H)) gates per half-step with O~(log s log(dt/eps_H)) ancillas, and a product-formula alternative trades higher gate count for no ancillas. Worked examples cover global depolarization and local Z dephasing, with the Pauli-norm bound yielding O(n ((gamma+||H||_pauli)T)^{3/2}/sqrt(eps)) gates. The analysis is transferred to time-dependent dissipators by replacing norms and c0 with their time suprema, and the construction is extended to limited-ancilla implementations of local noise (at most l ancillas per run) and to time-correlated sampling. The paper also states a new time-dependent second-order splitting bound; that printed cubic-in-dt error estimate is known to fail for a simple one-qubit piecewise-constant case, so it should be read as a corrected future claim rather than an established bound.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.ShallowLind26.ShallowSim.ChannelTransfer.finiteDiamondNorm_pow_sub_le",
+      "note": "For the same two CPTP maps, the finite-reference diamond error of their r-fold powers is bounded by r times their one-step error. This gives the static accumulation step in Eqs. (5) and (7) once the local channel estimates are supplied."
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.LindbladFlow.GkslSemigroup.LindbladSemigroupCore.lindbladSemigroup_add",
+      "note": "The exact time-independent GKSL evolution composes by addition of times, identifying the exact r-step side of Eqs. (5) and (7)."
+    }
+  ],
   "title": "A quantum algorithm to simulate Lindblad master equations",
   "venue": "Physical Review Research (2025)",
   "year": "2024"

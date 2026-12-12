@@ -111,7 +111,7 @@
     },
     {
       "aspects": [
-        "asymptotic"
+        "math"
       ],
       "id": "c013",
       "locator": "Hierarchy monotone convergence",
@@ -152,7 +152,8 @@
     {
       "aspects": [
         "math",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c019",
       "locator": "Shortest Pauli realization",
@@ -217,10 +218,11 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c027",
-      "locator": "Pauli twirl attainability",
+      "locator": "Supplement C, PDF pp. 10–11, Eqs. (44)–(48)",
       "statement": "Given maximizing productρ, effectsF_Q=QρQ/d over4^n PauliQ form a productPOVM; twirl sumsI and conjugationQS_iQ=±S_i gives equality of measurement functional."
     },
     {
@@ -325,7 +327,9 @@
     },
     {
       "aspects": [
-        "asymptotic"
+        "math",
+        "asymptotic",
+        "resource"
       ],
       "id": "c040",
       "locator": "MWU convergence contract",
@@ -369,8 +373,8 @@
         "resource"
       ],
       "id": "c046",
-      "locator": "Allocation inequality correction",
-      "statement": "At fixedT=sum_i n_i, minimal Σ|c_i|/sqrt(n_i) equals C^(3/2)/sqrt(T),C=Σ|c_i|^(2/3), atn_i=T a_i; generalinequalityis ≥."
+      "locator": "Supplement E, PDF p. 16, Eq. (68)",
+      "statement": "At fixed T=ΣᵢTᵢ the paper writes Σᵢ|cᵢ|/√Tᵢ ≤ (Σᵢ|cᵢ|^(2/3))^(3/2)/√T, with equality at Tᵢ proportional to |cᵢ|^(2/3)."
     },
     {
       "aspects": [
@@ -427,206 +431,208 @@
     },
     {
       "aspects": [
-        "asymptotic"
+        "asymptotic",
+        "resource"
       ],
       "id": "c056",
-      "locator": "Confidence reconstruction scope",
-      "statement": "Paperborrowsoptimalmemorylesscopycomplexityuptologs andconstructsmeasurementstrategies/variancebounds."
+      "locator": "PDF pp. 1–2, 13, 16, memoryless copy complexity, Eqs. (62) and (70)",
+      "statement": "The paper recalls the optimal memoryless scaling up to logarithmic factors and constructs measurement strategies with variance guarantees. An explicit simultaneous-confidence conversion supports the sample budget."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No asymptotic proposition is proved at the fixed Public version. There is no size variable, no eps, no iteration counter, no limit and no run: delta and deltaTauBlock are sInf over the finite simplex of support functions, fractionalChromatic is an sInf over fractional covers, and the only division by a sample count is the fixed-N variance identity of source_energy_actual_pauli and the algebraic source_eq67, which carry no growth rate in n, m or eps. The SDP hierarchy (claims c010-c013), both de Finetti statements (c015-c018), the MWU contract (c040) and the shortest-realisation count (c019) have no Lean counterpart at all; the 986-graph and 9/295-graph numerical gaps (c014, c042) are source assertions with no solver run in this audit. The applicable target is confirmed by the source itself (explicit N = chi_f/eps^2, T = O(eps^{-2} ln m), r -> infinity and m -> infinity statements), so the aspect is D rather than unknown; the aspect is not not_applicable because the paper states asymptotic conclusions in its own models, not merely finite counts.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Prove the source's scaling statements in its own models: the memoryless sample complexity N = Theta-tilde(delta/eps^2) of lines 67-73 and 100-106 (cited to Chen-Gong-Ye 2024, reproduced only as N = chi_f/eps^2 in SM D lines 875-885); the multiplicative-weights iteration complexity with step size eta = sqrt(8 ln m / T), duality gap max over states of the averaged objective <= delta + sqrt(2 ln m / T) after T = O(eps^{-2} ln m) iterations (Eq. (65), lines 935-971); the hierarchy convergence delta = lim_{r -> infinity} 1/omega_r with monotone improvement of 1/omega_r and growing SDP size (Eq. (16), lines 400-464); the de Finetti error decays 4d/(m+2) for m -> infinity, block version sum_i 8 d_i/(m+2) (Eqs. (18)-(19), (24)-(26), lines 469-538); and the qubit reduction from (m+2)n to (m+2) rank_{F2}(A)/2 of the shortest realisation (lines 560-568)."
-    },
-    "circuit": {
-      "boundary": "Proved: the measurement operators of the two constructions, with real Pauli observables and real projectors. Qatlib.Foundations.FiniteStats.BornEstimator.contextPOVM builds the joint POVM of a commuting context as a binary product of the branch projectors, commutingJointScheme packages it as a joint scheme with an outcome interface Fin |V| -> Bool, contextSign_square gives the sign indicator identity and contextPOVM_marginal proves the sign-weighted sum of effects equals S_i inside the context; on the twirl side tensor_pauli_twirl proves sum over all PauliWord of U A U^dagger = 2^n tr(A) I, pauliOrbit_measurementScore proves the orbit POVM's score equals the state's quadratic score, and pauliOrbit_physical_product proves the orbit POVM of a partition product state has product effects. Not proved: any gate word, register layout, compilation, composition order or gate count. The paper's own circuit content is the assertion that these PVMs are Clifford measurements (lines 105-118, 263-266); no Clifford unitary diagonalising a commuting Pauli context is constructed, the sampling of I with probability x_I/chi_f is only a probability distribution over contexts (optimal_weighted_rate gives such a q), and the generic Clifford machine in the library (Qatlib.Concepts.CliffordTheory.TableauSim.Program, execute, execute_elapsed_le, execute_peakSpace_le) is not connected to any shadow-tomography measurement. The aspect is applicable rather than not_applicable because the source does construct measurement processes with a stated instruction-level claim; only the operator-level prerequisite is proved, so C- rather than C.",
+      "boundary": "对非空有限坐标、联合方案和最小包含率 γ>0、ε>0、0<α<1，独立共享样本分为 2⌈log₄(m/α)⌉+1 组，每组 max(1,⌈16/(γε²)⌉) 份，所有坐标的总失败概率≤α。能量分支也有加权覆盖的方差和置信界。未将一般分块最优覆盖代入成原文的固定分配式 (62)，也未证迭代和 SDP 规模。",
       "covered_by": [
         {
           "coverage": "restricted",
+          "file": "Qatlib/Papers/ShadowTomog26/EnergyEstimate/BornMedianConfidence.lean",
+          "fqn": "Qatlib.Papers.ShadowTomog26.EnergyEstimate.born_coordinate_median_confidence",
+          "note": "共享 Born 样本的同时置信定理。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ShadowTomog26/EnergyEstimate/SharedShotMedian.lean",
+          "fqn": "Qatlib.Papers.ShadowTomog26.EnergyEstimate.median_shot_budget_eq_card",
+          "note": "按块数与组长之积给出索引基数。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ShadowTomog26/EnergyEstimate/BornMedianConfidence.lean",
+          "fqn": "Qatlib.Papers.ShadowTomog26.EnergyEstimate.pauli_energy_median_confidence",
+          "note": "非零实系数 Pauli 能量的显式精度预算。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ShadowTomog26/EnergyEstimate/SharedShotMedian.lean",
+          "fqn": "Qatlib.Papers.ShadowTomog26.EnergyEstimate.shared_shot_median_confidence",
+          "note": "同一记录可用于所有坐标，独立性只用于样本之间。"
+        }
+      ],
+      "rank": "C",
+      "target": "证明分块策略的副本规模、精度随样本数的变化、精确优化器下 MWU 的 O(log m/ε²) 迭代界及 SDP 规模。"
+    },
+    "circuit": {
+      "boundary": "对易上下文有测量边缘，Pauli 轨道有乘积效应和得分关系。单比特分块中的给定局部三轴串还有操作语义明确的测量程序和 Born 律。缺按最优权重选择轴串并解码联合符号的衔接，以及多比特块的 Clifford 同时对角化。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
           "file": "Qatlib/Foundations/FiniteStats/BornEstimator/JointApparatus.lean",
           "fqn": "Qatlib.Foundations.FiniteStats.BornEstimator.contextPOVM_marginal",
-          "note": "Full type: (S : V -> HermitianMat d ℂ) -> (hS : ∀ i, (S i).mat * (S i).mat = 1) -> (I : Context (commutationGraph S)) -> (i : V) -> (sum s, contextSign S I i s • (contextPOVM S hS I).mats s) = if i in I.val then S i else 0. This is the sign-marginal identity behind the product PVM M_I of Eqs. (60)-(61), proved for commuting Hermitian involutions with binary outcomes; it contains no unitary, no register and no basis change."
+          "note": "上下文内得到指定 Pauli 的符号边缘。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Foundations/FiniteStats/BornEstimator/JointApparatus.lean",
           "fqn": "Qatlib.Foundations.FiniteStats.BornEstimator.contextSign_square",
-          "note": "Full type: (S : V -> HermitianMat d ℂ) -> (I : Context (commutationGraph S)) -> (i : V) -> (s : Fin (Fintype.card V) -> Bool) -> (contextSign S I i s)^2 = if i in I.val then 1 else 0. Encodes that outcomes outside the context carry no information and that in-context outcomes are sharp +-1, i.e. the fine-graining of {(I + S_i)/2, (I - S_i)/2} asserted at line 872."
+          "note": "符号平方给出纳入指示。"
         },
         {
-          "coverage": "equivalent",
-          "file": "Qatlib/Concepts/ShadowModels/ProductPOVM/TensorPauliTwirl.lean",
-          "fqn": "Qatlib.Concepts.ShadowModels.ProductPOVM.tensor_pauli_twirl",
-          "note": "Full type: (n : ℕ) -> (A : Matrix (Reg n) (Reg n) ℂ) -> (sum w : PauliWord n, pauliWordOp n w * A * (pauliWordOp n w)^H) = ((2:ℂ)^n * A.trace) • (1 : Matrix (Reg n) (Reg n) ℂ). The completeness relation of the 4^n twirl effects of Eq. (46), proved by entrywise Pauli completeness, including n = 0."
-        },
-        {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Concepts/ShadowModels/ProductPOVM/PauliScoreEquality.lean",
           "fqn": "Qatlib.Concepts.ShadowModels.ProductPOVM.pauliOrbit_measurementScore",
-          "note": "Full type: (n : ℕ) -> (words : V -> PauliWord n) -> (w : V -> ℝ) -> (rho : MState (Reg n)) -> measurementScore (fun i => pauliObservable n (words i)) w (pauliOrbitPOVM n rho) = quadraticScore (fun i => pauliObservable n (words i)) w rho. The equality of the two sides of Eq. (46) for the Pauli twirl of rho, i.e. a measurement-functional identity, not an implementation."
+          "note": "轨道测量得分。"
         },
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Concepts/ShadowModels/ProductPOVM/ProductEffects.lean",
           "fqn": "Qatlib.Concepts.ShadowModels.ProductPOVM.pauliOrbit_physical_product",
-          "note": "Full type: (sites : Fin N ≃ Σ j, Fin (sizes j)) -> (rho : ∀ j, MState (Reg (sizes j))) -> PhysicalProductPOVM sizes sites (pauliOrbitPOVM N (partitionState sizes sites rho)). The twirl POVM of a product state is a product-effect POVM, which is the structural fact making the block-local strategy of lines 200-209 well posed at the operator level."
+          "note": "乘积效应。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ProductPOVM/TensorPauliTwirl.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ProductPOVM.tensor_pauli_twirl",
+          "note": "张量 Pauli 平均。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+          "note": "只实现给定局部三轴设置，未采样覆盖分布。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law",
+          "note": "固定轴测量的结果律及均匀轴边缘。"
         }
       ],
-      "rank": "C-",
-      "target": "Construct and verify the measurement process the source actually prescribes for a fixed partition: the product PVM M_I = tensor over i in I of (I + c_i S_i)/2 for a maximal independent set I of the union graph (Eqs. (60)-(61), lines 863-872), its block-local form tensor over j of M^{(o_j)}_{I,j} with each part measured on its own qubits (lines 200-209), the Pauli-twirl POVM with effects F_Q = Q rho Q / d over the 4^n Pauli words (Eq. (46), lines 703-730), and the asserted realisation of local Clifford measurements as Clifford unitaries followed by computational-basis measurements, together with the context sampling that implements M_I with probability x_I/chi_f (lines 873-885)."
+      "rank": "C",
+      "target": "实现按覆盖分布选择上下文、逐块执行联合 PVM 和 Pauli 轨道 POVM。"
     },
     "math": {
-      "boundary": "Proved at the fixed Public version, in restricted or abstract form. (i) The graph-body chain is proved only for an abstract structure: Qatlib.Papers.ShadowTomog26.MainResults.GraphBodies.alpha_le_beta, beta_le_theta, delta_eq_alphaMin_of_hperfect, and LP.alphaMin_eq_inverse_fractionalChromatic, the last by a genuine finite LP minimax duality (fractional cover versus weighted independence support), so 1/chi_f <= alphaMin <= delta is unconditional. source_theorem1_lower and source_theorem1_hperfect then give Theorem 1's lower endpoint and its hbar-perfect collapse for any supplied graph-body datum, but BETA and TH are structure fields: no instance is ever built for an actual Pauli family, so neither beta(G,w) = max_rho sum_i w_i <S_i>^2_rho (Eq. (1)) nor realizational invariance (cited to the authors' companion work) is proved, and the theta endpoint enters as the hypothesis thetaMin B = 1/B.lovaszComplement, i.e. Eq. (38)'s antiblocker duality is assumed, not derived. (ii) Lemma 2 is the strongest part: for a fixed partition into qubit blocks, with real Pauli words, real POVMs with product effects, normalized effects forming partition product states, the measurement supremum equals the product-state supremum (source_lemma2_product_value, source_lemma2_product_attained), and the chi-square objective is exactly 9 eps^2 times the measurement score for hard states with 0 <= eps <= 1/3 (source_actual_chi_square), so the statistical reading of the Lemma-2 functional is genuine. (iii) Theorem 3 is proved only at the block-body level: source_theorem3_lower is unconditional, but BlockFamily.product_subset_theta and BlockFamily.stab_subset_beta are fields, the tight case needs IsHPerfect (toBodies F) (perfection of the product body, stronger than the paper's all-local-hbar-perfect premise) or the coincidence fractionalChromatic F.Gunion = F.lovaszComplement together with the supplied theta identity, and the paper's maximal-intersection argument, the mixed-perfect variant (claim c033) and the perfect-union graph theorem are not formalized. (iv) The energy variance chain is proved for the real model: source_energy_actual_pauli and source_energy_actual_variance_bound give a context law, an unbiased N-shot estimator, a PSD second-moment operator, its exact variance identity and the bound coverValue G a * C^3 / N, and attained_power_strategy supplies the amplitude allocation from the LP, so Eq. (68)'s reversed inequality is bypassed rather than reproduced. (v) Not started at all: the complete state-polynomial SDP hierarchy and omega_r = omega_tilde_r single-SDP lift (SM A, lines 400-464; claims c010-c013), both de Finetti certificates (lines 469-538; c015-c018), the MWU regret bound (lines 935-971; c040), Corollary 4's two-qubit hbar-perfection, and the shortest-realization qubit reduction (lines 543-571; c019). The two unproved Theorem-1 endpoints are the deciding factor: closing the theta upper bound and building an actual-Pauli GraphBodies instance would move this aspect to B-, while the absent hierarchy, de Finetti and Clifford-optimality targets keep it below B.",
+      "boundary": "实际分块态与乘积效应的测量极值相接，分数着色对偶、受限图体下界和能量估计已有证明。θ 上端点仍要求对偶等式，未构造完整 Pauli 图体实例、一般分块紧性、层级收敛和二比特块最优性。",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/ShadowTomog26/MainResults/Core.lean",
-          "fqn": "Qatlib.Papers.ShadowTomog26.MainResults.alpha_le_beta",
-          "note": "Full type: {V : Type*} -> [Fintype V] -> [DecidableEq V] -> [Nonempty V] -> (B : GraphBodies V) -> (w : V -> ℝ) -> (∀ i, 0 <= w i) -> alpha B w <= beta B w. Gives the source inequality alpha(G,w) <= beta(G,w) of Eq. (36) only through the structure field B.stab_subset_beta, i.e. the independent-set indicators are assumed to lie in BETA; there is no Pauli realisation and no state-level beta."
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ShadowTomog26/PovmMinimax/ProductLemma2.lean",
+          "fqn": "Qatlib.Papers.ShadowTomog26.PovmMinimax.source_lemma2_product_value",
+          "note": "分块极值。"
         },
         {
-          "coverage": "equivalent",
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ShadowTomog26/PovmMinimax/ProductLemma2.lean",
+          "fqn": "Qatlib.Papers.ShadowTomog26.PovmMinimax.source_lemma2_product_attained",
+          "note": "分块极值可达。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ShadowTomog26/PovmMinimax/ActualChiSquare.lean",
+          "fqn": "Qatlib.Papers.ShadowTomog26.PovmMinimax.source_actual_chi_square",
+          "note": "实际测量的 χ² 目标。"
+        },
+        {
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/ShadowTomog26/MainResults/Duality.lean",
           "fqn": "Qatlib.Papers.ShadowTomog26.MainResults.LP.alphaMin_eq_inverse_fractionalChromatic",
-          "note": "Full type: {V : Type*} -> [Fintype V] -> [DecidableEq V] -> [Nonempty V] -> (B : GraphBodies V) -> alphaMin B = 1 / fractionalChromatic B.G. Real finite LP duality: FracCover restricted to independent-set contexts and extended by zero, plus the minimax theorem of Qatlib.Foundations.GraphFraction.CoverLP, so Eq. (37)'s min_w alpha(G,w) = 1/chi_f(G) is proved for the paper's own finite-set definitions."
+          "note": "有限分数覆盖对偶。"
         },
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/ShadowTomog26/MainResults/Theorem1.lean",
           "fqn": "Qatlib.Papers.ShadowTomog26.MainResults.source_theorem1_lower",
-          "note": "Full type: (B : GraphBodies V) -> 1 / fractionalChromatic B.G <= delta B. Theorem 1's lower endpoint for an arbitrary graph-body datum; it is the paper's 1/chi_f(G) bound, but the graph and bodies are supplied rather than derived from Pauli observables."
+          "note": "抽象图体下界。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/ShadowTomog26/MainResults/Theorem1.lean",
           "fqn": "Qatlib.Papers.ShadowTomog26.MainResults.source_theorem1_upper",
-          "note": "Full type: (B : GraphBodies V) -> thetaMin B = 1 / B.lovaszComplement -> delta B <= 1 / B.lovaszComplement. Only transports delta <= thetaMin; the theta-antiblocker duality min_w theta(G,w) = 1/theta(Gbar) (Eq. (38)) and the orthogonal-representation model of TH are the hypothesis, with lovaszComplement a bare Real field, so Theorem 1's upper endpoint is supported only conditionally."
+          "note": "上界需要 θ 对偶恒等式。"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/ShadowTomog26/MainResults/Theorem1.lean",
-          "fqn": "Qatlib.Papers.ShadowTomog26.MainResults.source_theorem1_hperfect",
-          "note": "Full type: (B : GraphBodies V) -> IsHPerfect B -> delta B = 1 / fractionalChromatic B.G. This is the exactness half of Theorem 1 and Eq. (40) at the abstract-body level: it identifies a value, but the accompanying achievability by Clifford measurements (second half of claim c002, c036) is not formalized."
-        },
-        {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/ShadowTomog26/MainResults/Theorem3.lean",
           "fqn": "Qatlib.Papers.ShadowTomog26.MainResults.source_theorem3_lower",
-          "note": "Full type: {V Blk} -> [Fintype V] -> [DecidableEq V] -> [Nonempty V] -> [Fintype Blk] -> [DecidableEq Blk] -> (F : BlockFamily V Blk) -> 1 / fractionalChromatic F.Gunion <= deltaTauBlock F. Theorem 3's unconditional lower bound for a supplied block family; deltaTauBlock F is the simplex infimum of the nested max over local bodies, so the block minimax shape of Eq. (49) is preserved, but no local graph is constructed from Pauli blocks."
+          "note": "分块图体下界。"
         },
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/ShadowTomog26/MainResults/Theorem3.lean",
           "fqn": "Qatlib.Papers.ShadowTomog26.MainResults.source_theorem3_tight_hperfect",
-          "note": "Full type: (F : BlockFamily V Blk) -> IsHPerfect (toBodies F) -> deltaTauBlock F = 1 / fractionalChromatic F.Gunion. Tightness under perfection of the coordinatewise product body; the paper's premise is that every local G_j is hbar-perfect (or that the union is perfect), and the maximal-intersection argument that discharges the product hypothesis is not present."
+          "note": "依赖乘积图体的完美性。"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/ShadowTomog26/MainResults/Theorem3.lean",
-          "fqn": "Qatlib.Papers.ShadowTomog26.MainResults.source_theorem3_tight_perfect",
-          "note": "Full type: (F : BlockFamily V Blk) -> thetaMin (toBodies F) = 1 / F.lovaszComplement -> fractionalChromatic F.Gunion = F.lovaszComplement -> deltaTauBlock F = 1 / fractionalChromatic F.Gunion. The perfect-union case of Theorem 3, obtained by squeezing the conditional interval with a supplied coincidence chi_f = theta; it does not prove the perfect-graph identities chi_f = omega and theta(Gbar) = omega."
-        },
-        {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/ShadowTomog26/PovmMinimax/ProductLemma2.lean",
-          "fqn": "Qatlib.Papers.ShadowTomog26.PovmMinimax.source_lemma2_product_value",
-          "note": "Full type: (sites : Fin N ≃ Σ j, Fin (sizes j)) -> (words : V -> PauliWord N) -> (w : V -> ℝ) -> (∀ i, 0 <= w i) -> productMeasurementValue sizes sites words w = stateScoreValue (fun i => pauliObservable N (words i)) w (partitionStates sizes sites). The <= half of Eq. (44) for a fixed partition into qubit blocks, with real Pauli observables and POVMs whose effects are nonnegative multiples of partition product states; K is the concrete set of partition product states, not an abstract predicate."
-        },
-        {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/ShadowTomog26/PovmMinimax/ProductLemma2.lean",
-          "fqn": "Qatlib.Papers.ShadowTomog26.PovmMinimax.source_lemma2_product_attained",
-          "note": "Full type: {Omega : Type*} -> [Fintype Omega] -> (sites : Fin N ≃ Σ j, Fin (sizes j)) -> (words : V -> PauliWord N) -> (w : V -> ℝ) -> (∀ i, 0 <= w i) -> ∃ rho : ∀ j, MState (Reg (sizes j)), (∀ sigma, quadraticScore (fun i => pauliObservable N (words i)) w (partitionState sizes sites sigma) <= quadraticScore (fun i => pauliObservable N (words i)) w (partitionState sizes sites rho)) and PhysicalProductPOVM sizes sites (pauliOrbitPOVM N (partitionState sizes sites rho)) and ∀ P : POVM Omega (Reg N), PhysicalProductPOVM sizes sites P -> measurementScore (fun i => pauliObservable N (words i)) w P <= measurementScore (fun i => pauliObservable N (words i)) w (pauliOrbitPOVM N (partitionState sizes sites rho)). The >= half of Eq. (44): a maximising product state exists and its Pauli-orbit POVM dominates every product-effect POVM with an arbitrary finite outcome type, which is the source's constructive reverse direction."
-        },
-        {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/ShadowTomog26/PovmMinimax/ActualChiSquare.lean",
-          "fqn": "Qatlib.Papers.ShadowTomog26.PovmMinimax.source_actual_chi_square",
-          "note": "Full type: (n : ℕ) -> (word : PauliWord n) -> word != (fun _ => .I) -> (eps : ℝ) -> 0 <= eps -> eps <= 1/3 -> (P : POVM Omega (Reg n)) -> (∀ s, (P.measure referenceDensity) s = 0 -> (P.measure (pauliHardDensity n word hn eps h0 h3)) s = 0) and finiteChiSquare (fun s => ((P.measure (pauliHardDensity n word hn eps h0 h3)) s : ℝ)) (fun s => ((P.measure referenceDensity) s : ℝ)) = 9*eps^2*(sum s, ⟪P.mats s, pauliObservable n word⟫^2/(qubitDimension n*(P.mats s).trace)). Eq. (42) with the source's 1/(d tr F_s) accounting and a real PSD hard state; the printed normalisation d*tr F_s is replaced by the correct tr F_s = d sum, and the eps range is the valid-density range."
-        },
-        {
-          "coverage": "restricted",
           "file": "Qatlib/Papers/ShadowTomog26/EnergyEstimate/ActualPauli.lean",
           "fqn": "Qatlib.Papers.ShadowTomog26.EnergyEstimate.source_energy_actual_pauli",
-          "note": "Full type: (n : ℕ) -> (words : V -> PauliWord n) -> (c : V -> ℝ) -> (∀ i, c i != 0) -> (N : ℕ) -> 0 < N -> ∃ q : Context (pauliGraph n words) -> ℝ, q in simplex weights and (∀ i, 0 < inclusion M q i) and 0 <= secondOperator M q (energyScore G M q c) and largestEigenvalue (secondOperator M q (energyScore G M q c)) <= coverValue G a * C^3 and ∀ rho : MState (Reg n), mean (shotLaw (bornLaw M q rho) N) (shotAverage (energyScore G M q c) N) = sum i, c i * rho.exp_val (pauliObservable n (words i)) and variance ... = (rho.exp_val (secondOperator ...) - (sum i, c i * rho.exp_val (pauliObservable n (words i)))^2)/(N:ℝ) and variance ... <= largestEigenvalue (secondOperator ...)/(N:ℝ), with G := pauliGraph n words, C := sum i, |c i|^((2:ℝ)/3), a i := |c i|^((2:ℝ)/3)/C. Real Pauli joint apparatus, real Born law, exact N-shot variance; restricted to nonzero coefficients and to contexts that are independent sets of the anticommutation graph."
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/ShadowTomog26/MainResults/VarianceBound.lean",
-          "fqn": "Qatlib.Papers.ShadowTomog26.MainResults.source_eq67",
-          "note": "Full type: {c sigma T : V -> ℝ} -> {Cov Tij : V -> V -> ℝ} -> (∀ i, 0 <= sigma i) -> (∀ i, 0 < T i) -> (forall i j, 0 <= Tij i j) -> (forall i j, Tij i j <= Real.sqrt (T i * T j)) -> (forall i j, |Cov i j| <= sigma i * sigma j) -> varForm c Cov Tij T <= ampBound c sigma T. The algebraic skeleton of Eq. (67); the covariance bound and the geometric-mean overlap bound are hypotheses, so no Pauli statistics are discharged here (the physical route is the one used in EnergyEstimate/ActualPauli.lean)."
-        },
-        {
-          "coverage": "equivalent",
-          "file": "Qatlib/Foundations/FiniteStats/BornEstimator/MeasurementScore.lean",
-          "fqn": "Qatlib.Foundations.FiniteStats.BornEstimator.measurementScore_le_stateValue",
-          "note": "Full type: (S : V -> HermitianMat d ℂ) -> (w : V -> ℝ) -> (∀ i, 0 <= w i) -> (K : Set (MState d)) -> (P : POVM Omega d) -> (∀ s (hne : P.mats s != 0), normalizedEffect (P.mats s) (P.nonneg s) hne in K) -> measurementScore S w P <= stateScoreValue S w K. The paper's normalisation step of Eq. (45): trace weights tr F_s/d sum to one and each normalised non-zero effect is a state, with zero effects contributing nothing."
-        },
-        {
-          "coverage": "equivalent",
-          "file": "Qatlib/Concepts/ShadowModels/GraphBodies.lean",
-          "fqn": "Qatlib.Concepts.ShadowModels.GraphBodies.pauliGraph_adj_iff",
-          "note": "Full type: {V : Type*} -> (n : ℕ) -> (words : V -> PauliWord n) -> (i j : V) -> (pauliGraph n words).Adj i j ↔ pauliWordOp n (words i) * pauliWordOp n (words j) = -(pauliWordOp n (words j) * pauliWordOp n (words i)). The frustration graph of lines 130-137 with adjacency exactly anticommutation, built on the commutation dichotomy pauli_commute_or_anticommute."
-        },
-        {
-          "coverage": "equivalent",
-          "file": "Qatlib/Concepts/ShadowModels/ProductPOVM/ProductExpectation.lean",
-          "fqn": "Qatlib.Concepts.ShadowModels.ProductPOVM.partition_expectation_sq",
-          "note": "Full type: {J : Type*} -> [Fintype J] -> [DecidableEq J] -> {N : ℕ} -> (sizes : J -> ℕ) -> (sites : Fin N ≃ Σ j, Fin (sizes j)) -> (w : PauliWord N) -> (rho : ∀ j, MState (Reg (sizes j))) -> ((partitionState sizes sites rho).exp_val (pauliObservable N w))^2 = ∏ j, ((rho j).exp_val (pauliObservable (sizes j) (partitionWord sizes sites w j)))^2. The block factorisation of squared Pauli expectations used in Eq. (5) and in the multilinear form of Theorem 3."
+          "note": "非零系数的能量估计。"
         }
       ],
-      "rank": "C+",
-      "target": "Prove, for Pauli observables S_1..S_v on n qubits with frustration graph G (edge iff anticommutation, main text lines 128-148), that the memoryless sample-complexity parameter delta(S) = min_{w in simplex} beta(G,w) with beta(G,w) = max_rho sum_i w_i <S_i>^2_rho is a graph parameter (Eq. (2), lines 100-102), that alpha(G,w) <= beta(G,w) <= theta(G,w) with delta(S) in [1/chi_f(G), 1/theta(Gbar)] (Theorem 1 / Eq. (34), lines 149-159 and 576-639), that delta = 1/chi_f(G) and Clifford measurements are optimal when G is hbar-perfect (lines 86-95, 633-639); that for a fixed block partition tau the block parameter is delta_tau = min_w max_{rho in PD_tau} sum_i w_i <S_i>^2_rho (Lemma 2, lines 211-217, proof 651-751) with the multilinear local-BETA form and interval [1/chi_f(G(tau)), 1/theta(Gbar(tau))] (Theorem 3, lines 234-243, proof 756-839), exact for two-qubit blocks (Corollary 4, lines 245-253); and the energy bounds Var(Hhat) <= lambda_max(A)/N <= chi_f(G,ctilde) (sum_i |c_i|^{2/3})^3 / N of Eqs. (9), (67)-(71) (lines 328-336, 1003-1105)."
+      "rank": "C",
+      "target": "建立实际 Pauli 图参数与最优策略的关系、分块测量界、层级逼近及能量方差界。"
     },
     "resource": {
-      "boundary": "Partially proved, in the source's own counting units. For the Hamiltonian application the accounting is real and exact: source_energy_actual_variance_bound and source_energy_actual_pauli choose a context distribution q over independent sets, give positive inclusion probabilities, prove unbiasedness of the N-shot average and the exact variance (rho.exp_val A - (H expectation)^2)/N, and bound it by coverValue G a * C^3 / N; attained_power_strategy and optimal_weighted_rate then show the cover value is attained and that no feasible cover rate exceeds 1/coverValue, i.e. the LP optimum of Eq. (69) is a proved bound in the same units; source_actual_weighted_chi_square supplies the 9 eps^2 normalisation that makes the measurement score the chi-square cost. Missing: the general shadow statement N = chi_f/eps^2 per observable (Eq. (62)) is not derived - there is no per-observable estimate, no high-probability or confidence amplification, and no conversion of a variance bound into a simultaneous additive-error guarantee; the number of measurement settings (the support of x_I) is not counted; the MWU oracle-call budget T = O(eps^{-2} ln m) is absent; the block size m as a workspace bound and the memoryless constraint (one measurement per copy, no cross-copy memory) are only implicit in the JointScheme/bornLaw/shotLaw model rather than stated; and the classical cost of the LP and of the SDP hierarchies (one variable per maximal independent set, potentially exponential; SM A sizes) is not formalised. The source does make explicit resource claims, so the aspect is C+ rather than not_applicable.",
+      "boundary": "已证 N 份独立能量估计、最优加权覆盖率以及共享记录的精确样本索引数和置信保证。未证明固定分配的完整重叠次数模型、覆盖支持枚举成本、MWU 调用数、SDP 工作空间及一般分块程序的无跨副本量子存储。",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/ShadowTomog26/EnergyEstimate/ActualPauli.lean",
-          "fqn": "Qatlib.Papers.ShadowTomog26.EnergyEstimate.source_energy_actual_variance_bound",
-          "note": "Full type: (n : ℕ) -> (words : V -> PauliWord n) -> (c : V -> ℝ) -> (∀ i, c i != 0) -> (N : ℕ) -> 0 < N -> ∃ q : Context (pauliGraph n words) -> ℝ, q in simplex weights and (∀ i, 0 < inclusion M q i) and ∀ rho : MState (Reg n), mean (shotLaw (bornLaw M q rho) N) (shotAverage (energyScore G M q c) N) = sum i, c i * rho.exp_val (pauliObservable n (words i)) and variance (shotLaw (bornLaw M q rho) N) (shotAverage (energyScore G M q c) N) <= coverValue G a * C^3 / (N:ℝ). The source's energy shot budget with the LP coefficient-power allocation, counted in copies N and per-context inclusion probabilities."
-        },
-        {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/ShadowTomog26/EnergyEstimate/ActualPauli.lean",
           "fqn": "Qatlib.Papers.ShadowTomog26.EnergyEstimate.source_energy_actual_pauli",
-          "note": "Full type as quoted in the math aspect: the same construction plus PSD second-moment operator A, largestEigenvalue A <= coverValue G a * C^3, exact variance (rho.exp_val A - (H expectation)^2)/N and variance <= largestEigenvalue A / N. This is the second-moment accounting of Eq. (71) in the source's units, with A realised as the actual Born second moment rather than an assumed covariance matrix."
-        },
-        {
-          "coverage": "equivalent",
-          "file": "Qatlib/Foundations/GraphFraction/CoverLP/WeightedRate.lean",
-          "fqn": "Qatlib.Foundations.GraphFraction.CoverLP.optimal_weighted_rate",
-          "note": "Full type: (G : SimpleGraph V) -> (a : V -> ℝ) -> (∀ i, 0 <= a i) -> (i0 : V) -> 0 < a i0 -> 0 < coverValue G a and ∃ q : Context G -> ℝ, q in simplex weights and (∀ i, (1/coverValue G a) * a i <= coverage G q i) and ∀ r : Context G -> ℝ, r in simplex weights -> ∀ T : ℝ, (∀ i, T * a i <= coverage G r i) -> T <= 1/coverValue G a. Both the achievability and the optimality of the fractional-cover rate, i.e. the LP optimum of Eq. (69) as a resource bound, including the case of a restricted context family (any feasible r, not only the optimiser)."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Foundations/GraphFraction/CoverLP/PowerAllocation.lean",
-          "fqn": "Qatlib.Foundations.GraphFraction.CoverLP.attained_power_strategy",
-          "note": "Full type: (G : SimpleGraph V) -> (c : V -> ℝ) -> (∀ i, c i != 0) -> 0 < coverValue G a and ∃ q : Context G -> ℝ, q in simplex weights and (∀ i, 0 < coverage G q i) and (∀ i, a i / coverValue G a <= coverage G q i) and (sum i, |c i| / Real.sqrt (coverage G q i))^2 <= coverValue G a * C^3. Supplies the coefficient-power allocation as an achieved coverage, replacing the printed Eq. (68) inequality, which is reversed as stated for a fixed total count."
-        },
-        {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/ShadowTomog26/PovmMinimax/ActualChiSquare.lean",
-          "fqn": "Qatlib.Papers.ShadowTomog26.PovmMinimax.source_actual_weighted_chi_square",
-          "note": "Full type: (n : ℕ) -> (words : V -> PauliWord n) -> (∀ i, words i != fun _ => .I) -> (w : V -> ℝ) -> (eps : ℝ) -> 0 <= eps -> eps <= 1/3 -> (P : POVM Omega (Reg n)) -> (sum i, w i * finiteChiSquare (hard-state outcomes) (maximally mixed outcomes)) = 9*eps^2*measurementScore (fun i => pauliObservable n (words i)) w P. The accounting identity that converts the eps^2-scaled chi-square cost into the measurement score, hence the unit in which the sample budget is charged."
+          "note": "N 份能量估计的算子界。"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/ShadowTomog26/MainResults/VarianceBound.lean",
-          "fqn": "Qatlib.Papers.ShadowTomog26.MainResults.source_eq67",
-          "note": "Full type: {c sigma T : V -> ℝ} -> {Cov Tij : V -> V -> ℝ} -> (∀ i, 0 <= sigma i) -> (∀ i, 0 < T i) -> (forall i j, 0 <= Tij i j) -> (forall i j, Tij i j <= Real.sqrt (T i * T j)) -> (forall i j, |Cov i j| <= sigma i * sigma j) -> varForm c Cov Tij T <= ampBound c sigma T. The bookkeeping inequality relating per-observable counts T_i, overlap counts T_ij and covariances to the amplitude budget; it carries no count of settings or shots and its covariance hypothesis is not instantiated here."
+          "file": "Qatlib/Papers/ShadowTomog26/EnergyEstimate/ActualPauli.lean",
+          "fqn": "Qatlib.Papers.ShadowTomog26.EnergyEstimate.source_energy_actual_variance_bound",
+          "note": "1/N 方差上界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/GraphFraction/CoverLP/WeightedRate.lean",
+          "fqn": "Qatlib.Foundations.GraphFraction.CoverLP.optimal_weighted_rate",
+          "note": "正权重条件下的覆盖率最优值。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/GraphFraction/CoverLP/PowerAllocation.lean",
+          "fqn": "Qatlib.Foundations.GraphFraction.CoverLP.attained_power_strategy",
+          "note": "非零系数下的功率分配。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ShadowTomog26/EnergyEstimate/BornMedianConfidence.lean",
+          "fqn": "Qatlib.Papers.ShadowTomog26.EnergyEstimate.born_coordinate_median_confidence",
+          "note": "每份被所有坐标共用。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ShadowTomog26/EnergyEstimate/SharedShotMedian.lean",
+          "fqn": "Qatlib.Papers.ShadowTomog26.EnergyEstimate.median_shot_budget_eq_card",
+          "note": "实际样本索引集的基数。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ShadowTomog26/EnergyEstimate/BornMedianConfidence.lean",
+          "fqn": "Qatlib.Papers.ShadowTomog26.EnergyEstimate.pauli_energy_median_confidence",
+          "note": "能量精度与置信预算。"
         }
       ],
-      "rank": "C+",
-      "target": "Account in the source's units: N independently prepared copies with one memoryless measurement per copy and no coherent memory across copies (lines 58-73, 100-106); total shots N = chi_f/eps^2 so that the per-observable mean-square error is eps^2 (Eq. (62), lines 875-885); the multiset of measurement settings as the support of the fractional cover x_I over maximal independent sets, one variable per maximal independent set and one constraint per observable (Eq. (7), lines 269-285; resource caveat lines 310-315); one see-saw oracle call per MWU iteration with T = O(eps^{-2} ln m) iterations (lines 941-958); and the energy budget with N shots, per-context counts T_i = sum_{I contains i} t_I, overlap counts T_ij and the bound chi_f(G,ctilde) (sum_i |c_i|^{2/3})^3 / N (Eqs. (9), (69)-(71), lines 165-166, 1028-1105)."
+      "rank": "C",
+      "target": "核算按副本执行的测量、同时估计所需份数、能量分配、上下文支持大小、MWU 调用及 SDP 占用。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -658,6 +664,37 @@
         "locator": "Lemma 2 / Eqs. (41)-(48); global de Finetti certificate (lines 410-420)"
       },
       "summary": "Eqs. (41)-(48) and the de Finetti normalization print the POVM completeness as d I and the effect-trace weights as summing to d, which is a local normalization slip: the correct completeness is sum_s F_s = I, so the weights tr F_s / d sum to one. The slip does not change the optimal measurement value or the variance conclusions."
+    },
+    {
+      "assessment": {
+        "basis": "The displayed direction fails for the given counts. The general lower bound and its minimizing allocation are proved for positive counts and nonzero coefficients.",
+        "status": "documented"
+      },
+      "claims": [
+        "c046"
+      ],
+      "classification": "counterexample",
+      "id": "e002",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/ShadowTomog26/EnergyEstimate/AllocationInequality.lean",
+          "fqn": "Qatlib.Papers.ShadowTomog26.EnergyEstimate.magnitude_allocation_lower_bound"
+        },
+        {
+          "file": "Qatlib/Papers/ShadowTomog26/EnergyEstimate/AllocationInequality.lean",
+          "fqn": "Qatlib.Papers.ShadowTomog26.EnergyEstimate.magnitude_allocation_min"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2608.08429v1#page=16"
+        ],
+        "locator": "Supplement E, PDF p. 16, Eq. (68)"
+      },
+      "summary": "Under a fixed positive total T, the right-hand side is the minimum, not a universal upper bound. For coefficients 1,1 and counts 1,3 the left side is 1+1/√3 > √2."
     }
   ],
   "id": "ShadowTomog26",
@@ -1043,6 +1080,7 @@
     },
     {
       "claims": [
+        "c036",
         "c043"
       ],
       "fqn": "Qatlib.Foundations.FiniteStats.BornEstimator.contextPOVM_marginal"
@@ -1712,6 +1750,31 @@
         "c025"
       ],
       "fqn": "Qatlib.Papers.ShadowTomog26.PovmMinimax.source_normalized_actual_chi_square"
+    },
+    {
+      "claims": [
+        "c036"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program"
+    },
+    {
+      "claims": [
+        "c036"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law"
+    },
+    {
+      "claims": [
+        "c036"
+      ],
+      "fqn": "Qatlib.Foundations.FiniteStats.BornEstimator.contextSign_square"
+    },
+    {
+      "claims": [
+        "c046",
+        "c047"
+      ],
+      "fqn": "Qatlib.Foundations.GraphFraction.CoverLP.attained_power_strategy"
     }
   ],
   "title": "Optimal strategies for shadow tomography with limited resources",

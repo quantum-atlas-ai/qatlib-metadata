@@ -15,11 +15,13 @@
   "claims": [
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic",
+        "circuit"
       ],
       "id": "c001",
-      "locator": "Main pp.2–4 Eqs.(1),(2), Fig.1; supplement §1.1 pp.11–14 Eqs.(4)–(10)",
-      "statement": "Estimate reduced-state purity for any selected subsystem by choosing independent single-site CUE settings, measuring the complete system and marginalizing both fresh conditional records from the same setting. For common local dimension d≥2 the Hamming kernel d^|A|(-d)^(-D) gives purity in expectation. Report second Rényi entropy as minus log base 2 of purity. The formula and marginalization apply to all subsets from the same acquired data."
+      "locator": "Main pp. 2–4, Eqs. (1)–(2) and comparison following Eq. (2), Fig. 1. Supplement §1.1, pp. 11–14, Eqs. (4)–(10).",
+      "statement": "Estimate reduced-state purity for any selected subsystem by choosing independent single-site CUE settings, measuring the complete system and marginalizing both fresh conditional records from the same setting. For common local dimension d≥2 the Hamming kernel d^|A|(-d)^(-D) gives purity in expectation. Report second Rényi entropy as minus log base 2 of purity. The formula and marginalization apply to all subsets from the same acquired data. The direct formula avoids the exponential overhead of recursive subsystem reconstruction described on p. 3."
     },
     {
       "aspects": [
@@ -58,17 +60,17 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Only the exact one-sided error conversion and its derivative at zero are formalized; the exponential fits N_U N_M ~ 2^(a+b N_A), their fitted exponents and the optimal N_U/N_M trends are finite numerical simulations without general asymptotic guarantees.",
+      "boundary": "The Hamming-kernel expectation with two shared-setting records gives the selected subsystem purity without using purities of smaller subsystems. This direct expression is the only proved step toward the comparison. No operation count or exponential overhead comparison has been derived, and the finite measurement fits give no uniform complexity guarantee.",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.BrydgesRenyi19.MainResults.relative_purity_entropy_error"
-        },
-        {
-          "fqn": "Qatlib.Papers.BrydgesRenyi19.MainResults.relative_purity_entropy_slope"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BrydgesRenyi19/MainResults/SubsystemPurity.lean",
+          "fqn": "Qatlib.Papers.BrydgesRenyi19.MainResults.measured_subsystem_purity",
+          "note": "The formula uses the chosen subsystem and full records directly. Its evaluation cost is not counted."
         }
       ],
-      "rank": "C+",
-      "target": "Formalize the first-order conversion between relative purity error and absolute base-two entropy error, and record the measurement-count scaling claimed for the protocol."
+      "rank": "C-",
+      "target": "Account for the classical postprocessing overhead avoided by the direct subsystem formula in Eq. (2) relative to recursive reconstruction (p. 3 and Supplement 1.1). Distinguish the empirical measurement scaling in Fig. 5 from a general sample bound."
     },
     "circuit": {
       "boundary": "The abstract local-unitary plus projective-readout model is formalized, and the physical implementation (concatenated z-rotations between global pi/2 pulses, 729 nm addressed light shifts, fluorescence readout) is described only textually; compiled pulse control, calibration and drift robustness are not modelled.",
@@ -81,7 +83,7 @@
       "target": "Formalize the measurement circuit model: a tensor product of independently drawn single-site CUE unitaries followed by fixed computational-basis projective readout, with classical marginalization of the full-register records."
     },
     "math": {
-      "boundary": "Finite reduced-state Hamming purity is proved against genuine full-register Born records at a shared setting under exact local projective second moments. Continuous Haar realization, covariance of the finite-data estimators, the separability implication and experiment-level inference remain separate.",
+      "boundary": "The finite local second-moment assumption yields the reduced-state purity identity for two full-register Born records at a shared setting. For a relative overestimate Δ ≥ 0 the exact bit-entropy error is log(1+Δ)/log 2 and its right derivative at zero is 1/log 2. Realization by continuous Haar sampling, finite-data covariance and the separability implication remain open.",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.BrydgesRenyi19.MainResults.marginal_probability"
@@ -91,24 +93,37 @@
         },
         {
           "fqn": "Qatlib.Papers.BrydgesRenyi19.MainResults.partial_trace_product_rotation"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/BrydgesRenyi19/MainResults/SourceBoundaries.lean",
+          "fqn": "Qatlib.Papers.BrydgesRenyi19.MainResults.relative_purity_entropy_error",
+          "note": "Exact entropy error on the overestimate branch of Supplement 1.2.1."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/BrydgesRenyi19/MainResults/SourceBoundaries.lean",
+          "fqn": "Qatlib.Papers.BrydgesRenyi19.MainResults.relative_purity_entropy_slope",
+          "note": "Derivative of the logarithmic error expression at zero."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/BrydgesRenyi19/MainResults/SourceBoundaries.lean",
+          "fqn": "Qatlib.Papers.BrydgesRenyi19.MainResults.printed_entropy_coefficient_ne",
+          "note": "The printed and corrected coefficients differ."
         }
       ],
       "rank": "B",
-      "target": "Formalize the randomized-measurement purity identity for a subsystem: independent local CUE settings supply the local second moment, the Hamming kernel contracts it, and the reduced state after a product local setting is the rotated partial trace, so marginalizing shared full-register records yields Tr(rho_A^2)."
+      "target": "Derive the subsystem purity identity from randomized local measurements, including the Hamming contraction of shared-setting full-register outcomes, and quantify how relative purity error affects the base-two Rényi entropy."
     },
     "resource": {
-      "boundary": "The finite caption witness proves its arithmetic correction only; setting counts, per-setting shots, disorder patterns, calibration runs and per-regime efficiency claims keep separate meanings, and no general resource theorem is proved.",
-      "covered_by": [
-        {
-          "fqn": "Qatlib.Papers.BrydgesRenyi19.MainResults.caption_allocation_at_ten"
-        }
-      ],
-      "rank": "C",
+      "boundary": "The caption witness checks only the arithmetic of one allocation in Fig. 6. No execution model counts the settings, shots per setting and disorder draws for the experiment or the fixed-allocation simulation. The arithmetic correction alone gives no acquisition budget.",
+      "rank": "D",
       "target": "Formalize the shot and ensemble budget bookkeeping: N_U settings times N_M measurements per setting, 35 disorder patterns at 10 settings and 150 measurements each, and the fixed product of 500 setting draws with disorder realizations in the allocation study."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1126/science.aau4963",

@@ -227,7 +227,7 @@
       "id": "c024",
       "kind": "lemma",
       "locator": "Lemma 41 (Rejection Sampling)",
-      "statement": "Lemma 41 (Rejection Sampling) Let $\\mathcal { D } = \\{ p _ { x } \\}$ and ${ \\mathcal { E } } = \\{ { \\boldsymbol { q } } _ { x } \\}$ be any two distributions over a finite set $S$ . Suppose that there exists a polynomial-time algorithm to compute $\\zeta q _ { x } / p _ { x }$ given $x \\in S$ , where $\\zeta$ is some constant independent of $x$ such that $| \\zeta - 1 | \\leq \\delta$ . Suppose also that $q _ { x } / p _ { x } \\leq 1 + \\delta$ for all $x \\in S$ . Then there exists a BPP algorithm $\\mathcal { R }$ that takes a sample $x \\sim \\mathcal { D }$ as input, and either accepts or rejects. $\\mathcal { R }$ has the following properties:\r\n\r\n(i) Conditioned on $\\mathcal { R }$ accepting, x is distributed according to $\\varepsilon$ .\r\n\r\n(ii) The probability that $\\mathcal { R }$ rejects (over both its internal randomness and $x \\sim \\mathcal { D }$ ) is $O \\left( \\delta \\right)$ ."
+      "statement": "Lemma 41 (Rejection Sampling) Let $\\mathcal { D } = \\{ p _ { x } \\}$ and ${ \\mathcal { E } } = \\{ { \\boldsymbol { q } } _ { x } \\}$ be any two distributions over a finite set $S$ . Suppose that there exists a polynomial-time algorithm to compute $\\zeta q _ { x } / p _ { x }$ given $x \\in S$ , where $\\zeta$ is some constant independent of $x$ such that $| \\zeta - 1 | \\leq \\delta$ . Suppose also that $q _ { x } / p _ { x } \\leq 1 + \\delta$ for all $x \\in S$ . Then there exists a BPP algorithm $\\mathcal { R }$ that takes a sample $x \\sim \\mathcal { D }$ as input, and either accepts or rejects. $\\mathcal { R }$ has the following properties:\r\n\r\n(i) Conditioned on $\\mathcal { R }$ accepting, x is distributed according to $\\mathcal { E }$ .\r\n\r\n(ii) The probability that $\\mathcal { R }$ rejects (over both its internal randomness and $x \\sim \\mathcal { D }$ ) is $O \\left( \\delta \\right)$ ."
     },
     {
       "aspects": [
@@ -536,9 +536,21 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "四条目标都没有带规模变量的 Lean 证明。可复用的只是有限不等式或单点代数：HaarTail.envelope 的单点显式包络 n²e^{−k/(2n²)}（不是谱尾事件或误差率）；BirthdayCount.freeFraction 的 1−n(n−1)/m（有限计数，不是复杂度界）；SamplingModel.exactToApprox 的有限采样器蕴含（不是类包含或 poly 时间）；MomentModel.oneDetPower/oneDetSource 只覆盖 n=1 的 Gamma 积分，没有 Gamma 乘积的余项与极限。Theorem 35/36 所需的 Haar 测度与子矩阵律在固定 Public 树中不存在；Theorem 45 所需的分解构造与深度层结构也不存在。原文没有 T-count 或物理量子比特的渐近主张，故这些单位不进入本维。",
-      "rank": "D",
-      "target": "按原文规模变量核定四类渐近目标：(i) Theorem 35/36 在 m ≥ (n^5/δ)·log²(n/δ) 区域下 Haar 子矩阵与 Gauss^{n×n} 的总变差误差 O(δ) 与逐点界 p_S(X) ≤ (1+O(δ))p_G(X)；(ii) Theorem 3 的采样器假设 poly(|A|,1/ε) 时间与结论 |GPE|²± ∈ BPP^{NP}；(iii) §8.3 Lemma 53 的 E[D_n^α]/n^{α(α−1)/2} → C_α > 0（α > −1）；(iv) §6.3 Theorem 45 的 O(mn) 光学元件与 O(n log m) 深度。规模参数为 m、n、δ、|A|、1/ε；计算模型为经典 BPP^{NP} 与线性光学深度/元件模型。"
+      "boundary": "精确困难性归约对任意 n 使用 2n 个模式的列等距嵌入和对应概率读出，给出这一分支的线性模式规模。缺嵌入的多项式时间实现、Stockmeyer 归约、近似隐藏的模式条件和 O(mn) 元件、O(n log m) 深度网络。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.BosonFock.PermAnalysis.scaledMatrixIsometryEmbedding",
+          "note": "ε≥0 且 εX 收缩时，构造 2n×n 列等距 W，顶部为 εX。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.BosonFock.PermAnalysis.exactSamplerPermanentReadout",
+          "note": "给定符合 W 权重的有限位精确采样器，指定输出的概率为 ε^(2n)|Per X|²。"
+        }
+      ],
+      "rank": "C",
+      "target": "精确和近似采样的多项式时间归约与模式规模、量子模拟和并行光学网络元件数与深度。"
     },
     "circuit": {
       "boundary": "已证：loBeamSplitter（2×2 复酉块，含相位，i=j 为恒等）的酉性；loInterferometer 作为有限门词的表，其 foldl 乘积 loInterferometerMatrix 的酉性（组合顺序 gate * acc）；φ 的恒等律与反向复合律、φ(U) 在固定扇区的双射，以及 n 光子幅度到 gamma(Uᵀ) 的阶乘归一读出。未证：单模 phaseshifter 没有独立定义（相位藏在 beamsplitter 块内）；没有 Reck Lemma 14 或任意 m×m 酉的门词分解存在性；没有 Theorem 45 的 m+n 辅助模式构造、O(mn) 元件上界与层数 O(n log m)；模型是平表 List，没有层/深度结构与门数界；|1_n⟩ 在干涉仪模型中的制备与输运没有单独桥。门词证据位于 ClassTransport 单元，按跨单元语义模型记 restricted/partial_support，核心线路目标仍未闭合。",
@@ -578,98 +590,140 @@
       "target": "按 §3.1（印刷 p.19–20）的门词模型：phaseshifter 把第 i 模幅度乘 e^{iθs_i}，beamsplitter 作用 2×2 旋转 [[cosθ,−sinθ],[sinθ,cosθ]]，两者生成全部 2×2 酉与全部 m×m 酉（Lemma 14/Reck），φ 为同态且 ϕ(U_T⋯U_1)=ϕ(U_T)⋯ϕ(U_1)；以及 §6.3 Theorem 45（印刷 p.55–56）在 m+n 模式上把 |1_n⟩ 映到 φ(U)|1_n⟩ 的 O(mn) 元件、O(n log m) 深度网络。计费单位为单个 beamsplitter/phaseshifter 与并行层。"
     },
     "math": {
-      "boundary": "已证：固定 n 光子扇区的 φ(U) 加权配对不变、φ(U) 在扇区上双射（含 n=0）、Theorem 23 的两个等式（永久式式与幅度式）对任意输入/输出占据数成立、n 光子幅度带精确阶乘归一到 gamma(Uᵀ)、Lemma 21 的 permanent-系数恒等式、Lemma 64/Corollary 65 的永久式范数界、Proposition 71 的 collision-free 比例 1−n(n−1)/m、Lemma 69 的有限酉 pigeonhole、Lemma 48 的两个 Gaussian 密度积分、Lemma 38 的显式包络、单模平衡共轭单项式矩，以及 Proposition 55 与 Lemma 56 在 n=1、2 的实例。未闭合：Theorem 1/3/7/25/28/34/35/36/50/54/57/60/62/72 的主结论；Haar 截断与隐藏引理需要真实 Haar 概率测度与条件核，固定 Public 树中没有该测度；正维 anti-concentration、determinant 矩的 Gamma 乘积与极限仍未证；Corollary 22 的一般矩阵交叉配对仍未形式化；PACC/PGC 是原文猜想，未作为定理引入。故本维为「关键前置与一批引理已证、核心困难性定理未闭合」的 C。",
+      "boundary": "已证固定扇区配对、双射、幅度与永久式等价、收缩嵌入及精确读出，有限正支撑拒绝采样的条件律、接受质量及拒绝界，还有部分矩与碰撞计数。缺复杂度类归约、真实 Haar 条件分布、一般阶矩及反集中和生日界。Lem. 53 的矩极限属数学。",
       "covered_by": [
         {
           "coverage": "full",
           "file": "Qatlib/Papers/LinearOptics10/StockmeyerSrc/ColumnAmplitudes.lean",
           "fqn": "Qatlib.Papers.LinearOptics10.StockmeyerSrc.permanent_eq_polynomial_pair_and_amplitude",
-          "note": "Theorem 23 的两个等式对每个有限模式数/光子数与任意输入输出占据数成立；物理式与多项式式经转置使用列作用，故对原文的酉矩阵同样成立。"
+          "note": "Thm. 23 任意输入输出占据数的两条恒等式，列作用使用转置。"
         },
         {
           "coverage": "full",
           "file": "Qatlib/Papers/LinearOptics10/StockmeyerSrc/FockIsometry.lean",
           "fqn": "Qatlib.Papers.LinearOptics10.StockmeyerSrc.FockIsometry.unitaryPair",
-          "note": "固定粒子数扇区的加权配对在任意实际复酉 U 下不变（含 n=0），并经精确阶乘根归一运输到 gamma(Uᵀ)；是固定扇区的数学等距定理，不含 Gaussian 律、采样算法或复杂度结论。"
+          "note": "固定扇区的酉配对不变。"
         },
         {
           "coverage": "full",
           "file": "Qatlib/Papers/LinearOptics10/StockmeyerSrc/FockIsometry.lean",
           "fqn": "Qatlib.Papers.LinearOptics10.StockmeyerSrc.FockIsometry.unitaryAction",
-          "note": "固定扇区等距与 φ(U) 双射两项的合取，对每个有限 m,n 与每个满足酉谓词的实际 U 成立；Corollary 20 的两个合取项均在真实系数模型中证明。"
+          "note": "固定扇区等距与双射。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/LinearOptics10/StockmeyerSrc/FockExpansion.lean",
           "fqn": "Qatlib.Papers.LinearOptics10.StockmeyerSrc.FockExpansion.innerAmplitude",
-          "note": "多项式系数模型中 fockInner(basisCoeff S, polyActGenCoeff U T) = sqrt(s!)sqrt(t!)·fockAmplitude，给出 Theorem 23 的阶乘归一读出（重复光子与 n=0 保留）；永久式侧由 permanent_eq_polynomial_pair_and_amplitude 补足。"
+          "note": "多项式系数到幅度的阶乘归一读出。"
         },
         {
           "coverage": "full",
           "file": "Qatlib/Papers/LinearOptics10/StockmeyerSrc/RyserBound.lean",
           "fqn": "Qatlib.Papers.LinearOptics10.StockmeyerSrc.RyserBound.estimatorBound",
-          "note": "Lemma 64：任意复方阵、任意维数与每个实际 ±1 向量都有 ‖rysSum V x‖ ≤ matOpNorm V ^ n，谱范数为实际 unit-ball 定义。"
+          "note": "Lem. 64 的符号向量估计量范数界。"
         },
         {
           "coverage": "full",
           "file": "Qatlib/Papers/LinearOptics10/StockmeyerSrc/PermanentMean.lean",
           "fqn": "Qatlib.Papers.LinearOptics10.StockmeyerSrc.PermanentMean.permanentBound",
-          "note": "Corollary 65：由 Boolean 种子的 Ryser 平均恒等式与三角不等式得 ‖Per V‖ ≤ matOpNorm V ^ n，任意复方阵与 n=0；不含 PGC 或平均情形困难性。"
+          "note": "Cor. 65 的永久式范数界。"
         },
         {
           "coverage": "full",
           "file": "Qatlib/Papers/LinearOptics10/StockmeyerSrc/BirthdayCount.lean",
           "fqn": "Qatlib.Papers.LinearOptics10.StockmeyerSrc.BirthdayCount.freeFraction",
-          "note": "Proposition 71 的组合核心：collision-free 占据比例严格大于 1−n²/m（由 1−n(n−1)/m 亦可推出）；不含 Haar 平均或 Theorem 72 的期望界。"
+          "note": "Prop. 71 的无碰撞计数比例，不含 Haar 平均。"
         },
         {
           "coverage": "full",
           "file": "Qatlib/Concepts/BosonFock/BosonOperators/Pigeonhole.lean",
           "fqn": "Qatlib.Concepts.BosonFock.BosonOperators.Pigeonhole.uniformMass",
-          "note": "Lemma 69 的完整 pigeonhole 界：任意有限维复酉矩阵与任意 G,B 有 (∑_{x∈G}∑_{y∈B}|U x y|²)/|G| ≤ |B|/|G|；概率解读需 G 非空，不涉及随机算法。"
+          "note": "Lem. 69 的有限酉矩阵质量界。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Foundations/ProbabilityCore/Concentration/ComplexMixed.lean",
           "fqn": "Qatlib.Foundations.ProbabilityCore.Concentration.ComplexMixed.scalarPair",
-          "note": "单模平衡共轭单项式矩 ∫ conj(a z^k)(b z^k) density = conj a · b · k!，任意复系数含 k=0；Lemma 15 所需的跨模式混合多项式对偶积分仍未证，故只作前置支持。"
+          "note": "单模平衡共轭单项式矩。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/LinearOptics10/StockmeyerSrc/ColoredCycleCount.lean",
           "fqn": "Qatlib.Papers.LinearOptics10.StockmeyerSrc.ColoredCycleCount.prop55_one",
-          "note": "Proposition 55 的 n=1 实例：唯一排列一个圈，均值 c = C(c,c−1)；使用修正 allCycles 计法，任意 n 的一致枚举仍未证。"
+          "note": "Prop. 55 仅 n=1。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/LinearOptics10/StockmeyerSrc/ColoredCycleCount.lean",
           "fqn": "Qatlib.Papers.LinearOptics10.StockmeyerSrc.ColoredCycleCount.prop55_two",
-          "note": "Proposition 55 的 n=2 实例：恒等两圈、对换一圈，均值 (c²+c)/2 = C(c+1,2)；任意 n 仍未证。"
+          "note": "Prop. 55 仅 n=2。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/LinearOptics10/StockmeyerSrc/PermanentSecondMoment.lean",
           "fqn": "Qatlib.Papers.LinearOptics10.StockmeyerSrc.PermanentSecondMoment.permSqMoment_one",
-          "note": "Lemma 56 的 n=1 实例：permSqMoment 1 = 2 = n+1，即 |Per X|²/n! 的精确二阶矩，密度为实际复 Gauss 密度。"
+          "note": "Lem. 56 仅 n=1。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/LinearOptics10/StockmeyerSrc/PermanentSecondMoment.lean",
           "fqn": "Qatlib.Papers.LinearOptics10.StockmeyerSrc.PermanentSecondMoment.permSqMoment_two",
-          "note": "Lemma 56 的 n=2 实例：permSqMoment 2 = 3 = n+1；含真实 Fubini 分解、平衡阶乘矩、旋转不变性致非平衡矩为零与可积性控制。"
+          "note": "Lem. 56 仅 n=2。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.BosonFock.PermAnalysis.scaledMatrixIsometryEmbedding",
+          "note": "ε≥0 且 εX 收缩时，构造 2n×n 列等距 W，顶部为 εX。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.BosonFock.PermAnalysis.exactSamplerPermanentReadout",
+          "note": "给定符合 W 权重的有限位精确采样器，指定输出的概率为 ε^(2n)|Per X|²。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Foundations.ProbabilityCore.Concentration.FiniteReject.conditional",
+          "note": "条件接受后的分布为 q。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Foundations.ProbabilityCore.Concentration.FiniteReject.total",
+          "note": "pᵢ≠0、∑q=1 时接受总量为 ζ/(1+δ)²。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Foundations.ProbabilityCore.Concentration.FiniteReject.rejectionLe",
+          "note": "0≤δ 且 1−δ≤ζ 时拒绝代数项≤4δ。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.LinearOptics10.StockmeyerSrc.MomentModel.oneDetSource",
+          "note": "Lem. 53 仅 n=1 的积分，不含极限。"
         }
       ],
       "rank": "C",
-      "target": "固定 arXiv:1011.3245v1 的 n 光子 / m 模式非相互作用玻色子模型：§3.1–3.3 三套定义（物理态、多项式、n×n 永久式）在固定粒子数扇区的等价性（Theorem 19/23、Corollary 18/20/22、Lemma 21），以及以永久式为核心的精确/近似 BosonSampling 困难性（Theorem 1/3/7/25/28/60/62）、Gaussian 永久式反集中（Theorem 50/54/57）、Haar 截断与隐藏引理（Theorem 35/36、Lemma 42）、Boson Birthday 界（Proposition 71、Theorem 72）等数学结论。"
+      "target": "固定光子扇区的态、多项式与永久式等价，精确与近似采样困难性，Haar 隐藏、Gaussian 矩与反集中、碰撞和误差保证。"
     },
     "resource": {
-      "boundary": "没有对应证明，直接资源定理尚未开始。可作计数骨架的只有 loInterferometer 与 loInterferometerMatrix 的门词/乘积表示（List 长度上界未证且无层结构，深度与元件数都不可引）、freeFraction 的 collision-free 比例（后选择成功率的组合下界，不是线路资源）、MomentModel 的矩族（不是费用）。原文的 O(mn) 上界依赖 Reck 引理与 Theorem 45 的显式构造，该构造尚未形式化；模式预算依赖未证的 Haar 截断谱界。因此本维记 D 而非 C。",
-      "rank": "D",
-      "target": "按原文单位计费的线路与模式预算：(i) Theorem 45 在 m+n 模式上把 |1_n⟩ 送到 φ(U)|1_n⟩，使用 O(mn) 个 beamsplitter/phaseshifter（元件单位）与 O(n log m) 层深度（并行层单位）；(ii) Theorem 3/35 的模式预算 m = O((n^5/δ)·log²(n/δ))，规模参数为 n 与误差 δ；(iii) §6.2（印刷 p.51–54）只作定性资源讨论（单光子源、探测器效率、后选择概率 c^{−n} 的障碍），没有形式化计数。原文未声明 T-count、物理量子比特数或容错开销，故不按这些单位计费。"
+      "boundary": "已证 2n 模式列等距嵌入和精确采样器的输出概率。未证任意 m≥2n 的酉补全成本、近似隐藏的足够模式数、寄存器模拟及 Thm. 45 的元件和层预算。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.BosonFock.PermAnalysis.scaledMatrixIsometryEmbedding",
+          "note": "ε≥0 且 εX 收缩时，构造 2n×n 列等距 W，顶部为 εX。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.BosonFock.PermAnalysis.exactSamplerPermanentReadout",
+          "note": "给定符合 W 权重的有限位精确采样器，指定输出的概率为 ε^(2n)|Per X|²。"
+        }
+      ],
+      "rank": "C",
+      "target": "核对精确归约的 2n 模式、近似隐藏 m≥(n⁵/δ)log²(n/δ) 的充分条件、占据数寄存器，以及 m+n 模式网络中的 O(mn) 个分束器与移相器、O(n log m) 层。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -1014,8 +1068,8 @@
         "note": "Converted from content-free claim c047; the substantive paper claims remain registered as c001/c002/c016/c017, so no duplicate replacement claim is needed."
       },
       "id": "s001",
-      "scope": "Only the seven named component facts and their stated restrictions. The efficient-sampler bridge, phase-sensitive Theorem 7 reduction and remaining hardness-chain links are not covered.",
-      "statement": "Seven library results cover permanent-expansion perturbation, triangulation stability, Gaussian-shift total-variation bounds, boson-distribution normalization, scaled-matrix isometry embedding, exact-sampler permanent readout and a clause inequality; together they are components of the introduction's hardness chain, not a complete efficient-sampler-to-additive-GPE theorem."
+      "scope": "Only the five named component facts and their stated restrictions. The efficient-sampler bridge, phase-sensitive Theorem 7 reduction and remaining hardness-chain links are not covered.",
+      "statement": "Five library results cover permanent-expansion perturbation, triangulation stability, Gaussian-shift total-variation bounds, boson-distribution normalization and a clause inequality; together they are components of the introduction's hardness chain, not a complete efficient-sampler-to-additive-GPE theorem."
     },
     {
       "aspects": [
@@ -1029,7 +1083,7 @@
         "math"
       ],
       "id": "s003",
-      "statement": "Formal GPE solver-contract facts: when the advantage function δ satisfies δ(n) ≥ 3/4 + 1/poly(n), it holds that 1/2 ≤ δ(1); the complex Gaussian matrix density is pointwise nonnegative; and every event has mass at most 1 under that density."
+      "statement": "The Gaussian matrix density is nonnegative and every event has mass at most one. The formal advantage assumption δ(n) ≥ 1/(n^c + 1) for all n implies δ(1) ≥ 1/2. At n = 1 the required success mass 3/4 + δ(1) is therefore at least 5/4, ruling out both solver predicates under that assumption."
     },
     {
       "aspects": [
@@ -1086,6 +1140,13 @@
       ],
       "id": "s011",
       "statement": "The printed numerical data satisfy the Lemma 47 tolerance inequalities at λ = 1 with error 1/100, yet the resulting estimate π violates the printed error bound |π − π/2| ≤ 1.37·√(1/100)·(2·√1 + 1)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s012",
+      "statement": "The identically zero mass function satisfies the formal Haar isometry law because that law omits normalization. This example does not supply a probability distribution for coherent sampling."
     }
   ],
   "theorem_bindings": [
@@ -1106,14 +1167,18 @@
       "supplemental": "s001"
     },
     {
-      "claims": [],
+      "claims": [
+        "c001"
+      ],
       "fqn": "Qatlib.Concepts.BosonFock.PermAnalysis.exactSamplerPermanentReadout",
-      "supplemental": "s001"
+      "note": "Section on exact sampling, p. 33. Only the exact permanent readout is covered."
     },
     {
-      "claims": [],
+      "claims": [
+        "c015"
+      ],
       "fqn": "Qatlib.Concepts.BosonFock.PermAnalysis.scaledMatrixIsometryEmbedding",
-      "supplemental": "s001"
+      "note": "Lemma 29, scaled isometry only, without efficient unitary completion."
     },
     {
       "claims": [],
@@ -1161,10 +1226,9 @@
       "fqn": "Qatlib.Papers.LinearOptics10.StockmeyerSrc.BirthdayModel.mixtureBound"
     },
     {
-      "claims": [
-        "c017"
-      ],
-      "fqn": "Qatlib.Papers.LinearOptics10.StockmeyerSrc.CoherentSam.zeroLaw"
+      "claims": [],
+      "fqn": "Qatlib.Papers.LinearOptics10.StockmeyerSrc.CoherentSam.zeroLaw",
+      "supplemental": "s012"
     },
     {
       "claims": [
@@ -1591,16 +1655,14 @@
       "supplemental": "s003"
     },
     {
-      "claims": [
-        "c039"
-      ],
-      "fqn": "Qatlib.Papers.LinearOptics10.StockmeyerSrc.GpeContract.permImpossible"
+      "claims": [],
+      "fqn": "Qatlib.Papers.LinearOptics10.StockmeyerSrc.GpeContract.permImpossible",
+      "supplemental": "s003"
     },
     {
-      "claims": [
-        "c040"
-      ],
-      "fqn": "Qatlib.Papers.LinearOptics10.StockmeyerSrc.GpeContract.sqImpossible"
+      "claims": [],
+      "fqn": "Qatlib.Papers.LinearOptics10.StockmeyerSrc.GpeContract.sqImpossible",
+      "supplemental": "s003"
     },
     {
       "claims": [
@@ -2019,6 +2081,20 @@
         "c012"
       ],
       "fqn": "Qatlib.Papers.LinearOptics10.StockmeyerSrc.permanent_eq_polynomial_pair_and_amplitude"
+    },
+    {
+      "claims": [
+        "c024"
+      ],
+      "fqn": "Qatlib.Foundations.ProbabilityCore.Concentration.FiniteReject.total",
+      "note": "Finite rejection sampling with a defined likelihood ratio on the sampled support."
+    },
+    {
+      "claims": [
+        "c024"
+      ],
+      "fqn": "Qatlib.Foundations.ProbabilityCore.Concentration.FiniteReject.rejectionLe",
+      "note": "Finite rejection sampling with a defined likelihood ratio on the sampled support."
     }
   ],
   "title": "The Computational Complexity of Linear Optics",

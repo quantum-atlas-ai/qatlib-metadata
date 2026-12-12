@@ -74,19 +74,38 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "无 Lean 证据把固定体系的 L2 反集中（Σ_a 2^{−r_a} ∈ O(1)）接到 FBPP^NP 估计与多项式层级坍缩的归约；Eq. (16) 的 Erdős–Rényi 期望计算与 Eq. (51)–(63) 的生成函数推导均未形式化，Markov 不等式与随机图取常概率参数化的步骤亦未证。故仅为主张的目标表述，无覆盖。",
+      "boundary": "现有结果涉及展开式的方差与临界秩。尚未从实际输出分布证明反集中、稀疏随机图的 (16) 与固定图选择，也未把采样器接到估计规约或复杂性结论。训练梯度的规模不单独构成运行时间界。",
       "covered_by": [],
       "rank": "D",
-      "target": "Theorem 3.17：固定生成元的 IQP 模型（稀疏 Erdős–Rényi 连接，p = c ln(n)/n、c > 2，含全部单比特 Z 旋转）的输出分布系综对 ℓ₁ 加性误差经典采样不可近似；在 Eq. (16) 的反集中 E_G[Σ_a 2^{−r_a}] = 2 + o(1) 及 #P-困难乘性输出概率估计猜想下，若存在经典多项式时间采样器则多项式层级坍缩；同一模型在 A = {a ∈ F₂^n | |a| ∈ O(log n)} 上 A-trainable。"
+      "target": "对固定生成元的均匀参数 IQP 模型，核对经典多项式时间 ℓ₁ 近似采样到 FBPP^NP 乘性估计、在相应 #P 困难猜想下导致多项式层级坍缩的条件性论证。Thm.3.17 另要求存在某个非空可训练频率集。"
     },
     "circuit": {
-      "boundary": "形式化侧以 charFunIQP 直接定义 Eq. (22) 的分解（Definitions.lean 的模块头写明该等同为外部接口）；termR_eq_prod 只展开该定义、abs_termR_le_one 只给界，没有 U_θ 的寄存器模型、X^a 与 H^{⊗n} 的门词、逐门交换的推导，也未证 η_J 由 J 的符号规则确定。原文的线路目标适用但直接证明未开始。",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Definition 2.1 的线路语义：U_θ = ∏_{j=1}^{D} exp(iθ_j Z^{s_j})（s_j ∈ F₂^n，Z^{s_j} = ⊗_k Z^{s_jk}，θ_j ∈ [0,2π)）作用 ⊗^n|+⟩ 后于 Pauli-X 基测量，q_θ(x) = Tr(|x⟩⟨x|^{⊗n} H^{⊗n} U_θ ρ U_θ† H^{⊗n})；由各门与可观测量 X^a 的交换/反交换把 C_θ^a = ⟨+|U_θ†X^aU_θ|+⟩ 化为 Eq. (20)–(22)：C_θ^a = Σ_{J∈Ξ^a} R_J(θ)，R_J(θ) = η_J ∏_{j∈J} sin(2θ_j) ∏_{j∈S^a\\J} cos(2θ_j)，η_J ∈ {−1,1}。"
+      "boundary": "已证局部门词实现 H^⊗n 并从零态制备均匀态，二进制 X、Z 串交换给出 (−1)^(sⱼ·a)，乘积标签按模二相加。尚缺两种寄存器编码的转换、指数旋转和测量的组合、零和筛选与 η_J 的推导。charFunIQP 直接定义为 (22)。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localHadamard_actual_implementation",
+          "note": "任意宽度的真实制备与基变换。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/CodingDecoding/CssTesters/CssPauli.lean",
+          "fqn": "Qatlib.Concepts.CodingDecoding.CssTesters.cssPauliZX_phase",
+          "note": "以 Fin n 为索引时，交换相位给出反交换支集的判据。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/CodingDecoding/CssTesters/CssPauli.lean",
+          "fqn": "Qatlib.Concepts.CodingDecoding.CssTesters.cssPauliXZ_mul",
+          "note": "Pauli 串乘积和相位规则，尚未展开全部指数旋转。"
+        }
+      ],
+      "rank": "C",
+      "target": "从 |+⟩^⊗n、各 exp(iθⱼ Zˢʲ) 与 X 基读出，导出 qθ 和特征函数的反交换筛选、零和子集展开及符号规则。"
     },
     "math": {
-      "boundary": "本次绑定只补齐 Theorem 3.2 与 Theorem 3.8 的代数、测度论与秩-零化度配料：Eq. (3)/(18) 由 theorem3_2_var_charFun_moments 给出矩形式、theorem3_2_var_charFun 给出负对称形式，并以 termR_eq_prod、integral_termR_eq、integral_termR_mul 落实 Eq. (22) 的分解与一阶/交叉矩消失；Eq. (9)/(43) 由 theorem3_8_var_uniform 在 (supportGen s a).Nonempty 下给出，配合 |Ξ^a| = 2^{m_a−r_a}（card_zeroSumSets、critRank_add_ker、genMap_indVec）与均匀分布矩值 µ=ν=1/2、κ=0。仍缺：Eq. (4)/(10) 的偏导方差闭式、Proposition 3.4/3.5 的 MMD 界、Theorem 3.13 的高斯初始化、Lemma 3.16 的反集中、Theorem 3.17，以及 Examples 3.9–3.12 的 r_a 计算（r_a=|a|、|N[A]|∈[|a|,5|a|]、E_G[r_a]）。另外 C_θ^a 以 Eq. (22) 的分解为定义，故 Eq. (4) 的成立条件还含该接口与 η_J²=1，且 Theorem 3.8 多出 S^a≠∅（原文仅要求 a≠0）。",
+      "boundary": "在以 (22) 定义的展开、独立同分布与符号平方为 1 等条件下，已证 (3) 的方差及秩零化度。均匀参数下 (9) 还要求 Sᵃ 非空。若所有生成元都与 a 正交则特征函数恒定，方差为零。仍缺线路等同、偏导公式、MMD 界、高斯、随机图秩与反集中至可训练性的衔接。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.IQPBornShen26.MainResults.CharVariance.theorem3_2_var_charFun"
@@ -102,10 +121,16 @@
         },
         {
           "fqn": "Qatlib.Papers.IQPBornShen26.MainResults.UniformVariance.critRank_add_ker"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/IQPBornShen26/MainResults/SourceCharFunVariance.lean",
+          "fqn": "Qatlib.Papers.IQPBornShen26.MainResults.CharVariance.integral_termR_mul",
+          "note": "交叉矩计算只针对分解后的项。"
         }
       ],
       "rank": "C",
-      "target": "原文数学目标：Assumption 3.1（i.i.d. 且关于 0 对称的 θ 分布）下 Var_θ[C_θ^a] = Σ_{J∈Ξ^a} μ^{|J|} ν^{m_a−|J|} − κ^{2m_a}（Eq. (3)）与 ∂C_θ^a/∂θ_ℓ 的方差（Eq. (4)）；Proposition 3.4 的 MMD 方差分解与平均情形下界 4Σ_a Λ²(a)σ_a² Var_θ(∂C_θ^a/∂θ_ℓ)；Proposition 3.5 的上界 16Σ_a Λ(a) Var_θ(∂C_θ^a/∂θ_ℓ)；Theorem 3.8 的 Var[C_θ^a] = 2^{−r_a} 与 Var(∂C_θ^a/∂θ_ℓ) = 2·2^{−r_a}；Theorem 3.13 的高斯初始化 Ω(poly(n^{−1}))；Lemma 3.16 的 Σ_a 2^{−r_a} ∈ O(1) 反集中判据；Theorem 3.17 的可训练且经典不可模拟存在性。"
+      "target": "核实特征函数及偏导方差、MMD 上下界、各架构临界秩、高斯初始化、反集中与初始化可训练性。"
     },
     "resource": {
       "boundary": "无 Lean 声明对寄存器宽度、门数或采样/训练开销作计数或核验；现有绑定只涉及生成元集合的有限组合、秩与均匀矩值，不构成资源账。",
@@ -115,7 +140,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

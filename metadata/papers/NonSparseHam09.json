@@ -187,92 +187,108 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "原文四条都是规模或精度参数的复杂度界。Lean 侧只有未证明的命题编码：theorem3Statement N（存在 ‖H‖=1、每行 ≥ N 非零元、mcn 与 max 的 Θ(1/√N)/Θ(1/N) 结构、且 ∀q<N/4 不存在 q 查询模拟）与 theorem4Statement（¬∃ 多项式查询族），以及 lemma2Statement M B（∃c₁c₂>0 使 c₁M/B ≤ q 且存在 ⌈c₂M/B⌉ 预算算法）；另有 SimulatesWithQueries / SimulatesPhaseWithQueries 定义、simulatesWithQueries_mono、AvgAlgo_mono 等一致性引理。没有任何 O/Θ/IsBigO 复杂度结论被证明。现有循环矩阵尾界是概率极限（属数学维），不计入本维。",
-      "rank": "D+",
-      "target": "随规模/精度变化的复杂度断言：Theorem 2 的 O(‖abs(Ht)‖/√δ) 行走步数（δ → 0）；Lemma 2 的平均情形查询复杂度 Θ(M/B)；Theorem 3 在 t = πN/2、误差 1/4 下的 N/4 行查询下界；Theorem 4 的 poly(‖Ht‖, log N) 相位 oracle 查询不可能性。计算模型为整行或矩阵元黑箱，N 为维数。"
-    },
-    "circuit": {
-      "boundary": "已证 walkSimulates_zero：n = 0、t = 0、任意 δ ≥ 0 时恒等行走满足 WalkSimulates H 0 δ 0，含 step 酉性、支撑条件与逐元误差三部分。缺口：任意 n 的行走构造、图上相位估计与谱变换、以及从 H 的稀疏访问到行走实现的编译均未形式化；phaseEntry 的零元取 1、非零元取 H i j/‖H i j‖ 只是 Theorem 4 相位 oracle 的接口约定，并非行走线路。",
+      "boundary": "对所有充分大的 M 已证无条件谱尾和承诺概率的上下界，分别给出式 (21) 所需分子上界和分母下界。树上有谱范数等式。尚缺条件化、平均费用反证、可实现的行查询归约与承诺判决紧界。",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/NonSparseHam09/MainResults/Thm2WalkSimulation.lean",
-          "fqn": "Qatlib.Papers.NonSparseHam09.MainResults.walkSimulates_zero",
-          "note": "H : Matrix ι ι ℂ, 0 ≤ δ → WalkSimulates H 0 δ 0；构造 size = card ι、step = 1、vertexState = Fintype.equivFin ι，并逐项验证支撑与 ‖(1^0)_{ab} − timeEvolution H 0_{ab}‖ ≤ δ。只覆盖 t = 0 的退化实例。"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/NonSparseHam09/MainResults/C006Lemma3CirculantTail.lean",
+          "fqn": "Qatlib.Papers.NonSparseHam09.MainResults.lemma3_circulant_tail",
+          "note": "尾概率 ≤ (4+ε)/M^(2d²−1)。"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/NonSparseHam09/MainResults/Thm4PhaseOracle.lean",
-          "fqn": "Qatlib.Papers.NonSparseHam09.MainResults.phaseEntry_norm_eq_one",
-          "note": "H i j ≠ 0 → ‖phaseEntry H i j‖ = 1；配合 phaseEntry_of_zero（零元取 1）给出矩阵元相位 oracle 的单位模语义，是 Theorem 4 对抗论证所量化的接口事实，不是线路构造。"
+          "file": "Qatlib/Papers/NonSparseHam09/MainResults/C007Lemma4PromiseProbability.lean",
+          "fqn": "Qatlib.Papers.NonSparseHam09.MainResults.lemma4_promise_probability",
+          "note": "承诺概率最终 ≥c/M，配合上项所需。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/NonSparseHam09/MainResults/TreeGaugeConstruction.lean",
+          "fqn": "Qatlib.Papers.NonSparseHam09.MainResults.prop1_tree_specNorm",
+          "note": "§5 把树上的绝对值矩阵范数替换为原谱范数。"
         }
       ],
-      "rank": "C-",
-      "target": "Theorem 2 的离散时间量子行走：在 H 的非零元图上构造单步酉 step 与顶点嵌入 vertexState，使 step^n 在每个 (vertexState i, vertexState j) 元上以 ≤ δ 逼近 timeEvolution H t，且 step 的非零支撑只落在同顶点或 H 的非零边上（DiscreteTimeWalk / WalkSimulates）。"
+      "rank": "C",
+      "target": "验证行查询 N/4 下界、平均承诺查询 Θ(M/B)、相位查询多项式不可能性与结构化 Hamiltonian 的步数推论。"
+    },
+    "circuit": {
+      "boundary": "共享层给出精确网格本征态上的受控幂、逆 Fourier 变换及概率一读出，四点网格可表示 ±i。另有带计数的振幅估计线路。未证明 H_s 演化产生指定相位、近似演化容错及符号访问到矩阵 oracle 的完整适配。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/SpectralFilter/PhaseReadout/PhaseEstimation.lean",
+          "fqn": "Qatlib.Concepts.SpectralFilter.PhaseReadout.qpe_exact_readout",
+          "note": "归一网格本征态的相位读出，仍须实例化 H_s。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/PreparedAmplitudeEstimation.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.prepared_ae_expanded_access_and_output",
+          "note": "给定酉制备与标记的实际计数器运行。"
+        }
+      ],
+      "rank": "C",
+      "target": "从符号串访问构造循环矩阵查询，并以相位估计区分均匀本征态的两种相位，另核近似计数子程序。"
     },
     "math": {
-      "boundary": "已证：完整范数链与两个等号见证（NormChain.lean）；循环矩阵尾界作为 M → ∞ 的最终界（C006Lemma3CirculantTail.lean，含 Fourier 对角化、指数矩母函数界与并集界，形状为 (4+ε)/M^{2d²−1}）；promise 集的精确计数 2·C(M,(M+B)/2) 与概率闭式。缺口：Theorem 2 仅证 e^{-iHt} 的一参数群、Hermitian 酉性与 n=0 的 WalkSimulates；Theorem 3/4 只有未证的 Prop 编码 theorem3Statement / theorem4Statement 与结构引理（dense_row_card、simulatesWithQueries_mono、AllOnesSpec）；Lemma 2 只有 AvgAlgo 谓词与单调性；Lemma 4 的 Θ(1/M) 未做二项式渐近；Prop 1 需 RootedForest 表示桥（parent/depth/parent_edge/edge_parent/diag_zero），普通 tree 图到该表示未构造，且非零对角无法被对角酉消去；Prop 2 的 2k star-forest 分解与 Σ_l mcn(S_l) ≤ 2k mcn(H) 仍为显式假设。",
+      "boundary": "已证范数链及等号实例、带根森林下的规范变换、给定星分解时的范数界、循环谱尾界和奇偶校正偏差下的 Θ(1/M) 承诺概率。未完成一般森林分解、稠密演化读出、承诺判决与两条下界归约。",
       "covered_by": [
         {
           "coverage": "full",
           "file": "Qatlib/Papers/NonSparseHam09/MainResults/NormChain.lean",
           "fqn": "Qatlib.Papers.NonSparseHam09.MainResults.lemma1_norm_chain",
-          "note": "H : Matrix ι ι ℂ 且 H.IsHermitian 时给出 maxNorm H ≤ mcnNorm H ∧ mcnNorm H ≤ specNorm H ∧ specNorm H ≤ specNorm (absMatrix H) ∧ specNorm (absMatrix H) ≤ l1Norm H ∧ l1Norm H ≤ Real.sqrt (Fintype.card ι) * mcnNorm H ∧ Real.sqrt (Fintype.card ι) * mcnNorm H ≤ (Fintype.card ι) * maxNorm H，即 Eq.(6) 的完整七项链。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/NonSparseHam09/MainResults/NormChain.lean",
-          "fqn": "Qatlib.Papers.NonSparseHam09.MainResults.lemma1_tight_identity",
-          "note": "maxNorm 1 = 1 ∧ mcnNorm 1 = 1 ∧ specNorm 1 = 1 ∧ specNorm (absMatrix 1) = 1：H = I 使前四个不等式同时取等，对应原文 best possible 的第一半。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/NonSparseHam09/MainResults/NormChain.lean",
-          "fqn": "Qatlib.Papers.NonSparseHam09.MainResults.lemma1_tight_allOnes",
-          "note": "l1Norm (全 1 矩阵) = Fintype.card ι ∧ mcnNorm (全 1 矩阵) = Real.sqrt (Fintype.card ι) ∧ maxNorm (全 1 矩阵) = 1：全 1 矩阵使最后两个不等式取等。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/NonSparseHam09/MainResults/C006Lemma3CirculantTail.lean",
-          "fqn": "Qatlib.Papers.NonSparseHam09.MainResults.lemma3_circulant_tail",
-          "note": "d : ℝ, 0 < d 时 ∀ ε > 0, ∀ᶠ M in atTop, probOf M (fun b => 4*d*Real.sqrt (M*Real.log M) ≤ specNorm (circulantMatrix (signVec b))) ≤ (4+ε)/(M : ℝ) ^ (2*d^2 - 1)，正是 Eq.(19) 的 (4+o(1)) 最终形式；内部给出每特征值 2/M^{2d²} 尾界与 2M+1 个特征值的并集界。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/NonSparseHam09/MainResults/PromiseCount.lean",
-          "fqn": "Qatlib.Papers.NonSparseHam09.MainResults.probOf_promiseSet_eq",
-          "note": "promiseB M ≤ M 且 0 < promiseB M 时 probOf M (fun b => b ∈ promiseSet M) = 2 * (M.choose ((M + promiseB M)/2) : ℝ)/(2:ℝ)^M：Eq.(36) 的精确计数形式，尚未由此推出 Θ(1/M)。"
+          "note": "厄米矩阵的范数链。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/NonSparseHam09/MainResults/TreeGaugeConstruction.lean",
           "fqn": "Qatlib.Papers.NonSparseHam09.MainResults.prop1_tree_conj",
-          "note": "hH : H.IsHermitian 与 F : RootedForest H 时 Matrix.diagonal F.gauge * H * (Matrix.diagonal F.gauge)ᴴ = (absMatrix H).map Complex.ofReal。RootedForest 要求 parent/depth 良基、parent_edge 非零、edge_parent 覆盖所有非零边、diag_zero；故这是从 rooted-forest 表示出发的条件形式，而非从 tree 图出发。"
+          "note": "给定根森林的酉共轭。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/NonSparseHam09/MainResults/StarAssembly.lean",
           "fqn": "Qatlib.Papers.NonSparseHam09.MainResults.prop2_of_star_decomposition",
-          "note": "给定 H Hermitian、GraphArboricityLE (matrixGraph H) k、S : Fin m → Matrix ι ι ℂ、absMatrix H = Σ_l absMatrix (S l)、∀ l specNorm ((absMatrix (S l)).map ofReal) = mcnNorm (S l)、Σ_l mcnNorm (S l) ≤ 2k·mcnNorm H，推出 prop2Statement H hH hk（三条不等式）。star 估计与 2k 分解均为假设，未由 arboricity 导出。"
+          "note": "依赖既给分解与分量范数控制。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/NonSparseHam09/MainResults/C006Lemma3CirculantTail.lean",
+          "fqn": "Qatlib.Papers.NonSparseHam09.MainResults.lemma3_circulant_tail",
+          "note": "式 (19) 的最终上界。"
         },
         {
           "coverage": "restricted",
-          "file": "Qatlib/Papers/NonSparseHam09/MainResults/StarEstimate.lean",
-          "fqn": "Qatlib.Papers.NonSparseHam09.MainResults.star_abs_specNorm_eq_mcn",
-          "note": "w c = 0 时 specNorm ((absMatrix (starMatrix c w)).map Complex.ofReal) = mcnNorm (starMatrix c w)：Eq.(25) 的 star 情形，显式 starMatrix 参数化下的谱范数＝最大列范数。"
+          "file": "Qatlib/Papers/NonSparseHam09/MainResults/C007Lemma4PromiseProbability.lean",
+          "fqn": "Qatlib.Papers.NonSparseHam09.MainResults.lemma4_promise_probability",
+          "note": "式 (20) 对整数奇偶调整后 promiseB 的最终双边界。"
         }
       ],
-      "rank": "C+",
-      "target": "任意 Hermitian H 的范数链 max(H) ≤ mcn(H) ≤ ‖H‖ ≤ ‖abs(H)‖ ≤ ‖H‖₁ ≤ √N mcn(H) ≤ N max(H) 及每条不等式的可取等性（Lemma 1, Eq.(6)）；tree 图 Hermitian 的 U H U† = abs(H) 与 ‖abs(H)‖ = ‖H‖（Prop 1）；arboricity k 的三条范数不等式（Prop 2）；N = 2M+1 随机对称循环矩阵的谱范数尾界 Eq.(19)（Lemma 3）；promise 概率 Eq.(20)（Lemma 4）。模型为有限维复矩阵，N 为维数，M 为符号串长度。"
+      "rank": "C",
+      "target": "证明范数链、树及森林分解界、稠密构造、循环矩阵尾界与承诺概率，并完成模拟到判决的归约。"
     },
     "resource": {
-      "boundary": "Lean 侧仅有计费接口：QuantumQueryAlgorithm.queryCount（program 中 query 步数）、SimulatesWithQueries 与 SimulatesPhaseWithQueries 的 queryCount ≤ q 字段、DiscreteTimeWalk 的 size 字段。没有任何算法被证明达到或下界某个具体步数/查询数；theorem3Statement 内的 ∀q < N/4, ¬ SimulatesWithQueries H ψ (πN/2) (1/4) q 只是未证命题的组成部分，不构成计数定理。",
-      "rank": "D+",
-      "target": "按原文单位计费的费用断言：Theorem 2 的行走步数 O(‖abs(Ht)‖/√δ)（单位：单步行走）；Theorem 3 的 N/4 次查询（单位：输出整行的黑箱查询，t = πN/2，误差 1/4）；Lemma 2 的 Θ(M/B) 平均查询；Theorem 4 的 poly(‖Ht‖, log N) 相位 oracle 查询。"
+      "boundary": "给定长度 M 的正号集合，R≥2 时共享计数器有 R−1 次受控标记查询，成功概率至少 8/π² 的计数误差至多 2π√(t(M−t))/R+π²M/R²，其中 t 为正号数。缺从标记到比特的成本转换、按 B 选 R 并作出正确判决、相位查询归约和总模拟步数。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/PreparedAmplitudeEstimation.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.prepared_ae_expanded_access_and_output",
+          "note": "同一计数器的查询数及 aeLaw 的 Born 语义。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/AEMeanReadout/LocalAEBackend/AmplitudeCountingConsumers.lean",
+          "fqn": "Qatlib.Concepts.AEMeanReadout.LocalAEBackend.amplitude_counting_actual_consumer",
+          "note": "给定正号集合的计数误差事件。"
+        }
+      ],
+      "rank": "C",
+      "target": "核算承诺符号判决的近似计数查询、每个相位访问所需的串查询以及结构化模拟步数。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

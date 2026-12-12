@@ -12,8 +12,7 @@
   "claims": [
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c001",
       "locator": "Theorem 2: relative Frobenius equivalence",
@@ -21,8 +20,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c002",
       "locator": "Corollary 2: printed general error rate is unsupported",
@@ -30,8 +28,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c003",
       "locator": "Corollary 3: centered finite-support right-hand side",
@@ -89,8 +86,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c010",
       "locator": "Theorem 3 [Zhu–Wakin]: sorted spectral equivalence",
@@ -98,8 +94,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c011",
       "locator": "Theorem 4 [Zhu–Wakin]: fixed band spectral rate",
@@ -115,8 +110,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c013",
       "locator": "Theorem 6 [Sun–Jiang–Baras]",
@@ -143,14 +137,42 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No asymptotic declaration exists: relativeFrobeniusError is defined but no Tendsto, IsBigO or IsLittleO statement mentions it, and no rate in n, uniformity in f, or kappa/mu scaling is proved. The printed Corollary 2 rate is itself unsupported (erratum e001), so a formal rate requires the corrected n^(-1/2) lower bound and a genuine norm hypothesis.",
-      "rank": "D",
-      "target": "Rates in the section size n: Theorem 2 limit ||T_n - C_n||_F/||T_n||_F -> 0 for each fixed strictly positive continuous real symbol; Corollary 2 O(log n log log n/n) under a convergent p-series; Corollary 3 O(n^(-1/2)) for a fixed-width centered right-hand side; Theorem 4 O(1/n) sorted-eigenvalue rate for a fixed band; runtime O(mu log^2 n) and nearly O(kappa log^2 n) when kappa = O(poly(log n)), with mu = f_max/f_min."
+      "boundary": "任意归一化频域系数和 m ≤ fⱼ ≤ L、m > 0 下，成功分支质量至少 (m/L)²。令 m=f_min、L=f_max 得 μ⁻²。共享结果把非退化良好分支概率 p 对应的放大迭代预算界为 π/(4√p)。尚缺把 p 接到实际查询词与成功保证、QFT 及 oracle 费用、κ 比较和 QFTC 精度传播。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ToeplitzSys16/InverseError/InverseStability.lean",
+          "fqn": "Qatlib.Papers.ToeplitzSys16.InverseError.reciprocal_success_bounds",
+          "note": "对应直接符号访问的成功分支，不依赖 Frobenius 收敛。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/UnbiasedBases/ThreeBasis/AmplitudeAmplification.lean",
+          "fqn": "Qatlib.Concepts.UnbiasedBases.ThreeBasis.QuantumInfo.amplification_query_bound",
+          "note": "0<p<1 下标准迭代指标的上界，p=1 需单列直接成功情形。"
+        }
+      ],
+      "rank": "C",
+      "target": "在单位代价的符号 oracle 和高效输入制备假设下，证明 μ = f_max/f_min 控制的 O(μ log² n) 时间，核验与 κ 比较的适用范围及 QFTC 精度、失败率依赖。"
     },
     "circuit": {
-      "boundary": "No circuit, gate word, register process or unitary semantics exists in the library: the Lean objects are matrix definitions toeplitzMatrix/circulantMatrix and the scalar solutionErrorFactor. Nothing formalizes the reciprocal rotation, its success branch, amplitude amplification or the QFTC adder, and the unit-cost-oracle and efficient-|b> assumptions have no model.",
-      "rank": "D",
-      "target": "The five-step procedure of Sec. III: QFT of |b>; reversible fixed-precision oracle j -> f(2*pi*j/n) entangling |j>|f>; controlled rotation by m/f(2*pi*j/n) with m <= min_j |psi_j|; uncomputation plus amplitude amplification on the success qubit; inverse QFT to obtain the normalized C_n^(-1) b. Also the Sec. V QFTC alternative (|j> -> |j>|y_j>, quantum adder y_j + y'_j - t_0, ancilla uncompute)."
+      "boundary": "共享精确网格旋转在值寄存器 j/M 非零且 0 ≤ c ≤ 1/M 时是酉门，并给出从 false 到 true 的振幅 c/(j/M)，零标签单列。取已加载值 fⱼ/L′=j/M、m/L′=c 可覆盖受限旋转。尚未构造符号 oracle、一般舍入、解纠缠、放大及 QFTC 加法器。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/HhlAlgorithms/GridExactHHL/ExactGridHHL.lean",
+          "fqn": "Qatlib.Concepts.HhlAlgorithms.GridExactHHL.grid_hhl_reciprocal_rotation_unitary",
+          "note": "仅对应步骤 3 在精确非零网格下的值寄存器和标志位。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ToeplitzSys16/InverseError/InverseStability.lean",
+          "fqn": "Qatlib.Papers.ToeplitzSys16.InverseError.reciprocal_success_bounds",
+          "note": "旋转成功分支的独立幅值估计，未证明执行语义。"
+        }
+      ],
+      "rank": "C",
+      "target": "验证 QFT、可逆符号求值、受控倒数旋转、逆计算、放大与逆 QFT 的组合得到归一化 Cₙ⁻¹b，另核验 QFTC 加法方案。"
     },
     "math": {
       "boundary": "The two Appendix-A finite-matrix lemmas and a conditional inverse-action/normalized-vector estimate are formalized. The estimate assumes C y = b, T_inv (T y) = y and an operator-norm bound ||T_inv o (C - T)|| <= eta < 1; it does not derive that bound from relative Frobenius convergence, nor prove the boundary counterexample. Tendsto of the relative Frobenius error, Corollaries 2-3, Parseval, the eigenvalue enclosure and the sorted spectral limits remain unproved. The source prints Lemma 2 with lambda_k^2 lacking a modulus, while the Lean statements use the corrected |lambda_k|^2 form.",
@@ -195,13 +217,38 @@
       "target": "Fixed strictly positive continuous real 2*pi-periodic symbol f; Toeplitz sections T_n(f) with entries t_(i-j), t_k = (2*pi)^(-1) integral_0^(2*pi) f(lambda) e^(-i k lambda) d lambda (eq. (2)); associated circulant C_n(f) built from the sampled symbol (eq. (8)). Source targets: Lemma 1 Frobenius identities (A1), Lemma 2 Schur inequality (A2) with equality iff normal, Theorem 2 relative-Frobenius convergence (10), Corollary 2 rate, Corollary 3 fixed-width centered right-hand side O(n^(-1/2)) via Theorem 6, Theorem 5 Parseval, the spectral enclosure f_min <= lambda <= f_max with extreme-eigenvalue limits, and Theorems 3-4 sorted spectral convergence."
     },
     "resource": {
-      "boundary": "No counting statement is formalized. solutionErrorFactor is the only quantitative object and is an unproved definition; mu, the measurement budget and the amplification count are not defined in Lean, and no gate or query count is derived.",
-      "rank": "D",
-      "target": "Source accounting units: O(1) oracle queries to prepare the entangled symbol state; O(mu^2) measurements before amplification and O(mu) amplitude amplification with mu = f_max/f_min; total O(mu log^2 n) with a unit-cost oracle, i.e. nearly O(kappa log^2 n) for kappa = O(poly(log n)); QFTC O(log^2 n/(delta*epsilon)) one- or two-qubit gates and overall O(kappa^2 log^2 n/(delta*epsilon_0)). No T-count or physical-qubit budget is claimed."
+      "boundary": "成功质量下界 (m/L)²、独立重试 k 次全失败概率的幂式、已给定制备程序的 k 倍输入查询和数据查询计数均有证明。放大指标有倒平方根界。尚未把符号制备、逆操作、精度和放大接成同一程序，未推出整套门数、重试成功率或期望停时。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ToeplitzSys16/InverseError/InverseStability.lean",
+          "fqn": "Qatlib.Papers.ToeplitzSys16.InverseError.reciprocal_success_bounds"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HhlAlgorithms/Postselection/FreshTrials.lean",
+          "fqn": "Qatlib.Concepts.HhlAlgorithms.Postselection.freshHistoryMass_allFailed",
+          "note": "固定投影与同一初态，独立重制下全失败质量为单次失败质量的 k 次幂。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HhlAlgorithms/Postselection/FreshTrials.lean",
+          "fqn": "Qatlib.Concepts.HhlAlgorithms.Postselection.compileFresh_counts",
+          "note": "对给定制备词分开计数据查询、输入查询及固定门，不假定单次费用。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/UnbiasedBases/ThreeBasis/AmplitudeAmplification.lean",
+          "fqn": "Qatlib.Concepts.UnbiasedBases.ThreeBasis.QuantumInfo.amplification_query_bound",
+          "note": "0<p<1 下标准迭代指标的上界，p=1 需单列直接成功情形。"
+        }
+      ],
+      "rank": "C",
+      "target": "区分制备的常数次符号查询、独立重试 O(μ²) 次测量、放大 O(μ) 次迭代和 QFTC 的 O(log² n/(δ ε)) 基本门、整体近 O(κ² log² n/(δ ε₀)) 门。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -587,6 +634,34 @@
         "c005"
       ],
       "fqn": "Qatlib.Papers.ToeplitzSys16.MainResults.lemma2_equality_iff_normal"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.UnbiasedBases.ThreeBasis.QuantumInfo.amplification_query_bound",
+      "note": "0<p<1 下标准迭代指标的上界，p=1 需单列直接成功情形。"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.HhlAlgorithms.GridExactHHL.grid_hhl_reciprocal_rotation_unitary",
+      "note": "仅对应步骤 3 在精确非零网格下的值寄存器和标志位。"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.HhlAlgorithms.Postselection.freshHistoryMass_allFailed",
+      "note": "固定投影与同一初态，独立重制下全失败质量为单次失败质量的 k 次幂。"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.HhlAlgorithms.Postselection.compileFresh_counts",
+      "note": "对给定制备词分开计数据查询、输入查询及固定门，不假定单次费用。"
     }
   ],
   "title": "Asymptotic Quantum Algorithm for the Toeplitz Systems",

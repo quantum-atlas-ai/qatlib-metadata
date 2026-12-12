@@ -155,8 +155,8 @@
       ],
       "id": "c016",
       "kind": "proposition",
-      "locator": "arXiv:2312.03916v2, p.30, Proposition 20, Eqs. (160)-(161) (fixed source cached at missing-v6-group-B-work/cache/2312.03916v2.pdf)",
-      "statement": "Proposition 20. Suppose that O_u is a state preparation oracle for |u₀⟩, U_O is a block-encoding of O with block-encoding factor α_O ≥ ‖O‖, and Ũ(T, k) is a quantum circuit that approximates U(T, k) with error bounded by ε_HS for any k. Then u(t)*·O·u(t) can be estimated with error at most ε and probability at least 1 − δ by choosing ε_HS = O(ε/‖O‖). Furthermore, 1. the number of the samples is O((‖O‖/ε)²·log(1/δ)), (160), and 2. each circuit with sampling value (k, k′) uses O((α_O/ε)·log(α_O/ε)·log(‖O‖/(δε))) (161) queries to O_u and controlled versions of U_O and Ũ(T, k). (Rephrasing of [24, Theorem 9]; the cost accounting of the hybrid classical-sampling / quantum-estimation algorithm of items 1-4 (sample (j,l) ∝ |Re(c̄_l c_j)|/Γ and (j′,l′) ∝ |Im(c̄_{l′} c_{j′})|/Γ′, estimate o_{j,l} by the Hadamard test for non-unitary matrices and amplitude estimation, output Γσ + iΓ′σ′); re-registers the actual proposition that the misstated c015 failed to carry.)"
+      "locator": "PDF p. 30, Proposition 20, Eqs. (160)–(161)",
+      "statement": "Proposition 20. Suppose that O_u is a state preparation oracle for |u₀⟩, U_O is a block-encoding of O with block-encoding factor α_O ≥ ‖O‖, and Ũ(T, k) is a quantum circuit that approximates U(T, k) with error bounded by ε_HS for any k. Then u(t)*·O·u(t) can be estimated with error at most ε and probability at least 1 − δ by choosing ε_HS = O(ε/‖O‖). Furthermore, 1. the number of the samples is O((‖O‖/ε)²·log(1/δ)), (160), and 2. each circuit with sampling value (k, k′) uses O((α_O/ε)·log(α_O/ε)·log(‖O‖/(δε))) (161) queries to O_u and controlled versions of U_O and Ũ(T, k)."
     },
     {
       "aspects": [
@@ -345,7 +345,7 @@
       "target": "核对原文 Sec.4.2 的 Eq.(78) 编译：同次项与源项各一次 LCU、系数制备 Oc,l/Oc,r/Oc′,l/Oc′,r、select 子程序、节点编码 Ok（Eq.84）、O_u/O_b，以及两次 LCU 的外层组合（Eq.108）与后选择/旗标成功；并要求寄存器、指令顺序与语义。"
     },
     "math": {
-      "boundary": "已证：任意有限维连续时变非交换矩阵的 LCHS 表示（解析前提略强）、主幂核特例、Prop.8 的完整量词、Lemma 10 的打印常数与显式精度窗、Lemma 11 在逐 cell 余项见证下的原常数、Lemma 12 的显式上界、Lemma 14 的源质量余项式、Lemma 22（对任意有限维 L⪰0、H Hermitian 的收缩）。缺口：Lemma 7 无任何 Lean 声明；Lemma 13 只在 1/ε 窗口调度下以 inhomogeneousSourceSchedule 形式部分实现，未给 Eq.(73)-(74) 的 log 标度；Theorem 15 的 theorem15DiscreteSkeleton 以 η≤τ·min(ε,1)/8 的离散逼近为前提，没有从 Eq.(72) 生产该 η；Lemma 12 未推出 O(1) 总界。",
+      "boundary": "在闭下半平面上可微等较强条件下已有 LCHS 表示、主幂核、衰减障碍和耗散收缩。连续酉族已有截断尾界，论文包装取 T=K。复合求积仍需逐单元余项见证，非齐次左端点调度未实现式 (72)–(74) 的双重 Gauss 精度。定理 15 的离散骨架要求先给出重建误差 η ≤ τ·min(ε,1)/8，才能得到归一化输出的误差和加权成功保证。尚缺从原文输入建立该逼近的关键步骤、系数质量统一界及 Lemma 7 的完整结论。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -406,13 +406,37 @@
           "file": "Qatlib/Papers/LinDynamics23/DiscreteObs/Proposition20HybridObservableBiasQuan.lean",
           "fqn": "Qatlib.Papers.LinDynamics23.DiscreteObs.proposition20HybridObservableBias",
           "note": "类型（Proposition20HybridObservableBias 已证）：复双和恰等于重建二次型，且矩阵 oracle/离散向量误差给出 ‖O‖·(η(2τ+η)+γ·ε_hs(2τ+2η+γ·ε_hs)) 偏差界。覆盖 Prop.20 的确定性偏差部分；原文 Re/Im 两次抽取的等价率采样器为显式冻结替代。"
+        },
+        {
+          "coverage": "generalization",
+          "file": "Qatlib/Concepts/LchsSimulation/Kernel/NearExponentialLchsKernel.lean",
+          "fqn": "Qatlib.Concepts.LchsSimulation.Kernel.near_exponential_kernel_actual_unitary_tail",
+          "note": "对任意连续酉族给出显式尾界。论文传播子的连续性与酉性另有任意端点的声明。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LinDynamics23/Kernel/ActualUnitaryTruncation.lean",
+          "fqn": "Qatlib.Papers.LinDynamics23.Kernel.lchsPropagator_continuous",
+          "note": "固定任意起止时间时传播子对积分变量连续。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LinDynamics23/Kernel/ActualUnitaryTruncation.lean",
+          "fqn": "Qatlib.Papers.LinDynamics23.Kernel.lchsPropagator_mem_unitaryGroup",
+          "note": "在正半定与自伴前提下，任意起止时间与实积分变量的传播子为酉矩阵。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/LchsSimulation/InhomLeftGrid/InhomogeneousSourceScheduleLine.lean",
+          "fqn": "Qatlib.Concepts.LchsSimulation.InhomLeftGrid.inhomogeneousSourceSchedule",
+          "note": "有界输入和导数条件下，左端点调度给出源项误差与质量上界，未实现原文双重 Gauss 调度。"
         }
       ],
-      "rank": "B",
+      "rank": "C",
       "target": "核对 LCHS 表示定理（Theorem 6, Eq.12）、主值恒等式（Lemma 7, Eq.13）、阻碍命题（Prop.8）、截断与复合 Gauss 离散误差（Lemmas 10-12）、非齐次离散（Lemma 13）与系数质量（Lemma 14）、端到端 ε-近似与 Ω(1) 成功（Theorem 15）、观测估计偏差（Prop.20）以及耗散收缩（Lemma 22, Eq.168）的假设、量词与结论强度。"
     },
     "resource": {
-      "boundary": "已有精确计数：编译词的 QueryCount=k、词长 10k+4、inputF/inputB/selectF/selectB/coefF/coefB 的逐项计数，窗口长度 m≤2α/τ+1（同次 4q+1、非齐次 8q+1，q=(1+∫‖b‖)/τ），成功 ≥1/8，观测估计的 Lm·Mm 样本与失败概率 ≤δ。这些给出原文状态制备查询率 Eq.(113) 的定量对应。缺口：未把 QueryCount 计为 HAM-T 查询，也未从 K、Q 推出 Eq.(112) 的 Õ 率；已装配路径的 K、N 为 1/ε 标度，故 Eq.(111) 的 M、M′ 计数未达。",
+      "boundary": "已证静态词长 10k+4、标记查询数 k 及输入、选择的正逆访问次数，另有加权窗口成功率和非齐次状态制备预算。混合观测的替代估计器在偏差及分组条件下有 Lm·Mm 份样本和失败概率界。尚缺高精度离散点数、HAM-T 调用、原文双抽样方案和式 (161) 的每次电路查询成本。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -458,11 +482,11 @@
         }
       ],
       "rank": "C",
-      "target": "按原文计费口径核对：Eq.(111)-(113) 的 M 个 U(T,k) 单元、M′ 个源项单元、HAM-T 查询 Õ((‖u₀‖+‖b‖_{L¹})/‖u(T)‖·α_A T (log(1/ε))^{1+1/β}) 与 O_u/O_b 的 O((‖u₀‖+‖b‖_{L¹})/‖u(T)‖) 次查询；以及 Eq.(161) 观测估计的样本数。"
+      "target": "按式 (111)–(113) 区分离散单元数、HAM-T 查询和状态制备查询。按命题 20 式 (160) 核对经典样本数，按式 (161) 核对每次采样电路对 O_u、受控 U_O 及受控近似演化的查询数。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -1057,9 +1081,11 @@
     },
     {
       "claims": [
-        "c001"
+        "c001",
+        "c004"
       ],
-      "fqn": "Qatlib.Papers.LinDynamics23.Kernel.lchsPropagator_continuous"
+      "fqn": "Qatlib.Papers.LinDynamics23.Kernel.lchsPropagator_continuous",
+      "note": "给出对任意固定演化终点的连续性，用于将一般酉族截断界应用到传播子。"
     },
     {
       "claims": [
@@ -1069,9 +1095,11 @@
     },
     {
       "claims": [
-        "c001"
+        "c001",
+        "c004"
       ],
-      "fqn": "Qatlib.Papers.LinDynamics23.Kernel.lchsPropagator_mem_unitaryGroup"
+      "fqn": "Qatlib.Papers.LinDynamics23.Kernel.lchsPropagator_mem_unitaryGroup",
+      "note": "给出任意演化端点的酉性，用于截断尾界。"
     },
     {
       "claims": [
@@ -1108,6 +1136,34 @@
         "c008"
       ],
       "fqn": "Qatlib.Papers.LinDynamics23.Quadrature.lemma14_source_coefficient_mass_two_mul"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.LchsSimulation.Quadrature.composite_gauss_precision_budget",
+      "note": "给定 K 时计算单元数和每单元阶数，满足几何误差预算，未产生逐单元见证。"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.LchsSimulation.StaticLchs.static_lchs_actual_expanded_prepare_select_amplification",
+      "note": "输入抽象酉族后的制备、选择与放大词运行及标记计数，未给 HAM-T 的实现或费用。"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.LchsSimulation.WindowLchs.time_dependent_lchs_window_actual_access_ledger",
+      "note": "时变窗口下的输入和选择访问计数，使用低精度网格。"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.LchsSimulation.WindowLchs.time_dependent_lchs_window_success",
+      "note": "在给定范数下界和低精度窗口条件下，加权成功率至少 1/8。"
     }
   ],
   "title": "Quantum algorithm for linear non-unitary dynamics with near-optimal dependence on all parameters",

@@ -281,118 +281,156 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已证：各闭式之间的组合恒等式（90·12 = 1080、90·10 = 900、90·4 = 360、|a₀| = 8/π² 与 (8/π²)² = 64/π⁴、6C+4C = 10C），以及在 Q ≤ lemma11Queries / lemma12Queries / kMeansDistanceQueries 假设下的预算传递不等式。未覆盖：这些都不是算法复杂度定理——Q 始终是输入假设，库中没有实现 Lemma 11/12 采样器的 oracle 序列；没有与经典 O(M) 的形式化渐近比较；原文的 O(·)/Õ(·) 被固化为显式闭式（更强但仍是公式层面）。",
+      "boundary": "对任意计数器维数 R≥2，已证给定酉制备时的估计误差随 1/R 缩小，并有同一算法的线性访问计数。原文的外层搜索预算在单次代价 Q 满足上界时可传递。尚缺将 R 与 d、r_max、ε 连接到实际 O、F 调用，以及成功率、取期望和经典比较。",
       "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/PreparedAmplitudeEstimation.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.prepared_ae_bhmt_error_and_endpoints",
+          "note": "精度项 2π√(a(1−a))/R + π²/R²。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/PreparedAmplitudeEstimation.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.prepared_ae_access_ledger",
+          "note": "每个 R 的标记及制备访问次数。"
+        },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/NearestLearn14/MainResults/QueryBounds/SourceQueryBounds.lean",
           "fqn": "Qatlib.Papers.NearestLearn14.MainResults.QueryBounds.theorem1_query_upperBound",
-          "note": "条件于 Q ≤ lemma11Queries 的预算传递，给出 searchQueries M Q (8/π²) δ0 ≤ theorem1Queries；不是关于任何算法的查询复杂度。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/NearestLearn14/MainResults/QueryBounds/SourceQueryBounds.lean",
-          "fqn": "Qatlib.Papers.NearestLearn14.MainResults.QueryBounds.corollary9_queryBudget",
-          "note": "给出 Dürr–Høyer 2·45√M 与 Lemma 8 复制数 Q·k 的乘法分解：searchQueries M Q a0 δ0 = 2·(45√M)·(Q·k)。"
+          "note": "给定引理 11 单次费用的条件传递。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/NearestLearn14/MainResults/QueryBounds/SourceQueryBounds.lean",
           "fqn": "Qatlib.Papers.NearestLearn14.MainResults.QueryBounds.theorem2_query_upperBound",
-          "note": "条件于 Q ≤ lemma12Queries 的预算传递；成功概率取 (8/π²)²，依赖 lemma12 的嵌套振幅与查询组合。"
+          "note": "给定引理 12 单次费用的条件传递。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/NearestLearn14/MainResults/QueryBounds/SourceQueryBounds.lean",
           "fqn": "Qatlib.Papers.NearestLearn14.MainResults.QueryBounds.corollary3_query_upperBound",
-          "note": "条件于 Q ≤ kMeansDistanceQueries 的每训练向量预算传递：M·searchQueries k Q (8/π²) δ0 ≤ corollary3Queries。"
+          "note": "给定距离预算的 k-means 传递。"
         }
       ],
-      "rank": "C-",
-      "target": "原文的渐近目标是以 M（训练向量数）、M′（类数）、k（k-means 类数）、d（稀疏度）、r_max、ε、δ0 为规模的查询上界：Theorem 1 的 1080√M⌈4π(π+1)d²r_max⁴/ε⌉⌈ln(81M(ln M+γ)/δ0)/(2(8/π²−1/2)²)⌉、Theorem 2 的 900√M′⌈8π(π+1)d r_max²/ε⌉⌈log(81M′(log M′+γ)/δ0)/(2((8/π²)²−1/2)²)⌉、Corollary 3 的 360M√k⌈8π(π+1)d r_max²/ε⌉⌈log(81k(log k+γ)/δ0)/(2((8/π²)−1/2)²)⌉、Corollary 9 的 90√M·Q⌈…⌉、Lemma 11/12 的 Q 预算，以及附录 D 中 O(√(NM)) 对经典 O(NM) 的二次改进。"
+      "rank": "C",
+      "target": "证明相对于规模、稀疏度、精度与失败率的近邻、最近质心及每轮 k-means 合并查询复杂度。"
     },
     "circuit": {
-      "boundary": "覆盖证据为零：本库没有任何门级线路、oracle 调用序列或控制化构造。现有最接近的内容是矩阵/标量层事实——lemma4_exists_unitary 的 Householder 酉矩阵（非 H/T/CNOT 词、非 O(ε) 逼近）、lemma11_swapIdentity 的标量恒等式（非 swap-test 线路）、lemma10_branchMass 的归一化（不含 F、O、Ry、Rz 的寄存器过程）。按定义该维度的直接成果尚未开始。",
-      "rank": "D",
-      "target": "原文给出多条实际线路：Lemma 4 证明中的 e^{−iH^⊗m t} 与 (HT)H(TH) 型 H/T/CNOT 综合（B1–B4），要求在误差 O(ε) 内实现 V；Fig 11 的振幅估计线路（FL、受控 Q^j、FL†）；Fig 12 的 CMP 线路；Fig 13 的 swap test；Lemma 10 的三次 oracle 调用态制备（F、O、Ry、Rz、O† 清理）；Lemma 11 的六次 oracle 调用；k-NN 的修改 Grover oracle。目标是这些构造的门级指令、寄存器顺序与控制化语义。"
+      "boundary": "共享层已证明 H、受控 SWAP、H 的顺序、酉性、振幅及测量分布，并将计数器线路输出连到振幅估计分布。尚缺 O、F、条件旋转与反计算的寄存器实现、指定门集近似综合及相干比较和搜索的整体组合。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/TensorRegisters/SwapReadout.lean",
+          "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.circuit_unitary",
+          "note": "三个操作组成的酉。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/TensorRegisters/SwapReadout.lean",
+          "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.circuit_output",
+          "note": "零控制位输入下两支振幅。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Foundations/TensorRegisters/SwapReadout/BranchWeights.lean",
+          "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.normalized_outcome_weights",
+          "note": "图 13，零支概率 (1+|⟨u,v⟩|²)/2。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/PreparedAmplitudeEstimation.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.prepared_ae_expanded_access_and_output",
+          "note": "给定酉 A，展开受控标记线路并核读出分布。"
+        }
+      ],
+      "rank": "C",
+      "target": "综合指定首列的酉，执行稀疏态制备、相干 SWAP 测试、振幅估计及搜索所需的受控操作。"
     },
     "math": {
-      "boundary": "已证：Lemma 4 首列模长 (1/√2, 1/√(2M), …) 的列质量恒为 1 并给出显式 Householder 酉矩阵存在；Lemma 6 的均匀振幅平方和 Σ(1/√M)² = 1；Lemma 10 的分支质量 (1/d)Σ_i[(1−r_i²/R²)+(r_i/R)²] = 1；Lemma 11 的 swap-test 标量恒等式 (2·((1+x²/(d²r₀²r_j²))/2)−1)(d²r₀²r_j²) = x² 与精度重参数化；Lemma 8 的 exp(−2k(|a₀|−1/2)²) ≤ Δ 与态距离代数步；Theorem 13 两个单向蕴含（各需额外比例次序与正性前提）。未覆盖：编码态的相互正交性与投影测量语义；所引振幅估计定理本身；Theorem 1/2/Corollary 3/9 作为算法的正确性与成功概率（现有仅为闭式预算代数）；Theorem 13 的完整双向等价分类。",
+      "boundary": "已证指定首列模长的酉存在、分支质量、归一输入的 SWAP 读出及给定酉制备时振幅估计的 8/π² 成功界。尚未从稀疏访问构造完整输入并验证两态重叠、相干多数输出、质心归一化及端到端分类。定理 13 只有附加条件下的单向推导。",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/NearestLearn14/MainResults/StatePrep/SourceStatePrep.lean",
           "fqn": "Qatlib.Papers.NearestLearn14.MainResults.StatePrep.lemma4_exists_unitary",
-          "note": "给出 Lemma 4 的两半：首列模长列质量 = 1，以及存在具有该首列模长的酉矩阵 V；不含 H/T/CNOT 综合或 O(ε) 逼近。"
+          "note": "给定正 M，构造酉矩阵并核首列模长。"
         },
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/NearestLearn14/MainResults/StatePrep/SourceStatePrep.lean",
           "fqn": "Qatlib.Papers.NearestLearn14.MainResults.StatePrep.lemma10_branchMass",
-          "note": "仅分支质量归一恒等式，未证实平方根分支的有效域、稀疏访问酉或三次 oracle 调用。"
+          "note": "稀疏分支的标量总质量。"
         },
         {
           "coverage": "restricted",
-          "file": "Qatlib/Papers/NearestLearn14/MainResults/StatePrep/SourceStatePrep.lean",
-          "fqn": "Qatlib.Papers.NearestLearn14.MainResults.StatePrep.lemma11_swapIdentity",
-          "note": "swap-test 的标量反演恒等式；未构造估计程序或成功率保证。"
+          "file": "Qatlib/Foundations/TensorRegisters/SwapReadout/BranchWeights.lean",
+          "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.normalized_outcome_weights",
+          "note": "两归一复向量的实际控制位 0、1 权重。"
         },
         {
           "coverage": "restricted",
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/PreparedAmplitudeEstimation.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.prepared_ae_bhmt_error_and_endpoints",
+          "note": "给定酉制备和标记事件，估计误差界对应概率至少 8/π²。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/NearestLearn14/MainResults/QueryBounds/SourceQueryBounds.lean",
+          "fqn": "Qatlib.Papers.NearestLearn14.MainResults.QueryBounds.lemma8_copyCount_error",
+          "note": "复制轮数控制指数尾项。"
+        },
+        {
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/NearestLearn14/MainResults/StatePrep/SourceStatePrep.lean",
           "fqn": "Qatlib.Papers.NearestLearn14.MainResults.StatePrep.theorem13_distanceA_likelihood",
-          "note": "只覆盖方向 A 的单向蕴含，且需距离比 ≤ 1 与 β ≤ a 同时成立。"
+          "note": "附加比值条件下的 A 方向。"
         },
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/NearestLearn14/MainResults/StatePrep/SourceStatePrep.lean",
           "fqn": "Qatlib.Papers.NearestLearn14.MainResults.StatePrep.theorem13_distanceB_likelihood",
-          "note": "对称方向 B 的单向蕴含；两方向合起来仍未给出原文的完整等价分类。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/NearestLearn14/MainResults/QueryBounds/SourceQueryBounds.lean",
-          "fqn": "Qatlib.Papers.NearestLearn14.MainResults.QueryBounds.lemma8_copyCount_error",
-          "note": "Hoeffding 型复制数误差界 exp(−2k(a₀−1/2)²) ≤ Δ；不证中位数输出态与目标的距离（该步另见 lemma8_stateDistance）。"
+          "note": "附加比值条件下的 B 方向。"
         }
       ],
       "rank": "C",
-      "target": "原文数学目标：d-sparse 单位向量的状态制备与 swap-test 重叠恢复（Lemma 4、6、10、11）、免测量振幅估计的误差与成功概率（含所引 Theorem 5，Brassard–Høyer–Mosca–Tapp）、中位数复制的失败概率（Lemma 8）、最近邻/最近质心分类的查询上界（Theorem 1、2，Corollary 3、9，Lemma 12、14）以及归一化距离判据与似然比检验的等价性（Theorem 13）；向量为 d-sparse、分量界 r_max，误差 ε，失败概率 δ0。"
+      "target": "对分量有界的 d 稀疏单位向量，证明编码、重叠与距离估计、相干放大和分类的误差与成功率。"
     },
     "resource": {
-      "boundary": "已证：Lemma 14 的组合步（每轮查询 ≤ Q 的 k 轮总和 ≤ kQ）、Lemma 8 复制数满足误差界、各闭式预算的组合恒等式与条件传递。未覆盖：没有任何实际调用序列实现 3 次或 6 次 oracle；lemma11Queries / lemma12Queries / kMeansDistanceQueries / theorem1Queries / theorem2Queries / corollary3Queries 都是声明的闭式函数，Lemma 12 的 6 + 4 分解只有标量 6C + 4C = 10C，未与线路阶段绑定；精确费用只在公式层成立。",
+      "boundary": "共享计数器线路在 R≥2 时有 R−1 次标记查询、R 次正向和 R−1 次反向制备访问。给定每轮最多 Q 次，k 轮总和至多 kQ。未证明单次制备如何兑现 3 次 O/F，未把搜索和每轮删点后的代价换算为原文合并查询及其期望。",
       "covered_by": [
         {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/NearestLearn14/MainResults/QueryBounds/SourceQueryBounds.lean",
-          "fqn": "Qatlib.Papers.NearestLearn14.MainResults.QueryBounds.lemma14_kNearest_cost",
-          "note": "给定每轮分类查询 ≤ Q，k 轮总查询 ≤ kQ，正是 Lemma 14 的组合结论。"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/PreparedAmplitudeEstimation.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.prepared_ae_separate_access_counts",
+          "note": "拆分正向、反向制备与固定宏操作。"
         },
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/PreparedAmplitudeEstimation.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.prepared_ae_access_ledger",
+          "note": "标记查询与制备访问分别计数。"
+        },
+        {
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/NearestLearn14/MainResults/QueryBounds/SourceQueryBounds.lean",
           "fqn": "Qatlib.Papers.NearestLearn14.MainResults.QueryBounds.lemma8_copyCount_error",
-          "note": "复制数 k 与失败概率的定量关系（Hoeffding 尾界），是资源维的真实计数结论。"
+          "note": "复制次数与尾界。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/NearestLearn14/MainResults/QueryBounds/SourceQueryBounds.lean",
-          "fqn": "Qatlib.Papers.NearestLearn14.MainResults.QueryBounds.theorem1_queryBudget",
-          "note": "证明 90·12 = 1080 与 r_max²·r_max² = r_max⁴ 的组合；纯闭式恒等式。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/NearestLearn14/MainResults/QueryBounds/SourceQueryBounds.lean",
-          "fqn": "Qatlib.Papers.NearestLearn14.MainResults.QueryBounds.corollary3_queryBudget",
-          "note": "给出每训练向量 4 次距离查询与 90·4 = 360 的平均化组合。"
+          "fqn": "Qatlib.Papers.NearestLearn14.MainResults.QueryBounds.lemma14_kNearest_cost",
+          "note": "各轮费用均 ≤Q 时的求和步骤。"
         }
       ],
       "rank": "C",
-      "target": "按原文计费单位（对 O 与 F 的合并 oracle 查询、Grover 迭代次数、oracle 调用枚数）验证费用：Lemma 10 恰 3 次 oracle、Lemma 11 的 Q ≤ 12⌈4π(π+1)d²r₀max²r_jmax²/ε⌉、Lemma 12 的 6 + 4 = 10 次、Corollary 9 的 90√M·Q·k、Theorem 1 的 1080√M…、Theorem 2 的 900√M′…、Corollary 3 的 360M√k…、Lemma 8 的 k = ⌈ln(1/Δ)/(2(|a₀|−1/2)²)⌉ 次复制、Lemma 14 的 kQ。"
+      "target": "分开计算态制备的 3 次、成对制备的 6 次 O/F 访问、振幅估计、搜索的期望总查询及 k 次分类。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -725,6 +763,20 @@
         "c011"
       ],
       "fqn": "Qatlib.Papers.NearestLearn14.MainResults.StatePrep.theorem13_distanceB_likelihood"
+    },
+    {
+      "claims": [
+        "c015"
+      ],
+      "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.normalized_outcome_weights",
+      "note": "仅关联式 (3) 后的 SWAP 概率步骤，输入需归一，不含 O/F 制备。"
+    },
+    {
+      "claims": [
+        "c016"
+      ],
+      "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.prepared_ae_bhmt_error_and_endpoints",
+      "note": "支持给定标记概率时的误差事件，尚缺距离缩放。"
     }
   ],
   "title": "Quantum Algorithms for Nearest-Neighbor Methods for Supervised and Unsupervised Learning",

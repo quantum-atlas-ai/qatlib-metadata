@@ -134,12 +134,38 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "无 Lean 成本模型或渐近声明；N、s、κ、ε 的计量口径只存在于论文与 metadata boundary，未连接到任何定理。",
-      "rank": "D",
-      "target": "原文 Eq. (9)/Sect. 6 的单步时间 O((s³+log N)·sκ·log³N·ε⁻²·polylog(sκ/ε))，对 N 的对数依赖，与经典 CG O(Nsκ log 1/ε) 的对照及 N≳ε⁻² 的优势条件。"
+      "boundary": "已证任意树深与容差的两批层析样本充分条件，以及实际稀疏写回随样本数、反向邻接度、右端项单价和树深变化的上界。尚缺从网格与 Jacobi 算法导出这些单价、把求解和尺度估计按同一时间模型合并并推出式 (9)。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QRAM/SignedReadout/JointError.lean",
+          "fqn": "Qatlib.Concepts.QRAM.SignedReadout.signed_tomography_failure_le_budget",
+          "note": "精确 Born 模型每批 max(1,⌈16 log(5D/η)/τ²⌉) 次足以控制全部 D 个地址的误差。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QRAM/SignedReadout/Tomography.lean",
+          "fqn": "Qatlib.Concepts.QRAM.SignedReadout.signed_estimates_length_le",
+          "note": "带符号估计条数不超过基底样本数。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QFVMChen22/TimeStep/SolutionScale.lean",
+          "fqn": "Qatlib.Papers.QFVMChen22.TimeStep.physical_signed_writeback_cost_le",
+          "note": "反向邻接度有界时，实际写回代价至多为基底样本数乘 1+degree·(rhsPrice+depth+1)。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QFVMChen22/TimeStep/BinClock.lean",
+          "fqn": "Qatlib.Papers.QFVMChen22.TimeStep.encoded_stencil_bin_amplification",
+          "note": "给定初始有效振幅及各槽价格，放大词满足加权费用界。价格尚未化为网格参数。"
+        }
+      ],
+      "rank": "C",
+      "target": "按 QRAM 访问模型从层析、预条件求解与和树更新推出每步 O((s³+log N)sκ log³N ε⁻² polylog(sκ/ε))，并说明与经典 CG 比较的参数区间。"
     },
     "circuit": {
-      "boundary": "已验证带符号残差制备、稀疏 stencil 访问和 Hermitian 嵌入、固定长度 CKS 倒数，以及有原始成功率前提的变时放大。在谱覆盖和阈值间隙下验证原始成功振幅下界。实现严格阈值间隙下的相位历史反算。阈值边界和有限字查询线路待覆盖。",
+      "boundary": "已证正质量一致树的实际带符号制备、稀疏 walk 编码、分档求解程序的酉性和条件放大语义。尚缺由几何与物理字实现全部有限精度查询、阈值附近的处理及块逆反算。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -322,11 +348,11 @@
           "note": "为实际分档 stencil 与缓存残差构造合法的停机投影和阶段。给定正的原始 Born 成功概率，公开变时放大定理给出合法的嵌套放大词、至少 1/100 的实际成功概率及按槽价格计量的界。成功投影只乘以一个正实数，归一化后的条件态保持相同。"
         }
       ],
-      "rank": "C-",
-      "target": "Sect. 3.2/附录 E 的 QRAM 线路过程：P_l 的几何查询、P_A 的 O(s) 查询、P_b 的和树 O(log N) 查询，以及 |R⟩ 的 O(log²N) 逐层条件旋转制备；Sect. 4.2 的三个 oracle 子程序与附录 F 的预条件子改写。"
+      "rank": "C",
+      "target": "用几何、物理量和残差树的可逆查询制备右端项，实现稀疏求解、预条件与读出写回。"
     },
     "math": {
-      "boundary": "已验证从给定 stencil 线性系数组装方程、带符号残差态、固定长度倒数电路、后选择解态与尺度误差、带符号层析和稀疏写回。从物理残差推导线性系数待覆盖。分档前向线路的实际成功事件已接到变时放大。有谱与阈值间隙时，原始成功振幅已有误差预算给出的下界。在谱间隙与误差预算下，验证实际原始与变时放大成功分支反算后的归一化物理解态误差。放大词的槽价格界已验证，有限字量子求解与尺度估计开销、预条件代价和迭代收敛待覆盖。",
+      "boundary": "已证给定 stencil 系数的矩阵作用、缓存一致性、带符号归一化、非奇异对角块下 Jacobi 变换的等价性及带方向和尺度误差的逐项更新。尚未从物理残差导出系数，亦未在同一有限精度求解与读出过程闭合单步误差。§5 的近似分布假设不作为待证定理。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -429,13 +455,19 @@
           "file": "Qatlib/Concepts/QRAM/SignedReadout/JointError.lean",
           "fqn": "Qatlib.Concepts.QRAM.SignedReadout.signed_tomography_failure_le_budget",
           "note": "给定幅值容差和失败预算，证明指定的两批测量次数足以同时控制所有带符号坐标。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QFVMChen22/TimeStep/BlockJacobi.lean",
+          "fqn": "Qatlib.Papers.QFVMChen22.TimeStep.block_jacobi_system_iff",
+          "note": "各对角块行列式为单位时，左预条件前后解同一校正方程。"
         }
       ],
       "rank": "C",
-      "target": "固定 DOI 原文：FVM 隐式 Euler 每步线性系统 A·ΔU=R 的线性化正确性，QLS 解 |u⟩∝ΔU 的归一化与 l∞ 层析恢复 ΔU 的误差界（Theorem 3 的 (1+√2)δ），以及 Sect. 5 Eqs. (10)–(15) 的 E_i=O(U_i) 误差尺度（原文明确标为启发式假设）。"
+      "target": "由给定有限体积模型得到隐式 Euler 更新，核验残差制备、线性求解、尺度恢复及带符号稀疏写回的误差。"
     },
     "resource": {
-      "boundary": "已验证单次树写的单元数、确定性层析输出条数和精确 Born 模型下的层析样本数。QRAM 的实际查询延迟和时间步总复杂度待覆盖。",
+      "boundary": "已证单次树刷新精确写数、输出长度上界、给定反向度数与右端项单价的批量写回界，以及 Jacobi 一项的读取槽位规模。成功概率至少 1/100 时另有重试期望费用界。缺独立访问延迟、块逆算术、完整初始化与最坏情形单步账本。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -460,14 +492,38 @@
           "file": "Qatlib/Concepts/QRAM/SignedReadout/JointError.lean",
           "fqn": "Qatlib.Concepts.QRAM.SignedReadout.signed_tomography_failure_le_budget",
           "note": "给定幅值容差和失败预算，证明指定的两批测量次数足以同时控制所有带符号坐标。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QFVMChen22/TimeStep/SolutionScale.lean",
+          "fqn": "Qatlib.Papers.QFVMChen22.TimeStep.physical_signed_writeback_cost_le",
+          "note": "对实际 signedEstimates 列表计费，覆盖整批校正。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QFVMChen22/TimeStep/BlockJacobi.lean",
+          "fqn": "Qatlib.Papers.QFVMChen22.TimeStep.jacobi_entry_from_reads",
+          "note": "从指定地址读值重建预条件矩阵元素。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QFVMChen22/TimeStep/BlockJacobi.lean",
+          "fqn": "Qatlib.Papers.QFVMChen22.TimeStep.jacobi_entry_read_count",
+          "note": "上条读表的索引类型大小为 n_var²+n_var，未证明实际预言机调用次数。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QFVMChen22/TimeStep/PhysicalTomography.lean",
+          "fqn": "Qatlib.Papers.QFVMChen22.TimeStep.amplified_tomography_retry_cost_le",
+          "note": "给定成功率下界，期望重试开销分别以两类样本单价的 100 倍和 200 倍控制。"
         }
       ],
-      "rank": "C-",
-      "target": "原文 Sect. 3.3/4.2/附录 F 的精确费用：l∞ 层析输出 O(ε⁻²log N) 个非零元与更新次数、单条 U 更新 O(s log N)、和树维护 O(s³log²N ε⁻²)、初始化 O(N)、O_A/O_l/O_b 查询数 O(s)/O(1)/O(log N)，按 QRAM 单查询 O(log N) 计。"
+      "rank": "C",
+      "target": "分别核对初始化、三个预言机、预条件查表、两批样本、实际写回和和树维护的用量及 QRAM 延迟。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1007/s11128-022-03478-w",

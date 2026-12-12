@@ -85,7 +85,7 @@
       ],
       "id": "c011",
       "locator": "Lemma 11, PDF pp. 19–20, Eqs. (3.1)–(3.8)",
-      "statement": "Interfere the Pauli Choi vector and U Choi vector under coherent phase-fixed control. Two binary means isolate the real and imaginary Pauli coefficient with O(log(1/δ)/ε²) samples."
+      "statement": "Lemma 11 claims that ordinary query access to an unknown unitary U suffices to estimate a complex Pauli coefficient within ε with probability at least 1−δ using O(log(1/δ)/ε²) queries and time. It proposes to implement controlled-U by two controlled swaps around a single call and discard the ancillas. The interference calculation in Eqs. (3.2)–(3.8) requires phase-referenced controlled access."
     },
     {
       "aspects": [
@@ -390,36 +390,131 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Most guarantees are improper or use relaxed (non-CPTP, phase-blind) outputs, and the proper factor-two projection result rests on the unproven Conjecture 1; metric-entropy inputs are quoted rather than rederived.",
-      "covered_by": [],
-      "rank": "D",
+      "boundary": "For M Pauli words of weight at most k, L ε₁² ≥ 4·3^k suffices for a shared-record median bound of M·3^(K/2)/2^K over K blocks. This gives the concentration step of Eq. (5.173). The size of the low-degree family, the accuracy allocation and the full rates in the channel access models remain to be combined.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_many_words_same_record_concentration",
+          "note": "Simultaneous concentration for all selected low-weight Paulis in Eqs. (5.173)–(5.175), before substituting the Choi state."
+        }
+      ],
+      "rank": "C",
       "target": "Validate the epsilon, delta, n, k, d and G dependence of the query, sample and time bounds under the actual access and output models, including the conditional Dykstra projection complexity."
     },
     "circuit": {
-      "boundary": "General standalone U does not supply arbitrary coherent control.",
-      "covered_by": [],
-      "rank": "D",
+      "boundary": "A local Pauli measurement program realizes the sign branches with the Born record law for arbitrary density matrices. A separate CNOT–Hadamard word implements the tensor Bell decoder up to register order and Pauli phases. Choi preparation, transport to the estimators and the full learning procedures remain open. Lemma 11 requires a coherent phase reference, as described in e001.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+          "note": "Well-formed local-axis program with its measured sign branches."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law",
+          "note": "Uniform axes and Born law for the branch records used in Lemma 19."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ShadowHam24/MainResults/PauliShadowRotation.lean",
+          "fqn": "Qatlib.Papers.ShadowHam24.bellPair_decode_pauli",
+          "note": "Single-pair Bell decoding in the X^i Z^j convention. The Y phase does not affect basis projectors."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ShadowHam24/MainResults/PauliShadowRotation.lean",
+          "fqn": "Qatlib.Papers.ShadowHam24.pauliShadowWord_matrix",
+          "note": "Tensor Bell basis change on active wires up to reindexing. This does not supply a Choi input or prove the learning risk."
+        }
+      ],
+      "rank": "C",
       "target": "Match Choi preparation, Bell-Pauli and SWAP readout, Clifford/local shadows, oracle control and fixed register processing to the same estimator."
     },
     "math": {
-      "boundary": "The source marks a conjecture and several results use relaxed non-CPTP outputs.",
-      "covered_by": [],
-      "rank": "D",
+      "boundary": "For the unnormalized Choi matrix, positivity characterizes CP and identity output partial trace characterizes TP after swapping the two index orders. Tensor-Pauli trace orthogonality supplies the step in Eq. (5.171). The normalized coefficient identity, truncation risk, agnostic guarantees and conditional projection analysis are still missing.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/ChannelTheory/ChoiKraus.lean",
+          "fqn": "Qatlib.Foundations.ChannelTheory.ChoiKraus.matrix_eq_swapped",
+          "note": "Swaps the input-output order to match Eq. (2.4)."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/ChannelTheory/ChoiKraus.lean",
+          "fqn": "Qatlib.Foundations.ChannelTheory.ChoiKraus.posSemidef_iff",
+          "note": "CP criterion for unnormalized J, used in the CPTP constraints."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/ChannelTheory/ChoiKraus.lean",
+          "fqn": "Qatlib.Foundations.ChannelTheory.ChoiKraus.traceRight_eq_one_iff",
+          "note": "TP criterion for the input-output ordering of J."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/FairBitRecords/SharpLocalPauliShadows.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.FairBitRecords.localShadowPauli_trace_orthogonal",
+          "note": "Trace orthogonality of the tensor Pauli words in Eq. (5.171)."
+        }
+      ],
+      "rank": "C",
       "target": "Check the agnostic objective, Fourier identities, distance and coefficient bounds, learning inequalities and projection hypotheses."
     },
     "resource": {
-      "boundary": "Differentiate elementary operations from label-word work and arbitrary oracle calls.",
-      "covered_by": [],
-      "rank": "D",
+      "boundary": "For K blocks of L fresh records on d=n+1 wires, the local measurement program uses KL leaves, 2dKL gates and dKL measurements, with its Born law linked to the sample bound in Lemma 19. The zero internal query count excludes preparing the copies. Channel calls, classical processing and the other learners' total budgets remain open.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_fresh_born_and_cost",
+          "note": "Fresh product law and branch counts for the local measurements of Lemma 19."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensorPauliFreshResourceCounts_spec",
+          "note": "KL records with per-record gate and measurement counts, excluding state preparation."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_many_words_same_record_concentration",
+          "note": "Links the group sizes K and L to the simultaneous accuracy event."
+        }
+      ],
+      "rank": "C",
       "target": "Count source calls, input/reference wires, coefficient measurements, data handling, SVD and projection on the procedures that generate the estimator."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/q2nb-zg9m",
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "Take the identity Pauli label and U=I or U=−I. The two ordinary calls induce the same channel even on entangled inputs, hence identical output laws after the swaps and discarding the ancilla. The required coefficients are +1 and −1. For ε<1 the two success regions are disjoint, so both cannot have mass greater than 1/2. The interference step needs a phase-referenced controlled oracle or an equivalent additional promise.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c011"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2410.11957v2#page=19"
+        ],
+        "locator": "Lemma 11, PDF pp. 19–20, Eq. (3.1) and the proposed controlled-U implementation before Eq. (3.2)"
+      },
+      "summary": "Uncontrolled uses of an arbitrary unknown unitary cannot recover its phase-sensitive Pauli coefficients by the proposed controlled-swap construction."
+    }
+  ],
   "id": "AgnProcTomo24",
   "relations": [
     {
@@ -1261,7 +1356,88 @@
   },
   "summary": "Agnostic process tomography asks, given query access to an arbitrary unknown CPTP map Phi and a known concept class C of channels, to output a channel approximating Phi nearly as well as the best member of C (err <= alpha*opt + epsilon), either properly (output in C) or improperly. The paper initiates this task, motivates it by applications in quantum machine learning, metrology, classical simulation and error mitigation, and defines it while leaving the access model and error measure flexible. The main technical tool is Pauli spectrum analysis of operators and superoperators: channels are expanded in a Pauli-Bell (Choi) basis, and agnostic learning is reduced to estimating Pauli coefficients from Choi states using Clifford shadows, Bell-basis measurements and SWAP tests, combined with covering nets and empirical-distribution bounds. The authors give query-efficient learners for Pauli strings, Pauli channels, junta channels, low-degree channels, bounded-gate circuits and QAC0 channels, with mostly log(1/delta)/epsilon^4 query rates and logarithmic or polynomial time in the class parameters, and show that any agnostic state-tomography algorithm transfers to a compatible unitary class via ancillary Choi preparation, yielding results for Clifford, Clifford plus few T gates and product single-qubit gate classes. A projection-based proper factor-two learner for arbitrary channels is obtained only conditionally on Conjecture 1 concerning the convergence of Dykstra's algorithm.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Foundations.ChannelTheory.ChoiKraus.matrix_eq_swapped",
+      "note": "Swaps the input-output order to match Eq. (2.4)."
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Foundations.ChannelTheory.ChoiKraus.posSemidef_iff",
+      "note": "CP criterion for unnormalized J, used in the CPTP constraints."
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Foundations.ChannelTheory.ChoiKraus.traceRight_eq_one_iff",
+      "note": "TP criterion for the input-output ordering of J."
+    },
+    {
+      "claims": [
+        "c004",
+        "c034"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.FairBitRecords.localShadowPauli_trace_orthogonal",
+      "note": "Trace orthogonality of the tensor Pauli words in Eq. (5.171)."
+    },
+    {
+      "claims": [
+        "c034"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_many_words_same_record_concentration",
+      "note": "Simultaneous concentration for all selected low-weight Paulis in Eqs. (5.173)–(5.175), before substituting the Choi state."
+    },
+    {
+      "claims": [
+        "c034"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+      "note": "Well-formed local-axis program with its measured sign branches."
+    },
+    {
+      "claims": [
+        "c034"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law",
+      "note": "Uniform axes and Born law for the branch records used in Lemma 19."
+    },
+    {
+      "claims": [
+        "c019",
+        "c030"
+      ],
+      "fqn": "Qatlib.Papers.ShadowHam24.bellPair_decode_pauli",
+      "note": "Single-pair Bell decoding in the X^i Z^j convention. The Y phase does not affect basis projectors."
+    },
+    {
+      "claims": [
+        "c019",
+        "c030"
+      ],
+      "fqn": "Qatlib.Papers.ShadowHam24.pauliShadowWord_matrix",
+      "note": "Tensor Bell basis change on active wires up to reindexing. This does not supply a Choi input or prove the learning risk."
+    },
+    {
+      "claims": [
+        "c034"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_fresh_born_and_cost",
+      "note": "Fresh product law and branch counts for the local measurements of Lemma 19."
+    },
+    {
+      "claims": [
+        "c034"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensorPauliFreshResourceCounts_spec",
+      "note": "KL records with per-record gate and measurement counts, excluding state preparation."
+    }
+  ],
   "title": "Agnostic Process Tomography",
   "venue": "PRX Quantum 6, 040371 (2025)",
   "year": "2024"

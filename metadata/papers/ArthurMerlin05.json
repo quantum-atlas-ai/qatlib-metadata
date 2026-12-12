@@ -9,7 +9,9 @@
     {
       "aspects": [
         "math",
-        "asymptotic"
+        "asymptotic",
+        "circuit",
+        "resource"
       ],
       "id": "c003",
       "kind": "theorem",
@@ -67,7 +69,8 @@
     {
       "aspects": [
         "math",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c010",
       "kind": "theorem",
@@ -134,8 +137,20 @@
       "target": "原文 §3-§5 的渐近类结论：对 r ∈ poly 的 2^{−r} 误差放大（Th 3.3/4.2）、QMAlog = BQP（Th 3.6）、QAM ⊆ BP·PP（Th 4.4），以及验证器族的多项式时间生成与多项式见证/工作/硬币规模。"
     },
     "circuit": {
-      "boundary": "p.19 的 HEADS 运行真实 V₂ 字并照原输出位读出；TAILS 运行实际 V₁ 的伴随字并测试验证寄存器全零。给原 QIP 诚实策略的两支接受率及 Hadamard 硬币的平均。完整 QMAM 验证器构造及对任意恶意策略的线路到健全性桥仍待；Th 3.3 的多数判决线路与通用门集的多项式生成未建。",
+      "boundary": "定理 5.4 的诚实策略已在有限门字上验证。HEADS 分支执行 V₂ 并测量输出位，TAILS 分支执行 V₁† 并测量验证寄存器是否全零。Hadamard 公平硬币给出平均接受率 (1+p)/2。尚缺任意恶意响应的健全性、完整统一验证器和定理 3.3 的交替测量及多数判决线路。",
       "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ArxivCs0506068/MainResults/SingleCoinVerifier.lean",
+          "fqn": "Qatlib.Papers.ArxivCs0506068.MainResults.honest_heads_probability",
+          "note": "HEADS 的输出位测量复现原 QIP 接受概率。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ArxivCs0506068/MainResults/SingleCoinVerifier.lean",
+          "fqn": "Qatlib.Papers.ArxivCs0506068.MainResults.honest_tails_accepts",
+          "note": "TAILS 的验证寄存器全零事件概率为 1。"
+        },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/ArxivCs0506068/MainResults/SingleCoinVerifier.lean",
@@ -149,23 +164,17 @@
           "note": "两支字均为酉线路；有限指令编码下门数等于所选原字长。"
         }
       ],
-      "rank": "D",
+      "rank": "C",
       "target": "原文线路层目标：§2 的 Toffoli/Hadamard/i-shift 通用门集与多项式时间生成电路族；Th 3.3 的 N = 8q²r 次交替 A/A† + 测量 + 多数判决线路（Fig.1）；Th 5.4 的单硬币三消息 QMAM 线路；§2 QIP 验证者的 V1/V2 寄存器过程。"
     },
     "math": {
-      "boundary": "已证：Chernoff 二项双尾（Nδ² ≥ 4r·log 2 时两侧 ≤ (1/2)^r）、Th 3.4 的 2/3 ≤ re tr Q ≤ Qdim m·(1/3) 夹逼、2^{−m} tr Q 恒等式、Prop 4.3 的固定输入 Born 上确界版本、Prop 2.1 的 Uhlmann 最大纯化重叠、Lemma 5.2 的矩阵不等式、Cor 5.6 的健全性单调性。未证：A ↦ A† 交替过程的谱分析把两条尾升级为类包含（Th 3.3/4.2）、GapP/PP 与 BP·PP 运输（Th 3.4/4.4）、QMAM 与 QIP 的双向包含（Th 5.4/Cor 5.6）。Lemma 5.3 的任意有限密度三元组已证；Lemma 5.2 现覆盖有限非零接受投影的归一联合见证（含零概率输入），零接受投影的存在量词例外单独记录；Th 5.4 的诚实分支和由两支边缘界出发的保真度算术已证。任意恶意反应的共同边缘、Prop 2.1 原模型最优值桥、完整验证器类与健全性仍待。",
+      "boundary": "已证给定重复参数下的二项双尾、全混态迹公式、分开适用于是与否实例的迹界、纯化与三态保真度不等式、非零接受投影的见证，以及单硬币诚实策略的接受率和给定共同边缘后的算术界。零接受投影存在量词例外。尚缺交替测量及并行放大的完整谱分析、GapP 和 BP·PP 模拟、恶意响应的共同边缘与 QIP 和 QMAM 的双向包含。",
       "covered_by": [
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/ArthurMerlin05/StaticGames/ErrorReduction/Theorem33.lean",
           "fqn": "Qatlib.Papers.ArthurMerlin05.StaticGames.ErrorReduction.theorem_3_3",
           "note": "两条二项尾在原文阈值闭合；不含 A/A† 谱比较与类包含转移。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/ArthurMerlin05/StaticGames/Counting/Theorem34.lean",
-          "fqn": "Qatlib.Papers.ArthurMerlin05.StaticGames.Counting.theorem_3_4",
-          "note": "由 completeness/soundness 推出 2/3 ≤ re tr Q ≤ Qdim m·(1/3)；原文 3/4 与 1/4 端点未实例化。"
         },
         {
           "coverage": "restricted",
@@ -207,20 +216,38 @@
           "coverage": "restricted",
           "file": "Qatlib/Papers/ArthurMerlin05/StaticGames/Qmam/Theorem54.lean",
           "fqn": "Qatlib.Papers.ArthurMerlin05.StaticGames.Qmam.theorem_5_4",
-          "note": "仅保真度压缩步；三消息线路与标量 maxAccept 到算子层的转移未建。"
+          "note": "仅在 ξ = σ 或 ρ = ξ 且首对保真度平方至少为 1/2 时给出不等式，不涉及任意恶意策略。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ArthurMerlin05/StaticGames/Counting/Theorem34.lean",
+          "fqn": "Qatlib.Papers.ArthurMerlin05.StaticGames.Counting.theorem_3_4_yes",
+          "note": "正半定且存在接受率至少 2/3 的归一见证时，迹实部至少 2/3。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ArthurMerlin05/StaticGames/Counting/Theorem34.lean",
+          "fqn": "Qatlib.Papers.ArthurMerlin05.StaticGames.Counting.theorem_3_4_no",
+          "note": "接受算子至多 I/3 时，迹实部至多为维数的三分之一。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ArxivCs0506068/MainResults/SingleCoinVerifier.lean",
+          "fqn": "Qatlib.Papers.ArxivCs0506068.MainResults.honest_coin_acceptance",
+          "note": "由原策略接受率 p 得到 (1+p)/2，涵盖完美完备情形。"
         }
       ],
       "rank": "C",
       "target": "在固定原文 cs/0506068v1 的验收算子模型下证明 §3-§5 的核心数学结论：Prop 2.1 的 Uhlmann 变分刻画、Lemma 5.2/5.3 的保真度界、Th 3.3/4.2 的误差指数放大、Th 3.4 的迹夹逼、Th 3.6 的全混态恒等式、Prop 4.3 的 Markov 硬币界；类模型取 Def 3.1/4.1/5.1 的 completeness/soundness，uniform 生成按该 Unit 的接口约定置于模型之外。"
     },
     "resource": {
-      "boundary": "p.19 使用公平一比特公开硬币；有限线路表示中每支原样计费，伴随不增加该支指令数，QueryCount 为零。通信寄存器长度、完整线路费用、统一生成、并行重复和最终声称的类资源仍待。",
+      "boundary": "单次诚实变换使用一位公平硬币。每支有限门字酉且查询数为零，门数为对应的原门字长度。二项尾给出达到目标误差的充分条件，尚未从实际交替检验或并行验证器推出重复预算、总门数和通信开销。",
       "covered_by": [
         {
           "coverage": "restricted",
-          "file": "Qatlib/Papers/ArthurMerlin05/StaticGames/Qmam/Corollary56.lean",
-          "fqn": "Qatlib.Papers.ArthurMerlin05.StaticGames.Qmam.corollary_5_6",
-          "note": "同一 m1,m2,s 下健全性放大，不增加消息或硬币。"
+          "file": "Qatlib/Papers/ArxivCs0506068/MainResults/SingleCoinVerifier.lean",
+          "fqn": "Qatlib.Papers.ArxivCs0506068.MainResults.honest_coin_acceptance",
+          "note": "对一位 Hadamard 硬币的两个实际分支加权，一次游戏接受率为 (1+p)/2。"
         },
         {
           "coverage": "restricted",
@@ -236,11 +263,11 @@
         }
       ],
       "rank": "C-",
-      "target": "按原文计费口径：Th 3.3/4.2 在 Merlin 消息长度 m 完全不变下把误差降到 2^{−r}，预算 N = 8q²r 次重复；Th 5.4/Cor 5.6 中 Arthur 的消息只有 1 个公平硬币位；见证、工作寄存器各 m、k 量子比特。"
+      "target": "定理 3.3 在 Merlin 消息长度 m 不变时，以 N = 8q²r 次交替检验降低误差。定理 4.2 采用 N 份 QAM 并行重复。定理 5.4 的单次三消息游戏仅发送一位公平硬币，推论 5.6 另行并行放大。分别核计各验证器的通信、工作位与门数。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -691,6 +718,20 @@
       "claims": [],
       "fqn": "Qatlib.Papers.ArxivCs0506068.MainResults.honest_coin_acceptance",
       "supplemental": "s013"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.ArxivCs0506068.MainResults.honest_heads_probability",
+      "note": "在 HEADS 分支，原策略作用后执行 V₂，原输出位的接受概率为 p。"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.ArxivCs0506068.MainResults.honest_tails_accepts",
+      "note": "在 TAILS 分支，执行 V₁† 后验证寄存器为全零的概率为 1。"
     }
   ],
   "title": "Quantum Arthur-Merlin Games",

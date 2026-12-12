@@ -77,49 +77,13 @@
       "reason": "固定版本没有量子线路、门词、oracle 或寄存器过程的目标；对象是经典流体实验与经典相振子 ODE。Methods 'Simulations' 只描述 Bessel/GK 模型的数值积分（N_t=200、t_max≈300-600 s），不是线路编译或门级语义。"
     },
     "math": {
-      "boundary": "锁定 Public 已验证有限多点的角向 Bessel 约化、有共同控制的低记忆/小轨道到广义 Kuramoto 一致轨迹极限、实际开链能量恒等及有符号瞬时配对势的极小结构。旋转系单滴同向/反向圆轨及半径比较已证。Methods Eq. (3)–(5) 归一磁化、关联与主值平均相差已核。在实际轨迹上把配对势极小结构接到参数区间内的长期 FM±/AFM± 选择、几何/旋转诱导的大晶格转变仍待。实验曲线及统计记录按实验证据解释。",
+      "boundary": "在初值收敛、速度控制和轨迹假设下已证固定区间的一致极限。同步圆轨上的周期平均势给出两类旋向和相位偏移的极小条件。旋转系已从分量平衡导出径向方程及含抽象切向力的角向方程，并比较两支圆轨半径。尚缺将多点力接到变半径方程、长期同步选择及大晶格转变的证明。",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/HydroSpinLatt21/SingleSpin/QuarticSpin.lean",
           "fqn": "Qatlib.Papers.HydroSpinLatt21.SingleSpin.rayleigh_stationary_iff",
           "note": "类型：∀ (tau omega x : ℝ), tau ≠ 0 → omega ≠ 0 → (rayleighDrift tau omega x = 0 ↔ x = 0 ∨ x = omega ∨ x = -omega)。把 Eq.(1) 无耦合 Rayleigh 项精确化为 rayleighDrift = (1/τ)(1−x²/ω²)x，并证明恰有三个驻点；不含耦合 F_ij、惯性与稳定性。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/HydroSpinLatt21/SingleSpin/QuarticSpin.lean",
-          "fqn": "Qatlib.Papers.HydroSpinLatt21.SingleSpin.global_minimizers_pos",
-          "note": "类型：∀ {a : ℝ}, 0 < a → ∀ x, ((∀ y, spinPotential a x ≤ spinPotential a y) ↔ x = Real.sqrt a ∨ x = -Real.sqrt a)。四次势的分岔型全局极小；是原文 Γ_c 阈值的唯象类比，未推出实验阈值 0.85Γ_F、轨道半径响应或三叶失稳。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/HydroSpinLatt21/SingleSpin/QuarticSpin.lean",
-          "fqn": "Qatlib.Papers.HydroSpinLatt21.SingleSpin.spin_potential_dissipation",
-          "note": "类型：∀ {a t : ℝ} {x : ℝ → ℝ}, HasDerivAt x (spinDrift a (x t)) t → HasDerivAt (fun s => spinPotential a (x s)) (-(spinDrift a (x t)) ^ 2) t。给出标量漂移下的能量耗散率；不涉及原文扰动的 τ 指数衰减或耦合。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/HydroSpinLatt21/WaveCoupling/SymmetricEnergy.lean",
-          "fqn": "Qatlib.Papers.HydroSpinLatt21.WaveCoupling.network_energy_dissipation",
-          "note": "类型：∀ {ι} [Fintype ι] (a : ℝ) (coupling : ι → ι → ℝ), (∀ i j, coupling i j = coupling j i) → ∀ (x : ℝ → ι → ℝ) t, (∀ i, HasDerivAt (fun s => x s i) (-networkGradient a coupling (x t) i) t) → HasDerivAt (fun s => networkEnergy a coupling (x s)) (-(∑ i, networkGradient a coupling (x t) i ^ 2)) t。对称性作为真实前提用于合并两个耦合导数项。仅覆盖显式一阶梯度流；未把含 Rayleigh 主动项与惯性的 GK 角速度方程 Eq.(23) 等同为该梯度系统，也未导出 Bessel 耦合矩阵。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/HydroSpinLatt21/Order/IsingGroundStates.lean",
-          "fqn": "Qatlib.Papers.HydroSpinLatt21.Order.ferro_global_min_iff",
-          "note": "类型：∀ {ι ε} [Fintype ε] (left right : ε → ι) (weight : ε → ℝ), (∀ e, 0 < weight e) → ∀ (spin : ι → ℝ), UnitSpins spin → ((∀ other : ι → ℝ, UnitSpins other → ferroEnergy left right weight spin ≤ ferroEnergy left right weight other) ↔ ∀ e, spin (left e) = spin (right e))。有限单位 Ising 比较模型；不证明实验序相、相同步或 GK 项选择。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/HydroSpinLatt21/Order/IsingGroundStates.lean",
-          "fqn": "Qatlib.Papers.HydroSpinLatt21.Order.bipartite_antiferro_global_min_iff",
-          "note": "类型：∀ {ι ε} [Fintype ε] (left right : ε → ι) (weight : ε → ℝ), (∀ e, 0 < weight e) → (color : ι → Bool) → (∀ e, color (left e) ≠ color (right e)) → ∀ (spin : ι → ℝ), UnitSpins spin → ((∀ other, UnitSpins other → antiferroEnergy ... spin ≤ antiferroEnergy ... other) ↔ ∀ e, spin (left e) = -spin (right e))。含 partitionSpin 实现与 odd_ring_obstruction 的奇环阻挫；未证明流体晶格达到该基态。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/HydroSpinLatt21/BesselModel/MultiSiteDynamics.lean",
-          "fqn": "Qatlib.Papers.HydroSpinLatt21.BesselModel.multiSite_angular_dynamics_reduction",
-          "note": "实际有限多点角度平衡把 J₁ 的有限记忆项改写为瞬时 J₀ 方位力、显式记忆差和 Coriolis 项，保留模型约束。"
         },
         {
           "coverage": "restricted",
@@ -204,10 +168,34 @@
           "file": "Qatlib/Papers/HydroSpinLatt21/Order/OrderParameters.lean",
           "fqn": "Qatlib.Papers.HydroSpinLatt21.Order.mean_phase_range",
           "note": "每个非空同旋或反旋类别的平均相差位于 [0,π]。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/HydroSpinLatt21/GKModel/BesselModeSelection.lean",
+          "fqn": "Qatlib.Papers.HydroSpinLatt21.GKModel.bessel_orbital_modes",
+          "note": "正物理参数下，J₀ 曲率与斜率乘积的符号决定两类同步轨道的平均势最小值排序及简并。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/HydroSpinLatt21/GKModel/BesselModeSelection.lean",
+          "fqn": "Qatlib.Papers.HydroSpinLatt21.GKModel.orbital_mode_offset_iff",
+          "note": "固定旋向后，依 α+β 或 α−β 的符号确定平均势极小相位。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/HydroSpinLatt21/Rotation/PolarKinematics.lean",
+          "fqn": "Qatlib.Papers.HydroSpinLatt21.Rotation.radial_balance_eq31",
+          "note": "在极坐标可微性与径向力平衡下得到式 (31) 的径向加速度。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/HydroSpinLatt21/Rotation/PolarKinematics.lean",
+          "fqn": "Qatlib.Papers.HydroSpinLatt21.Rotation.azimuthal_balance_eq32_strict",
+          "note": "在切向力平衡与非零半径下保留 −2ṙ(Ω+ω)/r 项。仍需代入波力和。"
         }
       ],
       "rank": "C",
-      "target": "核对原文由 pilot-wave 轨迹方程经 TM≪2π/ω0 约化得到的 Rayleigh–Bessel 角速度模型（Eqs.8-16）、广义 Kuramoto 势 U_ij 与相动力学（Eqs.24-26、23）、由 (α,β) 符号选择的 FM±/AFM± 四种同步模式（Fig.2f），以及旋转外场映射（Eq.2、Fig.3f-h）与局部序参量 χ、M、Δφ± 的定义（Methods Eqs.3-7）。"
+      "target": "由低记忆与小轨道条件得到 Bessel 与广义 Kuramoto 角向动力学，分析同向和反向旋转的相位选择、旋转浴中的轨道响应及序参量。"
     },
     "resource": {
       "rank": "not_applicable",
@@ -215,7 +203,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1038/s41586-021-03682-1",
@@ -949,6 +937,18 @@
       ],
       "id": "s043",
       "statement": "Bessel 格点势的导数恒等式：在对称链路下，若 φ_i 在 t₀ 的导数为 ω_i，则 t ↦ besselLatticePotential(φ(t)) 在 t₀ 可导，其导数为 −Σ_i ω_i·receivedTorque_i(φ(t₀))，即耦合力矩功率的负和。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Methods, Eqs. (12), (16), (31)–(32)",
+        "note": "保留两种力模型的条件代数重写，完整的极坐标动力学另需导数关系。"
+      },
+      "id": "s044",
+      "scope": "适用于给定的 Bessel 及一般力剖面。平衡左端与漂移输入共用同一标量，不能据此识别角速度及其导数。",
+      "statement": "在有限点集上，给定非零质量半径积、记忆力分解、标量平衡和径向零约束，可将标量隐式关系中的有限记忆项替换为瞬时力与显式残差之和，并除以质量半径积。"
     }
   ],
   "theorem_bindings": [
@@ -1235,18 +1235,14 @@
       "fqn": "Qatlib.Papers.HydroSpinLatt21.BesselModel.memory_integral_bound"
     },
     {
-      "claims": [
-        "c013",
-        "c014"
-      ],
-      "fqn": "Qatlib.Papers.HydroSpinLatt21.BesselModel.multiSite_angular_dynamics_reduction"
+      "claims": [],
+      "fqn": "Qatlib.Papers.HydroSpinLatt21.BesselModel.multiSite_angular_dynamics_reduction",
+      "supplemental": "s044"
     },
     {
-      "claims": [
-        "c013",
-        "c014"
-      ],
-      "fqn": "Qatlib.Papers.HydroSpinLatt21.BesselModel.multiSite_profile_angular_dynamics_reduction"
+      "claims": [],
+      "fqn": "Qatlib.Papers.HydroSpinLatt21.BesselModel.multiSite_profile_angular_dynamics_reduction",
+      "supplemental": "s044"
     },
     {
       "claims": [],
@@ -2330,15 +2326,19 @@
     },
     {
       "claims": [
-        "c013"
+        "c013",
+        "c014"
       ],
-      "fqn": "Qatlib.Papers.HydroSpinLatt21.Rotation.azimuthal_balance_eq32_strict"
+      "fqn": "Qatlib.Papers.HydroSpinLatt21.Rotation.azimuthal_balance_eq32_strict",
+      "note": "式 (32) 的切向平衡，波力以 Fθ 表示。"
     },
     {
       "claims": [
-        "c013"
+        "c013",
+        "c014"
       ],
-      "fqn": "Qatlib.Papers.HydroSpinLatt21.Rotation.azimuthal_balance_eq32_zero_wave"
+      "fqn": "Qatlib.Papers.HydroSpinLatt21.Rotation.azimuthal_balance_eq32_zero_wave",
+      "note": "式 (32) 的零波力特例。"
     },
     {
       "claims": [
@@ -2643,9 +2643,11 @@
     },
     {
       "claims": [
-        "c013"
+        "c013",
+        "c014"
       ],
-      "fqn": "Qatlib.Papers.HydroSpinLatt21.Rotation.radial_balance_eq31"
+      "fqn": "Qatlib.Papers.HydroSpinLatt21.Rotation.radial_balance_eq31",
+      "note": "旋转圆轨分析所用的式 (31) 径向平衡。"
     },
     {
       "claims": [

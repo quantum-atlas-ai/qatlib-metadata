@@ -124,7 +124,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Only the per-block aggregation is formalized: when the local output counts sum to at most h, the summed per-block work at rate sqrt(n/h) is at most sqrt(n h), and h itself is at most sqrt(n h). The Grover search cost, the qPrep state preparation and the doubling reruns are taken as external.",
+      "boundary": "给定各块单位费率 √(n/h) 与局部输出总量上界 h，已证聚合及输出项可被 √(nh) 控制。尚缺逐块搜索与制备成本、未知 h 的倍增分析，以及从各块唯一搜索推出全局查询下界的直和论证。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -140,12 +140,24 @@
         }
       ],
       "rank": "C-",
-      "target": "Theorems 2 and 7: soft-O(sqrt(n h)) time for the maxima set and the convex hull at output size h."
+      "target": "预排序相干访问模型下，极大点集与凸包的 Õ(√(nh)) 时间上界，以及附录 D 的凸包 Ω(√(nh)) 查询下界。"
     },
     "circuit": {
-      "boundary": "No circuit-level construction is formalized; the loader, the Hadamard preparation of the remaining index bits and the Grover iterate appear only in the paper's informal cost model.",
-      "rank": "D",
-      "target": "Section 2 Equation (2) and Algorithm 1: the coherent index-to-point loader U_in, the block-state preparation qPrep, and the Grover maximum/minimum subroutine of Theorem 1."
+      "boundary": "已证明任意有限地址、定宽字表的酉 XOR 读出和逐振幅作用。以点的定宽表示作表值、目标寄存器置零，即得到索引保留的相干加载。尚缺前缀与低位 Hadamard 的合法宽度、非整块补齐和后续比较搜索、qLP 的组合语义。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QRAM/WordAccess/Lookup.lean",
+          "fqn": "Qatlib.Concepts.QRAM.WordAccess.query_unitary"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QRAM/WordAccess/Lookup.lean",
+          "fqn": "Qatlib.Concepts.QRAM.WordAccess.query_mulVec"
+        }
+      ],
+      "rank": "C-",
+      "target": "给定预排序点集，实现 (2) 的相干索引读出、(3) 的指定块均匀态制备及其在搜索与 qLP 中的调用。"
     },
     "math": {
       "boundary": "Dominance equivalence and the dual optimality certificate are verified only for a fixed block representative and strict separation on both sides; the search procedures, LP solving, geometric degeneracy handling and the unknown-output-size doubling argument are not formalized.",
@@ -183,7 +195,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.4230/LIPIcs.SoCG.2025.51",
@@ -260,6 +272,20 @@
         "c003"
       ],
       "fqn": "Qatlib.Papers.QCombine25.BlockCosts.output_le_block_work"
+    },
+    {
+      "claims": [
+        "c001",
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.QRAM.WordAccess.query_unitary"
+    },
+    {
+      "claims": [
+        "c001",
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.QRAM.WordAccess.query_mulVec"
     }
   ],
   "title": "Quantum Combine and Conquer and Its Applications to Sublinear Quantum Convex Hull and Maxima Set Construction",

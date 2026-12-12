@@ -27,7 +27,7 @@
     {
       "aspects": [
         "math",
-        "asymptotic"
+        "resource"
       ],
       "id": "c003",
       "locator": "§§IV–V pp.4–6, Eq. (15), Fig. 3; Apps. D–E pp.10–12",
@@ -59,7 +59,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "resource"
       ],
       "id": "c007",
       "locator": "§III.C p.4, Eqs. (13)–(14); App. D.2 pp.10–11, Eqs. (D8)–(D10)",
@@ -75,8 +76,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c009",
       "locator": "§III.C p.4 text after Eq. (12); §V pp.5–6; App. D.1 p.10",
@@ -92,7 +92,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "resource"
       ],
       "id": "c012",
       "locator": "§IV p.4; App. E pp.11–12, energy-correction MSE",
@@ -101,48 +102,15 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The statements require nonzero signal and a fixed finite variance scale; the zero-signal endpoint, limit distributions and a data-derived bias with its own consistency hypotheses are not formalized, and the source's zero-signal relative SNR claim is a confirmed erratum.",
-      "covered_by": [
-        {
-          "fqn": "Qatlib.Papers.BiasedEstShad24.MainResults.optimal_bias_tendsto_zero"
-        },
-        {
-          "fqn": "Qatlib.Papers.BiasedEstShad24.MainResults.oracle_mean_loss_tendsto_zero"
-        },
-        {
-          "fqn": "Qatlib.Papers.BiasedEstShad24.MainResults.optimal_bias_snr"
-        }
-      ],
-      "rank": "B",
-      "target": "For fixed nonzero signal the oracle bias and the oracle mean loss tend to zero as the shot count grows, making the optimally biased estimator consistent."
+      "rank": "not_applicable",
+      "reason": "Sections III and V and Appendix D analyze finite-shot risk, SNR versus Pauli weight and consistency as the shot count grows. They give no complexity bound for computing the estimator or for the required number of samples as a function of target accuracy."
     },
     "circuit": {
-      "boundary": "Only uniform product Pauli settings on one-qubit snapshots are covered; general designs, circuit-level compilation, noise channels and measurement-stage bias remain open.",
-      "covered_by": [
-        {
-          "fqn": "Qatlib.Papers.BiasedEstShad24.MainResults.shrunken_qubit_snapshot_formula"
-        },
-        {
-          "fqn": "Qatlib.Papers.BiasedEstShad24.MainResults.shrunken_qubit_snapshot_coordinate"
-        },
-        {
-          "fqn": "Qatlib.Papers.BiasedEstShad24.MainResults.shrunken_qubit_snapshot_hermitian_trace"
-        },
-        {
-          "fqn": "Qatlib.Papers.BiasedEstShad24.MainResults.single_pauli_shadow_hermitian_trace"
-        },
-        {
-          "fqn": "Qatlib.Papers.BiasedEstShad24.MainResults.tensor_pauli_product_single"
-        },
-        {
-          "fqn": "Qatlib.Papers.BiasedEstShad24.MainResults.bloch_minimizer_mem_unit_interval"
-        }
-      ],
-      "rank": "B",
-      "target": "The physical product-Pauli shadow law, the modified one-qubit inverse snapshot as a projector plus identity combination, its Hermitian trace-one property, and its Bloch-coordinate action are formalized as an explicit estimator channel."
+      "rank": "not_applicable",
+      "reason": "The abstract, introduction and Section V put the proposed bias entirely in classical post-processing. The quantum measurement stage is the conventional shadow protocol. The modified inverse snapshot in Statement 1 is an estimator on its records, with no new circuit or oracle implementation claim."
     },
     "math": {
-      "boundary": "General unitary 2-designs beyond the uniform product Pauli law, exact binomial endpoint laws at expectation ±1, and data-dependent consistency of the estimated bias remain open; the library fixes the one-qubit and product-Pauli snapshot settings with real-valued signal and variance domains.",
+      "boundary": "The uniform Pauli law gives the one-qubit snapshot and its risk, the tensor-Pauli mean loss and SNR gain, and a shared-record correction with covariance. For nonzero signal the oracle bias and loss vanish. The full 2-design statement and the endpoint distributions of Appendix C have not been derived. The zero-signal and covariance exceptions are recorded separately.",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.BiasedEstShad24.MainResults.shadow_mean_loss_eq"
@@ -176,30 +144,57 @@
         },
         {
           "fqn": "Qatlib.Papers.BiasedEstShad24.MainResults.sum_variance_with_covariance"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BiasedEstShad24/MainResults/BlochShotRisk.lean",
+          "fqn": "Qatlib.Papers.BiasedEstShad24.MainResults.shrunken_qubit_snapshot_formula",
+          "note": "Local estimator with t = √(1−ε)."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BiasedEstShad24/MainResults/OracleConsistency.lean",
+          "fqn": "Qatlib.Papers.BiasedEstShad24.MainResults.optimal_bias_tendsto_zero",
+          "note": "Nonzero-signal oracle bias limit."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BiasedEstShad24/MainResults/OracleConsistency.lean",
+          "fqn": "Qatlib.Papers.BiasedEstShad24.MainResults.oracle_mean_loss_tendsto_zero",
+          "note": "Finite-law oracle loss limit for nonzero expectation."
         }
       ],
-      "rank": "B+",
-      "target": "Exact finite-shot mean-square risk of the rescaled biased estimator, its quadratic optimizer and critical biasing threshold, the Pauli support-weight SNR gain and its floor, the one-qubit Bloch-coordinate Hilbert-Schmidt loss, and the shared-record correction including the covariance term."
+      "rank": "C",
+      "target": "Statements 1–3, Appendices B–E: the local estimator, average Hilbert–Schmidt risk for a single-qubit 2-design, best- and worst-case finite-shot errors, optimal shrinkage and consistency on their valid domains, Pauli SNR gain and correlated corrections."
     },
     "resource": {
-      "boundary": "No formal sample-allocation or simulation-cost analysis is provided, and the 12-qubit spin-ring comparison of analytic and data-estimated bias has no reproduction proof.",
+      "boundary": "The physical Pauli risk and the joint estimator are evaluated on the same N independent records. The latter explicitly reuses each record for both words and includes covariance. The shot dependence of the SNR gain is proved on its valid domain. The data-fitted choice of bias and the entire spin-ring example have not been accounted for.",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.BiasedEstShad24.MainResults.mean_loss_at_target"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/BiasedEstShad24/MainResults/SharedCorrection.lean",
+          "fqn": "Qatlib.Papers.BiasedEstShad24.MainResults.shared_pauli_correction_mean_loss",
+          "note": "The two scores use the very same N records, including their covariance."
         },
         {
-          "fqn": "Qatlib.Papers.BiasedEstShad24.MainResults.pauli_relative_snr_gain_lower_bound"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/BiasedEstShad24/MainResults/Shrinkage.lean",
+          "fqn": "Qatlib.Papers.BiasedEstShad24.MainResults.pauli_shadow_mean_loss",
+          "note": "One fixed rescaling on an N-shot product Pauli law."
         },
         {
-          "fqn": "Qatlib.Papers.BiasedEstShad24.MainResults.zero_variance_loss"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/BiasedEstShad24/MainResults/Shrinkage.lean",
+          "fqn": "Qatlib.Papers.BiasedEstShad24.MainResults.pauli_relative_snr_gain",
+          "note": "Dependence of SNR gain on N and Pauli weight for nonzero signal and positive noise."
         }
       ],
       "rank": "B-",
-      "target": "The finite shot count enters the risk additively through variance divided by the sample number, and the optimal bias and SNR gain depend on the Pauli support weight through 3^w, giving the finite-sample measurement-cost tradeoff."
+      "target": "Reuse a set of N conventional Pauli shadows for a rescaled estimate and for a correction to a low-weight observable, with no additional quantum sampling for fixed bias. Relate the finite-shot performance to N and Pauli weight."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/physreva.111.l030402",

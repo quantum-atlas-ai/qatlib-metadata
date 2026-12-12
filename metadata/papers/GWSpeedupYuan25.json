@@ -232,7 +232,7 @@
       "target": "原文的寄存器级过程：(a) §VII 的舍入 |x⟩ = sign(√ρ U|0⟩)，U 为 n 个单比特实旋转 R(φ_i,ω_i,θ_i) 的张量积（Appendix D, Eq.(D6)–(D10)），并据以把该系综的偶数个虚部项消为实、放入张量网络收缩；(b) Appendix C 的 HU 迭代：每步在 n 比特寄存器上制备 Gibbs 态 σ(λ)、测量 tr[Z_Aσ] 与 tr[(C/‖C‖)σ]，再更新 λ 与预算 T = 16ε^{-2}n；(c) Appendix D 的张量网络收缩（时间 O(n+|S|)、内存 O(max{1,2^k})）。原文不给出门级编译或门计数，电路维的可评对象是这些寄存器过程及其语义。"
     },
     "math": {
-      "boundary": "已证：Lemma 10 的等价关系及其两个方向、Lemma 12 的两类单调性与 Eq.(28) 三明治（sSup 形式）、Prop 14 的对角约束化简（ε ≥ 0）、Prop 26 的 Pauli ℓ1 乘性、Prop 33 的闭子集不连通性、Cor 16 的归一化谱值恒等式，以及 Appendix B 的 Pauli ℓ1 → 算符范数界和算符误差 → uGW/QUBO 值的确定性误差传播。缺口：Lemma 13 的 Gibbs 形式解与 λ 预算、Prop 15 的生成元构造、Prop 17/18 与 Cor 35 的稳定性、Prop 8 的稀疏构造与成功概率、Prop 9 的采样估计、Prop 20 的系数确定性、Prop 22–24 的图刻画均未形式化；模型用复矩阵与实迹目标，实对称特化由该模型表达，未另证 SDP 表示的等价性；Cor 16 仍缺非归一化缩放与从简单最大特征值恢复 QUBO 解。",
+      "boundary": "已证明对角与 Z 迹的等价、约束与容差单调性、Pauli 支撑导出的约束化简、归一化谱值特例和算符扰动到目标值的确定性界。尚缺 Gibbs 形式解与参数预算、Taylor 系数由给定矩一致确定、随机稀疏化与舍入成功率、生成元求取、稳定性和图刻画的完整证明。",
       "covered_by": [
         {
           "coverage": "full",
@@ -262,7 +262,7 @@
           "coverage": "full",
           "file": "Qatlib/Papers/GWSpeedupYuan25/MainResults/Relaxation/DiagonalConstraints.lean",
           "fqn": "Qatlib.Papers.GWSpeedupYuan25.MainResults.Relaxation.lemma10_diagonal_iff_traces",
-          "note": "对任意 n 与密度矩阵 ρ：∀x, ρ x x = 2^{-n} ⇔ 所有非空 A 的 tr[Z_A ρ] = 0。与 Lemma 10 的量化范围一致。"
+          "note": "对任意 n 与密度矩阵 ρ，∀x, ρ x x = 2^{-n} ⇔ 所有非空 A 的 tr[Z_A ρ] = 0。与 Lemma 10 的量化范围一致。"
         },
         {
           "coverage": "full",
@@ -274,7 +274,7 @@
           "coverage": "full",
           "file": "Qatlib/Papers/GWSpeedupYuan25/MainResults/Relaxation/Monotonicity.lean",
           "fqn": "Qatlib.Papers.GWSpeedupYuan25.MainResults.Relaxation.lemma12_mono_constraints",
-          "note": "S₁ ⊆ S₂ ⇒ gwValue(C,S₂,ε) ≤ gwValue(C,S₁,ε)，以 sSup 表述；目标集非空与有界是 Lean 侧技术前提，原文未列。"
+          "note": "S₁ ⊆ S₂ ⇒ gwValue(C,S₂,ε) ≤ gwValue(C,S₁,ε)，以 sSup 表述。目标集非空与有界是 Lean 侧技术前提，原文未列。"
         },
         {
           "coverage": "full",
@@ -292,7 +292,7 @@
           "coverage": "restricted",
           "file": "Qatlib/Papers/GWSpeedupYuan25/MainResults/PauliSparse/Kronecker.lean",
           "fqn": "Qatlib.Papers.GWSpeedupYuan25.MainResults.PauliSparse.prop26_pauliL1_kronecker",
-          "note": "只证 pauliL1 在系数张量积下的乘性（ℓ1 质量乘性）；原文 Prop 26 的 ‖A_i‖ = 1 前提与 O(2^k m) 采样代价未形式化，Pauli 索引的 Kronecker 分解只在文档中作识别声明。"
+          "note": "只证 pauliL1 在系数张量积下的乘性（ℓ1 质量乘性）。原文 Prop 26 的 ‖A_i‖ = 1 前提与 O(2^k m) 采样代价未形式化，Pauli 索引的 Kronecker 分解只在文档中作识别声明。"
         },
         {
           "coverage": "restricted",
@@ -304,32 +304,26 @@
           "coverage": "partial_support",
           "file": "Qatlib/Papers/GWSpeedupYuan25/MainResults/PauliNormBound.lean",
           "fqn": "Qatlib.Papers.GWSpeedupYuan25.MainResults.pauliExpand_opNorm_le_pauliL1",
-          "note": "‖pauliExpand c‖ ≤ pauliL1 c（L2 算符范数），覆盖 Appendix B 的范数核心；不含 Prop 8 的重要性采样分布、2/3 成功概率及 ‖C−C̃‖ ≤ ε 到目标值误差的转化。"
+          "note": "‖pauliExpand c‖ ≤ pauliL1 c（L2 算符范数），覆盖 Appendix B 的范数核心。不含 Prop 8 的重要性采样分布、2/3 成功概率及 ‖C−C̃‖ ≤ ε 到目标值误差的转化。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/GWSpeedupYuan25/MainResults/PauliNormBound.lean",
           "fqn": "Qatlib.Papers.GWSpeedupYuan25.MainResults.pauliExpand_sub_opNorm_le_pauliL1",
-          "note": "‖pauliExpand c − pauliExpand d‖ ≤ pauliL1(c−d)，即 Eq.(B7) 的算符范数形式（系数差 ℓ1 ≤ ε ⇒ ‖C−C̃‖ ≤ ε）；不含转成 QUBO/GW 值误差的标量步骤。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/GWSpeedupYuan25/MainResults/PauliSparse/TaylorExpansion.lean",
-          "fqn": "Qatlib.Papers.GWSpeedupYuan25.MainResults.PauliSparse.prop20_taylor_determined",
-          "note": "对 C = pauliExpand c 且 tr C = 0，存在函数 F 由矩 tr[C^j ρ]（j ≤ k+1）与 tr[Z_A ρ] 给出 tr[Cρ] 的第 l 阶 Taylor 系数；只给存在式，未证系数由矩唯一确定，且限定 ρ = gibbsState(λ₀C + diag d)。"
+          "note": "‖pauliExpand c − pauliExpand d‖ ≤ pauliL1(c−d)，即 Eq.(B7) 的算符范数形式（系数差 ℓ1 ≤ ε ⇒ ‖C−C̃‖ ≤ ε）。不含转成 QUBO/GW 值误差的标量步骤。"
         }
       ],
-      "rank": "C-",
-      "target": "对 C = Σ c(x,z) P(x,z) 的 QUBO(C) = max_{x∈{±1}^D} ⟨x,Cx⟩ 与归一化 GW(C,S,ε) = sup{tr[(C/‖C‖)ρ] : ρ ⪰ 0, tr ρ = 1, ∀A∈S |tr[Z_Aρ]| ≤ ε}（D = 2^n）的数学层：Lemma 10（对角常数 ⇔ 全部非空 Z_A 迹为零）、Lemma 12（约束集/容差单调与 Eq.(28) 三明治）、Prop 14/Theorem 5（Ḋ_C 作约束集已足够）、Lemma 13（Gibbs 形式解存在，λ 的 ℓ1 质量 16nε^{-1}）、Prop 15（poly(M,n) 求 Ḋ_C 生成元）、Cor 16（D_C = {I} ⇒ uGW = 2^n λmax）、Prop 17（(2^k−1)^{1/6} ε^{1/3}‖C‖ 稳定性）、Prop 18/Cor 35（Ξ(S,ε) 线性稳定性）、Prop 8/Thm 32（Pauli 稀疏化）、Prop 9/Prop 30（Monte Carlo 舍入估计）、Prop 20（阶 k Taylor 判定）、Prop 22/23/24（Hamming 邻域图、Pauli 稀疏图、walk-regular 图）、Prop 26（Kronecker 下 Pauli ℓ1 乘性）、Prop 33（全交换且 D_C ≠ {±I} ⇒ 不连通）。"
+      "rank": "C",
+      "target": "对 C = Σ c(x,z) P(x,z) 的 QUBO(C) = max_{x∈{±1}^D} ⟨x,Cx⟩ 与归一化 GW(C,S,ε) = sup{tr[(C/‖C‖)ρ] : ρ ⪰ 0, tr ρ = 1, ∀A∈S |tr[Z_Aρ]| ≤ ε}（D = 2^n）的数学性质，包括 Lemma 10（对角常数 ⇔ 全部非空 Z_A 迹为零）、Lemma 12（约束集/容差单调与 Eq.(28) 三明治）、Prop 14/Theorem 5（Ḋ_C 作约束集已足够）、Lemma 13（Gibbs 形式解存在，λ 的 ℓ1 质量 16nε^{-1}）、Prop 15（poly(M,n) 求 Ḋ_C 生成元）、Cor 16（D_C = {I} ⇒ uGW = 2^n λmax）、Prop 17（(2^k−1)^{1/6} ε^{1/3}‖C‖ 稳定性）、Prop 18/Cor 35（Ξ(S,ε) 线性稳定性）、Prop 8/Thm 32（Pauli 稀疏化）、Prop 9/Prop 30（Monte Carlo 舍入估计）、Prop 20（阶 k Taylor 判定）、Prop 22/23/24（Hamming 邻域图、Pauli 稀疏图、walk-regular 图）、Prop 26（Kronecker 下 Pauli ℓ1 乘性）、Prop 33（全交换且 D_C ≠ {±I} ⇒ 不连通）。"
     },
     "resource": {
-      "boundary": "无计数型 Lean 证据，记 D。四个 Speedups 声明的代价分量恒为 0 且过程返回精确值（见 asymptotic 维），不能充当样本数、查询数或迭代数证据；lambdaL1 只是 λ 的 ℓ1 质量表达式，未证 16nε^{-1} 界；energyDensity、xiValueSet 只是目标量定义，不含估计器或计数。原文的计数口径（Pauli 样本、Monte Carlo 样本、Gibbs 查询、HU 迭代、内存）与现存形式化之间没有表示桥，故不能据此评 C 及以上。",
+      "boundary": "已证张量积系数 ℓ₁ 乘性及确定性误差传播。未实现带成本的采样分布、按行估计器或 HU 轨迹。返回精确值且成本为零的存在见证不能约束采样、查询、迭代数或空间。",
       "rank": "D",
-      "target": "原文的计费口径（单位：Pauli 采样数、Monte Carlo 样本数、Gibbs 态查询次数、HU 迭代步数、内存）：Prop 8/Thm 32 需 O(n‖C‖²_{P,ℓ1} ε^{-2}) 个 Pauli 样本、成功概率 ≥ 2/3；Prop 9/Prop 30 需 O(ε^{-2} |S| ‖C‖²_{P,ℓ1}) 个样本、每样本 1 次 E(ρ) 条目求值、成功概率 2/3；Lemma 13 与 Eq.(22) 的 λ 质量 Σ|λ| = 16nε^{-1}、所需 Gibbs 态数 O(nε^{-2} log(1/ε))；Appendix C 的预算 T = 16ε^{-2}n 与二分 O(log(1/ε))；§VI B 的内存 O(D)、每次 s-稀疏矩阵-向量乘 O(sD)、每个迹估计 N = O(‖B_i e^{-H}‖²/(ε²W²)) 与 r = ⌈‖H‖⌉ 片段、κ = O(log(‖H‖/(εW)))；Appendix D 的张量网络时间 O(n+|S|)、内存 O(max{1,2^k})。均为显式计数，无物理量子位、容错或 T-count 主张。"
+      "target": "Prop. 8 与 Thm. 32 的 Pauli 样本数 O(n‖C‖²_{P,1}/ε²) 和至少 2/3 成功率。Prop. 30 的能量估计抽取 O(‖α‖₁²/ε²) 个随机行样本，每个样本对 m 项计算 O(m) 个符号，总时间 O(m E(ρ)‖α‖₁²/ε²)，成功率 2/3。另核 Prop. 26 的 Kronecker 采样、Lemma 13 的 16n/ε 参数质量、HU 初始预算 16n/ε²、O(log(1/ε)) 次二分、Gibbs 估计、稀疏矩阵向量乘的 O(sD) 时间与 O(D) 空间、附录 D 收缩的 O(n+|S|) 时间与 O(max{1,2ᵏ}) 空间。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

@@ -29,7 +29,7 @@
       ],
       "id": "c002",
       "kind": "theorem",
-      "locator": "Theorem 6",
+      "locator": "§6, Theorem 6 (p. 24), general time-memory tradeoff",
       "statement": "Theorem 6 (Section 4). Let f : {0,1}^n → {0,1}^m, n ≤ m ≤ 2n be a random function. For all k ≤ ℓ ≤ min(2k/3 + m/3, max(2n − m, m/2)), there exists an algorithm that computes 2^k collisions using Õ(2^ℓ) qubits and Õ(2^(k + m/2 − ℓ/2)) quantum gates and quantum queries to f."
     },
     {
@@ -46,7 +46,8 @@
       "aspects": [
         "math",
         "asymptotic",
-        "resource"
+        "resource",
+        "circuit"
       ],
       "id": "c004",
       "kind": "theorem",
@@ -87,25 +88,60 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Closed: only the radix-tree component. theorem_seven and theorem_eight give at most n+1 visited nodes and at most (n+1)(2n+1) bit operations per call, i.e. O(n^2) bit operations and hence the paper's poly(n) for Theorems 7 and 8; visitCount_le proves the node-visit bound independently. Open: every exponent in k, m and n for the quantum walk (Theorems 3-6), the qubit count Otilde(2^l), and the Otilde polylog factors. twoPow and polyFactor exist only as Real-valued definitions with no Otilde semantics, and no asymptotic statement links them to an algorithm.",
+      "boundary": "单树与合并集合下降均至多 n+1 次访问，乘以约定的每层 2n+1 得二次预算。另有 R 项装入、单边两次值查询。未实现 countIn 查表的逐位计费、真实双树访问、各轮碰撞密度与总复杂度。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.QWalkCollide22.MainResults.visitCount_le"
+          "fqn": "Qatlib.Papers.QWalkCollide22.MainResults.theorem_seven"
         },
         {
-          "fqn": "Qatlib.Papers.QWalkCollide22.MainResults.theorem_seven"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QWalkCollide22/MainResults/RadixTree/Theorem8.lean",
+          "fqn": "Qatlib.Papers.QWalkCollide22.MainResults.theorem_eight",
+          "note": "要求叶不相交，结论按合并集合的访问次数计。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SubsetWalk/JohnsonFind/CacheUpdate.lean",
+          "fqn": "Qatlib.Concepts.SubsetWalk.JohnsonFind.setup_query_word",
+          "note": "A Johnson vertex of size R has a dense blank-to-data setup word of length R. This covers only value-query loading, without sparse radix storage."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SubsetWalk/JohnsonFind/CacheUpdate.lean",
+          "fqn": "Qatlib.Concepts.SubsetWalk.JohnsonFind.update_query_word",
+          "note": "On a genuine Johnson edge with singleton differences, two addressed value XORs erase and load the corresponding slots and the reversed word restores them. This supports the data part of Eq. (13), not the radix-tree or coin encoding."
         }
       ],
       "rank": "C",
-      "target": "Theorem 3 O(2^(2k/3 + m/3)) queries to f and Otilde(2^(2k/3 + m/3)) time; Theorem 5 Otilde(2^C(k,m,n)) with C = max(2k/3 + m/3, k + min(m-n, m/4)); Theorem 6 Otilde(2^l) qubits and Otilde(2^(k + m/2 - l/2)) gates and queries; Theorem 4 tradeoff for k <= l <= min(2k/3 + m/3, m/2); Theorems 7 and 8 poly(n) time."
+      "target": "核对定理 3 的 O(2^(2k/3+m/3)) 查询、定理 5 的一般指数 max(2k/3+m/3,k+min(m−n,m/4))、定理 4 和 6 的 Õ(2^ℓ) 空间与 Õ(2^(k+m/2−ℓ/2)) 时间，以及定理 7–8 的 poly(n) 秩选择。"
     },
     "circuit": {
-      "boundary": "No circuit object is formalized. There is no walk state, coin register, reflection, checking oracle, qRAM gate or gate word. The only rotation present, rot2, acts on Real x Real as a 2-by-2 real rotation and is used for the Proposition 2 scalar bound, not as a circuit identity. CollisionModel.lean states that no quantum collision algorithm is constructed and that OracleProcedure is a restricted classical fixed-round execution with no quantum gates or qubits.",
-      "rank": "D",
-      "target": "The Section 4 chained MNRS quantum walk and its gate-level realization: vertex-coin encoding, the reflections Ref|psi_U> and Ref|psi_B>, the checking oracle, the reuse of the walk output as the next input, and compilation into Clifford+T+qRAM_R+qRAM_W gates, with qRAM_R and qRAM_W charged at unit cost."
+      "boundary": "对正交且分支支撑分离的 g,b，标记翻相再绕 ψ_U 反射把 γ 送至 γ+2α，γ=0 对应坏态。另证稠密 Johnson 缓存的酉游走与可逆交换更新。未连接相位估计、稀疏树和币寄存器、CHECK 读出、EXTRACT、后续重用或门集编译。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/UnbiasedBases/ThreeBasis/AmplitudeAmplification.lean",
+          "fqn": "Qatlib.Concepts.UnbiasedBases.ThreeBasis.QuantumInfo.ampStep_ampState",
+          "note": "For orthonormal marked/unmarked components with disjoint support, a marked sign change then reflection about the initial superposition advances any input angle γ by 2α. Set γ=0 for one step from the bad state. No CHECK or postselection is asserted."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SubsetWalk/JohnsonFind/CacheUpdate.lean",
+          "fqn": "Qatlib.Concepts.SubsetWalk.JohnsonFind.update_query_word",
+          "note": "On a genuine Johnson edge with singleton differences, two addressed value XORs erase and load the corresponding slots and the reversed word restores them. This supports the data part of Eq. (13), not the radix-tree or coin encoding."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SubsetWalk/JohnsonFind/MeasuredSearch.lean",
+          "fqn": "Qatlib.Concepts.SubsetWalk.JohnsonFind.johnson_data_walk_unitary",
+          "note": "The dense cache-conjugated Johnson walk is unitary for 2≤R and 2R≤domain size. No claim about a post-extraction input or compressed storage."
+        }
+      ],
+      "rank": "C",
+      "target": "实现 ψ_B 起步的双反射、CHECK 与条件态、Johnson 更新、EXTRACT 后重用及 qRAM 编译。"
     },
     "math": {
-      "boundary": "Closed: Theorem 7 and Theorem 8 correctness, including membership below 2^n, non-membership in the tree or union, and the exact count of i smaller free leaves; theorem_eight_merged removes the extra Disjoint hypothesis, so Theorem 8 is closed at statement level. Proposition 2 is closed only as the numerical inequality 1 - 4 alpha^2 <= sin^2(2 alpha floor((pi/2)/(2 alpha))) for an abstract rotation on Real x Real, with no register, reflection, checking-oracle or post-measurement-state semantics. Theorems 3, 4, 5 and 6 exist only as definitions (Domain, Codomain, IsCollisionPair, IsCollisionFamily, randomFunctionPMF, SolvesOn, SucceedsWithProbability); no collision algorithm is constructed and no output-cardinality or success-probability theorem is proved.",
+      "boundary": "已证实二维迭代和 sin² 下界。单树及合并双树的秩选择满足范围、补集成员和恰有 i 个更小空位。尚缺 CHECK 的条件态、EXTRACT 后可复用性、随机表的成功率和 2^k 个有效碰撞。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.QWalkCollide22.MainResults.theorem_seven"
@@ -115,24 +151,45 @@
         },
         {
           "fqn": "Qatlib.Papers.QWalkCollide22.MainResults.proposition_two_success_probability"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QWalkCollide22/MainResults/Amplification/Proposition2.lean",
+          "fqn": "Qatlib.Papers.QWalkCollide22.MainResults.proposition_two_measurement_probability",
+          "note": "实平面的迭代余弦和正弦，未执行测量。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/UnbiasedBases/ThreeBasis/AmplitudeAmplification.lean",
+          "fqn": "Qatlib.Concepts.UnbiasedBases.ThreeBasis.QuantumInfo.ampStep_ampState",
+          "note": "For orthonormal marked/unmarked components with disjoint support, a marked sign change then reflection about the initial superposition advances any input angle γ by 2α. Set γ=0 for one step from the bad state. No CHECK or postselection is asserted."
         }
       ],
       "rank": "C",
-      "target": "Theorem 3 and Theorem 5: existence of a quantum algorithm outputting 2^k genuine collision pairs of a random f : {0,1}^n -> {0,1}^m with the stated query and gate bounds; Theorem 6 and Theorem 4: time-memory tradeoffs producing 2^k collisions; Proposition 2: for 0 < alpha <= pi/4, N' = floor((pi/2)/(2 alpha)) rotations from |psi_B> followed by the checking oracle measure 1 with probability at least 1 - 4 alpha^2 and leave |psi_G>; Theorems 7 and 8: FindNthNotInTree(i,T) and FindNthNotInTwoTrees(i,T,T') return the i-th element of the complement."
+      "target": "核对从坏态启动的旋转与测量、随机函数的多碰撞输出、补集秩选择。"
     },
     "resource": {
-      "boundary": "Only a definitional accounting interface is closed. QueryRealization.query_count equates A.queries with the length of the round list in a fixed-round classical OracleProcedure, and QueryRealization bundles output equality plus queries_eq. The CollisionAlgorithm record carries queries, gates and qubits whose meaning is not certified. No bound in k, m or n is proved; no gate count, qubit count or qRAM charge is formalized.",
+      "boundary": "稠密缓存使用每个域标签一个槽，R 元子集需 R 次地址值装入，一条 Johnson 边以两次值异或擦旧写新，反序恢复。没有 qRAM 树的空间及门账、链式游走全部轮次或随机实例总查询界。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.QWalkCollide22.MainResults.QueryRealization.query_count"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SubsetWalk/JohnsonFind/CacheUpdate.lean",
+          "fqn": "Qatlib.Concepts.SubsetWalk.JohnsonFind.setup_query_word",
+          "note": "A Johnson vertex of size R has a dense blank-to-data setup word of length R. This covers only value-query loading, without sparse radix storage."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SubsetWalk/JohnsonFind/CacheUpdate.lean",
+          "fqn": "Qatlib.Concepts.SubsetWalk.JohnsonFind.update_query_word",
+          "note": "On a genuine Johnson edge with singleton differences, two addressed value XORs erase and load the corresponding slots and the reversed word restores them. This supports the data part of Eq. (13), not the radix-tree or coin encoding."
         }
       ],
-      "rank": "C-",
-      "target": "Resource claims in the paper's accounting units: O(2^(2k/3 + m/3)) quantum queries to f and Otilde(2^(2k/3 + m/3)) Clifford+T+qRAM_R+qRAM_W gates (Theorem 3); Otilde(2^l) qubits and Otilde(2^(k + m/2 - l/2)) gates and queries (Theorem 6); qRAM_R and qRAM_W at unit cost, as fixed in Section 2."
+      "rank": "C",
+      "target": "核算 f 查询、Clifford+T 与单位成本 qRAM 读写和 2^ℓ 量级的量子空间。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -482,6 +539,36 @@
       "claims": [],
       "fqn": "Qatlib.Papers.QWalkCollide22.MainResults.visitCount_le",
       "supplemental": "s012"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.UnbiasedBases.ThreeBasis.QuantumInfo.ampStep_ampState",
+      "note": "For orthonormal marked/unmarked components with disjoint support, a marked sign change then reflection about the initial superposition advances any input angle γ by 2α. Set γ=0 for one step from the bad state. No CHECK or postselection is asserted."
+    },
+    {
+      "claims": [
+        "c001",
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.SubsetWalk.JohnsonFind.setup_query_word",
+      "note": "A Johnson vertex of size R has a dense blank-to-data setup word of length R. This covers only value-query loading, without sparse radix storage."
+    },
+    {
+      "claims": [
+        "c001",
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.SubsetWalk.JohnsonFind.update_query_word",
+      "note": "On a genuine Johnson edge with singleton differences, two addressed value XORs erase and load the corresponding slots and the reversed word restores them. This supports the data part of Eq. (13), not the radix-tree or coin encoding."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.SubsetWalk.JohnsonFind.johnson_data_walk_unitary",
+      "note": "The dense cache-conjugated Johnson walk is unitary for 2≤R and 2R≤domain size. No claim about a post-extraction input or compressed storage."
     }
   ],
   "title": "Finding many Collisions via Reusable Quantum Walks",

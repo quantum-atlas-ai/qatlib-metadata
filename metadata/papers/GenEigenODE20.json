@@ -176,119 +176,84 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Theorem 28 的 √n/8 由冻结的 workspace_search_query_lower_bound 实例化，是真实渐近证据。其余复杂度只是 SourceModel 中的 def 与恒等式/非负性/代入比较，没有从算法推出的上界；corollary25_sparse_le_hermitian 证的是稀疏式 (54) ≤ 代入后的 Hermitian 式 (50)，方向是 (54) 被 (50) 控制，不能推出算法时间 ≤ Õ(54)。",
+      "boundary": "已证固定酉查询线路区分零标记与任意单标记时 n≤144Q²。识别标记位置的 √n/8 另需更强的解码前提。尚缺奇异广义特征值条目访问到该判定任务的归约。求解器与稀疏、Hermitian 特例仅有费用式代数，未导出关于精度、条件数及输入成本的运行时间上界。",
       "covered_by": [
         {
-          "coverage": "full",
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QueryComplexity/AdversarySearch/WorkspaceQueryLowerBounds.lean",
+          "fqn": "Qatlib.Concepts.QueryComplexity.AdversarySearch.workspace_decision_query_lower_bound",
+          "note": "c011 的判定问题前置，至少 √n/12 次比特预言机查询。"
+        },
+        {
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/GenEigenODE20/MainResults/C011Theorem28.lean",
           "fqn": "Qatlib.Papers.GenEigenODE20.MainResults.theorem28_query_lower_bound",
-          "note": "n ≥ 6 时 bounded-error 识别单标记实例需 QueryCount C ≥ √n/8，即原文 Ω(√n)（常数差 8）。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/GenEigenODE20/MainResults/C001Theorem20.lean",
-          "fqn": "Qatlib.Papers.GenEigenODE20.MainResults.theorem20_complexity_eq_repetitions_mul_perRun",
-          "note": "(43) = (κ_E‖B⁻¹‖/ε)·((α_A+ρα_B)(T_in+T_A+T_B)) 的环恒等式，只重写显示表达式。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/GenEigenODE20/MainResults/C005Corollary21.lean",
-          "fqn": "Qatlib.Papers.GenEigenODE20.MainResults.corollary21_sparse_complexity_eq_theorem20",
-          "note": "代入 α_A = s_A‖A‖_max、α_B = s_B‖B‖_max、T_A = T_B = 0 后 (47) 与 (43) 相等。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/GenEigenODE20/MainResults/C009Corollary25.lean",
-          "fqn": "Qatlib.Papers.GenEigenODE20.MainResults.corollary25_sparse_le_hermitian",
-          "note": "证明 (54) ≤ 代入后的 (50)，差值非负；要得到原文的 (50) ⇒ Õ(54) 需要反向控制或先证低阶项不超过主项。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/GenEigenODE20/MainResults/C008Theorem24.lean",
-          "fqn": "Qatlib.Papers.GenEigenODE20.MainResults.theorem24_hermitian_decomposition",
-          "note": "把 (50) 写成输入项加块编码前因子乘合成预算的因式分解，仅为代数重组。"
+          "note": "标记位置识别的辅助下界，尚无广义特征值归约。"
         }
       ],
       "rank": "C",
-      "target": "核对 Theorem 20 (43) 与 Corollary 21/22/23/25、Corollary 27、Theorem 24 (50) 的时间上界（κ_E/ε、α_A+ρα_B、T_in+T_A+T_B、‖B⁻¹‖ 的依赖），以及 Theorem 28 的 Ω(√n) 下界。"
+      "target": "在相应块编码、精度、稀疏性和条件数假设下，求解时间满足 Thms. 20、24 和推论 21–23、25、27 的上界，包括式 (43) 中 κ_E‖B⁻¹‖(α_A+ρα_B)(T_in+T_A+T_B)/ε 的软 O 阶。奇异 B 的特征值判定需 Ω(√n) 次条目查询。"
     },
     "circuit": {
-      "boundary": "只有 Encoded 结构（U 为 unitary、corner 误差 ≤ δ）与参数算术 prop19_parameters、prop19_ancilla_count、prop19_error_le_four；没有 U 的具体门词、LCU 选择寄存器、ancilla 使用方式，也没有 blockM 与该 unitary 的算子等式。",
-      "covered_by": [],
-      "rank": "D",
-      "target": "按 Proposition 19 构造 M 的块编码线路：用 LCU 组合 I⊗A 与 τ⁻¹D⊗B，给出 max{q_A,q_B}+2log p+3 个 ancilla 的 unitary，并接到 Theorem 20 的线性系统求解与相位估计/特征值读出。"
-    },
-    "math": {
-      "boundary": "只证了 Proposition 16 的三角不等式、Proposition 17 的范数乘积、Proposition 19 的 4δ 与 ancilla 算术、Theorem 28 的 √n/8 下界。Theorem 20 的 eigenvalue 保证以 theorem20_eigenvalue_guarantee 记录，但该定理只是把假设 |λ̃−λ| ≤ ε 原样重述，不能计为算法正确性。ODE→线性系统 (26)→相位估计→特征值读出的正确性链未证；blockM/blockN 仅逐项定义，无谱分析或可逆性论证。",
+      "boundary": "给定同空间酉族和正系数总质量，已证制备、相位选择和逆制备的投影块恰为归一化加权和。可用于式 (42) 的外层组合。尚缺五个分量及其辅助位对齐、内层零角块对应式 (27) 的证明、误差和完整求解读出。",
       "covered_by": [
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/GenEigenODE20/MainResults/C002Proposition16.lean",
-          "fqn": "Qatlib.Papers.GenEigenODE20.MainResults.prop16_error_bound",
-          "note": "在任意赋范空间上，两个 ε 误差经三角不等式合成 2ε；这就是原文 Prop 16 的全部证明内容，离散化与线性求解误差作为假设。"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/BlockEncoding/EncodingCore/PrepareUnitary.lean",
+          "fqn": "Qatlib.Concepts.BlockEncoding.EncodingCore.coefficientLCUUnitary_blockEncoding",
+          "note": "c004 外层 LCU 的操作语义。结论针对加权酉和，尚未构造 M 的实际编码。"
+        }
+      ],
+      "rank": "C",
+      "target": "五个编码分量经式 (42) 的线性组合实现 M 的块编码，继而由线性系统求解及傅里叶变换读出特征值。推论 27 还要求乘积编码。"
+    },
+    "math": {
+      "boundary": "判定下界处理零标记与单标记的概率分离，尚未接到矩阵条目访问。另有给定两个误差后的三角不等式和给定范数上界后的乘积界。缺少式 (27) 的正确矩阵实现、离散解和逆范数估计、输出态到特征值精度及奇异实例归约。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QueryComplexity/AdversarySearch/WorkspaceQueryLowerBounds.lean",
+          "fqn": "Qatlib.Concepts.QueryComplexity.AdversarySearch.workspace_decision_query_lower_bound",
+          "note": "Thm. 28 证明所需的零标记与单标记判定下界，须补条目查询归约。"
         },
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GenEigenODE20/MainResults/C002Proposition16.lean",
+          "fqn": "Qatlib.Papers.GenEigenODE20.MainResults.prop16_error_bound",
+          "note": "只合并两个已知 ε 误差。"
+        },
+        {
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/GenEigenODE20/MainResults/C003Proposition17.lean",
           "fqn": "Qatlib.Papers.GenEigenODE20.MainResults.prop17_condition_number_bound",
-          "note": "由 ‖M‖ ≤ c_M(‖A‖+ρ‖B‖) 与 ‖M⁻¹‖ ≤ κ_E‖B⁻¹‖/ε 得 κ(M) 界；常数 c_M 显式保留，(33) 的 Θ 关系只作谓词且仅证对称性。"
+          "note": "以范数与逆范数上界为输入。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/GenEigenODE20/MainResults/C004Proposition19.lean",
           "fqn": "Qatlib.Papers.GenEigenODE20.MainResults.prop19_error_le_four",
-          "note": "δ_A ≤ δ、δ_B ≤ δ 且 c = τ⁻¹p ≤ 3 时 δ_A + cδ_B ≤ 4δ，只覆盖 Proposition 19 的误差算术。"
+          "note": "需要额外系数 c≤3，未从原文条件得到。"
         }
       ],
       "rank": "C-",
-      "target": "核对 Theorem 20 的输出保证 |λ̃_j−λ_j| ≤ ε 及其支撑命题：Proposition 16 的 2ε 误差、Proposition 17 的 ‖M‖ = Θ(·) 与条件数界、Proposition 19 的 4δ 编码误差、Theorem 24/Corollary 25 的 Hermitian 情形与 Theorem 28 的 Ω(√n) 下界。"
+      "target": "Props. 16–19 给出解态误差 2ε、条件数上界及矩阵 M 的 4δ 块编码。Thms. 20、24 给出广义特征值估计与读出，Thm. 28 给出奇异 B 情形的查询下界。"
     },
     "resource": {
-      "boundary": "ancilla、误差与尺度的算术已证，Theorem 28 的查询下界已证；Theorem 20 等的 time 只是类型 ℝ 的费用表达式，没有 oracle 调用、门或工作空间的推导。theorem20_cost_bound 是定义性契约（cost ≤ 显示式 ⇒ cost ≤ 显示式），不是算法费用定理。",
+      "boundary": "已证零标记与单标记的比特预言机判定查询下界。没有证明与 A、B 条目查询的费用转换。辅助位公式只证大小比较，运行时间只证代数关系或已假设上界，缺实际执行与空间计数。",
       "covered_by": [
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/GenEigenODE20/MainResults/C004Proposition19.lean",
-          "fqn": "Qatlib.Papers.GenEigenODE20.MainResults.prop19_ancilla_count",
-          "note": "max q_A q_B ≤ max q_A q_B + 2*Nat.log2 p + 3；只覆盖 ancilla 计数的支配关系。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/GenEigenODE20/MainResults/C004Proposition19.lean",
-          "fqn": "Qatlib.Papers.GenEigenODE20.MainResults.prop19_error_le_four",
-          "note": "δ_A ≤ δ、δ_B ≤ δ 且 c = τ⁻¹p ≤ 3 时 δ_A + cδ_B ≤ 4δ。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/GenEigenODE20/MainResults/C011Theorem28.lean",
-          "fqn": "Qatlib.Papers.GenEigenODE20.MainResults.theorem28_query_lower_bound",
-          "note": "按查询数计费的下界 √n/8 ≤ QueryCount C。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/GenEigenODE20/MainResults/C001Theorem20.lean",
-          "fqn": "Qatlib.Papers.GenEigenODE20.MainResults.theorem20_cost_bound",
-          "note": "给定 cost ≤ 显示复杂度后重写为 cost ≤ thm20Complexity；纯定义性，无资源推导。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/GenEigenODE20/MainResults/C010Corollary27.lean",
-          "fqn": "Qatlib.Papers.GenEigenODE20.MainResults.corollary27_ancillas",
-          "note": "q₁+q₂ ≤ productQubits q₁ q₂，只覆盖 Corollary 27 的 ancilla 计数。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/GenEigenODE20/MainResults/C010Corollary27.lean",
-          "fqn": "Qatlib.Papers.GenEigenODE20.MainResults.corollary27_cost_nonneg",
-          "note": "productCost 在非负参数下非负，只覆盖 Corollary 27 合成时间的类型性。"
+          "file": "Qatlib/Concepts/QueryComplexity/AdversarySearch/WorkspaceQueryLowerBounds.lean",
+          "fqn": "Qatlib.Concepts.QueryComplexity.AdversarySearch.workspace_decision_query_lower_bound",
+          "note": "统计 QueryCount 的比特预言机前置，不是 A、B 条目查询计数。"
         }
       ],
       "rank": "C",
-      "target": "按原文单位核对：Proposition 19 的 ancilla 数 max{q_A,q_B}+2log p+3、尺度 α_A+τ⁻¹pα_B 与 4δ；Theorem 20 及 Corollary 21–25 的 time；Corollary 27 的 q₁+q₂+2 与合成时间 O(α₁(q₁+T₁)‖A₁‖⁻¹+α₂(q₂+T₂)‖A₂‖⁻¹)；Theorem 28 的查询数。"
+      "target": "Prop. 19 给出 max(q_A,q_B)+2 log p+3 个辅助位和 O(T_A+T_B) 时间。Thms. 20、24 及对应推论给出求解时间。Cor. 27 给出 q₁+q₂+2 个辅助位和 O(α₁(q₁+T₁)/‖A₁‖+α₂(q₂+T₂)/‖A₂‖) 合成时间。Thm. 28 给出矩阵条目查询下界。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

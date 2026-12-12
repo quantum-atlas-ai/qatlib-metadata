@@ -9,6 +9,8 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
+        "circuit",
         "resource"
       ],
       "id": "c001",
@@ -94,44 +96,44 @@
       ],
       "id": "c009",
       "kind": "theorem",
-      "locator": "385.md L785-L800",
+      "locator": "Section 3.4, Theorem 4 (adapted from [36, 20]), pp. 16–17, Eq. (14)",
       "statement": "Theorem 4 (The adiabatic theorem, adapted from [36, 20]): Let H(·) be a function from [0, 1] to the vector space of Hamiltonians on n qubits. Assume H(·) is continuous, has a unique ground state, for every s ∈ [0, 1], and is differentiable in all but possibly finitely many points. Let ε > 0 and assume that the following adiabatic condition holds for all points s ∈ (0, 1) in which the derivative is defined: T·ε ≥ ‖dH(s)/ds‖ / Δ(H(s))² (Eq. 14), where Δ(H) is the spectral gap (the difference between the smallest and second-to-smallest eigenvalues) and T is the total time of the re-scaled schedule s = t/T. Then a quantum system that is initialized at time 0 with the ground state α(H(0)) of H(0), and evolves according to the dynamics of the Hamiltonians H(·), ends up at re-scaled time 1 at a state |ψ(1)⟩ that is within ε^c distance from α(H(1)) for some constant c > 0."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已有 PolySize/PolySize3 的 size 组合与精度重参数化、式(14)的标量重排，以及在外供一步误差和收缩前提下的 Trotter 累积界；一般非对易稀疏 Hamiltonian 的一步误差、uniform family 和完整 poly(n,M,1/ε) 模拟尚未证明。",
+      "boundary": "已证收缩条件下的 N 步误差累积与余时分解。给定三阶单步估计且 2Nδ=t 时可得到式 (9) 形式。式 (10) 仍需正确分配单步和余时误差。PolySize3 在固定 n、t、α 后才选择常数，不能推出统一多项式界。稀疏模拟、Zeno 制备、SZK 和链族效率尚缺。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.Simulation.PolySize3.circComp"
+          "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.TrotterCorollaries.trotter_corollary_two_of_step"
         },
         {
-          "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.Equivalence.adiabaticTime_bound"
+          "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.TrotterCorollaries.trotter_three_error_decomposition"
         },
         {
           "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.TrotterCorollaries.trotter_corollary_three_of_step"
         },
         {
-          "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.TrotterCorollaries.trotter_three_error_decomposition"
+          "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.Simulation.PolySize3.circComp"
         }
       ],
       "rank": "C",
-      "target": "核验稀疏模拟对 n、t、1/α 的多项式依赖、绝热条件 Tε ≥ ‖dH/ds‖/Δ²、Corollary 2/3 的 Trotter 误差尺度，以及 SZK 归约与 Markov 链长度的渐近有效性。"
+      "target": "核验稀疏模拟随规模、时间与精度的复杂度、乘积公式误差对步数的依赖，以及判决、路径转移和链采样的效率。式 (14) 用作调度前提。"
     },
     "circuit": {
-      "boundary": "已证首位 Hadamard 的 0 分支读出概率、固定 Hamiltonian 演化的酉性、对易 Hamiltonian 的可模拟封闭性、抽象转移链的复合，以及在外供稀疏引理前提下的 HM 可模拟性；真实门与工作寄存器、受控 Qsample、相位估计、稀疏着色和 Zeno 编译仍缺。",
+      "boundary": "对已给出的相干两支，已证首位 Hadamard 后零支概率为 (1+Re⟨v,w⟩)/2。另有 Hermitian 演化的酉性和给定转移的组合。仍缺受控 Qsample、稀疏块计算与反计算、前缀投影演化及 Zeno 测量的实际门序列。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.Simulation.Circuit.norm_unitary_le_one"
+          "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.overlap_prob"
         },
         {
-          "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.Simulation.timeEvolution_add_of_commute"
-        },
-        {
-          "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.Simulation.simulatable_add_of_commute"
+          "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.Simulation.timeEvolution_mem_unitary"
         },
         {
           "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.Simulation.transfersState_chain"
+        },
+        {
+          "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.MarkovQsampling.qsampling_chain"
         },
         {
           "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.MarkovCorollary.hm_simulatable"
@@ -141,10 +143,22 @@
       "target": "核验相干 Qsample 制备与 Hadamard 读出、绝热离散化或 Zeno 测量、稀疏 2×2 块的计算—作用—反计算、线路前缀态的投影演化，以及 Markov Qsampler 的线路构造。"
     },
     "math": {
-      "boundary": "形式化覆盖有限分布重叠与统计距离、投影 Hamiltonian 的谱隙、标量插值隙、Markov 核的平方根平稳向量、Trotter 条件误差累积等局部引理；一般 SZK 承诺、完整 jagged 路径拼接、稀疏着色分解和双向等价构造仍缺。",
+      "boundary": "已证有限分布的统计距离与重叠界、首位 Hadamard 的读出、投影 Hamiltonian 的单位隙、插值标量界及可逆链的平方根平稳向量。给定统计距离归约的两条距离估计区间相交，尚不足以判决。仍缺完整的 SZK 归约、稀疏块构造、路径拼接和双向态生成。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.StatDistance.one_sub_tv_le_overlap"
+        },
+        {
+          "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.StatDistance.tv_le_sqrt_sum_sq_sub_sqrt"
+        },
+        {
+          "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.StatDistance.sum_sq_sub_sqrt"
+        },
+        {
+          "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.overlap_prob"
+        },
+        {
+          "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.SZKReduction.amplitudeTestable_of_sd"
         },
         {
           "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.JaggedPath.projHam_spectralGap_one"
@@ -154,36 +168,36 @@
         },
         {
           "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.MarkovCorollary.hm_mulVec_sqrt"
-        },
-        {
-          "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.TrotterCorollaries.trotter_corollary_two_of_step"
         }
       ],
-      "rank": "C+",
-      "target": "核验论文的核心数学陈述：SZK 到 CQS 的归约、稀疏 Hamiltonian 模拟引理、jagged 绝热路径引理、线路模型与绝热态生成的等价，以及强可采样快速混合 Markov 链的量子采样。"
+      "rank": "C",
+      "target": "核验 SZK 到 CQS 的归约、稀疏 Hamiltonian 模拟、分段绝热路径、线路与绝热态生成的等价以及强可采样快速混合链的量子采样。"
     },
     "resource": {
-      "boundary": "已有外供自然数 size 的组合界、精度四分之一缩放和绝热条件中的 Tε 标量预算，以及抽象转移链的复合；原文的着色数、具体 Qsample 与相位估计调用、重复置信度及整条线路资源尚未由 Lean 构造推出。",
+      "boundary": "首位读出概率与独立伯努利样本的频率尾界给出重复判决的统计前置。已证组合线路的 size 等于外供规模之和，未从门词推导该规模。尚缺判决阈值和独立制备的调用计数、(D+1)²n⁶ 色块的实际生成与逐块成本、Zeno 步数和相位估计费用。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.Simulation.PolySize3.circComp"
+          "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.overlap_prob"
         },
         {
-          "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.Simulation.PolySize3.accuracy_scale_four"
+          "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.StatDistance.one_sub_tv_le_overlap"
         },
         {
-          "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.Equivalence.adiabaticTime_bound"
+          "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.StatDistance.tv_le_sqrt_sum_sq_sub_sqrt"
         },
         {
-          "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.Simulation.transfersState_chain"
+          "fqn": "Qatlib.Papers.BettiNumber25.MainResults.TraceEstimation.lemma_3_1_hoeffding_iid"
+        },
+        {
+          "fqn": "Qatlib.Papers.AdiabStateGen03.MainResults.Simulation.circComp_size"
         }
       ],
       "rank": "C-",
-      "target": "核验论文的资源上界：Hadamard 判定重复次数、稀疏块数量及逐块模拟、前缀门重写、Zeno 步数与相位估计、绝热时间 T 和 Markov 链长度。"
+      "target": "核验 Hadamard 判决重复次数、稀疏块数量和逐块费用、前缀门、Zeno 步数与相位估计、演化时长和 Markov 链长度。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [

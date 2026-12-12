@@ -369,110 +369,121 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No asymptotic statement of any kind exists in the frozen tree. There is no cost model, no oracle-call ledger, and no notion of T_A/T_b for QRegularLS22: BlockEncodingCore.lean:44-47 states explicitly 'query counts and efficient synthesis are outside its scope. The paper's O(·) cost expressions are recorded in the docstrings of the individual results without an algorithmic cost model', and no declaration in QRegularLS22/MainResults carries a cost hypothesis or conclusion. The rank therefore cannot exceed D (applicable target, direct proof not started); it is not unknown, because the targets are stated verbatim in the source and reproduced above.",
-      "rank": "D",
-      "target": "Time/query complexity as a function of scale variables. Source expressions preserved with their models: Theorem 24 O((α/φ) log(1/δ) T_A) with φ the discrimination threshold (p.22-23, layout.txt:1265-1290); Theorem 26 O(κ_A α log(κ_A/δ) T_A) (p.24, layout.txt:1390); Theorem 27 O((α/γ) log(1/(γδ)) T_A) (p.25, layout.txt:1432); Theorem 28 O(κ log κ (α T_A log(κ/δ) + T_b)) with O(log κ) additional qubits (Eq. 25, p.26, layout.txt:1531); Theorem 30 O(α κ log(κ/δ) T_A) (layout.txt:1701); Theorem 32 O(κ log κ ((α_A+√λ α_L)/(‖A‖+√λ‖L‖) log(κ/δ)(T_A+T_L) + T_b)) (Eq. 35, layout.txt:1898); Corollary 33 O(log κ (α_A/√λ log(κ/δ) T_A + κ T_b)) (Eq. 36); Corollary 34 O(κ (μ_A+√λ μ_L)/(‖A‖+√λ‖L‖) polylog(Nd,κ,1/δ,λ)) (Eq. 37); Corollary 35 sparse O(κ(√(s_r^A s_c^A)+√(λ s_r^L s_c^L))/(‖A‖+√λ‖L‖) polylog(...) + κ log κ T_b) (Eq. 38); Theorem 39 Eq. 50, Theorem 40 Eq. 51, Theorem 42 Eq. 52, Corollaries 43/44 Eqs. 53/55 — all upper bounds, all counted in oracle/state-preparation calls (T_A, T_L, T_Ω, T_b) and polylog factors in N, d, κ, 1/δ, λ."
-    },
-    "circuit": {
-      "boundary": "Only one composition step has actual gate-level content: lemma21_tensor_product proves, for the explicit register permutation tensorBlockEquiv : (J×I)×(K×L) ≃ (J×K)×(I×L) and the gate TensorGate U₁ U₂, that the reindexed gate is unitary and its zero-corner encodes A₁⊗A₂ with the source error, using blockCorner_reindex_tensorGate (Qatlib/Concepts/BlockEncoding/StateBlockEncoding/Basic.lean:369) — that is the paper's S(U₁⊗U₂)S†. Everything else is absent: no LCU SELECT/PREP construction (Lemma 17/18), no augmented-matrix circuit built from `U_A` and `U_B` (Lemma 22; only its Hadamard-mixture step is proved in `QatlibDev`, `flagMix_blockCorner`, and BlockEncodes₂ still has no lemma), no Hadamard-controlled discriminator (Theorem 24), no projector-controlled rotation or maximal-amplitude rotation (Theorem 27), no flag/clock register process for the VTAA stages (Theorem 28). zeroFlagVec/oneFlagVec (RectCore.lean:73,77) only fix the |0⟩|v⟩,|1⟩|v⟩ embeddings with no semantics lemma attached. Hence C-: one oracle-composition construction is proved, all algorithm-level circuits are open.",
+      "boundary": "已证在 L 有统一增益 σ>0 时，增广矩阵有效条件数至多 (‖A‖+√λ‖L‖)/(√λ σ)。闭谱隙伪逆还给出多项式与编译长度的参数界，但含额外 3^k 项，不能推出式 (24) 的阶。仍缺近似块编码误差、变时放大与回归总时间。",
       "covered_by": [
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QRegularLS22/MainResults/AugmentedRegression.lean",
+          "fqn": "Qatlib.Papers.QRegularLS22.MainResults.augmented_effective_condition_le"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QRegularLS22/MainResults/AugmentedRegression.lean",
+          "fqn": "Qatlib.Papers.QRegularLS22.MainResults.augmented_spectral_norm_bounds"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QsvtCore/LinearSystems/Theorem41ClosedGapConsumer.lean",
+          "fqn": "Qatlib.Concepts.QsvtCore.LinearSystems.theorem41OriginalPseudoinverse_closedGapConsumer"
+        }
+      ],
+      "rank": "C",
+      "target": "核对按谱阈值、精度和条件数变化的 QSVT、可变时间求解及普通、加权和广义回归成本。Thm 27 反演为 O((α/γ) log(1/(γδ)) T_A)，Thm 28 求解为 O(κ log κ (α T_A log(κ/δ)+T_b))。"
+    },
+    "circuit": {
+      "boundary": "已有明确重排的张量编码、给定制备和非负权重时的 LCU、标志混合的角块公式和精确投影输入下的伪逆酉。尚缺辅助位对齐、完整增广矩阵的路由和误差、式 (23) 的标志及变时阶段组合。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/QRegularLS22/MainResults/Arithmetic.lean",
-          "fqn": "Qatlib.Papers.QRegularLS22.MainResults.lemma21_tensor_product",
-          "note": "Full type as in the math dimension. Circuit content: the unitary claim Matrix.reindex tensorBlockEquiv tensorBlockEquiv (TensorGate U₁ U₂) ∈ Matrix.unitaryGroup ((Fin (2^a) × Fin (2^b)) × (I₁ × I₂)) ℂ is proved from tensorGate_unitary, and the corner identity blockCorner_reindex_tensorGate identifies the reindexed corner with TensorGate of the corner blocks. This is the register-level semantics of the paper's S(U₁⊗U₂)S† for one composition step; it does not build SELECT/PREP, the flag register, or a controlled rotation."
+          "fqn": "Qatlib.Papers.QRegularLS22.MainResults.lemma21_tensor_product"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/BlockEncoding/StateBlockEncoding/Basic.lean",
+          "fqn": "Qatlib.Concepts.BlockEncoding.StateBlockEncoding.lcu_isBlockEncoding"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/QRegularLS22/MainResults/AugmentedMixture.lean",
-          "fqn": "Qatlib.Papers.QRegularLS22.MainResults.flagMix_blockCorner",
-          "note": "Full types: flagMixGate a b := flagHadamard a b ⊗ₖ 1 on Fin 2 × (K × I) with the real Hadamard flagHadamard a b = !![a, b; b, -a]; flagSelectGate W₀ W₁ is the flag-diagonal gate; theorem flagMix_blockCorner (a b : ℝ) (W₀ W₁ : Matrix (K × I) (K × I) ℂ) : BlockCorner (flagMixGate a b * flagSelectGate W₀ W₁ * flagMixGate a b) 0 = (a ^ 2 : ℝ) • W₀ + (b ^ 2 : ℝ) • W₁, with unitarity flagMix_mem_unitaryGroup from a ^ 2 + b ^ 2 = 1 and W₀, W₁ ∈ Matrix.unitaryGroup. This is the paper's Hadamard-mixing identity inside Lemma 22 and nothing more: the branch gates from U_A and U_B, the routing qubit, the ancilla widening to max(a_A,a_B), the reindexing of (K × I) ⊕ (K × I) onto (Fin 2) × (K × I) and the error ledger ε_A + ε_B are not formalized, so the paper's (α_A+α_B, max(a_A,a_B)+2, ε_A+ε_B) block-encoding of [[A,0],[B,0]] is not delivered."
+          "fqn": "Qatlib.Papers.QRegularLS22.MainResults.flagMix_blockCorner"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/QRegularLS22/MainResults/BlockEncodingCore.lean",
-          "fqn": "Qatlib.Papers.QRegularLS22.MainResults.blockEncodes_iff_blockEncoding",
-          "note": "Full type as in the math dimension. Supplies the interface bridge between the paper corner form and the frame form BlockEncoding A U L R α ε whose hypotheses the postselection/QVST machinery consumes (encodingFiber k₀ for both frames); no gate word is constructed."
-        }
-      ],
-      "rank": "C-",
-      "target": "Explicit constructions and their stated semantics: (i) Lemma 22 augmented-matrix circuit producing an (α_A+α_B, max(a_A,a_B)+2, ε_A+ε_B)-block-encoding of [[A,0],[B,0]] at cost O(T_A+T_B) (p.25, layout.txt:1175); (ii) Theorem 24's discriminator unitary W = SWAP†[s,s+a+1] (H ⊗ I_{s+a+1}) (C-U_B) (H ⊗ I_{s+a+1}) SWAP[s,s+a+1] on s+a+2 qubits, with D = I⊗Π_L + X⊗Π_R + D̃(I⊗Π_⊥), giving a (1,a+1,δ)-encoding that maps |0⟩|v_j⟩ to |0⟩|v_j⟩ for σ_j ≤ φ and to |1⟩|v_j⟩ for σ_j ≥ 2φ (p.22-23, layout.txt:1265-1330); (iii) Theorem 27's W(γ,δ) with flag register F, controlled Θ(κ)-rotation replacing amplitude γ/2 by a_max⁻¹ (p.25, layout.txt:1432-1480); (iv) Theorem 8 robust QSVT composition at (1,a+1,δ) from an (α,a,ε)-encoding with ε ≤ αδ/2n (layout.txt:435)."
-    },
-    "math": {
-      "boundary": "The library proves the corner-to-frame encoding equivalence, a postselection bound for Lemma 13 given a lower gain on the input, the Lemma 15 robustness estimate with constant 3/2, and the tensor-product step of Lemma 21 with explicit normalization hypotheses. Lemma 22 has a unitary flag-mixture identity and still requires routing, ancilla alignment, and an error bound. Lemma 31 has uniform spectral norm bounds and an effective condition estimate under a positive Euclidean penalty gain. Theorems 32, 36, and 42 have exact augmented pseudoinverse targets for invertible regularized Gram matrices, with whitening factors supplied for weighted and generalized regression. Approximate preparation of those targets and the associated success guarantees remain open, as do the remaining QSVT solver constructions.",
-      "covered_by": [
-        {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/QRegularLS22/MainResults/AugmentedRegression.lean",
-          "fqn": "Qatlib.Papers.QRegularLS22.MainResults.augmented_spectral_norm_bounds",
-          "note": "Lemma 31, p. 30. The spectral norm of the zero-column-padded augmentation lies between one half and one times the sum of the two block norms, with constants independent of the dimensions and matrices."
-        },
-        {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/QRegularLS22/MainResults/AugmentedRegression.lean",
-          "fqn": "Qatlib.Papers.QRegularLS22.MainResults.augmented_effective_condition_le",
-          "note": "Lemma 31, p. 30. For positive λ and a positive Euclidean lower gain σ of the penalty, the spectral norm times the Moore–Penrose inverse norm is bounded by (‖A‖ + √λ ‖L‖)/(√λ σ). Substituting σ = ‖L‖/κL gives the source bound for a full-column-rank penalty."
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/QRegularLS22/MainResults/AugmentedRegression.lean",
-          "fqn": "Qatlib.Papers.QRegularLS22.MainResults.ordinary_solution_eq_augmented",
-          "note": "Theorem 32, pp. 31–32. For real data and penalty matrices and an invertible regularized Gram matrix, the pseudoinverse on the padded input gives the exact unnormalized ordinary target with a zero second block. Approximate state preparation, success probability, and complexity remain open."
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/QRegularLS22/MainResults/AugmentedRegression.lean",
-          "fqn": "Qatlib.Papers.QRegularLS22.MainResults.weighted_solution_eq_augmented",
-          "note": "Theorem 36, Section 4.2.1. A supplied whitening factor D with Dᴴ D = W gives the exact unnormalized weighted target via the augmented pseudoinverse when the regularized Gram matrix is invertible. Preparation of whitened inputs, success probability, and complexity remain open."
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/QRegularLS22/MainResults/AugmentedRegression.lean",
-          "fqn": "Qatlib.Papers.QRegularLS22.MainResults.generalized_solution_eq_augmented",
-          "note": "Theorem 42, pp. 40–41. A supplied factor D with Dᴴ D = Ω⁻¹ gives the exact unnormalized covariance-weighted target via the augmented pseudoinverse when the regularized Gram matrix is invertible. Implementing the inverse square root, preparing the state, and proving its error, success, and cost bounds remain open."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QRegularLS22/MainResults/StatePrep.lean",
-          "fqn": "Qatlib.Papers.QRegularLS22.MainResults.lemma13_apply_block_encoded_matrix",
-          "note": "Full type: theorem lemma13_apply_block_encoded_matrix {H I O : Type*} [Fintype H] [DecidableEq H] [Fintype I] [DecidableEq I] [Fintype O] [DecidableEq O] {A : Matrix O I ℂ} {U : Matrix H H ℂ} {L : Matrix H O ℂ} {R : Matrix H I ℂ} {α ε κ δ : ℝ} {b : QState I} (hU : BlockEncoding A U L R α ε) (hb : Normalized b) (hApos : 0 < ‖A‖) (hκ : 0 < κ) (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) (hε : ε ≤ δ * ‖A‖ / (2 * κ)) (hgapA : ‖A‖ / κ ≤ ‖stateVector (A *ᵥ b)‖) : 0 < postselectionProbability U L R b ∧ ∃ φ : QState O, postselectionOutput U L R b = some φ ∧ IsNormalizedApplication A b φ δ ∧ (‖A‖ / (2 * κ * α)) ^ 2 ≤ postselectionProbability U L R b. Boundary: singular-value-range hypothesis enters only as its consequence hgapA; cost term O((ακ/‖A‖)(T_A+T_b)) of the source is not formalized."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QRegularLS22/MainResults/StatePrep.lean",
-          "fqn": "Qatlib.Papers.QRegularLS22.MainResults.lemma15_state_preparation_robustness_three_halves",
-          "note": "Full type: theorem lemma15_state_preparation_robustness_three_halves {I : Type*} [Fintype I] [DecidableEq I] {A : Matrix I I ℂ} {ε κ : ℝ} {b b' ψ : QState I} (hε0 : 0 < ε) (hε1 : ε ≤ 1) (hκ : 0 < κ) (hb : Normalized b) (hb' : Normalized b') (hApos : 0 < ‖A‖) (hgapb : ‖A‖ / κ ≤ ‖stateVector (A *ᵥ b)‖) (hcloseb : ‖stateVector b' - stateVector b‖ ≤ ε / (2 * κ)) (hpsi : ‖stateVector ψ - NormedSpace.normalize (stateVector (A *ᵥ b'))‖ ≤ ε / 2) : ‖stateVector ψ - NormedSpace.normalize (stateVector (A *ᵥ b))‖ ≤ 3 * ε / 2. Boundary: conclusion constant is 3ε/2, not the paper's ε at the stated ε/(2κ) closeness; a square-matrix A is assumed (paper allows s-qubit square operator too, so this matches the source's scope) and hgapb is again explicit."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QRegularLS22/MainResults/Arithmetic.lean",
-          "fqn": "Qatlib.Papers.QRegularLS22.MainResults.lemma21_tensor_product",
-          "note": "Full type: theorem lemma21_tensor_product {I₁ I₂ : Type*} [Fintype I₁] [DecidableEq I₁] [Fintype I₂] [DecidableEq I₂] {a b : ℕ} {A₁ : Matrix I₁ I₁ ℂ} {A₂ : Matrix I₂ I₂ ℂ} {U₁ : Matrix (Enc a I₁) (Enc a I₁) ℂ} {U₂ : Matrix (Enc b I₂) (Enc b I₂) ℂ} {α β ε₁ ε₂ : ℝ} (h₁ : IsEnc U₁ A₁ α ε₁) (h₂ : IsEnc U₂ A₂ β ε₂) (hA₁ : ‖A₁‖ ≤ α) (hA₂ : ‖A₂‖ ≤ β) : BlockEncodes (Matrix.reindex tensorBlockEquiv tensorBlockEquiv (TensorGate U₁ U₂)) ((0 : Fin (2 ^ a)), (0 : Fin (2 ^ b))) (TensorGate A₁ A₂) (α * β) (α * ε₂ + β * ε₁ + ε₁ * ε₂). Boundary: error equals the source's αε₂+βε₁+ε₁ε₂; the SWAP chain S is replaced by the fixed index equivalence tensorBlockEquiv, the ancilla widths are per-factor (a,b) rather than a specialized max, and the normalization hypotheses hA₁,hA₂ are added explicitly."
-        },
-        {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/QRegularLS22/MainResults/BlockEncodingCore.lean",
-          "fqn": "Qatlib.Papers.QRegularLS22.MainResults.blockEncodes_iff_blockEncoding",
-          "note": "Full type: theorem blockEncodes_iff_blockEncoding {K I : Type*} [Fintype K] [DecidableEq K] [Fintype I] [DecidableEq I] (U : Matrix (K × I) (K × I) ℂ) (k₀ : K) (A : Matrix I I ℂ) (α ε : ℝ) : BlockEncodes U k₀ A α ε ↔ Qatlib.Concepts.BlockEncoding.BlockEncoding A U (encodingFiber k₀) (encodingFiber k₀) α ε. This fixes the paper's (α,a,ε)-definition (with Enc a I = Fin (2^a) × I) against the library frame model; it is a definitional transport and carries no algorithmic content of its own."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QRegularLS22/MainResults/AugmentedSpectrum.lean",
-          "fqn": "Qatlib.Papers.QRegularLS22.MainResults.lemma31_augmented_norm_le",
-          "note": "Full types: theorem lemma31_augmented_norm_le {N d : Type*} [Fintype N] [Fintype d] [DecidableEq d] (A L : Matrix N d ℂ) (lam : ℝ) : ‖augmentedMatrix A L lam‖ ≤ ‖A‖ + Real.sqrt lam * ‖L‖; theorem lemma31_augmented_lower_bound_L {N d : Type*} [Fintype N] [Fintype d] [DecidableEq d] (A L : Matrix N d ℂ) {lam κL : ℝ} (hLmin : ∀ x : QState d, ‖L‖ / κL * ‖toEuclidean_fromVec x‖ ≤ ‖toEuclidean_fromVec (L *ᵥ x)‖) : ∀ x : QState d, Real.sqrt lam * ‖L‖ / κL * ‖toEuclidean_fromVec x‖ ≤ ‖toEuclidean_fromVec (augmentedMatrix A L lam *ᵥ (Sum.elim x 0)); theorem lemma31_augmented_lower_bound_A {N d : Type*} [Fintype N] [Fintype d] [DecidableEq d] (A L : Matrix N d ℂ) (lam : ℝ) {κA : ℝ} (hAmin : ∀ x : QState d, ‖A‖ / κA * ‖toEuclidean_fromVec x‖ ≤ ‖toEuclidean_fromVec (A *ᵥ x)‖) : ∀ x : QState d, ‖A‖ / κA * ‖toEuclidean_fromVec x‖ ≤ ‖toEuclidean_fromVec (augmentedMatrix A L lam *ᵥ (Sum.elim x 0)). Boundary: the lower bounds are non-zero singular-value bounds on the first column block (x₂ = 0) only; on all of d ⊕ d they are false, since (0, x₂) lies in the kernel of A_L, and the card's `∀ x : QState (N ⊕ d)` moreover mismatches the row and column types of augmentedMatrix (N ⊕ N rows, d ⊕ d columns). The paper's Θ lower bound follows from the branch bounds at κ = 1 (‖A_L‖ ≥ ‖A‖ and ‖A_L‖ ≥ √λ‖L‖); the κ-as-ratio form needs the singular-value layer the frozen tree does not package. No positivity of λ or of the condition numbers is needed by the statements; all norms are the Euclidean norms of `stateVector`, matching the L2 operator norm."
+          "file": "Qatlib/Concepts/QsvtCore/LinearSystems/Theorem41ClosedGapConsumer.lean",
+          "fqn": "Qatlib.Concepts.QsvtCore.LinearSystems.theorem41OriginalPseudoinverse_closedGapConsumer"
         }
       ],
       "rank": "C",
-      "target": "Theorem 32 (p.31, layout.txt:1898-1940): for A,L ∈ R^{N×d}, λ>0, an (α_A,a_A,ε_A)-block-encoding U_A of A, an (α_L,a_L,ε_L)-block-encoding U_L of L and a unitary preparing |b⟩, with κ=κ_L(1+‖A‖/(√λ‖L‖)), and ε_A,√λ ε_L = o(δ/(κ³log²(κ/δ))), prepare a state δ-close to (AᵀA+λLᵀL)⁻¹Aᵀ|b⟩/‖(AᵀA+λLᵀL)⁻¹Aᵀ|b⟩‖ with probability Θ(1). Companion math targets with the same output convention: Corollary 33 ridge (p.32, layout.txt:1965), Corollaries 34/35 input models (layout.txt:1997, layout.txt:2036), Theorem 39 WLS (p.37, layout.txt:2325), Theorem 40 WLS sparse (layout.txt:2409), Theorem 42 GLS with Ω⁻¹A (p.40, layout.txt:2489), Corollaries 43/44 (layout.txt:2717, layout.txt:2749). Supporting math targets: Lemma 13 (p.17, layout.txt:1009), Lemma 15 (p.20, layout.txt:1044), Lemmas 17/18/20/21/22 (p.21-25, layout.txt:1072/1092/1123/3199/1175), Theorem 24 QSVD (p.22, layout.txt:1265), Theorem 26 (p.24, layout.txt:1390), Theorem 27 (p.25, layout.txt:1432), Theorem 28 (p.26, layout.txt:1531), Theorem 30 negative powers (layout.txt:1701), Lemma 31 κ(A_L) (p.30, layout.txt:1825). Model: real data/prediction-error statements, output event = normalized quantum state within Euclidean distance δ, success probability Θ(1)."
+      "target": "验证 PREPARE、SELECT、张量交换、增广编码、受控辨别、反演及变时求解器的时钟和标志语义。"
+    },
+    "math": {
+      "boundary": "已证有输入增益时的后选输出、扰动传播、增广矩阵谱界以及正规矩阵可逆时三种回归的增广解恒等式。加权和广义情形须给出 D†D=W 或 Ω⁻¹。精确投影编码有闭谱隙伪逆。尚缺近似输入编码下的求解流程、重叠到成功概率的衔接和端到端误差。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QRegularLS22/MainResults/StatePrep.lean",
+          "fqn": "Qatlib.Papers.QRegularLS22.MainResults.lemma13_apply_block_encoded_matrix"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QRegularLS22/MainResults/StatePrep.lean",
+          "fqn": "Qatlib.Papers.QRegularLS22.MainResults.lemma15_state_preparation_robustness_three_halves"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QRegularLS22/MainResults/AugmentedRegression.lean",
+          "fqn": "Qatlib.Papers.QRegularLS22.MainResults.augmented_effective_condition_le"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QRegularLS22/MainResults/AugmentedRegression.lean",
+          "fqn": "Qatlib.Papers.QRegularLS22.MainResults.augmented_spectral_norm_bounds"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QRegularLS22/MainResults/AugmentedRegression.lean",
+          "fqn": "Qatlib.Papers.QRegularLS22.MainResults.ordinary_solution_eq_augmented"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QRegularLS22/MainResults/AugmentedRegression.lean",
+          "fqn": "Qatlib.Papers.QRegularLS22.MainResults.weighted_solution_eq_augmented"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QRegularLS22/MainResults/AugmentedRegression.lean",
+          "fqn": "Qatlib.Papers.QRegularLS22.MainResults.generalized_solution_eq_augmented"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QsvtCore/LinearSystems/Theorem41ClosedGapConsumer.lean",
+          "fqn": "Qatlib.Concepts.QsvtCore.LinearSystems.theorem41OriginalPseudoinverse_closedGapConsumer"
+        }
+      ],
+      "rank": "C",
+      "target": "给定块编码、右端态、正则化强度和相应的谱与重叠条件，证明普通、加权和广义正则最小二乘解态的 δ 误差与常数成功率。"
     },
     "resource": {
-      "boundary": "Nothing in the frozen tree counts anything: no declaration states T_A, T_b, a number of oracle calls, an ancilla count, or a qubit budget for this paper. The only quantitative bound proved is a success probability, (‖A‖/(2κα))² ≤ postselectionProbability U L R b (StatePrep.lean:131-139), which DESIGN §12.3 classifies as a math conclusion, not a resource count; it is therefore credited to math and not here. The explicit ancilla-saving claim (Theorem 24 vs GPE) has no Lean counterpart at all. D is correct rather than not_applicable because the source makes resource claims in stated units (oracle calls, qubits) throughout.",
-      "rank": "D",
-      "target": "Counting claims in the source's own units. (i) Oracle/macro-gate calls: Theorem 24 cost O((α/φ) log(1/δ) T_A) in U_A calls (layout.txt:1286-1291); Theorem 27 cost O((α/γ) log(1/(γδ)) T_A) (Eq. 24, layout.txt:1446-1451); Theorem 28 total O(κ log κ (αT_A log(κ/δ) + T_b)) (Eq. 25); Theorem 32 O(κ log κ ((α_A+√λ α_L)/(‖A‖+√λ‖L‖) log(κ/δ)(T_A+T_L) + T_b)) (Eq. 35); Theorem 39 Eq. 50 adds √(w_max/w_min) polylog to the T_b side; Theorem 42 Eq. 52 adds (α_Ω κ_Ω/‖Ω‖) T_Ω with a log³ factor. (ii) Qubit/workspace budgets: 'using only O(log κ) additional qubits' (Theorems 28, 32, 33, 39, 42), Theorem 24's (1, a+1, δ)-encoding with a+1 ancilla (one extra flag) and the explicit claim of saving O(log²(κ) log(1/δ)) qubits versus gapped phase estimation (layout.txt:1365-1370), Theorem 27's registers F (1 qubit), Q (a ancilla), I (log N), Lemma 41's a_Ω+1."
+      "boundary": "在精确投影编码和全非零谱有隙条件下，伪逆编译词长度 N=2J+1+2·3^k，对应 N 次预言机调用、N−1 次 P 翻转、N+1 次 Q 翻转和 N 次相位指令。张量构造保留两组辅助索引。尚缺原文近似输入模型的查询、时钟位、基本门和总计费。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QsvtCore/LinearSystems/Theorem41ClosedGapConsumer.lean",
+          "fqn": "Qatlib.Concepts.QsvtCore.LinearSystems.theorem41OriginalPseudoinverse_closedGapConsumer"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QRegularLS22/MainResults/Arithmetic.lean",
+          "fqn": "Qatlib.Papers.QRegularLS22.MainResults.lemma21_tensor_product"
+        }
+      ],
+      "rank": "C",
+      "target": "分别核对块编码及逆调用、辅助量子位、标志和投影控制、态制备及 T_A、T_L、T_b 等费用。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -952,7 +963,8 @@
       "claims": [
         "c013"
       ],
-      "fqn": "Qatlib.Concepts.QsvtCore.LinearSystems.theorem41OriginalPseudoinverse_closedGapConsumer"
+      "fqn": "Qatlib.Concepts.QsvtCore.LinearSystems.theorem41OriginalPseudoinverse_closedGapConsumer",
+      "note": "仅支持精确投影编码和全非零谱有隙的受限反演，编译长度含额外项，未达到式 (24)。"
     },
     {
       "claims": [

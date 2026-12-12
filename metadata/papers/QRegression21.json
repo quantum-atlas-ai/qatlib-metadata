@@ -394,10 +394,31 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "授权清单中没有已证明的复杂度陈述：Thm 3.7 / Cor 3.8 / Cor 3.9 的上界与各下界方向均无对应定理。既有 theorem_3_7_sample_set_statement 一类规格仅为带自由谓词 Realizes 的存在断言，以固定常数代替 Õ，既无算法也无证明，不构成上界；下界侧的 adversary、关系合成与隐藏集合归约没有任何声明。按目标已确认、直接证明尚未开始记 D。",
-      "covered_by": [],
-      "rank": "D",
-      "target": "固定原文的复杂度目标：Table 1 与 Thm 3.7 / Cor 3.8 / Cor 3.9 的上界（Lasso 时间 Õ(√d/ε²)，QRAM 与经典空间 Õ(1/ε)，不用 QRAM 时 Õ(√d/ε³)），以及 Cor 4.9、Cor 4.11、Cor 5.5、Cor 5.7、Cor B.7 的查询下界（Ω(√(dw)/p)、Ω(√d/ε^1.5)、Ω(d/ε)、Õ(d/ε²)）。规模变量为 d 与 ε，样本量 N=Õ(log d/ε²)，计算模型为 QROM 存储输入、经典机调用量子子程序并可访问 QRAM，查询复杂度只计对 QROM 输入位的查询。"
+      "boundary": "曲率界 8 是 Thm 3.7 控制 Frank–Wolfe 轮数的前提。Thm 4.3 和 Thm 5.2–5.3 已证从近优解恢复隐藏支撑或符号的步骤。尚缺每轮成本、输入查询模拟、关系合成和对抗界，未推出 Ω(√d/ε^(3/2)) 或 Ω(d/ε) 及附录的经典下界。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QRegression21/MainResults/FrankWolfeCurvature.lean",
+          "fqn": "Qatlib.Papers.QRegression21.MainResults.leastSquaresCurvature_le_eight"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QRegression21/MainResults/LassoLoss/SourceLassoLoss.lean",
+          "fqn": "Qatlib.Papers.QRegression21.MainResults.LassoLoss.theorem_4_3"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QRegression21/MainResults/RidgeLoss/SourceRidgeLoss.lean",
+          "fqn": "Qatlib.Papers.QRegression21.MainResults.RidgeLoss.theorem_5_2"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QRegression21/MainResults/RidgeLoss/SourceRidgeLoss.lean",
+          "fqn": "Qatlib.Papers.QRegression21.MainResults.RidgeLoss.theorem_5_3"
+        }
+      ],
+      "rank": "C",
+      "target": "QROM 输入下 Lasso 有 QRAM 时的 Õ(√d/ε²) 时间、无 QRAM 时的 Õ(√d/ε³) 时间与 Õ(1/ε) 空间。另核对 Lasso、Ridge 的量子查询下界和经典 Lasso 的 Ω̃(d/ε²) 查询下界。"
     },
     "circuit": {
       "boundary": "Qatlib 在该论文下没有已编译的门、酉、寄存器或线路对象：清单中与线路相邻的条目仅为 KPTree 的代数码（readCost / updateCost 等式与 update 的向量代数），不含遍历、态制备或测量语义；Thm 2.4 / 2.12 / 2.13 / 3.4 / 3.5 与 Cor 3.6 的酉构造（受控旋转、乘法门、延迟测量）均无对应声明。按目标已确认、直接证明未开始记 D。",
@@ -406,113 +427,66 @@
       "target": "固定原文的线路目标：Thm 2.12 的态制备过程（两控旋转 U2CR、读子节点门 UC、符号门 Us，⌈log d⌉ 层，O(log d) 次 O_KPθ 查询）；Thm 3.4 / 3.5 中的正控旋转 UCR⁺ 与乘法门 Uu；Thm 2.4 及附录 A 的近似酉 min-finding（U = A(H^⊗log d ⊗ I)，K 次 A/A† 与延迟测量线路）；Thm 2.13 的 UD = Π_{i:D_i=1} U_i，每个 Ui 用 O(log p) 门；以及 QROM 上 O_X:|i,j,0⟩↦|i,j,X_ij⟩ 与 O_y:|i,0⟩↦|i,y_i⟩ 的接口。"
     },
     "math": {
-      "boundary": "已在闭式目标上完整证明：Thm 4.1 的四条（展开式、坐标导数、Hessian 条目、⪰(2−8p²)I 与唯一全局极小点 θ*=v·e_W）、Thm 4.2、Thm 4.3、Thm 5.1 的最小性及其唯一性半边、Thm 5.2、Thm 5.3、Thm 3.2 的 Hessian 二次型界；期望读法由 lassoLoss_eq_expectation 与 ridgeLoss_eq_expectation 补上，Lemma B.3 的双侧 Hellinger–TV 不等式亦已给出。仍缺：全部下界链（Thm 4.4–4.11、5.4–5.7、B.4–B.7）、Thm 2.4 近似酉 min-finding 的成功概率论证、Thm 3.3 的 Jaggi O(C_L/T) 收敛与 Thm 2.7/2.8 的泛化界；解析半边达 A 级而下界半边缺席，整维记 C+。",
+      "boundary": "已证乘积分布的损失展开、极小点与稳定性、曲率不超过 8 及 Hellinger–TV 界。Lasso 在给定分布和 ε/8000 误差下可恢复至多 |W|/200 个对称差。Ridge 的对齐与符号界需各自参数前提。尚缺经验损失到总体损失、近似最小值查找和完整归约。",
       "covered_by": [
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/QRegression21/MainResults/LassoLoss/SourceLassoLoss.lean",
-          "fqn": "Qatlib.Papers.QRegression21.MainResults.LassoLoss.theorem_4_1_loss_form",
-          "note": "lassoLoss 与原文展开式相等；配合 lassoLoss_eq_expectation 即得 Thm 4.1 第一条的期望形式。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/QRegression21/MainResults/LassoLoss/SourceLassoLoss.lean",
-          "fqn": "Qatlib.Papers.QRegression21.MainResults.LassoLoss.theorem_4_1_gradient",
-          "note": "坐标导数与原文第二条逐项一致。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/QRegression21/MainResults/LassoLoss/SourceLassoLoss.lean",
-          "fqn": "Qatlib.Papers.QRegression21.MainResults.LassoLoss.theorem_4_1_hessian",
-          "note": "Hessian 条目与原文第三条一致且与 θ 无关。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QRegression21/MainResults/LassoLoss/SourceLassoLoss.lean",
-          "fqn": "Qatlib.Papers.QRegression21.MainResults.LassoLoss.theorem_4_1_hessian_psd",
-          "note": "以二次型不等式给出 ∇²L ⪰ (2−8p²)I_d。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/QRegression21/MainResults/LassoLoss/SourceLassoLoss.lean",
-          "fqn": "Qatlib.Papers.QRegression21.MainResults.LassoLoss.theorem_4_1_unique_minimizer",
-          "note": "给出最小性与唯一性，θ*=v·e_W。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/QRegression21/MainResults/LassoLoss/SourceLassoLoss.lean",
-          "fqn": "Qatlib.Papers.QRegression21.MainResults.LassoLoss.theorem_4_2",
-          "note": "参数区间与两条 ℓ2 界均与原文一致。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/QRegression21/MainResults/LassoLoss/SourceLassoLoss.lean",
-          "fqn": "Qatlib.Papers.QRegression21.MainResults.LassoLoss.theorem_4_3",
-          "note": "ε-极小点的支撑恢复界与原文一致。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QRegression21/MainResults/RidgeLoss/SourceRidgeLoss.lean",
-          "fqn": "Qatlib.Papers.QRegression21.MainResults.RidgeLoss.theorem_5_1",
-          "note": "给出 θ* 在 ℓ2 球上的最小性；唯一性另由 theorem_5_1_unique 补齐。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/QRegression21/MainResults/RidgeUniqueness.lean",
-          "fqn": "Qatlib.Papers.QRegression21.MainResults.RidgeUniqueness.theorem_5_1_unique",
-          "note": "补齐 Thm 5.1 的唯一性半边。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/QRegression21/MainResults/RidgeLoss/SourceRidgeLoss.lean",
-          "fqn": "Qatlib.Papers.QRegression21.MainResults.RidgeLoss.theorem_5_2",
-          "note": "ε-极小点与 θ* 的内积下界 0.999。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/QRegression21/MainResults/RidgeLoss/SourceRidgeLoss.lean",
-          "fqn": "Qatlib.Papers.QRegression21.MainResults.RidgeLoss.theorem_5_3",
-          "note": "对齐估计的符号恢复计数界。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QRegression21/MainResults/LossEstimation/SourceLossEstimation.lean",
-          "fqn": "Qatlib.Papers.QRegression21.MainResults.LossEstimation.theorem_3_2_curvature",
-          "note": "仅证 Hessian 二次型在 ℓ1 球上 ≤ 8，未展开完整曲率常数 C_LS。"
-        },
-        {
-          "coverage": "full",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/QRegression21/MainResults/LassoExpectation.lean",
-          "fqn": "Qatlib.Papers.QRegression21.MainResults.LassoExpectation.lassoLoss_eq_expectation",
-          "note": "闭式 lassoLoss 等于 D_{p,W} 下的 expectedLoss，补上原文期望读法。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/QRegression21/MainResults/RidgeExpectation.lean",
-          "fqn": "Qatlib.Papers.QRegression21.MainResults.RidgeExpectation.ridgeLoss_eq_expectation",
-          "note": "闭式 ridgeLoss 等于 D′_{p,W} 下的 expectedLoss。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/QRegression21/MainResults/HellingerTV.lean",
-          "fqn": "Qatlib.Papers.QRegression21.MainResults.HellingerTV.lemma_B_3",
-          "note": "Lemma B.3 的双侧 Hellinger–TV 不等式。"
+          "fqn": "Qatlib.Papers.QRegression21.MainResults.LassoExpectation.lassoLoss_eq_expectation"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Concepts/MonteCarloMean/FinDistBounds/HellingerTransport.lean",
-          "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.hellingerSq_tvDist_two_sided",
-          "note": "FinDist 层的通用双侧 Hellinger–TV 界，与 Lemma B.3 同型。"
+          "file": "Qatlib/Papers/QRegression21/MainResults/LassoLoss/SourceLassoLoss.lean",
+          "fqn": "Qatlib.Papers.QRegression21.MainResults.LassoLoss.theorem_4_1_unique_minimizer"
         },
         {
-          "coverage": "equivalent",
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QRegression21/MainResults/LassoLoss/SourceLassoLoss.lean",
+          "fqn": "Qatlib.Papers.QRegression21.MainResults.LassoLoss.theorem_4_2"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QRegression21/MainResults/LassoLoss/SourceLassoLoss.lean",
+          "fqn": "Qatlib.Papers.QRegression21.MainResults.LassoLoss.theorem_4_3"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QRegression21/MainResults/RidgeExpectation.lean",
+          "fqn": "Qatlib.Papers.QRegression21.MainResults.RidgeExpectation.ridgeLoss_eq_expectation"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QRegression21/MainResults/RidgeLoss/SourceRidgeLoss.lean",
+          "fqn": "Qatlib.Papers.QRegression21.MainResults.RidgeLoss.theorem_5_1"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QRegression21/MainResults/RidgeUniqueness.lean",
+          "fqn": "Qatlib.Papers.QRegression21.MainResults.RidgeUniqueness.theorem_5_1_unique"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QRegression21/MainResults/RidgeLoss/SourceRidgeLoss.lean",
+          "fqn": "Qatlib.Papers.QRegression21.MainResults.RidgeLoss.theorem_5_2"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QRegression21/MainResults/RidgeLoss/SourceRidgeLoss.lean",
+          "fqn": "Qatlib.Papers.QRegression21.MainResults.RidgeLoss.theorem_5_3"
+        },
+        {
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/QRegression21/MainResults/FrankWolfeCurvature.lean",
-          "fqn": "Qatlib.Papers.QRegression21.MainResults.leastSquaresCurvature_le_eight",
-          "note": "最小二乘曲率 ≤ 8，对应 Thm 3.2 的常数目标的另一种表述。"
+          "fqn": "Qatlib.Papers.QRegression21.MainResults.leastSquaresCurvature_le_eight"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QRegression21/MainResults/HellingerTV.lean",
+          "fqn": "Qatlib.Papers.QRegression21.MainResults.HellingerTV.lemma_B_3"
         }
       ],
-      "rank": "C+",
-      "target": "固定原文的数学结论：D_{p,W} 与 D′_{p,W} 上平方损失的闭式（Thm 4.1 第一条、Section 5 首段）、唯一极小点 θ*（Thm 4.1 末句、Thm 5.1）、ε-极小点的 ℓ2 稳定性与支撑恢复（Thm 4.2、4.3）、Ridge 对齐与符号恢复（Thm 5.2、5.3）、曲率常数界（Thm 3.2），以及隐藏集合归约与 adversary/合成下界（Thm 4.5–4.11、5.4–5.7、B.4–B.7）。模型为有限维 ℝ^d、单位 ℓ1/ℓ2 球、y≡1 的乘积分布，参数区间如 ε∈(2/d,1/100)。"
+      "rank": "C",
+      "target": "核对 Lasso、Ridge 的期望损失与最优点、支撑或符号恢复、曲率和算法正确性，以及从回归到集合查找的归约。"
     },
     "resource": {
       "boundary": "没有按单位计费的已证明计数：KPTree.readCost j := K.depth、updateCost j := K.depth+1 是定义式预算，theorem_2_10_read_cost 与 theorem_2_11_update_cost（及其 _le 版）只证这两条定义的等式与 ≤；theorem_2_10_read_cost_le_log 在 depth ≤ ⌈log d⌉ 前提下给出 ≤ log d，均未含树遍历与实际操作计数。Thm 3.7 的 Õ(√d/ε²) 时间、Cor 3.8/3.9 的 Õ(1/ε) 空间、Thm 2.4 的 1000√d·log(1/δ₁) 次调用与 Thm 2.13 的 O(s log p) 门都没有已编译定理支撑；RunProfile 的 queryCost/gateCost/spaceCost/successProb 为无解释字段。按 §12.3 的按单位计费无从核验，记 D。",
@@ -522,7 +496,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -1033,31 +1007,36 @@
       "claims": [
         "c002"
       ],
-      "fqn": "Qatlib.Papers.QRegression21.MainResults.Preliminaries.theorem_2_10_read_cost"
+      "fqn": "Qatlib.Papers.QRegression21.MainResults.Preliminaries.theorem_2_10_read_cost",
+      "note": "仅涉及人为指定的深度预算，不能认作实际访问次数或门数。"
     },
     {
       "claims": [
         "c002"
       ],
-      "fqn": "Qatlib.Papers.QRegression21.MainResults.Preliminaries.theorem_2_10_read_cost_le_log"
+      "fqn": "Qatlib.Papers.QRegression21.MainResults.Preliminaries.theorem_2_10_read_cost_le_log",
+      "note": "仅涉及人为指定的深度预算，不能认作实际访问次数或门数。"
     },
     {
       "claims": [
         "c003"
       ],
-      "fqn": "Qatlib.Papers.QRegression21.MainResults.Preliminaries.theorem_2_11_update_cost"
+      "fqn": "Qatlib.Papers.QRegression21.MainResults.Preliminaries.theorem_2_11_update_cost",
+      "note": "仅涉及人为指定的深度预算，不能认作实际访问次数或门数。"
     },
     {
       "claims": [
         "c003"
       ],
-      "fqn": "Qatlib.Papers.QRegression21.MainResults.Preliminaries.theorem_2_11_update_cost_le"
+      "fqn": "Qatlib.Papers.QRegression21.MainResults.Preliminaries.theorem_2_11_update_cost_le",
+      "note": "仅涉及人为指定的深度预算，不能认作实际访问次数或门数。"
     },
     {
       "claims": [
         "c003"
       ],
-      "fqn": "Qatlib.Papers.QRegression21.MainResults.Preliminaries.theorem_2_11_update_value"
+      "fqn": "Qatlib.Papers.QRegression21.MainResults.Preliminaries.theorem_2_11_update_value",
+      "note": "非零缩放和非零根标量下的向量更新语义，不含树节点维护。"
     },
     {
       "claims": [

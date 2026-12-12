@@ -120,35 +120,69 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Deterministic rows and noise inequalities do not establish random RIP or the sufficient-shot ratio.",
-      "rank": "D",
-      "target": "Random-timestep sampling rate m = O(s log^2 s log N) for RIP of order 2s (Eq. (35)), and the resulting sufficient-shot savings scaling as Theta~(N/s) relative to the all-times shadow baseline, with Appendix D fixing the conventions used to compare asymptotic shot budgets (Eq. (43))."
+      "boundary": "The single-word median estimate has an explicit 3^w/ε² block-length condition and an exponentially decreasing tail in the block count. It supplies one step of (41). The simultaneous logarithmic factor, Fourier row sampling rate, recovery guarantee and shot ratio are not derived.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ClassShadows20/ShadowVariance/TensorPauliOperatorNormVariance.lean",
+          "fqn": "Qatlib.Papers.ClassShadows20.ShadowVariance.tensor_pauli_word_single_median_failure",
+          "note": "Single Pauli word on n>0 qubits, K positive blocks of L>0 fresh records with L ε²≥4·3^w. The median failure bound is 3^⌊K/2⌋/2^K for deviation greater than ε."
+        }
+      ],
+      "rank": "C",
+      "target": "Bound the sampled row count in (35), the dependence of sufficient snapshot counts on weight, accuracy and failure probability in (41)–(42), and the comparison of sufficient budgets in (43)."
     },
     "circuit": {
       "rank": "not_applicable",
       "reason": "The source treats the device as a black box that prepares rho(t_j) and returns measurement samples; it contains no circuit construction, gate-count, or depth result, and none of its claims carry a circuit aspect, so circuit-level coverage does not apply."
     },
     "math": {
-      "boundary": "The ordered finite row selector, assumed unitary analysis/synthesis and deterministic nonempty-sample noise bound give the rescaled measurement model. No physical shadow concentration, RIP probability, sparse recovery, damping-tail bound or shot comparison is established.",
+      "boundary": "The deterministic selector and noise-radius identity hold for unitary synthesis and nonempty samples. For tensor-Pauli measurements the snapshot has the correct mean, second moment 3^w and a one-word median tail bound. Simultaneous errors over the chosen grid, random RIP, sparse recovery and the damped tail remain open.",
       "covered_by": [
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/CompShadTom26/SourceStatements.lean",
           "fqn": "Qatlib.Papers.CompShadTom26.SourceStatements.subsample_law_exact",
           "note": "The deterministic paper derivation establishes the entire versioned proposition. The scope of this contribution is limited by the paper-level boundary; it is not a claim of full paper coverage."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_word_exact_moments",
+          "note": "Appendix B, (B10)–(B12): tensor-Pauli snapshot pairing, unbiasedness and exact second moment 3^w."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ClassShadows20/ShadowVariance/TensorPauliOperatorNormVariance.lean",
+          "fqn": "Qatlib.Papers.ClassShadows20.ShadowVariance.tensor_pauli_word_single_median_failure",
+          "note": "Single Pauli word on n>0 qubits, K positive blocks of L>0 fresh records with L ε²≥4·3^w. The median failure bound is 3^⌊K/2⌋/2^K for deviation greater than ε."
         }
       ],
-      "rank": "C-",
+      "rank": "C",
       "target": "End-to-end CSST recovery guarantee that composes simultaneous local classical-shadow estimates at the sampled timesteps with an l1-constrained (QCBP) compressed-sensing stability bound in a Fourier/DCT basis (Theorems III.1-III.4, Eqs. (31)-(42)), plus the deterministic tail decomposition for approximately sparse damped-oscillation spectra (Eqs. (44)-(46))."
     },
     "resource": {
-      "boundary": "No random sample/shot guarantee or all-times comparison follows from the deterministic selector.",
-      "rank": "D",
-      "target": "Per-sampled-timestep snapshot budget N_ST = O(w^3/epsilon^2 log(mM/delta)) (Eq. (41)), total-shot budget N_tot^CS = O(w^3 m/epsilon_RMS^2 log(mM/delta)) (Eq. (42)), and the shot-count ratio versus the all-times baseline (Eq. (43)); Section IV additionally reports an empirical shot-reduction factor from numerical experiments."
+      "boundary": "For one observable at one time, K blocks of L independent tensor-Pauli records with L ε²≥4·3^w have median failure at most 3^⌊K/2⌋/2^K. The error here is the local shadow tolerance. Integer choices for simultaneous accuracy, conversion to RMSE and the total budget comparison are missing.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_word_exact_moments",
+          "note": "Appendix B, (B10)–(B12): tensor-Pauli snapshot pairing, unbiasedness and exact second moment 3^w."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ClassShadows20/ShadowVariance/TensorPauliOperatorNormVariance.lean",
+          "fqn": "Qatlib.Papers.ClassShadows20.ShadowVariance.tensor_pauli_word_single_median_failure",
+          "note": "Single Pauli word on n>0 qubits, K positive blocks of L>0 fresh records with L ε²≥4·3^w. The median failure bound is 3^⌊K/2⌋/2^K for deviation greater than ε."
+        }
+      ],
+      "rank": "C",
+      "target": "For Pauli weight at most w, bound snapshots per chosen time by O(3^w ε_RMS^(-2) log(mM/δ)), multiply by m and compare with the all-N-times sufficient budget in (41)–(43)."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.48550/arXiv.2602.12518",
@@ -420,6 +454,21 @@
         "c005"
       ],
       "fqn": "Qatlib.Papers.CompShadTom26.SourceStatements.subsample_law_exact"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_word_exact_moments",
+      "note": "Appendix B, (B10)–(B12), snapshot pairing and first two moments for a Pauli word."
+    },
+    {
+      "claims": [
+        "c003",
+        "c013"
+      ],
+      "fqn": "Qatlib.Papers.ClassShadows20.ShadowVariance.tensor_pauli_word_single_median_failure",
+      "note": "One observable at a single time, using the median-of-means route of Appendix B with its own constants. The simultaneous guarantee remains open."
     }
   ],
   "title": "Compressed Sensing Shadow Tomography",

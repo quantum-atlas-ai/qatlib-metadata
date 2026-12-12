@@ -76,60 +76,111 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No asymptotic theorem appears in the IncompleteVariance module; only the exact finite-m variance identity is proved, so the m = Kn limits, the o(1) statements and the t-window conditions remain unformalized.",
-      "rank": "D",
-      "target": "Asymptotic relative efficiency at m = Kn for the random and cyclic designs (Eqs. 29 and 32) and the o(1) constants and moderate-deviation windows of Minsker's Theorem 1 and Theorem 2."
-    },
-    "circuit": {
-      "boundary": "The module works with generic i.i.d. samples and a U-statistic kernel only; no shadow-channel inverse, Clifford ensemble, stabilizer score or SWAP-test circuit statement is formalized.",
-      "rank": "D",
-      "target": "Measurement-side content: random single-qubit Clifford (Pauli) and global Clifford ensembles, the inverted shadow channel of Eqs. (1)-(4), and the SWAP kernel used for purity estimation."
-    },
-    "math": {
-      "boundary": "Only the Eq. (26)/Eq. (20)-(22) algebraic core is formalized. The block-median confidence guarantees (Theorem 1 and Theorem 2), the sqrt(pi) and sqrt(2) asymptotic constants, the moment-growth hypotheses, the ARE limits and the Appendix Gaussian comparison are outside the module.",
+      "boundary": "常规有限分布 MoM 已有每组 L、组数 K 的真实失败界，K ≥ 8 log(1/δ′) 且 Lε² ≥ 4 Var 即可控制单目标。共享记录上的 Pauli 串联合失败界含 M·3^⌊K/2⌋/2^K。全枚举索引有 C(n,ℓ) 个。未证改进估计器的常数、偏差窗口与枚举、排序或尺构造的总时间。",
       "covered_by": [
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/ImprovedMoM24/MainResults/IncompleteVariance.lean",
-          "fqn": "Qatlib.Papers.ImprovedMoM24.MainResults.IncompleteVariance.incomplete_variance",
-          "note": "Exact variance identity for the group average of the random subset design; this is the Eq. (26) statement."
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/MonteCarloMean/FinDistBounds/BatchMedianConfidence.lean",
+          "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.quarter_median_confidence"
         },
         {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/ImprovedMoM24/MainResults/IncompleteVariance.lean",
-          "fqn": "Qatlib.Papers.ImprovedMoM24.MainResults.IncompleteVariance.proves_incomplete_variance",
-          "note": "Packaged IncompleteVarianceSpec restating the same variance decomposition as a single theorem."
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_many_words_same_record_concentration"
         },
         {
-          "coverage": "full",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/ImprovedMoM24/MainResults/IncompleteVariance.lean",
-          "fqn": "Qatlib.Papers.ImprovedMoM24.MainResults.IncompleteVariance.subset_mean",
-          "note": "A uniform subset score has expectation equal to the complete U-statistic over the sample; the averaging step of Eq. (21)."
-        },
-        {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/ImprovedMoM24/MainResults/IncompleteVariance.lean",
-          "fqn": "Qatlib.Papers.ImprovedMoM24.MainResults.IncompleteVariance.subset_score_expect",
-          "note": "Under the i.i.d. product law the kernel score is unbiased for the per-sample kernel mean, fixing the sigma^2/m term."
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/ImprovedMoM24/MainResults/IncompleteVariance.lean",
-          "fqn": "Qatlib.Papers.ImprovedMoM24.MainResults.IncompleteVariance.card_designSubset",
-          "note": "Cardinality of the subset design is C(n,l), matching the design A_n^(l) of Eq. (22)."
+          "fqn": "Qatlib.Papers.ImprovedMoM24.MainResults.IncompleteVariance.card_designSubset"
         }
       ],
-      "rank": "C+",
-      "target": "Finite-sample algebra of the incomplete U-statistic: uniform subset designs are counted by C(n,l), a subset score averages to the complete U-statistic, and the random-sampling estimator's variance is sigma_l^2/m + (1 - 1/m) Var(U_n), the Eq. (26) decomposition behind Algorithm 3."
+      "rank": "C",
+      "target": "核对 M 个目标的 测量次数随误差及置信度的变化、改进常数的适用范围，以及全枚举 O(k^ℓ log k) 与不完全设计的计算代价。"
+    },
+    "circuit": {
+      "boundary": "张量 Pauli 程序已给换基门、测量叶和 Born 概率，适用于局部 Pauli 读出。有限酉系综仪器给出按选择概率加权的基测量概率。还缺从文中的随机 Clifford 标签分布到该实现的映射，以及全局 Clifford 到稳定子快照的完整实现。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/FiniteEnsembleMeasurement.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.finite_ensemble_actual_kraus_born"
+        }
+      ],
+      "rank": "C",
+      "target": "核对文中实际使用的局部随机 Clifford 对应的 Pauli 基读出和全局 Clifford 旋转后计算基测量，连接记录与快照。"
+    },
+    "math": {
+      "boundary": "已证均匀 ℓ 子集计数、子集均值、有限 i.i.d. 输入上有放回 m 次抽样的核算术均值方差 σℓ²/m+(1−1/m)Var(Uₙ)，及可逆有限测量系综下传统 MoM 的有限样本界。尚缺从符号核到组合中位数尾界的推导、循环设计、效率极限、改进常数与全局 Clifford 纯度估计。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ImprovedMoM24/MainResults/IncompleteVariance.lean",
+          "fqn": "Qatlib.Papers.ImprovedMoM24.MainResults.IncompleteVariance.card_designSubset"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ImprovedMoM24/MainResults/IncompleteVariance.lean",
+          "fqn": "Qatlib.Papers.ImprovedMoM24.MainResults.IncompleteVariance.subset_mean"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ImprovedMoM24/MainResults/IncompleteVariance.lean",
+          "fqn": "Qatlib.Papers.ImprovedMoM24.MainResults.IncompleteVariance.subset_score_expect"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ImprovedMoM24/MainResults/IncompleteVariance.lean",
+          "fqn": "Qatlib.Papers.ImprovedMoM24.MainResults.IncompleteVariance.incomplete_variance"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/FiniteEnsembleShadows.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.finite_ensemble_same_records_many_observables"
+        }
+      ],
+      "rank": "C",
+      "target": "核对阴影估计的无偏性、分组和组合中位数的误差事件、随机与循环设计的方差和相对效率，以及纯度核与高斯比较的条件。"
     },
     "resource": {
-      "boundary": "No sample-complexity or runtime theorem is present; the variance identity is not turned into a confidence bound or a cost comparison, so the resource claims remain informal.",
-      "rank": "D",
-      "target": "Claimed shot and computation savings: O(log(M/delta)) scaling with the improved constants, the sample counts in Table I, O(k^l log k) for complete enumeration versus the incomplete estimators, and the O(l^2) Golomb-ruler precomputation."
+      "boundary": "全枚举候选确有 C(n,ℓ) 项。m 次有放回核平均的方差随 m 显式变化。标准 Pauli 分组方案用 K·L 条独立记录服务 M 个目标并有联合尾界。未证 MomComb、MomRand、MomCyc 的中位数所需 shots、表 I 数值或 Golomb 尺和排序费用。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ImprovedMoM24/MainResults/IncompleteVariance.lean",
+          "fqn": "Qatlib.Papers.ImprovedMoM24.MainResults.IncompleteVariance.card_designSubset"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ImprovedMoM24/MainResults/IncompleteVariance.lean",
+          "fqn": "Qatlib.Papers.ImprovedMoM24.MainResults.IncompleteVariance.incomplete_variance"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensorPauliFreshResourceCounts_spec"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_many_words_same_record_concentration"
+        }
+      ],
+      "rank": "C",
+      "target": "按独立测量次数和经典核评估次数分别核算普通与改进 MoM、全枚举及随机和循环抽样的开销。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -619,6 +670,34 @@
         "c002"
       ],
       "fqn": "Qatlib.Papers.ImprovedMoM24.MainResults.IncompleteVariance.subset_score_expect"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+      "note": "Local Pauli-basis implementation only, without a global Clifford sampler."
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law",
+      "note": "Pauli-basis outcomes under uniform local axes. The Clifford-label conversion is separate."
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.finite_ensemble_actual_kraus_born",
+      "note": "Finite ensemble Kraus and Born law before classical inversion."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_many_words_same_record_concentration",
+      "note": "Conventional median of independent block means for Pauli words on a shared tape, without the improved constants."
     }
   ],
   "title": "Classical Shadows with Improved Median-of-Means Estimation",

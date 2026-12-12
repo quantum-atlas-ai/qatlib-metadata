@@ -158,11 +158,12 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c016",
       "kind": "theorem",
-      "locator": "Theorem 46",
+      "locator": "Theorem 46, Eq. (8), p. 26 and Section 5.2, steps 1–4, p. 30",
       "statement": "Theorem 46. There exists an efficient quantum algorithm that, given an Extrapolated DCP\n       state of form as Equation (7), generates an S|LWE⟩phase state of form\n                               X\n                                  ρq/σ (e) exp(2πi · ce/q)|(⟨a, s⟩ + e) mod q⟩              (8)\n                                e∈Z\n\n       along with a known vector a ← U(Znq ). Here the parameters σ, c correspond to those mentioned\n       in Theorem 45."
     },
     {
@@ -308,14 +309,28 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "目前只有渐近词汇与语句形状（subExpProfile、PolyBounded、RunsInTime、Negligible 等）以及若干把上界写进结论的语句，没有任何定理真正建立上述界。现有算法模型的时间与样本计数只以单个 n 索引，无法表达同时依赖 n、q、m、ℓ、T 的界；且只记录 O 方向，原文 2^{Θ(·)} 的下界方向没有对应字段。故本维直接成果未开始，保持 D。",
+      "boundary": "算法结构可记录时间和样本数。尚无定理从实际执行推出这些多参数费用。二幂维 QFT 的局部门数没有接入筛法或格归约。",
       "rank": "D",
-      "target": "论文对时间与样本随规模变化给出的界：Theorem 32 / Corollary 34 的 2^{Θ(√(n log q))} 时间与 ℓ=2^{Θ(√(n log q))} 样本；Theorem 38 的 poly(n,ℓ,log q) 时间（概率 1−negl(n) over A）；Theorem 48 的 O((T+ℓ·poly(n,q))·mγ²q²)，其中 T=2^{o(n)}、ℓ=2^{o(n)}；Theorem 56 / 60 的 O((m⁴+m³T)poly(n))；Theorem 61 / 68 / Corollary 71 的 O((m²+mT)poly(n))；Corollary 57 的 poly(n,m,T)；以及 Table 2 中 C|LWE⟩ 的 Õ(n) 相对 [DFS24] 的 Õ(nr) 与样本前提 m ≥ 2ℓn·ω(log n)。"
+      "target": "验证定理 32 的 2^{Θ(√(n log q))} 时间与样本规模、定理 38 在规定互素分解和宽度条件下的 poly(n,ℓ,log q) 时间，以及定理 48、56、60、61、68 和推论 71 随参数变化的归约开销。"
     },
     "circuit": {
-      "boundary": "没有线路语义，只有两条 Prop 桩：高斯基线路与 gaussian_state_preparation 都只断言存在某个酉矩阵及外挂的门数/维数谓词，不含门序列、寄存器过程或组合顺序，无法核验指令语义或原文的误差保证。可复用的已证线路事实只有局部 QFT 的矩阵与门数等式，其维数为 2^n，覆盖不到原文对任意整数 q 的 QFT_q。故本维仍为 D。",
-      "rank": "D",
-      "target": "论文的线路/程序构造目标：Lemma 29 用 poly(log q) 个基本门实现 QFT_q；Lemma 30 用量子拒绝采样把 |φ_f⟩ 变为 ∑ γ(x)f(x)/√M 的态，成功概率 M；Lemma 31 在 2n⌈n^c log n⌉ qubit 上用 poly(n) 规模酉把 |0⟩ 送到与 |σ_{n,R}⟩ 迹距离 2^{−Ω(n)} 的态；Lemma 37 用 poly(log t) 线路实现 ∑_{d∈Z_t}|d⟩⟨ψ_d| 及其三步相位回踢分解；Theorem 38 的相干 Aᵀs+x 与二次相位层；Theorem 45 第 2 步的相干映射 (j,v,x)↦Aᵀv−j(Aᵀs+e)+x；§5.2 的 QFT_{Z_q^n} 与 QFT_{Z_q}；Theorem 63 第 4 步的 QFT_R；Theorem 61 证明中由延迟测量得到的酉 U 与 U†。"
+      "boundary": "定理 46 的有限寄存器部分已证。给定归一化包络，第二寄存器的正号 Fourier 变换给出均匀读数 a 和线性相位，随后第一寄存器的变换得到在 b+⟨a,s⟩ 处的包络 Fourier 值并保留分支因子。缺少整数高斯尾误差、Poisson 拼接、任意模数门实现与其余制备和反算步骤。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumLWE25/MainResults/LweToPhase/EdcpFourierReadout.lean",
+          "fqn": "Qatlib.Papers.QuantumLWE25.MainResults.edcp_fourier_uniform_readout",
+          "note": "§5.2 步骤 1–2，对每个固定 a，分支平方范数为 1/|Z_qⁿ|。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/QuantumLWE25/MainResults/LweToPhase/EdcpFourierReadout.lean",
+          "fqn": "Qatlib.Papers.QuantumLWE25.MainResults.edcp_fourier_translates_envelope",
+          "note": "步骤 3 的有限部分，直接对上一步的分支振幅施加第二次变换。"
+        }
+      ],
+      "rank": "C",
+      "target": "核验高斯制备、相位基变换、相干格映射、EDCP 双寄存器 Fourier 读出及可逆归约的步骤、条件分支和误差。"
     },
     "math": {
       "boundary": "已形式化的是局部数学片段：有限维归一化纯态迹距离界（Lemma 26 的定量 2ε/μ 上界）、条件高斯振幅配方、有限寄存器 Fourier 读出的均匀性与包络平移、欧氏尾域包含，以及一维整数格上的 Poisson 求和特例。短向量代表元的唯一性、态制备成功率、整数高斯延拓与 Poisson 求和的误差、高斯尾质量界仍未证明；Theorem 32/38/48/56 等端到端结论尚未闭合，故只给 C。",
@@ -361,13 +376,13 @@
       "target": "论文的数学主张：Theorem 32 对可高效计算且 DFT_q(f) 在两个互素差分点 j1,j2 上均大于 2^{−√(n log q)} 的归一化振幅 f，以 ℓ=2^{Θ(√(n log q))} 个 S|LWE⟩ 样本、2^{Θ(√(n log q))} 时间恢复 s∈Z_q^n；Corollary 34 的高斯振幅加已知线性相位 exp(2πice/q)；Theorem 36 的 center finding；Theorem 38 与 Lemma 39 的复高斯二次相位态制备及求解；§5 的 EDCP 归约（Theorem 45/46/48/53）；§6 的 |D_{L,r}⟩ 归约（Theorem 56/60/61/63/68 与 Corollary 71）；以及支撑上述结果的 Lemma 10/18/26/28/50/64/66/72/73。"
     },
     "resource": {
-      "boundary": "没有任何费用被计数证明。样本计数 sampleCount 只作为算法模型的字段存在，并被个别语句直接钉住；qubit 数与门数只作为语句内部等式或谓词出现，没有可核验的计费对象。Theorem 48 的 mγ²q² 重数只出现在 timeCost 的上界因子中，同样未证。故本维直接成果未开始，保持 D。",
+      "boundary": "有限傅里叶读出没有计费。尚未证明本篇电路的门数、宽度、枚举次数或样本消耗，尤其未区分定理 68 的 3m²n 个输入与推论 71 的 3m²n² 个输入。",
       "rank": "D",
-      "target": "论文给出的费用口径：样本数（Theorem 32 的 ℓ=2^{Θ(√(n log q))} 个 S|LWE⟩ 样本；Theorem 38 的 m=2ℓn·ω(log n)、Table 2 的 Õ(n)；Theorem 68 的 3m²n 个 |D_{L,r}⟩；Theorem 60 / 61 / Corollary 71 的 3m²n²；Theorem 68 第 1 步的 n 个经典 LWE 样本）、qubit 数（Lemma 31 的 2n⌈n^c log n⌉）、门数（Lemma 29 的 poly(log q)、Lemma 37 的 poly(log t)、Lemma 31 的 poly(n)），以及 Theorem 48 对 E∈[mγ²q²] 的枚举重数。"
+      "target": "按定理 32、38 的采样模型和引理 31、37 的比特与门单位核算实际用量，核对定理 48 的枚举以及定理 60、61、68 和推论 71 的离散高斯态副本与复用。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

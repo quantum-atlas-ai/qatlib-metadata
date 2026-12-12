@@ -193,19 +193,57 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The only formal asymptotic statement, algorithm37_queryComplexity, is vacuous: SoftO allows k = 0 and an arbitrary constant C := max 1 ((max 0 f + 1)/g), so it holds for every positive real f. The genuine estimates S = Theta(1/(r epsilon')) and 1/r = O~(c d^sigma) from eq.(14) are not formalized. lower_bound_counterexample only records the failure of the c d^(3/2)/(876 epsilon) bound for an omniscient estimator, not the paper's query-limited lower bound; no proof of Theorems 4.6/4.7 exists. D+ records applicable targets with only scaffolding (alg37QueryCount, alg37S, alg37r) in place.",
-      "covered_by": [],
-      "rank": "D+",
-      "target": "Worst-case query complexity in d, epsilon, sigma and p: Theorem 3.8 gives O~(c d^(sigma + 1/p)/epsilon) queries to the controlled phase oracle; Theorem 4.6 gives max_f T_A(f) >= c d^(3/2)/(876 epsilon) for p = 1, sigma = 0 and P = 17/18; Theorem 4.7 gives c d^(1/2 + 1/p)/(1752 N epsilon) with N = ceil(18(1-P)/(P-1/2)^2). The paper claims essential optimality up to polylogarithmic factors and sublinear dependence on d."
+      "boundary": "单轴截断逆 QFT 的局部门数 ≤ n+n(b+1)+⌊n/2⌋，算子误差 ≤ πn/2^(b+1)。仍缺 d 轴误差合成、选 b 和总计费。SoftO 允许常数依赖输入，不能推出平滑查询及整体查询上界。未证受限查询模型的下界。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.approxLocalQFT_actual_filter_and_cost",
+          "note": "截断门词的随 n、b 变化的显式界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/PhaseErrorBound/PhaseErrorSum/LocalDyadicGate.lean",
+          "fqn": "Qatlib.Concepts.PhaseErrorBound.PhaseErrorSum.localDyadicProgram_run_adjoint_cost",
+          "note": "伴随门词保持长度与门数。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.approxLocalQFT_operator_error",
+          "note": "任意 n、b 的逆变换算子误差界。"
+        }
+      ],
+      "rank": "C",
+      "target": "σ∈[1/2,1] 的受控相位查询 Õ(c d^(σ+1/p)/ε)，σ≤1/2 时按 1/2 阶处理，步骤 1(c) 的 Õ(nd) 门上界，以及 Thms.4.6–4.7 给定精度和成功率下的最坏查询下界。"
     },
     "circuit": {
-      "boundary": "Only interfaces are formalized: phaseOracleMatrix, ancillaZeroBlock, spectralNorm, blockError, idealStateVec, qftAmplitude and qftOutcomeProb. phaseOracleSmoothingBlockEncoding is discharged by the degenerate witness U = phaseOracleMatrix theta with N' = 0 and q = 0, i.e. the phase matrix itself; it proves the existential statement only vacuously and supplies no synthesis, no block-encoding registers and none of the Theta(nd) ancillas or m log(m/delta) queries. No gate word or register process exists.",
-      "covered_by": [],
-      "rank": "D+",
-      "target": "Theorem 3.6 block encoding: for every delta > 0 and every phase vector of f_(2m) on G, a unitary U on nd + N' qubits with N' = Theta(nd) and O~(m log(m/delta)) queries to O_{f,G} whose ancilla-zero block is within operator norm delta of O_{f_(2m),G}. Algorithm 3.7 steps: (a) uniform superposition over G; (b) S applications of the smoothing oracle at delta = 1/(12 sqrt(2S)); (c) inverse QFT in each of the d directions; (d) computational-basis measurement; (e) g = (2pi/(S r)) h. Plus the controlled phase oracle C(O_{f,G}) of Definition 2.3."
+      "boundary": "在按位编码下已有从零态到均匀态的实际门序列，以及带误差界的单轴逆 QFT。尚未接入带符号网格、受控相位与平滑合成，未证重复调用的泄漏、读出和后处理。直接取目标相位矩阵并置 N′=q=0 未给出查询线路。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localHadamard_actual_implementation",
+          "note": "按位索引的均匀态制备，未给出坐标值映射。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.approxLocalQFT_operator_error",
+          "note": "证明实际截断门词的伴随近似重标记逆 QFT。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/PhaseErrorBound/PhaseErrorSum/LocalDyadicGate.lean",
+          "fqn": "Qatlib.Concepts.PhaseErrorBound.PhaseErrorSum.localDyadicProgram_run_adjoint_cost",
+          "note": "给出门词运行、伴随和酉性语义。"
+        }
+      ],
+      "rank": "C",
+      "target": "由扩大网格上的相位 oracle 构造平滑块编码，实施均匀制备、S 次相位操作、逐轴逆 QFT 与测量，并说明辅助寄存器和误差。"
     },
     "math": {
-      "boundary": "Proved: Thm 2.2 (mono coeff/order/restrict and bundled subsets), Thm 3.4 (all three displays plus the printed factorial-form bridge), Lemma 3.9 (measure form with a probability measure supported on [-1/2,1/2] and zero mean), Thm 3.12 (mass of the accepted window), Lemma 4.2 (testClass subset Gevrey) and Lemma 4.3 (gradient at 0). Not proved: Lemma 3.10, Lemma 3.11, Lemma 3.13, Theorem 3.14, Lemmas 4.4/4.5 and Theorems 4.6/4.7. grad is an iteratedFDeriv proxy, so no Taylor-remainder statement exists yet, and the mean/median inconsistency of Algorithm 3.7 versus the Theorem 3.14 proof is unresolved. Several complete partial results and key prerequisites exist, while the central success-probability and lower-bound targets remain open.",
+      "boundary": "已证类单调性、差分恒等式、矩界、QFT 的 5/6 窗口及测试函数梯度。若实际态归一、中心化残差均方 ≤1/(144S²)、压缩态误差 ≤1/288，则消去全局相位后距离 ≤1/6。尚未从网格及 S 次调用导出两项假设，未闭合坐标成功、放大、顶点和查询下界。算法取均值而证明用中位数。",
       "covered_by": [
         {
           "coverage": "full",
@@ -266,20 +304,39 @@
           "file": "Qatlib/Papers/GevreyGrad19/MainResults/LowerBound/TestFunctionGradient.lean",
           "fqn": "Qatlib.Papers.GevreyGrad19.MainResults.LowerBound.testFunction_grad_zero",
           "note": "Lemma 4.3: gradient of the test function at 0 is (73 epsilon/d) b."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/GevreyGrad19/MainResults/PhaseLinearization.lean",
+          "fqn": "Qatlib.Papers.GevreyGrad19.MainResults.implemented_phase_error_le_sixth",
+          "note": "Lemma 3.11 的条件版本，实际态与理想相位态之间的压缩误差仍须独立验证。"
         }
       ],
-      "rank": "C+",
-      "target": "Fixed arXiv:1909.13528v1. Definition 2.1 Gevrey class |partial_alpha f(x)| <= (1/2) c^k (k!)^sigma; Theorem 2.2 coefficient/order monotonicity and open restriction; Theorem 3.4 central-difference exactness (moments 1 on k in {0,1} and 0 otherwise), |a_l| < 1/|l| and |sum a_l l^k| <= 2 m^k; Lemma 3.9 interpolated 2k-th moment bound; Lemma 3.10 approximate linearity with 1/(144 S^2); Lemma 3.11 norm error 1/6; Theorem 3.12 QFT robustness P[|b - 2^n a/(2pi)| <= 4] >= 5/6; Lemma 3.13 inner-loop success 2/3; Theorem 3.14 Algorithm 3.7 succeeds with probability >= 2/3; Lemmas 4.2/4.3 test functions are Gevrey with gradient (73 epsilon/d) b at 0; Theorems 4.6/4.7 worst-case query lower bounds."
+      "rank": "C",
+      "target": "验证 Gevrey 类、中心差分、均方线性化、相位与 Fourier 读出误差，证明 Algorithm 3.7 以至少 2/3 概率达到 ℓᵖ 梯度精度，并核实 §4 难例和下界。"
     },
     "resource": {
-      "boundary": "The derived constants are defined (alg37m, alg37r, alg37S, alg37n, alg37N, alg37Grid, smoothingOracleQueries, alg37QueryCount), but no theorem bounds them by the source budgets. smoothingOracleQueries is a hard-coded 97 m log(m/delta + 2) stand-in for O~(m log(m/delta)), and no gate or ancilla count is proven. The only closed resource statement is vacuous through SoftO.",
-      "covered_by": [],
-      "rank": "D+",
-      "target": "Source accounting units: queries to the controlled phase oracle O_{f,G}; O~(m) queries per application of the smoothing oracle; Algorithm 3.7 totals O~(c d^(sigma+1/p)/epsilon) queries with N = ceil(18 log(3d)) repetitions, S applications per repetition, N' = Theta(nd) auxiliary qubits and O~(nd) gates for the per-direction inverse QFT. No T-count or further physical-qubit budget is claimed."
+      "boundary": "单轴截断 QFT 及其伴随按局部 H、受控相位和交换门计数，至多 n+n(b+1)+⌊n/2⌋ 门，零 oracle 查询。尚缺平滑调用构造、辅助位、全 d 轴与 N 轮的联合计数。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.approxLocalQFT_actual_filter_and_cost",
+          "note": "截断门词的实际 GateCount 上界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/PhaseErrorBound/PhaseErrorSum/LocalDyadicGate.lean",
+          "fqn": "Qatlib.Concepts.PhaseErrorBound.PhaseErrorSum.localDyadicProgram_run_adjoint_cost",
+          "note": "正反两种门词等长，局部程序不消耗 oracle。"
+        }
+      ],
+      "rank": "C",
+      "target": "按受控相位查询、局部门和辅助量子位分开计费，覆盖平滑的 Õ(m log(m/δ)) 查询和 Θ(nd) 辅助位，N 轮各 S 次调用及每轮逐轴逆 QFT。 另核对 N=⌈18 log(d/(1−P))⌉ 的可变置信度预算。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

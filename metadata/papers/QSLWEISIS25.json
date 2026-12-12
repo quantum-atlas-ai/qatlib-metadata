@@ -124,7 +124,7 @@
       ],
       "id": "c013",
       "kind": "lemma",
-      "locator": "Lemma 3",
+      "locator": "Appendix D, Lemma 4 (p. 37)",
       "statement": "Lemma 3. The unitary U that for each $\\mathbf { y } \\in \\mathbb { Z } _ { q } ^ { n }$ satisfies $U : | W _ { \\mathbf { y } } \\rangle | 0 \\rangle  | W _ { \\mathbf { y } } \\rangle | \\mathbf { y } \\rangle$ is eficiently computable."
     },
     {
@@ -316,51 +316,102 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No asymptotic theorem is present. The only cost carriers are nonnegative real labels ICLWEUnitary.time and IsisSolver.time, and the contracts ICLWEExecution.time_bound and IsisExecution.time_bound merely bound the length of a supplied instruction word by such a label; nothing relates the cost to m, log q, 1/p or t, and no big-O or quasi-polynomial statement is formalized.",
-      "rank": "D",
-      "target": "Fixed v2 cost statements: Theorem 1 Time_ISIS = O((1/p)(Time_S|LWE> + Time_Sampl) + poly(m, log q)); Theorem 3 poly(t) simulation overhead; Proposition 11 / Theorem 5 quasi-polynomial 2^{O(log n log q)} runtime for q = 2^l = poly(n)."
-    },
-    "circuit": {
-      "boundary": "Only an abstract unitary contract exists: ICLWEUnitary supplies a state map |y>|0> -> |y>|W'_y> with unit norm, and ICLWEExecution folds a caller-supplied word of unitary matrices. No gates, QFT, ancilla registers, measurements or instruction-word generation are synthesized, so the algorithm is not realized as a circuit.",
-      "rank": "D",
-      "target": "Fixed v2 SS4.2 Algorithm 1 as a register process: coherent preparation of (1/sqrt(q^n)) sum_s omega^{-y.s}|psi_s>|0>|s>, application of the IC|LWE> unitary, subtraction of the second from the third register, measurement with retry, U^dagger, m quantum Fourier transforms over Z_q and final measurement; plus Proposition 8 (efficient symmetrized U) and Lemma 3 (tagging unitary |W_y>|0> -> |W_y>|y>)."
-    },
-    "math": {
-      "boundary": "The Lean development proves the SS3.1 Fourier identities pointwise, Parseval for the DFT, the Lemma 2 overlap bound and the Theorem 1 success inequality, but the latter only conditionally on supplied error vectors and per-syndrome readout inequalities. The coherent algorithm producing those hypotheses, the optimal-discrimination result (Proposition 7), and the reverse reductions (Theorems 2-3, Propositions 8-15) are not formalized.",
+      "boundary": "q=2^ℓ 时已对任意 ℓ 给出末步一个 Fourier 因子的精确实现和二次门数，从而支持多项式后处理的一部分。缺 m 份组合、一般模数、初始化和重试成本、反向模拟与算法 2 时间界。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.QSLWEISIS25.MainResults.psiHat_apply"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQft.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQft.aqLocalQFT_actual_matrix_and_cost",
+          "note": "Algorithm 1 step 5 and Appendix D, Lemma 4. One positive-phase Fourier factor at q = 2^ℓ, up to bit relabeling. No tensor-product or tagging circuit is asserted."
         },
         {
-          "fqn": "Qatlib.Papers.QSLWEISIS25.MainResults.WHat_apply"
-        },
-        {
-          "fqn": "Qatlib.Papers.QSLWEISIS25.MainResults.Wvec_eq_sum"
-        },
-        {
-          "fqn": "Qatlib.Papers.QSLWEISIS25.MainResults.psi_eq_sum_W"
-        },
-        {
-          "fqn": "Qatlib.Papers.QSLWEISIS25.MainResults.expect_wNorm"
-        },
-        {
-          "fqn": "Qatlib.Papers.QSLWEISIS25.norm_fourier_interference_le"
-        },
-        {
-          "fqn": "Qatlib.Papers.QSLWEISIS25.average_success_ge"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_gate_counts_and_wires",
+          "note": "Step 5, p. 17. One dyadic Fourier factor has an exact local gate ledger. No charge for the preceding solver or the retry loop is included."
         }
       ],
-      "rank": "C+",
-      "target": "Fixed v2 SS3.1 Fourier theory of |psi_s> and |W_y> (Propositions 3-6: dual-lattice support of the Fourier transform, normalization q^n/sqrt(w_y), pairwise orthogonality, E_y[w_y]=q^n); the SS4 Theorem 1 success bound p(1-eta)-2*sqrt(p(1-p)eta) via Lemma 1-2; and the reverse reductions of Theorems 2-3 (IC|LWE> -> S|LWE>, randomness-recoverable ISIS -> IC|LWE>)."
+      "rank": "C",
+      "target": "核对正向归约 O((T_S+T_sampl)/p+poly(m,log q))、反向模拟 poly(t) 与 q=2^ℓ 时算法 2 的 2^{O(log n log q)} 时间。"
+    },
+    "circuit": {
+      "boundary": "q=2^ℓ 的单坐标正向 QFT 有实际门序列与矩阵语义。尚缺 Fin q 与 ZMod q 的全寄存器衔接、一般 q、可逆 Ax 标签、相干制备、测量分支及反计算。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQft.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQft.aqLocalQFT_actual_matrix_and_cost",
+          "note": "Algorithm 1 step 5 and Appendix D, Lemma 4. One positive-phase Fourier factor at q = 2^ℓ, up to bit relabeling. No tensor-product or tagging circuit is asserted."
+        }
+      ],
+      "rank": "C",
+      "target": "实现对称化 U、三寄存器制备、减法与测量重试、U†、正向 Fourier 读出及附录 D 的 W_y 标签线路。"
+    },
+    "math": {
+      "boundary": "已证 ψ 与 W 的 Fourier 公式、归一输入的平均 w 和干涉项界。给定 0≤p≤1、受限正交误差向量、T 的谱质量 1−η 和逐 y 的读出下界，可得平均成功率至少 p(1−η)−2√(p(1−p)η)。读出下界尚需由算法推出，命题 7 和反向归约未闭合。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSLWEISIS25/MainResults/FourierCalculations.lean",
+          "fqn": "Qatlib.Papers.QSLWEISIS25.MainResults.psiHat_apply",
+          "note": "逐点给出 ψ 的频域表达。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSLWEISIS25/MainResults/FourierCalculations.lean",
+          "fqn": "Qatlib.Papers.QSLWEISIS25.MainResults.WHat_apply",
+          "note": "W 的变换仅在 Ax=y 时可能非零。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSLWEISIS25/MainResults/FourierCalculations.lean",
+          "fqn": "Qatlib.Papers.QSLWEISIS25.MainResults.psi_eq_sum_W",
+          "note": "反演要求每个 w_y 为正。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSLWEISIS25/MainResults/FourierCalculations.lean",
+          "fqn": "Qatlib.Papers.QSLWEISIS25.MainResults.expect_wNorm",
+          "note": "归一化前提下平均 w 为 qⁿ。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSLWEISIS25/ForwardBound.lean",
+          "fqn": "Qatlib.Papers.QSLWEISIS25.norm_fourier_interference_le",
+          "note": "以正交、单位质量上界控制干涉项。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSLWEISIS25/ForwardBound.lean",
+          "fqn": "Qatlib.Papers.QSLWEISIS25.average_success_ge",
+          "note": "引理 1 所需逐 y 不等式为输入，仅证明定理 1 的末段。"
+        }
+      ],
+      "rank": "C",
+      "target": "证明 Fourier 支撑和归一化、最优判别、正反向归约及其成功概率或保真度。"
     },
     "resource": {
-      "boundary": "No resource count is formalized. The word-length contracts exclude initialization, readout and instruction generation, and nothing models the 1/p repetition factor, the number of QFTs, ancilla usage, or total gate and memory budgets.",
-      "rank": "D",
-      "target": "Fixed v2 Theorem 1 accounting: O(1/p) repetitions of the S|LWE> call and of the quantum sampling of f, plus poly(m, log q) for the m Fourier transforms; Theorem 3 charges poly(t). Units are primitive calls and elementary gates in the paper's time model."
+      "boundary": "一个 ℓ 位变换恰有 ℓ 个 H、ℓ(ℓ−1)/2 个受控相位、⌊ℓ/2⌋ 个交换，在该局部模型中零查询。尚无从头生成的 m 坐标账、p>0 时重试期望和反向费用。零查询仅指这段 QFT。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_gate_counts_and_wires",
+          "note": "Step 5, p. 17. One dyadic Fourier factor has an exact local gate ledger. No charge for the preceding solver or the retry loop is included."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQft.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQft.aqLocalQFT_actual_matrix_and_cost",
+          "note": "Algorithm 1 step 5 and Appendix D, Lemma 4. One positive-phase Fourier factor at q = 2^ℓ, up to bit relabeling. No tensor-product or tagging circuit is asserted."
+        }
+      ],
+      "rank": "C",
+      "target": "分开计算每次制备及 U 的调用、通过测量后的 U†、m 次 Z_q Fourier 变换和反向模拟代价。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -771,6 +822,21 @@
         "c008"
       ],
       "fqn": "Qatlib.Papers.QSLWEISIS25.state_norm_sq_dft"
+    },
+    {
+      "claims": [
+        "c001",
+        "c013"
+      ],
+      "fqn": "Qatlib.Concepts.QftPreparation.LocalQft.aqLocalQFT_actual_matrix_and_cost",
+      "note": "Algorithm 1 step 5 and Appendix D, Lemma 4. One positive-phase Fourier factor at q = 2^ℓ, up to bit relabeling. No tensor-product or tagging circuit is asserted."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_gate_counts_and_wires",
+      "note": "Step 5, p. 17. One dyadic Fourier factor has an exact local gate ledger. No charge for the preceding solver or the retry loop is included."
     }
   ],
   "title": "On the Quantum Equivalence between $S|LWE\\rangle$ and $ISIS$",

@@ -99,8 +99,8 @@
         "resource"
       ],
       "id": "c010",
-      "locator": "Eqs. (2.44)–(2.45) and (2.66)–(2.67), §§2.2–2.3",
-      "statement": "Preparing one copy of the LCU state |φ⟩ = c^{−1/2} Σ_k c_k^{1/2}|ψ_k⟩ for the linear combination L = Σ_k c_k L_k with c = ‖L‖₂² costs O((Σ_k √c_k)/√c) queries, so preparing the O(c²t²/ε) copies used by the algorithm costs O(ε^{−1}(Σ_k √c_k) c^{3/2} t²) queries to {U_k}, {U_k†}, U_A, U_A†; for a polynomial with word set S the analogous cost is O(ε^{−1}(Σ_{i=0}^{|S|−1} √c_{s_i}) c^{3/2} t²), with c defined in (2.63)."
+      "locator": "§§2.2–2.3, Eqs. (2.40)–(2.45), (2.60)–(2.67), pp. 18–20, 22–25",
+      "statement": "For L = ∑ₖ cₖLₖ, the program state is |φ⟩ = c^(−1/2) ∑ₖ cₖ|ψₖ⟩, with c = ‖L‖₂². For a polynomial it is c^(−1/2) ∑ₛ cₛ|φₛ⟩ with c as in (2.63). Let S be the sum of the positive coefficients in the respective construction. The paper counts O(S/√c) queries per copy and O(S c^(3/2)t²/ε) overall to the preparation unitaries and their adjoints. These query counts exclude the joint simulator evolution."
     },
     {
       "aspects": [
@@ -152,73 +152,128 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The requisite single-step bound and explicit constants are supplied externally, so no complete asymptotic simulation theorem is registered.",
-      "rank": "D",
-      "target": "Theorems 4–5 use O(c²t²/ε) program copies after normalized coefficient preparation."
-    },
-    "circuit": {
-      "boundary": "Algebraic program composition is formalized. The unitary preparation, amplitude-amplification success promise, and joint simulator operation remain external.",
-      "rank": "D",
-      "target": "LCU and amplitude amplification from a fixed reference state, followed by the joint cyclic-SWAP simulator."
-    },
-    "math": {
-      "boundary": "Cross-term expansion, normalization, and composition from an assumed single-step diamond error are proved. The joint Lindbladian and cyclic-SWAP contraction yielding that error remain external.",
+      "boundary": "对固定正参考维 r、系统维 d、归一化单跳跃 L 和 0≤t≤n、n>0，实际 n 次新程序的迹距离 ≤sampleCost(r,L)t²/n。一般词把给定二阶局部菱形误差累积至 C(ct)²/n。仍缺维数一致性、归一化后的时间重标度、对称排序与层析下界。",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/WaveMatrix23/ProgramComposition.lean",
-          "fqn": "Qatlib.Papers.WaveMatrix23.polynomial_dissipator_eq",
-          "note": "Double-sum cross terms for noncommuting matrix words in the polynomial dissipator."
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/WaveLindblad23/Sampling.lean",
+          "fqn": "Qatlib.Papers.WaveLindblad23.sample_run_error"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/WaveMatrix23/ProgramComposition.lean",
-          "fqn": "Qatlib.Papers.WaveMatrix23.coefficient_vector_normalized",
-          "note": "Nonnegative coefficients with positive total give normalized weights."
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/WaveLindblad23/Sampling.lean",
+          "fqn": "Qatlib.Papers.WaveLindblad23.sufficient_samples_error"
         },
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/WaveMatrix23/ProgramComposition.lean",
-          "fqn": "Qatlib.Papers.WaveMatrix23.normalized_program_norm",
-          "note": "A nonzero program vector scaled by its norm squared has unit norm."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/WaveMatrix23/ProgramComposition.lean",
-          "fqn": "Qatlib.Papers.WaveMatrix23.program_word_diamond_le",
-          "note": "Word composition conditional on a per-step diamond-distance bound."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/WaveMatrix23/ProgramComposition.lean",
-          "fqn": "Qatlib.Papers.WaveMatrix23.programWord_length",
-          "note": "A word of n repetitions has length n."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/WaveMatrix23/ProgramComposition.lean",
-          "fqn": "Qatlib.Papers.WaveMatrix23.preparation_work_factor",
-          "note": "Algebraic factor relating copy count to preparation-query cost."
+          "fqn": "Qatlib.Papers.WaveMatrix23.program_word_diamond_le"
         }
       ],
       "rank": "C",
-      "target": "Coherent linear and polynomial combinations of Lindblad program states, Theorems 4–5."
+      "target": "核对采样和相干程序 O(c²t²/ε) 副本、对称排序 O((J+K)²‖L‖max²t²/ε) 总副本、制备查询增长及波矩阵层析样本下界。"
+    },
+    "circuit": {
+      "boundary": "已证明单个归一化跳跃对应的附加态收缩和追加、联合 GKSL 演化、偏迹丢弃的实际通道误差。未实现相干制备及成功放大、混合控制、交替调度或一般 D 的 CYCSWAP。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/LindbladFlow/WaveMatrixProgram.lean",
+          "fqn": "Qatlib.Concepts.LindbladFlow.WaveMatrixProgram.wave_jump_on_program"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/LindbladFlow/WaveMatrixProgram.lean",
+          "fqn": "Qatlib.Concepts.LindbladFlow.WaveMatrixProgram.reduced_wave_dissipator"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/WaveLindblad23/Sampling.lean",
+          "fqn": "Qatlib.Papers.WaveLindblad23.one_sample_error"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/WaveLindblad23/Sampling.lean",
+          "fqn": "Qatlib.Papers.WaveLindblad23.sample_run_error"
+        }
+      ],
+      "rank": "C",
+      "target": "实现受控选择和放大、每步追加程序、联合演化与丢弃，以及交替顺序和多寄存器循环交换的模拟通道。"
+    },
+    "math": {
+      "boundary": "已证多项式耗散项交叉展开、归一化和条件性菱形距离合成。对归一化单跳跃还已证明带参考系统的约化耗散恒等式及实际单步迹距离二阶误差。未得到与维数无关的菱形界、混合及对称排序分析、多程序收缩或层析稳定性。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/WaveMatrix23/ProgramComposition.lean",
+          "fqn": "Qatlib.Papers.WaveMatrix23.polynomial_dissipator_eq"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/WaveMatrix23/ProgramComposition.lean",
+          "fqn": "Qatlib.Papers.WaveMatrix23.coefficient_vector_normalized"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/WaveMatrix23/ProgramComposition.lean",
+          "fqn": "Qatlib.Papers.WaveMatrix23.normalized_program_norm"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/WaveMatrix23/ProgramComposition.lean",
+          "fqn": "Qatlib.Papers.WaveMatrix23.program_word_diamond_le"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/LindbladFlow/WaveMatrixProgram.lean",
+          "fqn": "Qatlib.Concepts.LindbladFlow.WaveMatrixProgram.reduced_wave_dissipator"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/WaveLindblad23/Sampling.lean",
+          "fqn": "Qatlib.Papers.WaveLindblad23.one_sample_error"
+        }
+      ],
+      "rank": "C",
+      "target": "证明采样和交替模拟的一致性、线性和多项式跳跃算子的程序态模拟、误差传播及波矩阵层析归约。"
     },
     "resource": {
-      "boundary": "The copy count and preparation query count do not include gates for e^{MΔ}. The source uses different wording for the amplification success guarantees in Sections 2.2 and 2.3.",
-      "rank": "D",
-      "target": "Program copies and queries to the coherent preparation unitaries and inverses in Equations (2.44)–(2.45) and (2.66)–(2.67)."
+      "boundary": "归一化单跳跃有经实际通道验证的充足副本数 ⌈max(1,t,sampleCost(r,L)t²/ε)⌉。对通用词只证长度与费用因子代数，缺一般分支副本计数、制备预言机逐次调用与放大成功率。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/WaveLindblad23/Sampling.lean",
+          "fqn": "Qatlib.Papers.WaveLindblad23.sufficient_samples_error"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/WaveLindblad23/Sampling.lean",
+          "fqn": "Qatlib.Papers.WaveLindblad23.sample_run_error"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/WaveMatrix23/ProgramComposition.lean",
+          "fqn": "Qatlib.Papers.WaveMatrix23.programWord_length"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/WaveMatrix23/ProgramComposition.lean",
+          "fqn": "Qatlib.Papers.WaveMatrix23.preparation_work_factor"
+        }
+      ],
+      "rank": "C",
+      "target": "区分程序副本、各类程序的期望用量以及制备所需 U_k、U_A 及其逆的调用。取 S 为系数和，单份与总制备查询分别为 O(S/√c) 和 O(S c^(3/2)t²/ε)，不含联合演化的门费。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1142/S1230161223500142",
   "errata": [
     {
       "assessment": {
-        "basis": "Replicates the pinned known-mistakes record m001 (verification_status source_boundary_documented, mechanism implicit_assumption_or_boundary, impact local_tightening): copy counts and preparation queries are separate resources, the implementation of exp(M*Delta) is outside the query model, and the two sections differ in their success statement for amplitude amplification. No local transcription of arXiv:2309.14453v1 exists in this workspace to re-read the fixed text, so the boundary is recorded from the metadata record rather than independently confirmed.",
+        "basis": "Sections 2.2 and 2.3 distinguish program copies from preparation-unitary queries in (2.44)–(2.45) and (2.66)–(2.67). Page 19 describes success probability one, while p. 23 describes nearly unit success. The query formulas do not charge for implementing the joint semigroup.",
         "status": "documented"
       },
       "claims": [
@@ -303,9 +358,11 @@
     },
     {
       "claims": [
-        "c001"
+        "c001",
+        "c010"
       ],
-      "fqn": "Qatlib.Papers.WaveMatrix23.preparation_work_factor"
+      "fqn": "Qatlib.Papers.WaveMatrix23.preparation_work_factor",
+      "note": "式 (2.45)、(2.67) 的条件代数，S 取系数和。未证明制备查询次数。"
     },
     {
       "claims": [
@@ -318,6 +375,43 @@
         "c001"
       ],
       "fqn": "Qatlib.Papers.WaveMatrix23.program_word_diamond_le"
+    },
+    {
+      "claims": [
+        "c001",
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.LindbladFlow.WaveMatrixProgram.reduced_wave_dissipator",
+      "note": "单跳跃耗散分支的寄存器作用和约化关系。未含 Hamiltonian 分支或高次程序词。"
+    },
+    {
+      "claims": [
+        "c001",
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.LindbladFlow.WaveMatrixProgram.wave_jump_on_program",
+      "note": "单跳跃耗散分支的寄存器作用和约化关系。未含 Hamiltonian 分支或高次程序词。"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WaveLindblad23.one_sample_error",
+      "note": "定理 4 的单项、系数 1、归一化跳跃情形。固定参考维与系统维，误差为迹距离，常数可依赖维数。"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WaveLindblad23.sample_run_error",
+      "note": "定理 4 的单项、系数 1、归一化跳跃情形。固定参考维与系统维，误差为迹距离，常数可依赖维数。"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.WaveLindblad23.sufficient_samples_error",
+      "note": "定理 4 的单项、系数 1、归一化跳跃情形。固定参考维与系统维，误差为迹距离，常数可依赖维数。"
     }
   ],
   "title": "Wave Matrix Lindbladization II: General Lindbladians, Linear Combinations, and Polynomials",

@@ -11,12 +11,11 @@
   "claims": [
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c001",
-      "locator": "Section II, Equations (1)–(2)",
-      "statement": "The imaginary-time Schrödinger equation has a diffusion coefficient inversely proportional to mass and a local growth-depletion coefficient given by the reference energy minus the potential."
+      "locator": "Section II, Eqs. (1)–(2) and accompanying discussion, paper.tex lines 104–153",
+      "statement": "At positive mass the diffusion coefficient is inversely proportional to mass. Relative to the reference energy E₀, walkers decay where V>E₀ and grow where V<E₀. The mode factors in (2) suppress excited modes relative to the ground mode on the inverse-gap imaginary-time scale."
     },
     {
       "aspects": [
@@ -45,59 +44,63 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The paper reports sampled numerical experiments; no convergence rate for general global optimization is formalized.",
-      "rank": "D",
-      "target": "Section II-III annealing schedule and low-energy state search."
+      "rank": "not_applicable",
+      "reason": "Section II after (2) gives a physical inverse-gap time scale. Section III varies the mass schedule experimentally and gives no computational complexity bound in input size or accuracy."
     },
     "circuit": {
       "rank": "not_applicable",
       "reason": "Section II simulates the imaginary-time equation by classical diffusion Monte Carlo time evolution; the text contains no quantum gate circuit."
     },
     "math": {
-      "boundary": "Pointwise diffusion identity, mode suppression and Lennard-Jones algebra are formalized; convergence of the stochastic diffusion process and general global-optimization guarantees are not.",
+      "boundary": "The pointwise Hamiltonian identity, mass dependence, branch-factor inequalities, single-mode suppression and reduced kinetic coefficient are proved. A single e-fold does not establish convergence of the walker process or recovery of the cluster minima in Table I.",
       "covered_by": [
         {
           "coverage": "partial_support",
           "file": "Qatlib/Concepts/ImaginaryFlow/DiffusionAnneal.lean",
           "fqn": "Qatlib.Concepts.ImaginaryFlow.DiffusionAnneal.diffusionRhs_eq_shifted_action",
-          "note": "The pointwise diffusion and growth expression agrees with the shifted negative Hamiltonian."
+          "note": "Pointwise shifted Hamiltonian identity."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ImaginaryFlow/DiffusionAnneal.lean",
+          "fqn": "Qatlib.Concepts.ImaginaryFlow.DiffusionAnneal.diffusionCoefficient_antitone",
+          "note": "A larger positive mass cannot increase the diffusion coefficient."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ImaginaryFlow/DiffusionAnneal.lean",
+          "fqn": "Qatlib.Concepts.ImaginaryFlow.DiffusionAnneal.branchFactor_lt_one",
+          "note": "Positive time and potential above the reference give attenuation."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ImaginaryFlow/DiffusionAnneal.lean",
+          "fqn": "Qatlib.Concepts.ImaginaryFlow.DiffusionAnneal.one_lt_branchFactor",
+          "note": "Positive time and potential below the reference give growth."
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Concepts/ImaginaryFlow/DiffusionAnneal.lean",
           "fqn": "Qatlib.Concepts.ImaginaryFlow.DiffusionAnneal.modeFactor_ratio_le_exp_neg_one",
-          "note": "A mode separated by a positive gap is suppressed by at least one exponential factor relative to the ground mode after inverse-gap imaginary time."
+          "note": "A single mode relative to the ground mode is suppressed by e⁻¹ once τ reaches the inverse gap."
         },
         {
-          "coverage": "partial_support",
+          "coverage": "restricted",
           "file": "Qatlib/Papers/QuantumAnneal94/LennardJones.lean",
           "fqn": "Qatlib.Papers.QuantumAnneal94.LennardJones.quantumScale_sq_half",
-          "note": "Checks the kinetic coefficient after scaling by the length and energy parameters."
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/QuantumAnneal94/LennardJones.lean",
-          "fqn": "Qatlib.Papers.QuantumAnneal94.LennardJones.reducedPairPotential_square",
-          "note": "Rewrites the reduced pair potential as a completed square, fixing its minimum."
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/QuantumAnneal94/LennardJones.lean",
-          "fqn": "Qatlib.Papers.QuantumAnneal94.LennardJones.clusterPotential_lower_bound",
-          "note": "Carries the per-pair bound to the full cluster potential."
+          "note": "For positive length, mass and energy scales, identifies the coefficient in (4)–(5)."
         }
       ],
       "rank": "C",
-      "target": "Section II imaginary-time diffusion and growth equations and the Section III Lennard-Jones reduction."
+      "target": "Verify the imaginary-time diffusion and growth law, the spectral suppression mechanism, and the reduced Lennard–Jones dynamics and reported numerical conclusions."
     },
     "resource": {
-      "boundary": "Computational resources are empirical settings; Lean has no execution ledger or general cost bound.",
-      "rank": "D",
-      "target": "Section III diffusion Monte Carlo time step, walker population and numerical cost."
+      "rank": "not_applicable",
+      "reason": "Sections II–III describe walker population control qualitatively. Table I lists cluster sizes and minimum energies. No number of walkers, iterations, samples or computational operations is specified or bounded."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1016/0009-2614(94)00117-0",
@@ -195,6 +198,27 @@
       "claims": [],
       "fqn": "Qatlib.Papers.QuantumAnneal94.LennardJones.reducedPairPotential_square",
       "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ImaginaryFlow.DiffusionAnneal.diffusionCoefficient_antitone",
+      "note": "The mass dependence in (1)."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ImaginaryFlow.DiffusionAnneal.branchFactor_lt_one",
+      "note": "Attenuation for V>E₀ at positive time."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ImaginaryFlow.DiffusionAnneal.one_lt_branchFactor",
+      "note": "Growth for V<E₀ at positive time."
     }
   ],
   "title": "Quantum Annealing: A New Method for Minimizing Multidimensional Functions",

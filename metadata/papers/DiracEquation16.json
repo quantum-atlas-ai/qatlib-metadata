@@ -238,8 +238,26 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "证据覆盖的是模型算术：自选二次模型 cubicCostModel K n = 3n²+K 的 uniformUpperBound (K+3)²；经典模型 cubicClassicalModel n = 8^n（即 2^{n_x+n_y+n_z} 个格点）；任意固定多项式 C(n+1)^d 最终小于 8^n；把迭代数 N_t 与常数因子并入多项式侧的 (N_t·B·C)(n+1)^d < 8^n。缺口：没有从实际 finiteStep 或编译门词到该成本模型的桥接，式 (65)-(66) 的 q、ε 依赖未形式化，oracle、初态与读出成本均未计入。因此原文的 poly(n) 门数上界与强指数加速目前只是模型层面的分离，不是对实际算法的渐近结论。",
+      "boundary": "在独立控制位、干净工作位的空间编码下，已证 r>0 时单轴受控加一使用 15(r−1)²+1 个原生门，支撑 §III 的 O(r²) 子步骤。多项式与 8ⁿ 的比较仍依赖模型，尚缺将实际 Dirac 步进与精度、重复次数及式 (65)–(66) 相接。",
       "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/SpinorSampling/FiniteExecution/ResourceAccounting.lean",
+          "fqn": "Qatlib.Concepts.SpinorSampling.FiniteExecution.Resources.spatial_native_length",
+          "note": "r>0 时单轴受控增量的原生词长为 15(r−1)²+1。与整步 Quipper 计费仍需对接。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/SpinorSampling/NativeRecords/MeasurementGateSemantics.lean",
+          "fqn": "Qatlib.Concepts.SpinorSampling.NativeRecords.ShiftCircuit.native_spatial_increment_encoded_ket",
+          "note": "独立控制位为真时沿指定轴循环加一，否则保持输入。采用干净工作位编码。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/SpinorSampling/NativeRecords/MeasurementGateSemantics.lean",
+          "fqn": "Qatlib.Concepts.SpinorSampling.NativeRecords.ShiftCircuit.native_increment_semantics_and_cost",
+          "note": "不同导线且有足够干净工作位时，实际编译词按展开长度计门，零预言机调用。"
+        },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/DiracEquation16/GateCost.lean",
@@ -249,14 +267,14 @@
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/DiracEquation16/GateCost.lean",
-          "fqn": "Qatlib.Papers.DiracEquation16.GateCost.three_dimensional_separation",
-          "note": "类型：(C d : ℕ) → ∃ N, ∀ n ≥ N, (C : ℝ) * ((n : ℝ) + 1) ^ d < (8 : ℝ) ^ n。把任意固定多项式与经典格点数 8^n 比较；不含实际量子线路成本。"
+          "fqn": "Qatlib.Papers.DiracEquation16.GateCost.modeled_iterated_speedup_unbounded",
+          "note": "类型：(Nt B C d : ℕ) → ∃ N, ∀ n ≥ N, (Nt * B * C : ℝ) * ((n : ℝ) + 1) ^ d < (8 : ℝ) ^ n。把迭代数 N_t 与常数因子并入多项式侧；仍是模型层面的分离。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/DiracEquation16/GateCost.lean",
-          "fqn": "Qatlib.Papers.DiracEquation16.GateCost.modeled_iterated_speedup_unbounded",
-          "note": "类型：(Nt B C d : ℕ) → ∃ N, ∀ n ≥ N, (Nt * B * C : ℝ) * ((n : ℝ) + 1) ^ d < (8 : ℝ) ^ n。把迭代数 N_t 与常数因子并入多项式侧；仍是模型层面的分离。"
+          "fqn": "Qatlib.Papers.DiracEquation16.GateCost.three_dimensional_separation",
+          "note": "类型：(C d : ℕ) → ∃ N, ∀ n ≥ N, (C : ℝ) * ((n : ℝ) + 1) ^ d < (8 : ℝ) ^ n。把任意固定多项式与经典格点数 8^n 比较；不含实际量子线路成本。"
         },
         {
           "coverage": "restricted",
@@ -269,7 +287,7 @@
       "target": "按固定原文的规模变量与方向：每步量子门数 N_gate = poly(n_x,n_y,n_z)（n_a 为每方向寄存器宽度），经 N_t 步 N_gate(N) = N_t·poly(n)；经典 N_op = poly(N_x,N_y,N_z) = poly(2^n)；S_1 = lim N_op/N_gate 与精度版 S_2 = lim_{ε→0} N_op(ε)/N_gate(ε)，其中式 (65) 给 N_gate(ε) = ε^{-1/(q-1)}·poly(log₂ ε^{-1/(q-1)})，式 (66) 给 N_op(ε) = ε^{-1/(q-1)}·poly(ε^{-1/(q-1)})。计费单位是门数的多项式界（q 为分裂阶），不是具体基门。"
     },
     "circuit": {
-      "boundary": "证据覆盖：图 1 的三门自旋旋转 ctrl_a·hadFirst·ctrl_a = S_a 及其分量门幺正性；六因子 ADI 的左结合顺序；条件平移 stream 的原生置换语义（stream side l 在 (s,g) 上给出 g∓l）；图 2 的三比特受控增量级联与单位平移逐项相等（n=3，显式 8×8 门词）；式 (60)-(64) Euler 参数的部分半角恒等；图 9 的 Hadamard 测试读出词；图 11 的两比特 dilation 门级矩阵与幺正性。缺口：通用 n 的 increment/decrement 门词与 MCX/ancilla 综合、实际门数、式 (61) 的完整 SU(2) 三旋转分解及 A_y<0 或 sin(|A|dt)<0 的分支、Q_V/空间磁势 oracle、附录 C 的初态线路、图 10 的完整 SVD 综合。故「每步分解为门集合」只在自旋旋转与三比特增量实例上闭合，端到端可执行串联仍缺。",
+      "boundary": "已证三门自旋旋转、三位增量与平移相等，以及有序步进和局部读出。另有任意位宽的受控循环增量及逆操作，使用独立控制位与干净辅助位，尚需与 β 自旋分支和边界编码对接。完整势场旋转、初态和读出综合仍缺。",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -324,6 +342,18 @@
           "file": "Qatlib/Papers/DiracEquation16/FilterCore/HeraldedDilation.lean",
           "fqn": "Qatlib.Papers.DiracEquation16.FilterCore.heraldedDilation_unitary",
           "note": "Fig. 11 两比特 dilation c-Pᵢ 门级矩阵与幺正性。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/SpinorSampling/NativeRecords/MeasurementGateSemantics.lean",
+          "fqn": "Qatlib.Concepts.SpinorSampling.NativeRecords.ShiftCircuit.native_spatial_increment_encoded_ket",
+          "note": "独立控制位为真时沿指定轴循环加一，否则保持输入。采用干净工作位编码。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/SpinorSampling/NativeRecords/MeasurementGateSemantics.lean",
+          "fqn": "Qatlib.Concepts.SpinorSampling.NativeRecords.ShiftCircuit.native_spatial_reverse_encoded_superposition",
+          "note": "反转位门顺序在编码叠加态上实现受控逆向邻移，尚未连接完整自旋步进。"
         }
       ],
       "rank": "C+",
@@ -433,8 +463,26 @@
       "target": "固定 1611.05484v3 的数学目标：式 (6)-(8) 的时序 Dirac 演化由式 (15)/(23) 的六因子 ADI 分裂以局部 O(Δt^q)（正文实例 q=2）逼近；式 (20)-(22) 的 S 旋转与平移映射为精确幺正因子；式 (28)-(31) 在 N*=1/2 的一维/二维第一布里渊区无 fermion doubling；式 (26)-(27) 的 ℓ³ 归一化；以及 Appendix D 的滤波成功概率与误差界。计量口径为矩阵/算子范数与原文给定的 ε、Δt、N*，不把报告数值当定理。"
     },
     "resource": {
-      "boundary": "证据覆盖报告常数的算术一致性：宽度模型 circuitWidth n = 4n+2（10→42、100→402）；245+3330<12773；72+92+94+50=308；Table I 行值 60/182/376/642/980/1390 与宽度 3/5/7/9/11/13 的严格单调；10^4·12773<2^30（n_x=10）；totalLatticePoints 100 落在 10^90 与 10^91 之间（约 1.27×10^90）；以及以 K、n 参数化的单步门数多项式界。缺口：这些常数由原文报告值直接定义，没有从实际门词重算 increment/decrement、Euler 旋转或 MCX/ancilla 账本，也没有 Quipper 计数的独立重算；原文 308 与 312 的差异原样保留。因此未验证对应线路的精确门数或资源预算。",
+      "boundary": "可核算的实际子步骤是干净工作位上单轴受控加一，r>0 时原生 H、T、T†、CNOT 词长为 15(r−1)²+1。此局部计数支撑 C−。宽度、表 I 和 308 等仅核报告数字的算术，未复现 Quipper 的基本门口径、总宽度和全步计数，308 与 312 的差异仍在。",
       "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/SpinorSampling/FiniteExecution/ResourceAccounting.lean",
+          "fqn": "Qatlib.Concepts.SpinorSampling.FiniteExecution.Resources.spatial_native_length",
+          "note": "r>0 时单轴受控增量的原生词长为 15(r−1)²+1。与整步 Quipper 计费仍需对接。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/SpinorSampling/NativeRecords/MeasurementGateSemantics.lean",
+          "fqn": "Qatlib.Concepts.SpinorSampling.NativeRecords.ShiftCircuit.native_spatial_increment_encoded_ket",
+          "note": "独立控制位为真时沿指定轴循环加一，否则保持输入。采用干净工作位编码。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/SpinorSampling/NativeRecords/MeasurementGateSemantics.lean",
+          "fqn": "Qatlib.Concepts.SpinorSampling.NativeRecords.ShiftCircuit.native_increment_semantics_and_cost",
+          "note": "不同导线且有足够干净工作位时，实际编译词按展开长度计门，零预言机调用。"
+        },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/DiracEquation16/ResourceFacts.lean",
@@ -450,14 +498,14 @@
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/DiracEquation16/ResourceFacts.lean",
-          "fqn": "Qatlib.Papers.DiracEquation16.ResourceFacts.localGates_lt_stepGates",
-          "note": "类型：massGateCount + vectorPotentialGateCount < oneStepGateCountAtTen，即 245 + 3330 < 12773；三个常数均为定义值（245/3330/12773）。"
+          "fqn": "Qatlib.Papers.DiracEquation16.ResourceFacts.oneDimensionalDepth_monotone_tabulated",
+          "note": "类型：60 < 182 ∧ 182 < 376 ∧ 376 < 642 ∧ 642 < 980 ∧ 980 < 1390；oneDimensionalDepth 以 match 给出 Table I 行值。另有 tableI_row_two : oneDimensionalWidth 2 = 3 ∧ oneDimensionalPoints 2 = 4 与 tableI_row_seven 的 13/128。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/DiracEquation16/ResourceFacts.lean",
-          "fqn": "Qatlib.Papers.DiracEquation16.ResourceFacts.oneDimensionalDepth_monotone_tabulated",
-          "note": "类型：60 < 182 ∧ 182 < 376 ∧ 376 < 642 ∧ 642 < 980 ∧ 980 < 1390；oneDimensionalDepth 以 match 给出 Table I 行值。另有 tableI_row_two : oneDimensionalWidth 2 = 3 ∧ oneDimensionalPoints 2 = 4 与 tableI_row_seven 的 13/128。"
+          "fqn": "Qatlib.Papers.DiracEquation16.ResourceFacts.localGates_lt_stepGates",
+          "note": "类型：massGateCount + vectorPotentialGateCount < oneStepGateCountAtTen，即 245 + 3330 < 12773；三个常数均为定义值（245/3330/12773）。"
         },
         {
           "coverage": "partial_support",
@@ -489,7 +537,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/physreva.95.042343",

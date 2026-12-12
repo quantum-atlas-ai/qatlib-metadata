@@ -202,66 +202,95 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "无 Lean 声明。Dev 与 Public 均无本论文的估计器、运行时间或复杂度类模块；Table 2 的通用常数 c 与 O* 抑制因子在任何 Lean 对象中都不存在，故该维为已确认目标但未开始建设。",
-      "rank": "D",
-      "target": "固定 v3 的运行时间与复杂度类结论：Thm 3.3 的 O*(s^d f_max²/ε²)、Thm 3.5 的 O*(2^{kd}‖p‖₁²/ε²)（与局部项数 m 无关）、Cor 3.6 Table 2 四行（s-稀疏与 k-local 两列，含 O*(s^{c√κ log(1/ε)}) 等）、Cor 3.7 的 O*(s^{c√κ log(κ/ε)})，规模变量为 N=2^n、s、κ、β、p、ε；以及 §4/§5 把四类归一化谱和定位到 BPP/DQC1/PP 的复杂度结论。"
-    },
-    "circuit": {
-      "boundary": "无 Lean 声明：Public 与 Dev 均无 clock register、H_prop 或 log-local 编码模块。Theorem 4.3 本身引自 \\[Bra08\\]，原文未重证；§5.2 的 PP 硬度改用一稀疏对角矩阵 A_φ，不含线路构造。",
-      "rank": "D",
-      "target": "固定 v3 §4.2.1 的 binary-clock 编码：给定 DQC1 线路 Q=U_T⋯U_1（补恒等门使 T+1 为 2 的幂），构造 H_DQC1 = Hout + J_in H_in + J_prop H_prop，其中 Hout=(T+1)|0⟩⟨0|₁⊗I⊗|T⟩⟨T|_clock、H_in=|1⟩⟨1|₁⊗I⊗|0⟩⟨0|_clock、H_prop=Σ_{t=1..T} H_prop,t 且 H_prop,t=I⊗|t−1⟩⟨t−1|+I⊗|t⟩⟨t|−U_t⊗|t⟩⟨t−1|−U_t†⊗|t−1⟩⟨t|；验证时钟/输出/工作寄存器的组合顺序、log-local 性，以及 Theorem 4.3 的低能带（前 2^{n−1} 个特征值）语义。"
-    },
-    "math": {
-      "boundary": "Public 完整证明 Lemma A.1 的 Chebyshev 系数范数界。Dev 证明均匀对角采样的实均值和谱范数界、Theorem 3.3 和 3.5 的误差传递、Theorem 3.5 的逐项稀疏 Hamiltonian 行和界，以及 Theorem 5.2 的未归一化迹阈值转移。集中界、稀疏访问、随机行走、局域嵌入与逐项稀疏度的桥接、四类函数的逼近及复杂度类结论仍待形式化。",
+      "boundary": "在每项每行至多 2^k 个非零元且算子范数总和 ≤1 时，任意行绝对值和 ≤√(2^k)。这给出了 Thm 3.5 以 2^{kd} 控制行走样本范围平方所需的、与项数无关的界。已证 Chebyshev 系数增长，未证局域嵌入、轨迹权重与该行界的组合、样本数乘以步成本、Table 2 和硬度。",
       "covered_by": [
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/SpectralSum26/MainResults/CoefficientNorm.lean",
-          "fqn": "Qatlib.Papers.SpectralSum26.MainResults.CoefficientNorm.chebyshev_l1_le",
-          "note": "theorem chebyshev_l1_le (k : ℕ) : l1 (Chebyshev.T ℝ k) ≤ (1 + Real.sqrt 2) ^ k，逐字对应原文 Lemma A.1；只覆盖附录 A 的一条辅助系数界，不含逼近多项式存在性与任何估计器或复杂度结论。"
-        },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/SpectralSum26/MainResults/SpectralApproximation.lean",
-          "fqn": "Qatlib.Papers.SpectralSum26.MainResults.polynomial_spectral_and_trace_error",
-          "note": "实谱上一致逼近给出相同精度的 Euclidean 算子范数界及乘上维数的未归一化实迹误差界。"
+          "fqn": "Qatlib.Papers.SpectralSum26.MainResults.interaction_row_sum_bound",
+          "note": "pp.16–17，控制 max(1,‖H‖₁^{2d}) 的行和输入。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SpectralSum26/MainResults/CoefficientNorm.lean",
+          "fqn": "Qatlib.Papers.SpectralSum26.MainResults.CoefficientNorm.chebyshev_l1_le",
+          "note": "p.30，控制多项式系数对运行时间的贡献。"
+        }
+      ],
+      "rank": "C",
+      "target": "稀疏估计耗时 O*(s^d f_max²/ε²)，局域估计耗时 O*(2^{kd}‖p‖₁²/ε²)，并核对四类函数、相对精度及 DQC1、PP 复杂度结论。"
+    },
+    "circuit": {
+      "boundary": "已有矩阵及迹不等式。未见实现行列访问、行走分支或把输入门序列接至两个新谱变换的声明。Thm 4.3 是引用的编码性质，无需将其另算为本篇独立成果。",
+      "covered_by": [],
+      "rank": "D",
+      "target": "把稀疏访问接口接入幂枚举和按行取样，并核对两条硬度归约如何把输入线路的拒绝率经二进制时钟编码和谱变换传至幂迹与逆迹。"
+    },
+    "math": {
+      "boundary": "公开库已证 Chebyshev 系数界、对角实部均值与范围、局域项行和界、谱函数及归一化迹误差传递、PP 迹阈值分离。估计误差作为输入时才推出最终误差，仍缺估计器分布与集中、四类逼近的代入、相对精度和完整复杂度归约。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SpectralSum26/MainResults/CoefficientNorm.lean",
+          "fqn": "Qatlib.Papers.SpectralSum26.MainResults.CoefficientNorm.chebyshev_l1_le",
+          "note": "Lemma A.1 的 (1+√2)^k 系数界。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/SpectralSum26/MainResults/SpectralApproximation.lean",
           "fqn": "Qatlib.Papers.SpectralSum26.MainResults.diagonal_mean_and_range",
-          "note": "均匀读取多项式矩阵的对角元，实部的有限均值等于归一化实迹，每个样本的绝对值由 Euclidean 算子范数统一控制；独立抽样、集中界和稀疏枚举代价未形式化。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/SpectralSum26/MainResults/SpectralApproximation.lean",
-          "fqn": "Qatlib.Papers.SpectralSum26.MainResults.normalized_spectral_estimate_error",
-          "note": "以谱上一致 ε 逼近的实多项式替代目标函数，再与归一化多项式迹估计的误差相加，得到原文 2ε 的误差传递；稀疏访问、概率和运行时间未形式化。"
+          "note": "均匀对角均值和算子范数界。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/SpectralSum26/MainResults/SpectralApproximation.lean",
           "fqn": "Qatlib.Papers.SpectralSum26.MainResults.interaction_row_sum_bound",
-          "note": "从每项逐行至多 2^k 个非零元和总 Euclidean 算子范数至多一，得到独立于项数的 √(2^k) 行和上界；局域张量嵌入、随机行走及运行时间未形式化。"
+          "note": "逐项行稀疏且强度和 ≤1。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SpectralSum26/MainResults/SpectralApproximation.lean",
+          "fqn": "Qatlib.Papers.SpectralSum26.MainResults.normalized_spectral_estimate_error",
+          "note": "有多项式迹估计误差 η 时得到 η+ε。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SpectralSum26/MainResults/SpectralApproximation.lean",
+          "fqn": "Qatlib.Papers.SpectralSum26.MainResults.polynomial_spectral_and_trace_error",
+          "note": "Hermitian 谱上的一致逼近传至算子和迹。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/SpectralSum26/MainResults/SpectralApproximation.lean",
           "fqn": "Qatlib.Papers.SpectralSum26.MainResults.polynomial_trace_thresholds",
-          "note": "按 (b−a)/(3·维数) 选择一致逼近精度，证明未归一化实迹两侧阈值各向内移动 (b−a)/3 并保留 (b−a)/3 间隔；高效多项式构造、位复杂度和 PP 包含未形式化。"
+          "note": "给定逼近推出未归一化迹阈值分离。"
         }
       ],
       "rank": "C",
-      "target": "固定 v3 的数学结论：§3 的两条估计器定理（Thm 3.3：f 在谱区间 I 上被次数 d 多项式以 ε 一致逼近 ⇒ 2^{-n}tr[f(A)] 的 2ε-加性估计；Thm 3.5：k-local、Σ‖H_i‖₂≤1 时同一估计）、Cor 3.6/3.7 的四类谱和代入与 log det 相对精度、§4 的 DQC1 硬度（Thm 4.4/4.5）、§5 的 PP 包含与硬度（Thm 5.2/5.3），以及附录 A 的 Chebyshev ℓ¹ 系数界与 log、e^{-βx}、x^p、x^{-1} 的逼近（Lemma A.1–A.7、Observation A.5）。"
+      "target": "在稀疏访问与总相互作用强度受限的局域模型下，以高概率给出归一化谱和的 2ε 加性估计，证明函数逼近、相对误差推论及 DQC1、PP 归约。"
     },
     "resource": {
-      "boundary": "无 Lean 计数或预算声明。原文费用一律以 O* 渐近形式给出，除 T 的定义外没有精确样本/查询常数；即使 T 与 R_ω 的取整误差界（|R_ω − Qr_ω/‖p‖₁| ≤ 1/2）也未形式化。",
-      "rank": "D",
-      "target": "固定 v3 的计费账本：Algorithm 1 的样本数 T=⌈2‖p(A)‖₂²log(2/δ)/ε²⌉ 与每样本 O*(s^d) 的确定性幂枚举；Algorithm 2 的 T=⌈2max{1,‖A‖₁^{2d}}‖p‖₁²log(2/δ)/ε²⌉ 与每样本至多 d 步、每步 O*(s) 的随机游走（含行 1-范数与复符号的重要性权重）；§2.4 稀疏访问 oracle 的 poly(n) 查询时间；δ 取 2^{-poly(n)} 的放大口径；§5.1 GapP 机器的 2^q 位串枚举与 Q、R_ω 的多项式位长。"
+      "boundary": "已证 Algorithm 1 以 p(A) 代入时所需的对角实部均值和绝对值范围，以及局域情形控制 Algorithm 2 每步权重的行和上界。尚未构造独立样本、闭合 Hoeffding 取整、计入每样本 O*(s^d) 枚举或至多 d 步行走，也未核 GapP 位长。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SpectralSum26/MainResults/SpectralApproximation.lean",
+          "fqn": "Qatlib.Papers.SpectralSum26.MainResults.diagonal_mean_and_range",
+          "note": "p.13 的 T 由此范围平方决定，仍需独立乘积分布。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SpectralSum26/MainResults/SpectralApproximation.lean",
+          "fqn": "Qatlib.Papers.SpectralSum26.MainResults.interaction_row_sum_bound",
+          "note": "p.16 的行走权重上界输入。"
+        }
+      ],
+      "rank": "C",
+      "target": "按独立样本、每样本访问及行走步计费。设 B 分别为 ‖p(A)‖₂ 与 max(1,‖A‖₁^d)‖p‖₁，目标 T=⌈2B²log(2/δ)/ε²⌉。另核 GapP 位串与舍入预算。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

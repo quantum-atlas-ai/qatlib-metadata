@@ -99,6 +99,7 @@
       "aspects": [
         "math",
         "asymptotic",
+        "circuit",
         "resource"
       ],
       "id": "c010",
@@ -337,13 +338,47 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "模块只定义了 queryCostBound 这一复杂度表达式（poly log 以 (1+log x)^k 表示），并由 source_theorem41 以占位陈述引用；没有任何由算法推出的复杂度上界、下界、统一适用范围或最优性证明，T² 与 ‖U_in‖^{2N} 的来源（引理 4.3、定理 3.3 的 N 截断）亦未形式化。目标明确、表达式已录入，直接渐近结果未开始，故整维记 D+。",
-      "rank": "D+",
-      "target": "定理 4.1 的复杂度标度 (1/(G²ε))·sT²D²d²n⁴N³‖U_in‖^{2N}·poly log(aDdMnNsT/(Gε))（式 (4.2)，门复杂度多 log 因子）；§5 在最大值原理 ‖U_in‖∞≤γ（‖U_in‖≤√(n^d)γ）下的上界 (5.10) 与 ‖U_in‖=o(n^d) 时的 (5.12)，以及 N 与 T 无关、无 T 的指数开销；定理 5.1 关于 R≥√2 的指数 T 下界与最大值原理排除最坏情形；§3.4 的 R_D 与 R 网格加密比较（min C(λ)=O(d)、R=O(n^{d/2}) 而 R_D 有界）。"
+      "boundary": "有限标记集、酉制备并可受控调用反射时，附录 G.1 的单次估计误差界为 2π√(a(1−a))/M+π²/M²，成功率至少 8/π²，查询和制备访问次数关于 M 为线性。未在网格模型中推出 (G.1)、M 的精度选取和中位数放大，也未证明梯度与历史态的整体界或定理 5.1 下界。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/PreparedAmplitudeEstimation.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.prepared_ae_expanded_access_and_output",
+          "note": "M≥2、A 酉、有限标记集 S。给出受控标记的实际线路、计数、输出测量律与清零的标记位。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/PreparedAmplitudeEstimation.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.prepared_ae_bhmt_error_and_endpoints",
+          "note": "同一读出律以至少 8/π² 的概率满足 (G.2) 的首个误差界，另有端点保证。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/PreparedAmplitudeEstimation.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.prepared_ae_separate_access_counts",
+          "note": "同一访问序列有 M 次前向制备、M−1 次逆制备。宏门另计。"
+        }
+      ],
+      "rank": "C",
+      "target": "证明 (4.2) 的历史态查询和门复杂度、§5 随 T 与输入范数的上下界，以及 §6 的比值和梯度估计。定理 6.1 要求 O(ε⁻¹ log(1/δ)) 次制备及反射，定理 6.2 要求 O(Q log(1/δ)) 次查询，推论 6.3 复合为 O(Q log²(1/δ)/ε)。"
     },
     "circuit": {
-      "boundary": "该论文模块不自建线路模型，仅提供 QueryLedger、QCLRun、RatioEstimator 等抽象输出载体，没有门、寄存器、组合顺序或线路语义声明，线路层面直接成果未开始，故整维记 D。",
-      "rank": "D",
+      "boundary": "对有限基标签集 S，已证制备 A、受控标记 I−2P_S 和计数寄存器的振幅估计线路及输出分布。要求 A 为酉且有逆制备和受控反射访问。尚未把网格态与 D 的投影接入该接口，或实现历史态 QLSA、梯度傅里叶乘子与成功放大。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/PreparedAmplitudeEstimation.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.prepared_ae_expanded_access_and_output",
+          "note": "M≥2、A 酉、有限标记集 S。给出受控标记的实际线路、计数、输出测量律与清零的标记位。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/PreparedAmplitudeEstimation.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.prepared_ae_bhmt_error_and_endpoints",
+          "note": "同一读出律以至少 8/π² 的概率满足 (G.2) 的首个误差界，另有端点保证。"
+        }
+      ],
+      "rank": "C",
       "target": "历史态 QLSA 线路（式 (4.3)–(4.5)：前向 Euler 系统 L|Y⟩=|B⟩，m=⌈T/h⌉）、块编码/酉算子与测量块寄存器加振幅放大（引理 4.5）；定理 6.1 的 (I−2P) 反射与 A(ε/4) 采样；定理 6.2/推论 6.3 的 DFT 梯度线路：QFT 与逆 QFT、对角乘子 D_{j,θ}、控维寄存器及附加 O(d(log n)²) 门。"
     },
     "math": {
@@ -372,21 +407,33 @@
       "target": "论文的数学核心目标：引理 2.1 的 ℓ∞ 比较原理与最大值原理（γ1≤U_j(t)≤γ2、‖U(t)‖∞≤γ）；引理 3.1 的 Carleman 块范数界 ‖A_j^{j+M−1}‖₂、‖A_j^{j+M−1}‖∞ ≤ j|b| 与衰减 ‖e^{tA_j^j}‖₂ ≤ e^{jλ1t}（式 (3.4)–(3.5)）；定理 3.2/3.3 在 R<1 与 R_D<1 下的 ℓ2/ℓ∞ 截断误差界（式 (3.11)、(3.16)）；引理 4.3 的前向 Euler 全局误差、引理 4.4 的条件数 κ(L)≤2(m+1)、引理 4.5 的测量概率下界。"
     },
     "resource": {
-      "boundary": "唯一实质资源证据是推论 6.3 的两阶段计费乘法复合：corollary63_query_composition 证明 u≤A(1/ε)log(1/δ)、v≤BQ log(1/δ) 时 u·v≤ABQ log²(1/δ)/ε，只覆盖复合步骤本身，不含两阶段计数各自的推导；定理 4.1/6.1/6.3 的 ledger 界由占位陈述（零账本）满足，不作为资源证据；定理 6.2 的 O(Q log(1/δ)) 与 Q=4√d‖f‖(sup_{j,p}(‖∂^p_{x_j}f‖∞)^{1/p}+1)/‖∇f‖ 未声明，故整维记 C-。",
+      "boundary": "已证振幅估计一次运行使用 M−1 次受控标记、M 次 A 和 M−1 次 A†，并有抽象门计数。另有假设两阶段预算后的标量乘法界。尚缺受控访问与原预言机单位的转换、取中位数重复、梯度和 QLSA 的执行计数与基本门分解。",
       "covered_by": [
         {
-          "coverage": "equivalent",
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/PreparedAmplitudeEstimation.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.prepared_ae_expanded_access_and_output",
+          "note": "M≥2、A 酉、有限标记集 S。给出受控标记的实际线路、计数、输出测量律与清零的标记位。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/PreparedAmplitudeEstimation.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.prepared_ae_separate_access_counts",
+          "note": "同一访问序列有 M 次前向制备、M−1 次逆制备。宏门另计。"
+        },
+        {
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/ReactDiffuse22/MainResults/Source/Corollary63.lean",
           "fqn": "Qatlib.Papers.ReactDiffuse22.MainResults.Source.corollary63_query_composition",
-          "note": "(A B Q eps delta u v : ℝ)，0≤A、0≤B、0≤Q、0<eps、0<delta≤1、0≤u、0≤v，u ≤ A*(1/eps)*log(1/delta) 且 v ≤ B*Q*log(1/delta) ⇒ u*v ≤ A*B*Q*log(1/delta)^2/eps，即推论 6.3 复合步骤。"
+          "note": "仅证两个非负实数预算的条件乘法不等式，不能推出两阶段实际账本。"
         }
       ],
-      "rank": "C-",
+      "rank": "C",
       "target": "按原文计费：定理 4.1 对 O_{F1}、O_{F_M}、O_x 的查询数 (4.2) 与门计数（多 log 因子）；定理 6.1 用 A(ε/4) 与 (I−2P) 各 O((1/ε)log(1/δ)) 次；定理 6.2 用 A(ε/Q)、O_D 各 O(Q log(1/δ)) 次并附加 O(d(log n)²) 门；推论 6.3 的 O(Q log²(1/δ)/ε) 查询复合与 O(d(log n)² log(1/δ)/ε) 门。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -928,6 +975,27 @@
       "claims": [],
       "fqn": "Qatlib.Papers.ReactDiffuse22.MainResults.opNorm2_nonneg",
       "supplemental": "s005"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.prepared_ae_expanded_access_and_output",
+      "note": "M≥2、A 酉、有限标记集 S。给出受控标记的实际线路、计数、输出测量律与清零的标记位。"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.prepared_ae_bhmt_error_and_endpoints",
+      "note": "同一读出律以至少 8/π² 的概率满足 (G.2) 的首个误差界，另有端点保证。"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.prepared_ae_separate_access_counts",
+      "note": "同一访问序列有 M 次前向制备、M−1 次逆制备。宏门另计。"
     }
   ],
   "title": "Efficient quantum algorithm for nonlinear reaction-diffusion equations and energy estimation",

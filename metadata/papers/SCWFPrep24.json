@@ -42,7 +42,8 @@
     {
       "aspects": [
         "math",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c005",
       "locator": "Section III.A, Equation (9), p6",
@@ -58,6 +59,7 @@
     },
     {
       "aspects": [
+        "asymptotic",
         "circuit",
         "resource"
       ],
@@ -123,13 +125,59 @@
       "target": "VQA 优化拟设的门数随量子比特数 n 线性增长、相对一般酉态制备 O(4^n) 指数门数的渐近优势；以及训练时间 O(n2^{n+1}N_gN_i) 的指数复杂度陈述。"
     },
     "circuit": {
-      "boundary": "拟设线路是论文核心构造，但没有声明构造或验证该制备线路；库中的 circuit 证据只覆盖测量读出/物理轨迹（清除、Bell 测试、捕获门计数等）的实现，未覆盖参数化受控旋转拟设及其表达能力。",
-      "rank": "D",
-      "target": "变分拟设线路：Hadamard 层加参数化受控旋转门（Fig. 2 的四量子比特结构），从 |0>^n 制备 SCWF 态并由 VQA 优化线路参数。"
+      "boundary": "已有零态经 Hadamard 层得到均匀地址、地址和分量解码、振幅对应及单分量矩阵在物理线上的作用。缺按位选择正负控制并迭代各组的语义，未证图 2 全词保持逐点归一。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localHadamard_actual_implementation",
+          "note": "仅初始 n−1 根地址线的均匀制备。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpinorSampling/NativeRecords/NativeBornBridge.lean",
+          "fqn": "Qatlib.Concepts.SpinorSampling.NativeRecords.NativeBridge.spin_decode_encode",
+          "note": "用 dr+1 线实现网格和分量标签的可逆编码。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpinorSampling/NativeRecords/NativeBornBridge.lean",
+          "fqn": "Qatlib.Concepts.SpinorSampling.NativeRecords.NativeBridge.encode_spin_amplitude_apply",
+          "note": "给定旋量的编码振幅。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpinorSampling/NativeRecords/NativeBornBridge.lean",
+          "fqn": "Qatlib.Concepts.SpinorSampling.NativeRecords.NativeBridge.narrow_spin_matrix_transport",
+          "note": "作用在分量位的矩阵语义，未加地址控制。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SCWFPrep24/Encoding/OriginalScope.lean",
+          "fqn": "Qatlib.Papers.SCWFPrep24.Encoding.uniform_spinor_encoding"
+        }
+      ],
+      "rank": "C",
+      "target": "从零态准备均匀地址，按地址位正负控制分量位的参数旋转，并保持式 (9) 逐点归一的编码。"
     },
     "math": {
-      "boundary": "库证明由有限个振幅与实际相位导数给出的式 (2) 电流，以及式 (13) 的振幅归一和速度符号：按原文式 (2)，印刷的式 (13) 产生负正弦，将两分量共轭后得到目标正弦。独立的公开库扩展给出 uniform_spinor_encoding 与离散损失/读出模型。变分优化的收敛与正确性、制备复杂度和数值表仍待验证。",
+      "boundary": "对单位旋量给出归一编码，证明相位导数的电流公式、正弦例的归一和符号修正。还没有从原变分线路及其训练推出一般速度场误差或重现表 I 数值。",
       "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpinorSampling/Model/BornCurrentRecords.lean",
+          "fqn": "Qatlib.Concepts.SpinorSampling.Model.supplied_spin_state_normalized"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SCWFPrep24/Encoding/OriginalScope.lean",
+          "fqn": "Qatlib.Papers.SCWFPrep24.Encoding.uniform_spinor_encoding"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SCWFPrep24/Numerics/SinusoidalWave.lean",
+          "fqn": "Qatlib.Papers.SCWFPrep24.phase_current_eq"
+        },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/SCWFPrep24/Numerics/SinusoidalWave.lean",
@@ -138,31 +186,81 @@
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/SCWFPrep24/Encoding/OriginalScope.lean",
-          "fqn": "Qatlib.Papers.SCWFPrep24.Encoding.uniform_spinor_encoding"
+          "file": "Qatlib/Papers/SCWFPrep24/Numerics/SinusoidalWave.lean",
+          "fqn": "Qatlib.Papers.SCWFPrep24.conjugate_wave_current"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SCWFPrep24/Numerics/SinusoidalWave.lean",
+          "fqn": "Qatlib.Papers.SCWFPrep24.sinusoidal_wave_normalized"
         }
       ],
-      "rank": "C-",
-      "target": "式 (1)–(2) 的逐点归一与速度关系、§IV.A 的一维解析正弦例，以及离散 SCWF 编码与变分损失的状态制备目标。"
+      "rank": "C",
+      "target": "逐点归一和速度场、网格编码、离散损失及一维解析例子。"
     },
     "resource": {
-      "boundary": "独立估计扩展证明了副本率下界（original_all_confidence_lower：N≥256 时每个置信度下的全物理副本下界），属于采样/副本资源分析；该扩展与论文所述线性门数账单无绑定，门数资源本身未形式化。论文门数资源的直接证明尚未建立。",
+      "boundary": "对二进制网格证明位置数 2^(dr) 及 dr+1 线布局的可逆解码，独立的 Hadamard 层有 dr 个门。未由旋转词得出 2(n−1)N_g 或稠密更新操作数。",
       "covered_by": [
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/SCWFPrep24/Estimation/Confidence/OriginalLower.lean",
-          "fqn": "Qatlib.Papers.SCWFPrep24.Estimation.Confidence.OriginalReadout.original_all_confidence_lower"
+          "file": "Qatlib/Concepts/SpinorSampling/Matching/NativeHighConfidence.lean",
+          "fqn": "Qatlib.Concepts.SpinorSampling.Matching.Matched.grid_cardinality",
+          "note": "N=2^r 时地址空间大小。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpinorSampling/NativeRecords/NativeBornBridge.lean",
+          "fqn": "Qatlib.Concepts.SpinorSampling.NativeRecords.NativeBridge.spin_decode_encode",
+          "note": "用 dr+1 线实现网格和分量标签的可逆编码。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localHadamard_actual_implementation",
+          "note": "仅初始 n−1 根地址线的均匀制备。"
         }
       ],
-      "rank": "D+",
-      "target": "资源账单：n 个量子比特、2^(n-1)=N^d 个网格点、随 n 线性增长的门数；测量端估计损失所需的态副本/采样数。"
+      "rank": "C",
+      "target": "以 n−1 位编码 N^d 个位置、一位编码分量。另计每组 2(n−1) 个受控旋转、N_g 组总数和训练中的稠密更新。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "式 (13) 两个振幅平方之和为 1。相位斜率分别为 +1、−1，电流等于两振幅平方之差。公开定理分别给出原式和共轭后的电流。",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c011"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/SCWFPrep24/Numerics/SinusoidalWave.lean",
+          "fqn": "Qatlib.Papers.SCWFPrep24.printed_wave_current"
+        },
+        {
+          "file": "Qatlib/Papers/SCWFPrep24/Numerics/SinusoidalWave.lean",
+          "fqn": "Qatlib.Papers.SCWFPrep24.conjugate_wave_current"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2406.04652v1#page=10"
+        ],
+        "locator": "PDF pp. 3, 9–10, Eqs. (2), (13) and Table I, case 1"
+      },
+      "summary": "按式 (2) 且 ℏ=1，式 (13) 印刷相位得到 −sin x。两分量取共轭后得到目标 sin x。"
+    }
+  ],
   "id": "SCWFPrep24",
   "relations": [
     {
@@ -5484,6 +5582,41 @@
         "c011"
       ],
       "fqn": "Qatlib.Papers.SCWFPrep24.sinusoidal_wave_normalized"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.SpinorSampling.Matching.Matched.grid_cardinality",
+      "note": "N=2^r 时地址空间大小。"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.SpinorSampling.NativeRecords.NativeBridge.spin_decode_encode",
+      "note": "用 dr+1 线实现网格和分量标签的可逆编码。"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.SpinorSampling.NativeRecords.NativeBridge.encode_spin_amplitude_apply",
+      "note": "给定旋量的编码振幅。"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localHadamard_actual_implementation",
+      "note": "仅初始 n−1 根地址线的均匀制备。"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.SpinorSampling.NativeRecords.NativeBridge.narrow_spin_matrix_transport",
+      "note": "作用在分量位的矩阵语义，未加地址控制。"
     }
   ],
   "title": "Quantum state preparation for a velocity field based on the spherical Clebsch wave function",

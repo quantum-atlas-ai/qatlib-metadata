@@ -43,6 +43,7 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c005",
@@ -71,27 +72,63 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Keep the design degree and base code dimensions fixed.",
-      "rank": "D",
-      "target": "Verify the constant-rate, distance, low-density and linear runtime family statement."
+      "boundary": "二元贪心执行的成功翻转次数至多为初始综合征重量，扫描测试次数至多为燃料与候选表长度之积，给出了分析算法 2 与改进算法 3 所需的循环界。尚缺固定 Δ 和局部维数下的队列更新、初始化与对偶转换的总时间界。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/CssGreedyDecode/SyndromeGreedy/SyndromeCompleteGreedy.lean",
+          "fqn": "Qatlib.Concepts.CssGreedyDecode.SyndromeGreedy.greedyDecode_flip_budget"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/CssGreedyDecode/SyndromeGreedy/QuantumLDPCDecoding.lean",
+          "fqn": "Qatlib.Concepts.CssGreedyDecode.SyndromeGreedy.greedyDecode_checks"
+        }
+      ],
+      "rank": "C",
+      "target": "证明定理 1.1 及 §4 在固定局部参数下的线性时间译码，区分算法 2 的逐轮扫描和算法 3 的局部更新。"
     },
     "circuit": {
       "rank": "not_applicable",
       "reason": "The article specifies classical decoding from ideal syndromes and gives no ordered quantum extraction circuit."
     },
     "math": {
-      "boundary": "Use small-set neighborhood and ideal syndrome assumptions.",
-      "rank": "D",
-      "target": "Verify the chain complex, robustness and the two finite decoder contracts."
+      "boundary": "对二元矩阵和有限翻转表，已证累积修正的综合征恒等式及燃料不少于初始综合征重量时的终止性质。取 H=δ¹，枚举支撑在各 E(v) 上的翻转，按表首选下降步对应算法 2 的一种选择。尚缺该局部表的完备性、扩展与鲁棒性、小误差下的同陪集恢复和定理 4.2 的对偶转换。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/CssGreedyDecode/SyndromeGreedy/QuantumLDPCDecoding.lean",
+          "fqn": "Qatlib.Concepts.CssGreedyDecode.SyndromeGreedy.greedyDecode_syndrome"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/CssGreedyDecode/SyndromeGreedy/QuantumLDPCDecoding.lean",
+          "fqn": "Qatlib.Concepts.CssGreedyDecode.SyndromeGreedy.greedyDecode_terminal"
+        }
+      ],
+      "rank": "C",
+      "target": "验证四重 Cayley 复形、CSS 参数与局部鲁棒性，证明定理 4.1–4.2 在指定线性半径内纠正两类错误。"
     },
     "resource": {
-      "boundary": "Use the same candidate queue and encoding choices as the correctness argument.",
-      "rank": "D",
-      "target": "Count local update regions and the actual decoder work on fixed-weight checks."
+      "boundary": "已按执行记录计数，末态综合征重量加成功翻转数不超过初始重量，候选测试数不超过 fuel × moves.length。逐轮重扫尚未换成算法 3 的队列操作，仍缺每次至多重查 (Δ+1)² 个邻点和局部赋值测试开销。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/CssGreedyDecode/SyndromeGreedy/SyndromeCompleteGreedy.lean",
+          "fqn": "Qatlib.Concepts.CssGreedyDecode.SyndromeGreedy.greedyDecode_flip_budget"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/CssGreedyDecode/SyndromeGreedy/QuantumLDPCDecoding.lean",
+          "fqn": "Qatlib.Concepts.CssGreedyDecode.SyndromeGreedy.greedyDecode_checks"
+        }
+      ],
+      "rank": "C",
+      "target": "按 §4.1 的翻转、候选测试、邻域重查和初始化工作量计费，并计入 §4.2 的转换。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1145/3564246.3585101",
@@ -357,7 +394,36 @@
   },
   "summary": "Problem. Good quantum LDPC codes (constant rate, constant relative distance, bounded check and qubit degree) were known to exist, but the known constructions came without efficient decoders, and earlier linear-time decoders corrected only a sublinear number of errors; the paper asks whether asymptotic goodness and linear-time decoding can coexist. Construction. A three-term chain over F_2 indexed by the vertices (X-checks), edges (qubits) and square faces (Z-checks) of a fourfold cover of a left-right Cayley complex over a finite group G with generating sets A and B of size Delta. The two boundary maps are assembled from a pair of constant-size random linear base codes C_A, C_B: F_2^m -> F_2^Delta that encode rows and columns locally; each map has at most 4 Delta nonzeros per row and column, and the resulting CSS code keeps a rate bounded below by a constant depending on the base-code dimensions, attaining any prescribed r in (0, 1/2). Analysis. Two ingredients. Expansion: spectral expansion of the Cayley graphs together with tensor robustness of the base-code pair yields co-expansion of the complex, its transfer to expansion, and hence linear systolic and cosystolic distance. Robustness: a Gilbert-Varshamov-type counting argument, organized by matrix rank, shows that two independent random constant-rate codes are Theta(n)-robust with high probability at the optimal scale and simultaneously with their duals, improving the n^{1/2+epsilon} robustness used in earlier work. Decoder. A small-set-flip co-decoder flips locally minimal sets so that syndrome weight strictly decreases while a small initial error stays small; a queue that retains only affected flippable neighborhoods makes the implementation linear time. A source transformation (vertex-local guesses followed by correction of the inconsistencies between them) turns the linear-time co-decoder for the dual base-code pair into a linear-time decoder for the code itself, combining boundary and coboundary recovery. Result. Theorem 1.1: for every r in (0, 1/2) there are constants delta > 0 and w, and an explicit infinite family of quantum LDPC codes of maximum check weight w, rate r and relative distance delta, equipped with a linear-time decoder that corrects a linear number of errors. Scope. The treatment is classical and syndromic: decoding assumes ideal syndromes, no circuit-level noise model or ordered quantum extraction circuit is given, and all statements are asymptotic in the block length with fixed degree and fixed base-code dimensions.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.CssGreedyDecode.SyndromeGreedy.greedyDecode_syndrome",
+      "note": "算法 2 的二元下降循环。候选表须枚举各顶点局部翻转，尚无算法 3 的动态队列。"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.CssGreedyDecode.SyndromeGreedy.greedyDecode_terminal",
+      "note": "算法 2 的二元下降循环。候选表须枚举各顶点局部翻转，尚无算法 3 的动态队列。"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.CssGreedyDecode.SyndromeGreedy.greedyDecode_flip_budget",
+      "note": "算法 2 的二元下降循环。候选表须枚举各顶点局部翻转，尚无算法 3 的动态队列。"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Concepts.CssGreedyDecode.SyndromeGreedy.greedyDecode_checks",
+      "note": "算法 2 的二元下降循环。候选表须枚举各顶点局部翻转，尚无算法 3 的动态队列。"
+    }
+  ],
   "title": "Good Quantum LDPC Codes with Linear Time Decoders",
   "venue": "ACM STOC 2023",
   "year": "2022"

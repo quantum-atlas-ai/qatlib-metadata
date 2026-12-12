@@ -157,9 +157,16 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "本库没有复杂度陈述：lemma10_fourier_truncation 只给截断误差随 n 的指数衰减（精度方向），未连接任何费用函数；没有 d、δ、η 的函数形式，也没有 Õ 记号或“概率 ≥2/3 下的代价”这类复杂度目标编码。",
-      "rank": "D",
-      "target": "以维数 d 与精度 δ 为规模变量：Theorem 7 的 Õ(d³/δ²) 级 O_f 查询与 Õ(d³/δ²·(d+log^{2.5}(d/δ²))) 级 1-/2-qubit 门（式 (4.17)–(4.18)，其中 ‖V‖_{∞,1}=O(d³/δ²) 见 (4.15)）；Theorem 4 以 ‖V‖_{∞,1}、L、z、η 参数化的模拟代价；Lemma 10 的截断频率 n 与误差 2r^{n/2+1} 的精度关系；Õ 抑制 d 与 1/δ 的多对数因子。"
+      "boundary": "仅在单边 Fourier 展开、给定 |cₖ(t)|≤rᵏ、0≤r<1/2 时证误差 ≤2r^(⌊n/2⌋+1)。这给出附录 A 反解截断维数的关键输入。未证解析初值产生该衰减、整数 n(η) 的阶、代入模拟费用及势范数与 Lipschitz 参数的规模界。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/NonconvexSep23/MainResults/AnalyticBounds.lean",
+          "fqn": "Qatlib.Papers.NonconvexSep23.MainResults.lemma10_fourier_truncation"
+        }
+      ],
+      "rank": "C-",
+      "target": "伪谱模拟取 n=O(log(1/η)) 并代入模拟费用，推得函数值查询 Õ(d³/δ²) 和另加基本门 Õ(d⁴/δ²)。"
     },
     "circuit": {
       "boundary": "本库只有算子级 AdiabaticFamily（H、φ、U、Ua、P 与式 (2.13) 的交错关系，AnalyticBounds.lean）；无 oracle 线路、无含时模拟子程序、无测量与读出语义，也未形式化 ∂_t 与 H(t) 的复合顺序。",
@@ -167,50 +174,40 @@
       "target": "Algorithm 1 的线路：制备 H(0) 的基态、按 H(t)=λ(t)^{-1}(−½∇²)+λ(t)F_U 做含时模拟（以 O_f 与 1-/2-qubit 门实现，见 Theorem 4 的伪谱/相互作用绘景算法）、以位置正交分量测量并返回 x；oracle 接口为式 (1.3)–(1.4) 的相干求值 O_f:|x⟩⊗|0⟩ ↦ |x⟩⊗|f(x)⟩。"
     },
     "math": {
-      "boundary": "已证：Lemma 14 完整；Lemma 10 在给定系数衰减 hcoef 与两条 Fourier 展开等式下完整，(A.2)–(A.6) 的解析性→系数衰减由 hcoef 承担；Lemma 5 在给定绝热估计 hAdiab（原文引自 [16] 的式 (3.14)）下给出全局相位与范数界，原文 (3.9)–(3.13) 的 θ 估计与 gapped 条件未形式化；Proposition 6 在逐坐标界与张量望远镜不等式假设下完成 d 重求和，张量积希尔伯特空间结构未形式化；Lemma 9 只证 φ(s) 的值域；AdiabaticFamily 的算子级辅助事实（P_apply、Ua_norm、intertwine、phi_unit、intertwine_ground 等）完整。未证：Schrödinger 动力学与绝热定理本身、Lemma 8 的次高斯基态、Lemma 11/12、式 (4.10)–(4.14) 的端到端概率装配、初态制备与 landscape 事实。",
+      "boundary": "已证单位态有界可观测量扰动、给定绝热误差下的相位对齐、假定逐坐标误差和张量望远镜界后的 d 倍估计、给定系数衰减的截断尾界。谱隙到跟踪误差、基态次高斯尾和位置测量成功事件仍未闭合。",
       "covered_by": [
         {
-          "coverage": "full",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/NonconvexSep23/MainResults/AnalyticBounds.lean",
-          "fqn": "Qatlib.Papers.NonconvexSep23.MainResults.lemma14_observable_perturbation",
-          "note": "完整证明 (C.1)–(C.2)：两个单位向量在 ‖O‖≤1 下的期望差 ≤2δ。"
+          "fqn": "Qatlib.Papers.NonconvexSep23.MainResults.lemma14_observable_perturbation"
         },
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/NonconvexSep23/MainResults/AnalyticBounds.lean",
-          "fqn": "Qatlib.Papers.NonconvexSep23.MainResults.lemma10_fourier_truncation",
-          "note": "证明 (A.1) 的截断误差 2r^{n/2+1}；系数衰减 hcoef 作为假设，未由解析性推出。"
+          "fqn": "Qatlib.Papers.NonconvexSep23.MainResults.lemma5_adiabatic_tracking"
         },
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/NonconvexSep23/MainResults/AnalyticBounds.lean",
-          "fqn": "Qatlib.Papers.NonconvexSep23.MainResults.lemma5_adiabatic_tracking",
-          "note": "由绝热估计假设推出全局相位 (3.8) 与界 (3.7)。"
+          "fqn": "Qatlib.Papers.NonconvexSep23.MainResults.proposition6_adiabatic_tracking_highdim"
         },
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/NonconvexSep23/MainResults/AnalyticBounds.lean",
-          "fqn": "Qatlib.Papers.NonconvexSep23.MainResults.proposition6_adiabatic_tracking_highdim",
-          "note": "在逐坐标界与范数求和假设下完成 d 维汇总，得到 εθdt。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/NonconvexSep23/MainResults/AnalyticBounds.lean",
-          "fqn": "Qatlib.Papers.NonconvexSep23.MainResults.lemma9_effective_potential_range",
-          "note": "仅形式化 φ(s)∈[1/λ_f²,λ_f²] 的值域部分。"
+          "fqn": "Qatlib.Papers.NonconvexSep23.MainResults.lemma10_fourier_truncation"
         }
       ],
-      "rank": "C+",
-      "target": "Theorem 7 的端到端正确性：对 f∈C(w,d) 与充分小 δ>0，取 λ_f=β(2d+6log3)/δ²、ε=1/(18dθ log λ_f)、η=1/18，Algorithm 1 以概率 ≥2/3 输出满足 ‖x−x*‖≤δ 的解；中间结果为 Lemma 5（‖ψ^ε(t)−φ̃(t)‖≤εθt）、Proposition 6（≤εθdt）、Lemma 8（基态次高斯尾）、Lemma 9（φ(s)∈[1/λ_f²,λ_f²]）、Lemma 10（截断误差 ≤2r^{n/2+1}）、Lemma 14（可观测量扰动 ≤2δ），以及 2^d 个局部极小与唯一全局极小的 landscape 事实。"
+      "rank": "C",
+      "target": "对给定良构非对称双阱和 f∈C(w,d)，在充分小 δ 下取 λ_f=β(2d+6 log 3)/δ²、ε=1/(18dθ log λ_f)、η=1/18，由 Algorithm 1 以至少 2/3 的概率输出 δ 邻域内的解。"
     },
     "resource": {
-      "boundary": "无任何计数或预算定理；geometric_tail_bound 与 lemma10_fourier_truncation 只提供误差项，不构成查询/门费用；oracle 内部实现（O_inv、O_norm）亦未形式化。",
+      "boundary": "只有截断误差界。未给出 O_f 求值、伪谱步骤或初态制备的调用次数，也未把 Thm. 4 的势积分、Lipschitz 常数和精度代入门数。注意 (4.17)–(4.18) 的对数自变量与 Thm. 7 印刷式有差异。",
       "rank": "D",
-      "target": "计费单位为 O_f 查询次数与 1-/2-qubit 基本门数：Theorem 7 的查询 O(d³/δ²·log²(d²/δ²)/loglog(d²/δ²)) 与门 O(d³/δ²·(d+log^{2.5}(d/δ²))·log²(d²/δ²)/loglog(d²/δ²))（式 (4.17)–(4.18)）；Theorem 4 的查询 O(‖V‖_{∞,1}·log(‖V‖_{∞,1}/η)/loglog(‖V‖_{∞,1}/η)) 与门 O(‖V‖_{∞,1}(poly(z)+log^{2.5}(L‖V‖_{∞,1}/η)+d·loglog(1/η))·log(‖V‖_{∞,1}/η)/loglog(‖V‖_{∞,1}/η))；初态制备 O(1/d) 查询与 O(d) 门。"
+      "target": "按 O_f 求值次数及另加单、双比特门计费。令 R(x)=log²(x)/log log(x)，Thm. 7 报 O((d³/δ²)R(d²/δ²)) 次查询及 O((d³/δ²)(d+log^2.5(d/δ²))R(d²/δ²)) 个门，另核 §4.2 初态制备和 Thm. 4 的势依赖项。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

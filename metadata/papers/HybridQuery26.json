@@ -48,8 +48,8 @@
       ],
       "id": "c004",
       "kind": "corollary",
-      "locator": "Corollary 3 (Hybrid query complexity of distinguishing distributions given by purified access)",
-      "statement": "Corollary 3 (Hybrid query complexity of distinguishing distributions given by purified access). Let r, s ∈ ∆k\nbe discrete probability distributions given via purified access\n                                                             P as follows:       Up is an unknown unitary corresponding\n                                                                      √\nto a uniformly random p ∈ {r, s} such that Up |0̄⟩ =            i∈[k]   p i |i⟩ |ψi ⟩. With controlled access to Up , the\n\n\n\n\n                                                           2\n\nhybrid\n  \u0010    query \u0011complexity of distinguishing the cases Up = Ur and Up = Us with success probability at lest 23 is\ne 1 + 12 , where dH is the Hellinger distance of the distributions\nΘ   dH   qdH\n\n                                                        sX √               √ \u00012\n                                                                      ri − si\n                                         dH (r, s) :=                           .                                   (1)"
+      "locator": "PDF pp. 2–3, Corollary 3, Eq. (1) and proof",
+      "statement": "For purified access to one of two specified distributions with Hellinger distance d_H, distinguishing them with success at least 2/3 has hybrid query complexity Θ̃(1/d_H + 1/(q d_H²)). The upper bound may lose a logarithmic factor in general and is tight for constant alphabet size."
     },
     {
       "aspects": [
@@ -73,7 +73,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c008",
       "kind": "lemma",
@@ -130,7 +131,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c017",
       "kind": "lemma",
@@ -158,7 +160,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已证下界侧的常数形式：1/(3 eps)、1/(9 q eps^2) 及其合并 1/12(1/eps+1/(q eps^2))，N/(72 q) 与 1/84(sqrt(N)+N/q)，以及带 workspace 的搜索版本。缺上界侧（Corollary 4/5 的算法与重复次数）、Corollary 1-3 的精确规模函数（含 d_H 与 p(1-p) 参数化）、Theorem 3 的 mn/q 项，也没有以「存在常数 C，对所有规模」形式表述的渐近陈述。",
+      "boundary": "在进度、预算与无限制查询下界等前提下，已有二分类和搜索两项下界的常数合并。带工作区搜索仍假设 N/9 ≤ 8qL。未接一般自适应历史、AND–OR 的 mn/q 项、幅度和 Hellinger 参数化及相应上界算法。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.HybridQuery26.QueryModel.classification_query_lower_bound"
@@ -183,13 +185,26 @@
         }
       ],
       "rank": "C",
-      "target": "核对四条紧界与 Corollary 1-3 的 Theta 规模函数：Theta(1/eps + 1/(q eps^2))、Theta(sqrt(p(1-p))/eps + p(1-p)/(q eps^2))、Theta(sqrt(N) + N/q)、Theta(sqrt(mn) + mn/q)、Theta((1/d_H)(1 + 1/(q d_H^2)))。"
+      "target": "在每个量子子程序最多 q 次查询的模型下，核对二分类下界，相位与幅度估计、搜索和 AND–OR 的两项紧界，以及纯化访问分布区分的 Θ̃(1/d_H + 1/(q d_H²)) 查询复杂度。"
     },
     "circuit": {
-      "boundary": "原文给出了明确的门序列与查询映射，但 Lean 侧只有抽象的 Circuit/Run/QueryCount 语义（用于 Lemma 2 与 workspace 搜索界），没有对应的指令、寄存器过程、控制结构或组合顺序，也没有 §2 的自适应 transcript 树，故本维暂无覆盖证据。",
-      "covered_by": [],
-      "rank": "D",
-      "target": "核对 Algorithm 1 的门词（Z_M 上的多相位门、逆 Fourier、最短区间后处理）、Corollary 4 的 |psi(phi)> 制备、Corollary 5 的 Grover 迭代与受控 U^dagger (Z tensor I) U、式(5) 的噪声查询映射 N_{rho,x}，以及 §2 的有限自适应 transcript 树。"
+      "boundary": "对同一有限酉查询词，已从查询计数和预言机距离控制真实输出态差及计算基 Born 记录的单块进度。尚未实现一般受控和逆调用的归约、自适应树的测量转移、噪声标记与重启，以及相位和幅度估计的具体门词。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/HybridQuery26/QueryModel/UnitaryDistance.lean",
+          "fqn": "Qatlib.Papers.HybridQuery26.QueryModel.lemma2_state_distance",
+          "note": "对同一合法有限酉查询词及归一化输入，在查询数 ≤ r、预言机距离 ≤ ε 下比较两次实际运行，末态距离 ≤ rε。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/HybridQuery26/QueryModel/UnitaryDistance.lean",
+          "fqn": "Qatlib.Papers.HybridQuery26.QueryModel.hybrid_block_progress_le",
+          "note": "对同一查询词的计算基 Born 记录，给定先验 a∈[0,1] 与距离上界，条件进度增量 ≤ (rε)²。"
+        }
+      ],
+      "rank": "C-",
+      "target": "验证混合树节点的量子调用、测量与经典转移、式 (5) 的噪声查询，以及 Algorithm 1 和推论 4–5 的制备、逆 Fourier 与受控迭代。"
     },
     "math": {
       "boundary": "已证：势的非负/对称/自零与 1-M 恒等式、TV^2 <= M、bounded error => M >= 1/9、Lemma 1 在计算基 Born 分布下的不等式（one_block_progress_le、hybrid_block_progress_le）、Lemma 2 的电路级状态距离，以及 Theorem 1/2 的算术链，包括二项合并 1/12(1/eps+1/(q eps^2)) 与 1/84(sqrt(N)+N/q)。未证：从混合算法 transcript 树到 hstep/hdone 的装配、按 history 的 (p_h+q_h)/2 加权平均、输出 TV 到 transcript TV 的传递、§5 的噪声 oracle N_{rho,x} 与 Lemma 3-6、Theorem 3 的 AND-OR 论证、Lemma 7 的协方差界，以及 Corollary 1-5 的协议陈述。",
@@ -219,7 +234,7 @@
           "fqn": "Qatlib.Papers.HybridQuery26.QueryModel.workspace_search_two_term_lower_bound"
         }
       ],
-      "rank": "C+",
+      "rank": "C",
       "target": "核对 §3 的 transcript chi-squared 势框架（式(2)）、Lemma 1 的单块进度不等式、Lemma 2 的状态距离，以及 §4 Theorem 1/2 与 §5 Lemma 3-6、Theorem 3 的势论证。"
     },
     "resource": {
@@ -246,7 +261,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

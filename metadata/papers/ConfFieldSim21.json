@@ -8,10 +8,11 @@
   "claims": [
     {
       "aspects": [
-        "math"
+        "math",
+        "resource"
       ],
       "id": "c006",
-      "locator": "Finite lattice/Jordan–Wigner representation",
+      "locator": "PDF pp.4–5, (1)–(2) and the staggered Jordan–Wigner construction, p.7 register count",
       "statement": "At scaleN the lattice has n=2^(N+1) sites and2 fermionic components per site, giving finite Fock dimension2^(2n), represented on2n qubits by the stated Jordan–Wigner map after interleaving one component and the adjoint of the other. Periodic/antiperiodic spin and fermion choices induce a parity-dependent boundary term; it cannot be dropped outside the specified parity sector."
     },
     {
@@ -108,16 +109,23 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No complexity, schedule or gate-count statement exists in Lean; only a single eigenvalue identity is present. The paper's own figures are not mutually reconciled (delta^-1 total complexity vs (nt)^{1+o(1)} gates for delta/2 simulation error vs the generic delta^-2 log(1/eta) sampling cost), and N(delta,T) is asserted non-constructively from [48]. A formal target (e.g. gate count of a Trotterised hop as a function of n, t, delta) still has to be pinned.",
+      "boundary": "The finite CAR and hopping identities give no gate-count schedule. The fixed-localization discretization error alone does not establish the cost of state preparation, simulation and statistical readout at the requested accuracy.",
       "covered_by": [],
       "rank": "D",
-      "target": "Cost of computing one correlation function to absolute accuracy delta: the abstract states total complexity scaling as delta^-1, the simulation step e^{-is(L_k^(N)+Lbar_k^(N))} needs (nt)^{1+o(1)} gates to push the unitary error below delta/2, and the discretisation error falls as 1/n^2 in n=2^(N+1) sites for fixed localisation scale M<N."
+      "target": "Relate the gate complexity of regulated conformal evolution and correlation-function estimation to lattice size n, evolution time and target error δ, including the stated (nt)^(1+o(1)) simulation estimate and δ^(-1) headline."
     },
     "circuit": {
-      "boundary": "No gate word, register pair, controlled-unitary or postselection semantics exist in Lean, and the Fourier matrix is not defined as a circuit object. The paper's claim that a constant number of field insertions suffices with high probability has no uniform positive lower bound when the field annihilates the prepared state (recorded as claim c012).",
-      "covered_by": [],
-      "rank": "D",
-      "target": "The circuit of pp. 12-14: prepare |Omega_N> = U_FT U_B (x)_{k in Gamma_{N+1}} |<-arrow> (Eq. 12); insert momentum-local fields with an ancilla |+>, applying V = U_FT sigma^x ... (sigma^z (x) |0><0| - (-1)^j i sigma^y (x) |1><1|) U_FT^dagger and postselecting sigma^x=+1 (Eq. 13); evolve by e^{-is(L_k^(N)+Lbar_k^(N))} via Suzuki-Trotter; read out with phase estimation on r ancillas."
+      "boundary": "For any two finite unitary branches, the one-ancilla preparation, controlled choice and inverse preparation give the success amplitude (U_a+U_b)ψ/2 at κ=1. The specific Fourier-conjugated Pauli branches, their identification with the field, state-dependent success, preparation, evolution and readout remain to be connected.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/HamLCUSim12/Multiproduct/Lemma2FiberCorrectedHami.lean",
+          "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.lemma2FiberCorrected",
+          "note": "At κ=1 the preparation column is |+⟩ and the false output after inverse preparation realizes projection onto |+⟩. The source-specific branches have not been instantiated."
+        }
+      ],
+      "rank": "C",
+      "target": "Implement the Fourier and Bogoliubov preparation, controlled field insertion and postselection, conformal evolution and phase-estimation readout on pp.12–14."
     },
     "math": {
       "boundary": "Lean contains the finite CAR realisation for the staggered Pauli-word fields and the plane-wave eigenrelation of the hopping. Not formalised: the two-component staggered Hamiltonian and its parity boundary term, the Bogoliubov factor producing D_0^(N), the ground-state preparation, the Virasoro and Koo-Saleur generators (including the k=0 division by sin(epsilon_N k/2)), and the C/n^2 continuum comparison, which this letter credits to [48].",
@@ -133,14 +141,21 @@
       "target": "Correctness of the regulated free-fermion CFT construction: at scale N the lattice has n=2^(N+1) sites with two fermion components obeying CAR (Eq. 1), represented on 2n qubits by the staggered Jordan-Wigner map (Eq. 2); the one-particle nearest-neighbour hopping is diagonalised by momentum modes, giving the Fourier step U_FT of Eq. (12); the Koo-Saleur generators approximate the Virasoro modes and the continuum comparison error is claimed to fall as C/n^2 at fixed localisation."
     },
     "resource": {
-      "boundary": "Nothing is counted in Lean: no 2n-qubit register, ancilla ledger, gate count or sampling budget. The source's qubit numbers are inconsistent (128 logical qubits vs 128 sites = 2n = 256 qubits), so the target must be pinned before any grade above D is possible.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Registers and counts as stated: 2n=2^{N+2} state qubits at scale N plus r phase-estimation ancillas; the advertised 128 logical qubits for c=1/2; (nt)^{1+o(1)} gates per simulation step; and a per-correlation readout budget with the delta^-1 headline against the generic delta^-2 log(1/eta) repeated-sampling cost."
+      "boundary": "The two interleaved components satisfy CAR on the actual Reg (2*n) register for every finite n. This establishes the register realization only. Ancilla lifetimes, retries, simulation gates and statistical costs remain open. The 128-site example and the 128-logical-qubit headline require separate accounting.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ConfFieldSim21/CARMaps/StaggeredJordanWigner.lean",
+          "fqn": "Qatlib.Papers.ConfFieldSim21.staggeredField_car",
+          "note": "Page 5: the two-component field matrices on Reg (2*n) satisfy both anticommutators. This does not count a complete simulation."
+        }
+      ],
+      "rank": "C",
+      "target": "Account for 2n system qubits on n sites, field-insertion ancillas, r phase-estimation ancillas and the gate and repetition budgets of the correlation-function procedure."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -450,6 +465,13 @@
         "c006"
       ],
       "fqn": "Qatlib.Papers.ConfFieldSim21.staggeredField_car"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Papers.HamLCUSim12.Multiproduct.lemma2FiberCorrected",
+      "note": "For unitary branches at equal weights the physical one-ancilla circuit realizes their half-sum in the success branch. No uniform lower bound on the branch probability is assumed."
     }
   ],
   "title": "Quantum Simulation of Conformal Field Theory",

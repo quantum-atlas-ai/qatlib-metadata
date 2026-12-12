@@ -119,48 +119,72 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "库内只有 size/leafCount/height 记账、geomSum 的级数恒等式与界、以及 advPlus_nonneg；没有任何 O(·)、polylog 或查询/时间上界声明，也没有把高度或几何级数界翻译成渐近复杂度。WordModel 仅定义成功谓词 WordComputes，不含长度或查询计数，渐近目标尚未开始。",
-      "rank": "D",
-      "target": "Theorem 1.9：almost-balanced 公式用 O(Adv±(φ)) 输入查询，经多项式时间经典预处理与单位代价相干访问，运行时间为 Adv±(φ)(log Adv±(φ))^{O(1)}；Theorem 1.11：AND-OR 公式用 O(√n σ−(φ)) 查询、√n σ−(φ)(log n)^{O(1)} 时间。"
-    },
-    "circuit": {
-      "boundary": "Model/SpanProgram 只有 SpanProgram 结构（target/vec/lab）、PosWitness/NegWitness、wsize/fwsize，以及 IsTheorem19Construction、IsDirectSumComposition 等谓词；Model/WordModel 只有 WordComputes 谓词。没有任何门词、寄存器过程、量子游走步骤或编译语义，线路目标未开始建设。",
-      "rank": "D",
-      "target": "Theorem 2.4/Theorem 1.9 的 span program 求值线路：沿公式直接和组合各顶点程序，对给定输入插入正向/逆向 Q^⊕ 查询，得到相干门词并以成功概率至少 2/3 输出 φ(x)。"
-    },
-    "math": {
-      "boundary": "已机械化的是局部片段：公式的 eval/size/leafCount/height 记账、canonical span program 计算 f 且最优（Lemma 3.1 的一部分）、由逐顶点比值假设 Lemma32Hyp（Eq. (3.7) 的封装）推出 (Adv± φ)⁻¹ ≤ r^height 与 pathSum ≤ geomSum r height，并得 σ− ≤ 1/(1−r)（Lemma 3.2 的几何推论）、直接和组合的 target/vec 代数性质、以及 Theorem 1.9 构造程序计算 φ 与对偶计算 ¬φ。缺口：Eq. (3.7) 的加权 adversary minimax 推导、Eq. (3.8) 的常数 (2+√2)β²、Lemma 2.6 的 full witness size 递推、Lemma 3.3/3.4/4.4 与 Lemma A.1 的完整估计，以及 Theorem 1.9/1.11 本身均未机械化；span program 仅有结构与谓词，未接入任何求值算法。",
+      "boundary": "对有限输入函数有统一常数 c 使 sourceFunctionQ≤c·sourceAdversary。以 bitInput I 和 φ.eval 代入即覆盖扩展非负实数模型的查询上界。另有条件路径和估计。尚缺实数投影衔接、公式求值的预处理及时间上界、AND–OR 和深度特例的完整推导。",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/SpanProgForm09/MainResults/Model/SpanProgram.lean",
-          "fqn": "Qatlib.Papers.SpanProgForm09.MainResults.Canonical.computes",
-          "note": "canonicalProgram 对任意满足 Canonical f v s 的 f 逐输入计算 f，对应 Lemma 3.1 中 canonical span program 的计算正确性片段。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/SpanProgForm09/MainResults/Model/PathBound.lean",
-          "fqn": "Qatlib.Papers.SpanProgForm09.MainResults.geometric_path_bound",
-          "note": "在 Lemma32Hyp（Eq. (3.7) 的逐顶点比值假设）下证明 (advPlus φ)⁻¹ ≤ r^height 与 pathSum φ ≤ geomSum r height，只覆盖 Lemma 3.2 的几何衰减部分。"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ConversionCore/WitnessCompile/FunctionEvaluationAdversaryAlgQuan.lean",
+          "fqn": "Qatlib.Concepts.ConversionCore.WitnessCompile.functionEvaluationAdversaryAlgorithm",
+          "note": "代入布尔输入枚举与公式求值函数，得到对抗查询界和有限预算合法门字，未给出预处理时间。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/SpanProgForm09/MainResults/Model/PathBound.lean",
           "fqn": "Qatlib.Papers.SpanProgForm09.MainResults.sigmaMinus_geometric",
-          "note": "由同一路径界得到 σ−(φ) ≤ 1/(1−r)，对应 β-balanced 条件下 σ− 被几何级数控制这一结论，未覆盖 witness size 与查询数上界。"
+          "note": "给定逐顶点比率 1/r>1 时路径和至多 1/(1−r)。"
+        }
+      ],
+      "rank": "C",
+      "target": "在输入无关的多项式预处理及单位成本相干访问下，核对近乎平衡公式的 O(Adv±) 查询和仅多对数开销的时间，以及 AND–OR 的 O(√n σ₋) 查询、相应时间和深度推论。"
+    },
+    "circuit": {
+      "boundary": "共享定理对任意有限实对抗预算给出合法门字和逐输入成功概率。取布尔字母表、公式求值函数后与 WordComputes 的查询、初态和标签事件相符。尚无本文直接和程序的构造、图上行走及多项式预处理与运行时间保证。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ConversionCore/WitnessCompile/FunctionEvaluationAdversaryAlgQuan.lean",
+          "fqn": "Qatlib.Concepts.ConversionCore.WitnessCompile.functionEvaluationAdversaryAlgorithm",
+          "note": "代入布尔输入枚举与公式求值函数，得到对抗查询界和有限预算合法门字，未给出预处理时间。"
+        }
+      ],
+      "rank": "C",
+      "target": "核对输入位 oracle 的相干求值门字、干净初态和至少 2/3 的输出概率，以及由组合程序到高效游走的实现。"
+    },
+    "math": {
+      "boundary": "直接证明仅及 Lemma 3.2 的几何推论。在每个顶点满足 Lemma32Hyp、内部节点非空且 c>1、r=1/c 时，已证路径和至多 1/(1−r)。Canonical 与 IsTheorem19Construction 的计算和最优性字段来自假设。尚缺由 β 平衡导出比率、显式常数、见证递推、图范数及 AND–OR 估计。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SpanProgForm09/MainResults/Model/PathBound.lean",
+          "fqn": "Qatlib.Papers.SpanProgForm09.MainResults.geometric_path_bound",
+          "note": "顶点比率与非空子节点条件下，按树高控制倒数和路径和。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SpanProgForm09/MainResults/Model/PathBound.lean",
+          "fqn": "Qatlib.Papers.SpanProgForm09.MainResults.sigmaMinus_geometric",
+          "note": "给定逐顶点比率 1/r>1 时路径和至多 1/(1−r)。"
         }
       ],
       "rank": "C-",
-      "target": "Theorem 1.9 的数学主体：把各门的最优 span program（canonical span program，witness size 由 Adv± 给出）沿 almost-balanced 公式做直接和组合，证明组合程序的 witness size 由 Adv±(φ) 控制；并由 β-balanced 条件经 Lemma 3.2 推出 σ±(φ) 被几何级数控制。Theorem 1.11 的 AND-OR 特例另需 AND/OR 的显式程序与 Lemma 4.4。"
+      "target": "从 β 平衡推出逐点对抗界比率与路径和，再证明直接和组合的见证大小、图范数及 AND–OR 特例。"
     },
     "resource": {
-      "boundary": "无查询计数或门计数声明可引用；advPlus 是 sourceAdversary 的实数投影，它与 sourceWordCalls/List.length 的关系未证，fwsize/wsize 也只有定义与组合谓词，资源账本整体仍待建立。",
-      "rank": "D",
-      "target": "原文以输入查询次数与门词长度为计费单位：O(Adv±(φ)) 查询、Adv±(log Adv±)^{O(1)} 时间；AND-OR 情形 O(√n σ−(φ)) 查询。"
+      "boundary": "若非负实数 W 是对抗值的上界，共享定理给出成功率至少 2/3 且 sourceWordCalls≤⌈cW⌉ 的同一门字，两种方向均计数。未从公式推得具体有限预算并核算图预处理、实现门数或 √n σ₋ 的完整成本。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ConversionCore/WitnessCompile/FunctionEvaluationAdversaryAlgQuan.lean",
+          "fqn": "Qatlib.Concepts.ConversionCore.WitnessCompile.functionEvaluationAdversaryAlgorithm",
+          "note": "代入布尔输入枚举与公式求值函数，得到对抗查询界和有限预算合法门字，未给出预处理时间。"
+        }
+      ],
+      "rank": "C",
+      "target": "在位查询模型将正向及逆向输入调用均计入总数，并核对预处理、运行时间与 AND–OR 各项预算。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -704,6 +728,13 @@
         "c005"
       ],
       "fqn": "Qatlib.Papers.SpanProgForm09.MainResults.sigmaMinus_geometric"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ConversionCore.WitnessCompile.functionEvaluationAdversaryAlgorithm",
+      "note": "Thm. 1.9 的对抗查询上界及有限预算门字，未证明本文的时间或具体游走。"
     }
   ],
   "title": "Span-program-based quantum algorithm for evaluating unbalanced formulas",

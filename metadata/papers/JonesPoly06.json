@@ -231,10 +231,11 @@
     {
       "aspects": [
         "math",
-        "asymptotic"
+        "asymptotic",
+        "resource"
       ],
       "id": "c025",
-      "locator": "§6, lines 1231-1272 (Chernoff/union-bound sample count)",
+      "locator": "§6, pp. 21–22, independent complex sign averages and the sample threshold",
       "statement": "Running the sign-sampling HOMFLYPT procedure $M$ times and setting $Z = e^{\\frac{2\\pi i (k-1)e(b)}{2\\ell}} \\frac{1}{M}\\sum_{j=1}^M Z_j$ with $Z_j = X_j + iY_j$, the Chernoff bound (6.2) together with the union bound gives $\\Pr\\{|\\frac{1}{M}\\sum_j Z_j - E Z_1| > \\delta\\} \\le 4\\exp(-M\\delta^2/8)$; hence for $M > 32\\ln(2)/\\delta^2$ the probability that $Z$ deviates from the normalized one-variable HOMFLYPT by more than $\\delta$ is less than $1/4$, and the additive approximation runs in $O(\\mathrm{poly}(m,1/\\delta))$ time since each sample costs $O(\\mathrm{poly}(m))$."
     },
     {
@@ -284,50 +285,42 @@
       "target": "Complexity goals of the fixed v3 source: quantum time O(poly(m,1/delta)) for Theorem 2.1, O(poly(n)) sampling in Lemma 6.1, O(poly(m)) crossings and O(poly(m)) classical compilation time in Theorem 7.1, and the poly(n) instance-size conventions in the Section 8 problems. Variables are braid length m, qubit/strand count n, and precision delta."
     },
     "circuit": {
-      "boundary": "Formalized: the 2x2 reduced density matrix 1/2 Gram(psi,U psi) of the Hadamard-test control qubit, Born probabilities for the X/Y directions, E[X]=Re z, E[Y]=Im z at the level of measurement statistics, and sign-law masses equal to Born probabilities. Missing: a two-register controlled-U unitary word with its measurement word, O(poly n) preparation of psi, gate decomposition of U, and compilation of braid words into Jones-Wenzl representation matrices; the B_{4n} braid of Theorem 7.1, Solovay-Kitaev and eq. (5.39) are all absent. Only the pre-circuit statistical layer is present.",
+      "boundary": "A controlled action on two branches, followed by a Hadamard with or without a relative phase, gives the real and imaginary readouts for normalized input and a homogeneous map preserving its norm. The Gram and Born formulas give the X and Y statistics with the appropriate inner-product order. Products of supplied isometries have a proved error bound. Efficient state preparation, native controlled gates, the Jones–Wenzl representation and the braid compiler in Theorem 7.1 remain open.",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/JonesPoly06/MainResults/HadamardTest.lean",
-          "fqn": "Qatlib.Papers.JonesPoly06.MainResults.hadamardDensity_eq_signDensity",
-          "note": "For unit psi, w: hadamardDensity psi w = signDensity (inner w psi); the control-qubit reduced state equals the two-branch Gram matrix."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/JonesPoly06/MainResults/HadamardTest.lean",
-          "fqn": "Qatlib.Papers.JonesPoly06.MainResults.gramForm_eq_normSq",
-          "note": "gramForm psi w u v = ||u*psi + v*w||^2, bridging positive semidefiniteness to actual measurement probabilities; no gate word."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/JonesPoly06/MainResults/HadamardTest.lean",
-          "fqn": "Qatlib.Papers.JonesPoly06.MainResults.bornProb_xplus",
-          "note": "bornProb (signDensity z) ![1,1] = (1+Re z)/2; sibling bornProb_yplus gives (1+Im z)/2."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/JonesPoly06/MainResults/Estimation.lean",
-          "fqn": "Qatlib.Papers.JonesPoly06.MainResults.signLaw_prob_eq_bornMass",
-          "note": "Each of the four sign-law outcomes has mass equal to bornMass z (signX i) (signY i), connecting the abstract sign law to measurement statistics; the controlled gate is still not built."
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.readout_re"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/JonesPoly06/MainResults/CircuitBraid.lean",
-          "fqn": "Qatlib.Papers.JonesPoly06.MainResults.compile_total_error",
-          "note": "Equal-length operator lists with termwise norm <=1 and total termwise error <=eps' have product norm difference <= m*eps': error accounting for compiling an O(poly m)-gate circuit to a braid word, but no braid is constructed."
+          "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.readout_im"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/JonesPoly06/MainResults/CircuitBraid.lean",
-          "fqn": "Qatlib.Papers.JonesPoly06.MainResults.theorem71_reduction",
-          "note": "Under explicit per-gate error hypotheses (standing in for Solovay-Kitaev and B_8 image density), equal-length isometry words give amplitude-squared difference <=eps; SK, density and eq. (5.39) are not formalized."
+          "fqn": "Qatlib.Papers.JonesPoly06.MainResults.hadamardDensity_eq_signDensity"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.JonesPoly06.MainResults.bornProb_xplus"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.JonesPoly06.MainResults.bornProb_yplus"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.JonesPoly06.MainResults.signLaw_prob_eq_bornMass"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.JonesPoly06.MainResults.theorem71_reduction"
         }
       ],
       "rank": "C",
       "target": "Circuits of Sections 4/6 of the fixed v3 source: quantum circuits for the Jones-Wenzl representations pi^{(k,l)}_lambda(b), the Hadamard test (controlled U plus ancilla measurement) sampling E[X+iY]=<psi|U|psi>, and the Section 7 compilation of an n-qubit m-gate circuit into a B_{4n} braid with O(poly(m)) crossings satisfying eq. (7.1)."
     },
     "math": {
-      "boundary": "Formalized: exact-constant Lemma 7.2, the independent [0,1] Chernoff/Hoeffding bound of Lemma 6.2, convergence of the sample mean to (Re z+1)/2 with failure mass <=1/4 at the stated sample threshold, the 1/4-gap promise decision core shared by Theorems 8.0-8.4, MSB extraction, and the amplitude-squared error chain. Missing: Jones/HOMFLYPT polynomials, braid group B_n, Hecke algebra H_n(q) and Jones-Wenzl representations pi^{(k,l)}_lambda are not defined; Lemma 6.1 only produces a four-point sign law from a given complex z, not from U and psi; the braid existence of Theorem 7.1, Solovay-Kitaev, density of the B_8 image and eq. (5.39) remain hypotheses; oracle/QCMA/PSPACE/#P/PP reductions are not modeled.",
+      "boundary": "The single-amplitude real and imaginary readouts have controlled-branch semantics. Independent bounded pairs satisfy a complex mean tail. The isometry perturbation and promise-gap steps are also available. The representations, preparation and invariant identification, existence of the compiled braid and full complexity reductions remain open.",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -370,39 +363,45 @@
           "file": "Qatlib/Papers/JonesPoly06/MainResults/AmplitudeApprox.lean",
           "fqn": "Qatlib.Papers.JonesPoly06.MainResults.compiled_amplitude_bound",
           "note": "Analytic core of eq. (7.1): equal-length isometry lists with total termwise error <=eps give amplitude-squared difference <=eps; braid existence and O(poly(m)) compilation are absent."
-        }
-      ],
-      "rank": "C",
-      "target": "Fixed v3 source: Theorem 2.1 additive approximation of the normalized one-variable HOMFLYPT invariant and of the absolute Jones invariant of generalized closures at e^{2*pi*i/l} (success >=3/4, time O(poly(m,1/delta))); Lemma 5.1 Hecke/Jones-Wenzl projection identity; Lemma 6.1 sampling lemma; Lemma 6.2 Chernoff bound; Theorem 7.1 braid approximation and eq. (7.1); Lemma 7.2 amplitude stability; Theorems 8.0-8.4 (P^A=BQP, QCMA-, PSPACE-, #P-, PP-completeness). Model: b in B_n of length m, l>=5, l!=6, delta>0, additive error delta, success probability >=3/4."
-    },
-    "resource": {
-      "boundary": "Proved: sample-count threshold M >= 8 log 16/delta^2 (=32 ln 2/delta^2) with failure probability <=1/4, and the delta error bound of the single-sample indicator mean. Unproved: per-sample gate/time poly(m), construction and O(poly m) crossing count of the B_{4n} braid, and the poly(n) verifier time and witness length of Section 8; the source bills samples plus time, but only the sample count is exactly counted.",
-      "covered_by": [
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/JonesPoly06/MainResults/SamplingSigns.lean",
-          "fqn": "Qatlib.Papers.JonesPoly06.MainResults.samples_suffice",
-          "note": "Exact repetition budget for delta>0 and M >= 8 log 16/delta^2; the constant matches the source."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/JonesPoly06/MainResults/Estimation.lean",
-          "fqn": "Qatlib.Papers.JonesPoly06.MainResults.Theorem21_sampling",
-          "note": "M samples at the threshold reach the 3/4 success probability; this is the actual sample budget, not a gate count."
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/JonesPoly06/MainResults/ChernoffConcentration.lean",
-          "fqn": "Qatlib.Papers.JonesPoly06.MainResults.SourceLemma62",
-          "note": "2 exp(-M delta^2/4) deviation bound supplying the concentration tool for the sample budget, not a count of 4n-strand braid or gate resources."
+          "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.readout_re"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.readout_im"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.JonesPoly05.MainResults.Estimator.complex_estimator_tail"
         }
       ],
       "rank": "C",
-      "target": "Cost accounting of the fixed v3 source: repetition count M in Section 6 (M > 32 ln 2/delta^2 gives failure probability <=1/4), 4n braid strands versus 2n for the plat closure, O(poly(m)) time per sample, and the poly(n) crossing counts and verifier sizes in Section 8."
+      "target": "Establish additive Jones and HOMFLYPT estimates, the representation identities, the sign-sampling and approximation lemmas, and the reductions of §§7–8."
+    },
+    "resource": {
+      "boundary": "For independent bounded pairs with B=1, the complex mean tail is at most 4 exp(−Mδ²/8). The threshold M≥8 log(16)/δ² makes this at most 1/4. Theorem21_sampling alone concerns one real indicator. Obtaining both sign laws from prepared input, their HOMFLYPT mean, time per shot and the 4n-strand crossing budget still require proof.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.JonesPoly05.MainResults.Estimator.complex_estimator_tail"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.JonesPoly06.MainResults.samples_suffice"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.JonesPoly06.MainResults.Theorem21_sampling"
+        }
+      ],
+      "rank": "C",
+      "target": "Count independent sign pairs for the complex estimator in §6, time per sample and the strands and crossings of the braid in Theorem 7.1."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -1073,6 +1072,27 @@
         "c003"
       ],
       "fqn": "Qatlib.Papers.JonesPoly06.MainResults.y_probs_mem"
+    },
+    {
+      "claims": [
+        "c025"
+      ],
+      "fqn": "Qatlib.Papers.JonesPoly05.MainResults.Estimator.complex_estimator_tail",
+      "note": "Set B=1 and L=M for a finite law of paired signs. This controls deviation from the actual complex mean, before the invariant identification."
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.readout_re",
+      "note": "The two controlled branches give the required sign expectations via a final basis change, under the stated normalization and homogeneity hypotheses. No preparation or runtime claim."
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.TuraevViro10.MainResults.HadamardTest.readout_im",
+      "note": "The two controlled branches give the required sign expectations via a final basis change, under the stated normalization and homogeneity hypotheses. No preparation or runtime claim."
     }
   ],
   "title": "The Jones polynomial: quantum algorithms and applications in quantum complexity theory",

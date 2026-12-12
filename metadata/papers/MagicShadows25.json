@@ -9,7 +9,8 @@
   "claims": [
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c001",
       "locator": "PDF p.2, Eqs.(1)–(4) and (7); included SM §§S1–S2",
@@ -17,7 +18,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic"
       ],
       "id": "c002",
       "locator": "PDF p.2, Proposition 1 and Theorem 1, Eqs.(5)–(6); SM §S3",
@@ -49,40 +51,92 @@
       "id": "c005",
       "locator": "PDF pp.8–9, Appendices D–F; SM §§S5–S6, Algorithms 1–5 and Eqs.(S63)–(S70)",
       "statement": "For stabilizer or Clifford-plus-T input preparations, the supplied tableau and postselected Clifford-gadget simulation computes actual output-prefix probabilities and samples the complete outcome with the cited field-operation costs. Report the number of magic gates used in state preparation and measurement separately from the quantum measurement's Clifford and snapshot counts."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c006",
+      "kind": "bound",
+      "locator": "PDF p. 2, Eqs. (1)–(5) and median-of-means paragraph; SM §§S1–S3",
+      "statement": "The empirical mean uses N fresh shadow records, and its mean square error is at most the squared shadow norm of the traceless observable divided by N. The source also uses median of means to suppress deviations. For an m-local Weyl word, the local-Clifford squared shadow norm is (d+1)^m."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No asymptotic rate statement (Eqs. (8)-(13)) is formalized; the paper's bound is restricted to odd prime d and to gate choices in the prescribed diagonal third-hierarchy T class.",
-      "rank": "D",
-      "target": "Global Clifford shadow measurements give a uniform O(d) squared-norm overhead for traceless operators independent of the qudit number n, and one layer of k parallel T gates reduces the ratio to gamma_{d,k}, already a dimension-independent constant for k=1."
+      "boundary": "d=2、固定支撑 m 的 Pauli 字已证精确二阶矩 3^m，任意 n；对同一实际记录的局部 Pauli 字有有限样本置信界。尚缺一般 d、全局第三矩和含 magic 层的 d/n/k 费率。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Papers.MagicShadows25.LocalQubitNorm.qubit_word_squared_norm",
+          "note": "原文 Eq. (5) 的 d=2 特例，二阶矩对 n 一致。"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_many_words_same_record_concentration",
+          "note": "在实际局部 Born 模型中，组大小 L 按 3^m/ε² 控制，同一记录的联合失败率上界为 M·3^(K/2)/2^K。"
+        }
+      ],
+      "rank": "C",
+      "target": "核验局部 Clifford 的支撑规模与采样误差，以及全局 Clifford 和含 magic 层方案随 d、n、k 变化的样本开销。"
     },
     "circuit": {
-      "boundary": "The circuit construction and its moment identity are not formalized; the efficiency boost is limited to diagonal third-hierarchy T gates applied to k distinct qudits on top of one global Clifford.",
-      "rank": "D",
-      "target": "A measurement circuit of one global random Clifford followed by k parallel single-qudit T gates and Fourier readout on distinct wires is proposed, with third snapshot moment equal to the Clifford orbit of a prescribed adjoint-magic seed."
+      "boundary": "d=2 局部 Clifford 测量按有效 Pauli 轴与符号商实现。已证明固定轴的线路良构、各读出分支的 Kraus 语义及实际 Born 记录。尚缺高维 tableau、全局 Clifford 与 k 个 magic 门的组合线路。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+          "note": "固定 n 线的局部轴输入，逐叶给出有标签测量的 Kraus 算子与精确计数。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_fresh_born_and_cost",
+          "note": "在同一局部 Pauli 模型下证明独立副本的联合 Born 记录。"
+        }
+      ],
+      "rank": "C",
+      "target": "核验局部 Clifford 基测量、全局 Clifford 及一层单线 magic 门后计算基读出，以及附录的模拟过程。"
     },
     "math": {
-      "boundary": "The general odd-prime-d results (Theorems 2-4), the exact rank-K stabilizer-projector ratio, and the third-moment analysis are not formalized; the library holds only a qubit special case of the Weyl-word squared-norm law.",
+      "boundary": "已证 d=2 的局部 Pauli 实际 Born 记录、任意密度态的局部快照无偏重构，以及 m 支撑 Pauli 字的精确二阶矩 3^m。一般 d 的局部 Weyl/算子界、Theorems 2–4 的全局三阶矩与 rank-K 稳定子投影结论仍缺。",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/MagicShadows25/LocalQubitNorm.lean",
           "fqn": "Qatlib.Papers.MagicShadows25.LocalQubitNorm.qubit_word_squared_norm",
           "note": "Formalizes the qubit (d=2) special case of the Weyl-word squared shadow norm law underlying Proposition 1."
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_snapshot_reconstructs_entangled_input",
+          "note": "按局部 Pauli 实际 Born 记录加权的逆快照之和等于输入密度态，允许纠缠输入。"
         }
       ],
       "rank": "C",
       "target": "Squared shadow norms for local Clifford measurements: (d+1)^m for m-local Weyl operators and the d^m times squared Hilbert-Schmidt bound for m-local observables, the basic primitive of qudit shadow estimation."
     },
     "resource": {
-      "boundary": "No cost or resource-count theorem is formalized; the simulation and the resource comparison apply only to stabilizer or Clifford-plus-T input preparations.",
-      "rank": "D",
-      "target": "Resource accounting: the O(d) sample overhead of global Clifford shadow estimation is removed to a constant by a single magic gate, and Algorithms 1-5 give tableau-based, postselected Clifford-gadget simulation with stated field-operation costs."
+      "boundary": "d=2 局部 Pauli 模型中，K 组 L 个独立样本的实际记录及计数和联合置信界已证。尚缺高维及含 magic 层的样本预算、经典模拟时间与后选择开销。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensorPauliFreshResourceCounts_spec",
+          "note": "对 K×L 局部记录给出 K·L 次试验及精确测量计数。"
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_many_words_same_record_concentration",
+          "note": "把 K×L 个实际局部记录同多 observable 估计误差和联合失败概率相连。"
+        }
+      ],
+      "rank": "C",
+      "target": "核验局部与含 magic 层的样本预算及稳定子/Clifford-plus-T 输入的 tableau 和后选择模拟开销。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.48550/arxiv.2410.13572",
@@ -446,9 +500,42 @@
   "theorem_bindings": [
     {
       "claims": [
-        "c002"
+        "c001",
+        "c002",
+        "c006"
       ],
       "fqn": "Qatlib.Papers.MagicShadows25.LocalQubitNorm.qubit_word_squared_norm"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_snapshot_reconstructs_entangled_input"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program"
+    },
+    {
+      "claims": [
+        "c001",
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_fresh_born_and_cost"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensorPauliFreshResourceCounts_spec"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_many_words_same_record_concentration"
     }
   ],
   "title": "Qudit Shadow Estimation Based on the Clifford Group and the Power of a Single Magic Gate",

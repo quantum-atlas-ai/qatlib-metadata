@@ -20,6 +20,7 @@
     },
     {
       "aspects": [
+        "math",
         "circuit",
         "resource"
       ],
@@ -223,7 +224,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "仓库仅覆盖从假设估计 γ/C≤K√(c/k) 到四次根界的代数归约（含 d=N/l 替换）以及进入该链的几何尾估计。仓库没有量子查询复杂度模型、Big-O/Ω 记号或任何随 k 增长的查询上/下界定理，因此该维核心目标未闭合，记 C-。",
+      "boundary": "已证的关键前置是大盘下界的四次根归约。在 γ/C≤K√(c/k)、0<c≤d 和适当正性条件下得到 √(C/γ)≥(k/d)^{1/4}/√K，并可代 d=N/ℓ。小盘下界也有数值比值估计。缺口是从实际称重导出权重、平衡计数及调用次数，尚未建立算法上界或完整查询下界。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.Counterfeit10.MainResults.quartic_reduction"
@@ -232,68 +233,80 @@
           "fqn": "Qatlib.Papers.Counterfeit10.MainResults.fourth_root_pan_substitution"
         },
         {
-          "fqn": "Qatlib.Papers.Counterfeit10.MainResults.lemma6_prob_le_forty_k_over_c"
-        },
-        {
-          "fqn": "Qatlib.Papers.Counterfeit10.MainResults.theorem5_sq_bound"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/Counterfeit10/MainResults/Theorem5Bound.lean",
+          "fqn": "Qatlib.Papers.Counterfeit10.MainResults.theorem5_sq_bound'",
+          "note": "给定负载上界、2k≤N 及正性，得到小盘下界中的平方比值步骤。"
         }
       ],
       "rank": "C-",
-      "target": "验证原文以称重次数（B-oracle 调用）为规模变量的查询复杂度上下界：Theorem 1 的 O(k^{1/4})、Theorem 2 的 Ω((lk/N)^{1/4})、Theorem 3/4 在 quasi B-oracle 下的 O/Ω(k^{1/4})、Theorem 5/6 在受限 pans 下的下界；统一前提 k<N/2。"
+      "target": "以 N、k 和盘容量为参数，证明 B 模型 O(k^{1/4})、大盘 Ω((ℓk/N)^{1/4})、quasi-B 上下界及小盘和混合盘下界。"
     },
     "circuit": {
-      "boundary": "已证明偶权重查询集上的振幅族及其正交/单射性（amp_eq_pair、parityRestricted_orthonormal、parityRestricted_injective、evenQueries_card），属于线路语义的前置数学。仓库没有酉矩阵、量子寄存器、门词或相位 oracle 的实现，也没有单次查询执行定理，故为 C- 而非 C。",
+      "boundary": "已证的关键前置是偶重相位字符求和精确给出 x 与补串两处各 1/2 的未归一振幅，且在 k<⌊N/2⌋ 子域可判别。尚缺归一化、W 的酉扩张、实际 IP 查询门词及 Find 的受控操作。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.Counterfeit10.MainResults.parityRestricted_injective"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/Counterfeit10/MainResults/ParityRestrictedIP.lean",
+          "fqn": "Qatlib.Papers.Counterfeit10.MainResults.amp_eq_pair",
+          "note": "偶重相位和的读出振幅。"
         },
         {
-          "fqn": "Qatlib.Papers.Counterfeit10.MainResults.amp_eq_pair"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/Counterfeit10/MainResults/ParityRestrictedIP.lean",
+          "fqn": "Qatlib.Papers.Counterfeit10.MainResults.parityRestricted_orthonormal",
+          "note": "识别映射的正交性，实际平方范数为 1/2。"
         },
         {
-          "fqn": "Qatlib.Papers.Counterfeit10.MainResults.sum_even_prod_ipPhase"
-        },
-        {
-          "fqn": "Qatlib.Papers.Counterfeit10.MainResults.evenQueries_card"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/Counterfeit10/MainResults/ParityRestrictedIP.lean",
+          "fqn": "Qatlib.Papers.Counterfeit10.MainResults.parityRestricted_injective",
+          "note": "受限低重量输入上由非零内积推出相等。"
         }
       ],
       "rank": "C-",
-      "target": "验证原文构造的寄存器/门层对象：B-oracle 相位门 O_{B,x}:|q>↦(-1)^{χ(x;q)}|q>（q 取 pans 平衡串）、Lemma 1 的单次偶权重受限查询线路（在 IP oracle 下一次查询识别 x∈S_{<N/2}），以及 Find*(k)/quasi-B 算法的相干迭代。"
+      "target": "验证平衡相位预言机、单次偶重 IP 查询的辨识操作，以及 Find 与 quasi-B 的相干迭代。"
     },
     "math": {
-      "boundary": "仓库已证明：B-oracle 的补集对称性（balanced_compl 等）、偶权重查询子集上的有限有理字符正交性与单射性（振幅未归一，平方范数 1/2）、在逐查询残差 r(q)≤1/1600 且 t⊆evenQueries 时残余质量 ≤1/400、放大成功率的标量不等式、Theorem 2 攻击者比值的代数下界，以及 Lemma 6 型几何尾界。缺口：实际 Find*/Check 程序与未知 k 调度、归一化 W 与单次查询执行语义、Lemma 5 的完整权重方案与 Theorem 3/4/6 的下界、Lemma 6 的 c≥3 范围仅有 c≥5 的部分形式化。故为 C+，核心算法与下界定理尚未闭合。",
+      "boundary": "偶重字符和给出互补对上的振幅及平方范数 1/2，逐查询残差至多 1/1600 时有总质量至多 1/400，放大常数及部分对抗比值成立。正交、单射用自然数除法 k<⌊N/2⌋，漏掉奇数 N 的最大合法权重。未从实际程序推出残差、精确成功或完整权重方案。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.Counterfeit10.MainResults.parityRestricted_orthonormal"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/Counterfeit10/MainResults/ParityRestrictedIP.lean",
+          "fqn": "Qatlib.Papers.Counterfeit10.MainResults.parityRestricted_orthonormal",
+          "note": "未归一的振幅内积为 δxy/2，需要 k<⌊N/2⌋。"
         },
         {
-          "fqn": "Qatlib.Papers.Counterfeit10.MainResults.lemma2_residual_mass_bound"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/Counterfeit10/MainResults/ResidualMassBound.lean",
+          "fqn": "Qatlib.Papers.Counterfeit10.MainResults.lemma2_residual_mass_bound",
+          "note": "给定逐项上界推出残差总量。"
         },
         {
-          "fqn": "Qatlib.Papers.Counterfeit10.MainResults.amplification_success_gt_nine_tenths"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/Counterfeit10/MainResults/AmplificationSuccess.lean",
+          "fqn": "Qatlib.Papers.Counterfeit10.MainResults.amplification_success_gt_nine_tenths",
+          "note": "证明放大步骤所需标量不等式。"
         },
         {
-          "fqn": "Qatlib.Papers.Counterfeit10.MainResults.balanced_compl"
-        },
-        {
-          "fqn": "Qatlib.Papers.Counterfeit10.MainResults.adversary_ratio_sqrt_lower"
-        },
-        {
-          "fqn": "Qatlib.Papers.Counterfeit10.MainResults.theorem5_sq_bound"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/Counterfeit10/MainResults/AdversaryReduction.lean",
+          "fqn": "Qatlib.Papers.Counterfeit10.MainResults.adversary_ratio_sqrt_lower",
+          "note": "在 0<γ<C、C≥2 下比较对抗比值。"
         }
       ],
-      "rank": "C+",
-      "target": "在 B-oracle 平衡天平模型下，验证寻找全部 k 枚假币（k<N/2 且已知）的核心数学链：Lemma 1 的偶权重受限查询可识别性、Lemma 2 的误差/成功概率界（ε≤1/400，放大后 >9/10）、Theorem 1 的精确算法正确性，以及 Theorem 2/5/6 所依赖的加权 adversary 比值与几何尾估计。"
+      "rank": "C",
+      "target": "已知 k 且 2k<N 时的偶重 IP 识别、Find* 的残差控制及 Find 精确性，含 B 与 quasi-B 下界证明中的组合估计。"
     },
     "resource": {
-      "boundary": "仓库中没有调用计数设施（无算法对象、无 adjointQueryCount 类计数函数），也没有实际称重流程，因此该维直接证明尚未开始；只有进入复杂度不等式但本身不是计数的代数结果（adversary_ratio_sqrt_lower、theorem5_sq_bound、quartic_reduction）。故记 D+。",
+      "boundary": "24 条同维绑定覆盖偶重字符和、quasi-B 回答分布及下界代数。偶重串数量、单次应答概率和对抗比值都没有给出运行中的 IP、B 或 quasi-B 调用数。尚缺预言机门词、逆调用与截断调度的实际计数。",
       "covered_by": [],
-      "rank": "D+",
-      "target": "按原文计费单位（称重次数 = B-oracle 调用，quasi-B oracle 查询）验证 Find*(k)/Find(k) 的 O(k^{1/4}) 调用数、Theorem 3 的 quasi-B 算法查询数，以及 Theorem 2/5/6 的下界计数。"
+      "rank": "D",
+      "target": "分开计 Lemma 1 的一次 IP 查询、Find* 与 Find 的 B 称重、quasi-B 查询。区分 QSearch 的期望次数与截断后及精确化后的预算。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

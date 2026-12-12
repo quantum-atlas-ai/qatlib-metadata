@@ -24,6 +24,8 @@
     },
     {
       "aspects": [
+        "math",
+        "asymptotic",
         "circuit",
         "resource"
       ],
@@ -143,6 +145,8 @@
     },
     {
       "aspects": [
+        "math",
+        "asymptotic",
         "circuit",
         "resource"
       ],
@@ -295,8 +299,8 @@
       ],
       "id": "c036",
       "kind": "lemma",
-      "locator": "Lemma F.1",
-      "statement": "Lemma F.1. Let h : X → R, p : X → R+ be two continuous functions over compact set X ⊂ R, and ϵpoly :=\n    √\n∥h − p∥∞ . For ϵpoly < 1, we have\n                                      ∥ p − h2 ∥∞ ≤ 3ϵpoly ,"
+      "locator": "Appendix F, Lemma F.1, pp. 96–97",
+      "statement": "Lemma F.1. Let h : X → ℝ, p : X → ℝ₊ be continuous on a compact set X ⊂ ℝ. Set εpoly := ‖h − √p‖∞. For εpoly < 1, the asserted bound is ‖p − h²‖∞ ≤ 3 εpoly."
     },
     {
       "aspects": [
@@ -351,12 +355,13 @@
       "target": "固定原文的渐近目标：以监测步 T、维数 d、payoff 斜率 B 与精度 ε 为规模变量，给出 Õ(poly(T,B)/ε)（Thm 6.3 CIR）、Õ(poly(d,T,B)/ε)（Thm 6.6 Heston）、Õ(poly(T,d)σ0/ε)（Thm 7.2 量子 MLMC）个一/二比特门的端到端上界，O(poly(T)) / O(poly(T,d,log(σ0/ε))) qubit 预算，以及 Thm 4.1 的 log2 N = O(log((1+σ)dT/ε_disc))、Thm 6.2 的 O(log(ηBT/(ε_disc ε_trunc)))、Thm 6.5 的 O(T⁴d² log^{3/2}(Td/ε_trunc) log(Td/ε_disc)) 位宽；统一前提为分段线性 B-Lipschitz（或全局 Lipschitz）收益与相应参数区间，单位为门数与 (qu)bit 数。"
     },
     "circuit": {
-      "boundary": "库内没有任何本文线路：RiccatiSolution、PathGrowth、ChiSquaredShift、AmplitudeFromPoly、DensityLoading 全是标量分析/测度论引理，不含门词、oracle、寄存器或编译对象；不存在 Uincr/Ujump、QET 角度查找、arcsin 算术、χ²/CIR 积分/Lévy 面积 loader、Milstein 采样器或 Heston 编码器。",
+      "boundary": "已有有限网格上的原始振幅差界。若 0≤p≤1、0≤δ<1、|√p−h|≤δ 且 3Nδ<Σp，则归一化 h² 与 p 的 TV 距离至多 3Nδ/Σp。此处 h 是任意实函数。缺实际制备或后选线路产生该 h 的证明、网格误差及 oracle 组合。",
+      "covered_by": [],
       "rank": "D",
       "target": "固定原文的线路目标：§3.1.3 由 Uincr_t 与 Ujump_t 交替组成 Upath 以编码路径分布；§5.1–5.2 的 QET/黑盒分布加载线路（多项式逼近 + arcsin，Cor 5.1–5.4 的 Gaussian、χ²、CIR 积分与二维 Lévy 面积 loader）；§6 的 CIR/Heston 振幅编码器（Thm 6.1/6.4）；§7.1 的二维 Lévy 面积 qsample 与 §7.3 的量子 Milstein 采样器；语义要求为给定输入网格上测量分布 TVD ≤ ε。"
     },
     "math": {
-      "boundary": "已证：Riccati 闭式与 0 附近局部唯一性、CIR 数值递归的 (1+γ)^n 增长界、√p 到 p 的振幅误差运输、有限网格归一化 TV 界、χ² 尾部指数倾斜换元、复模长 ‖γ/sinh(γΔ)‖≤√2/Δ、二点历史态迹距离为零及对应的价格差下界。缺口：连续积分的离散化与截断误差、Thm 4.1/6.2/6.5 的误差合成与位宽推导、Lemma 8.2 的连续扩散见证（痕迹距离 1/2^{Ω(d)}）以及 Thm 6.3/6.6/7.2 的 ε-加性定价结论均未形式化。",
+      "boundary": "实 Riccati 公式、数值路径增长、χ² 换元、有限网格 TV 估计和二点历史态见证成立。Lemma F.1 的 εpoly 为 ‖h−√p‖∞，在额外 p≤1 下有 3εpoly 界。二点历史态的迹距离为零，价格为 3/4 与 1/2，支持 Lemma 8.1。连续扩散的 Lemma 8.2、各模型位宽与总定价误差未闭合。",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -371,22 +376,16 @@
           "note": "Riccati 内层代换 t ↦ (βt−b)/(2a) 的代数恒等式，是闭式代入 ODE 的核心计算。"
         },
         {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/DerivPricing26/CirHyperbolic.lean",
-          "fqn": "Qatlib.Papers.DerivPricing26.CirHyperbolic.cir_sinh_ratio_le",
-          "note": "Lemma B.3（补充结果 s001）：κ>0、Δ>0、实频率 a 下复模长 ‖γ/sinh(γΔ)‖ ≤ √2/Δ，常数为统一常数。"
-        },
-        {
           "coverage": "restricted",
           "file": "Qatlib/Papers/DerivPricing26/CIRPricing/PathGrowth.lean",
           "fqn": "Qatlib.Papers.DerivPricing26.CIRPricing.PathGrowth.cir_path_bound",
           "note": "Lemma C.1 的数值递归增长界：由单步不等式与 γ+γ²≤1 得 c·v_n ≤ x0 + c(1+γ)^n Σ(y_k+z_k²)。作为假设引入论文递归，不识别 CIR 路径，无概率陈述。"
         },
         {
-          "coverage": "partial_support",
+          "coverage": "restricted",
           "file": "Qatlib/Papers/DerivPricing26/CIRPricing/AmplitudeFromPoly.lean",
           "fqn": "Qatlib.Papers.DerivPricing26.CIRPricing.AmplitudeFromPoly.lemmaF1_uniform",
-          "note": "Lemma F.1 的意图（√p 的 ε 误差运输到 |p−h²|≤3ε）已在 ε<1 下闭合；同文件 lemmaF1_printed_hypothesis_false 以反例说明印刷假设 εpoly=√‖h−p‖∞ 不能推出该界。"
+          "note": "逐点 0≤p≤1、0≤ε<1、|√p−h|≤ε 时，|p−h²|≤3ε。"
         },
         {
           "coverage": "partial_support",
@@ -410,11 +409,11 @@
           "coverage": "restricted",
           "file": "Qatlib/Papers/DerivPricing26/HistoryBarrier.lean",
           "fqn": "Qatlib.Papers.DerivPricing26.HistoryBarrier.binary_history_pricing_lower_bound",
-          "note": "Lemma 8.2 的有限见证版本：存在常数 c>0 使任一从历史态出发的估计在两种密度上的最大误差 ≥ c。为 3×2 有限维矩阵实例，连续 SDE 与 1/2^{Ω(d)} 迹距离未覆盖。"
+          "note": "Lemma 8.1 的离散历史态例推出两点最坏价格误差下界，不涉及 Lemma 8.2 的连续 SDE。"
         }
       ],
       "rank": "C",
-      "target": "固定原文的数学目标：在定义 2.1 的分段线性 B-Lipschitz 收益与定义 2.4/2.5/6.1 的多资产 GBM/CIR/Heston 路径过程上，合成截断、离散化、分布加载与幅度估计误差，证明 Thm 4.1 的 GBM 相对离散化误差、Thm 6.1/6.2 的 CIR 加载与位宽、Thm 6.4/6.5 的 Heston 加载与位宽、Thm 6.3/6.6/7.2 的 ε-加性价格估计，以及 Lemma 8.1/8.2 的历史态不足下界；CIR 取 η=4θκ/σ²≥5，Heston 仅含资产间相关并满足 Lemma 6.1 的参数条件。"
+      "target": "分段线性 B-Lipschitz 或相应 Lipschitz 收益下，核对 Thms 4.1、6.1–6.6、7.2 的 GBM、CIR、Heston 及 MLMC 加性误差和必要位宽，含 Lemma F.1 的平方根误差传递及 Lemmas 8.1–8.2 的离散与连续历史态区分界。保留各定理的参数限制，特别是 CIR 和相应 Heston 分量的 η≥5。"
     },
     "resource": {
       "boundary": "库内没有任何本文资源计数：相关文件只含解析等式/不等式，没有门数、查询数或 qubit 账本，也没有 payoff N_f 或 O_p 查询的计费模型；Thm 6.2/6.5 的位宽预算同样缺失，故该维直接成果尚未开始。",
@@ -423,10 +422,30 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "紧区间 [0,1/4] 上取常函数 p=4、h=5/2。εpoly=1/2，左侧为 9/4，大于右侧 3/2。Theorem 5.1 明列 p∈[0,1]，该例不适用于它。",
+        "status": "documented"
+      },
+      "claims": [
+        "c036"
+      ],
+      "classification": "boundary",
+      "id": "e001",
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2602.03725v1#page=96",
+          "https://arxiv.org/pdf/2602.03725v1#page=97"
+        ],
+        "locator": "Appendix F, Lemma F.1, pp. 96–97. Compare Theorem 5.1 on p. 31."
+      },
+      "summary": "单独陈述的 Lemma F.1 没有限制 p 的上界，证明最后一步使用 ‖√p‖∞≤1。"
+    }
+  ],
   "id": "DerivPricing26",
   "relations": [],
   "source": {
@@ -443,26 +462,43 @@
       ],
       "id": "s001",
       "statement": "Lemma B.3. For κ > 0 and Δ > 0, with real parameters σ and a and γ = (κ² − 2σ² i a)^(1/2), the complex modulus satisfies ‖γ / sinh(γΔ)‖ ≤ √2 / Δ."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s002",
+      "scope": "反例 p=h=1/2 仅针对替代误差公式。",
+      "statement": "若用 √|h−p| 度量误差，即使 0≤p≤1、|h|≤1，也不能保证 |p−h²|≤3√|h−p|。"
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s003",
+      "scope": "平方根近似与直接近似的误差比较。",
+      "statement": "若逐点 0≤p≤1 且 |√p−h|≤ε，则逐点 |h−p|≤ε+1/4。"
     }
   ],
   "theorem_bindings": [
     {
-      "claims": [
-        "c036"
-      ],
-      "fqn": "Qatlib.Papers.DerivPricing26.CIRPricing.AmplitudeFromPoly.lemmaF1_printed_epsPoly_bound"
+      "claims": [],
+      "fqn": "Qatlib.Papers.DerivPricing26.CIRPricing.AmplitudeFromPoly.lemmaF1_printed_epsPoly_bound",
+      "note": "比较两种近似误差，不直接证明印刷结论。",
+      "supplemental": "s003"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.DerivPricing26.CIRPricing.AmplitudeFromPoly.lemmaF1_printed_hypothesis_false",
+      "note": "此反例针对 √‖h−p‖∞，与印刷定义不同。",
+      "supplemental": "s002"
     },
     {
       "claims": [
         "c036"
       ],
-      "fqn": "Qatlib.Papers.DerivPricing26.CIRPricing.AmplitudeFromPoly.lemmaF1_printed_hypothesis_false"
-    },
-    {
-      "claims": [
-        "c036"
-      ],
-      "fqn": "Qatlib.Papers.DerivPricing26.CIRPricing.AmplitudeFromPoly.lemmaF1_uniform"
+      "fqn": "Qatlib.Papers.DerivPricing26.CIRPricing.AmplitudeFromPoly.lemmaF1_uniform",
+      "note": "在 p≤1 的附加前提下成立。"
     },
     {
       "claims": [
@@ -534,13 +570,15 @@
         "c005",
         "c018"
       ],
-      "fqn": "Qatlib.Papers.DerivPricing26.DensityLoading.normalized_density_tv_le"
+      "fqn": "Qatlib.Papers.DerivPricing26.DensityLoading.normalized_density_tv_le",
+      "note": "有限网格上对真实非负密度及实振幅的条件误差传递，未实现制备或计费。"
     },
     {
       "claims": [
         "c018"
       ],
-      "fqn": "Qatlib.Papers.DerivPricing26.DensityLoading.sampled_amplitude_error"
+      "fqn": "Qatlib.Papers.DerivPricing26.DensityLoading.sampled_amplitude_error",
+      "note": "采样振幅差的范数估计，不含门词与计数。"
     },
     {
       "claims": [
@@ -552,7 +590,8 @@
       "claims": [
         "c017"
       ],
-      "fqn": "Qatlib.Papers.DerivPricing26.HistoryBarrier.binary_history_pricing_lower_bound"
+      "fqn": "Qatlib.Papers.DerivPricing26.HistoryBarrier.binary_history_pricing_lower_bound",
+      "note": "由离散历史态不可区分性得到的估计下界。"
     }
   ],
   "title": "Quantum Speedups for Derivative Pricing Beyond Black-Scholes",

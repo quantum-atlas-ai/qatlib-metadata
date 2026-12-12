@@ -145,12 +145,14 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
+        "circuit",
         "resource"
       ],
       "id": "c015",
       "kind": "lemma",
-      "locator": "Lemma 3.8",
-      "statement": "Lemma 3.8. For every ϵ ∈ (0, 1), there exists a deterministic classical query algorithm A\nmaking at most S(2mT, ϵ) queries, and such that\n\n                                   E       [|A(Y ) − Q(Y )|] ≤ ϵ.\n                                 Y ∼µn,r"
+      "locator": "Lemma 3.8 and proof, pp. 12–13",
+      "statement": "For ε∈(0,1), a deterministic classical algorithm with at most S(2mT,ε) queries approximates Q under the product law of bias r in mean absolute error at most ε. In the proof, a query to G(z) reads the m bits of the addressed block, computes its Boolean image and uncomputes the block and workspace, using 2m queries to z."
     },
     {
       "aspects": [
@@ -232,33 +234,31 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Only the Section 4 side is represented: the d and v exponents (d^{-8}, v^5, S^4) are reproduced as explicit functions and the gadget growth m <= K(a) D/(v/d) is bounded explicitly, though by a linear-in-d over-estimate of the log2(d/v) factor with a non-sharp constant. The Section 3 asymptotics, which is the paper's primary scaling claim (poly(T,1/eps), the log factor in T, eps^{-4}, independence from n), has no Lean object at all because Definitions 3.1-3.2 do not exist in the library. In addition, AAHolds is encoded as exists c C, so the polynomial dependence on a = min(p,1-p,q,1-q) asserted in Remark 4.4 is not recorded by any declaration.",
+      "boundary": "Lemma 3.7 给出 m 位近似器的指数误差，支撑 Proposition 3.6 的对数块长选择。Lemma 2.3 给出任意深度的无额外查询转换。仍缺把块长、相干查询和耦合误差合成 §3 的 S 界。§4 的影响量指数本身不提供模拟查询复杂度。",
       "covered_by": [
         {
-          "coverage": "equivalent",
-          "fqn": "Qatlib.Concepts.ProbabilityCore.DistributionAA.proposition412ProductSliceTransfer",
-          "note": "The printed d^{-8}, v^5 and S^4 threshold map is an explicit function of v and d for every p in (0,1)."
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AADistrib26/MainResults/BiasGadget.lean",
+          "fqn": "Qatlib.Papers.AADistrib26.MainResults.lemma37_bias_gadget",
+          "note": "m 位近似器的偏差至多 2^(−min(p,1−p)m)，尚未代入 T、ε 选取块长。"
         },
         {
-          "coverage": "restricted",
-          "fqn": "Qatlib.Concepts.ProbabilityCore.DistributionAA.proposition47ProductBiasTransfer",
-          "note": "D-parametrized (v/d)^D loss and logarithmic gadget growth present, but 4D/a against 3D/a and a 16d^2 internal constant."
-        },
-        {
-          "coverage": "restricted",
-          "fqn": "Qatlib.Concepts.ProbabilityCore.DistributionAA.cube_bias_gadget_size_upper",
-          "note": "biasGadgetSize a D v d <= (4/(a log 2) + 1) * D / (v/d): explicit m = O(D d/(a v)) size law with a non-sharp constant off the printed log2(d/v)."
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AADistrib26/MainResults/IndependentResponsePairs.lean",
+          "fqn": "Qatlib.Papers.AADistrib26.derandomize_independent_block_pairs",
+          "note": "对任意树深度保持最坏查询上界，是将块输入模拟转回单比特输入的费用步骤。"
         }
       ],
-      "rank": "C+",
-      "target": "Scaling statements in the source's own units. Section 4: the polynomial form of the influence threshold S(v,d) >= c*(v/d)^C of Definition 4.1 and the explicit exponents of Proposition 4.7 (m_D = ceil((3D/a) log2(d/v))) and Proposition 4.12 (S' = 10^{-9} d^{-8} min{v^5, v*S(v/2,d)^4}), plus the gadget-size law m = O(D d/(a v)). Section 3: the query overhead S(T,eps) of Definition 3.1 with S(T,eps) <= poly(T,1/eps) independent of n (Definition 3.2, Theorem 3.3), including the printed bounds of Proposition 3.6 and Proposition 3.10 with their 1/a and eps^{-4} factors."
+      "rank": "C-",
+      "target": "在非一致查询模型下核验 Theorem 3.3。模拟查询数 S(T,ε) 必须由 T 与 1/ε 的多项式控制且不依赖 n，需处理偏置变换与乘积、切片之间的转移。"
     },
     "circuit": {
-      "rank": "not_applicable",
-      "reason": "The whole paper stays inside the black-box query model. A quantum query algorithm appears only as its acceptance probability function Q : {0,1}^n -> [0,1], a classical algorithm is a decision tree with real outputs in [0,1], and evaluation is always through query counts and expectation over an input distribution. The only process-like step is in the proof of Lemma 3.8, where one query to the i-th block of G(z) = (g(z_1),...,g(z_n)) is simulated by 2m queries to z together with computing and uncomputing g on auxiliary workspace; that is query-count accounting inside an unspecified algorithm, not a gate word, oracle circuit, register layout or compilation. No gate sequence or circuit semantics is stated anywhere in the source, so this aspect has no applicable target."
+      "boundary": "已有经典响应树的分块求值等式。它没有处理叠加地址、量子应答寄存器及辅助位复原，尚未核到该相干调用的直接证明。",
+      "rank": "D",
+      "target": "实现 Lemma 3.8 证明中的块预言机。相干读取第 i 个 m 位块，计算并返回 g(zᵢ)，再反计算恢复辅助寄存器。"
     },
     "math": {
-      "boundary": "The Aaronson-Ambainis half is closed: Theorem 4.3, Corollary 4.8, Propositions 4.7 and 4.12 and the Section 2.4/Section 4 quantitative lemmas are theorems, with only constant slack that leaves every equivalence intact (Corollary 2.9 at 4d^2 against the printed 2d^2, the influence half of Lemma 4.6 at 16d^2 against 8d^2, gadget size 4D/a against 3D/a and its error constant 16d^2 against 8d^2). Lemma 2.3 is now realized for the original independent bit-and-block pairs with a deterministic bit-query tree, preserving range, mean absolute error and depth. Still unbuilt: Definitions 3.1-3.2, Lemmas 2.2, 3.8 and the coupling of Lemma 3.9 (only the scalar deviation estimate E|W - floor(pn)| <= 1 + sqrt(n p (1-p)) is available), Propositions 3.6 and 3.10, Theorem 3.3, and Section 4.3 (Theorems 4.13-4.14). Lemma 2.8 itself has no declaration; only its [0,1] corollary at the weaker constant.",
+      "boundary": "Theorem 4.3 的 AA 双向等价已证，含偏置与切片转移。Lemma 2.3 在独立位块模型下保持均值绝对误差上界及输出范围。部分导数与影响量常数较原文宽。缺 Theorem 3.3 的模拟等价、完整分布耦合与 Theorem 4.14 的推论。",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -309,10 +309,22 @@
           "coverage": "equivalent",
           "fqn": "Qatlib.Papers.AADistrib26.MainResults.lemma37_bias_gadget",
           "note": "Lemma 3.7 exactly, including the 2^{-a m} overshoot with a = min(p,1-p) and arbitrary q in [0,1]."
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/AADistrib26/MainResults/DistributionalEquivalence.lean",
+          "fqn": "Qatlib.Papers.AADistrib26.MainResults.theorem43_aa_mu_iff_aa_nu",
+          "note": "对任意内点 p、q 直接给出 AAHolds (muFamily p) 与 AAHolds (nuFamily q) 的等价。"
+        },
+        {
+          "coverage": "full",
+          "file": "Qatlib/Papers/AADistrib26/MainResults/IndependentResponsePairs.lean",
+          "fqn": "Qatlib.Papers.AADistrib26.derandomize_independent_block_pairs",
+          "note": "独立位块对上的确定性查询树保持值域、深度上界与联合期望误差上界。"
         }
       ],
-      "rank": "B-",
-      "target": "Fixed-source math: Section 2 tools (derandomization Lemma 2.3, swap-influence Lemma 2.6, Markov Corollary 2.9, low-degree bounds Lemmas 2.10-2.12); Section 4 equivalence of the Aaronson-Ambainis criterion (Theorem 4.3 via Corollary 4.8 and Proposition 4.12, through Lemmas 4.6, 4.9, 4.10 and Corollary 4.11). Inputs are Fin n -> Bool with n >= 1, mu_n,p the product Bernoulli law and nu_n,p the uniform law on Hamming level floor(p*n), with variance and influence evaluated on the whole cube and errors in expectation over the input distribution."
+      "rank": "C+",
+      "target": "对任意 p,q∈(0,1)，核验乘积分布与固定重量切片上的 AA 等价、量子查询的经典模拟等价，以及 AA 推出这些分布上的多项式模拟。"
     },
     "resource": {
       "boundary": "Lemma 2.3 preserves the exact worst-case depth budget of a deterministic tree with bit access to n response blocks and bounds the actual mean absolute error; this is the only realized resource transfer. The Section 3 simulator is open: Lemma 3.8 still needs the 2mT block-lifting ledger and the transport of the hypothesis S(T,eps) to the actual algorithm, and then Propositions 3.6 and 3.10 and Theorem 3.3.",
@@ -333,7 +345,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

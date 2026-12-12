@@ -54,66 +54,116 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Only the deterministic per-word bound |score| <= 3^k that supplies B = 4*9^k is formalized. The Hoeffding and union-bound concentration step, the single-observable variance bounds of Eqs. (A8)-(A12), the Chebyshev comparison, the Pauli-4 {5,-1} score range and the log L sample count are not.",
+      "boundary": "Pauli 串分值绝对值至多 3^k。有限独立样本的加权 Hoeffding 界、期望线性和有限并界均已有证明。取等权 1/N、区间 [−3^k,3^k] 得分母 4·9^k/N。尚未把同一组测量记录上的 L 个失败事件、均值无偏性及取整阈值合成原定理，也未覆盖 Pauli-4。",
       "covered_by": [
         {
           "coverage": "partial_support",
+          "file": "Qatlib/Papers/IcPovmShad21/MainResults/PauliSnapshots.lean",
           "fqn": "Qatlib.Papers.IcPovmShad21.MainResults.pauli_word_score_abs_le"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_word_exact_moments"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ProbabilityCore/Concentration/ProbabilityInterfaces.lean",
+          "fqn": "Qatlib.Concepts.ProbabilityCore.Concentration.ProbabilityInterfaces.independent_weighted_hoeffding"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ProbabilityCore/Concentration/ProbabilityInterfaces.lean",
+          "fqn": "Qatlib.Concepts.ProbabilityCore.Concentration.ProbabilityInterfaces.independent_weighted_expectation"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/MonteCarloMean/FinDistBounds/Estimator.lean",
+          "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.FinDist.union_bound"
         }
       ],
       "rank": "C",
-      "target": "Theorem 1 and Algorithm 2: averaging N independent measured registers predicts L linear functionals to additive error epsilon with failure probability at most delta once N >= B({O},M) log(2L/delta)/(2 epsilon^2), with B = 4*9^k for k-local Pauli-6 observables."
+      "target": "普通均值的同步估计要求 N ≥ B log(2L/δ)/(2ε²)，Pauli-6 权重至多 k 时可取 B=4·9^k。"
     },
     "circuit": {
-      "boundary": "Only the abstract per-record outcome distribution and the coarsened effect entering the Born weight are modeled, together with the density-operator status of the Pauli projectors. No gate-level circuit, no explicit Neumark dilation construction and no hardware implementation cost is asserted.",
+      "boundary": "逐线换基、测量、逆换基的程序已证明良构，叶算子给出均匀选轴的 Born 律。Pauli-4 三个结果的合并概率已证。仍缺整条合并记录的实现，以及把共享四面体仪器接到原文方位和辅助比特扩张的证明。",
       "covered_by": [
         {
           "coverage": "partial_support",
-          "fqn": "Qatlib.Papers.IcPovmShad21.MainResults.coarsened_pauli_probability"
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program"
         },
         {
           "coverage": "partial_support",
-          "fqn": "Qatlib.Papers.IcPovmShad21.MainResults.axis_projector_is_density"
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/IcPovmShad21/MainResults/PauliSnapshots.lean",
+          "fqn": "Qatlib.Papers.IcPovmShad21.MainResults.coarsened_pauli_probability"
         }
       ],
-      "rank": "C-",
-      "target": "The POVM measurement primitive: one local Pauli basis chosen per site for Pauli-6, three Pauli-6 outcomes pooled into the Pauli-4 merged element, and the ancilla-based Neumark dilation realizing the tetrahedral POVM."
+      "rank": "C",
+      "target": "核对随机局部 Pauli 测量到轴和符号记录的语义、Pauli-4 的合并读出及四面体 POVM 的实现。"
     },
     "math": {
-      "boundary": "Formalized: the Pauli-6 channel mean and inverse action, the negativity of an individual inverse snapshot, the Pauli-4 coarsened effect and its Born probability, and the 3^k word-score bound. Not formalized: the general spectral inversion of Eqs. (5) and (A5), the tetrahedral POVM, the amplitude-damping inverse of Eq. (A6) (separately defective, see e002), the simplex projection for fidelity, and the numerical studies.",
+      "boundary": "Pauli-6 对任意 n 比特密度算子与任意可观测矩阵的迹估计无偏，单次快照可非正。已证 Pauli 串二阶矩 3^k、方差 3^k−⟨P⟩²，以及 Pauli-4 合并效应的概率。仍缺一般谱输出逆、Pauli-4 逆及分值、噪声下的正确重构和联合均值保证。",
       "covered_by": [
         {
-          "coverage": "equivalent",
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/IcPovmShad21/MainResults/PauliSnapshots.lean",
           "fqn": "Qatlib.Papers.IcPovmShad21.MainResults.pauli_six_mean"
         },
         {
-          "coverage": "equivalent",
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/IcPovmShad21/MainResults/PauliSnapshots.lean",
           "fqn": "Qatlib.Papers.IcPovmShad21.MainResults.physical_record_negative_snapshot"
         },
         {
-          "coverage": "equivalent",
-          "fqn": "Qatlib.Papers.IcPovmShad21.MainResults.coarsened_pauli_effect_not_identity"
-        },
-        {
-          "coverage": "equivalent",
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/IcPovmShad21/MainResults/PauliSnapshots.lean",
           "fqn": "Qatlib.Papers.IcPovmShad21.MainResults.coarsened_pauli_probability"
         },
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/IcPovmShad21/MainResults/PauliSnapshots.lean",
+          "fqn": "Qatlib.Papers.IcPovmShad21.MainResults.coarsened_pauli_effect_not_identity"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/IcPovmShad21/MainResults/PauliSnapshots.lean",
           "fqn": "Qatlib.Papers.IcPovmShad21.MainResults.pauli_word_score_abs_le"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_word_exact_moments"
         }
       ],
-      "rank": "C+",
-      "target": "Synthetic single-qubit measurement channel for informationally complete POVMs, its inverse for Pauli-6 and Pauli-4, the induced per-site Pauli score values, and the deterministic per-word score bound."
+      "rank": "C",
+      "target": "证明 IC-POVM 合成通道及逆、张量快照无偏性、局部估计矩和多观测量成功事件，并处理已知局部噪声。"
     },
     "resource": {
-      "boundary": "No formal count of copies, classical storage per record, or L-fold reuse of a single snapshot is provided; only the per-snapshot score values are formalized, and classical post-processing and hardware costs are left unaddressed.",
-      "rank": "D+",
-      "target": "Resource accounting: one n-site record produced per measured copy of the state and reused to evaluate all L observables, so that the copy count grows only logarithmically in L."
+      "boundary": "K 组、每组 b 份的实际 Pauli-6 Born 记录对应 Kb 个实际测量分支、2nKb 次换基门和 nKb 次测量。K=1、b=N 即每个副本一次记录。多目标共享记录的已计数实例采用分组中位数，未证本文普通均值的联合副本阈值或全部 POVM 的存储及后处理。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensorPauliFreshResourceCounts_spec"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_fresh_born_and_cost"
+        }
+      ],
+      "rank": "C",
+      "target": "每个独立副本产生一个 n 位点记录，同一批 N 个记录供 L 个均值估计复用，按副本计算精度预算。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/physreva.104.052418",
@@ -344,6 +394,41 @@
         "c001"
       ],
       "fqn": "Qatlib.Papers.IcPovmShad21.MainResults.physical_record_negative_snapshot"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_word_exact_moments",
+      "note": "Pauli-6 tensor-word moments only. The single-record second moment is 3^k."
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+      "note": "The local Pauli program for fixed axes implements the readout on every wire."
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law",
+      "note": "Joint axis and outcome probabilities for a uniformly random tensor Pauli setting."
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensorPauliFreshResourceCounts_spec",
+      "note": "Counts Kb leaves and the operations on those leaves, independently of the number of scores."
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_fresh_born_and_cost",
+      "note": "Born product law and operation counts for independent tensor Pauli measurements."
     }
   ],
   "title": "Informationally complete POVM-based shadow tomography",

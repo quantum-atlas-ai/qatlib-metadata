@@ -17,7 +17,7 @@
         "resource"
       ],
       "id": "c001",
-      "locator": "§§II–III pp.4–10 Algorithm 1 Eqs. (4)–(17)",
+      "locator": "§§II–III, pp. 4–11, Algorithm 1, Eqs. (4)–(17)",
       "statement": "A Pauli measurement-word hit relation selects the marginal signs for each observable; the paper combines Monte Carlo, distribution-weighted Monte Carlo, and Beta–Bernoulli posterior estimators with Hamiltonian decomposition and explicit shot budgets."
     },
     {
@@ -27,38 +27,45 @@
         "resource"
       ],
       "id": "c002",
-      "locator": "§IV.A–B pp.11–14 Eqs. (18)–(19)",
+      "locator": "§IV.A–B, pp. 11–14, Eqs. (18)–(20)",
       "statement": "Reference-adjusted product and decision-diagram distributions, uniform shadows and adaptive Pauli scheduling choose bases under different availability, marginal and cost rules. State reference optimization and actual quantum readout are separate operations."
     },
     {
       "aspects": [
         "math",
+        "asymptotic",
         "circuit",
         "resource"
       ],
       "id": "c003",
-      "locator": "§IV.C pp.14–15 Algorithm 2; Supplement App. A pp.33–35 Eqs. (A1)–(A13)",
+      "locator": "§IV.C pp. 14–15, Algorithm 2 and Appendix A pp. 33–35, Eqs. (A1)–(A14)",
       "statement": "Deterministic decision-diagram schedules greedily minimize the conditional Hoeffding/union confidence functional; top-down coverage and bottom-up suffix probabilities compute conditional hit terms on the diagram without expanding all paths."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No limit, rate or sample-complexity statement is formalized; the library records fixed-budget algebraic identities only, so estimator equivalence, the O(log L / eps^2) shadow bound and the empirical convergence slopes remain unrepresented.",
+      "boundary": "已证的是测量均值和读出费用。尚无从图的覆盖集合递推、反向条件概率到逐位三选一的计算量界。引用的均匀阴影样本复杂度、估计量渐近等价和实测 RMSE 斜率不作本维目标。",
       "rank": "D",
-      "target": "Large-budget behaviour of the estimators: Monte Carlo, weighted Monte Carlo and Bayesian estimates are argued to be asymptotically equivalent, uniform classical shadows are quoted as needing O(log L / eps^2) samples for L observables, and measured RMSE decays with slope about -1/2 in the number of samples."
+      "target": "核验决策图去随机化随预算 M、位数 n、目标项数和图大小变化的计算代价。"
     },
     "circuit": {
-      "boundary": "Only the readout sign law for a covering basis is represented. Basis-change circuits, Clifford twirling, per-qubit adaptive basis optimization of Eqs. (19)-(20), and decision-diagram path generation for circuit selection are not formalized.",
+      "boundary": "任意给定轴序列的局域程序良构，分支与结果一一对应，分支算符为缩放后的 Kraus 算符。与覆盖基均值共同支持实际读出。未实现 APS 优化、图路径生成和去随机化选基。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.DuttCSHORE23.covering_basis_mean"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+          "note": "给定局域轴时的实际程序与覆盖读出。"
         }
       ],
-      "rank": "C-",
-      "target": "Measurement-basis selection and readout: each sampled Pauli basis specifies a basis-change measurement whose outcome law is the Pauli sign law, while decision-diagram and adaptive schedules fix one local Pauli per qubit to assemble the M bases."
+      "rank": "C",
+      "target": "按选定 Pauli 基运行逐比特测量并读出覆盖项符号，结合自适应选基及决策图日程。"
     },
     "math": {
-      "boundary": "Covers only the Monte Carlo and weighted-Monte-Carlo mean identities. The Beta-Bernoulli (Dirichlet) posterior estimator of Eqs. (15)-(17), Laplace smoothing, the Hoeffding/union confidence functional, and the decision-diagram cost recurrences of Appendix A have no formal counterpart.",
+      "boundary": "已证覆盖基下的 Born 符号均值、正覆盖率下的逆概率加权无偏性和有限平均。尚缺平滑和后验估计，以及本文提出的决策图条件期望、递推和贪心保证，无法给出并列主结果。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.DuttCSHORE23.covering_basis_mean"
@@ -74,19 +81,38 @@
         },
         {
           "fqn": "Qatlib.Papers.DuttCSHORE23.weighted_average_mean"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/DuttCSHORE23/BornWeightedShots.lean",
+          "fqn": "Qatlib.Papers.DuttCSHORE23.weighted_pauli_law"
         }
       ],
-      "rank": "B",
-      "target": "Exact finite-sample algebra of the Pauli estimator chain: outcomes in a basis covering a Pauli word follow the Born sign law, inverse-coverage reweighting is unbiased for the real part of Tr(P_w rho) both per setting and on average over sampled settings, and the inverse-coverage weights have unit expectation and collapse to one under certain coverage."
+      "rank": "C",
+      "target": "校验 Pauli 覆盖、MC 与逆覆盖加权估计、贝叶斯估计和决策图去随机化的条件置信函数。"
     },
     "resource": {
-      "boundary": "No shot-count, circuit-count, runtime or resource-utilization bound is formalized; the available results are distributional identities and say nothing about budgets or costs.",
-      "rank": "D",
-      "target": "Shot- and runtime-budget accounting: M bases with per-observable hit counts, number of unique measurement circuits, classical pre- and post-processing wall-clock time, and a weighted classical/quantum resource-utilization heuristic evaluated at a 5 mHartree accuracy cutoff for molecules up to 16 qubits."
+      "boundary": "令 K=1、L=M，局域 Pauli 程序对 M 条新副本记录恰有 M 个执行叶、2nM 个模型门和 nM 次单比特测量。均匀随机轴有对应 Born 律。尚缺命中统计、不同基去重、决策图预处理和达到阈值的实测时间模型。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensorPauliFreshResourceCounts_spec",
+          "note": "任意 M 个给定基的测量批次，逐叶计数。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_fresh_born_and_cost",
+          "note": "均匀选基的新副本 Born 律和局域用量。"
+        }
+      ],
+      "rank": "C",
+      "target": "按 M 个制备测量轮次核算每项命中数、不同基的线路数及达到精度阈值的经典与量子费用。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -754,6 +780,29 @@
         "c001"
       ],
       "fqn": "Qatlib.Papers.DuttCSHORE23.weighted_shot_mean"
+    },
+    {
+      "claims": [
+        "c001",
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+      "note": "给定局域轴时的实际程序与覆盖读出。"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensorPauliFreshResourceCounts_spec",
+      "note": "任意 M 个给定基的测量批次，逐叶计数。"
+    },
+    {
+      "claims": [
+        "c001",
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_fresh_born_and_cost",
+      "note": "均匀选基的新副本 Born 律和局域用量。"
     }
   ],
   "title": "Practical Benchmarking of Randomized Measurement Methods for Quantum Chemistry Hamiltonians",

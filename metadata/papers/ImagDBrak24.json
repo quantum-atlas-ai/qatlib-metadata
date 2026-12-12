@@ -288,12 +288,12 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Lean 无深度、迭代次数或 O(3^k) 计数的形式化。Corollary 18 依赖 Thm 2/17 的 q^k 衰减（未证）与「每步子程序深度 O(L)、Hamiltonian 模拟 O(1)」的口径；zero_depth_obstruction 还表明 s=0 时该停止界按字面不成立，故渐近目标的合法前提须含 s>0。该维度直接成果未开始。",
+      "boundary": "单步矩阵等式没有证明式 (203) 的几何误差衰减、停止轮数、O(3^k) 的子程序调用数或各子程序的深度。零单位费用的标量反例没有关于步长 s 的变量。",
       "rank": "D",
-      "target": "Corollary 18：L 量子比特下 DB-QITE 把初始保真度 F_0 提升到目标保真度 F_th 的线路深度为 O(L·((1−F_0)/(1−F_th))^{2/(sF_0Δ)})，其中 s=Δ/(12‖Ĥ‖³)、Δ 为谱隙、‖Ĥ‖≥1；推导取 k=⌈log(ε_th/ε_0)/log q⌉、q=1−sF_0Δ，并按 O(3^k) 的子程序查询计数（Eq.(204)-(207)）。"
+      "target": "给定谱隙 Δ>0、‖H‖≥1、0<F₀<F_th<1，以 s=Δ/(12‖H‖³)、q=1−sF₀Δ 控制迭代数，证明 Corollary 18 的深度 O(L·((1−F₀)/(1−F_th))^{2/(sF₀Δ)})。"
     },
     "circuit": {
-      "boundary": "已证明对给定酉矩阵，Eq.(166) 的矩阵乘积作用到参考向量上等于 Eq.(124) 的约化状态更新；对角 Hamiltonian 演化的逐分量作用亦有形式化。但完整递归线路的酉性、原生门集编译、MCX/MCP 分解及 Hamiltonian 模拟误差界仍待证明，尚无门级线路的形式化构造。",
+      "boundary": "在任意有限维矩阵 H、酉 U 和标准基参考态下，令 t=i√s 即得到式 (13) 的有序矩阵乘积实现式 (12) 的单步状态更新。对角 H 的声明还允许一般参考向量。尚缺递归保持酉性、近似模拟和多控相位的原生门分解及误差。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -306,13 +306,19 @@
           "file": "Qatlib/Papers/ImagDBrak24/MainResults/ReducedStateUpdate.lean",
           "fqn": "Qatlib.Papers.ImagDBrak24.diagonal_unitary_evolve_mul_vec",
           "note": "对角 Hamiltonian 的酉演化逐分量为 e^{itλ_i}ψ_i，是编译中 Hamiltonian 模拟原语的形式化片段。"
+        },
+        {
+          "coverage": "generalization",
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/DBQITERecursion.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.DBQITERecursion.dbqite_step_implements",
+          "note": "令 e₀ 为全零位串，t=i√s。共轭投影的矩阵指数精确恢复式 (12) 的纯态投影因子，H 无需对角。"
         }
       ],
-      "rank": "C-",
+      "rank": "C",
       "target": "把 Eq.(13) 的递归 DB-QITE 酉编译成门线路：U_{k+1}=e^{i√s_kĤ}U_k e^{i√s_k|0⟩⟨0|}U_k† e^{−i√s_kĤ}U_k，每步 2 次 Hamiltonian 模拟 + 1 次多控相位反射 e^{i√s|0⟩⟨0|}（首量子位为目标、其余 L−1 位为控制），在 CZ+U3 与 Clifford+T 门集上展开（Trotter–Suzuki、MCX/MCP 的 V W V† 与 (V W)P(Φ)(V W)† 编译），并保持 |ω_k⟩=U_k|0⟩ 的语义。"
     },
     "math": {
-      "boundary": "已形式化算子代数与谱估计、以 ITE 流为假设的 Brockett DBF 桥接（对角 Ĥ 口径）、Eq.(126) 的约化状态更新、Eq.(132)/(133) 的特征函数导数界（后者需正阶导数与零能量基态坐标，n=0 反例已给出），以及 Lemma 3/6–10/12 的有限维对角版本。核心冷却不等式（Thm 1/16）、保真度增益与收敛（Thm 2/13/17）、Prop 11 及 Prop 4 的唯一性陈述均未证明；一般（非对角）Hamiltonian 与密度矩阵情形未覆盖。",
+      "boundary": "已证有限对角 Hamiltonian 下的能量与方差估计、给定 ITE 轨迹的能量导数、单步特征函数表示及正阶导数界。尚缺 Theorems 1、16 的离散冷却不等式，Theorems 2、13、17 的保真度增益与收敛，以及一般初值的动力学衔接。",
       "covered_by": [
         {
           "coverage": "full",
@@ -387,7 +393,7 @@
           "note": "Eq.(133) 在正导数阶并指定零能量基态坐标时成立；n=0 的反例见 derivative_zero_bound_false。"
         }
       ],
-      "rank": "C+",
+      "rank": "C",
       "target": "对有限维 Hamiltonian Ĥ=Σ_j λ_j|λ_j⟩⟨λ_j|（λ_0=0，特征值递增）与纯态：ITE 的 DBF 表述与精确 fluctuation-refrigeration 关系（Prop 4/5）；DB-QITE 冷却不等式 E_{k+1} ≤ E_k − 2s_kV_k + O(s_k²)（Thm 1/16）与基态保真度增益 F_{k+1} ≥ F_k(1+(1−F_k)Δ²/(12‖Ĥ‖³))（Thm 2/17）；DBI 的一阶冷却（Prop 11）与指数保真度收敛（Thm 13）；以及 Lemma 3、6–10、12、14、15 的谱估计、交换子与特征函数辅助结果。"
     },
     "resource": {
@@ -397,10 +403,35 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "若把 n=0 包括在内，取零能量基态，在 ξ=0 时左端为 1，右端因失保真度为零而为 0。正阶导数使基态贡献消失。此边界不影响正阶应用。",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c015"
+      ],
+      "classification": "boundary",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/ImagDBrak24/MainResults/DerivativeBound.lean",
+          "fqn": "Qatlib.Papers.ImagDBrak24.MainResults.derivative_zero_bound_false"
+        }
+      ],
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2412.04554v2#page=23"
+        ],
+        "locator": "PDF p. 23, Lemma 15, Eqs. (132)–(134)"
+      },
+      "summary": "式 (133) 的强化导数界须取正阶。"
+    }
+  ],
   "id": "ImagDBrak24",
   "relations": [
     {
@@ -1357,6 +1388,13 @@
         "c015"
       ],
       "fqn": "Qatlib.Papers.ImagDBrak24.norm_iterated_deriv_char_fun_le_infidelity"
+    },
+    {
+      "claims": [
+        "c020"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.DBQITERecursion.dbqite_step_implements",
+      "note": "Eqs. (12)–(13) 对标准基参考态的一步实现，取 t=i√s。"
     }
   ],
   "title": "Double-bracket quantum algorithms for quantum imaginary-time evolution",

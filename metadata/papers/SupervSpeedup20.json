@@ -135,72 +135,107 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已确认原文把多项式时间与成功概率作为核心结论；库内只有 Learner.hpoly、SVMQKE.hruntime 这类「存在 c,k 使 runtime 被 c·n^k + c 控制」的结构字段，未证明任何具体算法的运行时间或样本复杂度，也没有把测试精度 0.99 与 m、n 连起来的规模函数。困难性方向还依赖未形式化的 Blum–Micali 平均情形归约。",
-      "rank": "D",
-      "target": "定理 2/22 的多项式时间可学习性（训练集规模 m、安全参数 n = log₂ p 下的运行时间与样本复杂度），定理 8 的 BQP 可学习性，以及定理 1 的否定方向：假设 DLP 经典困难，则不存在达到 1/2 + 1/poly(n) 测试精度的多项式时间经典算法。"
-    },
-    "circuit": {
-      "boundary": "已确认原文给出实际线路与测量过程；库内只有 log 坐标下的幅度向量 phiVec/halfVec、核条目恒等式与区间几何，没有 U(x)、受控线路、测量或寄存器过程的 Lean 表示，也未把线路语义接到 kernelEntry。",
-      "rank": "D",
-      "target": "图 2 与附录 C（算法 1/2）的量子核估计线路：以 U(x)|0^n⟩ 制备 |φ(x)⟩（U 以 Shor 离散对数线路为子程序，Õ(n³) 门），对每个训练对运行 U†(x_j)U(x_i)|0^n⟩ 并按 0^n 输出频率估计 |⟨φ(x_i)|φ(x_j)⟩|²；以及附录 D 中 O(n³) 门的特征态制备。"
-    },
-    "math": {
-      "boundary": "已证：引理 7 的采样分布恒等式与多项式费用（模型内完整）；引理 13 的正/负 bulk 取值 Δ 与 −Δ/2 及正类 1−Δ 比例（负类只证到 2Δ，原文的常数 2 由 Δ = O(n^{-t}) 吸收）；引理 12 的核条目等于归一化区间交叠；引理 17 的 4mΔ 松弛界（以逐坐标 bad 事件概率为假设，未从 Definition 15 导出）；引理 18 的代数链与期望形式（KKT 恒等式与 (D17) 原始最优性作为显式假设）；引理 19 的确定性扰动不等式 |h′−h| ≤ (Σαᵢ)ε；引理 14 的四条性质（作为 NoisyHalfspaceProblem 结构字段）；引理 21 的误差泛函及其值域。缺口：定理 1/2/8/22 本身、引理 12 的 promise-DLP 到 DLP 归约、引理 19 的高概率封装与 R = O(m⁴)、引理 21 的 fat-shattering/Rademacher 界、推论 9 的 BQP 交互证明。",
+      "boundary": "在坏事件概率、KKT 平方关系、最优性比较和 ‖w*‖²≤Δ⁻² 等显式前提下，已证 E‖α‖²≤λ/Δ²+4λ²mΔ。此项是 Remark 2 选 Δ 约为 m^{-1/3} 后 (D31) 的 m^{2/3} 来源，仅够 C-。未接实际特征与优化解、概率放大、R 规模、完整运行时间或经典下界。",
       "covered_by": [
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/SupervSpeedup20/MainResults/SourceSampling.lean",
-          "fqn": "Qatlib.Papers.SupervSpeedup20.MainResults.source_lemma7",
-          "note": "引理 7 的采样分布恒等式与多项式费用在模型内完整。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/SupervSpeedup20/MainResults/ClosedLemma13Overlap.lean",
-          "fqn": "Qatlib.Papers.SupervSpeedup20.MainResults.lemma13_positive_bulk",
-          "note": "只覆盖 bulk 偏移（整段落在概念半区间内）的正类取值。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/SupervSpeedup20/MainResults/ClosedLemma13Overlap.lean",
-          "fqn": "Qatlib.Papers.SupervSpeedup20.MainResults.lemma13_negative_bulk",
-          "note": "负类只证到 −Δ/2 的 bulk 情形，未覆盖全部偏移。"
-        },
-        {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/SupervSpeedup20/MainResults/SourceSlackDual.lean",
           "fqn": "Qatlib.Papers.SupervSpeedup20.MainResults.source_lemma17",
-          "note": "松弛量平方和的 4mΔ 期望界，以逐坐标 bad 事件概率为显式假设。"
+          "note": "(D22)–(D25) 的坏事件期望估计。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/SupervSpeedup20/MainResults/SourceSlackDual.lean",
           "fqn": "Qatlib.Papers.SupervSpeedup20.MainResults.source_lemma18_form",
-          "note": "对偶范数期望界的代数形式，KKT 与原始最优性作为假设。"
+          "note": "(D26) 到 (D31) 所需的参数界。"
+        }
+      ],
+      "rank": "C-",
+      "target": "按 n=⌈log₂p⌉ 和训练量 m 核对多项式时间学习、R=O(m⁴) 的测量规模、经典不可学习性及成功保证。"
+    },
+    "circuit": {
+      "boundary": "仅有对数坐标下的向量、归一化交集及秩一投影内积。没有可逆幂映射、反算、组合酉的零态输出概率或测量实现。",
+      "covered_by": [],
+      "rank": "D",
+      "target": "制备区间特征态，执行 U†(x_i)U(x_j) 并以全零测量估计 K₀=|⟨φ_i,φ_j⟩|²，接入训练和预测。"
+    },
+    "math": {
+      "boundary": "已证有限采样分布、区间内积与秩一算子内积的关系、受限正负区间得分、条件松弛及对偶矩界、固定系数下逐点扰动。费用函数另给，不能推出采样实现高效。未闭合 DLP 归约、实际噪声和优化、泛化及以 ≥2/3 概率达到 0.99 测试精度。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SupervSpeedup20/MainResults/SourceSampling.lean",
+          "fqn": "Qatlib.Papers.SupervSpeedup20.MainResults.source_lemma7",
+          "note": "有限种子推前分布，费用未从实现导出。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/SupervSpeedup20/MainResults/ClosedKernelHardness.lean",
           "fqn": "Qatlib.Papers.SupervSpeedup20.MainResults.DlogWorld.kernelEntry_eq_card_div",
-          "note": "核条目等于归一化循环区间交叠，是引理 12 的代数核心，未含 promise-DLP 归约。"
+          "note": "归一化交集给内积，尚未平方。"
         },
         {
           "coverage": "partial_support",
+          "file": "Qatlib/Papers/SupervSpeedup20/MainResults/Definitions.lean",
+          "fqn": "Qatlib.Papers.SupervSpeedup20.MainResults.DlogWorld.hsInner_rankOne",
+          "note": "秩一算子的 HS 内积才给向量内积平方。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SupervSpeedup20/MainResults/ClosedLemma13Overlap.lean",
+          "fqn": "Qatlib.Papers.SupervSpeedup20.MainResults.lemma13_positive_bulk",
+          "note": "内区正类偏置后为 Δ/2。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SupervSpeedup20/MainResults/ClosedLemma13Overlap.lean",
+          "fqn": "Qatlib.Papers.SupervSpeedup20.MainResults.lemma13_negative_bulk",
+          "note": "内区负类偏置后为 −Δ/2。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SupervSpeedup20/MainResults/SourceSlackDual.lean",
+          "fqn": "Qatlib.Papers.SupervSpeedup20.MainResults.source_lemma17",
+          "note": "逐坐标坏事件概率给定时的 4mΔ 界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SupervSpeedup20/MainResults/SourceSlackDual.lean",
+          "fqn": "Qatlib.Papers.SupervSpeedup20.MainResults.source_lemma18_form",
+          "note": "显式 KKT 和目标值比较等假设下的 (D26)。"
+        },
+        {
+          "coverage": "restricted",
           "file": "Qatlib/Papers/SupervSpeedup20/MainResults/ClosedNoiseGeneralization.lean",
           "fqn": "Qatlib.Papers.SupervSpeedup20.MainResults.classifierVal_perturbation",
-          "note": "引理 19 的确定性扰动不等式 |h′−h| ≤ (Σα)ε，未含 R = O(m⁴) 的高概率封装。"
+          "note": "同一 α 且固定输入的扰动界。"
         }
       ],
       "rank": "C",
-      "target": "固定版 arXiv:2010.02174v2 的数学结论：DLP 经典困难性下 C 不可高效经典学习（定理 1、定理 8 后半、推论 9 的无经典证明者部分）；SVM-QKE 对每个 f ∈ C 返回测试精度 ≥ 0.99 的分类器且成功概率 ≥ 2/3（定理 2、定理 22）；以及支撑引理 7（经典采样）、12（核估计的 DLP 困难性）、13（feature 态与大间隔几何）、14（噪声半空间归约）、17、18（松弛与对偶范数）、19（噪声鲁棒）、21（泛化）。模型：p 素数、g 生成元、x 均匀取自 Z_p^*，feature map 为式 (3) 的 2^k 项叠加（k = n − t log n），核估计噪声均值 0、方差 ≤ 1/R。"
+      "target": "DLP 假设下的经典学习困难性和量子分类保证，包括正确采样、区间特征态、高间隔、噪声鲁棒性、泛化和成功概率。"
     },
     "resource": {
-      "boundary": "已确认该维目标；SVMQKE.hshots 与 NoisyHalfspaceProblem.noiseVariance 只是结构字段（后者仅假设 noiseBound ≤ 1/shots），未证明 R = O(m⁴) 足以同时满足 0.99 与 0.01，也无门计数。",
-      "rank": "D",
-      "target": "引理 19 的 R = O(m⁴) 次测量/每个核估计线路，及由此得到的概率 ≥ 0.99、对所有 x 有 |h′(x) − h(x)| ≤ 0.01；以及特征态制备的 Õ(n³) 门预算（附录 D）。计费单位为每线路测量次数与门数。"
+      "boundary": "已证推导 R 所需的条件对偶矩界，以及固定 α、固定输入且每项核误差 ≤ε 时分类器误差 ≤εΣαᵢ。后者仅覆盖 (D33) 中的测试噪声一项，故仅 C-。未证测量产生方差 ≤1/R、训练导致的 α 扰动、同时概率或门数。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SupervSpeedup20/MainResults/SourceSlackDual.lean",
+          "fqn": "Qatlib.Papers.SupervSpeedup20.MainResults.source_lemma18_form",
+          "note": "p.23 (D31) 的 ‖α‖² 因子前置。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SupervSpeedup20/MainResults/ClosedNoiseGeneralization.lean",
+          "fqn": "Qatlib.Papers.SupervSpeedup20.MainResults.classifierVal_perturbation",
+          "note": "仅同系数逐点特例，不能替代 (D32)–(D33)。"
+        }
+      ],
+      "rank": "C-",
+      "target": "每个核估计线路使用 R=O(m⁴) 次测量以获得引理 19 的 0.99 置信和 0.01 误差，另计特征态制备 Õ(n³) 门。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1038/s41567-021-01287-z",
@@ -524,7 +559,7 @@
         "math"
       ],
       "id": "s005",
-      "statement": "For interval length 2^k, the quantum kernel entry K_k(t,t') equals the cardinality of the intersection of the log-coordinate cyclic intervals I(t,2^k) and I(t',2^k) in Z_N divided by 2^k, i.e. the normalized squared overlap of the two interval feature states (Definition 11, Eq. (D7))."
+      "statement": "In logarithmic coordinates, kernelEntry k t t' is the real inner product of the two interval vectors, equal to the size of their intersection divided by 2^k. For normalized feature states the measured kernel K₀ is the square of this inner product. The intersection identity alone does not implement the measurement."
     },
     {
       "aspects": [

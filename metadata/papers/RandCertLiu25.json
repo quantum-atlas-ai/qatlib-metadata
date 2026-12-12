@@ -183,21 +183,29 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "仅证 Q_min(n−1)−log(1/ε_s) 的线性形状与 (B/2)(bq−1)/(b−1) 的 B-常数账本；没有 QCAMTIME/LLHA/LLQSV 形式化，没有 Ω(n) 显式常数，也没有 2^B n^{O(1)} 运行上界。",
+      "boundary": "已证使采样预算随精度变化的关键概率界，包括有限独立均值的双侧与单侧指数尾界、逐点到一致的并集步骤。只据这一采样前置列 C−。尚未将两个经验频率过程、具体 K、L、设备调用和验证机时间连成算法，或证明 QCAMTIME 归约。熵随 n 增长属于数学。",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/RandCertLiu25/MainResults/CertifiedEntropyTheorem.lean",
-          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.CertifiedEntropyTheorem.theorem3_smooth_min_entropy"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ProbabilityCore/Concentration/ProbabilityInterfaces.lean",
+          "fqn": "Qatlib.Concepts.ProbabilityCore.Concentration.ProbabilityInterfaces.independent_weighted_hoeffding",
+          "note": "独立有限记录的双侧界。对首批频数指标，权重 1/K、阈值 δ/2、值域 [0,1] 对应 I.43 的逐点尾界。"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/RandCertLiu25/MainResults/EntropyReductionTheorems.lean",
-          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.EntropyReductionTheorems.theorem6_entropy_lower_bound"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ProbabilityCore/Concentration/ProbabilityInterfaces.lean",
+          "fqn": "Qatlib.Concepts.ProbabilityCore.Concentration.ProbabilityInterfaces.independent_weighted_hoeffding_signed",
+          "note": "固定首批频数估计后，第二批指示量的单侧界取权重 1/L、阈值 δ/8，对应 Lemma 16 的指数项。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RandCertLiu25/MainResults/HoeffdingApproximation.lean",
+          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.HoeffdingApproximation.lemma15_l_infty_union_bound",
+          "note": "已将逐点失败上界 η/(2|X|) 合成为全体输出的 η/2 界。逐点界作为假设。"
         }
       ],
       "rank": "C-",
-      "target": "限制对手下的认证熵规模结论：固定 ε_sou 时 Q_min=Ω(1)，故 H_min ≥ Ω(n) bits；LLHA_B(D) 下 MLXEB 解出者给 LLQSV_B(D) ∈ QCAMTIME(2^B n^{O(1)})/O(n)，经典伪装需 2^B n^{O(1)} 时间。"
+      "target": "给定低熵 LXEB 或 MLXEB 解法，构造使用 O(n) 位建议的 LLQSV_B(D) 验证协议，时间为 2^B n^O(1)。其中 Z 在 η=2^−n 时也须满足该时间界。"
     },
     "circuit": {
       "boundary": "Public Qatlib 在固定 SHA 下没有挑战线路族的门词、寄存器语义、边着色拓扑或批次协议形式化；现有模块只覆盖概率与熵的实数/有限测度陈述。",
@@ -206,91 +214,124 @@
       "target": "固定版本 Methods I.A 与 Fig. 1c 的挑战线路族：n=56、d=10；每层对全部比特施加伪随机 SU(2) 门，再按随机 n-节点图的边着色层 T_j 施加 UZZ 门；以及 2b 线路批次的 precheck、提交、截止与丢弃过程。"
     },
     "math": {
-      "boundary": "Lemmas 9、10、13 已实质证明；Lemma 11/12 只证除法与套叠步骤，Cor 14 与 Lemmas 15–17 只证阈值/并集算术，Lemma 2 的 Chernoff 与 Gamma 尾界、Theorem 3 的 H₂=n−1 恒等式与 Q 限制、Theorems 6–8 的 QCAM 归约、Cor 7 的提取器存在性均未闭合。",
+      "boundary": "已证重输出的 Markov 步骤、匹配乘积下界、阈值分离、逐点到一致概率界，以及 Porter–Thomas 密度下 (III.33) 的碰撞积分 2/N 和 −log₂(2/N)=n−1。尚未从挑战线路导出该分布，或从 XEB 通过事件推出量子轮数、平滑熵与提取器保证。定理 7、8 的归约仍作为输入，不能据此取得协议级结论。",
       "covered_by": [
         {
-          "coverage": "full",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/RandCertLiu25/MainResults/HeavyHitterProbability.lean",
-          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.HeavyHitterProbability.lemma9_heavy_hitter_probability"
+          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.HeavyHitterProbability.lemma9_heavy_hitter_probability",
+          "note": "有限分布上以非负得分及期望上界得到质量下界。"
         },
         {
-          "coverage": "full",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/RandCertLiu25/MainResults/ThresholdMatching/MatchingProbability.lean",
-          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.ThresholdMatching.matching_probability_passing"
+          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.ThresholdMatching.matching_probability_passing",
+          "note": "已知各项概率与和下界后给出匹配乘积界，独立性建模另需证明。"
         },
         {
-          "coverage": "equivalent",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/RandCertLiu25/MainResults/GapLemma.lean",
-          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.GapLemma.exists_threshold_gap"
+          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.GapLemma.exists_threshold_gap",
+          "note": "概率空间上带支撑间隙和期望差的阈值存在性。"
         },
         {
-          "coverage": "full",
+          "coverage": "restricted",
           "file": "Qatlib/Papers/RandCertLiu25/MainResults/SetGapLemma.lean",
-          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.SetGapLemma.lemma13_set_gap_indicator"
+          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.SetGapLemma.lemma13_set_gap_indicator",
+          "note": "有限分布的指示变量特例。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/RandCertLiu25/MainResults/HeavyHitterRatio.lean",
-          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.HeavyHitterRatio.lemma11_gap_ratio"
+          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.HeavyHitterRatio.lemma11_gap_ratio",
+          "note": "通过概率比值的条件代数步骤。"
         },
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/RandCertLiu25/MainResults/ThresholdGapExistence.lean",
-          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.ThresholdGapExistence.lemma12_threshold_gap"
+          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.ThresholdGapExistence.lemma12_threshold_gap",
+          "note": "给定单调性、初始比值与端点预算后寻找网格阈值。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/RandCertLiu25/MainResults/ThresholdCorollary.lean",
-          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.ThresholdCorollary.corollary14_yes_probability"
+          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.ThresholdCorollary.corollary14_no_probability",
+          "note": "由两个成功率的相对下界推出否定情形上界。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/RandCertLiu25/MainResults/ThresholdCorollary.lean",
-          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.ThresholdCorollary.corollary14_no_probability"
+          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.ThresholdCorollary.corollary14_yes_probability",
+          "note": "由期望和间隙假设推出肯定情形下界。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/RandCertLiu25/MainResults/HoeffdingApproximation.lean",
-          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.HoeffdingApproximation.lemma15_l_infty_union_bound"
+          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.HoeffdingApproximation.lemma15_l_infty_union_bound",
+          "note": "假定逐点失败界后得到一致逼近。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/RandCertLiu25/MainResults/SamplingPromise.lean",
-          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.SamplingPromise.lemma16_promise_solved"
+          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.SamplingPromise.lemma16_promise_solved",
+          "note": "已知 YES 与 NO 估计间隔时判定阈值。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/RandCertLiu25/MainResults/ArthurCounting.lean",
-          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.ArthurCounting.lemma17_counting_gap"
+          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.ArthurCounting.lemma17_counting_gap",
+          "note": "计数差距的代数步骤。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/RandCertLiu25/MainResults/AdversaryXebBound.lean",
-          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.AdversaryXebBound.lemma2_adversary_pass_probability"
+          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.AdversaryXebBound.lemma2_adversary_pass_probability",
+          "note": "对两个坏事件概率已有上界时合成通过界。"
         },
         {
           "coverage": "restricted",
-          "file": "Qatlib/Papers/RandCertLiu25/MainResults/CertifiedEntropyTheorem.lean",
-          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.CertifiedEntropyTheorem.theorem3_protocol_dichotomy"
+          "file": "Qatlib/Papers/RandCertLiu25/MainResults/PorterThomasMoments.lean",
+          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.porter_thomas_collision_mass_eq",
+          "note": "(III.33) 的频率密度积分等于 2/N，要求 N>0。"
         },
         {
           "coverage": "restricted",
-          "file": "Qatlib/Papers/RandCertLiu25/MainResults/ExtractorSoundness.lean",
-          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.ExtractorSoundness.corollary7_soundness"
+          "file": "Qatlib/Papers/RandCertLiu25/MainResults/PorterThomasMoments.lean",
+          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.porter_thomas_collision_entropy_eq",
+          "note": "N=2^n 下对该积分取负二进制对数。未把积分等同于真实协议的条件熵。"
         }
       ],
-      "rank": "C+",
+      "rank": "C",
       "target": "固定 arXiv:2503.20498v1 的限制对手认证随机性协议：XEB 通过概率界（Lemma 2）、heavy-hitter 链（Lemmas 9–13 与 Cor 14）、采样子程序（Lemmas 15–17）、平滑 min-entropy（Theorem 3）与提取器可靠性（Cor 7）。计量单位为概率与熵，参数为 n,M,m,Q,ε_sou,ε_s,χ,A,B。"
     },
     "resource": {
-      "boundary": "没有 Lean 声明对这些 FLOP/秒/样本/比特预算作精确计数或预算验证；现有熵与概率定理不含运行时间、内存或样本数账本。",
-      "covered_by": [],
-      "rank": "D",
-      "target": "原文计费口径：B=90×10^18 FLOPs/线路，A=0.897×10^18 FLOPS（Frontier），t_QC=2.154 s，M=30,010，m=1,522，XEB=0.32，ε_sou=10^-6 时 Q_min=1,297、H_min^εs=71,313 bits；Lemma 16 的采样过程用 K=2^B n^{O(1)}、L=2^B n^{O(1)} 个样本。"
+      "boundary": "有限独立指标均值的双侧、单侧尾界和首批逐点到全域的并集界，分别提供反解 K、L 的关键步骤。这仅支持采样部分的 C−。还未把首批经验频数和条件于首批的第二批事件接入，未导出整数预算或核算物理门、设备时间、认证位数。长度代入使用自然对数，不能验证原文的比特阈值。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ProbabilityCore/Concentration/ProbabilityInterfaces.lean",
+          "fqn": "Qatlib.Concepts.ProbabilityCore.Concentration.ProbabilityInterfaces.independent_weighted_hoeffding",
+          "note": "独立有限记录的双侧界。对首批频数指标，权重 1/K、阈值 δ/2、值域 [0,1] 对应 I.43 的逐点尾界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ProbabilityCore/Concentration/ProbabilityInterfaces.lean",
+          "fqn": "Qatlib.Concepts.ProbabilityCore.Concentration.ProbabilityInterfaces.independent_weighted_hoeffding_signed",
+          "note": "固定首批频数估计后，第二批指示量的单侧界取权重 1/L、阈值 δ/8，对应 Lemma 16 的指数项。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/RandCertLiu25/MainResults/HoeffdingApproximation.lean",
+          "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.HoeffdingApproximation.lemma15_l_infty_union_bound",
+          "note": "已将逐点失败上界 η/(2|X|) 合成为全体输出的 η/2 界。逐点界作为假设。"
+        }
+      ],
+      "rank": "C-",
+      "target": "核定 Lemmas 15–16 的 K、L 次设备抽样与 Corollary 7 的输出位数。区分 56 比特挑战的 280 个纠缠门和 616 个单比特门、90×10^18 FLOPs/线路、0.897×10^18 FLOPS、2.154 秒/成功样本、M=30010、m=1522、χ=0.3、实测 XEB=0.32，以及 ε_sou=10^−6 时 Q_min=1297、71313 位熵和 71273 位提取输出。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -714,6 +755,21 @@
       "claims": [],
       "fqn": "Qatlib.Papers.RandCertLiu25.MainResults.porter_thomas_sampling_moment_eq",
       "supplemental": "s006"
+    },
+    {
+      "claims": [
+        "c011",
+        "c012"
+      ],
+      "fqn": "Qatlib.Concepts.ProbabilityCore.Concentration.ProbabilityInterfaces.independent_weighted_hoeffding",
+      "note": "First empirical batch only. Specialize the two-sided finite-product tail to point indicators before applying the uniform bound."
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Concepts.ProbabilityCore.Concentration.ProbabilityInterfaces.independent_weighted_hoeffding_signed",
+      "note": "One-sided deviation estimate for the second batch conditional on a fixed first estimate. Independence and sample budgets still need an instance."
     }
   ],
   "title": "Certified randomness using a trapped-ion quantum processor",

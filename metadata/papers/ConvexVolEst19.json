@@ -91,7 +91,9 @@
     {
       "aspects": [
         "math",
-        "circuit"
+        "asymptotic",
+        "circuit",
+        "resource"
       ],
       "id": "c010",
       "kind": "lemma",
@@ -101,7 +103,9 @@
     {
       "aspects": [
         "math",
-        "circuit"
+        "asymptotic",
+        "circuit",
+        "resource"
       ],
       "id": "c011",
       "kind": "corollary",
@@ -300,8 +304,22 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "仅存在形如 queries ≤ polylog·(n³+n^{2.5}/ε)、∃queries ≤ polylog·n^{2.5}/ε 的存在性数值包络（source_theorem_1_1、source_lemma_4_1），取零查询与平凡 polylog 即可满足，既无统一常数/规模前提，也无真实算法、查询机或线路执行语义；Theorem 6.1、Theorem 6.3 的下界归约与 Table 1 的渐近式均未形式化，故该维度直接成果未开始。",
-      "rank": "D",
+      "boundary": "在有限矩阵、圆周相位距离至少 η、2^aη≥1 时，检测字调用 k(2^a−1) 次，零标签振幅逐坐标衰减至 2^(−k)。在酉矩阵的分离正交本征族上，反射字以 2k(2^a−1) 次正逆受控行走达到相对误差 2·2^(−k)。这是随相位间隙与精度参数变化的子程序界。尚未在实际行走上推导相位间隙、整数参数及每步成员查询成本，缺总体上界、算术成本与两条下界。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ConvexVolEst19/PhaseAccuracy/CountedDetection.lean",
+          "fqn": "Qatlib.Papers.ConvexVolEst19.PhaseAccuracy.counted_detection_accuracy",
+          "note": "给出检测字调用数及随重复次数衰减的读出振幅。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ConvexVolEst19/PhaseAccuracy/CountedDetection.lean",
+          "fqn": "Qatlib.Papers.ConvexVolEst19.PhaseAccuracy.counted_reflection_accuracy",
+          "note": "给出分离本征族上的反射误差与同一门词的调用数。"
+        }
+      ],
+      "rank": "C",
       "target": "统一保留维度 n、精度 ε、内外半径 R/r 及 Õ 隐藏的 poly(log(R/r),log(1/ε),log n) 口径，证明 Theorem 1.1 的 Õ(n³+n^{2.5}/ε) 查询与 Õ(n⁵+n^{4.5}/ε) 额外算术运算上界、Theorem 6.1 在 0<ε<√2−1 时的 Ω(√n) 查询下界、Theorem 6.3 在 1/n≤ε≤1/3 时的 Ω(1/ε) 下界，并覆盖各行走制备、混合、受控-W 调用、离散化门复杂度与 Table 1 的 C_MEM 总复杂度渐近式。"
     },
     "circuit": {
@@ -379,25 +397,19 @@
       "target": "在 B₂ⁿ(0,r) ⊆ K ⊆ B₂ⁿ(0,R)、0<ε<1/2 下证明体积的乘性近似（1/(1+ε) ≤ Ṽol(K)/Vol(K) ≤ 1+ε）与至少 2/3 的成功概率，并覆盖连续空间量子行走的谱与平稳态、Chebyshev cooling 的重叠与二阶矩、非破坏均值估计、仿射舍入与离散化误差，以及 Theorem 6.1、Theorem 6.3 的查询下界归约。"
     },
     "resource": {
-      "boundary": "有限矩阵检测字与反射字分别有 k(2^a−1)、2k(2^a−1) 次受控 walk 或其逆调用的精确计数，另有仅存在性的 polylog 占位查询界。成员 oracle 实现、ancilla 位编码、基本门分解、总体查询与算术成本、副本管理与 Table 1 计费均未形式化。",
+      "boundary": "检测与反射的实际门词分别消耗 k(2^a−1)、2k(2^a−1) 次受控行走或其逆，落在以 k=c 代入的论文预算内。论文写的是 c2^a、c2^(a+1)，不能当作相同的精确计数。未给出 ac 位的物理实现、基本门成本、成员查询转换、副本管理及总体算术费用。",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/ConvexVolEst19/PhaseAccuracy/CountedDetection.lean",
           "fqn": "Qatlib.Papers.ConvexVolEst19.PhaseAccuracy.counted_detection_accuracy",
-          "note": "给出相位检测字的精确伴随查询计数 k(2^a−1)。"
+          "note": "计数检测词的正逆查询总数为 k(2^a−1)。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/ConvexVolEst19/PhaseAccuracy/CountedDetection.lean",
           "fqn": "Qatlib.Papers.ConvexVolEst19.PhaseAccuracy.counted_reflection_accuracy",
-          "note": "给出相位反射字的精确伴随查询计数 2k(2^a−1)。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/ConvexVolEst19/MainResults/WalkAnalysis/SourceWalkAnalysis.lean",
-          "fqn": "Qatlib.Papers.ConvexVolEst19.MainResults.WalkAnalysis.source_lemma_4_1",
-          "note": "只给出存在 polylog 与 queries ≤ polylog·n^{2.5}/ε 的包络，不核算副本数与算术运算。"
+          "note": "计数反射词的正逆查询总数为 2k(2^a−1)。"
         }
       ],
       "rank": "C",
@@ -405,7 +417,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -897,7 +909,8 @@
       "claims": [
         "c001"
       ],
-      "fqn": "Qatlib.Papers.ConvexVolEst19.MainResults.MainTheorem.source_theorem_1_1"
+      "fqn": "Qatlib.Papers.ConvexVolEst19.MainResults.MainTheorem.source_theorem_1_1",
+      "note": "仅为数值可满足性，取查询与算术均为零、输出为给定体积，不提供预言机算法。"
     },
     {
       "claims": [],

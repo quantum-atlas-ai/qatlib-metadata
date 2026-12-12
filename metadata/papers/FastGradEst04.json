@@ -8,6 +8,7 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "circuit",
         "resource"
       ],
@@ -17,7 +18,9 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic",
+        "resource"
       ],
       "id": "c005",
       "locator": "Equations1–2: value-oracle precision comparison",
@@ -58,6 +61,7 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c010",
@@ -83,6 +87,8 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
+        "circuit",
         "resource"
       ],
       "id": "c013",
@@ -92,29 +98,53 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "精确仿射确定性查询下界不覆盖随机或近似算法；值精度为实数 logb 模型，不含 ceiling 与有效函数求值；递归次数只是指定递归的簿记，未由实际高阶线路导出。",
+      "boundary": "有限网格程序对任意 d 查询一次。精确仿射模型下有确定性自适应下界。固定步长和相位容差时实值位差与 n 无关，正有理缩放和非负有理值域的二进制方案还给出带条件的上取整比较。一般近似或随机经典下界、任意容差的有效位宽选择及实际高阶递归线路仍缺。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Concepts.GradientOracle.ValueKickback.gradient_value_one_query_clean_fourier_consumer"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/GradientOracle/ValueKickback.lean",
+          "fqn": "Qatlib.Concepts.GradientOracle.ValueKickback.gradient_value_one_query_clean_fourier_consumer",
+          "note": "已制备字符辅助态时的查询数恒为一。"
         },
         {
-          "fqn": "Qatlib.Concepts.GradientOracle.C2GradientAlg.adaptive_no_exact_gradient"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/FastGradEst04/C2GradientAlg/LocalGradientProgram.lean",
+          "fqn": "Qatlib.Papers.FastGradEst04.C2GradientAlg.local_numerical_gradient",
+          "note": "含制备的局部舍入程序同样查询一次。"
         },
         {
-          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.quantumRequiredBits_eq_n_add"
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/GradientOracle/C2GradientAlg/ClassicalQueryLowerBound.lean",
+          "fqn": "Qatlib.Concepts.GradientOracle.C2GradientAlg.adaptive_no_exact_gradient",
+          "note": "至多 d 次自适应点查询不能对所有仿射模型精确恢复梯度。"
         },
         {
-          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.quantumRequiredBits_gap_independent_of_n"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/GradientOracle/ReadoutWindow/PrecisionBitComparison.lean",
+          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.quantumRequiredBits_eq_classicalRequiredBits_add",
+          "note": "实值位宽差为 log₂(2π/θ)。"
         },
         {
-          "fqn": "Qatlib.Papers.FastGradEst04.HigherOracle.queryRec_pos"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/GradientOracle/ReadoutWindow/PrecisionBitComparison.lean",
+          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.quantumRequiredBits_gap_independent_of_n",
+          "note": "固定参数下位差与 n 无关。"
         },
         {
-          "fqn": "Qatlib.Concepts.GradientOracle.StepSizes.centered_truncation"
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/GradientOracle/FullRange/FullRangePrecisionBitsFast.lean",
+          "fqn": "Qatlib.Concepts.GradientOracle.FullRange.fullRangePrecisionBits",
+          "note": "对 sR≥1 的有理缩放方案给出与上取整相差至多一位的比较。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/FastGradEst04/HigherOracle.lean",
+          "fqn": "Qatlib.Papers.FastGradEst04.HigherOracle.recursionQueries_eq",
+          "note": "指定递推式的解为 2^r，未验证递归实现。"
         }
       ],
       "rank": "B",
-      "target": "核定单次黑箱查询与维数 d 无关、经典 d+1 或中心差分 2d 次求值、大 n 时量子值精度仅多可加常数位，以及 r 阶递归的 2^r 次原始查询。"
+      "target": "比较一次量子查询与经典 d+1 或中心差分 2d 次求值，核对固定步长下的大 n 值精度差，以及直接高阶递归的查询增长。"
     },
     "circuit": {
       "boundary": "宏门未综合为固定基本门；真值表接口不覆盖未知实函数的有效求值；高阶消相位递归尚无实际线路与清理合同。",
@@ -139,55 +169,118 @@
       "target": "核定固定有限网格上一次模加 value 查询的相位反冲、坐标 Hadamard/逆 QFT 读出、符号解码与干净辅助态语义。"
     },
     "math": {
-      "boundary": "驻相峰模型是局部非退化近似，未把实际 Born 律严格桥接到该模型；一般 smooth 输入的无条件 n-bit 联合保证未建立；高阶递归与下游误差传播仍未闭合。",
+      "boundary": "局部 C²、采样点留在开凸域、Hessian 范数有界且各偏导绝对值不超过 1/4 时，完整舍入程序有显式联合读出下界。仿射格点、单坐标最近格点和中心立方体推前的二阶矩分别有证明。驻相近似仍缺实际 Born 分布到该模型的极限论证，不能由单坐标成功率推出任意维联合成功率。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.gradient_value_c2_rounded_consumer"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/FastGradEst04/C2GradientAlg/LocalGradientProgram.lean",
+          "fqn": "Qatlib.Papers.FastGradEst04.C2GradientAlg.local_numerical_gradient",
+          "note": "实际运行、局部 C² 余项及舍入误差在同一联合读出事件上合成。"
         },
         {
-          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.normSq_overlap_phasePerturbed_ge_cos_sq"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/GradientOracle/C2GradientAlg/ValueOracleGradientConsumers.lean",
+          "fqn": "Qatlib.Concepts.GradientOracle.C2GradientAlg.gradient_value_c2_same_record_consumer",
+          "note": "给定模整数相位误差的联合窗口界。"
         },
         {
-          "fqn": "Qatlib.Concepts.GradientOracle.C2GradientAlg.gradient_value_c2_same_record_consumer"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/GradientOracle/ReadoutWindow/ValueOracleGradientPrecision.lean",
+          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.gradient_value_c2_rounded_consumer",
+          "note": "给舍入表时误差项为 2π/Q。"
         },
         {
-          "fqn": "Qatlib.Concepts.GradientOracle.C2GradientAlg.phase_error_bound"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/GradientOracle/ReadoutWindow/ValueOracleGradientPrecision.lean",
+          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.gradient_affine_precision_cos2_window",
+          "note": "整数格点仿射目标在相位扰动下有 cos²θ 下界。"
         },
         {
-          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.quantumRequiredBits_eq_classicalRequiredBits_add"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/GradientOracle/ReadoutWindow/PhaseOverlap.lean",
+          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.normSq_overlap_phasePerturbed_ge_cos_sq",
+          "note": "受控相位扰动的重叠平方下界。"
         },
         {
-          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.gradient_affine_precision_cos2_window"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/GradientOracle/ReadoutWindow/FiniteFourierPeak.lean",
+          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.prob_ge_four_div_pi_sq",
+          "note": "非零偏移不超过半格时的一维 4/π² 界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/GradientOracle/ReadoutWindow/FiniteFourierPeak.lean",
+          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.joint_prob_eq_prod",
+          "note": "理想乘积振幅的平方范数按坐标分解。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/GradientOracle/ReadoutWindow/PrecisionBitComparison.lean",
+          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.quantumRequiredBits_eq_classicalRequiredBits_add",
+          "note": "固定参数下的实值位宽差。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/GradientOracle/StationaryPhase/StationaryPhaseVarianceFast.lean",
+          "fqn": "Qatlib.Concepts.GradientOracle.StationaryPhase.stationaryPhaseVariance",
+          "note": "中心立方体推前模型的方差和物理单位换算。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/GradientOracle/StepSizes/ClassicalQuantumStepSizesFast.lean",
+          "fqn": "Qatlib.Concepts.GradientOracle.StepSizes.classicalQuantumStepSizes",
+          "note": "指定截断误差与步长公式的代入。"
         }
       ],
       "rank": "B",
-      "target": "核定有限 Fourier 峰值分布与最近 bin 下界、相位扰动 cos² 重叠、C² 非线性与舍入的联合成功概率、Eqs.(1)–(2) 位宽关系，以及 Eq.(3) 驻相方差与步长-精度权衡。"
+      "target": "核对有限网格梯度的联合精度、仿射 Fourier 峰与相位扰动，值精度关系及驻相近似下的方差和步长选择。"
     },
     "resource": {
-      "boundary": "宏门不是基本门；full-range dyadic 方案不同于任意 θ 的有效位宽选择器；高阶递归只有 queryRec 算术，无实际递归词与清理合同。",
+      "boundary": "给定字符态时读出词查询一次并计 2d 个宏门。从指定基态开始的完整程序查询一次并计 2d+1 个宏门。θ=π/8 的实值位差为四位，另有受限二进制位宽方案。尚无基本门综合、一般容差的可执行位宽选择或实际高阶消相位递归的计数。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Concepts.GradientOracle.ValueKickback.gradient_value_one_query_clean_fourier_consumer"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/GradientOracle/ValueKickback.lean",
+          "fqn": "Qatlib.Concepts.GradientOracle.ValueKickback.gradient_value_one_query_clean_fourier_consumer",
+          "note": "起始辅助态为已制备字符态。"
         },
         {
-          "fqn": "Qatlib.Concepts.GradientOracle.FullRange.fullRangePrecisionBits"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/FastGradEst04/C2GradientAlg/LocalGradientProgram.lean",
+          "fqn": "Qatlib.Papers.FastGradEst04.C2GradientAlg.local_numerical_gradient",
+          "note": "从基态起算的实际舍入程序有 2d+1 个宏门。"
         },
         {
-          "fqn": "Qatlib.Papers.FastGradEst04.HigherOracle.recursionQueries_eq"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/GradientOracle/FullRange/FullRangeGradientReadoutFast.lean",
+          "fqn": "Qatlib.Concepts.GradientOracle.FullRange.fullRangeGradientReadout",
+          "note": "全值域方案的归一化读出及查询与宏门数。"
         },
         {
-          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.gradient_char_prep_inverse_qft"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/GradientOracle/FullRange/FullRangePrecisionBitsFast.lean",
+          "fqn": "Qatlib.Concepts.GradientOracle.FullRange.fullRangePrecisionBits",
+          "note": "有理缩放下的二进制位宽与事件误差。"
         },
         {
-          "fqn": "Qatlib.Concepts.GradientOracle.ValueKickback.gradient_value_precision_actual_readout_event"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/GradientOracle/ReadoutWindow/PrecisionBitComparison.lean",
+          "fqn": "Qatlib.Concepts.GradientOracle.ReadoutWindow.quantumRequiredBits_sub_classicalRequiredBits_pi_div_eight",
+          "note": "固定 θ=π/8 时实值位差等于 4。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/FastGradEst04/HigherOracle.lean",
+          "fqn": "Qatlib.Papers.FastGradEst04.HigherOracle.recursionQueries_eq",
+          "note": "只解给定的查询递推式。"
         }
       ],
       "rank": "B-",
-      "target": "按黑箱查询、值位宽与宏操作分别核定：主算法 1 次查询与 2d 个坐标 QFT 宏门、经典 d+1/2d 次求值、量子值精度多出固定常数位、r 阶递归 2^r 次原始查询。"
+      "target": "区分字符辅助态已备好与需制备时的一次查询和宏门计数，核对值位宽开销、经典有限差分求值及高阶递归查询数。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/PhysRevLett.95.050501",

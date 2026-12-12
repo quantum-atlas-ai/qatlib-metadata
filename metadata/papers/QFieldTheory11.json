@@ -68,6 +68,7 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c008",
@@ -212,19 +213,38 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "本论文命名空间内没有渐近或复杂度声明：O((tV)^{1+1/2k})、三个弱耦合精度指数、Eq.109 与 Table 1 的 λc、p、n_out 标度均未形式化。Qatlib/Concepts/TrotterFormula/GeneralOrder/ 的通用换位子与阶数标度结论未接到本论文的 O(V) 局域性、每步 O(V) 门与门综合计费。原文标度条件性强（EFT、微扰、临界指数），不构成无条件复杂度定理，故记 D。",
-      "covered_by": [],
-      "rank": "D",
-      "target": "固定版本 v2 的门数渐近目标，规模变量为 V、t、1/ε、p、n_out、λc−λ₀：§A.6 的 O((tV)^{1+1/2k})（pp.39–40）；Eq.1/20 的 ε^{-1.5+o(1)}(d=1)、ε^{-2.376+o(1)}(d=2)、ε^{-3.564+o(1)}(d=3)；Eq.109 的 (λc−λ₀)^{-8(1+1/2k)} 与 (λc−λ₀)^{-5.04(1+1/2k)}（p.38）；Table 1 的 p^{4+o(1)}/p^{6+o(1)} 与 Õ(n_out^5)/Õ(n_out^{7.128})（p.5）。前提为固定物理过程与小 a、EFT ε=O(a²)、微扰绝热估计及临界指数作为物理输入。"
+      "boundary": "已证正质量模型的场与动量二阶矩上界，并在四次势模型中将两种截断尾量显式界为随站点数求和、随阈值平方衰减的量。这给出式 (44) 空间界所需的能量到截断步骤。尚缺 Fourier 网格保真度、整数位宽、局域换位子计数及完整门数标度。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/CanonicalField/EnergyCutoff.lean",
+          "fqn": "Qatlib.Foundations.CanonicalField.positive_mass_moments",
+          "note": "从格点能量界推出含格距和质量的逐点两类矩界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/CanonicalField/EnergyCutoff.lean",
+          "fqn": "Qatlib.Foundations.CanonicalField.quartic_cutoff_budget",
+          "note": "对场和动量的截断阈值给出估计空间位宽所需的两项尾界之和。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QFieldTheory11/FieldGrid/FiniteFieldCutoff.lean",
+          "fqn": "Qatlib.Papers.QFieldTheory11.field_retained_mass_ge",
+          "note": "有限读数模型下，矩预算给出保留质量下界，支撑截断尺度选择。"
+        }
+      ],
+      "rank": "C",
+      "target": "在格点模拟模型核验每站点位数随格点数、能量与容差的对数增长，及模拟、制备和散射门数随时长、体积、精度与耦合参数的条件标度。"
     },
     "circuit": {
-      "boundary": "本论文命名空间内没有 Gate、Word、Program 或门表声明；现有声明只覆盖 A.4 的命题 1–4、A.6 的 BCH 形式展开与有限场截断，未装配到门级线路。可复用原语存在但未接到本论文模型：Qatlib.Concepts.QftPreparation.LocalQFTImplementation 的局部 QFT 门表、Qatlib.Concepts.SpectralReadout.OffGridPhaseReadout 的 QPE 核、Qatlib.Concepts.TimeEvolution.TimeOrderedEvolution.orderedEvolution 的时间序演化。故记 D。",
+      "boundary": "已有形式级数、给定 Fourier 桥的谱结论和通用 QFT 及乘积公式。缺少把格点场、动量和实际相位算术接到上述操作的实现与有限精度语义。",
       "covered_by": [],
       "rank": "D",
-      "target": "固定版本 v2 的线路目标：每格点 n_b 位寄存器编码 φ(x)（p.5，n_b=O(log(φ_max/δφ))）；以 e^{-iH_φδt}、e^{-iH_πδt} 与局域 Fourier 组合出 k 阶 Suzuki–Trotter 词（pp.5–7、§A.6）；Rabi 型构造 e^{-iH_ψπ/2} 制备波包（Eq.5–6，p.7）；backward–forward–backward echo 字 ∏_j M_j（Eq.7，p.8；Eq.16，p.17）；turn-off 后对 L^{-d}a_p†a_p 作相位估计读出（p.9、p.18 step 6）；有限网格、绕回与算术精度单独控制（c025）。"
+      "target": "在有限格点寄存器上实现局域 Fourier 与 Suzuki 演化、波包制备、绝热回波及动量占据数相位读出。"
     },
     "math": {
-      "boundary": "已证：命题 2 的有界对称算子期望界；命题 3、4 在显式有限能量和与局部二阶矩输入下的逐点界（命题 4 内部先得 −6m₀²/λ₀ 的更紧界，再弱化为原文 −24m₀²/λ₀）；命题 1 在给定 Fourier 桥与特征向量族时的特征基搬运；交换情形的 e^A e^B=e^{A+B}、C 属于含 A、B 的每个 Lie 子代数，以及在有理结合代数的中心参数次数完成中形式 BCH 对数的指数恢复有序指数乘积、其次数 n 系数为 n 重右嵌套换位子和；有限联合场读数下矩形场截断质量由各站点未中心化二阶矩控制（覆盖 Eq.29–31、33 的有限版本）。未证：由 CCR 构造 Fourier 变换及无界算子定义域；由态/Hamiltonian 导出 ⟨φ²⟩、⟨π²⟩、⟨φ⁴⟩ 等数据的模型桥；EFT ε=O(a²) 的算子匹配、微扰 diabatic 概率估计（c015、c019）与逐事件 ±ε 总误差预算（c024）。C+ 因四个编号命题均有实质证明、命题 4 得到比原文更强的中间界，且形式 BCH 展开已形式化；不足 B 因物理误差分析与模型桥尚未开始或仅为条件假设。",
+      "boundary": "已证有界期望、条件 Fourier 搬运、正质量及四次势情形的矩界、场和动量尾界与形式 BCH 齐次系数。尚缺同一量子态的谱测度和无界算子接口、离散化保真度、有效场论及绝热误差预算。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.QFieldTheory11.field_retained_mass_ge"
@@ -246,20 +266,57 @@
         },
         {
           "fqn": "Qatlib.Foundations.FormalLie.BchSeries.formal_exp_bch"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/CanonicalField/EnergyCutoff.lean",
+          "fqn": "Qatlib.Foundations.CanonicalField.quartic_cutoff_budget",
+          "note": "在可积性、正格距和正四次耦合下，将能量上界接到两类测度的尾概率和。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QFieldTheory11/Simulation/FormalBchExpansion.lean",
+          "fqn": "Qatlib.Papers.QFieldTheory11.Simulation.coeff_bch_eq_bracket_sum",
+          "note": "形式 BCH 的齐次系数为嵌套换位子和，不给出无界演化收敛。"
         }
       ],
-      "rank": "C+",
-      "target": "固定版本 v2 Appendix A.4 的命题 1–4（正则共轭量特征基的 Fourier 关系、Hermitian 期望的 Cauchy–Schwarz 界、m₀²>0 与 m₀²≤0 时格点 φ⁴ Hamiltonian 的逐点二阶矩界，体积 V=aᵈ|Ω|）与 Appendix A.6 Theorem 1 的形式 BCH 级数，以及这些引理所支撑的 EFT 误差、diabatic 概率与逐事件 ±ε 误差预算。"
+      "rank": "C",
+      "target": "核对格点能量与场截断、形式 BCH 展开以及制备、绝热演化和散射事件的误差控制。"
     },
     "resource": {
-      "boundary": "没有任何门数、qubit 数、深度或查询计数声明。原文计费单位为 quantum gates（Suzuki 步数乘每步 O(V) 门），未区分 T 门/基本门，未计入量子算术常数；经典 LDLᵀ 预处理 O(V^{2.376}) 是引用值，也未形式化。c015 的 diabatic 门数与 c020 的读出费用同为条件性估计。因无任何已证计数或受限计数，记 D 而非 C。",
-      "covered_by": [],
-      "rank": "D",
-      "target": "固定版本 v2 以 quantum gates 为计费单位的费用目标：每时间步 O(V) 门、总 O((tV)^{1+1/2k})（§A.6）；真空制备 G_prep=Õ(V^{2.376})=Õ(ε^{-1.188d})（Eq.19）；adiabatic 部分 G_adiabatic~ε^{-(1+d/2)+o(1)}（Eq.18）；总数 G_total（Eq.20）；严格/宽松 diabatic 门数 Õ((V²/(aᵈε))^{1+1/(2k)}) 与 Õ((V/(aᵈε))^{1+1/2k})（Eq.95–96）；每格点 qubit 数 n_b=O(log(VE/(m₀ε)))（pp.5–6）；读出 O(V^{2+1/2k})（p.18）；Table 1 的强耦合 λc、p、n_out 标度。"
+      "boundary": "已从给定能量及可积性导出局域矩与场、动量截断预算，有限联合场分布也有保留质量下界。这是每站点 qubit 选择的前置。尚缺从两种截断得到 δφ、整数网格及位数的证明，也没有整套门数。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QFieldTheory11/FieldGrid/FiniteFieldCutoff.lean",
+          "fqn": "Qatlib.Papers.QFieldTheory11.field_discarded_mass_le",
+          "note": "有限场读数被丢弃的质量至多为局域二阶矩和除以阈值平方。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QFieldTheory11/FieldGrid/FiniteFieldCutoff.lean",
+          "fqn": "Qatlib.Papers.QFieldTheory11.field_retained_mass_ge",
+          "note": "由矩预算推出保留质量至少 1−η。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/CanonicalField/EnergyCutoff.lean",
+          "fqn": "Qatlib.Foundations.CanonicalField.positive_mass_moments",
+          "note": "正质量情形给出选择两类截断的能量输入。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/CanonicalField/EnergyCutoff.lean",
+          "fqn": "Qatlib.Foundations.CanonicalField.quartic_cutoff_budget",
+          "note": "正四次耦合模型同时控制两种尾量，未声称两测度已来自同一态。"
+        }
+      ],
+      "rank": "C",
+      "target": "按每站点 qubit 数及量子门数，核算截断、制备、每步演化、绝热开关和读出。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1126/science.1217069",
@@ -621,6 +678,19 @@
         "c008"
       ],
       "fqn": "Qatlib.Papers.QFieldTheory11.field_retained_mass_ge"
+    },
+    {
+      "claims": [
+        "c003",
+        "c008"
+      ],
+      "fqn": "Qatlib.Foundations.CanonicalField.positive_mass_moments"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Foundations.CanonicalField.quartic_cutoff_budget"
     }
   ],
   "title": "Quantum Algorithms for Quantum Field Theories",

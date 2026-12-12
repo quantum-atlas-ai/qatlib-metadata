@@ -30,7 +30,8 @@
     {
       "aspects": [
         "math",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c003",
       "locator": "§II.A p.3 Eq. (5); §IV.A pp.8–9 Eqs. (27)–(30)",
@@ -88,16 +89,25 @@
       "id": "c010",
       "locator": "§V pp.10–11 Eqs. (35)–(37)",
       "statement": "Use the partial trace of the swap applied to I⊗ρ to recover the density operator. With actual Born probabilities and known circuit labels, Eq. (36) reconstructs ρ globally and Eq. (37) reconstructs it from independent local rotations and their Hamming-weighted outcomes."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c011",
+      "locator": "§II.A p. 3, §IV.B p. 9, Eq. (32), §V pp. 10–11, Eq. (38), Figs. 8–9",
+      "statement": "With N_U settings and N_M repetitions per setting the protocol uses N_U N_M shots per input. For pure product states the paper reports numerical scaling of the local purity and tomography budgets at fixed error. The exponents in Eqs. (32) and (38) are fits, not universal guarantees."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No asymptotic, limit, convergence or error-scaling statement is formalized in Lean; the scaling law, its central-limit and birthday-paradox justification, and the numerical error studies of Figs. 8-9 remain prose and numerical evidence only.",
+      "boundary": "已有给定记录的总数和理想均值，未证明达到指定误差所需的样本阶。式 (31) 引用前作，式 (32)、(38) 给出数值拟合。区分实测的规模主张与一般误差收敛，不把拟合推广成统一理论保证。",
       "rank": "D",
-      "target": "Statistical-error scaling of the purity and overlap estimators for finite numbers of random unitaries N_U and measurements N_M per unitary (the Eq. (31) law with constants c_1, c_2), together with the exponential growth of the total number of measurements N_M N_U with subsystem size N_A."
+      "target": "核查固定统计误差下，局域纯度和态重构所需设置数和每设置副本数随子系统规模的增长。"
     },
     "circuit": {
-      "boundary": "Only the algebraic circuit semantics is formalized; there is no gate-level synthesis of random quenches or CUE sampling, no shot-level sampling process, and no formal comparison of global versus local measurement circuits at the implementation level.",
+      "boundary": "给定有限设置，已证明局域酉、乘积测量效果、实际 Born 概率和共享设置的双记录语义。共享程序给出指定全局旋转的逐叶算符。主要测量操作已覆盖，仍缺连续采样及完整存储与重复日程，未主张基本门合成。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.ElbenRandMeas19.MainResults.LocalKernel.local_unitary_valid"
@@ -113,13 +123,35 @@
         },
         {
           "fqn": "Qatlib.Papers.ElbenRandMeas19.MainResults.LocalKernel.local_born_trace"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ElbenRandMeas19/MainResults/ProductMeasurement.lean",
+          "fqn": "Qatlib.Papers.ElbenRandMeas19.MainResults.LocalKernel.measured_hamming_overlap"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ElbenRandMeas19/MainResults/GlobalOverlap.lean",
+          "fqn": "Qatlib.Papers.ElbenRandMeas19.MainResults.global_born_overlap"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/FiniteEnsembleMeasurement.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.ensembleAxis_actual_leaves",
+          "note": "给定酉后的计算基读出效果，末端反旋转不影响结果概率。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/FiniteEnsembleMeasurement.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.finite_ensemble_actual_kraus_born",
+          "note": "有限设置和 Born 读出的联合律。"
         }
       ],
       "rank": "B",
-      "target": "Protocol-level circuit structure of locally randomized measurements: independent local random unitaries on the measured sites assemble into a global unitary on the register, computational-basis projectors are registered site by site, and fresh copies yield product-basis Born probabilities conditioned on the stored setting."
+      "target": "全局或逐位局域旋转后做计算基测量，保留同一设置用于新副本及两态比较。"
     },
     "math": {
-      "boundary": "The design measure is not derived: each local ensemble is assumed to satisfy a projective-moment property, so the continuous Haar/CUE 2-design average and the explicit design-to-column-moment construction remain open. Bloch-vector examples, the k-th moment/Renyi hierarchy of Appendix A, the global and local density-reconstruction formulas, and finite-data error guarantees are not formalized.",
+      "boundary": "有限设置满足逐列投影二阶矩时，全局碰撞、局域 Hamming 核和对子系统的边缘化已证。一般可逆测量映射有重构定理，但未证明其逆就是式 (36)–(37) 的显式核。还缺从设计分布到所需矩的完整衔接。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.ElbenRandMeas19.MainResults.global_born_purity"
@@ -150,19 +182,43 @@
         },
         {
           "fqn": "Qatlib.Papers.ElbenRandMeas19.MainResults.LocalKernel.sum_environment_born"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/FiniteEnsembleShadows.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.finite_ensemble_inverse_snapshot_reconstruction",
+          "note": "一般可逆测量映射的重构，未等同原文显式公式。"
         }
       ],
-      "rank": "B+",
-      "target": "Finite-dimensional randomized-measurement identities for purity and state overlap: the global second-design collision formula Tr(rho_A^2)=(D_A+1) sum_s P_U(s)^2 - 1, the product-local Hamming kernel d^{N_A} (-d)^{-D[s,s']} for purity, the Hilbert-Schmidt overlap Tr(rho_1 rho_2) of two sequentially prepared states (and hence the Loschmidt echo for pure states), subsystem marginalization, and recovery of the reduced-state formula by summing a complete environment POVM."
+      "rank": "C",
+      "target": "核验全局及局域纯度、相同设置下两态重叠、子系统边缘化和显式态重构。"
     },
     "resource": {
-      "boundary": "No resource-count theorem, shot budget, sample complexity or tomography-separation result is formalized; the declarations supply only the algebraic kernels on which such counts would rest.",
-      "rank": "D",
-      "target": "Measurement-budget claims: the number of required settings and total shots, exponential scaling of N_M N_U with the number N_A of measured sites, fewer measurements than full quantum state tomography, and reuse of a single local-protocol dataset for every subsystem A' of A."
+      "boundary": "共享分组程序对任意设置记录逐项计得 N_U N_M 个执行叶和测量，可在每组固定同一设置。局域 Hamming 定理允许对完整环境结果求和后恢复保留子系统重叠。尚缺同一有限样本表的并行后处理、满足精度的充分预算及相对层析的节省。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/FiniteEnsembleMeasurement.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.ensemble_grouped_actual_resources",
+          "note": "分组执行记录总数，允许同一组内标签相同。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ElbenRandMeas19/MainResults/RetainedSubsystem.lean",
+          "fqn": "Qatlib.Papers.ElbenRandMeas19.MainResults.LocalKernel.marginalized_hamming_overlap"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ElbenRandMeas19/MainResults/RetainedSubsystem.lean",
+          "fqn": "Qatlib.Papers.ElbenRandMeas19.MainResults.LocalKernel.sum_environment_born"
+        }
+      ],
+      "rank": "C",
+      "target": "按 N_U 个设置、每设置 N_M 次测量核算总副本，核对两态重复、同一数据用于各子系统及与层析的比较。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/physreva.99.052323",
@@ -353,6 +409,34 @@
         "c002"
       ],
       "fqn": "Qatlib.Papers.ElbenRandMeas19.MainResults.global_born_purity"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.ensemble_grouped_actual_resources",
+      "note": "分组执行记录总数，允许同一组内标签相同。"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.ensembleAxis_actual_leaves",
+      "note": "给定酉后的计算基读出效果，末端反旋转不影响结果概率。"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.finite_ensemble_actual_kraus_born",
+      "note": "有限设置和 Born 读出的联合律。"
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.finite_ensemble_inverse_snapshot_reconstruction",
+      "note": "一般可逆测量映射的重构，未等同原文显式公式。"
     }
   ],
   "title": "Statistical correlations between locally randomized measurements: a toolbox for probing entanglement in many-body quantum states",

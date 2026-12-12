@@ -75,7 +75,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The Lean library proves explicit finite budgets with the correct eps_stat^-2 and log(1/rho) dependence and the exponential tail rates, but no theorem is phrased as a big-O rate and no gate or qubit scaling is stated: gate complexity is deferred in the source to the specific U_solver implementation, and the Appendix QET O(n log n) operation count is unformalized.",
+      "boundary": "The normalized estimator has sufficient finite thresholds proportional to log(4/ρ)/(p ε²) for independent shots. Converting those thresholds to oracle counts, instantiating the lifted success event and deriving both physical-loss bounds remain open. The generic QET cost in Theorem A.3 is cited from [26].",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -97,10 +97,10 @@
         }
       ],
       "rank": "C-",
-      "target": "Lemma 4.3 and Table 2: the oracle-query and sample scaling N_H, N_q, N_total = O((lambda(m)^2 ||u_0||^2 / (||tilde u_T(m)||^2 eps_stat^2)) log(1/rho)) to O_prep and O_obs, and the overall loss-evaluation complexity under prescribed accuracy announced in the abstract."
+      "target": "Lemma 4.3 and Table 2: for one loss evaluation bound preparation and observation queries separately. Both normalized objectives scale as O(log(1/ρ)/(p ε²)) with their respective success probabilities. For the physical loss the prefactors are L⁴+L²‖u_obs‖² and L²‖u_obs‖², respectively, where L = λ(m)‖u₀‖."
     },
     "circuit": {
-      "boundary": "The ideal two-control-branch execution and its Born-probability identities are formalized: controlled solver preparation, inverse observation preparation, and the projected-success measurement. The parameterized register layout, the physical Carleman flag, individual instruction-level oracles, and the Appendix A LCHS/GQSP/QET synthesis are not formalized.",
+      "boundary": "The ideal control branches, overlap and projected probabilities are proved for isometries and a subspace containing the observation state. The coherent PDE solver, its register layout and the additional flag that selects the physical component have not been connected to these operators.",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -140,7 +140,7 @@
         }
       ],
       "rank": "C",
-      "target": "Hadamard-test circuits with controlled O_prep and O_obs, the projected-success-probability circuit querying O_prep once, and the Appendix A block-encoding plus GQSP/QET construction (Theorem A.3: n block-encoding calls, O(log n) extra ancillas, O(n log n) elementary operations)."
+      "target": "Implement the controlled preparation and inverse-observation Hadamard test, projected-success measurement, and their composition with the lifted solver and the first-order Carleman flag."
     },
     "math": {
       "boundary": "The deterministic identities and Lemmas 4.1-4.2 are fully formalized, and Lemma 4.3's statistical error is reduced to the proved two-branch Bernoulli tails with exact sample budgets. The Appendix A GQSP/QET solver bridge and the coherent Carleman-flag ordering for the lifted losses remain outside the formalized core; the paper's asymptotic bookkeeping is not restated as a theorem.",
@@ -198,7 +198,7 @@
       "target": "The loss identities of Eqs. (3.3)-(3.6) and the error analysis of Lemmas 4.1-4.3: physical and normalized readout formulas, the approximation-error bounds for both losses, and the finite-shot deviation/confidence bound with a positive empirical denominator."
     },
     "resource": {
-      "boundary": "The two exact Lemma 4.3 budgets imply the normalized-loss accuracy in the independent-shot model, and both one-query oracle assumptions are stated. Integer budget selection, separate implemented oracle and gate accounting, the differently scaled lifted/physical-loss variants, and Appendix A solver costs remain open.",
+      "boundary": "For positive p, independent sample sizes at least 128 log(4/ρ)/(p ε²) and 192 log(4/ρ)/(p ε²) suffice for the normalized estimator. The selected integer sizes and both oracle totals are not derived from a counted execution. Physical-loss budgets and the lifted-to-physical flag remain open.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -220,11 +220,11 @@
         }
       ],
       "rank": "C",
-      "target": "Sample counts N_H >= 128 log(4/rho)/(p_succ eps_stat^2) and N_q >= 192 log(4/rho)/(p_succ eps_stat^2), N_total as in Table 2, and the per-loss oracle queries to O_prep and O_obs, together with the lifted-loss and physical-loss query budgets."
+      "target": "Count N_H Hadamard tests and N_q projected-success shots. Under the one-query convention charge N_H+N_q preparation calls and N_H observation calls, and account for the different normalized, lifted and physical losses and the additional first-order flag."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

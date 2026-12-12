@@ -203,9 +203,23 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Lean 侧无 m、d、log p 或 |G| 的复杂度上界定理，也无归约算法的时间界；已形式化的只是群论等价、包含关系与解的存在性。",
-      "rank": "D",
-      "target": "效率目标：oracle 查询计为单步，算法须对 |G| 多对数时间；元素编码为长度 O((m+d)log p) 的二进制串，算法须对 m、d、log p 多项式；Theorem 2/Corollary 1 的归约、Theorem 3 的 HG′ 归约与 Theorem 5 的方程求解均须多项式时间。"
+      "boundary": "定理 4 的单副本制备对任意有限输入群从均匀输入出发仅需一次值查询和两个宏门，查询次数与群规模无关。未核算 n=(d+1)²(d+2)/2 份制备、初态与 Fourier 宏门的位操作、归约及构造解的时间。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/NilpotentHSP07/CosetFourier/OracleCosetPreparation.lean",
+          "fqn": "Qatlib.Papers.NilpotentHSP07.CosetFourier.fourier_preparation_run",
+          "note": "已给均匀输入、同态 ι、字符枚举和隐藏函数时，任意规模的一次查询和两宏门。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/NilpotentHSP07/CosetFourier/OracleCosetPreparation.lean",
+          "fqn": "Qatlib.Papers.NilpotentHSP07.CosetFourier.preparation_run",
+          "note": "不含最终 Fourier 门的前缀为一次查询和一宏门。"
+        }
+      ],
+      "rank": "C",
+      "target": "在 oracle 计一步的模型下，以 log |G| 或 m、d、log p 的多项式时间完成群归约、HG′ 隐藏与方程求解。"
     },
     "circuit": {
       "boundary": "已证从已制备的均匀输入出发的制备与 Fourier 宏线路是酉线路，各用 1 次 oracle 查询，宏门数为 1 和 2，并给出值条件切片振幅与支撑；已证归一化陪集态范数为 1 及单副本 hiding set 判据。未证从 |0⟩ 制备均匀输入、测量与条件概率、多副本张量/相位抵消、基本门综合及完整量子过程。",
@@ -245,82 +259,64 @@
       "target": "§4 的量子过程：由 f 制备均匀叠加并测量得到随机陪集态，对 Z_p^d 做 QFT、乘反向字符相位、再 QFT 得到 Lemma 4 的叠加态；用自同构 φ_j 的群作用组合 n 份副本构造 HG′ 的 hiding set（Lemmas 5–6、Theorem 4）。"
     },
     "math": {
-      "boundary": "已证：有限幂零群的 Sylow 子群正规；坐标正规形上 φ_j 为同态、非零参数时为自同构并满足 φ_j(z)=z^{j²} 与 φ_j(g)=g^j z_g^{j−j²}；Hides 在子群限制与正规商下的传输；HG′ 的交换性与正规性；单副本归一化陪集态的 hiding 判据与范数 1；n=(d+1)²(d+2)/2 时非平凡解存在。未证：任意群到坐标模型的同构、Theorem 2/Corollary 1 的多因子迭代归约、Lemma 2/3 的归约算法与调用界、Theorem 5 的多项式时间求解器、Theorem 1 的完整过程。",
+      "boundary": "已证坐标模型的自同构、商群和限制步骤、给定两组零和等式时的相位乘积、单副本隐藏判据及 d≥1 时指定变量数的非零解存在。仍缺一般群到坐标形式的完整归约、多副本态族及从查询到 H 的构造，存在性没有提供求解程序。",
       "covered_by": [
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/NilpotentHSP07/MainResults/Reductions.lean",
-          "fqn": "Qatlib.Papers.NilpotentHSP07.MainResults.sylow_normal_of_nilpotent",
-          "note": "有限幂零群的每个 Sylow 子群正规；Lemma 1 的正规性前提，不涉及算法。"
-        },
-        {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/NilpotentHSP07/MainResults/Nil2Defs.lean",
           "fqn": "Qatlib.Papers.NilpotentHSP07.MainResults.exists_zg",
-          "note": "Proposition 1(2) 在坐标正规形 Coord p m d 上给出 z_g 与 φ_j(g)=g^j z_g^{j−j²}；一般群到该模型的同构未形式化。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/NilpotentHSP07/MainResults/Nil2Defs.lean",
-          "fqn": "Qatlib.Papers.NilpotentHSP07.MainResults.phi_bijective",
-          "note": "j≠0 时 φ_j 为双射，配合 phi_mul 得到自同构；j=0 不在该定理范围。"
+          "note": "坐标正规形上的中心修正项。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/NilpotentHSP07/MainResults/Reductions.lean",
           "fqn": "Qatlib.Papers.NilpotentHSP07.MainResults.abelianization_map_sup_commutator",
-          "note": "Theorem 3 的 G/G′ 消去步骤；不含交换 HSP 子程序与从 HG′ 恢复 H 的算法。"
+          "note": "HG′ 在交换化下的像。"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/NilpotentHSP07/MainResults/HidingSet.lean",
-          "fqn": "Qatlib.Papers.NilpotentHSP07.MainResults.hidingSet_uniform",
-          "note": "自同构作用下单副本态族的 hiding set 判据；不构造 n 重张量积或制备过程。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/NilpotentHSP07/MainResults/Chevalley.lean",
-          "fqn": "Qatlib.Papers.NilpotentHSP07.MainResults.exists_solution_paper_n",
-          "note": "n=(d+1)²(d+2)/2 时非平凡解的存在性；Theorem 5 的多项式时间寻找算法未形式化。"
+          "file": "Qatlib/Papers/NilpotentHSP07/MainResults/CharPhase.lean",
+          "fqn": "Qatlib.Papers.NilpotentHSP07.MainResults.triplePhase_eq_one",
+          "note": "式 (1) 两组方程成立时字符乘积等于一。"
         },
         {
           "coverage": "restricted",
-          "file": "Qatlib/Papers/NilpotentHSP07/Proposition1Aut/PhiAut.lean",
-          "fqn": "Qatlib.Papers.NilpotentHSP07.Proposition1Aut.proposition1_phi_automorphism",
-          "note": "在 0<m 的坐标模型中将非零 φ_j 打包为 (ZMod p)ˣ →* MulAut (Coord p m d)，并在 G′ 上按 j² 取幂。"
+          "file": "Qatlib/Papers/NilpotentHSP07/MainResults/HidingSet.lean",
+          "fqn": "Qatlib.Papers.NilpotentHSP07.MainResults.hidingSet_uniform",
+          "note": "正规子群与保持它的自同构下的单副本判据。"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/NilpotentHSP07/CosetFourier/Lemma4Superposition.lean",
-          "fqn": "Qatlib.Papers.NilpotentHSP07.CosetFourier.characterCosetSuperposition_uniform",
-          "note": "用原文的负字符相位构造 Z_p^d × G 上的复向量并证明统一范数 1；陪集分解、QFT、制备线路与测量未形式化。"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/NilpotentHSP07/MainResults/Chevalley.lean",
+          "fqn": "Qatlib.Papers.NilpotentHSP07.MainResults.exists_solution_paper_n",
+          "note": "指定 n 时给出解的存在性。"
         }
       ],
-      "rank": "B-",
-      "target": "Theorem 1 的数学支撑：指数 p、类 2 的坐标正规形与自同构 φ_j 的性质（Proposition 1）、Sylow 分解与 Lemmas 1–3 的经典归约、Theorem 3 的 HG′ 代数核心、Lemma 5 的特征相位、Lemma 6 的 hiding set，以及 Chevalley–Warning 存在性与 Theorem 5 的方程求解。"
+      "rank": "C",
+      "target": "从有限二步幂零群及其隐藏函数找到 H，包括群归约、相位消除、构造隐藏 HG′ 的态族及非平凡方程解。"
     },
     "resource": {
-      "boundary": "已证制备与 Fourier 宏线路在已制备的均匀输入上各用 1 次 oracle 查询，宏门数分别为 1 和 2；未证从 |0⟩ 制备输入的开销、基本门综合与位宽、整体多项式/多对数时间界、归约调用界以及 n 副本寄存器的资源账本。",
+      "boundary": "制备前缀和加末次 Fourier 门的完整单副本线路各含一次查询，宏门分别为一和二。仅这一单副本计数跨过 D。未合成 n 份总费用、标签寄存器位宽和基本门成本。",
       "covered_by": [
         {
-          "coverage": "partial_support",
+          "coverage": "restricted",
           "file": "Qatlib/Papers/NilpotentHSP07/CosetFourier/OracleCosetPreparation.lean",
           "fqn": "Qatlib.Papers.NilpotentHSP07.CosetFourier.preparation_run",
-          "note": "QueryCount=1、GateCount=1，计的是宏门线路而非基本门。"
+          "note": "一次查询、一宏门。"
         },
         {
-          "coverage": "partial_support",
+          "coverage": "restricted",
           "file": "Qatlib/Papers/NilpotentHSP07/CosetFourier/OracleCosetPreparation.lean",
           "fqn": "Qatlib.Papers.NilpotentHSP07.CosetFourier.fourier_preparation_run",
-          "note": "QueryCount=1、GateCount=2，计的是宏门线路而非基本门。"
+          "note": "含前缀共一次查询、两宏门，不与前缀重复相加。"
         }
       ],
       "rank": "C-",
-      "target": "按原文计费口径：oracle 查询计为单步，整体需 |G| 的多对数时间；元素编码为长度 O((m+d)log p) 的二进制串，算法须对 m、d、log p 多项式；Lemma 4 需 n=(d+1)²(d+2)/2 份副本，对应 p^n 维量子寄存器。"
+      "target": "核算值查询、寄存器与制备副本，区分单次宏门和整个求解过程的实际费用。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [

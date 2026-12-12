@@ -18,7 +18,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c002",
       "locator": "Physical PDF pp. 7–8, Sec. Results, 'Reformulations of correlation functions', Eqs. (8)–(13) with the note after Eq. (13)",
@@ -37,7 +38,8 @@
       "aspects": [
         "math",
         "resource",
-        "circuit"
+        "circuit",
+        "asymptotic"
       ],
       "id": "c004",
       "locator": "Physical PDF pp. 8–10, Sec. Results, 'Protocol for the commutator case', Lemmas 2–4 and Theorem 1",
@@ -47,7 +49,8 @@
       "aspects": [
         "math",
         "resource",
-        "circuit"
+        "circuit",
+        "asymptotic"
       ],
       "id": "c005",
       "locator": "Physical PDF pp. 11–13, Sec. Results, 'Protocol for the anti-commutator case', Lemmas 5–6 and Theorem 2",
@@ -70,8 +73,8 @@
         "resource"
       ],
       "id": "c007",
-      "locator": "Physical PDF pp. 13–15, Sec. Results, 'Complexity tables for the proposed protocols and brute force measurements', Tables 1–3",
-      "statement": "The protocol tables record, per correlation type, regime and mapping: sample complexities O(n³log n/ε²) and O(n²log n/ε⁴) (commutator) and O(n²log n/ε²) and O(n log n/ε⁴) (anti-commutator); qubit counts n versus 2n and n+1 versus 2n+2 with 0–2 ancillas; copy counts 1 versus 2; circuit construction times from O(n²) to O(n⁵/ε²), depths from O(1) to O(n) and circuit counts from O(n) to O(n²/ε²), against the brute-force baselines including the Hadamard-test comparison."
+      "locator": "Physical PDF pp. 13–15, Results, Tables IV–VI. See also the simulation comparison in Table VII on p. 17.",
+      "statement": "Table IV lists sample, qubit, ancilla and copy costs for the two correlation types on either side of n = 1/ε². Table V separates the measurement circuit count, depth and classical construction time by mapping. For commutators at n ≤ 1/ε² the JW and BK constructions use O(n³) circuits built in O(n⁶) time, while TT uses O(n²) circuits built in O(n²) time. At n ≥ 1/ε² the commutator construction takes O(n⁵/ε²) time. The anti-commutator table includes O(n) construction time for TT in the first regime and JW in the second. Table VI gives the single-copy brute-force costs. Table VII compares FAST and Hadamard-test circuit counts and ancilla use in the simulations."
     },
     {
       "aspects": [
@@ -114,12 +117,26 @@
     "asymptotic": {
       "boundary": "Finite measurement-observable/block algebra does not establish the two asymptotic sample/circuit tradeoff regimes.",
       "rank": "D",
-      "target": "Sample- and circuit-complexity trade-offs across the two regimes of Theorems 1-2 and Corollary 1: O(n³log n/ε²) samples with O(n³)/O(n²) circuits in the n≤1/ε² regime versus O(n²log n/ε⁴) samples with O(n²/ε²) circuits in the n≥1/ε² regime, and O(n log n/ε⁴) samples for the anti-commutator case, compared against O(n⁴log n/ε²) brute force."
+      "target": "Prove the sample and circuit bounds in Theorems 1–2 and Corollary 1. For n ≤ 1/ε² the commutator and anti-commutator sample bounds are O(n³ log n/ε²) and O(n² log n/ε²), respectively. For n ≥ 1/ε² they are O(n² log n/ε⁴) and O(n log n/ε⁴). Circuit counts depend on the mapping as in Table V."
     },
     "circuit": {
-      "boundary": "No six complete dynamic, ancilla-assisted or two-copy measurement circuits are implemented.",
-      "rank": "D",
-      "target": "The six measurement circuits of Fig. 1(a)-(f): single-copy Clifford measurement for commuting observables, dynamic-circuit random Pauli measurement with distribution generation and feedback, ancilla-assisted controlled-Pauli branches preparing ρ±, and one- or two-ancilla Bell-sampling circuits, requiring at most two copies and uncontrolled time evolution with O(1) to O(n) depth and O(n) to O(n²/ε²) circuit counts."
+      "boundary": "For Hermitian Pauli involutions the quarter rotation is unitary. The ordered rotation followed by time evolution in Fig. 1(a) gives the first expectation in the three-branch commutator formula, including the two reference branches. This establishes the input preparation and its role in Eq. (9). The terminal Clifford and Born readout, adaptive control, actual ancilla branches and two-copy sampling remain open.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/FermiShadDyn25/FastCore.lean",
+          "fqn": "Qatlib.Papers.FermiShadDyn25.FastCore.commutator_eq_rotation_states",
+          "note": "With B² = I the trace of the commutator is expressed through the rotated, unrotated and B-conjugated inputs. In the rotated term exp(iπB/4) precedes exp(−iHt), as in Fig. 1(a). No implementation of the terminal readout is assumed."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/FermiShadDyn25/FastCore.lean",
+          "fqn": "Qatlib.Papers.FermiShadDyn25.FastCore.quarterPiRotation_unitary",
+          "note": "For Hermitian B the preparation rotation exp(iπB/4) is unitary."
+        }
+      ],
+      "rank": "C-",
+      "target": "Verify the ordered input rotations and evolution in Eq. (9) and Fig. 1(a), the commuting readout, the dynamic measurement and feedback in (b,d), the controlled-Pauli preparations in (c,d,f) and the two-copy Bell readouts in (e,f)."
     },
     "math": {
       "boundary": "The commutator quarter-Pauli rotation and anticommutator filtered-state traces (with explicit nonzero outcome weights for normalized states) and outcome-weight sum are established for finite Hermitian/involutory inputs. This is operator algebra rather than a realization of the ancilla circuit or the fermionic mapping, concentration, thresholding, sample and circuit-depth bounds.",
@@ -135,13 +152,13 @@
       "target": "Reformulation identities for the commutator and anti-commutator dynamical correlation functions, Eqs. (7)-(13), including the conditional-state forms with weights C±² = tr(((I±B)/2)ρ((I±B)/2)); the ancilla-assisted probabilistic preparation of ρ± and the chained Majorana commuting-observable analysis of Eqs. (30)-(42)."
     },
     "resource": {
-      "boundary": "No tabulated qubit, ancilla, construction-time or circuit/sample-count bounds.",
+      "boundary": "The branch identities do not count executed circuits, preparations or samples and give no construction-time, width or depth bound.",
       "rank": "D",
-      "target": "Resource accounting of Tables 1-3 and Table VII: qubit counts n versus 2n and n+1 versus 2n+2 with 0-2 ancillas, one versus two copies, construction times from O(n²) to O(n⁵/ε²), and circuit-count and sample-count comparisons against brute-force Hadamard-test baselines for the JW, BK and TT mappings."
+      "target": "Verify Tables IV–VII for each mapping and regime, separating samples, circuit counts, depth, construction time, qubits, ancillas and copies. Table V includes O(n⁶) and O(n⁵/ε²) commutator construction times and O(n) anti-commutator cases. Keep the TT register-size qualification of Table IV and the separate simulation comparison of Table VII."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.48550/arXiv.2508.03192",

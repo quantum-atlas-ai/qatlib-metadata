@@ -17,8 +17,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c002",
       "locator": "§1 after Theorem 1, PDF p. 3; §5 after Theorem 15, PDF p. 15",
@@ -167,18 +166,46 @@
       "reason": "The complete fixed version constructs static Tanner graphs and parity-check matrices in §§3–6 and gives no executable quantum instruction, register procedure or gate schedule."
     },
     "math": {
-      "boundary": "Existing CSS structure and codespace dimension interfaces are potential proof ingredients. The source product checks, specialized ranks and distance witnesses still require Lean proofs.",
-      "rank": "D",
-      "target": "Binary Tanner-product orthogonality and degree laws, transpose and product dimensions, exact CSS logical dimension, finite and infinite-distance conditions, and the toric and fixed-rate code-family specializations."
+      "boundary": "The product of two finite graph incidence complexes gives the check orthogonality of Proposition 4 for H₁ = B₁ and H₂ = B₂ᵀ, with Bᵢ the binary vertex-by-edge incidence matrices. The CSS dimension and distance descriptions of §2 also hold for compatible checks. Arbitrary Tanner factors, the product ranks and distance witnesses, and the full toric and constant-rate parameters remain open.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ProdIncidence/ProductChain/ProductIncidence.lean",
+          "fqn": "Qatlib.Concepts.ProdIncidence.ProductChain.product_boundary_squared_zero",
+          "note": "With H₁ = B₁ and H₂ = B₂ᵀ the two boundaries are H_X and H_Zᵀ in the block order of §6. Their product vanishes for all endpoint maps."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/CodingDecoding/CssTesters/CssCode.lean",
+          "fqn": "Qatlib.Concepts.CodingDecoding.CssTesters.CssCode.cssCodespace_finrank",
+          "note": "For compatible binary checks the stabilized subspace has dimension 2^(n − rank H_X − rank H_Z). Product ranks still need evaluation."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/CodingDecoding/CssTesters/CssCode.lean",
+          "fqn": "Qatlib.Concepts.CodingDecoding.CssTesters.CssCode.cssDistance_eq_logical",
+          "note": "Relates the separate X and Z minima to the minimum Pauli weight outside the stabilizer row spaces. No product-distance bound follows without witnesses."
+        }
+      ],
+      "rank": "C",
+      "target": "Prove product-check orthogonality, the Tanner degree laws, the logical dimension formula, and the distance bounds and specializations in Theorems 1 and 15."
     },
     "resource": {
-      "boundary": "These are encoding-footprint counts in the source check representation. The paper gives no encoding or recovery gate costs.",
-      "rank": "D",
-      "target": "Exact physical-qubit counts and stabilizer support weights for the declared product-code construction, as in Theorem 1 and §§4.2 and 6. Row weights count physical qubits in individual listed stabilizer generators."
+      "boundary": "For two incidence factors with vertex endpoint loads bounded by d₁,d₂ the proved count is e₁v₂ + v₁e₂ qubits, with maximum check weight at most max(d₁+d₂,4). This specializes to 2m² qubits for two m-cycles. The general Tanner convolution, exact support distributions and unrestricted full-rank construction are missing.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ProdIncidence/ProductChain/ProductIncidence.lean",
+          "fqn": "Qatlib.Concepts.ProdIncidence.ProductChain.product_css_locality",
+          "note": "Counts the two blocks of physical edges and bounds actual CSS row weights and qubit incidences. Compatibility is furnished by product_boundary_squared_zero."
+        }
+      ],
+      "rank": "C",
+      "target": "Count physical qubits and bound stabilizer supports for the product codes, including the toric instance, the degree laws of Proposition 5 and the full-rank construction of §6."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1109/tit.2013.2292061",
@@ -394,7 +421,37 @@
   },
   "summary": "Research problem. The paper addresses the scarcity of quantum LDPC codes that combine a fixed non-zero rate with a minimum distance growing in the blocklength. Previous quantum LDPC constructions with bounded check weight had bounded distance or, at best, distance logarithmic in the blocklength (surface codes of large genus), and the toric code itself has constant dimension. The authors target a flexible construction yielding constant-rate families whose distance grows like the square root of the blocklength, deliberately setting decoding aside.\n\nMethods. The construction is a CSS stabilizer code built from two arbitrary binary Tanner graphs (or parity-check matrices) H1, H2, with no mutual-orthogonality requirement on the underlying classical codes. It forms product checks H_X = [H1⊗I | I⊗H2ᵀ] and H_Z = [I⊗H2 | H1ᵀ⊗I], whose orthogonality H_X H_Zᵀ = 0 is verified directly. The toric code is recovered as the product of two repetition-code Tanner cycles. The analysis relates the CSS dimension to kernels of the factor matrices and their transposes, derives the check- and variable-degree distributions as convolutions and block-weighted mixtures of the factor distributions, and bounds the product distance below by the minimum of the ordinary and transpose factor distances, with matching upper bounds and equality conditions.\n\nMain results. For full-row-rank checks of two [n_i, k_i, d_i] codes the product has parameters [[n1n2 + r1r2, k1k2, min(d1,d2)]] with r_i = n_i − k_i, while the general product CSS dimension is k1k2 + k1ᵀk2ᵀ. Specializing to one code gives Theorem 1: a full-rank (n−k)×n parity check of a classical [n,k,d] LDPC code yields a CSS [[n² + (n−k)², k², d]] code whose stabilizer rows have weights i+j, the sums of row and column weights of the seed check matrix. Consequently any classically asymptotically good fixed-rate LDPC family gives a fixed-rate quantum LDPC family with minimum distance proportional to the square root of the blocklength, and bounded factor supports keep both product check matrices sparse. A comparison with the generalized Shor construction shows equal dimension and distance, an extra r1r2 physical qubits in the product code, and retained sparsity where Shor's H_Z becomes dense.\n\nScope. The results are mathematical code-parameter and distance statements proved in the paper; decoding, threshold behaviour and circuit/gate costs are not treated. This record summarizes the paper's claims and makes no assertion about formal proof coverage.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.ProdIncidence.ProductChain.product_boundary_squared_zero",
+      "note": "Proposition 4 for H₁ = B₁, H₂ = B₂ᵀ."
+    },
+    {
+      "claims": [
+        "c004",
+        "c007"
+      ],
+      "fqn": "Qatlib.Concepts.ProdIncidence.ProductChain.product_css_locality",
+      "note": "Size and maximum supports only, for incidence products. Cycles give the toric qubit count, without its logical dimension or distance."
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.CodingDecoding.CssTesters.CssCode.cssCodespace_finrank",
+      "note": "Rank form of the dimension statement for compatible checks."
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.CodingDecoding.CssTesters.CssCode.cssDistance_eq_logical",
+      "note": "CSS distance in the binary check representation."
+    }
+  ],
   "title": "Quantum LDPC codes with positive rate and minimum distance proportional to n^{1/2}",
   "venue": "IEEE Transactions on Information Theory",
   "year": "2009"

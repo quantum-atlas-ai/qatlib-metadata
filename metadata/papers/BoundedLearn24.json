@@ -34,7 +34,7 @@
       "id": "c004",
       "kind": "theorem",
       "locator": "arXiv 2402.18714v1, Section 1, Theorem 1.3",
-      "statement": "Theorem 1.3: Let G be a graph on n vertices with m unknown edges and maximum degree d. Then there is a quantum algorithm that identifies all m edges in G using at most O(d√m log(m/d) log^{11/2} n) = Õ(d√m) quantum OR queries. The algorithm succeeds with probability 1 − o(n^{−1/2}). (The paper's second main contribution, proved in Section 4 via Algorithm 1 'FindEdges' using a Vizing decomposition into d+1 matchings; the wave's KM m002 records a d=m=2 defect of Algorithm 1/Theorem 1.3 as printed, which does not affect the registered asymptotic statement.)"
+      "statement": "Theorem 1.3 states that a graph on n vertices with m unknown edges and maximum degree d can be identified with O(d√m log(m/d) log^{11/2} n) quantum OR queries and success probability 1−o(n^{−1/2}). The printed expression vanishes for m=d, including the two-edge instance."
     },
     {
       "aspects": [
@@ -45,7 +45,7 @@
       "id": "c005",
       "kind": "lemma",
       "locator": "arXiv 2402.18714v1, Section 2, Lemma 2.6",
-      "statement": "Lemma 2.6: Let G be a graph on n vertices with maximum degree d. Suppose A and B are two disjoint, non-empty independent sets of vertices in G, and that there are m_AB edges between A and B. Then there is a quantum algorithm that identifies the m_AB crossing edges in O(d√(m_AB) log n) queries. The algorithm succeeds with probability 1 − o(n^{−4}). (The registered statement is the lemma's own conclusion; the existing claims c001/c002 cover only proof-internal items — the deterministic support-containment decoding rule and the library-side 2/(9d) tail calculation.)"
+      "statement": "For disjoint nonempty independent sets A and B in a graph of maximum degree d, Lemma 2.6 asserts recovery of all m_AB crossing edges with O(d√m_AB log n) quantum OR queries and success probability 1−o(n^{−4})."
     },
     {
       "aspects": [
@@ -98,7 +98,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Neither the per-stage union bounds nor the assembly of the success probabilities is formalized. Only the m = d = 2 degeneration of the printed Theorem 1.3 bound and the indistinguishability of the two-star pair are recorded.",
+      "boundary": "For N pools the summation step of Eq. (1) gives at most C N √m_AB if every hit count is at most m_AB and every charge is at most C times the square root of that count. This is the sole positive cost step. The actual OR implementation, the pool schedule and success bounds, and the merge costs remain open. At m=d=2 the printed logarithmic factor vanishes and zero queries cannot distinguish the two graphs.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -116,10 +116,16 @@
           "file": "Qatlib/Papers/BoundedLearn24/Separation/ZeroLogBound.lean",
           "fqn": "Qatlib.Papers.BoundedLearn24.Separation.degree_two_log_factor",
           "note": "At m = d = 2 the printed log(m/d) factor is zero."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BoundedLearn24/Separation.lean",
+          "fqn": "Qatlib.Papers.BoundedLearn24.Separation.pooled_cost_bound",
+          "note": "Conditional summation in the proof of Lemma 2.6. The charges and hit-count bounds still require an oracle implementation."
         }
       ],
-      "rank": "D",
-      "target": "The O(sqrt(m) log m log^{11/2} n) bound with success 1 - o(n^{-3/2}) of Theorem 1.2, and the O(d sqrt(m) log(m/d) log^{11/2} n) bound with success 1 - o(n^{-1/2}) of Theorem 1.3."
+      "rank": "C-",
+      "target": "Bound quantum OR queries for independent-set crossing recovery in Lemma 2.6, its extension in Lemma 2.7, and the matching and bounded-degree algorithms of Theorems 1.2 and 1.3 at their stated success probabilities."
     },
     "circuit": {
       "boundary": "No coherent gate-level or query-word implementation of any step is certified. At m = d = 2 the initial partition count of Algorithm 1 is zero, so the printed control flow does not start on that admissible input.",
@@ -201,7 +207,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -252,10 +258,11 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "s002",
-      "statement": "Let trials be a finite set of pools, hitCount i the number of hit edges in pool i, and charge i the query charge of pool i. If hitCount i <= edges for all i in trials and charge i <= C * sqrt(hitCount i) with C >= 0, then the total charge is at most |trials| * C * sqrt(edges). This packages the Cauchy-Schwarz step of eq. (1) in the proof of Lemma 2.6, which bounds the total CGT cost sqrt(|N(T_1)|) + ... + sqrt(|N(T_N)|) by sqrt(N) * (sum_i |N(T_i)|)^(1/2) with |N(T_i)| <= m_AB; it is a proof-internal cost aggregation, not a separate source claim."
+      "statement": "For N pools, if each hit count is at most m_AB and each charge is at most C times the square root of its hit count for C ≥ 0, then their sum is at most C N √m_AB. In the application to Eq. (1) of Lemma 2.6 the hits count vertices of N(T_i). This conditional bound does not construct the group-testing algorithm."
     },
     {
       "aspects": [
@@ -269,7 +276,7 @@
         "math"
       ],
       "id": "s004",
-      "statement": "For integers d >= 1 and 1 <= k <= d, with pools sampled independently at rate 1/(3d), a vertex of degree at most d is separated from any fixed non-neighbour with probability at least 2/(9d); in library form separatesProbability (1/(3d)) k >= 2/(9d). This is the finite single-pool separation estimate matching the step 1 - (1 - p)^t >= p*t/3 >= p with p = 1/(3d) and t = |N(a)| <= d in the proof of Lemma 2.6; it is a library-side constant estimate, not a separately stated source claim."
+      "statement": "For d ≥ 1 and 0 ≤ k ≤ d, setting p = 1/(3d) gives p(1−p)^k ≥ 2/(9d). This is the separation probability for including a fixed non-neighbour and excluding all k neighbours under independent inclusion. It is a single-pool estimate related to Lemma 2.6."
     },
     {
       "aspects": [

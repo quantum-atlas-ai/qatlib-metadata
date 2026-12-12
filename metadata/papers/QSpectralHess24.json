@@ -82,7 +82,8 @@
       "aspects": [
         "math",
         "asymptotic",
-        "resource"
+        "resource",
+        "circuit"
       ],
       "id": "c008",
       "kind": "theorem",
@@ -376,37 +377,45 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "无任何已证实例：查询复杂度接口使用不透明实数预算，单参数 k ≤ C·budget 的形式无法承载 (d, ε, s, m) 的联合率或 Õ 对数因子，也没有 Big-O/limsup 结构；原文的 N = O(log(κ/(εr))) 等参数选择尚无对应形式化。该维目标适用，但直接建设尚未开始。",
-      "rank": "D",
-      "target": "验证原文查询复杂度关于 d、ε、s、m 的标度与对数因子：梯度 Õ(1/ε) 且与 d 无关；Hessian Õ(d/ε)（谱方法）与 Õ(d^{1.5}/ε)（有限差分）；稀疏 Hessian Õ(s/ε)、Õ(√m/ε)、Õ(sd/ε)、Õ(√m d/ε)；下界 Ω(d/log d) 与 Ω(d/ε)。"
-    },
-    "circuit": {
-      "boundary": "仅有两条底层线路事实：任意有限加法群上实现 (a,b) ↦ (a, b+mulC a) 的置换酉（未建模复数二进制编码、常数乘法结构或门分解），以及置换型基变换的酉性与基矢作用。oracle 可获得性谓词只有定义而无实例，且可被零查询证书平凡满足；复值相位 oracle 的实现尚不能保证酉性。Lemma 3.3/3.5 的构造线路、QFT 读出与差分 oracle 均未构造，故该维位于 C 的下沿。",
+      "boundary": "对理想近仿射相位，读出次数 2k+1 中 k 由 d 和有理失败率的二进制对数确定。高斯有序对平方和直接控制命题 6.6 混合界的分母。尚缺 N 的解析选取、原始调用换算、稀疏重构和可分辨输入族的查询下界。",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/QSpectralHess24/MainResults/ClosedCore.lean",
-          "fqn": "Qatlib.Papers.QSpectralHess24.MainResults.ClosedCore.arithmeticOracle",
-          "note": "在任意有限加法群 β 上给出实现 (a,b) ↦ (a, b+mulC a) 的置换酉，是 Lemma 2.3 的受限版本；未建模复数编码与门序列。"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/GradientOracle/GradientAlgo/AlmostAffineGradientOpti.lean",
+          "fqn": "Qatlib.Concepts.GradientOracle.GradientAlgo.sourceAlmostAffineGradient",
+          "note": "Lemma 3.2 as used in Theorem 3.6. Given an almost-affine real grid function, the ideal phase readout has a success bound and exact repetition counts. This does not construct F from the source oracles."
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/QSpectralHess24/MainResults/Core/OracleModel.lean",
-          "fqn": "Qatlib.Papers.QSpectralHess24.MainResults.Core.basisPermMatrix_mem_unitaryGroup",
-          "note": "置换型基变换属于酉群，为算术与 oracle 线路提供通用底座。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/QSpectralHess24/MainResults/Core/OracleModel.lean",
-          "fqn": "Qatlib.Papers.QSpectralHess24.MainResults.Core.basisPermMatrix_mulVec_single",
-          "note": "给出置换矩阵在基矢上的语义，但未组装成可计数的构造线路。"
+          "file": "Qatlib/Papers/QSpectralHess24/MainResults/LowerBound/GaussianFamily.lean",
+          "fqn": "Qatlib.Papers.QSpectralHess24.MainResults.LowerBound.gaussianFamily_sum_sq_le",
+          "note": "命题 6.6 使用的分母上界，未导出查询下界。"
         }
       ],
-      "rank": "C-",
-      "target": "验证原文 §2.1 与 §3 的线路及 oracle 构造：复数算术线路 |a⟩|b⟩ → |a⟩|b+ac⟩、由 binary oracle 得相位 oracle 及反向转换、极坐标与乘积 oracle 组合，以及 Lemma 3.3/3.5 从 U_f^η 或 O_f1^η,O_f2^η 构造 |x⟩ → e^{2πi·2^{nε}·F(x)}|x⟩ 的寄存器累加与相位回写线路。"
+      "rank": "C",
+      "target": "核对梯度二进制查询 O(log(d/ρ) log(κ/(εr))) 与相位查询中 1/(εr) 和对数项，Hessian 的谱方法 Õ(d/ε) 和差分 Õ(d^(3/2)/ε)，稀疏参数 s、m 对应的 Õ(s/ε)、Õ(√m/ε) 及差分额外 d 因子，还有 Ω(d/log d)、Ω(d/ε) 查询下界。"
+    },
+    "circuit": {
+      "boundary": "有限加法群上已有受控累加置换。近仿射实网格上有相位读出和重复测量保证。尚未把复数定点乘加、反计算、相位精度与这套网格输入接通，也缺 Hessian 差分线路。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSpectralHess24/MainResults/ClosedCore.lean",
+          "fqn": "Qatlib.Papers.QSpectralHess24.MainResults.ClosedCore.arithmeticOracle",
+          "note": "任意 mulC 的可逆加法，没有复数定点编码。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/GradientOracle/GradientAlgo/AlmostAffineGradientOpti.lean",
+          "fqn": "Qatlib.Concepts.GradientOracle.GradientAlgo.sourceAlmostAffineGradient",
+          "note": "Lemma 3.2 as used in Theorem 3.6. Given an almost-affine real grid function, the ideal phase readout has a success bound and exact repetition counts. This does not construct F from the source oracles."
+        }
+      ],
+      "rank": "C",
+      "target": "由二进制或两个实分量相位 oracle 构造谱滤波相位，再实现 Fourier 读出与中位数聚合。"
     },
     "math": {
-      "boundary": "已形式化的只有下界路线的输入性事实：Gauss 族基数 d²、平方和 ≤ 4ε²/(e²c²)、导数界 |∂^α f_{j,k}(0)| ≤ c^t t^{t/2} 与 H_{f_{j,k}}(0) = c(E_{jk}+E_{kj})，以及径向多项式情形下一次系数的精确谱提取。谱滤波的解析尾界、F(x) 的实值性、各主定理的正确性与成功概率、有限差分余项界以及 Prop 6.2/6.6 的下界论证均尚无对应证明；模型对稀疏性、方向导数与 S_q 取值的口径也与原文有偏差。",
+      "boundary": "1<M≤N、δ≠0 时径向多项式可精确提取一次系数。给定近仿射实网格相位时可实现中位读出。已证有序对平方和以及 c≥1、前因子为 c 的导数与 Hessian 公式。未证解析尾界、一般 F 的实值与原始 oracle 误差、Hessian 完整恢复或下界可分辨性。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -415,35 +424,49 @@
           "note": "径向多项式次数低于采样点数时，谱滤波精确提取一次系数；对应 Thm 3.1 的无混叠核心，但不含解析尾界。"
         },
         {
-          "coverage": "full",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/QSpectralHess24/MainResults/LowerBound/GaussianFamily.lean",
           "fqn": "Qatlib.Papers.QSpectralHess24.MainResults.LowerBound.gaussianFamily_index_card",
-          "note": "Fintype.card (gaussianFamilyIndex d) = d^2，即 Lemma 6.4 的 |F| = d²。"
+          "note": "已证 Fin d × Fin d 的有序索引数，函数集合去重后会变小。"
         },
         {
-          "coverage": "full",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/QSpectralHess24/MainResults/LowerBound/GaussianFamily.lean",
           "fqn": "Qatlib.Papers.QSpectralHess24.MainResults.LowerBound.gaussianFamily_sum_sq_le",
-          "note": "Σ_{j,k} f_{j,k}(x)^2 ≤ 4ε²/(e²c²)，即 Lemma 6.4 的平方和界；ε = 0 边界比原文略宽。"
+          "note": "在有序对上求和，得到 4ε²/(e²c²) 上界。"
         },
         {
-          "coverage": "full",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/QSpectralHess24/MainResults/LowerBound/GaussianFamily.lean",
           "fqn": "Qatlib.Papers.QSpectralHess24.MainResults.LowerBound.gaussianFamily_deriv_bound",
-          "note": "同时给出 |∂^α f_{j,k}(0)| ≤ c^t t^{t/2} 与 Hessian = c(E_{jk}+E_{kj})，对应 Lemma 6.5，并以 Lemma 6.5 的系数修正原文 Prop 6.6 证明中的因子 2。"
+          "note": "仅前因子与指数参数均为 c、c≥1 的引理 6.5。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/GradientOracle/GradientAlgo/AlmostAffineGradientOpti.lean",
+          "fqn": "Qatlib.Concepts.GradientOracle.GradientAlgo.sourceAlmostAffineGradient",
+          "note": "Lemma 3.2 as used in Theorem 3.6. Given an almost-affine real grid function, the ideal phase readout has a success bound and exact repetition counts. This does not construct F from the source oracles."
         }
       ],
-      "rank": "C-",
-      "target": "以解析函数 f : ℂ^d → ℂ（限制到 ℝ^d 取实值）与 phase/binary oracle 为模型，给出谱滤波 F(x) = (1/(Nδ))Σ_{k=0}^{N-1} ω^{-k} f(δω^k x) 对 ∇f(0)·x 的误差界，以及由此得到的梯度 Õ(1/ε)、Hessian Õ(d/ε) 与稀疏 Hessian Õ(s/ε)/Õ(√m/ε) 估计；另含有限差分路线的 Hessian 估计，以及 Ω(d/log d)、Ω(d/ε) 查询下界所依赖的解析估计。"
+      "rank": "C",
+      "target": "核对谱滤波、梯度与稠密或稀疏 Hessian 的误差和成功率、差分法以及下界所用函数族。"
     },
     "resource": {
-      "boundary": "没有任何具体线路的查询计数上界或下界被形式化；查询计数只出现在算法可获得性的定义内，且该定义可被零查询证书满足。Lemma 3.3/3.5 的 4N 与 O(1/(εδ)+N log(N/η)) 代价、Lemma A.1/A.2 的系数代价以及各主定理的查询复杂度均未核验。该维目标适用，但直接建设尚未开始。",
-      "rank": "D",
-      "target": "按 oracle 应用次数核对：梯度 Õ(1/ε)（binary 与 phase 两种口径）；Hessian Õ(d/ε)（谱方法）与 Õ(d^{1.5}/ε)（有限差分）；稀疏情形 Õ(s/ε)、Õ(√m/ε) 与 Õ(sd/ε)、Õ(√m d/ε)；下界 Ω(d/log d) 与 Ω(d/ε)。"
+      "boundary": "0<ρ≤1 为有理数时令 k=100(⌈log₂ max(1,d)⌉+⌈log₂ max(1,⌈1/ρ⌉)⌉+1)。理想模型计 2k+1 次数据相位查询、0 次输入查询和 2d(2k+1) 固定门。未接引理 3.3 的 4N 次正逆调用、引理 3.5 的相位成本或 Hessian 总账。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/GradientOracle/GradientAlgo/AlmostAffineGradientOpti.lean",
+          "fqn": "Qatlib.Concepts.GradientOracle.GradientAlgo.sourceAlmostAffineGradient",
+          "note": "Lemma 3.2 as used in Theorem 3.6. Given an almost-affine real grid function, the ideal phase readout has a success bound and exact repetition counts. This does not construct F from the source oracles."
+        }
+      ],
+      "rank": "C",
+      "target": "区分一次理想滤波相位读出和实现该相位所需的原始二进制或相位 oracle 调用，累计梯度与 Hessian 的查询成本。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -758,9 +781,11 @@
     },
     {
       "claims": [
-        "c025"
+        "c025",
+        "c027"
       ],
-      "fqn": "Qatlib.Papers.QSpectralHess24.MainResults.LowerBound.gaussianFamily_sum_sq_le"
+      "fqn": "Qatlib.Papers.QSpectralHess24.MainResults.LowerBound.gaussianFamily_sum_sq_le",
+      "note": "Lemma 6.4 supplies the ordered-pair square-sum estimate in the denominator of the phase-query adversary argument. It does not establish distinguishability."
     },
     {
       "claims": [
@@ -778,6 +803,13 @@
         "c033"
       ],
       "fqn": "Qatlib.Papers.QSpectralHess24.MainResults.weighted_monomial_sum"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.GradientOracle.GradientAlgo.sourceAlmostAffineGradient",
+      "note": "Lemma 3.2 as used in Theorem 3.6. Given an almost-affine real grid function, the ideal phase readout has a success bound and exact repetition counts. This does not construct F from the source oracles."
     }
   ],
   "title": "Quantum spectral method for gradient and Hessian estimation",

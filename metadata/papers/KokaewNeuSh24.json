@@ -35,29 +35,29 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "These statements are background quoted from cited work or benchmark observations, not results of this paper's formal development; no Lean declaration establishes any asymptotic scaling, and the formalized record facts are purely finite.",
+      "boundary": "The formalized example treats one Z snapshot and a fixed three-shot law. It gives no bound in n for expanding or evaluating either loss. The raw term count is exponential, as qualified in the errata.",
       "rank": "D",
-      "target": "Sample-complexity context for classical shadows (shadow size logarithmic in the number of observables, shadow-norm dependence) and the stabilizer-space size contrast 4^n versus 2^{0.5+O(1)n} used to interpret the scaling figures."
+      "target": "Compare the growth in qubit count n of stabilizer terms per Pauli record in Eq. (4) with the single stabilizer per record in the cross-entropy construction (pp. 5, 10)."
     },
     "circuit": {
-      "boundary": "No gate-level or noise-channel semantics is formalized; the neural ansatz is classical, and the Lean files contain only algebraic identities with no circuit model.",
+      "boundary": "The single-qubit inverse snapshot is a matrix calculation on a supplied outcome. No verified register process implements the randomized measurements or the six-qubit preparation and noise channel.",
       "rank": "D",
-      "target": "Circuit-level setting: random Clifford and Pauli measurement ensembles with inverse twirling, shallow-Clifford alternatives, and the noisy six-qubit GHZ preparation with two-qubit depolarizing noise on CNOT gates."
+      "target": "The randomized Pauli and Clifford measurements on p. 4 and the six-qubit GHZ preparation on p. 11 with a Hadamard, successive nearest-neighbor CNOTs and two-qubit depolarization on each CNOT."
     },
     "math": {
-      "boundary": "Only fixed small-instance algebra is formalized: the two-qubit signed Pauli shadow decomposition and ketbra phase/basis identities, plus a finite 125-record weight table with normalization and positive support. General n-qubit identities (Eqs. 4, 7-8), normalization over arbitrary shadow support, and the Eq. (11) Monte Carlo gradient estimator are not covered.",
+      "boundary": "For one qubit the positive Z record has inverse snapshot 3P−I. On three independent shots with five possible outcomes each, all 125 ordered tapes have positive observed-support weight. The empirical and normalized shadow means for Z+ are 1/3 and 31/90. The arbitrary-size signed expansion, normalization over general support and the Eq. (11) overlap and gradient estimator remain open. The phase substitution before Eq. (4) fails on the single-qubit example.",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/KokaewNeuSh24/SnapshotSigns.lean",
           "fqn": "Qatlib.Papers.KokaewNeuSh24.SnapshotSigns.signed_decomposition",
-          "note": "Two-qubit inverse snapshot with signed coefficient; restricted instance of the stabilizer expansion."
+          "note": "One-qubit Pauli Z+ snapshot. The index 2 selects the Z axis."
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/KokaewNeuSh24/SnapshotSigns.lean",
-          "fqn": "Qatlib.Papers.KokaewNeuSh24.SnapshotSigns.ketbra_phase",
-          "note": "Global-phase invariance of the retained ketbra term."
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/KokaewNeuSh24/RecordWeights.lean",
+          "fqn": "Qatlib.Papers.KokaewNeuSh24.RecordWeights.positive_support",
+          "note": "Strict positivity of the distinct-support normalizer on the 125 three-shot tapes."
         },
         {
           "coverage": "restricted",
@@ -78,20 +78,75 @@
           "note": "Finite-instance mean under the shadow-weighted law, distinct from the empirical mean."
         }
       ],
-      "rank": "B-",
+      "rank": "C",
       "target": "Shadow-based cross-entropy training of neural quantum states: the signed inverse-snapshot expansion of Pauli/Clifford records, normalized shadow weights over the distinct observed stabilizer states, and stabilizer-based importance sampling for the neural-stabilizer overlap and its gradient."
     },
     "resource": {
-      "boundary": "The comparison is benchmark observation and scaling intuition rather than a proved resource theorem; no Lean statement bounds runtime, memory or sample counts (the 125-record table is a fixed fixture, not a resource bound).",
+      "boundary": "The 125 tapes enumerate possible outcomes of three shots. They do not count stabilizer contributions required by either objective. No declaration gives the per-record counts or a shot budget with an accuracy guarantee.",
       "rank": "D",
-      "target": "Computational-cost comparison in which the infidelity loss suffers super-exponential stabilizer proliferation per Pauli record while shadow-based cross-entropy uses one stabilizer per record, together with the empirical budgets (1000 shadows, 500 Monte Carlo samples)."
+      "target": "Count stabilizer contributions per Pauli measurement for the expanded infidelity and the cross-entropy objectives (Eq. (4), p. 10). The sample sizes in Fig. 2 describe the benchmark."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "A unit phase cancels in a ket-bra. For Z+ on one qubit the orthogonal diagonal entry is −1 in 3P−I and +1 in the printed positive sum 3P+I. Retain (−1)^(n−|b|) outside the projector when deriving an inverse-snapshot identity.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c001"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/KokaewNeuSh24/SnapshotSigns.lean",
+          "fqn": "Qatlib.Papers.KokaewNeuSh24.SnapshotSigns.printed_snapshot_ne"
+        },
+        {
+          "file": "Qatlib/Papers/KokaewNeuSh24/SnapshotSigns.lean",
+          "fqn": "Qatlib.Papers.KokaewNeuSh24.SnapshotSigns.ketbra_phase"
+        },
+        {
+          "file": "Qatlib/Papers/KokaewNeuSh24/SnapshotSigns.lean",
+          "fqn": "Qatlib.Papers.KokaewNeuSh24.SnapshotSigns.orthogonal_signed"
+        },
+        {
+          "file": "Qatlib/Papers/KokaewNeuSh24/SnapshotSigns.lean",
+          "fqn": "Qatlib.Papers.KokaewNeuSh24.SnapshotSigns.orthogonal_phased"
+        }
+      ],
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2405.06864v3"
+        ],
+        "locator": "p. 5, last two lines of the Pauli expansion preceding Eq. (4) and the definition of the phased ket"
+      },
+      "summary": "The signed inverse-snapshot expansion loses its alternating signs in the last equality before Eq. (4)."
+    },
+    {
+      "assessment": {
+        "basis": "Each bit of b is either set or unset with two choices for the corresponding bit of c. Thus one record gives ∑ᵦ 2^(n−|b|) = 3^n pairs before merging equal terms, at most 3^n distinct stabilizers. This only counts indices and gives no full runtime or estimator-variance bound.",
+        "status": "documented"
+      },
+      "claims": [
+        "c001"
+      ],
+      "classification": "boundary",
+      "id": "e002",
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2405.06864v3"
+        ],
+        "locator": "p. 5, Eq. (4), and p. 10, per-Pauli-record loss comparison"
+      },
+      "summary": "The super-exponential growth description on p. 10 is too strong for the stabilizer terms indexed in Eq. (4)."
+    }
+  ],
   "id": "KokaewNeuSh24",
   "relations": [
     {

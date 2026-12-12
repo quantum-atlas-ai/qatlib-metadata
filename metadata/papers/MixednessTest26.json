@@ -12,11 +12,12 @@
       "aspects": [
         "math",
         "asymptotic",
+        "circuit",
         "resource"
       ],
       "id": "c001",
-      "locator": "Theorem 1.1 (Randomized Pauli Mixedness Tester)",
-      "statement": "2\n\nTheorem 1.1 (Randomized Pauli Mixedness Tester). Mixedness testing can be performed with\n                                                √ N!\n                                                 10\n                                       n = Õ"
+      "locator": "Theorem 1.1 (PDF p.3), Algorithm 1 (PDF p.15)",
+      "statement": "Non-adaptive randomized Pauli-basis measurements, followed by the decision rule in Algorithm 1, distinguish the maximally mixed state from states with Schatten 1 distance at least ε using Õ(√(10^N)/ε²) copies."
     },
     {
       "aspects": [
@@ -24,7 +25,7 @@
       ],
       "id": "c002",
       "locator": "Eq. (2) (Krawtchouk Hamming-weight identity)",
-      "statement": "Krawtchouk Polynomials. Krawtchouk polynomials will serve as an important tool for testing correla-\ntions on the hypercube.\nDeﬁnition 3.4 (Krawtchouk Polynomials). For t, k ∈ [N ], the k-th order Krawtchouk Polynomial is deﬁned\nas\n                                                       X"
+      "statement": "For a Boolean string x of Hamming weight t, the sum of the degree-k parity characters at x is the degree-k Krawtchouk polynomial evaluated at t (Eq. (2))."
     },
     {
       "aspects": [
@@ -137,7 +138,7 @@
       "target": "按原文规模变量（N 个 qubit、d=2^N、误差 ε、失败概率 δ）验证复杂度刻画：Theorem 1.1 的 n=Õ(√10^N/ε²) 上界、Theorem 1.2 的 Ω̃(√10^N/ε²) 下界、Theorem 1.3 的 Ω(4^N/(ε²√(‖L_M‖_op‖L_M‖₁)))、Corollary 1.4 的 k-outcome 下界、Theorem 1.5 的 Ω(√27^N/ε²) 与 O(√30^N/ε²)、Theorem 2.4 的 O(√(C(N,k))/(βΔ)·ln(1/δ)) 样本标度、Corollary 2.5 的 poly 位时间。"
     },
     "circuit": {
-      "boundary": "已证模型层接口：乘积单 qubit POVM 完备性（SingleQubitMeasurement.sum_effect）、自适应族每个测量选择的 POVM 完备性与 PSD（AdaptiveFamilyProtocol.complete/psd），以及 MeasurementModel 的 PSD、完备性与 k>0。未证：没有任何定理把具体基表与判定规则组成满足 2/3 正确性的协议；Algorithm 1 的 i 层基预算与 weight 循环、Algorithm 2 的 KrawtchCheck 判定都未被提升为该模型下的定理。门级缺失是原文本身范围，不据此降级也不虚构门级目标。",
+      "boundary": "已证二元单量子位效应张量积在每副本上完备，及真实单副本 Pauli 记录的轴边际 3⁻ᴺ，后者用于构造给定轴的归一化 Born 分布。自适应效应的完备性与半正定性是接口输入。尚缺 Algorithm 1 的随机基表与 Algorithm 2 判定的组合，以及完整自适应历史的概率语义证明。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -147,15 +148,9 @@
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/MixednessTest26/MainResults/Model/SourceModel.lean",
-          "fqn": "Qatlib.Papers.MixednessTest26.MainResults.AdaptiveFamilyProtocol.complete",
-          "note": "∀ m, Σ_x effect m x = 1，覆盖自适应选择下的 POVM 归一。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/MixednessTest26/MainResults/Model/SourceModel.lean",
-          "fqn": "Qatlib.Papers.MixednessTest26.MainResults.AdaptiveFamilyProtocol.psd",
-          "note": "每个 effect m x 半正定，配合 complete 构成合法 POVM 族。"
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensorPauliLaw_axis_mass",
+          "note": "给定密度算子和全部轴标号，求和所有结果位的概率恰为 3⁻ᴺ。"
         }
       ],
       "rank": "C-",
@@ -231,7 +226,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -444,6 +439,13 @@
         "c003"
       ],
       "fqn": "Qatlib.Papers.MixednessTest26.PauliShadow.krawtchoukStatistic_unbiased"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensorPauliLaw_axis_mass",
+      "note": "Partial support. The single-copy joint Pauli record law has uniform axis marginal, permitting normalization conditioned on a specified basis."
     }
   ],
   "title": "Near-Optimal Mixedness Testing with Pauli Measurements",

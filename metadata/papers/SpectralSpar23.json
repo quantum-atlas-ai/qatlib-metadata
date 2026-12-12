@@ -28,7 +28,7 @@
         "resource"
       ],
       "id": "c003",
-      "locator": "Theorem 3 and Section 7.2, Proposition 2, pp. 4, 26",
+      "locator": "Theorem 3, printed p. 3 (PDF p. 4), and Section 7.2, paragraph preceding Proposition 2, printed p. 26 (PDF p. 27)",
       "statement": "For positive precision with n ≤ m ε², the n/ε² sparse solve term is dominated by √(mn)/ε."
     },
     {
@@ -37,7 +37,7 @@
         "resource"
       ],
       "id": "c004",
-      "locator": "Theorem 1, p. 2; Theorem 11 (Quantum Spectral Sparsification), p. 14",
+      "locator": "Theorem 1, printed p. 2 (PDF p. 3), and Theorem 11, printed p. 15 (PDF p. 16)",
       "statement": "For fixed n, m and precision ε ≥ √(n/m), given adjacency-list access to a weighted undirected n-node graph with m edges, there is a quantum algorithm that with high probability outputs an explicit classical description of an ε-spectral sparsifier with Õ(n/ε²) edges in time Õ(√(mn)/ε), using O(log n) qubits and a QRAM of Õ(√(mn)/ε) bits."
     },
     {
@@ -97,11 +97,12 @@
     {
       "aspects": [
         "asymptotic",
+        "circuit",
         "resource"
       ],
       "id": "c011",
-      "locator": "Claim 3 (Quantum Sampling), p. 14",
-      "statement": "Given query access to a list of probabilities {p_e}_{e∈E} each described with O(1) bits of precision, there is a quantum algorithm that samples a subset S ⊆ E containing every e independently with probability p_e in expected time Õ(√(m(Σ_e p_e))) and using a QRAM of Õ(√(m(Σ_e p_e))) bits."
+      "locator": "Section 4.1.3, Claim 3 and the coherent reads in its proof, printed p. 14 (PDF p. 15)",
+      "statement": "Given query access to probabilities pₑ of Õ(1) bits of precision, one can sample edges independently with their respective probabilities in expected time Õ(√(m∑ₑpₑ)) using Õ(√(m∑ₑpₑ)) bits of QRAM. The proof reads a random threshold qₑ coherently at address e, loads pₑ as well, and enumerates edges satisfying qₑ ≤ pₑ by repeated Grover search."
     },
     {
       "aspects": [
@@ -353,12 +354,38 @@
       "target": "论文的时间与查询复杂度主张：Õ(n/ε²) 条边的 ε-谱稀疏器在 Õ(√(mn)/ε) 时间内给出、Laplacian/SDD 求解与各割近似的 Õ(√(mn)/ε) 级上界，以及匹配的 Ω̃(√(mn)/ε) 量子查询下界（阈值 ε ≥ √(n/m)）。"
     },
     "circuit": {
-      "boundary": "完全未形式化：Readout.lean 不含电路、门数、查询模型或 QRAM 的任何对象，也没有把任何算法步骤映射为量子线路或相干访问原语。",
-      "rank": "D",
-      "target": "量子计算模型层：邻接表的相干查询访问、量子边采样与稀疏化子程序，以及 O(log n) 量子比特加 Õ(√(mn)/ε) 比特 QRAM 的实现代价。"
+      "boundary": "共享 QRAM 对任意固定快照证明按址异或、酉性和经典写后读取。令地址为边并把 qₑ 编为定长字，即给出 Claim 3 清洁目标相干读的语义。支持范围止于单次读取。尚缺生成独立随机阈值、与 pₑ 联合访问、比较标记、重复搜索、重赋权及整个稀疏化过程。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QRAM/WordAccess/Lookup.lean",
+          "fqn": "Qatlib.Concepts.QRAM.WordAccess.query_unitary",
+          "note": "给定一份随机数存储快照时按边取字的酉性。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QRAM/WordAccess/Lookup.lean",
+          "fqn": "Qatlib.Concepts.QRAM.WordAccess.query_mulVec",
+          "note": "§2.1 的 XOR 读在一般振幅上的作用。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QRAM/WordAccess/Lookup.lean",
+          "fqn": "Qatlib.Concepts.QRAM.WordAccess.query_after_write",
+          "note": "经典写之后从清零目标读出随机字。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SparseEvo/RowOracle/FiniteRegisterAccess.lean",
+          "fqn": "Qatlib.Concepts.SparseEvo.RowOracle.coherent_lookup_clean",
+          "note": "给定边到随机字的表时，Claim 3 中单独读取 qₑ 的基态作用。"
+        }
+      ],
+      "rank": "C-",
+      "target": "在相干邻接表和量子读经典写存储模型中，构造随机阈值 qₑ 与概率 pₑ 的相干读取、比较、枚举及边采样。"
     },
     "math": {
-      "boundary": "Readout.lean 只覆盖二次型代数层面：能量与割权按 Network 形式给出，解以弱形式谓词 Solves 假设提供，允许半正定（奇异）Laplacian 与零能量偏移；谱稀疏器的存在性、有效电阻、特征值以及任何稀疏化构造或图算法均未形式化，因此不等同于定理 1/11 的算法内容。",
+      "boundary": "对给定实势谱近似，已证所有割的界及多级组合。对同一右端的两组精确弱解，0≤ε≤1/2 时证明原能量半范数误差至多 2ε 倍参考解范数。尚缺生成满足前提的随机稀疏器、整体成功概率、实际近似求解与其余应用。",
       "covered_by": [
         {
           "coverage": "full",
@@ -373,16 +400,16 @@
           "note": "两级谱因子逐项相乘组合，对应 Eq.(2) 的乘法组合。"
         },
         {
-          "coverage": "equivalent",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/SpectralSpar23/Readout.lean",
           "fqn": "Qatlib.Papers.SpectralSpar23.Readout.spectral_approx_compose",
-          "note": "以加性容差 ε+δ+εδ 表述两级组合，与逐因子相乘组合语义等价。"
+          "note": "误差 ε+δ+εδ 给出较松的对称界。原文的逐因子界由 spectral_factors_compose 支持。"
         },
         {
           "coverage": "full",
           "file": "Qatlib/Papers/SpectralSpar23/Readout.lean",
           "fqn": "Qatlib.Papers.SpectralSpar23.Readout.solve_energy_error",
-          "note": "ε≤1/2 时两解的能量范数差 ≤2ε‖x‖，即 Claim 11；精确解由 Solves 假设给出。"
+          "note": "ε≤1/2 时两解的能量范数差 ≤2ε‖x‖，即 Claim 11，精确解由 Solves 假设给出。"
         },
         {
           "coverage": "full",
@@ -391,51 +418,28 @@
           "note": "双线性形式差 |H.form x y − G.form x y| ≤ ε‖x‖‖y‖，对应补充结果 s001。"
         }
       ],
-      "rank": "B",
-      "target": "谱稀疏化的二次型刻画及其推论：ε-谱近似 H 对 G 的能量二次型给出双侧界，由此推出所有 shore 的割界、多级谱近似的组合，以及以 H 的精确解逼近 G 的解时的 L_G-半范数误差（2ε‖x‖_{L_G}）。"
+      "rank": "C",
+      "target": "由带权邻接表高概率构造显式谱稀疏器，证明割、距离保持子图、Laplacian 与 SDD 求解及应用的正确性。"
     },
     "resource": {
-      "boundary": "仅形式化了 n ≤ mε² 时两项时间代价的数值比较（见 asymptotic 维），没有量子比特、QRAM 或输出规模的账本，也未与任何经典求解器或采样器代价相连接。",
+      "boundary": "现有定理仅比较假定的两个时间主项，查表定理给出操作语义。两者均未从采样、求解或存储过程导出任何所需资源数目。该比较支持渐近化简，在资源维度仅作辅助证据。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SpectralSpar23/Readout.lean",
+          "fqn": "Qatlib.Papers.SpectralSpar23.Readout.sparse_solve_term_le",
+          "note": "仅为两项时间的数值支配，不提供程序的资源计数。"
+        }
+      ],
       "rank": "D",
-      "target": "资源账本：Õ(√(mn)/ε) 时间/查询与 Õ(n/ε²) 输出规模、O(log n) 量子比特、Õ(√(mn)/ε) 比特 QRAM，以及各应用的附加项（如 n/ε⁵、kn/ε²、n^{1+δ}）。"
+      "target": "按输入查询、基本门、QRAM 操作计时，区分 Claim 3 的期望时间，核 Õ(n/ε²) 条输出边、O(log n) qubit、Õ(√(mn)/ε) 个 QRAM 位和应用附加费用。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
-  "errata": [
-    {
-      "assessment": {
-        "basis": "Recorded by known-mistakes m001 (verification_status source_defect_confirmed): the proof carries the two costs Õ(√(mn)/ε) and Õ(n/ε²), whose leading-term comparison is exactly n ≤ m ε², while the theorem prints ε ≥ n/m. The downstream author_revision event vor-threshold records the version of record as ε ≥ √(n/m) with the sparse-solve cost retained. This review could not re-read the source locally (no transcription in source-index.json), so the status is documented rather than independently confirmed.",
-        "status": "documented"
-      },
-      "claims": [
-        "c003"
-      ],
-      "classification": "boundary",
-      "id": "e001",
-      "lean_evidence": [
-        {
-          "file": "Qatlib/Papers/SpectralSpar23/Readout.lean",
-          "fqn": "Qatlib.Papers.SpectralSpar23.Readout.sparse_solve_term_le"
-        }
-      ],
-      "repair": {
-        "locator": "Theorem 1.3, p. 1705, and Section 7.2, Proposition 7.6, p. 1729",
-        "status": "corrected_in_vor",
-        "target": "SIAM Journal on Computing 51(6), 1703-1742"
-      },
-      "source": {
-        "evidence_urls": [
-          "https://arxiv.org/pdf/1911.07306v4",
-          "https://homepages.cwi.nl/~rdewolf/publ/qc/21m1391018.pdf"
-        ],
-        "locator": "Theorem 3, p. 4, and Section 7.2, Proposition 2 and the preceding paragraph, p. 26 (arXiv:1911.07306v4)"
-      },
-      "summary": "arXiv v4 Theorem 3 prints the threshold ε ≥ n/m, but the printed cost comparison can absorb the Õ(n/ε²) sparse-solve term into Õ(√(mn)/ε) only under n ≤ m ε², i.e. ε ≥ √(n/m). Below that crossover the Õ(n/ε²) term dominates and an Õ(m) classical solve of the original graph fits the larger claimed bound. The version of record states ε ≥ √(n/m) in Theorem 1.3 and keeps the sparse-solve term in Section 7.2."
-    }
-  ],
+  "errata": [],
   "id": "SpectralSpar23",
   "relations": [],
   "source": {
@@ -489,6 +493,34 @@
         "c001"
       ],
       "fqn": "Qatlib.Papers.SpectralSpar23.Readout.spectral_factors_compose"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Concepts.QRAM.WordAccess.query_unitary",
+      "note": "给定一份随机数存储快照时按边取字的酉性。"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Concepts.QRAM.WordAccess.query_mulVec",
+      "note": "§2.1 的 XOR 读在一般振幅上的作用。"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Concepts.QRAM.WordAccess.query_after_write",
+      "note": "经典写之后从清零目标读出随机字。"
+    },
+    {
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Concepts.SparseEvo.RowOracle.coherent_lookup_clean",
+      "note": "给定边到随机字的表时，Claim 3 中单独读取 qₑ 的基态作用。"
     }
   ],
   "title": "Quantum Speedup for Graph Sparsification, Cut Approximation, and Laplacian Solving",

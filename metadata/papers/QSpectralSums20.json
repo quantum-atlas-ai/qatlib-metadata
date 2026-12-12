@@ -261,56 +261,78 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No asymptotic statement is formalized: the paper module contains exact finite identities and inequalities with no Big-O, no call-count asymptotics and no degree asymptotics, and the block-encoding lemmas state exact GateCount/QueryCount constants. The only cost-shaped fact is GateCount = 2 and QueryCount = 0 for the two-factor encoding product, which is constant and does not approximate any printed bound. Missing: O-tilde bookkeeping of polylogarithmic factors, the degree bounds of Lemmas 35 and 36, and the log(1/delta) amplification factors. The paper claims no lower bounds, only comparisons with prior classical and quantum algorithms.",
-      "rank": "D",
-      "target": "Explicit query-complexity upper bounds in the block-encoding model: Lemma 5 O(alpha/epsilon) calls for n*epsilon-absolute trace estimation; Theorem 7 O-tilde((alpha*kappa/epsilon) log(log(kappa*alpha)/epsilon)); Theorem 9 even p O-tilde(p*sqrt(n)*(sqrt(2)||A||)^(p/2)*alpha/(epsilon*||A||_p^(p/2))) and odd p O-tilde(sqrt(n)*alpha^1.5*(sqrt(2))^(p/2)*||A||^(p/2-1)*(p/2+kappa)/(epsilon*||A||_p^(p/2))); Theorem 10 large-p variants alpha*sqrt(n*p)*(sqrt(2))^(p/2)*||A||^(p/2-1)/(epsilon*||A||_p^(p/2)) and (sqrt(n)*(sqrt(2)||A||)^((p-1)/2)/(epsilon*||A||_p^(p/2)))*(alpha*sqrt(p)/||A|| + alpha*kappa); Theorem 13 O(n||L||*alpha*kappa/(epsilon*s(G)) log^2(...)); Theorem 15 O(mu^2*kappa^2 log(mu*kappa/epsilon)*log(1/delta)/epsilon); Corollaries 16-18 and Theorem 20; Theorem 30's product cost with its logarithmic amplification factor."
-    },
-    "circuit": {
-      "boundary": "Only the two-factor product circuit is formalized: the encoding-product circuit is shown to equal one application of the lifted product gate with QueryCount 0, GateCount 2 and unitarity, and the same construction yields an (alpha*beta, beta*epsilon + alpha*eta + epsilon*eta) block-encoding with independent ancilla registers. Not formalized: k-fold amplification and its ancilla accounting, the Hadamard-test/amplitude-estimation sampling circuit, QMD state preparation at O(log m) depth, and the SVT gate decomposition of Theorem 4 (imported from Gilyen-Su-Low-Wiebe). There is no finite gate-word model of a full algorithm circuit.",
+      "boundary": "同一精确方块在 k 个新辅助槽上重复，门数恰为 k 倍给定词长。固定放大后的词，覆盖式 (9) 取 k=p/2 的对称同因子组合开销。未推导该词自身对精度的代价、不同因子加权和及各算法的原始查询标度。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Concepts.BlockEncoding.EncodingCore.encoding_product_run_cost"
-        },
-        {
-          "fqn": "Qatlib.Concepts.BlockEncoding.EncodingCore.independent_ancilla_blockEncoding_product"
-        }
-      ],
-      "rank": "C-",
-      "target": "Circuit-level content of the algorithms: appendix B's Hadamard-test plus amplitude-estimation sampling circuit for absolute trace estimation and the wrapper that converts it to relative error; appendix A.1 block-encoding preparation with O(log m) QMD queries and O(log m) depth; appendix A.3 Theorem 30 (with Theorem 27) composition of k amplified block-encodings over disjoint ancilla registers at cost O(T_A + T_B); and the SVT circuit of Theorem 4 (d applications of U and U^dagger, one controlled-U, O((q+1)d) one- and two-qubit gates) used as the compilation target."
-    },
-    "math": {
-      "boundary": "Formalized: logDet(A) = sum_i log(lambda_i) for positive spectra, the scalar tail bound 0 <= taylorLog_m(a) - log(a) <= (1-a)^m (-log(a)) on 0 < a <= 1, traceTaylor_m(A) = sum_i taylorLog_m(lambda_i), the relative bound |traceTaylor_m(A) - logDet(A)| <= (1-beta)^m |logDet(A)| and its one-sided form, and Re Tr((1-A)^k) = sum_i (1-lambda_i)^k. Not formalized: the polynomial approximation of the logarithm of Lemma 35 (degree bound and the 1/3 bound), variance and success-probability analysis of trace estimation (Lemmas 5, 39, 42, Theorem 41, Claim 38), the Schatten p-norm, entropy, inverse-trace and spectral-graph derivations, and any bound for non-Hermitian or rectangular matrices.",
-      "covered_by": [
-        {
-          "fqn": "Qatlib.Papers.QSpectralSums20.logDet_eq_sum_log"
-        },
-        {
-          "fqn": "Qatlib.Papers.QSpectralSums20.taylorLog_tail"
-        },
-        {
-          "fqn": "Qatlib.Papers.QSpectralSums20.traceTaylor_eq_sum"
-        },
-        {
-          "fqn": "Qatlib.Papers.QSpectralSums20.traceTaylor_relative"
-        },
-        {
-          "fqn": "Qatlib.Papers.QSpectralSums20.traceTaylor_tail"
-        },
-        {
-          "fqn": "Qatlib.Papers.QSpectralSums20.trace_complement_pow"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/OperatorAccess/EncodedAccess/FreshPositivePower.lean",
+          "fqn": "Qatlib.Concepts.OperatorAccess.EncodedAccess.fresh_positive_actual_power_word",
+          "note": "Theorem 9, even p, Eq. (9), and Theorem 30 after amplification. For the repeated exact square block B on fresh slots, k copies of a given unitary word encode B^k using k times its macro length. No amplification or original oracle accounting."
         }
       ],
       "rank": "C",
-      "target": "Mathematical core of the block-encoding spectral-sum framework: the eigenvalue form of the log-determinant (Definition 6, logdet(A) = sum_i log(lambda_i)), the Taylor expansion of -ln(1-x) about x=1 and its remainder, the spectral-sum identity Tr[f(A)] = sum_i f(lambda_i) for f the truncated logarithm polynomial and f(x) = (1-x)^k, and the absolute and relative error bounds on the truncated Taylor trace for matrices with beta <= lambda_i <= 1 that underlie Algorithm 1 and Theorem 7, together with the error analysis announced for Theorems 9/10 (Schatten p-norms), Theorem 13 (von Neumann entropy), Theorem 15 (trace of the inverse) and Corollaries 16-18 / Theorem 20."
+      "target": "在原始块编码调用模型下核对引理 5 的 O(α/ε)、定理 7 的 Õ((ακ/ε)log(log(κα)/ε))、定理 9–10 的 p 奇偶与大 p 分支、熵、逆迹及图应用的 n、κ、ε、δ 标度，尤其是式 (9) 和定理 30 逐因子放大、对数精度和按 k 项求和的成本。"
+    },
+    "circuit": {
+      "boundary": "已证两因子独立提升的执行与酉性，误差为 βε+αη+εη。还证明相同精确方块在新槽上重复的执行与幂压缩。未覆盖一般异质放大、矩形交替、实际迹估计和误差封装。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/BlockEncoding/EncodingCore/AncillaErrorLaws.lean",
+          "fqn": "Qatlib.Concepts.BlockEncoding.EncodingCore.encoding_product_run_cost",
+          "note": "两次独立提升，运行次序由矩阵乘积固定。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/BlockEncoding/EncodingCore/AncillaErrorLaws.lean",
+          "fqn": "Qatlib.Concepts.BlockEncoding.EncodingCore.independent_ancilla_blockEncoding_product",
+          "note": "一般有附加 εη 项，不能原样替代定理 27。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/OperatorAccess/EncodedAccess/FreshPositivePower.lean",
+          "fqn": "Qatlib.Concepts.OperatorAccess.EncodedAccess.fresh_positive_actual_power_word",
+          "note": "Theorem 9, even p, Eq. (9), and Theorem 30 after amplification. For the repeated exact square block B on fresh slots, k copies of a given unitary word encode B^k using k times its macro length. No amplification or original oracle accounting."
+        }
+      ],
+      "rank": "C",
+      "target": "核对放大后多块乘积的独立辅助寄存器、谱变换、迹估计及相对误差封装。"
+    },
+    "math": {
+      "boundary": "已证明任意次重复相同精确方块 B 的压缩为 B^k，涵盖定理 9 在实对称精确输入下的幂组合步骤。自然对数和与 Taylor 迹余项另有辅助推导。缺引理 35 的全区间有界偶多项式、归一化、概率估计和一般矩形交替乘积及应用。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/OperatorAccess/EncodedAccess/FreshPositivePower.lean",
+          "fqn": "Qatlib.Concepts.OperatorAccess.EncodedAccess.fresh_positive_actual_power_word",
+          "note": "Theorem 9, even p, Eq. (9), and Theorem 30 after amplification. For the repeated exact square block B on fresh slots, k copies of a given unitary word encode B^k using k times its macro length. No amplification or original oracle accounting."
+        }
+      ],
+      "rank": "C",
+      "target": "核对谱函数的迹恒等式、幂编码、对数近似与估计误差，以及 Schatten 范数、熵、逆迹和图应用的保证。"
     },
     "resource": {
-      "boundary": "No Lean ledger of queries, gates or ancillas exists for any of the paper's algorithms. The only quantitative resource facts available are the constant GateCount = 2 and QueryCount = 0 of the two-factor product circuit, which do not model T_A/T_B, amplification, state preparation or QMD access; the paper itself gives no gate counts beyond the imported Theorem 4 and O((q+1)d). Hence no printed budget, logarithmic factor or failure-probability multiplier is verified, and the runtime unit (block-encoding calls as a proxy for time) is not represented anywhere in the formalization.",
-      "rank": "D",
-      "target": "Exact call and gate budgets with calls to U_A and U_A^dagger as the cost unit: Lemma 5 O(alpha/epsilon) calls with an O(log(1/epsilon)) success-probability factor; Lemma 42 O(alpha*n/(Tr[A]*epsilon) log(n*alpha/Tr[A]) log(log(n*alpha/Tr[A])/delta)); Theorem 7 O((alpha*kappa/epsilon) log(log(kappa*alpha)/epsilon) log(1/delta)); the budgets of Theorems 9, 10, 13, 15, Corollaries 16-18 and Theorem 20; Theorem 30's T_A + T_B composition cost times its logarithmic amplification factor; and Theorem 41's expected O(log^2(a_max/a)) iterations with failure budget 6*delta/(pi^2*r^2)."
+      "boundary": "双因子提升计 2 个 gate、0 个 query。重复精确方块有 k 个新槽、k·length(gs) 个宏门，同样 0 个 query。两者均将编码体作为门给定，未计生成、放大、底层调用、失败率放大或期望重试。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/BlockEncoding/EncodingCore/AncillaErrorLaws.lean",
+          "fqn": "Qatlib.Concepts.BlockEncoding.EncodingCore.encoding_product_run_cost",
+          "note": "只证明给定的两个宏门，不代表免费调用编码。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/OperatorAccess/EncodedAccess/FreshPositivePower.lean",
+          "fqn": "Qatlib.Concepts.OperatorAccess.EncodedAccess.fresh_positive_actual_power_word",
+          "note": "Theorem 9, even p, Eq. (9), and Theorem 30 after amplification. For the repeated exact square block B on fresh slots, k copies of a given unitary word encode B^k using k times its macro length. No amplification or original oracle accounting."
+        }
+      ],
+      "rank": "C",
+      "target": "分开计算构造乘积用的辅助槽、宏门、放大前 U_A 或 U_A† 调用、迹估计和相对估计的期望重试。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -1160,6 +1182,14 @@
       "claims": [],
       "fqn": "Qatlib.Papers.QSpectralSums20.trace_complement_pow",
       "supplemental": "s006"
+    },
+    {
+      "claims": [
+        "c003",
+        "c011"
+      ],
+      "fqn": "Qatlib.Concepts.OperatorAccess.EncodedAccess.fresh_positive_actual_power_word",
+      "note": "Theorem 9, even p, Eq. (9), and Theorem 30 after amplification. For the repeated exact square block B on fresh slots, k copies of a given unitary word encode B^k using k times its macro length. No amplification or original oracle accounting."
     }
   ],
   "title": "Quantum algorithms for spectral sums",

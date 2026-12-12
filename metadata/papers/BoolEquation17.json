@@ -102,7 +102,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c010",
       "kind": "lemma",
@@ -111,7 +112,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "resource"
       ],
       "id": "c011",
       "kind": "corollary",
@@ -553,25 +555,42 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已证可用的规模前置与单项查询界：Lemma 3.7 的 d̄、D̄ 界及 N = r(d̄+1)^n、M = (D̄+1)^n − 1（lemma_3_7）、维数恒等式（macaulay_dims）、Lemma 3.10 的 M_ij 查询代价 O(n log D + log r)（lemma_3_10，统一常数 2/log 2 由 query_uniform 给出）。未证任何端到端运行时间界：没有 Theorem 4.3/5.8 的 Õ 表达式，没有 κ 依赖项的推导，也没有 §6 表 1–4 的常数换算；Counter.refute_5_11 与 Counter.refute_6_1–6_4 只是对原文若干全称复杂度上界的反例，不是这些上界的证明。D = 3n 依赖未证的 CSdeg ≤ 3n。",
+      "boundary": "已证填充后的行列维数和放缩。query_uniform 对 n⌈log₂(D+2)⌉+⌈log₂(r+2)⌉ 给出统一上界，常数为 2/log 2。lemma_3_10 使用逐点存在常数的 IsBigO。两者均未从实际查询程序推出该费用。尚缺 HHL 的 κ 依赖、求解次数及内外循环到总门数的推导。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.BoolEquation17.MainResults.lemma_3_7"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BoolEquation17/MainResults/Support.lean",
+          "fqn": "Qatlib.Papers.BoolEquation17.MainResults.lemma_3_7",
+          "note": "填充维数的统一放缩。"
         },
         {
-          "fqn": "Qatlib.Papers.BoolEquation17.MainResults.lemma_3_10"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BoolEquation17/MainResults/Dimensions.lean",
+          "fqn": "Qatlib.Papers.BoolEquation17.MainResults.macaulay_dims",
+          "note": "Macaulay 输入规模。"
         },
         {
-          "fqn": "Qatlib.Papers.BoolEquation17.MainResults.macaulay_dims"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BoolEquation17/MainResults/QueryCost.lean",
+          "fqn": "Qatlib.Papers.BoolEquation17.MainResults.query_uniform",
+          "note": "对指定索引表达式显式控制常数。"
         }
       ],
       "rank": "C",
-      "target": "固定原文按门数计的口径：Lemma 3.21 的 Õ(log(D) n T_F κ²/ε)（layout.txt:929-944）、Theorem 4.3 的 Õ(n^2.5 (n+T_F) κ² log 1/ε)（layout.txt:1069-1072）、Theorem 5.8 的 Õ((n^3.5 + T_F^3.5) κ² log 1/ε)（layout.txt:1461-1464），以及 Theorem 5.10 与 Proposition 6.1–6.4 的实例化上界；规模变量为 n、T_F = ∑#f_i、κ 与 log(1/ε)，Boolean 情形由 Lemma 4.1 取 D = 3n。"
+      "target": "Theorem 3.21 的 Õ(log(D) n T_F κ²/ε)、Theorem 4.3 的 Õ(n^2.5 (n+T_F) κ² log(1/ε)) 和 Theorem 5.8 的 Õ((n^3.5 + T_F^3.5) κ² log(1/ε)) 门数界，以及 Theorem 5.10 与 §6 的实例上界。保留各自的次数、条件数和稀疏度前提。"
     },
     "circuit": {
-      "boundary": "锁定 Public 树中该 Unit 没有任何线路或寄存器模型：MacaulaySystem 只存 matrix、rhs 与维数等式（Support.lean:274-298）；没有 M_ij 的构造、没有稀疏访问 oracle 的实现、没有 Hadamard 张量态制备与索引编码 k·2^v 的接线，也没有 Algorithm 4.2/5.7 的逐步词。Counter.refute_* 只反驳旧记录的全称合同，不提供线路。故该维判定为已确认目标、直接证明尚未开始。",
-      "rank": "D",
-      "target": "原文给出寄存器级过程与可查询 oracle 规格，故该维适用：(1) Lemma 3.8 的 1-sparse 分解 M_F,D = ∑ c_ij M_ij 及每个 M_ij 唯一条目的行列公式（layout.txt:639-666）；(2) Lemma 3.10 的行/列索引扫描过程（二进制取商与余数，layout.txt:672-712）；(3) Lemma 2.9 证明中的态制备 |c⟩ = ⊗_{i=1}^{η−σ−v}|0⟩ ⊗_{σ}(H|0⟩) ⊗_{v}|0⟩ 及其 O(η) = O(log M) 代价（layout.txt:430-435）；(4) Algorithm 4.2 与 5.7 的外层控制流（测后置 1、删除变量、重跑）。"
+      "boundary": "monomialPart 以次数截断和指数相加指定每个分量的 0/1 条目。coefficient_matrix_decomposition 对真实系数矩阵证明加权分解及每个分量行列各至多一项，给双向访问提供唯一性。未证原文混合进制下的索引程序、无条目情形的标志与反计算、态制备或重试线路。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BoolEquation17/MainResults/MacaulayCoefficients.lean",
+          "fqn": "Qatlib.Papers.BoolEquation17.MainResults.MacaulayCoefficients.coefficient_matrix_decomposition",
+          "note": "实际矩阵的双向唯一性给出部分单射，尚无查询寄存器实现。"
+        }
+      ],
+      "rank": "C-",
+      "target": "由 Lemmas 3.8、3.10 的行列规则实现可逆稀疏访问，按 Lemma 2.9 以 Hadamard 和零寄存器制备右端态，并执行算法 4.2、5.7 的测量与重试。"
     },
     "math": {
       "boundary": "已证 Macaulay 系数矩阵按单项式的分解与双向稀疏界（Lemma 3.8：coefficient_matrix_decomposition、coefficient_matrix_sparse），原解单项式求值向量的仿射组合满足线性系统的一个方向（Lemma 3.18：affine_evaluations_solve），追加 0x=1 行保持 Gram 矩阵与欧氏最小范数最小二乘解（Lemma 2.8：gram_append_zero_rows、min_norm_least_squares_append_zero_rows_iff），补变量与匹配文字乘积的约束恰好排除指定 Boolean 解（Lemma 4.10：project_boolean_zeros_excluding），以及维数界、Boolean 坐标的确定性关系与重复试验的算术（macaulay_dims、lemma_3_7、lemma_4_4、lemma_4_5、lemma_4_6、lemma_5_4）。仍缺完全求解次数及仿射表示的逆向推导、HHL 的制备与逼近、枚举的整体成功概率，以及 Algorithm 4.2 与 5.7 的端到端正确性。",
@@ -614,27 +633,42 @@
         }
       ],
       "rank": "C",
-      "target": "原文 Theorem 1.1（layout.txt:70）、Theorem 1.2（layout.txt:91）、Theorem 4.3（layout.txt:1063）与 Theorem 5.8（layout.txt:1454）的数学目标：对 F ⊆ C[X]（radical、零维、D ≥ CSdeg(F)）判定 F=0 是否有 Boolean 解，并在有解时以概率 ≥ 1−ε 输出一个；κ 取 Algorithm 4.2 Step 4 中所有 Macaulay 矩阵的最大条件数。"
+      "target": "Theorems 1.1、1.2、4.3、5.8 分别在布尔多项式系统及复系数多项式的布尔解问题上保证判定和求解。算法 4.2 返回的解必须正确，有解时成功率至少 1−ε。算法 5.7 经归约后投影回原变量，Theorem 5.8 写为严格大于 1−ε。区分中间 Macaulay 表示引理的根理想、零维和次数假设。"
     },
     "resource": {
-      "boundary": "已证离散计数前置：s 个 1-sparse 之和的稀疏界（corollary_3_9）、ρ ≤ r−1 的字段约束与维数恒等式（macaulay_dims）、查询代价的显式常数上界（query_uniform）。未证 HHL 的门数记账 c log(M+N) T_F κ²/ε、内外层循环的总乘子 ⌈log_{ε1} ε⌉、Theorem 5.10 的 TP = 6T_F − 12r + 7r1 + 2r2 与 n + T_F − 3r + 2r1 + r2 计数，以及 §6 的实例规模（AES 侧 n = 96N_kN_r + 32N_k + 32N_r、T = 4928N_kN_r + 192N_k + 5440N_r 等）。原文未声明 T-count、物理量子位、容错或硬件工期，这些单位不适用。",
+      "boundary": "coefficient_matrix_sparse 直接把行、列非零数都界为至多 T_F，另有填充维数与索引成本表达式的上界。右端向量结构由模型输入给定。缺实际访问、态制备、HHL、内外循环与实例化后的门预算。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.BoolEquation17.MainResults.corollary_3_9"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/BoolEquation17/MainResults/MacaulayCoefficients.lean",
+          "fqn": "Qatlib.Papers.BoolEquation17.MainResults.MacaulayCoefficients.coefficient_matrix_sparse",
+          "note": "在实际系数矩阵上逐行逐列计数，T_F 为各输入多项式支撑基数之和。"
         },
         {
-          "fqn": "Qatlib.Papers.BoolEquation17.MainResults.query_uniform"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BoolEquation17/MainResults/Support.lean",
+          "fqn": "Qatlib.Papers.BoolEquation17.MainResults.corollary_3_9",
+          "note": "1-稀疏之和的一般界。"
         },
         {
-          "fqn": "Qatlib.Papers.BoolEquation17.MainResults.macaulay_dims"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BoolEquation17/MainResults/QueryCost.lean",
+          "fqn": "Qatlib.Papers.BoolEquation17.MainResults.query_uniform",
+          "note": "索引表达式的统一上界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/BoolEquation17/MainResults/Dimensions.lean",
+          "fqn": "Qatlib.Papers.BoolEquation17.MainResults.macaulay_dims",
+          "note": "填充后的行列数。"
         }
       ],
       "rank": "C",
-      "target": "按原文计费单位核对精确费用：Macaulay 矩阵的 T_F-稀疏度（Corollary 3.9，layout.txt:670）、右端项 b 的 ρ ≤ r−1 个非零与 Assumption 2 的 M = r2^v（Lemma 3.6，layout.txt:607-609）、单次 M_ij 查询 O(n log D + log r)（Lemma 3.10），以及以门数计的 c·log(M+N)·T_F·κ²/ε（Corollary 3.22，layout.txt:979-981）、Lemma 4.7 与 Theorem 5.10 的精确预算（含 c 常数与 ⌈log2 1/ε⌉ 因子）。"
+      "target": "Corollary 3.9 的 T_F 稀疏度、右端项非零数和 Lemma 3.10 的单次索引查询成本。Corollary 3.22 报告 c log(M+N) T_F κ²/ε 次门操作，Lemma 4.7、Theorem 5.10 及 §6 还核算重试与归约后的整体预算。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

@@ -118,7 +118,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The paper's sample complexity T = O(log((L+|R'|)/delta) sigma^2 / (F_{Z,R'}^2 eps^2)), shadow-norm variance scaling and the fermionic or magnetization asymptotic settings are not derived.",
+      "boundary": "已证共用记录上 B 批、每批 m 次时，若各坐标 16 Var ≤ m(γε)²，联合失败率至多 (|I|+|J|)2⁻ᴮ。缺 γ 与通道保真度 F 的识别、原协议方差估计及整数量化后的总样本界。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.SymAdjShadow24.SymmetryRatio.calibrated_medians_confidence"
@@ -127,16 +127,30 @@
           "fqn": "Qatlib.Papers.SymAdjShadow24.SymmetryRatio.noisy_calibrated_confidence"
         }
       ],
-      "rank": "B-",
-      "target": "Finite-sample confidence for the calibrated ratio: median-of-means tails over independent batches, with explicit variance-to-shot conditions and a uniform failure probability for symmetry-adjusted predictions."
+      "rank": "C",
+      "target": "推出 T = O(σ² log((L+|R′|)/δ)/(F² ε²)) 的充分样本规模，核对费米子和磁化协议的规模依赖。"
     },
     "circuit": {
-      "boundary": "No circuit construction, gate or depth count, or shadow-channel compilation result is formalized; the only available unitary statement is the generic preservation of density operators under conjugation, which is not a circuit-level result.",
-      "rank": "D",
-      "target": "Circuit-level contributions: subsystem-symmetrized Pauli shadows, spin-adapted matchgate shadow protocols and the adjacent 4x4 elimination compiler for fermionic Gaussian unitaries."
+      "boundary": "已证联合记录 (u,b) 的概率为 μ(u) 乘以 E(UᵤρUᵤ†) 的第 b 个对角元实部，且同一记录经理想逆快照取分数得到有效态的迹配对。未合成具体群的抽样线路、分自旋旋转或相邻块编译器。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SymAdjShadow24/SymmetryRatio.lean",
+          "fqn": "Qatlib.Papers.SymAdjShadow24.SymmetryRatio.noisy_record_born",
+          "note": "有限设置上的旋转、固定噪声及读出联合律。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SymAdjShadow24/SymmetryRatio.lean",
+          "fqn": "Qatlib.Papers.SymAdjShadow24.SymmetryRatio.noisy_score_expect",
+          "note": "测量映射双射时，实际记录的理想逆快照分数期望。"
+        }
+      ],
+      "rank": "C",
+      "target": "实现随机设置、酉旋转、固定 CPTP 噪声、计算基读出与理想逆快照的记录过程，并核对置换 Pauli、分自旋 matchgate 和相邻 4×4 编译。"
     },
     "math": {
-      "boundary": "The general multiplicity-free group decomposition, the shadow-channel inverse and the group-specific matchgate/Pauli sector estimates are not formalized; sector gains are treated as abstract scalars rather than derived from a channel.",
+      "boundary": "已证带设置和结果的噪声记录律、理想逆快照的期望、已知扇区增益下的总体消去及正裕量比值界。测量映射双射和同扇区增益关系仍为输入，缺不可约分解、专用估计及方差推导。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.SymAdjShadow24.SymmetryRatio.noisy_record_born"
@@ -163,30 +177,36 @@
           "fqn": "Qatlib.Papers.SymAdjShadow24.SymmetryRatio.rotation_density"
         }
       ],
-      "rank": "B",
-      "target": "Estimator core of symmetry-adjusted classical shadows: the noisy-record Born weights, the identity between noisy score expectations and the effective noisy state, cancellation of the sector population factor in the ratio, and the deterministic interpolation-margin and ratio-error bounds underlying Theorem 4."
+      "rank": "C",
+      "target": "在门无关噪声及可逆理想测量条件下推导扇区校准、有限置信度和误差，并落实到费米子及磁化对称的估计量。"
     },
     "resource": {
-      "boundary": "The specialized shot complexities of the fermionic and qubit protocols, the inverse-square noise-fidelity overhead, and gate, depth and classical postprocessing costs are not formalized.",
+      "boundary": "共用一份带噪记录的批量估计已证在方差和增益条件下的置信保证。尚缺专用协议的总制备次数、门数、深度及经典枚举工作量。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.SymAdjShadow24.SymmetryRatio.calibrated_medians_confidence"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SymAdjShadow24/SymmetryRatio.lean",
+          "fqn": "Qatlib.Papers.SymAdjShadow24.SymmetryRatio.noisy_calibrated_confidence",
+          "note": "将批次和批内样本条件用于同一批带噪 Born 记录。"
         }
       ],
       "rank": "C",
-      "target": "Resource accounting for the estimator: the number of shots per batch and the number of batches required by the finite confidence bound, tied to observed variances and the positive noisy gain floor."
+      "target": "核对独立批次与每批制备次数、专用影子估计的样本预算、邻接编译的门数和深度及经典后处理。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1038/s41534-024-00854-5",
   "errata": [
     {
       "assessment": {
-        "basis": "Recorded as m001 (source_defect_confirmed) with the pinned v3 document sha256 709b13d6...; the arithmetic of the counterexample (min(1/4, 1/4) = 1/4 > 1/8) is checked here directly, but the printed formula itself could not be re-read because no local transcription of this paper exists, so the status stays documented rather than confirmed. The defect is local: under the positive margin e < d every interpolated denominator is at least d - e, which preserves the finite prediction result.",
-        "status": "documented"
+        "basis": "固定 PDF p. 27 式 (A26) 在 ẽ<ξ 之前使用绝对值端点作下界。取 ξ=1/4、ẽ=1/2、观测值与插值点同为 1/8 即反驳无裕量版本；下文在 ẽ<ξ 时使用的 ξ−ẽ 下界成立。",
+        "status": "confirmed"
       },
       "claims": [
         "c001",

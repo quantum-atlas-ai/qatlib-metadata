@@ -222,16 +222,54 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已确认该维有适用目标（原文以 poly/Θ 给出调用、辅助位、门与经典时间），但固定版本没有任何把具体代价证明到这些渐近类的定理。Model 侧 `DynamicsInstance.t_poly`、`QuantumDecider.size_poly`、`PolyTimeReduces.runtime_poly` 只是逐实例给出由记录携带的某个多项式上界，属点态存在量化，不构成输入族上的统一渐近界；`pathAmplitude_pointwise` 的 C,c 也逐 L 选取。故本维无已证渐近结论。",
-      "covered_by": [],
-      "rank": "D",
-      "target": "按原文渐近形式核对 Theorem 9/10/11 的 poly(n)/ε oracle 调用、O(n)+n_a+log^{5/2}(poly(n)/ε⁴) 辅助位、O(n)+poly(n)/ε+log^{5/2} 基本门与经典 poly(n/ε,log(1/ε))；Theorem 16/17/19 的分支 Θ；Lemma 7/8 的 poly(βs)/d 与 (poly(βs)+poly(s/δ))/d 误差率；Lemma 20 的 t=O(L²log L) 与 Ω(1/√L)。"
+      "boundary": "精确块、α>0、单标签、C=1、输入 |i⟩ 时，独立 J 次真实标志读出的实对角估计在误差 αη 下的失败概率至多 2 exp(−Jη²/2)，每次用一次受控查询。这给出所需样本阶的关键前置。缺双相位分配、取整及统一 Θ 界、近似块到任意条目和主算法费用装配。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/LCHamSim23/TimeOrdered/ObservableHadamard.lean",
+          "fqn": "Qatlib.Papers.LCHamSim23.mixedBlock_hoeffding",
+          "note": "取单标签和 ε=αη，实部的 J 次独立读出尾界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LCHamSim23/TimeOrdered/ObservableHadamard.lean",
+          "fqn": "Qatlib.Papers.LCHamSim23.hadamardCircuit_counts",
+          "note": "每次受控块读出的调用单位。"
+        }
+      ],
+      "rank": "C",
+      "target": "核对稀疏预言机模型下热态、Green 函数、时间演化及经典估计的调用、门、辅助位和时间规模（Thms.9–11 的 poly(n)/ε 调用和附录分支界），以及 Lemma 12 的 Θ(η⁻² log(4/δ)) 次受控调用。"
     },
     "circuit": {
-      "boundary": "已确认该维有适用目标（原文给出 oracle 访问、受控 block-encoding、多项式 block-encoding 门词与具体模型电路），但 Lean 中没有实际门词、端口或寄存器过程：`ControlledBlockEncoding` 只是「矩阵 + 酉性 + BlockCorner 误差」的 record，`QuantumDecider.unitary` 只断言 U x 为酉矩阵；二者都不提供 oracle 实现、受控线路或门序列。矩阵级的共轭/组合恒等式不是线路证据，§VI 的 O_r/O_a 与 Margulis 实现无形式化。",
-      "covered_by": [],
-      "rank": "D",
-      "target": "核对式(8)/(11) 的 sparse-access oracle O_r/O_a、式(12) 的受控版本、Proposition 3/4 的多项式 block-encoding 门词、Lemma 12 的 Hadamard test，以及 §VI 的 d 维 lattice 与 Margulis expander oracle 电路。"
+      "boundary": "已证 H–受控 U–H 的运行和酉性，精确块下零工作寄存器的标志差读出实期望。取基态得到实对角情形。两相标量重建已有，仍缺一般 i,j 的制备与反制备、π/2 支路的计费执行及专用稀疏预言机和多项式编译。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/LCHamSim23/TimeOrdered/ObservableHadamard.lean",
+          "fqn": "Qatlib.Papers.LCHamSim23.hadamardCircuit_run",
+          "note": "对任意 U、ψ 的实际受控读出门词。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LCHamSim23/TimeOrdered/ObservableHadamard.lean",
+          "fqn": "Qatlib.Papers.LCHamSim23.hadamardWord_unitary",
+          "note": "给定酉 U 的门词酉性。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/LCHamSim23/TimeOrdered/ObservableHadamard.lean",
+          "fqn": "Qatlib.Papers.LCHamSim23.block_readout",
+          "note": "精确角块、正归一化和实期望。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/FreeFermion24/MainResults/HadamardEntry.lean",
+          "fqn": "Qatlib.Papers.FreeFermion24.MainResults.reconstruct_hadamard_overlap",
+          "note": "两路范数的重叠重建，不独立构成线路。"
+        }
+      ],
+      "rank": "C",
+      "target": "核对稀疏访问、受控多项式块编码、格点与 Margulis 实现，以及 (G1)–(G2) 的实部和虚部 Hadamard 测试。"
     },
     "math": {
       "boundary": "已证部分集中在辅助结果：Proposition 5 的谱范数界对任意 s 成立（原文 s=O(1) 是特例）；Lemma 20 仅有逐 L 选取常数的 pointwise 存在版，不给出原文统一的 C,c；Lemma 12 一侧证出两路 Hadamard 分支的精确复重叠重建、条目估计的平方误差恒等式与确定性 ε+αη 误差预算，但未证采样成功概率与 Θ(ε̃⁻²log(4δ⁻¹)) 次调用；另有 Theorem 11/17 误差传播所需的酉共轭范数保持恒等式。Theorem 9/10/11/16/17/19、Lemma 7/8/14 及 Lemma 20 的统一版在固定版本中只有未证的 `_statement : Prop` 或模型接口（ControlledBlockEncoding / QuantumDecider / PolyTimeReduces 等），没有证明；Theorem 13 的 BQP-完全性仅有问题实例与接口，无归约证明。SourceChecks 另表明现行「实系数多项式逼近复值 g」合同在 (s,δ,β,ω)=(1,1,1,0) 处不可满足（g 取 −i/8），属合同缺陷而非原文定理为假。",
@@ -283,14 +321,33 @@
       "target": "论文主要数学成果：Proposition 5 的谱范数界 ‖h‖/s≤1；Lemma 7/8（及附录 Lemma 15/18）的多项式逼近误差；Theorem 9/10/11/17/19 的 block-encoding 误差与前提；Lemma 12 的条目估计误差与成功概率；Lemma 14 的经典条目估计；Theorem 13 的 BQP-完全性；Lemma 20 的 clock 转移振幅。"
     },
     "resource": {
-      "boundary": "已确认该维有适用目标，但未发现任何已证计数。`ControlledBlockEncoding` 的 `cost` 字段与 U 无关联（record 本身不证明费用界）；`ResourceLedger` 的实数字段只是注记；Theta/BigO 类断言只出现在未证的 `_statement` 中。另有若干符号与原文陈述的字面对齐待修（如 Theorem 16 高速分支的 ε_PA 幂次、Theorem 11 的辅助位参数），不影响本维「无已证资源计数」的判断。",
-      "covered_by": [],
-      "rank": "D",
-      "target": "按原文单位核对 Theorem 9/10/11/16/17/19 的 oracle 调用数、辅助位数、基本门数与经典时间，Lemma 12 的 Θ(ε̃⁻²log(4δ⁻¹)) 次 C-U_A 调用，Lemma 14 的 poly(K)×poly(n) 经典费用。"
+      "boundary": "实部测试的单次实际词为一次受控块查询和两个 H，精确块的实对角情形可直接使用。未计一般条目的 Uᵢ、Uⱼ、相位、双路重试及上游块编码构造。ResourceLedger 字段本身不给费用证明。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/LCHamSim23/TimeOrdered/ObservableHadamard.lean",
+          "fqn": "Qatlib.Papers.LCHamSim23.hadamardCircuit_counts",
+          "note": "一次受控查询与两个固定 H，未展开查询本身。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LCHamSim23/TimeOrdered/ObservableHadamard.lean",
+          "fqn": "Qatlib.Papers.LCHamSim23.hadamardCircuit_run",
+          "note": "计数对应的运行语义。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/LCHamSim23/TimeOrdered/ObservableHadamard.lean",
+          "fqn": "Qatlib.Papers.LCHamSim23.block_readout",
+          "note": "同一门词的精确块读出。"
+        }
+      ],
+      "rank": "C",
+      "target": "按受控 U_A 调用核算 Lemma 12 的双路重复，按访问元组、辅助位、基本门和经典时间核算热态、Green 函数、演化和经典条目估计。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -590,6 +647,41 @@
         "c007"
       ],
       "fqn": "Qatlib.Papers.FreeFermion24.MainResults.scaled_entry_error"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.LCHamSim23.hadamardCircuit_run",
+      "note": "式 (G2) 的实部支路。"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.LCHamSim23.hadamardWord_unitary",
+      "note": "酉块下实部词合法。"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.LCHamSim23.hadamardCircuit_counts",
+      "note": "实部支路的一次受控调用。"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.LCHamSim23.block_readout",
+      "note": "单基态且精确块时读实对角元。"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Papers.LCHamSim23.mixedBlock_hoeffding",
+      "note": "取单标签得到实对角读出的尾界。"
     }
   ],
   "title": "Solving Free Fermion Problems on a Quantum Computer",

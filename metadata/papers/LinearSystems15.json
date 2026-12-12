@@ -73,6 +73,7 @@
     },
     {
       "aspects": [
+        "asymptotic",
         "circuit",
         "resource"
       ],
@@ -429,11 +430,11 @@
           "note": "二维 walk 幂的 Chebyshev 恒等式。"
         }
       ],
-      "rank": "C+",
+      "rank": "C",
       "target": "核验带成功旗标的归一解态、Fourier 与 Chebyshev 两条倒数展开，以及 LCU/量子行走、两阈值判别的停机过程和变时幅度放大后的反计算。"
     },
     "resource": {
-      "boundary": "已有抽象逐位幂成本求和、LCU 成功块的矩阵语义与重复试验的失败概率台账；制备/Select 的实际成本、期望幅度放大与三条路线的端到端查询及门数仍缺。",
+      "boundary": "Lemma 8 的逐位幂预算在给定每位费用下至多 2NG；独立 fresh-trial 补充结果还记录给定单轮成功率下的数据与制备调用。三条原文路线的 PREPARE、SELECT 实际开销、GPE 读出与变时幅度放大、期望和最坏截断的端到端费用仍缺。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -459,7 +460,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -630,18 +631,6 @@
     },
     {
       "aspects": [
-        "math"
-      ],
-      "basis": {
-        "locator": "arXiv:1511.02306v2, §3 Lemma 12, Eq. (21)'s continuous truncation",
-        "note": "the source states the Fourier truncation; the explicit L, Y, Z choices are the supplemental facts registered in the metadata"
-      },
-      "id": "s003",
-      "scope": "κ ≥ 1, 0 < ε ≤ 1; covers the unbounded real frequencies; the operator form uses the given unitary eigenbasis and a per-eigenvalue lower spectral-gap condition; this entry is the continuous integral.",
-      "statement": "With L = log(4κ/ε), Y = κ√(2L) and Z = 2√L, the continuous Fourier truncation has error at most ε on all |x| ≥ 1/κ, and the same error transfers to the operator with the given unitary spectral decomposition."
-    },
-    {
-      "aspects": [
         "asymptotic"
       ],
       "basis": {
@@ -672,18 +661,33 @@
       ],
       "id": "s007",
       "statement": "For all real a and b, the angle-parametrized 2 × 2 rotation matrix satisfies rot2 (a + b) = rot2 a * rot2 b."
+    },
+    {
+      "aspects": [
+        "resource",
+        "circuit"
+      ],
+      "basis": {
+        "locator": "Qatlib.Concepts.QsvtCore.LinearSystems.preparedFresh_reliable",
+        "note": "Independent fresh register repetition for a supplied flagged circuit."
+      },
+      "id": "s008",
+      "scope": "A well-formed word, unitary oracle and preparation, normalized input, a defined conditional postselection output, and single-trial success probability at least 1/(16n) for n≥1.",
+      "statement": "The unitary fresh-trial program uses 32n input-preparation calls and 32n times the per-trial data-query count. All trials fail with mass at most 1/3, and the first successful trial selects the encoded conditional output."
     }
   ],
   "theorem_bindings": [
     {
       "claims": [],
       "fqn": "Qatlib.Concepts.QsvtCore.LinearSystems.nearOptimalReciprocal_family_degree_parity",
-      "supplemental": "s002"
+      "note": "Degree/parity bound for the rounded odd reciprocal truncation.",
+      "supplemental": "s004"
     },
     {
       "claims": [],
       "fqn": "Qatlib.Concepts.QsvtCore.LinearSystems.preparedFresh_reliable",
-      "supplemental": "s003"
+      "note": "Independent fresh-trial compilation and query count; a separate result from variable-time amplitude amplification.",
+      "supplemental": "s008"
     },
     {
       "claims": [
@@ -738,7 +742,8 @@
     {
       "claims": [],
       "fqn": "Qatlib.Papers.LinearSystems15.MainResults.Lcu.lemma8_powers_gate_cost",
-      "supplemental": "s004"
+      "note": "Explicit 2NG bound for the Lemma 8 cost sum, conditional on the supplied per-bit costs.",
+      "supplemental": "s002"
     },
     {
       "claims": [],

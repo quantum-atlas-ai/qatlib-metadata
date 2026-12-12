@@ -67,10 +67,17 @@
       "target": "Free-A segment and product formula over Pauli terms of the localized generator, with time ordering."
     },
     "math": {
-      "boundary": "Preserve source lattice class and assumptions before combining the three errors.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Interaction-picture Magnus error, Lieb–Robinson truncation and unitary product error for local perturbations."
+      "boundary": "For arbitrary finite qubit registers, the exact evolution under two Hermitian terms factors as the free evolution followed by the ordered evolution under the conjugated perturbation. Set the second term to αB to obtain the exact factorization in Eqs. (4) and (6). The Magnus coefficients and remainder, Lieb–Robinson localization, and the error of the resulting product formula remain unproved.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/InteractionEvo/EffCosts/EffectiveInteractionQueries.lean",
+          "fqn": "Qatlib.Concepts.InteractionEvo.EffCosts.effectiveInteraction_factorization",
+          "note": "Exact factorization for constant Hermitian A and B on arbitrary finite qubit registers. Instantiating B with αB gives the first equality in Eq. (6)."
+        }
+      ],
+      "rank": "C-",
+      "target": "Establish the interaction-picture factorization and the geometric-locality error bounds for finite-lattice evolution under H=A+αB, including the q-term Magnus truncation, light-cone truncation, and product-formula error in Sections II–III."
     },
     "resource": {
       "boundary": "Pair these costs with explicit neighborhood radius, gate decompositions and the same approximation word.",
@@ -80,7 +87,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -230,7 +237,15 @@
   },
   "summary": "Problem: simulate the evolution e^{-iHt} of a geometrically local Hamiltonian H = A + αB on a one-dimensional lattice, where A is unperturbed, B is a small local perturbation, and α is small, targeting regimes where the gate count should scale with α rather than being α-independent as for high-order product formulas.\n\nMethods: move into the interaction frame of A, so that U(t) = e^{-iAt} e^{Ω(t)} with the interaction-picture Hamiltonian B_I(t) = α e^{iAt} B e^{-iAt}; classically compute the first q terms of the Magnus expansion of B_I(t), truncate each Magnus operator outside a Lieb-Robinson light cone of radius R, and thereby obtain a quasi-local generator Ω_loc(t) made of n terms each supported on at most R + q sites. This makes its Pauli decomposition classically computable and removes the need for ancillary qubits and controlled evolutions. The evolution e^{Ω_loc} is then implemented with a p-th-order product formula, and the whole construction is repeated over r equal time intervals.\n\nResults: (i) Theorem 1 tightens the Magnus truncation error for geometrically local A and k-local B of effective interaction degree d to O(n(αdt)^{q+1}), replacing the naive O(n^{q+1}) dependence; (ii) the light-cone truncation contributes O(n t e^{-R/(8χ)}) with χ the interaction range of A; (iii) the product-formula simulation of the localized exponent contributes O(n(αt)^{p+1}); combined, the error over r intervals is O(n(αt)^{q+1}/r^q + n t e^{-R/(8χ)} + n(αt)^{p+1}/r^p). Choosing p = q and assuming A is fast-forwardable at negligible cost gives a gate count Õ((nt)^γ (αnt)^{1+1/p}) with γ depending on lattice and locality details, which is close to linear in α and improves on product formulas, qDRIFT, truncated Dyson series and qHOP in the small-α regime. When the cost of simulating A is not negligible, the paper refines each A segment with a p-th-order product formula over subintervals, giving Õ((nt)^{1+1/p}) gates, asymptotically matching product formulas while still reducing circuit depth. A numerical comparison on a disordered 12-qubit XY model shows the expected quadratic versus linear error scaling in α. The construction is illustrated for time-independent A and B and stated to extend to time-dependent Hamiltonians and k-local fermionic B; for higher-dimensional lattices the number of Pauli strings can grow exponentially in R^D, so the polynomial classical overhead is specific to the one-dimensional setting.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.InteractionEvo.EffCosts.effectiveInteraction_factorization",
+      "note": "Exact interaction-picture factorization only. The localized Magnus approximation and its circuit are separate steps."
+    }
+  ],
   "title": "Hamiltonian Simulation in the Interaction Picture Using the Magnus Expansion",
   "year": "2024"
 }

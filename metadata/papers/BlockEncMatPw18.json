@@ -30,7 +30,8 @@
     {
       "aspects": [
         "math",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c003",
       "kind": "lemma",
@@ -126,7 +127,8 @@
       "aspects": [
         "math",
         "asymptotic",
-        "resource"
+        "resource",
+        "circuit"
       ],
       "id": "c012",
       "kind": "lemma",
@@ -159,7 +161,8 @@
       "aspects": [
         "math",
         "asymptotic",
-        "resource"
+        "resource",
+        "circuit"
       ],
       "id": "c015",
       "kind": "lemma",
@@ -533,12 +536,23 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "目前只有成本函数的数值引理：Lemma 22 的查询成本存在常数因子上界，Corollary 19 给出成本函数在给定 I 上界下的单调性；二者都不构成端到端的渐近复杂度定理。论文主结果的 polylog(N/ε)、κ 与 μ 依赖性，以及变时算法中成功概率到重复次数的换算尚未形式化。",
-      "rank": "D",
+      "boundary": "对合法嵌套时钟、已停分量保持不变的酉阶段、正终态振幅 a 和按阈值首次达到条件选择的放大轮数，共享定理给出随阶段数变化的加权查询递推。阈值和 ≤ B 时，初始槽调用数 ≤ (6/5)^B/a，并给出按活跃阶段分块的加权费用上界。论文中的普通放大比率不等式控制引理 22 证明里的单阶段开销。未把式 (9)–(10) 的轮数和停止分布接到这套阈值及权重，未推出推论 19 的积分界、引理 22 的均方停止时间界和模拟、求幂、回归等应用的总复杂度。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Concepts.QlsReadoutSpec.Amplification.Clause9AmplificationProducts_answer"
+        },
+        {
+          "fqn": "Qatlib.Concepts.QlsReadoutSpec.Amplification.TunableQueryTunableActualQueryComplexity_answer"
+        },
+        {
+          "fqn": "Qatlib.Papers.BlockEncMatPw18.MainResults.Amplification.cor21_amplification_ratio"
+        }
+      ],
+      "rank": "C",
       "target": "核验受控 Hamiltonian 模拟、矩阵幂、QSVE、变时线性求解、回归与图网络估计中随精度 ε、归一化 α/μ、条件数 κ、输入访问成本及成功率变化的复杂度上界。"
     },
     "circuit": {
-      "boundary": "已证独立辅助位乘积的两门宏电路等于两酉的独立提升（零显式查询）、补电路在明示重排下等于 cU†·X·cU 并与 Hermitian 扩张一致、补编码在系统位上加一位，以及补纤维为等距。缺量子数据结构与稀疏访问的制备原语、受控 U 的模拟与幂线路、时钟与旗标、受控停止与反计算、QSVE 和变时幅度放大/估计的线路，以及 QLS/WLS/GLS 与网络估计的完整构造。",
+      "boundary": "独立辅助位乘积与受控补电路已有矩阵语义。嵌套停止投影与已停子空间上恒等的阶段酉给出前缀执行后保留停止历史的等式。对缓存正确、根质量为正的实数树，零地址制备的振幅为带符号叶值除以根质量的平方根。尚缺一般复矩阵按行列受控、补齐零行的两套等距制备，论文各时钟位与成功旗标的具体实现，以及模拟、QSVE、求幂和求解应用的完整组合。",
       "covered_by": [
         {
           "fqn": "Qatlib.Concepts.BlockEncoding.EncodingCore.encoding_product_run_cost"
@@ -554,6 +568,12 @@
         },
         {
           "fqn": "Qatlib.Papers.BlockEncMatPw18.MainResults.lemma6_complement_block_encoding"
+        },
+        {
+          "fqn": "Qatlib.Concepts.CoherentVtaa.VtaaStages.paid_prefix_retains_history"
+        },
+        {
+          "fqn": "Qatlib.Concepts.QRAM.AmplitudeAccess.signed_tree_preparation_entries"
         }
       ],
       "rank": "C",
@@ -588,13 +608,27 @@
       "target": "核验块编码乘积与 Hermitian 扩张的代数结论、普通与变时幅度放大的标量界、Hamiltonian 演化的误差传播、正负幂函数与广义二项系数界，以及 QSVE 和线性求解器依赖的谱映射。"
     },
     "resource": {
-      "boundary": "仅有块编码乘积电路两个宏门、零显式查询的计数，以及补编码增加一个系统位的寄存器基数事实，二者都是编码演算层面的量。论文的受控模拟、QSVE、变时求解器和 WLS/GLS/网络估计均无原文门数或查询数的形式化账本，成本函数目前只是抽象数值定义，缺少执行语义。",
-      "rank": "D",
+      "boundary": "补编码的总寄存器基数是 2^(a+s+1)，扩张系统是 2^(s+1)。在前 n 个计费阶段上做 k 次普通放大，任一 j<n 的阶段槽实际正向调用 k+1 次、逆向 k 次。嵌套放大给出 Wⱼ=(2rⱼ+1)(Wⱼ₋₁+priceⱼ) 及初始槽调用乘积。未把槽价格换成原文各阶段成本、基本双比特门和受控模拟调用，未合成完整应用账本。",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Papers.BlockEncMatPw18.MainResults.complementRegister_card"
+        },
+        {
+          "fqn": "Qatlib.Papers.BlockEncMatPw18.MainResults.lemma6_complement_block_encoding"
+        },
+        {
+          "fqn": "Qatlib.Concepts.CoherentVtaa.VtaaStages.amplified_prefix_directional_calls"
+        },
+        {
+          "fqn": "Qatlib.Concepts.QlsReadoutSpec.Amplification.Clause9AmplificationProducts_answer"
+        }
+      ],
+      "rank": "C",
       "target": "核验数据树与稀疏访问原语、受控 U 及其伴随的使用次数、双量子比特门、辅助位、变时各阶段次数、经典线路描述构造以及各应用的查询账本。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -1061,13 +1095,16 @@
       "claims": [
         "c009"
       ],
-      "fqn": "Qatlib.Papers.BlockEncMatPw18.MainResults.Amplification.cor19_complexity_bound"
+      "fqn": "Qatlib.Papers.BlockEncMatPw18.MainResults.Amplification.cor19_complexity_bound",
+      "note": "仅在给定 I 上界时证明两成本式的单调代入。"
     },
     {
       "claims": [
-        "c011"
+        "c011",
+        "c012"
       ],
-      "fqn": "Qatlib.Papers.BlockEncMatPw18.MainResults.Amplification.cor21_amplification_ratio"
+      "fqn": "Qatlib.Papers.BlockEncMatPw18.MainResults.Amplification.cor21_amplification_ratio",
+      "note": "推论 21 的比率不等式，在引理 22 证明中取 n=2kⱼ+1 用于开销乘积。"
     },
     {
       "claims": [
@@ -1079,7 +1116,8 @@
       "claims": [
         "c012"
       ],
-      "fqn": "Qatlib.Papers.BlockEncMatPw18.MainResults.Amplification.lemma22_query_complexity"
+      "fqn": "Qatlib.Papers.BlockEncMatPw18.MainResults.Amplification.lemma22_query_complexity",
+      "note": "展开定义取常数 1 的数值恒等式，不产生算法费用。"
     },
     {
       "claims": [
@@ -1159,6 +1197,42 @@
       "claims": [],
       "fqn": "Qatlib.Papers.BlockEncMatPw18.MainResults.summable_abs_binomial_and_tsum_le_two",
       "supplemental": "s001"
+    },
+    {
+      "claims": [
+        "c007",
+        "c012"
+      ],
+      "fqn": "Qatlib.Concepts.QlsReadoutSpec.Amplification.Clause9AmplificationProducts_answer",
+      "note": "普通嵌套放大下的初始槽调用乘积、逐段加权递推及增益关系。未给出任意 j 到 k 的完整比率公式。"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Concepts.QlsReadoutSpec.Amplification.TunableQueryTunableActualQueryComplexity_answer",
+      "note": "仅用于限制阶段放大阈值的加权查询分析。尚未由式 (9)–(10) 推出其调参前提。"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Concepts.CoherentVtaa.VtaaStages.paid_prefix_retains_history",
+      "note": "放大所用阶段前缀保留已停历史，未实现全套论文时钟。"
+    },
+    {
+      "claims": [
+        "c012"
+      ],
+      "fqn": "Qatlib.Concepts.CoherentVtaa.VtaaStages.amplified_prefix_directional_calls",
+      "note": "普通放大作用于已编译前缀时每个活跃槽的正逆调用数，未声称多层总费用。"
+    },
+    {
+      "claims": [
+        "c015"
+      ],
+      "fqn": "Qatlib.Concepts.QRAM.AmplitudeAccess.signed_tree_preparation_entries",
+      "note": "仅覆盖有效实数树中的非零归一化制备分量。"
     }
   ],
   "title": "The power of block-encoded matrix powers: improved regression techniques via faster Hamiltonian simulation",

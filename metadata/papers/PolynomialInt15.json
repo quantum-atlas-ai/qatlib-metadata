@@ -192,16 +192,52 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "没有任何 |R_k| 计数、O(1/q) 或 o(1) 渐近声明被形式化：现有 Lean 只有精确基数（goodFiber_card 的 0 或 k!）与有限和恒等式，未连接 q → ∞ 的成功概率界；式 (14)、(16)–(24) 与 (53)–(62) 的估计不在声明集合中。",
-      "covered_by": [],
+      "boundary": "已证好纤维基数和系数唯一性。仍缺 k 次物理调用到成功保证的衔接、精确查询下界及可逆求根与消元的门数分析。",
       "rank": "D",
-      "target": "定理 2 的 |R_k| 渐近：d 奇、k = d/2+1/2 时 |R_k|/q^{d+1} = (1/k!)(1−O(1/q))；d 偶、k = d/2+1 时 |R_k|/q^{d+1} = 1−O(1/q)。以及引理 7 的 |R_k^good|/q^{d+1} = 1−O(1/q) 与引理 8 的 (1−o(1))/k! 概率，均取 q → ∞、d 固定。"
+      "target": "q>d、固定 d、q 增长时的查询阈值与二量子比特门复杂度。奇次算法对 d、log q 为多项式，偶次算法含 k! 开销。另核精确插值查询复杂度 d+1 （Cor 1）。"
     },
     "circuit": {
-      "boundary": "声明集合中没有门词、寄存器过程、QFT 语义或门计数：只有 Hankel/Vandermonde 可逆、系数唯一、特征多项式根性质等代数层结果，Lemma 4/9 的门级归约与 poly(log q) 门计数均未形式化。",
-      "covered_by": [],
-      "rank": "D",
-      "target": "定理 3 与 §4 的 gate-efficient 构造：k 次并行相位查询、k 重 Fourier 变换、原地计算 Z，并由 Hankel 线性系统求系数、随机多项式求根与 Vandermonde 系统求 y 来实现 Z^{-1}，要求每查询 poly(log q) 个二量子比特门（k = d/2+1 时附加 k! 因子）。"
+      "boundary": "在 d+1=2k、点互异、权重非零的好输入上，Hankel 矩阵可逆，方程解唯一给出递推系数，输入中的各点满足特征方程。这是 Lemma 4 反算 Z 所需的逆像算法子步骤。迹字符 Fourier 核在非零频率为酉。尚缺从黑盒加法实现相位、排序求根、可逆回填与清理、偶次相干纤维制备。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/PolynomialInt15/MainResults/HankelRecurrence.lean",
+          "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.hankel_det_ne_zero",
+          "note": "互异点及非零权给出 Hankel 可逆。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/PolynomialInt15/MainResults/HankelRecurrence.lean",
+          "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.hankel_mulVec_recCoeff",
+          "note": "式 (47) 的递推系数确为解。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/PolynomialInt15/MainResults/HankelRecurrence.lean",
+          "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.recCoeff_unique",
+          "note": "由前 2k 个矩得到的解唯一。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/PolynomialInt15/MainResults/ElementarySymmetric.lean",
+          "fqn": "Qatlib.Papers.PolynomialInt15.MainResults.eval_prod_X_sub_C_eq_sum",
+          "note": "给定点是特征多项式的根，尚未实现求根。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/FiniteFieldAlgo/GaussSums/TraceFourierEigenphase.lean",
+          "fqn": "Qatlib.Concepts.FiniteFieldAlgo.GaussSums.trace_character_primitive",
+          "note": "提供扩域迹配对的原始加法字符。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/FiniteFieldAlgo/GaussSums/TraceFourierEigenphase.lean",
+          "fqn": "Qatlib.Concepts.FiniteFieldAlgo.GaussSums.field_fourier_unitary",
+          "note": "取频率 1 给出 §2.1 的单寄存器 Fourier 核酉性，未计门数。"
+        }
+      ],
+      "rank": "C",
+      "target": "通过有限域 Fourier 相位查询、原地 Z 与逆像代表制备实现系数读出。"
     },
     "math": {
       "boundary": "已形式化：引理 1 的纤维基数与“仅差同时置换”确定性（goodFiber_card、good_solutions_eq_perm、exists_perm_of_charPoly_eq），式 (37) 的三种等价 Newton 恒等式，式 (43) 的 k 阶幂和递推（含 Hankel 行形式），式 (47)–(49) 的 H_k = V_k^T diag(y) V_k、H_k 可逆、recCoeff 唯一性及 a_j 与 e_j 的符号关系，特征多项式 χ 在 x_i 处的根性质，以及引理 2 的有限维读出成功率不等式。未形式化：引理 3（查询态张成维数 ≤ |R_k|）、定理 1 的上界组装、定理 2 的 |R_k| 渐近计数、引理 7/8 的二阶矩，以及定理 3 的门级实现；因此属部分覆盖。",
@@ -253,14 +289,13 @@
       "target": "固定 arXiv:1509.09271v2：在 F_q（q = p^r）上以 k 次相位/黑盒查询恢复次数 d 的多项式系数。定理 1 给出最大成功概率 |R_k|/q^{d+1}（R_k = Z(F_q^k × F_q^k)，Z(x,y)_j = Σ_i y_i x_i^j）；定理 2 给出 d 奇、k = d/2+1/2 时 (1/k!)(1−O(1/q))，d 偶、k = d/2+1 时 1−O(1/q)；引理 1 给出 good 纤维大小为 0 或 k!；定理 3 与 §4 用 Hankel/Vandermonde 线性系统及特征多项式求根实现 Z^{-1}。"
     },
     "resource": {
-      "boundary": "没有查询计数或门计数定理：表达式中的 Fin (2*k) 仅编码 d+1 = 2k 个幂和分量，不构成资源界；资源维度无对应 Lean 声明。",
-      "covered_by": [],
+      "boundary": "已证线性系统的正确性和有限维读出上界。没有计费的 k 路黑盒程序、全查询算法维数上界、精确插值下界或可逆实现门数。",
       "rank": "D",
-      "target": "查询与门资源账本：d 奇时 k = d/2+1/2 次查询、d 偶时 k = d/2+1 次查询（定理 2、3），以及定理 3 的每查询 poly(log q) 二量子比特门开销（k = d/2+1 时为 k!·poly(log q)）。"
+      "target": "在 q>d 下，计 k 次并行相位查询的黑盒调用总数，奇次 k=(d+1)/2，偶次 k=d/2+1。区分精确插值的 d+1 次以及二量子比特门与逆像制备开销。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

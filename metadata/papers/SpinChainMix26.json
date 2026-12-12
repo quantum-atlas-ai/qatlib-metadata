@@ -343,36 +343,30 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "仅下界方向有真实证明，且被 hreg（阈值 ≤ 0 或 ε ≤ 16ℓ/(3n)）与 hne（存在一致混合时刻）限制；常数 C_{ℓ,d} = ½ log(16ℓ/(3(1−1/d)²)) 与原文 Eq. (236) 一致且与 n、ε 无关。上界方向完全缺失：没有 W1 曲率、没有 γ_ℓ 收缩、没有 t_mix ≤ γ^{-1} log(n/ε)，也没有 polylog 深度的复杂度陈述（另见 circuit/resource）。ℓ⋆ = O(1) 只以 ceil(a_η)+1 的算术形式出现，不构成对系统尺寸的渐近结论。",
+      "boundary": "仅在 H=0、d≥2、n≥2ℓ、0<ε≤1/4，且下界阈值非正或 ε≤16ℓ/(3n)，并存在一致混合时刻时，已证 ½log(n/ε)−C_{ℓ,d} 下界。此受限下界支撑 C-。缺其余区间、一般相互作用下的上界及制备线路的规模界。",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/SpinChainMix26/RapidMixing/RapidMixingPetz.lean",
           "fqn": "Qatlib.Papers.SpinChainMix26.RapidMixing.RapidMixingPetz.clause31_regime_of_nonempty",
-          "note": "完整类型见 math 维同名条目。作为渐近证据：给出 mixingTime (petzGenerator cuts (gibbsState β 0)) (gibbsState β 0) ε ≥ ½ log(n/ε) − lowerBoundConst ℓ d 的 Ω(log(n/ε)) 方向，方向、计量单位（t）与统一常数口径均与 Prop D.1 一致；缺口是 hreg/hne 造成的区间限制。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/SpinChainMix26/RapidMixing/RapidMixingPetzRefined.lean",
-          "fqn": "Qatlib.Papers.SpinChainMix26.RapidMixing.NEXT.clause7_endpoint",
-          "note": "类型：(η : InfluenceProfile) (d : ℕ) : lowerBoundConst (ellStar η) d = (1/2) * Real.log (16 * (ellStar η : ℝ) / (3 * (1 - 1/(d:ℝ))^2)) ∧ 1 ≤ ellStar η ∧ 0 < gammaOf η (ellStar η)。核对 Eq. (236) 与 Eq. (241) 的常数归并；只固定常数形式，本身不含 t_mix 不等式。"
+          "note": "Prop. D.1 受限下界，保留 hreg、hne。"
         }
       ],
       "rank": "C-",
-      "target": "同一固定版本的渐近目标：Theorem 1.1 的上界 t_mix(ε) = O(log(n/ε))（ℓ⋆ 与 n 无关，γ_ℓ⋆ > 0 固定），以及 Prop D.1 / Eq. (236) 的下界 t_mix(ε) ≥ ½ log(n/ε) − C_{ℓ,d}（0 < ε ≤ 1/4、n ≥ 2ℓ、d ≥ 2、任意 0 ≤ β < ∞）。计量单位是连续时间 Lindblad 演化的时间 t；统一前提是 β、d、ℓ 固定，常数不得依赖 n。"
+      "target": "固定 β、d 时选取与 n 无关的 ℓ⋆，证明 O(log(n/ε)) 混合及 H=0 的匹配下界。给出模拟与制备的门数、深度和空间随 n、t、ε 变化的界。"
     },
     "circuit": {
-      "boundary": "仅有线路语法与信道语义的骨架：NN1DGate/NN1DStep（单点/二点门与站点 reset）、stepChannel（门取共轭、reset 取 Σ_a 共轭）、branchChannel（按列表顺序复合）、initIsometry/discardMap（ancilla 置零与丢弃）、averageChannel（按权重求分支平均）以及 NN1DGate 的二点门右邻合法性谓词。缺失：E = e^{-βH_W/2}e^{βH_0/2} 的 Dyson/交换子块编码、T = C(CSC)^{-1/2} 的预条件积分表示与 Gauss–Legendre 求积、LCU 组合、oblique 等距放大，以及 Lemma 6.4 的有限窗近似；没有任何定理把 averageChannel 与 superExp 联系起来，也没有门恒等式或通用逼近证明。此外 reset 语义只实现 I/d 的单点重置，无法制备一般 τ_B = e^{-βH_B}/Z_B；且被这些分支组合的编码 Petz 映射本身在 β=0 时不对（not_clause4）。据此整维记 C-：寄存器过程与信道语义骨架（partial_support）已登记，但核心线路目标（带 ⋄-误差界的 T̃_t 实现）仍未闭合。",
+      "boundary": "对正 n、ℓ 已证精确演化等于按 Poisson 权重混合的 k 次 Petz 块更新平均，给出随机操作的组合语义。仅此理想过程达到 C-。尚无窗口化、有限采样、路由、门实现和误差合成。另一套 Kraus 编码的反例仅约束该编码。",
       "covered_by": [
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/SpinChainMix26/RapidMixing/RapidMixingPetzCore.lean",
-          "fqn": "Qatlib.Papers.SpinChainMix26.RapidMixing.not_clause4",
-          "note": "类型：否定 Theorem 6.1 形状的通用声明（CP、TP、⋄ 距离 ≤ ε、门/深/ancilla/经典时间界一并否定）。这是线路维度的已核实反例边界而非正面覆盖：现有编码下的平均信道无法满足目标形状，故整维只到骨架 + 反例，记 C-。"
+          "file": "Qatlib/Papers/SpinChainMix26/RapidMixing/PoissonClock.lean",
+          "fqn": "Qatlib.Papers.SpinChainMix26.RapidMixing.PoissonClock.superExp_petzGenerator_poisson",
+          "note": "真实 heatBathComp 的均匀组合平均。反序枚举不改变独立均匀标签平均，未证每条编译分支。"
         }
       ],
       "rank": "C-",
-      "target": "Theorem 6.1 / Corollary 6.2 的线路目标：在 1D 最近邻几何上用一、二比特门（含 ancilla，可复位复用）实现随机信道 T̃_t，使 ‖T̃_t − e^{tL_ℓ}‖_⋄ ≤ ε（n > ℓ，t ≥ 0，ε ∈ (0,1)）；语义上须组合块重置、窗口化 Petz 更新 Φ_B^{H_W}（Lemma 6.4/Lemma C.1）与 Poisson 采样分支；取 ℓ = ℓ⋆、t = t_mix(ε/2) 时得到 O(polylog(n/ε)) 深度的 Gibbs 态制备（Cor 6.2）。"
+      "target": "以一维最近邻线路实现近似 e^{tLℓ} 的随机信道，菱形范数误差 ≤ε，并在混合时刻制备 Gibbs 态。"
     },
     "math": {
       "boundary": "已证（真实声明，非记录）：Petz 块映射对正定补集边缘的 Gibbs 态是不动点（块级）；L_ℓ(σ) = 0 与其半群不动点；Prop 6.3 的精确 Poisson 混合表示；式(3) 的 1/ℓ 归一化使每点总更新率为 1；Prop 3.3 的两个计数与 Eq. (38) 的 a_η 上界；ℓ⋆ := ⌈a_η⌉ + 1 > a_η 且 γ > 0；Prop D.1 的下界（受限区间，见 asymptotic）。未证（核心仍空）：量子 W1 距离与 Lipschitz 常数（Def 2.1/2.2、Prop 2.3/2.4）；外部影响衰减函数与应用（Def 3.1、Prop 3.2、Thm 3.4、Cor 3.5）；Assumptions 4.3/4.4、Thm 4.5、Lemmas 5.1/5.2、Thms 5.3/5.7；Φ_B 的 CPTP 性、显式伴随式与 KMS 可逆性（Prop 2.9 后半、Prop 2.10/2.11 的站点级形式）；σβ 是唯一平稳态。另：η 与 ℓ⋆ 只是抽象 InfluenceProfile 的输入，η 的可和性与指数衰减从未由 1D Gibbs 态构造；对不可和 η，Lean 的 tsum 取 0，ellStar_gt_aEta 退化为平凡值，不能当作可和性证据。另一路编码模型（RapidMixingPetzDefs.petzKraus）在 β=0、n=2、ℓ=1 时把对角算子乘 1/2，not_clause4/not_clause5 证明该编码满足不了 Theorem 6.1 形状的通用声明，故不得作为本维证据。",
@@ -442,14 +436,27 @@
       "target": "固定 2610.01190v1 §1.1–§2：周期链 Λ_n = Z/nZ、局部维数 d 固定、最近邻且有界（‖h_i,i+1‖ ≤ 1）的哈密顿量族（不假设对易、不假设平移不变），0 ≤ β < ∞，式(3) 的块长 ℓ 的 Petz 块热浴 Lindblad 生成元 L_ℓ = (1/ℓ)Σ_B(Φ_B − I)。目标为 Theorem 1.1 的数学内容：存在与 n 无关的常数 ℓ⋆，使 e^{tL_ℓ⋆} 在量子 W1 距离下以速率 γ_ℓ = 1 − a_η/ℓ 指数收缩，从而 t_mix(ε) = O(log(n/ε))；并含支撑该结论的 Φ_B 的 CPTP/不动点/KMS 详细平衡、外部影响衰减与两条静态假设。"
     },
     "resource": {
-      "boundary": "只存在尺度表达式与账本骨架，没有任何费用定理。petzGateCore n t ε = n * ⌈t⌉ + ⌈log(2/ε)⌉、petzDepthCore n t ε = ⌈t⌉ + ⌈log(2n/ε)⌉、petzLogSlack n t ε = ⌈log(2n(1+t)/ε)⌉ + 1、petzClassicalScale n b t ε = n + ⌈t⌉ + ⌈log(1/ε)⌉ + b + 1、petzPrepLog n ε = ⌈log(n/ε)⌉ + 1 是定义而非界；PetzCostLedger/petzCostLedger 的五项计数由 clause4_endpoint 以 rfl 核对（每块一次更新、一次制备、一次逆制备，角度门与经典比特按块数相乘），不涉及门合成或 SWAP 路由的真实成本。PetzSimArtifact.Legal 只断言记录数不小于分支计数。没有任何定理把实现通道的 G/D/ancilla/经典时间与上述表达式相连；not_clause5 更表明把资源界与混合、误差预算捆绑的通用制备声明在现有编码下为假，故不能以这些表达式冒充 Theorem 6.1 的计费结论。",
-      "covered_by": [],
-      "rank": "D+",
-      "target": "Theorem 6.1 的计费口径：以 1D 最近邻几何上的一、二比特门为单位，G = O((nt + log(2/ε)) polylog(2n(1+t)/ε))、D = O((t + log(2n/ε)) polylog(2n(1+t)/ε))、ancilla O(n polylog(2n(1+t)/ε))（可复位复用）、经典时间 poly(n, t, log(1/ε), b)；期望（Poisson 采样 K ~ Poisson(nt/ℓ)，截断 N = ⌈2s + 2log(16/ε)⌉）而非最坏情形为口径。Corollary 6.2 的 G = O(n polylog(n/ε))、D = O(polylog(n/ε))、ancilla O(n polylog(n/ε))。"
+      "boundary": "已证理想分支恰由 k 次更新组成的平均及其 Poisson(nt/ℓ) 权重归一。该更新次数分布是 C.5 截断计费的输入，仅支持 C-。未证均值、尾界、有限精度采样、最长依赖链及逐次执行的物理门、深度、复用空间和经典预算。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SpinChainMix26/RapidMixing/PoissonClock.lean",
+          "fqn": "Qatlib.Papers.SpinChainMix26.RapidMixing.PoissonClock.superExp_petzGenerator_poisson",
+          "note": "(118)–(119) 显式以 k 为更新次数，未计基本门。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SpinChainMix26/RapidMixing/PoissonClock.lean",
+          "fqn": "Qatlib.Papers.SpinChainMix26.RapidMixing.PoissonClock.poissonWeight_sum_one",
+          "note": "Poisson 权重和为一，作为概率解释取 t≥0。"
+        }
+      ],
+      "rank": "C-",
+      "target": "令 R=2n(1+t)/ε。每次执行限制更新数和层数，最近邻一、二比特门数 O((nt+log(2/ε))polylog R)，深度 O((t+log(2n/ε))polylog R)，辅助比特 O(n polylog R)，经典时间 poly(n,t,log(1/ε),b)。制备时门和辅助位 O(n polylog(n/ε))、深度 polylog(n/ε)。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

@@ -8,7 +8,9 @@
     {
       "aspects": [
         "math",
-        "asymptotic"
+        "asymptotic",
+        "circuit",
+        "resource"
       ],
       "id": "c001",
       "locator": "Theorem 4 (PDF pp. 3–4, 16–19; §§1.2, 3.1–3.3)",
@@ -96,55 +98,75 @@
       "target": "极值 Forrelation 的经典随机查询下界 Ω̃(2^{n/4})，以及在单向函数假设下对小电路可计算 oracle 的黑盒不可解性。"
     },
     "circuit": {
-      "boundary": "线路级构造和精确一次查询读出未形式化；已有声明只覆盖 §2 的代数恒等式，不涉及量子或经典线路。",
-      "rank": "D",
-      "target": "一次相干查询即以概率一读出 Forrelation 符号的量子线路，以及受限到多项式规模经典线路 oracle 的条件构造。"
-    },
-    "math": {
-      "boundary": "已形式化 Lemma 13 的代数核心：逆转置配对、primal 的 Walsh 谱、primal 的弯曲性，以及坐标无关的 ±1 Forrelation 恒等式。随机投影矩阵的全行秩分布与总变差界（Lemma 14、Fact 15、Corollary 16）、碰撞估计（Lemma 17-18）与决策树叶分布（Claim 19-20）仍未形式化。",
+      "boundary": "归一化 Walsh 支与带符号均匀支的内积为 forr，合并后的加号支概率为 (1+forr)/2。该结论覆盖末端读出，仍缺从初态经一次联合查询、受控 Hadamard 到两支振幅的执行语义，以及受限经典电路构造。",
       "covered_by": [
         {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/ExtForrel26/BentQueries/HiddenAffinePair.lean",
-          "fqn": "Qatlib.Papers.ExtForrel26.BentQueries.matrix_hidden_pair_forrelation",
-          "note": "Lemma 13 的核心结论：隐藏线性坐标下两个符号函数的正规化 Walsh 重叠精确为 ±1。"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/Forrelation14/MainResults/ControlReadout.lean",
+          "fqn": "Qatlib.Papers.Forrelation14.MainResults.branch_overlap_eq_forrelation",
+          "note": "两条指定振幅支路的重叠等于 Forrelation。"
         },
         {
-          "coverage": "generalization",
-          "file": "Qatlib/Papers/ExtForrel26/BentQueries/HiddenAffinePair.lean",
-          "fqn": "Qatlib.Papers.ExtForrel26.BentQueries.hidden_pair_forrelation",
-          "note": "脱离具体矩阵的坐标无关版本：只假设 A 可逆且 B 为其伴随。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/ExtForrel26/BentQueries/HiddenAffinePair.lean",
-          "fqn": "Qatlib.Papers.ExtForrel26.BentQueries.hidden_primal_walsh",
-          "note": "Lemma 13 证明中的 Eq. (7)：primal 的 Walsh 系数等于 2^n 倍对偶符号。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/ExtForrel26/BentQueries/HiddenAffinePair.lean",
-          "fqn": "Qatlib.Papers.ExtForrel26.BentQueries.inverse_transpose_pairing",
-          "note": "Lemma 13 证明中的变量替换 <A^{-1}x,w>=<x,Bw>，即 (A^{-1})^T=B 的配对形式。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/ExtForrel26/BentQueries/HiddenAffinePair.lean",
-          "fqn": "Qatlib.Papers.ExtForrel26.BentQueries.matrix_hidden_primal_bent",
-          "note": "Maiorana-McFarland 函数在隐藏可逆坐标下仍为弯曲函数，即 Definition 12 中 primal 的弯曲性。"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/Forrelation14/MainResults/ControlReadout.lean",
+          "fqn": "Qatlib.Papers.Forrelation14.MainResults.two_function_plus_probability",
+          "note": "直接计算图 1 干涉读出所需的加号支概率。"
         }
       ],
-      "rank": "C+",
-      "target": "用弯曲函数与隐藏线性坐标构造证明极值 Forrelation 的弯曲对偶与取值为 ±1 的结论（Lemma 13），并刻画投影矩阵的边缘分布、碰撞概率与经典决策树的叶分布。"
+      "rank": "C-",
+      "target": "实现极值承诺下对联合相位预言机的一次相干查询及符号读出，核对小电路黑盒变体的构造。"
+    },
+    "math": {
+      "boundary": "对总位数 2n、可逆二元矩阵及其逆转置，已证 Walsh 谱和符号为 ±1 的承诺。布尔立方体上的两支干涉概率等于 (1+forr)/2。两种坐标表示尚需衔接。随机投影边缘分布、总变差、碰撞与自适应叶分布分析仍缺。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ExtForrel26/BentQueries/HiddenAffinePair.lean",
+          "fqn": "Qatlib.Papers.ExtForrel26.BentQueries.matrix_hidden_pair_forrelation",
+          "note": "逆转置隐藏坐标构造的归一化相关值等于符号字符。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ExtForrel26/BentQueries/HiddenAffinePair.lean",
+          "fqn": "Qatlib.Papers.ExtForrel26.BentQueries.matrix_hidden_primal_bent",
+          "note": "可逆矩阵构造给出弯曲性。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ExtForrel26/BentQueries/HiddenAffinePair.lean",
+          "fqn": "Qatlib.Papers.ExtForrel26.BentQueries.hidden_primal_walsh",
+          "note": "在配对保持条件下得到 Walsh 谱。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ExtForrel26/BentQueries/HiddenAffinePair.lean",
+          "fqn": "Qatlib.Papers.ExtForrel26.BentQueries.inverse_transpose_pairing",
+          "note": "可逆矩阵与逆转置满足所需配对。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ExtForrel26/BentQueries/HiddenAffinePair.lean",
+          "fqn": "Qatlib.Papers.ExtForrel26.BentQueries.hidden_pair_forrelation",
+          "note": "给定保持配对的坐标映射即可得到符号结论。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/Forrelation14/MainResults/ControlReadout.lean",
+          "fqn": "Qatlib.Papers.Forrelation14.MainResults.two_function_plus_probability",
+          "note": "布尔立方体上两支干涉的加号概率，未将隐藏二元向量表示接到该接口。"
+        }
+      ],
+      "rank": "C",
+      "target": "验证隐藏坐标构造的弯曲对偶、极值承诺与量子判号概率，并证明投影碰撞和决策树叶分布界。"
     },
     "resource": {
-      "boundary": "查询次数的分离本身未形式化；形式化声明仅涉及构造的代数正确性，不含任何查询资源界。",
+      "boundary": "已有两支振幅的概率恒等式，未从可执行线路导出一次联合查询的计数。经典随机决策树的点查询下界属于渐近结论。",
       "rank": "D",
-      "target": "查询模型下的计数分离：一次量子查询对比经典随机点查询的 Ω̃(2^{n/4}) 下界。"
+      "target": "核算极值承诺判号线路实际调用联合相位预言机的次数。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.4230/lipics.itcs.2026.72",
@@ -411,6 +433,18 @@
         "c010"
       ],
       "fqn": "Qatlib.Papers.ExtForrel26.BentQueries.matrix_hidden_primal_bent"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Forrelation14.MainResults.branch_overlap_eq_forrelation"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.Forrelation14.MainResults.two_function_plus_probability"
     }
   ],
   "title": "Forrelation Is Extremally Hard",

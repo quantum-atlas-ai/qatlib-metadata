@@ -111,69 +111,129 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Only generic median-of-means concentration and the union bound over the 2n moments are formalized. Absent: the U-statistic variance bound (Lemma 10), the L proportional to 1/eps^2 choice, the first-order Taylor propagation with conditioning and nonlinear remainder (the text itself flags this gap), and the empirical exponential scaling fits.",
+      "boundary": "For real kernels of order r≤L bounded by B, the ordered U-statistic has mean-square error at most 4r²B²/L for L>0. Independent odd-group medians have exponentially small failure given a block tail, and the finite union bound permits shared records across 2n moments. This leaves the KST kernel and its partial-trace variance in (S91), the explicit schedule, inverse stability and the comparison unproved. The numerical fits are empirical.",
       "covered_by": [
         {
           "coverage": "partial_support",
-          "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.FinDist.median_of_means_concentration",
-          "note": "Tail bound for the median-of-means estimator under a variance condition."
+          "fqn": "Qatlib.Concepts.ShadowModels.UStatBackend.higher_u_overlap_covariance_and_variance",
+          "note": "A bounded real kernel yields a 4r²B²/L mean-square bound. The partial-trace expression of (S91) remains open for the moment kernel."
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.sorted_median_failure_general_delta",
+          "note": "Odd numbers of independent block estimates admit exponential amplification from block failure at most 1/4. The theorem uses strict excess over the error radius."
         },
         {
           "coverage": "partial_support",
           "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.FinDist.union_bound",
-          "note": "Union bound used for simultaneous moment estimation."
+          "note": "Finite union over 2n failure events on the same record space, with no independence required between moments."
         }
       ],
-      "rank": "C-",
-      "target": "Finite-sample error guarantee for the shadow estimate B_hat_n: |B_hat_n - B_n| < 2n eps max_k |d B_n / d T_k| with probability at least 1-delta for I=8 ln(2n/delta) and L from Eq. (S76), together with the reported shadow-count scalings 1855 x 20.8^N and 5498 x 21.2^N."
+      "rank": "C",
+      "target": "Establish the snapshot complexity of simultaneous moment estimation and propagation to the Krylov bound as n, qubit count N, ε and δ vary. Account for logarithmic group growth, the maximum over moment orders and partial traces in (S76), and the comparison with the Taylor protocol."
     },
     "circuit": {
-      "boundary": "No circuit, measurement-channel, symmetrized-observable or shadow-protocol formalization exists in the library; this dimension is unstarted.",
-      "rank": "D",
-      "target": "Classical-shadow measurement protocol: random single-qubit gates followed by computational-basis measurements, with symmetrized (k+2)-copy observables whose partial traces yield T_0,...,T_{2n-1} from a single shadow dataset."
+      "boundary": "For the product Pauli measurement instance, an actual program realizes the local projectors, the Born record law includes uniform axes, and expected 3P−I tensor snapshots reconstruct any input density. The grouped fresh-record law is available. Still missing are the identification with the stated full ensembles, the symmetrized moment kernel and simultaneous KST output from these records.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+          "note": "Local Pauli bases, computational measurements and inverse basis changes, with a bijection between bit strings and leaves."
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law",
+          "note": "Uniform axis choices and the joint record probabilities for the product Pauli instance of (S65)–(S67)."
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_snapshot_reconstructs_entangled_input",
+          "note": "The tensor product of local 3P−I snapshots has expectation ρ, including entangled inputs, as required by (S68)–(S69)."
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_fresh_born_and_cost",
+          "note": "The Born law factors over K=I groups of L fresh records. Gate and measurement counts refer to this implementation."
+        }
+      ],
+      "rank": "C",
+      "target": "Apply independent local randomized basis changes and computational measurements, construct tensor snapshots and use one record set to estimate all Tₖ through symmetrized (k+2)-copy observables and grouped U-statistics."
     },
     "math": {
-      "boundary": "The library proves positivity/degeneracy of the density-weighted moment Gram and linear independence of the Krylov iterates up to the active rank. Not covered: the rho-weighted projection of the pseudoinverse SLD, the strict chain B_1<...<B_{n*}=F_Q, and the n*=1 commutator-proportionality criterion.",
+      "boundary": "In a density eigenbasis the real trace moments have a spectral expansion. The shifted population Hankel matrix is positive definite and the orbit is independent precisely up to the number of distinct active pair means. Higher orders have zero determinant. The weighted projection formula, strict increase, terminal QFI equality, family criteria, and stable nonlinear transfer from estimated moments are missing. Population positivity gives no empirical inverse guarantee.",
       "covered_by": [
         {
           "coverage": "partial_support",
-          "fqn": "Qatlib.Foundations.SpectralForms.MomentGram.source_pd_iff",
-          "note": "Positive definiteness of the source moment matrix characterized by the active-node count."
+          "fqn": "Qatlib.Foundations.SpectralForms.MomentGram.moment_spectral",
+          "note": "Spectral expansion of the real trace moment in the density eigenbasis."
         },
         {
           "coverage": "partial_support",
-          "fqn": "Qatlib.Foundations.SpectralForms.MomentGram.orbit_indep_iff",
-          "note": "Linear independence of the symmMap orbit characterized by the active-mean count."
+          "fqn": "Qatlib.Foundations.SpectralForms.MomentGram.source_pd_iff"
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Foundations.SpectralForms.MomentGram.active_means_eq",
+          "note": "Identifies the active nodes for the shifted Gram criterion with the distinct means used in the orbit criterion."
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Foundations.SpectralForms.MomentGram.orbit_indep_iff"
         },
         {
           "coverage": "partial_support",
           "fqn": "Qatlib.Foundations.SpectralForms.MomentGram.excess_det_zero",
-          "note": "Determinant vanishes once the active-mean count is below the matrix order."
+          "note": "Singularity above the active rank only. This does not prove the projection formula at independent orders."
         }
       ],
-      "rank": "B-",
-      "target": "Nested Krylov-subspace QFI lower bounds: with R_rho(X)=(rho X + X rho)/2, Y=i[rho,H] and moments T_k=tr(Y R_rho^k(Y)), the projected bounds equal b^T A^{-1} b and increase strictly to B_{n*}=F_Q at the first stabilized order n*, with n*=1 characterized by [rho,H] proportional to [rho^2,H]."
+      "rank": "C",
+      "target": "For a finite density and Hermitian generator with nonzero commutator, derive the weighted SLD projections, Bₙ=bᵀA⁻¹b, strict improvement up to the first stabilized Krylov order and equality there with QFI. Include the two first-order families and the finite-error guarantee for the estimated bound."
     },
     "resource": {
-      "boundary": "Formalized only the aggregation primitives: median-of-means over I groups and the finite union bound over the moments. The per-moment variance bound, the explicit L formula, the total snapshot count and the numerical scaling remain open.",
+      "boundary": "For specified I,L the product Pauli implementation has I L fresh leaves and N I L measurements. The distinct-index statistic averages over L falling factorial r tuples for r=k+2≤L and is unbiased for the kernel mean. Independent-block concentration is available. The paper-specific mean, variance, integer schedule yielding the required failure probability, and sufficiency of that number of snapshots for the nonlinear output remain open.",
       "covered_by": [
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_fresh_born_and_cost",
+          "note": "The Born law factors over K=I groups of L fresh records. Gate and measurement counts refer to this implementation."
+        },
+        {
+          "coverage": "restricted",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensorPauliFreshResourceCounts_spec",
+          "note": "Exactly I L observed leaves for the grouped acquisition in (S70), for given I and L."
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.ShadowModels.UStatBackend.higher_u_ordered_enumeration_and_cost",
+          "note": "At m=L and r=k+2, the ordered injections and falling-factorial normalization implement the index sum in (S72)."
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.ShadowModels.UStatBackend.higher_u_asymmetric_unbiased_and_empty",
+          "note": "Under r≤L the statistic has the independent kernel mean. Identification of that mean with T_k remains open."
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.sorted_median_failure_general_delta",
+          "note": "Odd numbers of independent block estimates admit exponential amplification from block failure at most 1/4. The theorem uses strict excess over the error radius."
+        },
         {
           "coverage": "partial_support",
           "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.FinDist.median_of_means_concentration",
-          "note": "Group-median concentration underlying the I-group sample budget."
+          "note": "Ordinary block means only. To use this for (S74) each whole U-statistic group would need to be encoded as one draw."
         },
         {
           "coverage": "partial_support",
           "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.FinDist.union_bound",
-          "note": "Simultaneous bound over the moment indices entering the cost analysis."
+          "note": "Finite union over 2n failure events on the same record space, with no independence required between moments."
         }
       ],
       "rank": "C",
-      "target": "Sample cost M=I L measured in independently acquired snapshots, with I logarithmic in 2n/delta and L proportional to 1/eps^2 times moment-norm factors; at N=6 the fitted counts are 1855 x 20.8^N and 5498 x 21.2^N."
+      "target": "Count M=I L independent N-qubit snapshots shared across the 2n moments, with I from (S75) and L from the maximum in (S76). Distinguish fresh records from the ordered kernel evaluations in (S72)."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/physrevlett.134.110802",
@@ -227,6 +287,90 @@
         "c007"
       ],
       "fqn": "Qatlib.Foundations.SpectralForms.MomentGram.source_pd_iff"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.sorted_median_failure_general_delta",
+      "note": "Odd numbers of independent block estimates admit exponential amplification from block failure at most 1/4. The theorem uses strict excess over the error radius."
+    },
+    {
+      "claims": [
+        "c003",
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+      "note": "Local Pauli bases, computational measurements and inverse basis changes, with a bijection between bit strings and leaves."
+    },
+    {
+      "claims": [
+        "c003",
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law",
+      "note": "Uniform axis choices and the joint record probabilities for the product Pauli instance of (S65)–(S67)."
+    },
+    {
+      "claims": [
+        "c003",
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_fresh_born_and_cost",
+      "note": "The Born law factors over K=I groups of L fresh records. Gate and measurement counts refer to this implementation."
+    },
+    {
+      "claims": [
+        "c003",
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_snapshot_reconstructs_entangled_input",
+      "note": "The tensor product of local 3P−I snapshots has expectation ρ, including entangled inputs, as required by (S68)–(S69)."
+    },
+    {
+      "claims": [
+        "c003",
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensorPauliFreshResourceCounts_spec",
+      "note": "Exactly I L observed leaves for the grouped acquisition in (S70), for given I and L."
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.UStatBackend.higher_u_asymmetric_unbiased_and_empty",
+      "note": "Under r≤L the statistic has the independent kernel mean. Identification of that mean with T_k remains open."
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.UStatBackend.higher_u_ordered_enumeration_and_cost",
+      "note": "At m=L and r=k+2, the ordered injections and falling-factorial normalization implement the index sum in (S72)."
+    },
+    {
+      "claims": [
+        "c003",
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.UStatBackend.higher_u_overlap_covariance_and_variance",
+      "note": "A bounded real kernel yields a 4r²B²/L mean-square bound. The partial-trace expression of (S91) remains open for the moment kernel."
+    },
+    {
+      "claims": [
+        "c005",
+        "c007"
+      ],
+      "fqn": "Qatlib.Foundations.SpectralForms.MomentGram.active_means_eq",
+      "note": "Identifies the active nodes for the shifted Gram criterion with the distinct means used in the orbit criterion."
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Foundations.SpectralForms.MomentGram.moment_spectral",
+      "note": "Spectral expansion of the real trace moment in the density eigenbasis."
     }
   ],
   "title": "Krylov shadow tomography: Efficient estimation of quantum Fisher information",

@@ -299,23 +299,33 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "仅定理 5 的网格维数界由一致指数残差估计（常数在截断与容差之前固定）得到；这些一致残差估计本身，以及定理 1、2 的维数与 Trotter 计数、定理 3/4/6/7 的门复杂度界均未开始。",
+      "boundary": "给定正 c、β 及统一有符号残差 Ce^(−βN)，已取 N=N₀+⌈N′/c⌉+⌈log(1/ε)/β⌉，使各步误差 ≤πCε。未导出谱残差或其余模拟与门复杂度。§VI 的四次势拟合不列为待证保证。",
       "covered_by": [
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/OneDimSim15/MainResults/ResidualEvolution.lean",
-          "fqn": "Qatlib.Papers.OneDimSim15.MainResults.exists_jc_transfer_grid",
-          "note": "唯一触及复杂度标度的结果：在一致带符号残差族假设下，给出对所有 n ≤ cN 通用的维数上界（N₀ + 2 + k/c + log(1/ε)/β）。"
+          "fqn": "Qatlib.Papers.OneDimSim15.MainResults.exists_jc_transfer_grid"
         }
       ],
       "rank": "C",
-      "target": "固定 v2 复杂度渐近式（按原文单位）：定理 1 N=O(log(1/ε)+N')；定理 2 N=exp(O(√log(N'/ε)))+O(N')、p=Θ(√log(N'/ε))、|s|=Θ(5^−p)；定理 3 M_Q=O(exp(γ'√log N'))；定理 4 poly(log(N/ε))；定理 5 N=O(log(1/ε)+N')；定理 6 O((n²/ε)polylog(N/ε))；定理 7 O(N|t|polylog(N|t|/ε))；引理 6 M=Θ(|t|exp(γ√log((n+2)|t|/ε)))；引理 8 M=O(|t|5^{2p})；以及式 (54) 由数值拟合给出的启发式四次势标度。"
+      "target": "按 Thms. 1、5 核对网格 N=O(N′+log(1/ε))。Thm. 2 取 N=exp(O(√log(N′/ε)))+O(N′)、p=Θ(√log(N′/ε))、|s|=Θ(5^(−p))。另核 Thms. 3、4、6、7 的次指数传播、多对数基态制备、O((n²/ε)polylog(N/ε)) 阶梯和 O(N|t|polylog(N|t|/ε)) 模拟门界。"
     },
     "circuit": {
-      "boundary": "该单元的线路词汇只有记录 gateCount : ℝ 与 amplitude : ℂ 的 PaperCircuit，以及记录 mat、酉性证明与 gateCount : ℝ 的 CompiledUnitary；不记录导线、寄存器、基本门、受控、辅助位、复合顺序、测量或重复。定理 3/4/6/7 对这类契约作存在量化，因此只断言“存在带计数的线路”，不是构造。词级矩阵 trotterWord、jcWord 是矩阵乘积而非编译后的门序列；没有中心 QFT 线路、没有由 q(δ) 合成相位门、没有受控 V 的构造，也没有重复与测量开销的记录。",
-      "covered_by": [],
-      "rank": "D",
-      "target": "固定 v2 的门级线路构造：Sec. IV A 中以 q(δ)=O(polylog(N/δ)) 双量子比特门计算相位的对角相位门实现 exp(−i(x^d)²|t|)，及其经中心 QFT F_c^d 与循环移位 X^{N/2} 共轭实现 exp(−i(p^d)²|t|)；Fig. 6 的测量线路（态制备 W_φ、W_φ'，Hadamard，受控 V^d(t)=(W_φ')†(U_p^d(s))^k W_φ，重复 O(1/√ε) 或 O(1/ε) 次）；式 (44)/(47) 的 JC 顺序线路 ∏(1⊗σ_x)e^{−iH_JC^d t_n}（m=O(n/ε) 步）；定理 4 的 e^{iα}e^{i(x^d)²t'}e^{i(p^d)²t}V^d 线路；以及定理 3/6/7 中只给计数、未写出门序列的抽象线路。"
+      "boundary": "对振子×二能级寄存器，给定每步正负本征残差 ≤δₙ，已证精确半周期演化、翻转复位并补相位的 k 步过程距目标态 ≤π·∑(n<k) δₙ。未编译 (47) 的分裂近似、中心 QFT 和 Fig. 6 测量。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/OneDimSim15/MainResults/ResidualEvolution.lean",
+          "fqn": "Qatlib.Papers.OneDimSim15.MainResults.norm_jc_ladder_sub_target_le"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/OneDimSim15/MainResults/ResidualEvolution.lean",
+          "fqn": "Qatlib.Papers.OneDimSim15.MainResults.norm_jc_transfer_le"
+        }
+      ],
+      "rank": "C",
+      "target": "中心 QFT 和相位门模拟、受控传播子测量、离散基态制备与依次施加 JC 脉冲和辅助位翻转的制备过程。"
     },
     "math": {
       "boundary": "已证明有限维残差—相位估计、半周期转移以及相位校正的精确脉冲累积（误差系数分别为 1 与 π）；转移的网格规模结论以离散 JC 哈密顿量的一致带符号残差界 C·exp(−βN) 为条件。满足该残差界的振子本征态构造、Trotter 词近似、门合成，以及其余离散化与模拟结论均未开始。",
@@ -349,21 +359,20 @@
       "target": "固定 v2 原文（Sec. III–VII 与附录 A–D）的离散化与模拟数学链：离散 QHO 低能谱残差 ν₁(N)=exp(−Ω(N)) 与近似本征态、离散与连续 QHO 的内积/重叠误差 O(ε)、Trotter–Suzuki 高阶误差 O((n+2)|s|^(2p+1))、离散 Jaynes–Cummings 半周期转移与阶梯本征态制备误差 O(ε)，以及定理 1–7 的态误差结论（如定理 1 与定理 5 的 N=O(log(1/ε)+N')，定理 2 的 N=exp(O(√log(N'/ε)))+O(N')）。"
     },
     "resource": {
-      "boundary": "仅证明组合计数一条：trotterCount_eq 给出 trotterCount p = 3·5^(p−1)（p ≥ 1），即式 (29) 中单个 U_p^d(s) 的指数个数。其余资源陈述都是 Prop 值定义而非定理：(U_p^d(s))^k 的总指数数、(U_p^d(s))^k 内的双量子比特门数、每个指数的 q(δ)=O(polylog(N/δ))、端到端双量子比特门数、重复/测量开销与单量子比特门记账均未证明；PaperCircuit.gateCount 是不受约束的实数，没有任何陈述把它与原文账目绑定。",
+      "boundary": "p≥1 时一个递归词的抽象指数算子个数为 3·5^(p−1)。递归计数独立于矩阵词，缺对编译词的长度证明、重复 k 次后门数和读出费用。",
       "covered_by": [
         {
-          "coverage": "restricted",
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/OneDimSim15/MainResults/Model/SourceModel.lean",
-          "fqn": "Qatlib.Papers.OneDimSim15.MainResults.trotterCount_eq",
-          "note": "trotterCount_eq : ∀ p, 1 ≤ p → trotterCount p = 3 * 5 ^ (p - 1)，即单个 U_p^d(s) 中 3·5^(p−1) 个指数的组合恒等式（trotterCount 递归：U_1 计 3，每级乘 5）。不覆盖 (U_p^d(s))^k 的总指数数、门数或测量开销。"
+          "fqn": "Qatlib.Papers.OneDimSim15.MainResults.trotterCount_eq"
         }
       ],
       "rank": "C-",
-      "target": "固定 v2 按原文单位的计数：以 (x^d)² 与 (p^d)² 的指数个数、以及双量子比特门数计费（单量子比特门不计）；N 为网格/量子比特维数。原文献账：定理 2 的 M=O(exp(γ√log(N'/ε))) 指数与 M̃=O(exp(γ̃√log(N'/ε))) 双量子比特门；引理 6 的 M=Θ(|t|exp(γ√log((n+2)|t|/ε)))；引理 8 的 M=O(|t|5^{2p})；Sec. IV A 每个指数 O(polylog(N|s|M/ε)) 个门；定理 3 的 M_Q=O(exp(γ'√log N')) 乘以 O(1/√ε) 次重复；定理 4 的 poly(log(N/ε))；定理 6 的 O((n²/ε)polylog(N/ε))；定理 7 的 O(N|t|polylog(N|t|/ε))。"
+      "target": "按 (29) 的指数算子个数、重复 k 次的总个数、每个相位操作的双比特门及 Fig. 6 读出重复分别计量，核对 Thms. 2–4、6–7 总门预算。N 为离散空间维数。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

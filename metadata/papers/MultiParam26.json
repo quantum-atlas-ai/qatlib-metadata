@@ -114,16 +114,16 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "库内无 NP、PromiseNP、多项式时间图灵归约或多项式位长编码的形式化，也无从实可分性到 QCRB 可达性的归约；MqfiRationalGramFactorization 仅陈述分解存在（列数无界），未给出任何多项式界或可计算性。该维直接成果尚未开始。",
+      "boundary": "现有等价和有理分解是代数结果。未给输入编码的位长增长、多项式运行时间、可执行验证器或归约复杂度。差距的标量界只有接到承诺间隔及验证代价后才支持复杂度目标。",
       "rank": "D",
-      "target": "论文的定量与多项式时间侧面：引理 C.1 要求 B 的列数与条目位长为多项式且可多项式时间计算；定理 3/4 的编码与归约为多项式时间；命题 G.1 给出 QCRB 差距量 Δ(H)=inf Tr[V−J_Q⁻¹] 在 dist(H,K^R_{p,r})≥δ 时至少为 δ²/(100(p+r+1)(pr+1))；引理 G.2 给出距离不超过 ξ 时 Δ(H)≤4r′√(pr)·ξ；定理 G.3 断言间隔问题 NP-难且属于 PromiseNP。"
+      "target": "有理输入的多项式时间分解与编码、精确和间隔可达性的 NP 困难性、PromiseNP 验证及附录 J 的困难性传递。"
     },
     "circuit": {
       "rank": "not_applicable",
       "reason": "原文不构造门级线路、oracle 线路、量子寄存器过程或编译语义：量子模型以密度矩阵族 (ρ₀,…,ρ_p)、POVM 与 SLD 给出，附录中的构造对象是有限维矩阵与算子（C_α(K_α) 的交换性），测量仅以有限结果 POVM 及其结果数出现。不存在任何线路维目标，故整维不适用。"
     },
     "math": {
-      "boundary": "库内已形式化定理 C.2 的核心代数等价（两个方向），并对任意实 B 去掉了源的多项式列数前提，另给出引理 C.1 的分解存在性；但量子模型构造（命题 C.3）、多项式时间编码、从实可分性到 QCRB 可达性的归约以及 NP-难性本身均未形式化，故只覆盖支撑引理而非论文主要结果。",
+      "boundary": "已证有理 PSD 矩阵的分解存在，以及任意给定实分块 B 的可分性与有限 Hermitian 交换完成两个方向。结论未直接给出实完成的附加保证。尚缺 C.3 的模型实现、SLD 到可达性的衔接、差距界、测量离散化和附录 J 的结论。",
       "covered_by": [
         {
           "coverage": "generalization",
@@ -145,16 +145,30 @@
         }
       ],
       "rank": "C",
-      "target": "论文的核心数学成果：判定 QCRB 精确可达（定义 1，即 V=J_Q⁻¹）在多项式时间图灵归约下 NP-难（定理 4）；证明经由显式量子编码（定理 3），依赖有理 Gram 分解（引理 C.1）与实可分性的交换 Hermitian 完成判据（定理 C.2），并结合 Suzuki–Yang–Hayashi 的 SLD 交换判据。"
+      "target": "有理 Gram 分解、实可分性与交换完成、局部量子模型中的 QCRB 可达性、近似差距、有限结果测量及 NH/Holevo 结论。"
     },
     "resource": {
-      "boundary": "库内无 POVM、测量结果空间、协方差或 Richter–Tchakaloff 离散化的形式化，也没有由结果计数推出的证书规模界；该维仅有原文陈述，直接形式化尚未开始。",
-      "rank": "D",
-      "target": "资源侧的主要结论：命题 I.1 证明有限结果 POVM 不失一般性，dim H=D 时至多需要 D²+3p(p+1)/2 个测量结果，即可精确复现任一有限协方差局部无偏估计的均值、导数矩阵与协方差；该结果数同时给出定理 G.3 中 PromiseNP 成员性所需的证书规模界。"
+      "boundary": "对每个非负有理权重已经给出固定四个有理平方，并在加权 Gram 构造中按 I×Fin 4 分列。这为 (D.2) 的列数控制提供受限前置。公开矩阵存在性结论只量化某个列数 m，尚无整矩阵列数及位长上界，也未证证书大小或测量离散化。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/MatrixAlgebra/GramFactor/RationalGramFactorization.lean",
+          "fqn": "Qatlib.Foundations.MatrixAlgebra.GramFactor.exists_rational_four_squares",
+          "note": "逐项输出固定四个平方，支撑有理列数控制。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/MatrixAlgebra/GramFactor/RationalGramFactorization.lean",
+          "fqn": "Qatlib.Foundations.MatrixAlgebra.GramFactor.rational_weighted_form_gram",
+          "note": "按权重与四平方项构造列，外层存在量词隐藏了 m 的取值。"
+        }
+      ],
+      "rank": "C",
+      "target": "Lemma C.1 的有理列数和位数，Theorem G.3 的证书项数与位长，Proposition I.1 的 D²+3p(p+1)/2 个测量结果上限。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -186,6 +200,18 @@
         "c003"
       ],
       "fqn": "Qatlib.Concepts.GramQueryCore.QfiCompletion.mqfiSeparableOfCompletion"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Foundations.MatrixAlgebra.GramFactor.exists_rational_four_squares"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Foundations.MatrixAlgebra.GramFactor.rational_weighted_form_gram"
     }
   ],
   "title": "Deciding the Attainability of the Multiparameter Quantum Fisher Information is NP-Hard",

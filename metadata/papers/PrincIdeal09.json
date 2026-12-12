@@ -167,16 +167,42 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "该维直接成果未开始：形式化没有运行时间、门数或查询次数的代价模型，也没有把 form 运算成本计入；qubit 上界属空间资源，已在 resource 维登记，不在此重复计为时间渐近。",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Theorem 2 与 Theorem 4 的 quantum-polynomial time O(polylog(log Δ))，以及 Theorem 1/3 的 quantum polynomial time。"
+      "boundary": "Alg 1 取 q=2^t，长度 4q 的正 QFT 可用 t+2 位的实际门词，门数为 n+n(n−1)/2+⌊n/2⌋，n=t+2。已证 log₂q 的 Δ 上界。尚未在 Lean 合成 Δ 的总时间界，未计 Reg、PIP、连分式与经典改进成本。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQft.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQft.aqLocalQFT_actual_matrix_and_cost",
+          "note": "任意 n 的精确门数，取 n=t+2 对应 Alg 1，不含制态或 form 运算。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/PrincIdeal09/MainResults/NumericBounds.lean",
+          "fqn": "Qatlib.Papers.PrincIdeal09.MainResults.first_register_bits_bound",
+          "note": "给定 q≤10Δ(lnΔ)² 后界定 log₂q。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/PrincIdeal09/MainResults/RegulatorDual.lean",
+          "fqn": "Qatlib.Papers.PrincIdeal09.MainResults.RegulatorDualModel.q_le_ten",
+          "note": "从 Regulator-Dual 模型的 q 条件推出上界。"
+        }
+      ],
+      "rank": "C",
+      "target": "核对 form 运算、对偶 Fourier 采样和后处理的时间复杂度，保留 Thm 2、4 写出的 O(polylog(log Δ)) 与 §3.2 的 poly(log Δ) 用语差异。"
     },
     "circuit": {
-      "boundary": "该维直接成果未开始：无寄存器、门词、受控操作或测量后处理的形式化；Amplitude.qftProb 只是相位和平方范数的表达式，未连接到 QFT 线路语义。",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Regulator-Dual / AlgPIP-Dual 的寄存器过程：制备叠加、测量第二（及第三）寄存器、对第一（及第二）寄存器施加 QFT、测量并返回，以及其中的 QFT 线路。"
+      "boundary": "q=2^t 时已有正 QFT 实际门词与重标号矩阵的等式。n=t+2 对应 Alg 1 的 4q，n=t+3 的两个副本仅适用于 Alg 3 取二次幂的特例。尚缺零扩展、求值与条件态、二维线路、一般整数 q 和 Born 事件。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQft.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQft.aqLocalQFT_actual_matrix_and_cost",
+          "note": "重标号后实现正指数 QFT。PIP 的一般 q 不由此覆盖。"
+        }
+      ],
+      "rank": "C",
+      "target": "Regulator-Dual 与 AlgPIP-Dual 的叠加、求值、条件测量、正 QFT 和读出。"
     },
     "math": {
       "boundary": "数论与数值核已形式化，但 Theorem 1–4 的 successProb 与输出形式仍是模型字段（successProb_eq、y_eq），未由实际 Regulator-Dual/AlgPIP 过程推出；Lemma 3 需 0≤z₁≤z₂、1≤z₂≤R/4 等算法侧条件，而非原文仅 q>(R⁺)²；Lemma 2 的窗口间距与计数以下界假设给出。",
@@ -234,7 +260,7 @@
       "target": "Lemma 1–2 的窗口与周期性、Lemma 3 的连分式逼近、Lemma 4 的 PIP 周期格、qftProb 的振幅下界、计数下界与 PIP 重构，以及 Theorem 1/3/4 的成功概率与输出形式结论。"
     },
     "resource": {
-      "boundary": "qubit 上界按寄存器分项证明且常数与原文一致；但分项位数（qbits_eq、formBits_eq）与 q≤10Δ(lnΔ)²、a,b≤√Δ 等均为模型字段，N 不在模型内，故计数依赖假设的寄存器内容，未由实际算法构造给出。",
+      "boundary": "模型给定 q、系数界及寄存器分项后，可证明实数对数账本的不等式。N 是未从 form 操作推导的实数参数。尚缺整数取整、符号位、4q/8q 扩展和 Alg 4 调用 Alg 3 时的峰值复用证明。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -268,11 +294,11 @@
         }
       ],
       "rank": "C",
-      "target": "qubit 预算：Theorem 1/2 的 2logΔ+2loglnΔ+N+7；Theorem 3 的 3logΔ+4loglnΔ+N；Theorem 4 的 3logΔ+2loglnΔ+N（N 为执行 form 运算的临时 qubit）。"
+      "target": "核对 Regulator 两算法的 2log₂Δ+2log₂lnΔ+N+7 位、PIP 对偶与完整算法分别 3log₂Δ+4log₂lnΔ+N 和 3log₂Δ+2log₂lnΔ+N 位，并区分 form 临时空间。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -1075,7 +1101,8 @@
         "c003",
         "c007"
       ],
-      "fqn": "Qatlib.Papers.PrincIdeal09.MainResults.qftProb_ge"
+      "fqn": "Qatlib.Papers.PrincIdeal09.MainResults.qftProb_ge",
+      "note": "For (3) the normalization is 4pq. For (5) only the phase-alignment estimate is reusable after rescaling the parameter to 16q² and verifying the two-register phase and support conditions."
     },
     {
       "claims": [

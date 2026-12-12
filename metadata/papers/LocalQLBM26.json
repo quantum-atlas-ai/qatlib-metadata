@@ -36,11 +36,12 @@
     {
       "aspects": [
         "circuit",
-        "asymptotic"
+        "asymptotic",
+        "resource"
       ],
       "id": "c004",
-      "locator": "Sec. III B, Algorithm 1",
-      "statement": "State preparation, permutation, local collision and controlled streaming compose one step; the source reports logarithmic-squared site dependence plus a channel synthesis cost under its accounting."
+      "locator": "Section III B, Algorithm 1 and its cost discussion (PDF pp. 4–6); Abstract and Section V (pp. 1, 9)",
+      "statement": "State preparation, relative-address permutation, local collision and controlled streaming compose one step. Algorithm 1 labels the collision O(Q^4 + log_2^2(N)); the abstract and cost discussion give O(log_2^2(N) + Q^3) per step and Section V gives O(log_2^3(N) + T(log_2^2(N) + Q^3)) for T steps. Algorithm 1 separately lists O(NQ) initialization and measurement."
     },
     {
       "aspects": [
@@ -54,10 +55,9 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "These are stated complexity accounting results for the proposed circuit, not formal asymptotic theorems; state-preparation assumptions, constant factors and boundary-condition handling remain outside the formal evidence.",
-      "covered_by": [],
+      "boundary": "The relative-position and streaming identities establish address semantics. The implementation and its two-qubit gate count, the collision channel exponent, and the assumed O(NQ) input and output costs lack formal bounds.",
       "rank": "D",
-      "target": "The paper reports per-step scaling O(log2^2(N) + Q^3) and total scaling O(log2^3(N) + T(log2^2(N) + Q^3)) for N lattice sites, Q channels and T time steps, with state preparation and measurement each assumed to cost O(NQ)."
+      "target": "Account for the one-time relative-address permutation and T collision/streaming steps in N sites and Q channels under the source circuit model. Reconcile the Q^4 collision label in Algorithm 1 with the Q^3 channel cost in the prose before deriving a uniform exponent."
     },
     "circuit": {
       "boundary": "The circuit architecture and locality argument are described at the algorithmic level. Gate-level synthesis, exact two-qubit counts, and the unitary embedding of the non-unitary collision are not formalized.",
@@ -85,14 +85,13 @@
       "target": "The first lattice position together with the relative displacement encodes an ordered pair of periodic positions bijectively; coincident positions correspond exactly to zero relative displacement, and a velocity pair shifts the first position by one velocity while shifting the relative displacement by the velocity difference. The quadratic Carleman variable is reindexed relative to the first position so that the diagonal sits at zero displacement, preparing a local collision that reads coincident positions."
     },
     "resource": {
-      "boundary": "Success probabilities and error behavior are numerical observations from small-lattice Qiskit simulations with up to 5*10^8 shots, not proved resource bounds.",
-      "covered_by": [],
+      "boundary": "The source reports a success probability of order 10^-2 for N=16 and explicitly assumes O(NQ) initialization and readout. The channel count in Algorithm 1 differs from the prose. The gate and qubit budgets and acceptance cost of the implemented algorithm have no verified count.",
       "rank": "D",
-      "target": "The LCU collision succeeds with a probability depending on the input state and the LCU normalization, reported to be of order 10^-2 per time step for N = 16; repeated accepted steps compound postselection costs, and low population in the quadratic variable makes shot-based readout difficult."
+      "target": "Account for the two-qubit gates, one-time initialization and measurement, position and channel registers and reusable ancillas of Algorithm 1, and the state-dependent probability and repeated cost of LCU postselection."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/kbx3-c35d",

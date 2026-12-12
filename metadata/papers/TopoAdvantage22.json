@@ -267,7 +267,7 @@
       ],
       "id": "c027",
       "locator": "Section III D, Eqs. (31)-(38)",
-      "statement": "Let P be a projection onto the allowed Hamming-weight range k-1, k, k+1 and the clique subspace, and let V be Hermitian with (|0><0| (x) P) V (|0><0| (x) P) = |0><0| (x) B_G/lambda. If |k> is an eigenstate of B_G with energy E_k and P|k> = |k>, then V|0>|k> = sqrt(E_k/lambda)|0>|k> + i sqrt(1 - E_k^2/lambda^2) 0_{k perp} with (|0><0| (x) P) 0_{k perp} = 0, and the qubiterate W := R V with R := i(2|0><0| (x) P - I) acts as W|0>|k> = i sqrt(E_k/lambda)|0>|k> + sqrt(1 - E_k^2/lambda^2) 0_{k perp}. Hence (|0>|k> +/- 0_{k perp})/sqrt(2) are eigenstates of W with eigenvalues +/- exp(+/- i arcsin(E_k/lambda)). This corrects a minor error in [24], where a factor i appeared on the second term."
+      "statement": "Let P be a projection onto the allowed Hamming-weight range k-1, k, k+1 and the clique subspace, and let V be Hermitian with (|0><0| (x) P) V (|0><0| (x) P) = |0><0| (x) B_G/lambda. If |k> is an eigenstate of B_G with energy E_k and P|k> = |k>, then V|0>|k> = (E_k/lambda)|0>|k> + i sqrt(1 - E_k^2/lambda^2) 0_{k perp} with (|0><0| (x) P) 0_{k perp} = 0, and the qubiterate W := R V with R := i(2|0><0| (x) P - I) acts as W|0>|k> = i (E_k/lambda)|0>|k> + sqrt(1 - E_k^2/lambda^2) 0_{k perp}. Hence (|0>|k> +/- 0_{k perp})/sqrt(2) are eigenstates of W with eigenvalues +/- exp(+/- i arcsin(E_k/lambda)). This corrects a minor error in [24], where a factor i appeared on the second term."
     },
     {
       "aspects": [
@@ -497,150 +497,120 @@
       "id": "c053",
       "locator": "Appendix G §4, discussion after Proposition 11 and before Proposition 12",
       "statement": "The number D of terms in the one-sparse decomposition of the combinatorial Laplacian may be taken as D=O(k²d²) or D=O(k²(N−k)²), depending on whether the maximum vertex degree d or N−k−1 is the smaller; moreover orientable simplicial complexes of dimension d ≤ 2 have condition number κ ∈ O(n_k²) for 0 ≤ k ≤ 2, it is conjectured that κ ∈ O(n_k^{2/d}) in most cases, and the Metropolis-Hastings gap satisfies 0 < γ_M ≤ 1."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c054",
+      "locator": "Section II, Eqs. (3)–(9), PDF pp. 3–4",
+      "statement": "For the three adjacent clique-chain layers with successive boundary maps p and q satisfying pq = 0, the squared Dirac operator in Eq. (6) is block diagonal as in Eq. (7). Its middle block is the combinatorial Laplacian p†p + qq†. Restricting the kernel readout to the middle layer gives the Betti number in Eq. (5)."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "本论文模块内没有任何大 O、极限、规模函数单调性或多变量渐近陈述；Eq. (60)–(76)、(90) 与 §IV 的加速判定均无 Lean 对应，dickePrepCostFirst、filterCalls、lemma1IterCostFirst 只是闭式定义。按 DESIGN 12.1，渐近维需保留规模变量、计算模型与统一前提，现有声明连目标语句都不具备。",
-      "rank": "D",
-      "target": "核验原文随规模与精度变化的复杂度界与加速判定：Eq. (60)–(61) 的 T(G,k,r,δ) 及其 α-精度变体；Eq. (62)–(63) 仅态制备项的 3π|E|√(C(n,k)/β)·ln(1/δ)/r；Eq. (64)–(66) 的 Tq = Õ(n|E|/(rλmin)·√(C(n,k)/β)) 与 δ-近似 Betti 数版本；Eq. (70)–(76) 对 K(m,k) 的 Tc ~ e^{k ln m}、Tq ~ |E^C|(n/m)(m/(m−1))^{n/2} 与 k = c ln²n 时的 2 ln n 根超多项式加速；Eq. (77)–(78) 的 Erdős–Rényi 与 Rips 界；Eq. (90) 去量化 PIMC 的经典界。口径为相对误差 r、失败概率 δ、Toffoli 与算术操作计数。"
-    },
-    "circuit": {
-      "boundary": "论文模块内无门、线路、寄存器或语义模型：Dicke 制备、clique 检测、block encoding、qubiterate、Chebyshev 滤波 LCU、Kaiser 窗控制态全部未形式化。SimplicialBoundary.lean 的 simplicialBoundary/boundaryLin 是 ℤ-链上的线性算子而非线路；joinLap 是张量积上的线性映射而非门词。",
-      "rank": "D",
-      "target": "核验原文的门级构造与其语义：附录 B 两套 Dicke 制备（nseed=⌈log cn⌉ 位寄存器等权叠加上阈值不等式测试；k 个位置寄存器 + unary iteration + 位求和）；§III B 的 clique 检测（每条边一个 Toffoli、位求和、与 C(k,2) 比较）；§III D 的 block encoding V（Jordan–Wigner 泡利串 Eq. (29) 与 n 项等权叠加）、投影 P（Hamming 权重 k−1,k,k+1 且为 clique）、反射 R := i(2|0⟩⟨0|⊗P − I) 与 qubiterate W := RV；§III E 以 w̃(φ)=εT_ℓ(βcos φ) 为核、按 DFT 权重做 W 与 W† 的 LCU；附录 D 的 Kaiser 窗控制态与逆 QFT 读出。"
-    },
-    "math": {
-      "boundary": "已完整证明：任意有限顶点集上 ℤ-链的 ∂∘∂=0（对全部链成立，属推广，未限定到给定 K）；downDegree = σ.card.choose(σ.card−1) 与 k-单形下度 = k+1；上度 ≤ N−(k+1) 与上度 ≤ 顶点上度最大值并合成 min 界；join 算子的 Δx⊗I + I⊗Δy 分解与无分级谱加法充要（第二个因子需特征基）；常值路径权重下方差为零；滤波响应在 ±1 处精确为一、Euclidean 算子范数误差 ≤ ε、统一偶数阶 < log(2/ε)/g+2，零谱投影固定向量恰为核向量。未闭合：模块内无同调群与 Betti 数定义，故 dim ker Δ = β 与 Props 1–4、Lemmas 9–11、Cors 2–3 的目标语句当前不可陈述；Künneth 公式未形式化；Props 12–13 的几何前提降为假设 hconst，PIMC 路径测度未构造；无量子行走、DFT/LCU 线路与 Eq. (45) 调用数的桥接。",
+      "boundary": "0<g,ε<1 时，存在统一偶数阶 2d < log(2/ε)/g+2，对任一满足间隙条件的有限 Hermitian 矩阵，滤波矩阵距核投影的算子范数至多 ε。取归一化间隙 g=λ_min/λ 给出式(44)的精度规模前置。未把该阶数兑现为 LCU 查询，未闭合总复杂度或加速比较。",
       "covered_by": [
         {
-          "coverage": "generalization",
-          "file": "Qatlib/Papers/TopoAdvantage22/MainResults/SimplicialCore/SimplicialBoundary.lean",
-          "fqn": "Qatlib.Papers.TopoAdvantage22.MainResults.SimplicialCore.SimplicialComplex.proposition5_boundary_comp_zero",
-          "note": "对全部 ℤ-链证明 boundaryLin∘boundaryLin = 0，符号取排序下标奇偶，与原文 (−1)^i 一致；未限定到给定 K 的链复形。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/TopoAdvantage22/MainResults/SimplicialCore/SimplicialBoundary.lean",
-          "fqn": "Qatlib.Papers.TopoAdvantage22.MainResults.SimplicialCore.SimplicialComplex.downDegree_eq_succ",
-          "note": "Prop 11 的列稀疏度精确值：card σ = k+1 的 face 下度为 k+1，含向下封闭合法性。"
-        },
-        {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/TopoAdvantage22/MainResults/SimplicialCore/SimplicialBoundary.lean",
-          "fqn": "Qatlib.Papers.TopoAdvantage22.MainResults.SimplicialCore.SimplicialComplex.proposition10_upDegree_le_min",
-          "note": "upDegree ≤ min(K.vertices.card−(k+1), maxVertexUpDegree)，N 取顶点数、d 取顶点上度上确界。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/TopoAdvantage22/MainResults/SimplicialCore/SimplicialBoundary.lean",
-          "fqn": "Qatlib.Papers.TopoAdvantage22.MainResults.SimplicialCore.SimplicialComplex.proposition11_sparsity",
-          "note": "合取了下度精确值与上度 min 界；第三项为 Nat 级恒真算术，未陈述 Δ_k 的行列稀疏度 (k+1)(N−k−1)。"
-        },
-        {
-          "coverage": "generalization",
-          "file": "Qatlib/Papers/TopoAdvantage22/MainResults/Spectral/JoinLaplacian.lean",
-          "fqn": "Qatlib.Papers.TopoAdvantage22.MainResults.Spectral.lemma8_join_laplacian",
-          "note": "对任意 ℝ-线性映射与纯张量给出 joinLap (σ⊗τ) = Δxσ⊗τ + σ⊗Δyτ，覆盖 Eq. (F3) 的代数核心，未构造 join 的带符号边界与分级。"
-        },
-        {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/TopoAdvantage22/MainResults/Spectral/JoinLaplacian.lean",
-          "fqn": "Qatlib.Papers.TopoAdvantage22.MainResults.Spectral.corollary1_eigenchain",
-          "note": "本征向量方向：Δxσ=λσ、Δyτ=μτ 推出 joinLap 在 σ⊗τ 上特征值 λ+μ；未表达 i+j=k−1 的分级并集。"
-        },
-        {
-          "coverage": "generalization",
-          "file": "Qatlib/Papers/TopoAdvantage22/MainResults/Spectral/JoinLaplacian.lean",
-          "fqn": "Qatlib.Papers.TopoAdvantage22.MainResults.Spectral.corollary1_join_spectrum",
-          "note": "无分级谱加法充要（仅第二因子需特征基）；比原文 Cor 1 的 ⋃_{i+j=k−1} 少 i+j 分级。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/TopoAdvantage22/MainResults/Variance/PathIntegralVariance.lean",
-          "fqn": "Qatlib.Papers.TopoAdvantage22.MainResults.Variance.pimcVariance_eq_zero_of_const",
-          "note": "常值权重族 PIMC 方差为零；Finset ℝ 记权重会去重同值路径，未构造路径测度。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/TopoAdvantage22/MainResults/Variance/PathIntegralVariance.lean",
-          "fqn": "Qatlib.Papers.TopoAdvantage22.MainResults.Variance.proposition12_variance_zero_disconnected",
-          "note": "原文不相交图的几何论证（Kronecker delta 路径权重、N 条有效路径）被吸收为假设 hconst。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/TopoAdvantage22/MainResults/Variance/PathIntegralVariance.lean",
-          "fqn": "Qatlib.Papers.TopoAdvantage22.MainResults.Variance.proposition13_variance_zero_complete",
-          "note": "原文对完全图 Δ_k∝I、D=r=1 与 d_k 条路径的论证同样被 hconst 吸收。"
+          "file": "Qatlib/Papers/TopoAdvantage22/MainResults/ChebyshevKernelFilter.lean",
+          "fqn": "Qatlib.Papers.TopoAdvantage22.MainResults.exists_even_filter_degree",
+          "note": "证明带舍入余量的偶数阶选择。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/TopoAdvantage22/MainResults/ChebyshevKernelFilter.lean",
           "fqn": "Qatlib.Papers.TopoAdvantage22.MainResults.exists_uniform_kernel_filter",
-          "note": "统一偶数阶 d 使任意满足谱隙前提的 Hermitian 矩阵滤波误差 ≤ ε；次数界 2d < log(2/ε)/g+2。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/TopoAdvantage22/MainResults/ChebyshevKernelFilter.lean",
-          "fqn": "Qatlib.Papers.TopoAdvantage22.MainResults.zero_spectral_projector_fixes_iff",
-          "note": "零本征值投影固定 v 当且仅当 Av=0，即零谱保持的算子语义。"
+          "note": "同一阶数对全部满足谱隙条件的 Hermitian 输入统一有效。"
         }
       ],
       "rank": "C",
-      "target": "在有限抽象单纯复形及其带符号整系数链上核验原文的拓扑与谱陈述：∂_k∘∂_{k+1}=0（Prop 5, Eq. 3）；k-单形下度恒为 k+1 与上度界 min{N−k−1,d}（Props 10–11）；join 的 Laplacian 张量分解与谱加法（Lemma 8 Eq. F3、Cor 1 Eq. F4/F5）；以及 §III.E Eq. (41)–(44) 的 Chebyshev 本征值滤波（零本征空间保持、非零谱统一抑制、偶数次数上界、算子范数误差）。"
+      "target": "以相对误差 r、失败率 δ、谱隙和 clique/Betti 比为参数核验滤波和整体算法的复杂度、图族加速及经典 PIMC 对照。"
     },
-    "resource": {
-      "boundary": "只有闭式定义与内部算术恒等式（rfl、ring、positivity），没有任何线路支撑，原文每条 Toffoli/调用计数都尚未被验证为实际原语的费用：lemma1IterCostFirst 以 n·log₂n 记账，原文 n log²n 与同项 O(n log n) 只有按 (log n)² 读才相容，需回核 PDF 原件；⌈log n⌉、⌈log k⌉、⌈log cn⌉ 一律记为 Nat.log2 下取整；λ 记为精确 n 而原文仅「approximately n」；filterCalls 以 ℝ 而非 ℕ 记调用数。已证明滤波偶数次数小于 log(2/ε)/g+2 及相应谱范数误差，但尚无把次数转成 block-encoding 调用数的实现。",
+    "circuit": {
+      "boundary": "共享层证明团判定等价于逐对邻接，异或 oracle 在完整输入上可逆。还证明给定合法面谓词时，单个相邻层有向边界的块编码归一化为顶点数，误差为零。未证明原文的数据库 Toffoli 实现，未装配三层 B_G、W、DFT 权重或控制态。",
       "covered_by": [
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/TopoAdvantage22/MainResults/Complexity/EstimationComplexity.lean",
-          "fqn": "Qatlib.Papers.TopoAdvantage22.MainResults.Complexity.lemma1_total_complexity",
-          "note": "把 T=(ln(1/δ2)/r2)√(|Cl_k|/β)[(π/2)√(C(n,k)/|Cl_k|)(6|E|+n log₂n)+(n/λmin)ln(4|Cl_k|/(r3β))(6|E|+5n)] 写成乘子恒等式；未从 §III F 步骤 1–7 装配。"
+          "file": "Qatlib/Concepts/SimplicialOps/Membership/CliqueFiltration.lean",
+          "fqn": "Qatlib.Concepts.SimplicialOps.Membership.clique_member_iff",
+          "note": "团判定的逻辑语义，不选定边或补边数据库的门分解。"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/TopoAdvantage22/MainResults/Complexity/EstimationComplexity.lean",
-          "fqn": "Qatlib.Papers.TopoAdvantage22.MainResults.Complexity.lemma2_dicke_preparation",
-          "note": "两套 Dicke 制备 Toffoli 闭式（Eq. 15、18）均为 rfl；成功率 Eq. (14)(17) 仅有定义，未证 1−1/(2c)。"
+          "file": "Qatlib/Concepts/SimplicialOps/Membership/CliqueFiltration.lean",
+          "fqn": "Qatlib.Concepts.SimplicialOps.Membership.clique_oracle_involutive",
+          "note": "保留顶点集合并对答案位异或团标志。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/SimplicialOps/BoundaryOracle/OrientedIncidence.lean",
+          "fqn": "Qatlib.Concepts.SimplicialOps.BoundaryOracle.boundary_block_encoding",
+          "note": "给定合法面谓词、线序及 clean 顶点，单个相邻层的精确块编码。"
+        }
+      ],
+      "rank": "C",
+      "target": "实现 Dicke 态、团判别、三层边界块编码、带投影的 W=RV、滤波 LCU 与 Kaiser 窗估计。"
+    },
+    "math": {
+      "boundary": "已有整数链 ∂²=0、上度界、抽象张量和、三层 Dirac 平方及有限维链复形上的 Hodge 核维等式，滤波器也有统一范数界。尚未把 clique 复形、三层 Dirac 和 Betti 读数连接起来。张量和定义未推出分级 join 的全部重数，假定常值权重不能证明特定图族的路径分布。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TopoAdvantage22/MainResults/SimplicialCore/SimplicialBoundary.lean",
+          "fqn": "Qatlib.Papers.TopoAdvantage22.MainResults.SimplicialCore.SimplicialComplex.proposition5_boundary_comp_zero"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/TopoAdvantage22/MainResults/Complexity/EstimationComplexity.lean",
-          "fqn": "Qatlib.Papers.TopoAdvantage22.MainResults.Complexity.lemma3_clique_checking",
-          "note": "cliqueCheckCostEdges = 3|E|+2log₂k、缺失边 2|E^C|，反射为其二倍；仅算术关系，不含检测或反射线路。"
+          "file": "Qatlib/Papers/TopoAdvantage22/MainResults/SimplicialCore/SimplicialBoundary.lean",
+          "fqn": "Qatlib.Papers.TopoAdvantage22.MainResults.SimplicialCore.SimplicialComplex.proposition11_sparsity"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/TopoAdvantage22/MainResults/Complexity/EstimationComplexity.lean",
-          "fqn": "Qatlib.Papers.TopoAdvantage22.MainResults.Complexity.lemma4_amplitude_estimation",
-          "note": "只断言 N=π/ε√(1+α²) 存在且非负；无算法、U/U† 调用、误差 ε 与失败概率 δ 的保证。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/TopoAdvantage22/MainResults/Complexity/EstimationComplexity.lean",
-          "fqn": "Qatlib.Papers.TopoAdvantage22.MainResults.Complexity.lemma5_block_encoding",
-          "note": "6|E|+2log₂k+5n+11log₂n 与缺失边 4|E^C|+5n+11log₂n 皆为 rfl；λ 记为精确 n 而非近似，O(1) 常数未记录。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/TopoAdvantage22/MainResults/Complexity/EstimationComplexity.lean",
-          "fqn": "Qatlib.Papers.TopoAdvantage22.MainResults.Complexity.lemma6_eigenvalue_filtering",
-          "note": "只证 filterCalls n λmin ε = (n/λmin)ln(2/ε) 非负；Chebyshev 宽度与 ℓ 推导未形式化。"
+          "file": "Qatlib/Papers/TopoAdvantage22/MainResults/Spectral/JoinLaplacian.lean",
+          "fqn": "Qatlib.Papers.TopoAdvantage22.MainResults.Spectral.lemma8_join_laplacian"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/TopoAdvantage22/MainResults/ChebyshevKernelFilter.lean",
-          "fqn": "Qatlib.Papers.TopoAdvantage22.MainResults.exists_even_filter_degree",
-          "note": "存在偶数阶 2d < log(2/ε)/g+2 且核值 ≤ ε，对应 Eq. (43)–(44) 的次数界；未转成调用计数。"
+          "fqn": "Qatlib.Papers.TopoAdvantage22.MainResults.exists_uniform_kernel_filter"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TopoData14/MainResults/SourceHodgeLaplacian.lean",
+          "fqn": "Qatlib.Papers.TopoData14.MainResults.hodge_betti_eq_kernel_add_kernel_sub",
+          "note": "仅为有限维复链复形的核维恒等式，需把本文上下边界接到复合为零的假设。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TopoData14/MainResults/SourceDiracOperator.lean",
+          "fqn": "Qatlib.Papers.TopoData14.MainResults.gradedDirac3_mul_self",
+          "note": "任意相邻矩阵 p,q 满足 pq=0 时给出式(7)的三块平方。"
+        }
+      ],
+      "rank": "C",
+      "target": "证明有向边界、Betti 核维、join 谱与各图族的 Betti 数和谱隙，证明 qubiterate 滤波误差及 PIMC 方差前提。"
+    },
+    "resource": {
+      "boundary": "仅靠同时给出抑制误差与偶数次数界的滤波定理越过 D。2d < log(2/ε)/g+2 是式(45)调用预算的前置，未证明每阶一次受控调用。现有费用函数使用向下取整的 Nat.log2 并将 n(log n)² 项写作 n·log2 n，不能支持原文 Toffoli 数。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TopoAdvantage22/MainResults/ChebyshevKernelFilter.lean",
+          "fqn": "Qatlib.Papers.TopoAdvantage22.MainResults.exists_even_filter_degree"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TopoAdvantage22/MainResults/ChebyshevKernelFilter.lean",
+          "fqn": "Qatlib.Papers.TopoAdvantage22.MainResults.exists_uniform_kernel_filter"
         }
       ],
       "rank": "C-",
-      "target": "按原文计费单位核验 Toffoli 与调用计数：Lemma 2 的 (nseed+1)[(n/2)(nseed+2)+⌈log n⌉]（Eq. 15）与 (k+2)n+k(4⌈log n⌉−1)+⌈log k⌉（Eq. 18、Eq. 19）及成功率 Eq. (14)(17)；Lemma 3 的 3|E|+2log k 或 2|E^C|，反射 6|E|+2log k 或 4|E^C|；Lemma 4 的 N=(π/ε)√(1+α²)=(1/2ε)ln(1/δ)+O(ε^{-1}ln ln(1/δ))；Lemma 5 的 6|E|+2log k+5n+11log n+O(1) 或 4|E^C|+5n+11log n+O(1)，λ≈n；Lemma 6 的 (n/λmin)ln(2/ε) 次 block-encoding 调用；Lemma 1 的 Eq. (12)–(13) 逐项求和；以及 §V 端到端「数百亿 Toffoli」量级。"
+      "target": "在两种数据库约定下分别核验 Dicke、团检查、块编码与反射的 Toffoli 用量、滤波调用数、振幅估计重复和端到端预算。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -1175,6 +1145,42 @@
       "claims": [],
       "fqn": "Qatlib.Papers.TopoAdvantage22.MainResults.zero_spectral_projector_fixes_iff",
       "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c054"
+      ],
+      "fqn": "Qatlib.Papers.TopoData14.MainResults.hodge_betti_eq_kernel_add_kernel_sub",
+      "note": "仅为有限维复链复形的核维恒等式，需把本文上下边界接到复合为零的假设。"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.SimplicialOps.Membership.clique_member_iff",
+      "note": "团判定的逻辑语义，不选定边或补边数据库的门分解。"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.SimplicialOps.Membership.clique_oracle_involutive",
+      "note": "保留顶点集合并对答案位异或团标志。"
+    },
+    {
+      "claims": [
+        "c005",
+        "c027"
+      ],
+      "fqn": "Qatlib.Concepts.SimplicialOps.BoundaryOracle.boundary_block_encoding",
+      "note": "给定合法面谓词、线序及 clean 顶点，单个相邻层的精确块编码。"
+    },
+    {
+      "claims": [
+        "c054"
+      ],
+      "fqn": "Qatlib.Papers.TopoData14.MainResults.gradedDirac3_mul_self",
+      "note": "任意相邻矩阵 p,q 满足 pq=0 时给出式(7)的三块平方。"
     }
   ],
   "title": "Analyzing Prospects for Quantum Advantage in Topological Data Analysis",

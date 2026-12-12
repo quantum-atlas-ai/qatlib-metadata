@@ -263,41 +263,96 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Lean 侧没有把反射次数或成本与 |Ω|、n、δ 联系起来的渐近定理：theorem41_partition_function_estimation 的成本界以 (Real.log (1/δ))^(k:ℝ)（k : ℕ 自由）承载 δ 依赖，且可被 cost ≡ 0 的见证满足，其余 Õ 式只作为 ExpectedCostLe 的 scale 实参出现。唯一精确的两个数学前置是 Lemma A.6 的精确期望与 Corollary A.2 的常数界，二者都不是渐近陈述。",
-      "rank": "D",
-      "target": "原文关于 |Ω|、n、ε、δ、t、ℓ 的 Õ 复杂度：Theorem 4.1 给出 Õ((log^{3/4}|Ω|·log^{3/4}n)/ε + √(log|Ω|)·log^{3/2}n)/√δ 个量子行走步；子程序阶为 Theorem 2.2 O(t log(t/ε))、Theorem 2.4 O(t log log(t) log(t/ε))、Prop 3.1 Õ(t log²(1/ε))、Prop 3.2 O(log n·log(log n/η))、Theorem 3.3 Õ(B²ℓ^{3/2}/ε + Bℓ log n)。方向均为上界，模型为量子行走步/反射次数的期望口径。"
+      "boundary": "已证给定停止律且 0<p<1 时 E[T]=1+1/(2p)。对原文相邻态重叠 p≥1/B，这给出了单份退火随 B 增长的关键项，p.13 将其用于 K 份的 O(KB) 步骤。仅此项达到 C-。未证实际测量律、各轮开销相加或反射到 1/√δ 行走步的换算。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SublinearPart22/MainResults/Annealing.lean",
+          "fqn": "Qatlib.Papers.SublinearPart22.MainResults.lemmaA6_expected_reflections",
+          "note": "A.6 对 Thm 3.3 的直接输入，仅在给定停止律下。"
+        }
+      ],
+      "rank": "C-",
+      "target": "证明乘积估计的期望反射数 Õ(B²ℓ^{3/2}/ε+Bℓ log n)，以及配分函数估计的期望步数 Õ(((log|Ω| log n)^{3/4}/ε+√(log|Ω|)(log n)^{3/2})/√δ)，兼顾相位、振幅和均值子程序。"
     },
     "circuit": {
-      "boundary": "Lean 侧没有门、线路、寄存器或量子行走模型：RandomizedRun 只有测度空间上的 out / cost / cost2 字段，与原文电路无链接；已证内容只到 qpeOutcomeProb 概率公式层及其与 bhmt11OutcomeMass 的桥，没有制备该分布的线路，也没有任何 Algorithm 的寄存器过程。",
-      "rank": "D",
-      "target": "原文 Algorithm 1–9 的寄存器级过程：精确相位估计叠加相移、低方差相位估计、无损硬币翻转、无损振幅估计、均值/中位数估计、乘积估计、放大 uncomputation、退火与短时振幅估计，以及 §4 的量子行走算子；目标是这些过程的门级语义及其误差保证。"
-    },
-    "math": {
-      "boundary": "实质成立且非退化只有 corollaryA2_qpe_probability_bounds 与 lemmaA6_expected_reflections：前者用实数分析给出 qpeOutcomeProb 的双侧常数界并经 qpeOutcomeProb_eq_outcomeMass_of_pos 与冻结 BHMT Theorem 11 对齐，后者在固定终止律下给出精确期望。其余估计定理写成 ∃ r : RandomizedRun 形式，可由 Ω = Unit、Dirac 测度、out ≡ (答案, true)、cost ≡ 0 的退化见证满足，未形式化原文的偏差/方差律；Theorem 4.1 还把 1/√δ 换成 (log(1/δ))^k（k : ℕ 任意，含 k = 0），并以常数 Zinf 取代 Z(∞)。",
+      "boundary": "对给定相位寄存器，已证实际逆 Fourier 矩阵输出的模平方等于 qpeOutcomeProb，且接至 Algorithm 1 使用的近远格点概率界。这一读出子过程支持 C-。缺由受控 U 幂产生相位态、平移和相干反算、特征态复原、后续量子行走组合。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.SublinearPart22.MainResults.corollaryA2_qpe_probability_bounds"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SublinearPart22/MainResults/QpeLaw.lean",
+          "fqn": "Qatlib.Papers.SublinearPart22.MainResults.qpeOutcomeProb_eq_outcomeMass",
+          "note": "全部格点的逆 QFT 读出概率桥。"
         },
         {
-          "fqn": "Qatlib.Papers.SublinearPart22.MainResults.lemmaA6_expected_reflections"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/AmplitudeCore/PhaseEstimation/Theorem11Quan.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PhaseEstimation.bhmt_phase_estimation_theorem11_amplitude",
+          "note": "bhmt11QFT 的共轭转置作用在 bhmt11PhaseState 上。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SublinearPart22/MainResults/QpeLaw.lean",
+          "fqn": "Qatlib.Papers.SublinearPart22.MainResults.corollaryA2_qpe_law_bounds",
+          "note": "相位输入的近远点判别。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SublinearPart22/MainResults/QpeLaw.lean",
+          "fqn": "Qatlib.Papers.SublinearPart22.MainResults.qpeProbabilityLaw_real",
+          "note": "把概率律实值接回 qpeOutcomeProb。"
         }
       ],
       "rank": "C-",
-      "target": "原文的数学目标：Theorem 2.2 低方差相位估计（|E[θ̃]-θ| ≤ ε，Var ≤ 1/t² + ε，复原概率 ≥ 1-ε）、Prop 2.3（E[b] = ‖Π|ψ⟩‖²）、Theorem 2.4（偏差 ≤ ε，Var ≤ 91p/t² + ε）、Prop 3.1（偏差 ≤ εσ̃，Var ≤ (σ̃/t)²）、Prop 3.2（|μ-m̃| ≤ 17σ 以概率 ≥ 1-η）、Theorem 3.3（乘性误差 ≤ ε 以概率 ≥ 2/3）、Theorem 4.1（|Z̃-Z| ≤ εZ 以概率 ≥ 2/3）、Corollary A.2（p(i) ≥ 0.22 / ≤ 0.11 双侧界）、Lemma A.6（E[T] = 1 + 1/(2p)）、Lemma B.1（精确律与 1-η 成功）、Prop B.2（|p̃-p| < √(p(1-p))/t + 1/t²）。"
+      "target": "相位估计的受控演化、逆 Fourier 读出与状态复原，以及低偏差相位、无损振幅、乘积和配分函数估计过程的组合。"
     },
-    "resource": {
-      "boundary": "唯一非平凡的精确计数是 lemmaA6_expected_reflections（E[T] = 1 + 1/(2p)），它正是原文 §3.2 与 §4 拼接反射次数时调用的前置。定理级计数全部由零成本退化见证满足，不构成计数证明；theorem33 的拷贝界写成 ExpectedCostLe r C (B*1)，单位与原文 copies 对齐但被 0 成本满足；RandomizedRun 只提供期望口径接口（cost/cost2 与 ExpectedCostLe/ExpectedCost2Le），没有最坏情形，也没有把单位绑定到具体操作。",
+    "math": {
+      "boundary": "QPE 质量在所有格点与逆 Fourier 测量一致且归一。在 t≥8 时，近点概率 ≥0.22、远点概率 ≤0.11。退火给出假定停止律下的期望。这些局部结论支持 C-。尚缺实际算法产生这些分布、复原、偏差和方差分析，以及从 H 确定 Z(∞) 的正确性。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.SublinearPart22.MainResults.lemmaA6_expected_reflections"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SublinearPart22/MainResults/QpeLaw.lean",
+          "fqn": "Qatlib.Papers.SublinearPart22.MainResults.qpeOutcomeProb_eq_outcomeMass",
+          "note": "覆盖零距离在内的全格点等式。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SublinearPart22/MainResults/QpeLaw.lean",
+          "fqn": "Qatlib.Papers.SublinearPart22.MainResults.qpeOutcomeProb_sum_eq_one",
+          "note": "t>0 时归一。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SublinearPart22/MainResults/QpeLaw.lean",
+          "fqn": "Qatlib.Papers.SublinearPart22.MainResults.corollaryA2_qpe_law_bounds",
+          "note": "Cor. A.2 两个常数界已在概率律上证明。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SublinearPart22/MainResults/Annealing.lean",
+          "fqn": "Qatlib.Papers.SublinearPart22.MainResults.lemmaA6_expected_reflections",
+          "note": "0<p<1 且给定停止分布。"
         }
       ],
       "rank": "C-",
-      "target": "原文以反射次数、controlled-U 调用、拷贝数与量子行走步计的期望成本：Theorem 2.2 O(t log(t/ε)) 次 controlled-U；Prop 2.3 O(1) 次反射；Theorem 2.4 O(t log log(t) log(t/ε))；Prop 3.1 Õ(t log²(1/ε))；Prop 3.2 O(log n·log(log n/η))；Theorem 3.3 O(B) 拷贝 + Õ(B²ℓ^{3/2}/ε + Bℓ log n) 次反射；Theorem 4.1 量子行走步；Lemma A.6 期望反射数 1 + 1/(2|⟨ψ|φ⟩|²)；Prop B.2 O(t log(1/η))。"
+      "target": "低偏差、低方差与非破坏性保证，均值和乘积估计，以及以至少 2/3 成功概率近似 Z(∞) 的乘性误差。"
+    },
+    "resource": {
+      "boundary": "在给定停止律下计算 Algorithm 7 的期望轮数 1+1/(2p)，0<p<1。仅凭该轮数结果到 C-。每轮含两次投影，未从具体反射实现导出调用数，未把 K 份退火、反射、受控 U 和量子行走步统一计费。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SublinearPart22/MainResults/Annealing.lean",
+          "fqn": "Qatlib.Papers.SublinearPart22.MainResults.lemmaA6_expected_reflections",
+          "note": "A.6 证明中 T 指迭代轮数。无投影到反射调用的转换。"
+        }
+      ],
+      "rank": "C-",
+      "target": "按受控 U 调用、反射、初始副本与行走步分别计费。乘积估计用 O(B) 个初始副本，配分函数按期望行走步数计。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

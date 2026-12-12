@@ -23,6 +23,7 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "circuit",
         "resource"
       ],
@@ -50,6 +51,7 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c005",
@@ -84,6 +86,7 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c009",
@@ -93,7 +96,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "source_construction 证明每个叶子的 measurements=Nat.clog 2(r+1)，complete_case_program 证明完备情形 Nat.clog 2 r；independent_rms_bound 证明 N≥Var/ε²。这里的 depth 是自适应测量轮数，不是基本门深度；未证 r≤d² ⇒ Nat.clog 2 r≤2 Nat.clog 2 d 的 d-依赖推论；也未给 joint unitary 的基本门综合深度。 待接真实 CPTP 树深、实际方差界和实例代入。",
+      "boundary": "已证基于内禀秩的自适应测量轮数、完备情形省略补全分支的轮数及 M>0、ε>0 且 M≥Var(Y)/ε² 时的 RMS 保证。尚缺 Fig. 3(b) 特定光子损失逆的 r=d 及维数推论。这里按联合酉与测量轮次计深度。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -112,10 +115,16 @@
           "file": "Qatlib/Papers/HermitianMap26/Construction/Variance.lean",
           "fqn": "Qatlib.Papers.HermitianMap26.Construction.SignedKraus.independent_rms_bound",
           "note": "M≥Var(Y)/ε² ⇒ sqrt(Var(mean))≤ε；样本精度随 ε 的缩放。"
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/HermitianMap26/Construction/CanonicalCompilation.lean",
+          "fqn": "Qatlib.Papers.HermitianMap26.Construction.intrinsic_rank_compilation",
+          "note": "直接把编译程序每叶的轮数写为内禀 Choi 秩加一的二进制向上取整对数。"
         }
       ],
       "rank": "B+",
-      "target": "binary-tree 线路深度：一般 CPTP 秩 r 用 ⌈log2 r⌉ 层；HPTP 编译后 r+1 分支用至多 ⌈log2(r+1)⌉ 轮；最坏 r=d² 给 ⌈2log2 d⌉；采样精度：N 次独立 run 的均值 RMS 误差 ≤ ε 当 N≥Var(Y)/ε²。"
+      "target": "按内禀秩 r 核对 HPTP 编译深度 ⌈log₂(r+1)⌉、完备 r 分支时的 ⌈log₂r⌉，按 RMS 精度核对独立运行数，并核对 Fig. 3(b) 的光子损失实例随维数的分支规模。"
     },
     "circuit": {
       "boundary": "在原文 Fig. 1(b)–(e) 的联合酉模型中，单节点的二元投影测量相继记录结果，并将同一个辅助位复位为零。固定物理二叉树覆盖全部叶，保持原程序的测量记录和未归一分支；固定的一组物理树覆盖任意多阶段历史，在同一数据和辅助寄存器上顺次执行。原有定理完成最后一次读出后，按各阶段已记录的 Kraus 标号乘权求期望。",
@@ -185,7 +194,7 @@
       "target": "核验 Fig.1(b)–(e) 的数据与单辅助量子位联合酉、投影测量、复位、分支与最终加权读出。"
     },
     "math": {
-      "boundary": "canonical signed Kraus 分解、action、normalization/completion、CPTP、trace post-processing、单次方差、iid 1/N、RMS 样本预算、连续映射一次后处理、逆噪声期望恢复均已证。Haar 平均 Eq.(7) 只证到 qubit 纯态二阶矩与一般 d 的 PureEntrySecondMoment 命题定义；完整双 Haar 组合未闭合。正文孤立 r+1 的精确措辞不是普遍真（identity channel 的 completion 为零），Lean 证的是 ≤r+1 与完备情形 C=0。光子损失 r=d 依赖缺失的 Supplementary。 待接实际分支 Kraus、测量加权、方差及源例。",
+      "boundary": "已证任意正维 HPTP 映射的规范带符号 Kraus 分解、单个 CPTP 编译、实际加权读出、单次及独立均值方差、连续映射和逆噪声期望恢复。式 (7) 已有一般共轭迹平均及二能级纯态二阶矩，还缺一般维度的双 Haar 平均和实例推导。补全算子可为零，分支数只保证至多 r+1。Fig. 3 光子损失逆的秩与模型需补充材料核实。",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -252,7 +261,7 @@
       "target": "对任意 d≥1、复线性 HPTP 映射 N，以未归一 Choi Λ=d(id⊗N)(|Φ⟩⟨Φ|)、r=rank Λ、非零谱对 (λ_i,v_i) 构造 α_i=sign λ_i、K_i=unvec(√|λ_i| v_i)，证明 N(X)=∑α_i K_i X K_i†、∑α_i K_i†K_i=I，并构造至多 r+1 分支的单个 CPTP instrument 与经典加权后处理；进一步证明单次方差、iid 均值、Haar 平均 Eq.(7)、连续映射与逆噪声应用。"
     },
     "resource": {
-      "boundary": "source_construction 给出 Fin(r+1) 编译族、SingleQubit 与每叶 Nat.clog 2(r+1)；complete_case_program 给出 Nat.clog 2 r；independent_rms_bound 给出样本预算；completion_trivial_of_scaled 给出 S=γI 时补全为零。缺口：未证一般情形最小 Kraus 秩恰为 r+1（只证 ≤r+1；identity channel 显示正文精确 r+1 措辞不普遍真），未给基本门 T-count/物理量子位；sample 是经典 shot 数，非量子查询。 待接真实测量树、辅助位和带符号采样账。",
+      "boundary": "一般编译给出至多 r+1 个分支及 ⌈log₂(r+1)⌉ 轮。S=γI 时可用 r 个分支和 ⌈log₂r⌉ 轮。物理树给出单辅助位测量、复位与连续复用，实际独立读出满足 M>0、ε>0 且 M≥Var(Y)/ε² 的充分预算。完备族的最小秩等式仍需线性独立性论证，Fig. 3 的光子损失模型及秩标度未核实。不要求一般情形最小秩恒等于 r+1。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -277,14 +286,26 @@
           "file": "Qatlib/Papers/HermitianMap26/Construction/Variance.lean",
           "fqn": "Qatlib.Papers.HermitianMap26.Construction.SignedKraus.independent_rms_bound",
           "note": "N≥Var(Y)/ε² ⇒ RMS≤ε；样本预算。"
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/HermitianMap26/Construction/CanonicalCompilation.lean",
+          "fqn": "Qatlib.Papers.HermitianMap26.Construction.intrinsic_rank_compilation",
+          "note": "以目标映射 Choi 秩计编译族及测量轮数。"
+        },
+        {
+          "coverage": "equivalent",
+          "file": "Qatlib/Papers/HermitianMap26/Construction/ReusedQubit.lean",
+          "fqn": "Qatlib.Papers.HermitianMap26.Construction.reusable_physical_history",
+          "note": "固定物理树在同一辅助量子位上实现各阶段历史并复位。"
         }
       ],
-      "rank": "A-",
-      "target": "Kraus 秩：一般 HPTP 至多 r+1，完备情形恰 r；ancilla：一个 two-level qubit，反复测量/复位/复用；深度：至多 ⌈log2(r+1)⌉ 轮（完备情形 ⌈log2 r⌉）；采样：N 次 run，N≥Var(Y)/ε² 达到 RMS≤ε。"
+      "rank": "B",
+      "target": "按内禀 Choi 秩 r 计算至多 r+1 个 Kraus 分支、完备情形的 r 个分支与秩、单个辅助量子位的复用、二叉树测量轮数及达到 RMS 误差 ε 的独立运行数。另核 Fig. 3(b) 光子损失逆的 r=d 与至多 d+1 个分支。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [

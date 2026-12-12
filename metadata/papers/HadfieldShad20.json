@@ -95,41 +95,51 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The asymptotic statement is a prose consequence of the variance identities; no standalone asymptotic theorem is present in the frozen declarations.",
+      "boundary": "有限独立均值有 Var/(Lε²) 的 Chebyshev 界，均匀随机轴、有理 Pauli 系数时有可直接代入的能量失败界。尚未对一般局域偏置能量记录证明无偏和方差并闭合预算，也缺分组及运行时间推导。Remark 1 的 4ᵏ 界归于所引文献。",
       "covered_by": [
         {
           "coverage": "restricted",
-          "fqn": "Qatlib.Papers.HadfieldShad20.MainResults.ConditionalGroups.importance_group_variance",
-          "note": "Variance decomposition that determines the shot budget."
+          "file": "Qatlib/Concepts/ShadowModels/ShadowVariance/SparsePauliCovariance.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowVariance.sparse_pauli_many_energies_same_record_accuracy",
+          "note": "均匀轴下共享 L 条记录，失败概率由兼容项之和除以 Lε² 控制。"
         },
         {
-          "coverage": "restricted",
-          "fqn": "Qatlib.Papers.HadfieldShad20.MainResults.ConditionalGroups.group_variance",
-          "note": "Conditional variance split underlying grouped shot counts."
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/MonteCarloMean/FinDistBounds/Estimator.lean",
+          "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.FinDist.chebyshev_avg",
+          "note": "任意有限分布的独立均值偏离自身期望的概率上界，需另证期望等于目标能量。"
         }
       ],
-      "rank": "B-",
-      "target": "Fixed-confidence sample budget S=O(Var(ν) ε^{-2}) and the state-independent 4^k operator-norm variance bound for uniform shadows."
+      "rank": "C",
+      "target": "固定置信度下估计能量所需的 S=O(Var(ν⁽ˢ⁾)/ε²) 个独立样本，以及文中讨论的 LDF 分组规模和运行时间。"
     },
     "circuit": {
-      "boundary": "The frozen declarations encode measurement distributions and Born probabilities, not a gate-level circuit construction.",
+      "boundary": "固定轴串的任意 n 位局域程序有叶算子、2n 次局域门和 n 次测量，均匀选轴有 Born 记录律。单比特新副本的逐轴程序也有投影语义。仍需给一般 β 的独立轴采样和完整输出串建立联合律，并接到能量评分与比较流程。",
       "covered_by": [
         {
-          "coverage": "partial_support",
-          "fqn": "Qatlib.Papers.HadfieldShad20.MainResults.SupportBoundary.missing_axis_mean",
-          "note": "Product-basis measurement with vanishing Z-axis probability."
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+          "note": "对任意给定轴串证明程序良构、叶双射、叶算子和执行计数。"
         },
         {
-          "coverage": "partial_support",
-          "fqn": "Qatlib.Papers.HadfieldShad20.MainResults.GroupedExamples.actual_born_law",
-          "note": "Concrete Born law of the grouped measurement model."
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law",
+          "note": "每条测量记录的概率等于条件叶的 Born 权乘 3⁻ⁿ。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/MbqcFlow/FlowDecision/BiasedPauliShadowConsumers.lean",
+          "fqn": "Qatlib.Concepts.MbqcFlow.FlowDecision.biased_pauli_fresh_records_are_ensemble_leaves",
+          "note": "单比特新副本上的逐轴投影与测量程序对应。"
         }
       ],
-      "rank": "B",
-      "target": "Product-basis measurement with per-qubit Pauli randomization appended to state preparation, adding no two-qubit circuit depth."
+      "rank": "C",
+      "target": "核验逐比特抽取 Pauli 轴、局域旋转与测量、保留全串输出的过程，特别是附加操作无需双比特门。"
     },
     "math": {
-      "boundary": "General n-qubit moment and optimisation statements are formalized only through localized identities and concrete examples; five recorded errata mark the support, grouped-variance, diagonal-bound and synchronous-update boundaries.",
+      "boundary": "已证明轴概率均正时的单比特 Z 矩、均匀轴下有理系数 Pauli 和的均值与方差，以及随机分组时包含条件均值波动的方差分解。缺一般多比特非均匀乘积分布的矩公式、一般参考态代价及优化证明。零支撑、重复迹、组间波动、代价最小点和同步更新的反例限定适用范围。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -155,36 +165,63 @@
           "coverage": "restricted",
           "fqn": "Qatlib.Papers.HadfieldShad20.MainResults.SupportBoundary.missing_axis_mean",
           "note": "Zero-probability active axis breaks first-moment recovery."
-        }
-      ],
-      "rank": "B",
-      "target": "Unbiased locally biased shadow estimator, its second moment and variance decomposition, and the convex diagonal cost with closed-form update."
-    },
-    "resource": {
-      "boundary": "Numerical benchmarks and runtime comparisons are reported heuristically; formal declarations cover only variance and cost identities.",
-      "covered_by": [
-        {
-          "coverage": "partial_support",
-          "fqn": "Qatlib.Papers.HadfieldShad20.MainResults.DiagonalCost.diagonal_lower",
-          "note": "Cost lower bound relevant to the measurement budget."
-        },
-        {
-          "coverage": "partial_support",
-          "fqn": "Qatlib.Papers.HadfieldShad20.MainResults.DiagonalCost.distinct_minimizers",
-          "note": "Per-Pauli versus full-objective minimizer discrepancy affecting cost comparison."
         },
         {
           "coverage": "restricted",
-          "fqn": "Qatlib.Papers.HadfieldShad20.MainResults.ConditionalGroups.group_variance",
-          "note": "Variance decomposition controlling sample count."
+          "file": "Qatlib/Concepts/MbqcFlow/FlowDecision/BiasedPauliShadowConsumers.lean",
+          "fqn": "Qatlib.Concepts.MbqcFlow.FlowDecision.biased_pauli_z_moments",
+          "note": "正支撑单比特，Z 分数的均值为 tr(Zρ) 的实部，二阶矩为 1/β(Z)。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowVariance/SparsePauliCovariance.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowVariance.sparse_pauli_exact_energy_variance_and_bound",
+          "note": "任意 n、均匀轴、有理 Pauli 系数下，证明能量无偏和兼容字的精确方差。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/HadfieldShad20/MainResults/ConditionalGroups.lean",
+          "fqn": "Qatlib.Papers.HadfieldShad20.MainResults.ConditionalGroups.importance_group_variance",
+          "note": "分组概率正时，给出重要性加权分组估计量的组内和组间方差。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/HadfieldShad20/MainResults/DiagonalCost.lean",
+          "fqn": "Qatlib.Papers.HadfieldShad20.MainResults.DiagonalCost.distinct_minimizers",
+          "note": "同一均值下，对角最优分布未使二阶矩最小。"
         }
       ],
-      "rank": "B-",
-      "target": "Measurement-shot and variance costs of LBCS versus l1 sampling, LDF grouping and uniform classical shadows on molecular Hamiltonians."
+      "rank": "C",
+      "target": "核对局域偏置影子的一阶、二阶矩与方差，参考态代价、对角凸化和迭代更新，以及附录中的比较估计量。"
+    },
+    "resource": {
+      "boundary": "均匀轴下 K 组各 L 个新副本的联合 Born 权与 2nKL 个局域门、nKL 次测量已证，并有均匀能量估计的精度界。随机分组方差已分解。尚无一般 β、指定分子和比较方法在同一精度下的样本用量证明。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_fresh_born_and_cost",
+          "note": "均匀轴下 K×L 条新记录的乘积权、局域门和测量计数。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowVariance/SparsePauliCovariance.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowVariance.sparse_pauli_many_energies_same_record_accuracy",
+          "note": "均匀轴的 L 次独立记录给出能量误差概率。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/HadfieldShad20/MainResults/ConditionalGroups.lean",
+          "fqn": "Qatlib.Papers.HadfieldShad20.MainResults.ConditionalGroups.importance_group_variance",
+          "note": "正组概率下的单条随机分组记录方差，尚非样本总数。"
+        }
+      ],
+      "rank": "C",
+      "target": "区分新制备次数、局域测量次数和单次方差，核验给定精度与置信度的样本预算及文中各方法的比较。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -577,6 +614,57 @@
         "c002"
       ],
       "fqn": "Qatlib.Papers.HadfieldShad20.MainResults.SupportBoundary.missing_axis_mean"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.MbqcFlow.FlowDecision.biased_pauli_z_moments",
+      "note": "单比特 Z、三轴严格正概率下的 Lemma 1 特例。"
+    },
+    {
+      "claims": [
+        "c002",
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowVariance.sparse_pauli_exact_energy_variance_and_bound",
+      "note": "均匀乘积分布和有理系数下的无偏性与方差，按单次全局迹计。"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowVariance.sparse_pauli_many_energies_same_record_accuracy",
+      "note": "均匀轴下有理 Pauli 能量在 L 次独立记录中的误差概率界。"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+      "note": "给定轴串的局域测量和全比特读出，尚未抽取非均匀轴。"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_born_record_law",
+      "note": "Algorithm 1 均匀选轴的 Born 记录概率。"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.MbqcFlow.FlowDecision.biased_pauli_fresh_records_are_ensemble_leaves",
+      "note": "给定轴序列的一比特新副本测量叶。"
+    },
+    {
+      "claims": [
+        "c001",
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_fresh_born_and_cost",
+      "note": "均匀轴、独立新副本的记录乘积和实际门、测量计数。"
     }
   ],
   "title": "Measurements of Quantum Hamiltonians with Locally-Biased Classical Shadows",

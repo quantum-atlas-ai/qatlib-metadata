@@ -7,7 +7,8 @@
   "claims": [
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c001",
       "locator": "Author manuscript p. 2, Section 2.1, Algorithm 1 step 4 and product display after Lemma 1 (published p. 516)",
@@ -78,32 +79,71 @@
       "id": "c008",
       "locator": "Author manuscript p. 7, Lemma 3",
       "statement": "For the robustness class and its Fourier-sampling distribution, the probability that a Fourier outcome is divisible by a prime divisor of the period is strictly below the stated bound 1−1/(8d(n)²)."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c009",
+      "kind": "algorithm",
+      "locator": "Author manuscript pp. 2–3, §2.1, Algorithm 1, steps 1–5 and Theorem 1",
+      "statement": "The algorithm uses Fourier transforms over powers of two for the s-register and the q-register, with repetition into indices j+ip between them, then rounds the frequency into two registers and measures the residual. It uses the fast binary transform as a subroutine to achieve the stated overall running time."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No associated declaration establishes these scaling or complexity bounds.",
-      "rank": "D",
-      "target": "The asymptotic time bounds of Theorems 1–3 and Fourier-sampling approximation scaling."
-    },
-    "circuit": {
-      "boundary": "Only the signed arithmetic frequency decoding relation before modular identification is covered, including its missing separation condition. No quantum transform, circuit, measurement or full procedure is certified.",
+      "boundary": "对算法 1 使用的二幂阶子变换，w 位程序的门数至多 w+w(b+1)+⌊w/2⌋，算子误差至多 πw/2^(b+1)。这是选择截断深度的量化前置。未将 s、q、重复、舍入和测量合成为任意 p 的时间界，也未证明周期查找界。",
       "covered_by": [
         {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.approxLocalQFT_operator_error",
+          "note": "对同一截断程序控制算子误差。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.approxLocalQFT_actual_filter_and_cost",
+          "note": "逐行保留受控相位的门数界。"
+        }
+      ],
+      "rank": "C",
+      "target": "定理 1 的 O(n log(n/ε)+log²(1/ε)) 时间、采样精度开销及定理 2–3 的周期查找时间界。"
+    },
+    "circuit": {
+      "boundary": "位串重标号后已有第 1、3 步所需的二幂阶门序列、伴随及近似误差。第 4 步仅有分离中心或整数间距下的唯一性及重叠反例。尚缺重复编码、一般 p 下可逆解码、测量和周期恢复。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_positive_matrix"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.approxLocalQFT_operator_error"
+        },
+        {
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/CyclicQFT00/FrequencyBins/RoundedCenters.lean",
           "fqn": "Qatlib.Papers.CyclicQFT00.integer_grid_unique"
         },
         {
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/CyclicQFT00/FrequencyBins/RoundedCenters.lean",
           "fqn": "Qatlib.Papers.CyclicQFT00.offset_eq_of_separated_centres"
         },
         {
+          "coverage": "partial_support",
           "file": "Qatlib/Papers/CyclicQFT00/FrequencyBins/RoundedCenters.lean",
-          "fqn": "Qatlib.Papers.CyclicQFT00.rounded_windows_overlap"
+          "fqn": "Qatlib.Papers.CyclicQFT00.rounded_windows_overlap",
+          "note": "窗口重叠反例指明限制，不证明解码成功。"
         }
       ],
-      "rank": "C-",
-      "target": "Approximate Fourier transform and subsequent Fourier sampling and period-finding procedures."
+      "rank": "C",
+      "target": "算法 1 的两次二幂阶 Fourier 变换、重复编码、舍入分寄存器与测量，及后续 Fourier 采样和周期查找。"
     },
     "math": {
       "boundary": "Three actual declarations establish arithmetic uniqueness under separated centres or integer spacing and a nonintegral centre overlap counterexample. The Fourier approximation, distribution estimates and period-finding theorems are not formalized here.",
@@ -125,13 +165,27 @@
       "target": "Approximate Fourier transformation, sampling distribution bounds and robust period-finding correctness/lower bound."
     },
     "resource": {
-      "boundary": "No associated declaration certifies these resource counts.",
-      "rank": "D",
-      "target": "Time and transform-size requirements for the approximation and sampling algorithms, with period-finding resource bounds."
+      "boundary": "当 s 或 q 为 2ʷ 时，截断 Fourier 程序含 w 个 Hadamard 门、∑ᵢ min(w−1−i,b+1) 个受控相位门和 ⌊w/2⌋ 个交换门。未计一般模数的填充、舍入、测量、重复及周期验证开销。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.approxLocalQFT_actual_filter_and_cost",
+          "note": "计费单位为局部 Fourier 门，未展开为容错基本门。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.approxLocalQFT_operator_error",
+          "note": "同一程序的精度界。"
+        }
+      ],
+      "rank": "C",
+      "target": "核算算法 1 的变换规模、辅助位与操作量，及两个采样推论和周期恢复的重复及查询开销。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1109/SFCS.2000.892139",
@@ -201,6 +255,27 @@
         "c001"
       ],
       "fqn": "Qatlib.Papers.CyclicQFT00.rounded_windows_overlap"
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_positive_matrix",
+      "note": "Exact power-of-two Fourier block after register relabelling, before composition with the repetition and rounding maps."
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.approxLocalQFT_operator_error",
+      "note": "Operator error for the truncated binary Fourier steps, with no claim about the arbitrary-modulus output."
+    },
+    {
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.approxLocalQFT_actual_filter_and_cost",
+      "note": "Exact local gate count for a truncated binary Fourier subroutine used in steps 1 and 3."
     }
   ],
   "title": "An Improved Quantum Fourier Transform Algorithm and Applications",

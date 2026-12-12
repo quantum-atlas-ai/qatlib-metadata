@@ -280,23 +280,51 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No complexity asymptotics is formalized. The Lean development stops at the finite reduction and the scalar identity √d·√(n/d)=√n; the global upper bound, the success-probability analysis over length bands, and the reduction from unstructured search for the lower bound remain open.",
-      "rank": "D",
-      "target": "Theorem 5.1's bounded-error Õ(√n) upper bound and Proposition 5.2's Ω(√n) query lower bound for the longest square substring problem."
-    },
-    "circuit": {
-      "boundary": "The formal model provides only a local deterministic response to symbol queries and a restricted shift lemma. No coherent oracle implementation, working memory, or amplitude-amplification circuit is formalized, so direct circuit-level work has not started.",
-      "rank": "D",
-      "target": "Coherent symbol access, exact string matching, Grover-based periodic extension and amplitude amplification as used by the Õ(√n) longest-square algorithm."
-    },
-    "math": {
-      "boundary": "The finite reduction, the basic two-half equality structure and the in-window shift recovery are proved. The repeated-copy and periodic cases, coherent pattern matching, and the imported Ω(√n) unique-search lower bound are not formalized.",
+      "boundary": "The unchanged-input decision reduction holds for all even lengths and the bounded-error zero-versus-singleton lower bound is available for observed bit-query circuits. A length-output decoder preserving query depth still has to connect them. The upper bounds lack full algorithmic cost and success proofs.",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/NearString21/SquareReduction.lean",
           "fqn": "Qatlib.Papers.NearString21.SquareReduction.longestSquare_iff_no_mark",
-          "note": "Exact finite reduction; the quoted quantum search lower bound is not reproved."
+          "note": "For any d>0 and any binary word of length 2d with at most one mark, a full-length answer is equivalent to the zero input."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SearchStopping/KnownCount/ObservedDecisionLowerBound.lean",
+          "fqn": "Qatlib.Concepts.SearchStopping.KnownCount.observedDecisionLowerBound",
+          "note": "A well-formed observed bit-query circuit on a normalized state that accepts zero with probability ≤1/3 and every singleton with probability ≥2/3 satisfies n≤144q²."
+        }
+      ],
+      "rank": "C",
+      "target": "The Õ(n^(2/3)) common and repeated substring algorithms, n^(1/2+o(1)) extrema and Lyndon algorithms, and the Õ(√n) upper and Ω(√n) query lower bounds for longest squares."
+    },
+    "circuit": {
+      "boundary": "The binary case of the indexed XOR oracle is unitary, with its action proved on arbitrary workspace states. The source-level string encodings, matching routine, reversible data structures and amplified band search remain unconnected.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/QueryComplexity/AdversarySearch/WorkspaceQueryMagnitude.lean",
+          "fqn": "Qatlib.Concepts.QueryComplexity.AdversarySearch.applyGate_workspaceBitOracle_mk",
+          "note": "On an arbitrary state the address-controlled XOR changes just the target bit and preserves the workspace."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/QueryComplexity/AdversarySearch/WorkspaceQueryMagnitude.lean",
+          "fqn": "Qatlib.Concepts.QueryComplexity.AdversarySearch.workspaceBitOracle_unitary",
+          "note": "Unitarity for arbitrary binary input and finite workspace."
+        }
+      ],
+      "rank": "C",
+      "target": "Superposition access to string symbols and its composition with coherent matching, walk updates, search and amplification in Sections 3–5."
+    },
+    "math": {
+      "boundary": "The finite binary full-square reduction, span identity and unique-copy shift argument are proved. The periodic branches and full success proof, the anchor/data-structure invariants and the other extremal substring reductions remain open.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/NearString21/SquareReduction.lean",
+          "fqn": "Qatlib.Papers.NearString21.SquareReduction.longestSquare_iff_no_mark",
+          "note": "For any d>0 and any binary word of length 2d with at most one mark, a full-length answer is equivalent to the zero input."
         },
         {
           "coverage": "restricted",
@@ -309,25 +337,27 @@
           "file": "Qatlib/Papers/NearString21/SquareReduction.lean",
           "fqn": "Qatlib.Papers.NearString21.SquareReduction.unique_copy_recovers_shift",
           "note": "An in-window unique copy of the shifted first-half pattern fixes the shift as d."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/NearString21/SquareReduction.lean",
-          "fqn": "Qatlib.Papers.NearString21.SquareReduction.amplified_band_term",
-          "note": "Scalar factor check √d·√(n/d)=√n underlying the per-band cost product."
         }
       ],
       "rank": "C",
-      "target": "Longest square substring: the unique-mark reduction that an even-length binary string with at most one mark is a full-length square iff it is all zero, and the local unique-copy branch that recovers the true square shift in the upper-bound algorithm."
+      "target": "Correctness of anchor and walk methods for common and repeated substrings, extremal rotations and suffixes, Lyndon substrings and longest squares, including the unique-mark reduction."
     },
     "resource": {
-      "boundary": "Only the scalar product √d·√(n/d)=√n is available. Success-probability accounting, polylogarithmic bookkeeping, and the QRAM/data-structure costs needed for a time (not merely query) bound are unformalized.",
+      "boundary": "The scalar identity √d·√(n/d)=√n checks a product of proposed factors. The local copy lemmas supply no query counts. There is no verified setup or update ledger, good-position probability with an amplification budget, or aggregate gate and query accounting across bands.",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/NearString21/SquareReduction.lean",
+          "fqn": "Qatlib.Papers.NearString21.SquareReduction.amplified_band_term",
+          "note": "Arithmetic check only, with neither cost factor derived."
+        }
+      ],
       "rank": "D",
-      "target": "Per-band local cost Õ(√d), sampling success probability Ω(d/n), amplification, and scheduling over the length bands giving total Õ(√n) time."
+      "target": "Setup, update and checking costs for anchor-set walks, query versus time costs for extremal substrings, and per-band work, amplification and total runtime for longest squares."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1137/1.9781611977073.109",
@@ -408,7 +438,8 @@
     },
     {
       "claims": [
-        "c001"
+        "c001",
+        "c003"
       ],
       "fqn": "Qatlib.Papers.NearString21.SquareReduction.longestSquare_iff_no_mark"
     },
@@ -423,6 +454,24 @@
         "c002"
       ],
       "fqn": "Qatlib.Papers.NearString21.SquareReduction.unique_copy_recovers_shift"
+    },
+    {
+      "claims": [
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.SearchStopping.KnownCount.observedDecisionLowerBound"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.QueryComplexity.AdversarySearch.applyGate_workspaceBitOracle_mk"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.QueryComplexity.AdversarySearch.workspaceBitOracle_unitary"
     }
   ],
   "title": "Near-Optimal Quantum Algorithms for String Problems",

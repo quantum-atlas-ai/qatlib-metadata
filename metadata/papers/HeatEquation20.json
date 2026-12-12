@@ -317,11 +317,12 @@
     {
       "aspects": [
         "math",
+        "circuit",
         "resource"
       ],
       "id": "c033",
-      "locator": "Section III C, eqs. (95)-(96)",
-      "statement": "In the diagonalisation-and-postselection method, applying $\\Lambda^i$ through the controlled map (95) and measuring the ancilla yields outcome $0$ with probability exactly $\\|\\mathcal{L}^i|u_0\\rangle\\|_2^2$, so $O(\\|\\mathcal{L}^i|u_0\\rangle\\|_2^{-1})$ repetitions via amplitude amplification prepare $\\mathcal{L}^i|u_0\\rangle/\\|\\mathcal{L}^i|u_0\\rangle\\|_2$ with success probability $0.99$, while amplitude estimation returns $\\|\\tilde{\\mathbf{u}}_i\\|_2(1\\pm\\delta)$ at multiplicative cost $O(\\delta^{-1})$."
+      "locator": "Section III C, proof of Theorem 20, Eqs. (94)–(96), p. 22",
+      "statement": "The procedure starts with an approximate quantum Fourier transform on the grid registers and uses the inverse transform after successful postselection. In the diagonalisation-and-postselection method, applying $\\Lambda^i$ through the controlled map (95) and measuring the ancilla yields outcome $0$ with probability exactly $\\|\\mathcal{L}^i|u_0\\rangle\\|_2^2$, so $O(\\|\\mathcal{L}^i|u_0\\rangle\\|_2^{-1})$ repetitions via amplitude amplification prepare $\\mathcal{L}^i|u_0\\rangle/\\|\\mathcal{L}^i|u_0\\rangle\\|_2$ with success probability $0.99$, while amplitude estimation returns $\\|\\tilde{\\mathbf{u}}_i\\|_2(1\\pm\\delta)$ at multiplicative cost $O(\\delta^{-1})$."
     },
     {
       "aspects": [
@@ -361,10 +362,11 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c038",
-      "locator": "Section III D (proof of Theorem 21), p. 24",
+      "locator": "Section III D, space discussion following Theorem 21, p. 23",
       "statement": "The quantum algorithm of Theorem 21, as described, stores the sequence of movements of the random walk and therefore uses space $O(m)=O(T^2d^2\\alpha^2\\zeta/\\epsilon)$, whereas the classical equivalent uses space $O(d\\log n)=O(d\\log(L^2Td\\alpha\\zeta/\\epsilon))$. Replacing the $O(m)$ random bits by the pseudorandom number generator of Nisan [42] achieves a quadratic space overhead over the classical algorithm, which suffices to give a polylogarithmic-space quantum algorithm."
     },
     {
@@ -403,82 +405,46 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "现有结果多为 R→R 的参数化成本表达式与 ε 幂次化简（Theorem 6 成本、Theorem 21 空间、采样引理），尚未由各算法的实际子程序调用与单次成本推出源文的 ε 指数，包括 FFT、量子线性求解、QFT 对角化与后选、幅度放大与估计，以及两种相干采样。",
+      "boundary": "已证固定其他参数时 εm 在正常数间，且在二幂长度上可对实际近似 QFT 子程序按比特数和截断宽度计门。它们分别支持 Theorems 21 和 20 的参数与子程序分析。Theorem 6 的幂次化简和采样成本定义没有给出算法时间证明。尚缺将实际调用、误差与成功率接到 Table I 的十个时间界。",
       "covered_by": [
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/HeatEquation20/MainResults/EpsScaling.lean",
-          "fqn": "Qatlib.Papers.HeatEquation20.MainResults.thm6Bound_eps_scaling",
-          "note": "把 Theorem 6 的符号成本整理为 ε 的幂。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/HeatEquation20/MainResults/EpsScaling.lean",
           "fqn": "Qatlib.Papers.HeatEquation20.MainResults.space21_eps_scaling",
-          "note": "把 Theorem 21 的空间成本整理为 ε 的幂。"
+          "note": "给 Corollary 2 的实数网格步数参数作双侧 ε 缩放估计，未计程序空间。"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/HeatEquation20/MainResults/ClassicalSampling.lean",
-          "fqn": "Qatlib.Papers.HeatEquation20.MainResults.lemma11_fast_sampling",
-          "note": "快速采样成本表达式的展开，无实际调用导出的指数。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/HeatEquation20/MainResults/ClassicalSampling.lean",
-          "fqn": "Qatlib.Papers.HeatEquation20.MainResults.lemma9_classical_sampling",
-          "note": "经典采样的符号化成本。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/HeatEquation20/MainResults/QuantumIntegration.lean",
-          "fqn": "Qatlib.Papers.HeatEquation20.MainResults.lemma13_quantum_numerical_integration",
-          "note": "正参数下态误差指标与重复因子乘积为 1。"
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.approxLocalQFT_actual_filter_and_cost",
+          "note": "二幂网格的近似 QFT 由实际门列表给出截断计数和上界。"
         }
       ],
       "rank": "C-",
       "target": "核对 Table I 中五个经典与五个量子算法的时间上界，保留 ε、d、T、L、α、ζ、条件数与子程序假设，并按原文选用相应的 ε 网格。"
     },
     "circuit": {
-      "boundary": "尚无本文任一算法的门级线路构造；只有通用组件——周期网格 Fourier 特征恒等式、dyadic 近似 QFT 的算子误差与门数、通用后选概率等于保留分支范数平方——且未接到源文精度、读出与 0.99 成功概率的命名线路上。",
+      "boundary": "在 d=1、n=2^q 的网格上，比特重标记后的近似 QFT 门词和逆词各自有算子误差 πq/2^(b+1) 上界，覆盖 Theorem 20 在式 (94) 前和式 (95) 后所需的傅里叶子程序。未证一般网格或多维误差组合、受控本征值幂旋转、测量后归一化与 0.99 放大读出。其他算法的寄存器接口仍待实现。",
       "covered_by": [
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/HeatEquation20/MainResults/PeriodicFourier.lean",
-          "fqn": "Qatlib.Papers.HeatEquation20.periodicGridLaplacian_character",
-          "note": "有限周期网格 Fourier 特征恒等式，未接线路编码。"
-        },
-        {
-          "coverage": "partial_support",
+          "coverage": "restricted",
           "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
           "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.approxLocalQFT_operator_error",
-          "note": "通用 dyadic 近似 QFT 的算子误差，可作受支持网格尺寸的编译组件。"
+          "note": "二幂长度上一维正向和逆向 QFT 的实际门词与目标矩阵的误差界。"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Concepts/BlockEncoding/Postselection.lean",
-          "fqn": "Qatlib.Concepts.BlockEncoding.Postselection.Encoding.postselectionProbability_eq_norm_sq",
-          "note": "通用后选概率等于保留分支范数平方，未构造 Eq. (95) 的寄存器级块。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/HeatEquation20/MainResults/QuantumIntegration.lean",
-          "fqn": "Qatlib.Papers.HeatEquation20.MainResults.lemma13_quantum_numerical_integration",
-          "note": "积分误差代数，不证明态制备、读出或成功率。"
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.approxLocalQFT_actual_filter_and_cost",
+          "note": "相同截断宽度的门词由局域受控相位门过滤得到。"
         }
       ],
-      "rank": "D",
+      "rank": "C-",
       "target": "核对 Lemma 13 的干涉读出、Theorem 17 的态加载与线性系统接口、Theorem 19 的量子行走接口、Theorem 20 的 QFT—本征值幂受控旋转—测量—逆 QFT，以及 Theorem 21/22 的可逆随机种子操作。"
     },
     "math": {
-      "boundary": "已形式化 FTCS 一步算子模型及其非负性、概率性与 ℓ∞ 收缩，以及 Theorem 1 误差界、Corollary 2 参数、Lemma 4 的 ℓ2 比下界、Lemma 7 本征值精度、三对角与双对角谱引理、两种经典采样和 Lemma 13 的误差因子代数。缺口是块矩阵 A 的极端奇异值与条件数 Θ(m)、多维回返概率的双侧界、可实施的量子读出，以及把离散、态制备、采样与积分误差相加得到原文成功率。",
+      "boundary": "已证 FTCS 稳定收缩、给定逐步截断误差时的全局界、网格参数、热步范数比、部分谱引理与随机游走迭代律的概率性。Lemma 13 只证明精度和重复因子为正且互逆。缺由 PDE 光滑性推出局部余项、完整条件数与回返概率界、实际采样分布和量子读出，以及合并误差后以 0.99 概率将区域积分估至 ε。",
       "covered_by": [
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/HeatEquation20/MainResults/Approximation.lean",
-          "fqn": "Qatlib.Papers.HeatEquation20.MainResults.theorem1_error_bound",
-          "note": "由稳定步长与光滑度模型导出 Theorem 1 的 ℓ∞ 误差界。"
-        },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/HeatEquation20/MainResults/Approximation.lean",
@@ -532,37 +498,31 @@
           "file": "Qatlib/Papers/HeatEquation20/MainResults/QuantumIntegration.lean",
           "fqn": "Qatlib.Papers.HeatEquation20.MainResults.lemma13_quantum_numerical_integration",
           "note": "积分误差与重复因子的代数关系，不含可实施读出。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/HeatEquation20/MainResults/Approximation.lean",
+          "fqn": "Qatlib.Papers.HeatEquation20.MainResults.theorem1_error_bound",
+          "note": "输入含逐步局部截断误差假设，在稳定步长下累积到终时刻。"
         }
       ],
       "rank": "C",
       "target": "论文的主要数学成果是：有限差分离散下 Theorem 1 的 ℓ∞ 误差界、Corollary 2 的网格参数选择、Theorem 3 的条件数 Θ(m)、随机行走律与热核 ℓ2 范数界，以及各算法以 0.99 成功概率输出 ε/L^d 精度区域积分的端到端正确性。"
     },
     "resource": {
-      "boundary": "已给出 Lemma 11 以 O(log m) 位字 RAM 为单位的期望时间及其在 Theorem 12/22 中的复用，以及 Theorem 6 成本与 Theorem 21 空间的 ε 化简；尚缺截断尾界与 uniform 时间保证、Theorem 20 中 d 个近似 QFT、受控 Y、幅度放大与估计的联合预算，以及实际程序调用或可逆空间核算。",
+      "boundary": "已有 q 比特近似 QFT 的真实门数上界 q+q(b+1)+⌊q/2⌋，并给出 Theorem 21 空间表达式中 m 的 ε 依赖。Lemmas 9、11 的成本等式只是定义展开，未证明快速采样的期望时间。缺实际存储量、伪随机替代、受控旋转、成功放大、估计和全程预算。",
       "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.approxLocalQFT_actual_filter_and_cost",
+          "note": "单次 q 比特近似 QFT 实际门数及其截断上界。"
+        },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/HeatEquation20/MainResults/EpsScaling.lean",
           "fqn": "Qatlib.Papers.HeatEquation20.MainResults.space21_eps_scaling",
-          "note": "Theorem 21 空间预算的 ε 幂次形式。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/HeatEquation20/MainResults/ClassicalSampling.lean",
-          "fqn": "Qatlib.Papers.HeatEquation20.MainResults.lemma11_fast_sampling",
-          "note": "O(log m) 位字 RAM 下的期望时间采样成本。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
-          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.approxLocalQFT_actual_filter_and_cost",
-          "note": "近似 QFT 的门词过滤与实际门数，可作单次调用成本。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/HeatEquation20/MainResults/QuantumIntegration.lean",
-          "fqn": "Qatlib.Papers.HeatEquation20.MainResults.lemma13_quantum_numerical_integration",
-          "note": "重复因子代数，未核算实际调用预算。"
+          "note": "Theorem 21 后空间讨论所用 m 的参数界。"
         }
       ],
       "rank": "C-",
@@ -570,7 +530,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -1116,9 +1076,10 @@
     },
     {
       "claims": [
-        "c019"
+        "c038"
       ],
-      "fqn": "Qatlib.Papers.HeatEquation20.MainResults.space21_eps_scaling"
+      "fqn": "Qatlib.Papers.HeatEquation20.MainResults.space21_eps_scaling",
+      "note": "The factor m in the storage discussion following Theorem 21 scales as 1/ε. The actual memory used by a program is outside this theorem."
     },
     {
       "claims": [
@@ -1310,6 +1271,20 @@
         "c020"
       ],
       "fqn": "Qatlib.Papers.HeatEquation20.periodicGridLaplacian_character"
+    },
+    {
+      "claims": [
+        "c033"
+      ],
+      "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.approxLocalQFT_operator_error",
+      "note": "For a one-dimensional grid of size 2^q, the forward and adjoint words approximate the required Fourier transforms. The diagonal rotation and readout are separate."
+    },
+    {
+      "claims": [
+        "c033"
+      ],
+      "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.approxLocalQFT_actual_filter_and_cost",
+      "note": "Explicit truncated gate list and count for a single dyadic Fourier subroutine, with no global accuracy or total-runtime claim."
     }
   ],
   "title": "Quantum vs. classical algorithms for solving the heat equation",

@@ -126,42 +126,34 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Rates proven: Lemma IV.4's N <= 100 epsilon^{-1} (log|I| + 1) with success 9/10; the existence of T <= 10 (k+1)/epsilon for the tester's completeness half; Lemma IV.1's two lower bounds, which together give T >= log n and T >= (3/5) 2^n, i.e. Omega(2^k + log n) for deterministic membership learners at error 1/5. Not proven: the tester's Theta(k/epsilon) pair (rejection side absent, so only an upper bound on a completeness-only protocol exists); the Omega(sqrt k) FS lower bound (nothing beyond the zero-query case); the learner's O(epsilon^{-1} k log k) FS and O(2^k log epsilon^{-1}) EX budgets (no learner); Observation III.4's O(log k) and Fact IV.3's Omega(2^k). Constants are explicit where proven, but the model is deterministic learners for Lemma IV.1 and restricted to 1/5 error, which the source states for any membership-query algorithm.",
+      "boundary": "For 0<ε≤1 and nonempty I the influence theorem gives the logarithmic rate. The tester budget covers completeness alone. At error 1/5 the deterministic lower bounds give n≤2^T on one-juntas and T≥(3/5)2^n for learning all n-variable functions (k=n). The latter needs a restriction argument for arbitrary k≤n. The FS rejection and lower bounds, scenario test, full learner budgets and hybrid reduction remain open.",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/JuntaLearning07/MainResults/InfluenceIdentification.lean",
-          "fqn": "Qatlib.Papers.JuntaLearning07.MainResults.influence_identification_upper",
-          "note": "Explicit rate N <= 100 epsilon^{-1} (log |I| + 1), derived from (1 - epsilon)^N <= 1/(10|I|), the exponential tail and the union bound."
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.JuntaLearning07.MainResults.influence_identification_upper"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/JuntaLearning07/MainResults/JuntaTesterUpper.lean",
-          "fqn": "Qatlib.Papers.JuntaLearning07.MainResults.junta_testing_upper_bound",
-          "note": "Exists T <= 10 (k+1)/epsilon with perfect acceptance of every k-junta; the O(k/epsilon) upper bound is established only for completeness."
+          "fqn": "Qatlib.Papers.JuntaLearning07.MainResults.junta_testing_upper_bound"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/JuntaLearning07/MainResults/ClassicalLearningLowerBound.lean",
-          "fqn": "Qatlib.Papers.JuntaLearning07.MainResults.classical_learning_log_lower",
-          "note": "n <= 2^T, i.e. T >= log n, for deterministic learners at error 1/5 over one-juntas."
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.JuntaLearning07.MainResults.classical_learning_log_lower"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/JuntaLearning07/MainResults/ClassicalLearningLowerBound.lean",
-          "fqn": "Qatlib.Papers.JuntaLearning07.MainResults.classical_learning_pow_two_lower",
-          "note": "(3/5) 2^n <= T, i.e. the Omega(2^k) half of Lemma IV.1 for deterministic learners at error 1/5."
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.JuntaLearning07.MainResults.classical_learning_pow_two_lower"
         }
       ],
-      "rank": "C+",
-      "target": "Oracle-call growth in the FS model and its classical/QMQ hybrids: O(k/epsilon) FS calls for testing (Theorem III.3); Omega(sqrt k) FS calls for testing (Theorem III.5); O(epsilon^{-1} k log k) FS calls plus O(2^k log(epsilon^{-1})) random examples for epsilon-learning (Theorem IV.5); Omega(2^k + log n) classical membership queries (Lemma IV.1); O(log k) FS calls for the scenario test (Observation III.4); Omega(2^k) QMQ queries (Fact IV.3); O(epsilon^{-1} log|I|) FS calls for influence identification (Lemma IV.4). Parameters are k, n, epsilon and the relevant-set size |I|."
+      "rank": "C",
+      "target": "Bound FS testing above by O(k/ε) and below by Ω(√k), scenario identification by O(log k), influence discovery by O((1+log |I|)/ε), and learning by O(k log k/ε) FS plus O(2^k log(1/ε)) EX. Include the classical MQ and hybrid lower bounds."
     },
     "circuit": {
       "rank": "not_applicable",
-      "reason": "None of the paper's own results is a circuit, gate word, compilation or register process. Every algorithm it proposes is classical and interacts with the target only through the classical Fourier-sampling oracle of Definition II.5, so the access model is a black-box call, not a circuit. The only quantum network, QSAMP, and the QEX/QMQ oracle actions are quoted from Bshouty-Jackson [8] as Fact II.6 (O(log delta^{-1}) QEX queries per FS draw) rather than constructed, and no gate-level or register-level semantics for them is claimed or analysed here. Since the fixed source presents no circuit construction of its own as a target, the dimension is inapplicable; the FS-to-QEX implementation stays an external citation and must not be graded as this paper's circuit result."
+      "reason": "Pages 4–5 define the access model and cite QSAMP in Fact II.6. The tester uses classical FS draws and the learner adds classical EX samples in Stage 2 on pp. 11–13. No new quantum circuit, oracle implementation or register transformation is asserted."
     },
     "math": {
-      "boundary": "Proven: Parseval for real cube functions and total FS weight one; perfect completeness of the |S| <= k test for any sample count T (acceptor_accepts_junta, fsProb_accepts_junta); the epsilon Fourier mass outside every coordinate set of size at most k for f far from all k-juntas (far_fourier_mass_le, fsWeight_outside_ge); influence as Fourier mass on sets containing the coordinate; Lemma III.6's 1/6-farness for an addressing-shaped f with surjective dec, R = 2^r, k = r + R/2, 6r < R, through exact half-slice disagreement; Lemma IV.4 with explicit constant 100 and confidence 9/10; Fact IV.6's coordinate-shift estimate; the Stage-2 error split 1 - (1 - epsilon/3)^2 + epsilon/3 < epsilon; Lemma IV.1 for deterministic membership learners (n <= 2^T from dictators, and (3/5)2^n <= T); finite L1 data processing and the 2s-1 <= tv bound; the zero-query refutation. Not proven: Theorem III.3's rejection side (no coupon-collector stopping time X_i, no expectation bound E[X_i] <= 1/epsilon, no Markov step); Observation III.4 (rests on Proposition 6 of [26], external); Theorem III.5 (no DReject/DAccept distributions, no eqs. (III.3)/(III.6) Fourier support and parity statements, no birthday/statistical-distance argument, no data-processing assembly); Theorem IV.5 (no learner, no Stage-1/Stage-2 procedure, no 2/3 accuracy assembly, no FS/EX budget); Fact II.2 in its probability form over all g; Fact IV.3 as a hypothesis; Observation IV.8 only as real arithmetic.",
+      "boundary": "The tester accepts juntas perfectly. A far function has mass at least ε outside each candidate set of at most k variables. A restricted addressing family is 1/6-far, influential variables are recovered with probability at least 9/10, and the second-stage error split holds under coverage and agreement hypotheses. Rejection with high probability, indistinguishability for the testing lower bound and the complete two-stage learner with success 2/3 are still missing.",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -236,49 +228,31 @@
           "note": "Elementary base case of Theorem III.5: if some f is far from every k-junta, no zero-query FS algorithm satisfies FSTestsJuntas; fsProb_zero evaluates the empty transcript."
         }
       ],
-      "rank": "C+",
-      "target": "Correctness and error guarantees for FS-oracle testing and learning of k-juntas on {−1,1}^n, and the query lower bounds: Lemma II.1 Parseval (and the FS normalization to a probability distribution); Fact II.2 (rounding/truncation error bounded by Fourier L2 mass); Fact II.3 L1 data processing; Definition II.5 FS oracle; Fact II.6 FS from QEX at O(log delta^{-1}); Theorem III.3 tester with perfect completeness on k-juntas and rejection at least 2/3 for f that is epsilon-far (T = 10(k+1)/epsilon, coupon collector plus Markov); Observation III.4 scenario identification in O(log k) queries; Lemma III.6 (every f in DReject is 1/6-far from any k-junta) and Theorem III.5 (Omega(sqrt k) FS calls) with the DReject/DAccept indistinguishability argument; Lemma IV.1 classical Omega(2^k + log n); Fact IV.3 Omega(2^k) QMQ; Lemma IV.4 influence identification (O(epsilon^{-1} log|I|) draws, 9/10 success, only positive-influence variables listed); Theorem IV.5 (epsilon-learning with O(epsilon^{-1} k log k) FS and O(2^k log(epsilon^{-1})) EX, 2/3 accuracy) via Fact IV.6 and Observation IV.7; Observation IV.8 hybrid lower bound."
+      "rank": "C",
+      "target": "Correctness of the Fourier-sampling (FS) junta tester, the hard distributions, and the two-stage FS and classical-example learner, with their error and success guarantees."
     },
     "resource": {
-      "boundary": "Exactly counted: the tester budget T = floor(10 (k+1)/epsilon) together with its perfect-completeness event; the influence-identification budget 100 epsilon^{-1} (log|I| + 1) with an explicit 1/(10|I|) tail and 9/10 success; the two deterministic classical lower bounds n <= 2^T and (3/5) 2^n <= T; and the arithmetic identity M/100 - M/101 = M/10100 behind Observation IV.8. Not counted: the FS calls that make the tester reject (coupon collector plus Markov, including the 10(k+1)/epsilon constant being a stopping point and not just a completeness length); the learner's separated FS and EX budgets with a 2/3 joint success probability; the (1/101) 2^k classical-example restriction; and any QMQ/QEX count, since no such protocol is formalised. t is not used; the accounting model is the FS call and the uniform random example.",
+      "boundary": "The tester proof chooses floor(10(k+1)/ε) draws for perfect acceptance of juntas. Influence discovery uses at most 100(1+log |I|)/ε draws in the proof, with success at least 9/10 for 0<ε≤1 and nonempty I. Rejection within the testing budget and joint FS and EX accounting with learning success at least 2/3 remain unproved.",
       "covered_by": [
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/JuntaLearning07/MainResults/JuntaTesterUpper.lean",
-          "fqn": "Qatlib.Papers.JuntaLearning07.MainResults.junta_testing_upper_bound",
-          "note": "Budget T = floor(10 * ((k : R) + 1) / epsilon) with (T : R) <= 10 (k+1)/epsilon and acceptance probability one on every k-junta; the rejection-side charge is absent."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/JuntaLearning07/MainResults/InfluenceIdentification.lean",
-          "fqn": "Qatlib.Papers.JuntaLearning07.MainResults.influence_identification_upper",
-          "note": "FS ledger for Lemma IV.4: 100 epsilon^{-1} (log |I| + 1) draws, 9/10 exposure, positive-influence-only transcript union."
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/JuntaLearning07/MainResults/ClassicalLearningLowerBound.lean",
-          "fqn": "Qatlib.Papers.JuntaLearning07.MainResults.classical_learning_pow_two_lower",
-          "note": "2^k lower bound on membership queries in the stated deterministic unit; the complementary n <= 2^T bound is classical_learning_log_lower."
+          "fqn": "Qatlib.Papers.JuntaLearning07.MainResults.junta_testing_upper_bound"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/JuntaLearning07/MainResults/HybridQueryArithmetic.lean",
-          "fqn": "Qatlib.Papers.JuntaLearning07.MainResults.observation_iv8_arithmetic",
-          "note": "If c + q >= M/100 and c <= M/101 then q >= M/10100, i.e. the constants of Observation IV.8 as real arithmetic over HybridLearner counts; no learning protocol is involved."
+          "fqn": "Qatlib.Papers.JuntaLearning07.MainResults.influence_identification_upper"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/JuntaLearning07/MainResults/InfluenceIdentification.lean",
-          "fqn": "Qatlib.Papers.JuntaLearning07.MainResults.fsProb_miss",
-          "note": "Probability that all T FS draws miss i equals (sum of weights of sets missing i)^T, the per-coordinate ledger that any coupon-collector charge must sum."
+          "fqn": "Qatlib.Papers.JuntaLearning07.MainResults.fsProb_miss"
         }
       ],
       "rank": "C",
-      "target": "Call counts in the paper's units and error conventions: Theorem III.3 uses 10(k+1)/epsilon FS calls, accepts every k-junta with probability 1 and rejects an epsilon-far f with probability at least 9/10 (hence at least 2/3); Lemma IV.4 uses N = O(epsilon^{-1} log|I|) FS calls with 9/10 success; Theorem IV.5 uses O(epsilon^{-1} k log k) FS calls and O(2^k log(epsilon^{-1})) random examples with 2/3 accuracy; Lemma IV.1 charges Omega(2^k + log n) membership queries at error 1/5; Fact IV.3 charges Omega(2^k) QMQ queries at error 1/10; Observation IV.8: with at most (1/101) 2^k classical MQ queries an extra Omega(2^k) QMQ queries are required."
+      "target": "Count FS calls in the tester and the influence routine and the separate FS and uniform-example (EX) costs of the two-stage learner, at the stated success probabilities."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

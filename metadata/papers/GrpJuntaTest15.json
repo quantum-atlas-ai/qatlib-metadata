@@ -438,17 +438,57 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "库中没有任何以查询复杂度或 EGGT、GGT、junta testing 复杂度为结论的定理，也未把 AdvPlus 可行解编译成算法查询界；仅有共享库的 DegreeMethod 与 AdvDuality SDP/编译框架，尚未实例化到本文目标。该维直接成果未开始，而非未评估。",
-      "rank": "D",
-      "target": "以 oracle 查询次数计费的复杂度阶：Thm 3.3 随机化 O(min{k log k, 1+(k/d)²})、Thm 3.4/3.5 随机化 Ω̃(min{k, 1+(k/d)²})（后者为 EGGT）、Prop 3.9 Ω(1+√(k/d))、Thm 3.10 O(√(1+k/d))、Thm 4.1 O(√(k/ε)·log k)、Lemma 4.4 O(√((k/ε)log k))、Lemma 4.5 O(√(k/ε))、Thm 5.2/Cor 5.3 Õ(√(1+k/d)) 查询、Thm 5.4 Õ(√(k/ε)) 查询、Lemma 6.3/Cor 6.4 O(√(ℓ/ε) log ℓ)、Thm 6.7 Ω(k^{1/3})；log 以 2 为底，Õ 隐藏 polylog 因子。"
+      "boundary": "已证 Claim 3.11 中使 SDP 交叉项归一的 T(a,b)=(b+1)/(b−a+1)，并证 Prop.2.11 需要的相关性一致性。大影响分支已证某个 ℓ≤⌊log₂(200k)⌋ 的前缀达到阈值，对应 Algorithm 1 扫描的尺度。尚未从具体矩阵和子集计数导出该比值、完成 Claim 3.12 的目标界或转为查询算法。其他随机界、量子下界及测试总复杂度未闭合。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GrpJuntaTest15/MainResults/RatioSum.lean",
+          "fqn": "Qatlib.Papers.GrpJuntaTest15.MainResults.claim3_11_truncated_ratio_identity",
+          "note": "公式 (11b) 归一化最后一步，尚非完整可行性证明。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GrpJuntaTest15/MainResults/RobustCompose.lean",
+          "fqn": "Qatlib.Papers.GrpJuntaTest15.MainResults.advFeasible_diagonalRelevant_consistent",
+          "note": "不可忽略坐标存在性的必要条件，尚缺 O(T) 编译。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GrpJuntaTest15/MainResults/DyadicInfluence.lean",
+          "fqn": "Qatlib.Papers.GrpJuntaTest15.MainResults.exists_dyadic_influence_prefix",
+          "note": "给出 ℓ≤⌊log₂(200k)⌋ 的覆盖阈值，限定 Subroutine 1.1 需要考虑的尺度范围。"
+        }
+      ],
+      "rank": "C",
+      "target": "随机与量子 GGT/EGGT 查询上下界、QGGT 的 O(√(1+k/d)) 查询、junta 测试 O(√(k/ε) log k) 查询及高效实现、函数值域大小测试的归约和 Ω(k^(1/3)) 下界。"
     },
     "circuit": {
-      "boundary": "只有定义级线路载体：SourceModel.bitOracle（按位相位 oracle）、SourceModel.blockOracle（块对角装配）、SourceModel.IsQGGTInstance，以及共享库的 Circuit/Run/IsPovm/povmProb 与 QueryCount/Size/GateCount；没有任何本论文的实际门序列、反射化归约、相位估计调用或 QFT 语义定理，Section 5.2–5.3 所需的对称群表示层（Specht 模 S(t)、M_ℓ 分解、Fourier 基 e_ℓ(t,x)、同构、Claim 5.9 的 A_t⊗I_{S(t)} 形式）无对应 Block。该维直接成果未开始。",
-      "rank": "D",
-      "target": "原文门级构造：Def 5.1 的块对角 oracle O_f=⊕_{S⊆[n]} O_{f,S}（含把一般 O_{f,S} 反射化的辅助基态与 V 链）、Algorithm 2（对 U=O_f R_Λ 做精度 δ=1/(CW) 的相位估计并按相位阈值判定）、Lemma 5.6 的反射 R_Λ=2Λ−I 的 Õ(n) 实现（QFT 正反变换 + 寄存器 L 上绕 w̃_t 的反射）、Algorithm 3 的 M^⊗n 模块 QFT（寄存器 A,B,T,L，按 n 递减的条件单量子比特旋转与 L←L−A_n）、Subroutine 1.1/1.2 的组合顺序与反计算。"
+      "boundary": "各块酉或自伴时，直和分别酉或自伴。布尔响应特例等于相位 oracle。尚未从一般承诺构造反射化辅助位，未完成 (19)–(20) 两类输入的作用、相位判决、R_Λ 和模 QFT 的寄存器实现。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GrpJuntaTest15/MainResults/BlockOracle.lean",
+          "fqn": "Qatlib.Papers.GrpJuntaTest15.MainResults.blockOracle_mem_unitaryGroup",
+          "note": "Def.5.1 的酉块装配。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GrpJuntaTest15/MainResults/BlockOracle.lean",
+          "fqn": "Qatlib.Papers.GrpJuntaTest15.MainResults.blockOracle_selfAdjoint",
+          "note": "已自伴块的直和保持自伴。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/GrpJuntaTest15/MainResults/BooleanAdversary.lean",
+          "fqn": "Qatlib.Papers.GrpJuntaTest15.MainResults.boolean_response_oracle_eq_phase",
+          "note": "仅是布尔块和相位 oracle 的等价。"
+        }
+      ],
+      "rank": "C",
+      "target": "验证 QGGT 的块对角 oracle、反射化、O_f R_Λ 的相位估计与判决，以及对称群模上的 QFT 和影响测试反计算。"
     },
     "math": {
-      "boundary": "已形式化仅限少数引理：Lemma 2.14（full）、Prop A.1(a)（restricted，仅覆盖同一下标复制一次的形式）/A.1(b)（full）、Claim 3.11 的截断比值恒等式、Lemma 4.3 的两种情形（generalization）。EGGT/GGT 算法正确性、Prop 3.9 下界、Claims 3.11–3.12 的 SDP 可行性与目标值、Lemma 4.2/4.4–4.5 的概率分析、Thm 4.1 整体正确性、Lemma 6.3 与 Thm 6.7 均无对应定理；本维只按已存在声明登记，不表示核心正确性已闭合。",
+      "boundary": "已证可行矩阵对角相关性的一致性、稳健合成取值、影响下界、二分前缀、PSD 部分封闭性和 Claim 3.11 的截断比值恒等式。尚缺具体 SDP 全部约束与目标值、Influence Tester 和两类分支的拒绝概率、整体正确性及 §6 归约。",
       "covered_by": [
         {
           "coverage": "full",
@@ -473,19 +513,44 @@
           "file": "Qatlib/Papers/GrpJuntaTest15/MainResults/DyadicInfluence.lean",
           "fqn": "Qatlib.Papers.GrpJuntaTest15.MainResults.lemma4_3_influence_alternatives",
           "note": "有限排序非负影响列表的两种情形：截断界 200k 与至少 k+2^ℓ 个变量，超出列表补零；对任意此类列表成立，应用于排序的单变量 Fourier 影响。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GrpJuntaTest15/MainResults/RobustCompose.lean",
+          "fqn": "Qatlib.Papers.GrpJuntaTest15.MainResults.advFeasible_diagonalRelevant_consistent",
+          "note": "Prop.2.11 证明中的一致性条件。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GrpJuntaTest15/MainResults/RobustCompose.lean",
+          "fqn": "Qatlib.Papers.GrpJuntaTest15.MainResults.robustCompose_val_eq",
+          "note": "合成在相关坐标上取 F(z)，不包含查询数。"
+        },
+        {
+          "coverage": "full",
+          "file": "Qatlib/Papers/GrpJuntaTest15/MainResults/RatioSum.lean",
+          "fqn": "Qatlib.Papers.GrpJuntaTest15.MainResults.claim3_11_truncated_ratio_identity",
+          "note": "Claim 3.11 末步归一化恒等式。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GrpJuntaTest15/MainResults/DyadicInfluence.lean",
+          "fqn": "Qatlib.Papers.GrpJuntaTest15.MainResults.exists_dyadic_influence_prefix",
+          "note": "Lemma 4.3 第一类非 junta 的前缀阈值。"
         }
       ],
-      "rank": "C-",
-      "target": "原文数学结论层：{0,1}^n 上 Boolean 函数与归一化 Hamming 距离 ε 的 junta 测试框架，Walsh–Fourier 影响 Inf_S(f)（Eq. 6）；目标包括 Lemma 2.14 的影响下界、Prop A.1 的 PSD 封闭性、Claim 3.11 的截断比值恒等式、Lemma 4.3 的影响列表二分情形，以及 EGGT/GGT 判定正确性与对抗界 SDP 可行性等主体结论。"
+      "rank": "C",
+      "target": "验证忽略无关变量的合成、影响下界与二分、EGGT 对抗 SDP 的可行性和代价、QGGT 与 junta 测试的正确性以及 §6 归约。"
     },
     "resource": {
-      "boundary": "无 Lean 计数定理：SourceModel.QuantumTester/QuantumTesterGate/QuantumDecides/QGGTSolver 只把 QueryCount 与 Size/GateCount 作为存在量词里的界参数，未证明任何具体算法的计数或预算，也未把 #queries 与 #gates 分开结算；原文全部费用为 O/Õ 形式且 Õ 未展开 polylog 幂次与常数，本维若要从 D 转 C 必须先与 asymptotic 维共同固定显式常数。",
+      "boundary": "Boolean 响应模型已有一般对抗下界。尚未给指定测试程序的查询或非查询门计数，未把无关变量合成、Influence Tester 与反射的逐次开销接成整体预算。",
+      "covered_by": [],
       "rank": "D",
-      "target": "按原文单位的费用：查询=一次 input oracle 调用；时间=查询门+固定通用门集的初等门。目标为 Thm 5.2/Cor 5.3 的 Õ(n√(1+k/d)) 时间与 O(√(1+k/d)) 查询、Thm 5.4 的 Õ(n√(k/ε)) 时间与 Õ(√(k/ε)) 查询、Lemma 4.2 的 O(√(1/δ)) 查询 + O(n/√δ) 非查询初等运算、Lemma 5.6/Thm 5.10 的 Õ(n) 时间（算子范数误差可小于任意逆多项式），以及 §3.1.1 算法证明内部的 20k log k 查询具体预算；口径为最坏情形界，不涉及期望、物理量子位、容错或 T-count。"
+      "target": "分别核算 GGT、QGGT 与 junta tester 的最坏 oracle 调用和通用门集操作，包括随机方案的 20k log k 预算、Influence Tester、相位估计、反射及 QFT。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

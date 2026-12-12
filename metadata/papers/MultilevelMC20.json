@@ -227,7 +227,7 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Lean has the explicit classical MC schedule, the per-level bias/variance to exponential-rate conversion, and the exponential substitution in Theorems 2/3 and the corollaries. The main cost classes are either supplied as CostWitness/CostClass assumptions or only algebraically simplified; alpha = r - o(1), beta and the total cost are not derived from Assumptions 1-3.",
+      "boundary": "There is an explicit classical schedule, a conversion of assumed level bounds, conditional QA-MC and QA-MLMC cost algebra, and the binomial cost products. CostWitness and input cost classes still supply central bounds. The below-threshold case even assumes its level-error split. Deriving the rates and full sample costs from the stochastic assumptions remains open.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -243,27 +243,71 @@
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/MultilevelMC20/MainResults/Multilevel/Theorem2.lean",
-          "fqn": "Qatlib.Papers.MultilevelMC20.MainResults.theorem2_beta_gt_gamma",
-          "note": "Derives CostClass 1 (3/2) 2 for the case beta_hat > gamma with the case-A error split and success probability. The cost bound enters through CostWitness.bound, so only case A is added."
-        },
-        {
-          "coverage": "partial_support",
           "file": "Qatlib/Papers/MultilevelMC20/MainResults/Multilevel/Theorem3.lean",
           "fqn": "Qatlib.Papers.MultilevelMC20.MainResults.theorem3_general",
           "note": "Exponential substitution from an assumed Theorem 2 cost class: r > 2 gives CostClass 1, r <= 2 gives CostClass (1/2 + 1/r + delta). No derivation from Proposition 2 rates or the SDE model."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/MultilevelMC20/MainResults/MonteCarlo/Theorem1.lean",
+          "fqn": "Qatlib.Papers.MultilevelMC20.MainResults.theorem1",
+          "note": "Multiplies an assumed quantum estimator rate by the proved inverse step rate."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/MultilevelMC20/MainResults/Multilevel/Theorem2.lean",
+          "fqn": "Qatlib.Papers.MultilevelMC20.MainResults.theorem2_beta_gt_gamma",
+          "note": "Above-threshold case with allocation and confidence arithmetic under a cost witness."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/MultilevelMC20/MainResults/Multilevel/Theorem2.lean",
+          "fqn": "Qatlib.Papers.MultilevelMC20.MainResults.theorem2_beta_eq_gamma",
+          "note": "Equal-rate case with an explicit error split and pre-supplied cost witness."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/MultilevelMC20/MainResults/Applications/Binomial.lean",
+          "fqn": "Qatlib.Papers.MultilevelMC20.MainResults.proposition4",
+          "note": "Given bounds on repetitions and expected per-sample cost, combines them for the binomial model."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/MultilevelMC20/MainResults/Applications/Binomial.lean",
+          "fqn": "Qatlib.Papers.MultilevelMC20.MainResults.theorem4",
+          "note": "Only the product of supplied cost classes for the quantum binomial estimator."
         }
       ],
       "rank": "C",
-      "target": "O(eps^(-2-1/r)) for classical MC (Proposition 1), O~(eps^(-1-1/r)) for QA-MC (Theorem 1), the three-branch QA-MLMC cost of Theorem 2 Eq. (3.8), Proposition 3's (4.12)-(4.13), Theorem 3's (4.14)-(4.15), and the end-to-end costs of Corollaries 1-5."
+      "target": "O(eps^(-2-1/r)) for classical MC (Proposition 1), O~(eps^(-1-1/r)) for QA-MC (Theorem 1), the three-branch QA-MLMC cost of Theorem 2 Eq. (3.8), Proposition 3's (4.12)-(4.13), Theorem 3's (4.14)-(4.15), and the end-to-end costs of Corollaries 1-5 and the binomial model costs in Proposition 4 and Theorem 4."
     },
     "circuit": {
-      "boundary": "Lean currently has only the order-based cost functions and the CostClass vocabulary; there are no declarations about oracles, gates, registers, amplitude estimation or circuit composition.",
-      "rank": "D",
-      "target": "Quantum oracle interfaces and QA-MC/QA-MLMC circuit semantics: the coherent oracles O_I, O_W, O_P, O_mu and O_sigma of Problem 1, the oracle U_P|x>|0> = |x>|P(x)> of Eq. (4.8), Montanaro's estimator (Lemmas 1-2) and its register-level composition in the multilevel telescoping sum."
+      "boundary": "A finite unitary sampler and a bounded rational payoff support a verified rotation followed by amplitude estimation. Signed finite means also have explicit layered circuits and a fresh-median guarantee. No construction yet implements the path oracles, couples coarse and fine Brownian paths, or compiles the value oracle into these rotations for the full estimator.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/MonteCarloMean/PayoffEncoding.lean",
+          "fqn": "Qatlib.Concepts.MonteCarloMean.PayoffEncoding.rational_payoff_actual_ae_mean_and_precision",
+          "note": "For rational payoffs in [0,1], rotation after preparation and AE give error π/M+π²/M²+64/2^k with success ≥8/π²."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/AmplitudeCore/PayoffMedian/SignedCenteredQuantumMean.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PayoffMedian.meanAEPrograms_counts",
+          "note": "The explicit list of layered amplitude-estimation circuits has q=(k+2)(2·layerRepetitions k+1) entries and q(layerGrid k−1) controlled queries."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/AmplitudeCore/PayoffMedian/SignedCenteredQuantumMean.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PayoffMedian.signed_centered_same_program_mean_guarantee",
+          "note": "For finite unitary sampling, a positive variance bound σ² and k≥4, signed centered estimation achieves error 8σ·2⁻ᵏ with probability at least 2/3."
+        }
+      ],
+      "rank": "C",
+      "target": "Coherent sampling and payoff evaluation for QA-MC, the level-difference mean estimator used in Theorem 2, and the payoff oracles (4.8), (5.7) and (8.13)."
     },
     "math": {
-      "boundary": "Lean has a generic Chebyshev-type single-run bound, the delta = 1/(100(L+1)) success-probability arithmetic, and the explicit N/h and MSE <= eps^2 algebra of Proposition 1. It has no probability space, SDE strong solution, X_hat_n, P(X_T), E[P], Feynman-Kac interface, or Proposition 5 median-of-means construction.",
+      "boundary": "The classical schedule algebra, deterministic telescoping error with an exact base, single-run Markov bound, confidence arithmetic and a finite-law signed mean estimator with fresh medians are proved. SDE and payoff hypotheses, joint estimator construction, Feynman–Kac steps and the two unconditional error conversions remain open. The Proposition 5 wrappers take tail or MSE certificates.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -282,25 +326,61 @@
           "file": "Qatlib/Papers/MultilevelMC20/MainResults/MonteCarlo/Proposition1.lean",
           "fqn": "Qatlib.Papers.MultilevelMC20.MainResults.proposition1",
           "note": "Explicit N = 2*sigma^2/eps^2, h = (eps/(2*B))^(1/r) and cost = N/h, with MSE <= eps^2. It does not construct the estimator Y or prove the variance/bias split."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/MultilevelMC20/MainResults/LevelAllocation.lean",
+          "fqn": "Qatlib.Papers.MultilevelMC20.MainResults.multilevel_estimate_error",
+          "note": "Equation (3.9) with the initial mean exact and each difference error supplied."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/AmplitudeCore/PayoffMedian/SignedCenteredQuantumMean.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PayoffMedian.signed_centered_same_program_mean_guarantee",
+          "note": "For finite unitary sampling, a positive variance bound σ² and k≥4, signed centered estimation achieves error 8σ·2⁻ᵏ with probability at least 2/3."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/AmplitudeCore/PayoffMedian/SignedCenteredQuantumMean.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PayoffMedian.signed_centered_fresh_median_failure",
+          "note": "The median of 2r+1 independent estimates fails with probability at most (8/9)^r."
         }
       ],
       "rank": "C",
-      "target": "SDE strong-solution and payoff model under Assumptions 1-3, the MLMC mean-squared-error decomposition (3.4), Theorem 2's additive-error guarantee with success probability at least 0.99, Feynman-Kac Lemmas 4-5, and Proposition 5's repeated-estimator error equivalence."
+      "target": "SDE approximation and payoff errors, the MLMC telescoping and MSE analysis, success at least 0.99 for the quantum estimators, the PDE applications and error conversions in Proposition 5."
     },
     "resource": {
-      "boundary": "Lean has the explicit classical MC sample count, step size and N/h cost, plus per-level 2^l geometric growth. There is no quantum sample/query ledger and no formal N_l, C_l or total-cost accounting.",
+      "boundary": "The classical real-valued N/h schedule, continuous allocation and integer ceiling overhead, and finite-law layered circuit counts are proved. These counts do not include the cost of preparing coupled SDE paths. The full per-level variance, logarithmic factors, confidence allocation and application-specific oracle counts remain open.",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/MultilevelMC20/MainResults/MonteCarlo/Proposition1.lean",
           "fqn": "Qatlib.Papers.MultilevelMC20.MainResults.proposition1",
-          "note": "Gives N = 2*sigma^2/eps^2, h = (eps/(2B))^(1/r) and cost = N/h; no random estimator or quantum query count."
+          "note": "Real-valued sample schedule and cost product, prior to integer rounding."
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/MultilevelMC20/MainResults/MonteCarlo/Theorem1.lean",
-          "fqn": "Qatlib.Papers.MultilevelMC20.MainResults.theorem1",
-          "note": "Derives CostTildeClass (1 + 1/r) by multiplying the assumed quantum estimator cost qcost by the 1/h = (eps/(2B))^(-1/r) query factor; qcost and the 0.99 success probability are assumptions, with no sample/query ledger."
+          "file": "Qatlib/Papers/MultilevelMC20/MainResults/LevelAllocation.lean",
+          "fqn": "Qatlib.Papers.MultilevelMC20.MainResults.multilevel_continuous_work_lower",
+          "note": "Lower bound for the continuous allocation under a total tolerance."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/MultilevelMC20/MainResults/LevelAllocation.lean",
+          "fqn": "Qatlib.Papers.MultilevelMC20.MainResults.multilevel_optimal_allocation",
+          "note": "The optimum is attained for positive weights and the weighted ceiling overhead is at most one sample per level."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/AmplitudeCore/PayoffMedian/SignedCenteredQuantumMean.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PayoffMedian.signed_centered_fresh_full_resources",
+          "note": "The ledger counts center samples, positive and negative layered circuits, accesses and gates for fresh medians."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/AmplitudeCore/PayoffMedian/SignedCenteredQuantumMean.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PayoffMedian.meanAEPrograms_counts",
+          "note": "The explicit list of layered amplitude-estimation circuits has q=(k+2)(2·layerRepetitions k+1) entries and q(layerGrid k−1) controlled queries."
         },
         {
           "coverage": "restricted",
@@ -310,11 +390,11 @@
         }
       ],
       "rank": "C",
-      "target": "N = O(eps^(-2)), h = (eps/(2B))^(1/r) and cost N/h for Proposition 1; Lemma 1/2's O~((sigma/eps)) samples with O(log 1/delta) repetitions; Theorem 2's N_l, C_l and total sum of C_l*N_l; and the application budgets of Corollaries 1-5."
+      "target": "Sample, oracle and step counts for classical and quantum MC, the level sum ∑C_l N_l and confidence amplification for QA-MLMC, and application costs including the binomial model."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -1188,6 +1268,42 @@
       "claims": [],
       "fqn": "Qatlib.Papers.MultilevelMC20.MainResults.twoPow_pos",
       "supplemental": "s018"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Concepts.MonteCarloMean.PayoffEncoding.rational_payoff_actual_ae_mean_and_precision"
+    },
+    {
+      "claims": [
+        "c002",
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.AmplitudeCore.PayoffMedian.meanAEPrograms_counts"
+    },
+    {
+      "claims": [
+        "c002",
+        "c003",
+        "c017"
+      ],
+      "fqn": "Qatlib.Concepts.AmplitudeCore.PayoffMedian.signed_centered_same_program_mean_guarantee"
+    },
+    {
+      "claims": [
+        "c002",
+        "c003",
+        "c018"
+      ],
+      "fqn": "Qatlib.Concepts.AmplitudeCore.PayoffMedian.signed_centered_fresh_median_failure"
+    },
+    {
+      "claims": [
+        "c002",
+        "c003"
+      ],
+      "fqn": "Qatlib.Concepts.AmplitudeCore.PayoffMedian.signed_centered_fresh_full_resources"
     }
   ],
   "title": "Quantum-accelerated multilevel Monte Carlo methods for stochastic differential equations in mathematical finance",

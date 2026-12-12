@@ -264,12 +264,13 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "circuit",
-        "asymptotic"
+        "resource"
       ],
       "id": "c029",
       "locator": "§3.4.2, Eqs. (31)-(43), pp. 14-15",
-      "statement": "For N = 2^n and j = j_1 j_2 ... j_n in binary, F_N|j> = (1/sqrt(N)) prod_{l=1}^n (|0> + e^{2 pi i 0.j_l j_{l+1} ... j_n}|1>), up to reversal of the qubit order; here 0.j_l ... j_m = j_l/2 + j_{l+1}/4 + ... + j_m/2^{m-l+1}. The transform is realized exactly by Hadamard gates H and controlled phase gates R_k in n(n+1)/2 local two-qubit operations plus about floor(n/2) qubit swaps, i.e. O(log^2 N) elementary operations, or O(log^3 N) if each R_k must itself be built from the fixed gate set."
+      "statement": "For N = 2^n and j = j_1 j_2 ... j_n in binary, F_N|j> = (1/sqrt(N)) prod_{l=1}^n (|0> + e^{2 pi i 0.j_l j_{l+1} ... j_n}|1>), up to reversal of the qubit order; here 0.j_l ... j_m = j_l/2 + j_{l+1}/4 + ... + j_m/2^{m-l+1}. The transform is realized exactly by Hadamard gates H and controlled phase gates R_k in n(n+1)/2 local operations on at most two qubits plus about floor(n/2) qubit swaps, i.e. O(log^2 N) elementary operations, or O(log^3 N) if each R_k must itself be built from the fixed gate set."
     },
     {
       "aspects": [
@@ -292,7 +293,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c032",
       "locator": "§3.5.2, algorithm steps (1)-(4), p. 22",
@@ -335,8 +337,8 @@
         "math"
       ],
       "id": "c037",
-      "locator": "§5.7, Lemma 5.40 and proof of Theorem 5.38",
-      "statement": "Let |E_i⟩ = |Ψ⟩ − |Ψ_i⟩ be the accumulated error after the first i membership tests in the sequential test of Theorem 5.38. Then ⟨E_i|E_i⟩ ≤ 2i/2^m for all 0 ≤ i ≤ |G|; in particular, after all |G| tests the error is at most |G|^2/2^m, so the probability of correctly determining every element of H is at least 1 − 2|G|/2^(m/2), which for m = ⌈4 log|G| + 2⌉ is at least 1 − 1/|G|."
+      "locator": "§5.7, Lemma 5.40, pp. 43–44 and proof of Theorem 5.38",
+      "statement": "Let |E_i⟩ = |Ψ⟩ − |Ψ_i⟩ be the accumulated error after the first i membership tests in the sequential test of Theorem 5.38. Then ⟨E_i|E_i⟩ ≤ i^2/2^m for all 0 ≤ i ≤ |G|; in particular, after all |G| tests the error is at most |G|^2/2^m, so the probability of correctly determining every element of H is at least 1 − 2|G|/2^(m/2), which for m = ⌈4 log|G| + 2⌉ is at least 1 − 1/|G|."
     },
     {
       "aspects": [
@@ -408,216 +410,123 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已有 dyadic 局部词的精确计数、给定字符采样电路的资源接口、字符表与循环 GCD 的失败概率；待接 odd-N 的 ε 与位宽预算、Smith 后处理的位成本，以及 §5.7 同一查询计划的端到端渐近代数。正文 Smith 时间与脚注表达不同，仍须按输入位长解释。",
+      "boundary": "二次幂 QFT 的实际局部门数为位宽的二次式。显式字符表方案用 k+⌈log₂|G|⌉ 个样本把失败率界压至 2⁻ᵏ，但读表次数为 |G| 乘样本数。未证紧凑 Smith 处理、奇数阶近似与八次循环算法的时间，也缺 §5.7 的整套查询保证。",
       "covered_by": [
         {
-          "coverage": "full",
-          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
-          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_gate_counts_and_wires",
-          "note": "dyadic 局部 QFT 词的精确分种类门数与线数。"
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_gate_counts_and_wires"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Concepts/QftPreparation/LocalQft.lean",
-          "fqn": "Qatlib.Concepts.QftPreparation.LocalQft.aqLocalQFT_actual_matrix_and_cost",
-          "note": "局部 QFT 实际矩阵与成本，接接口级渐近代数。"
+          "fqn": "Qatlib.Concepts.HspRecovery.BackendAudit.character_table_computed_sample_budget"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Concepts/HspRecovery/Distinguisher/HiddenSubgroupSampling.lean",
-          "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.hiddenSubgroupSamplingCircuit_resources",
-          "note": "给定均匀制备与字符标号的采样电路查询与门资源接口。"
+          "fqn": "Qatlib.Concepts.HspRecovery.BackendAudit.character_table_actual_decoder_and_reads"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/HiddenSubgrp04/MainResults/AppendixAAlgorithm.lean",
-          "fqn": "Qatlib.Papers.HiddenSubgrp04.MainResults.theorem_A17_part3_qubits",
-          "note": "⌈log M⌉+2 的位数接口；未给出 odd-N 实际线路峰值位数。"
+          "fqn": "Qatlib.Concepts.HspRecovery.BackendAudit.character_table_actual_subgroup_recovery_probability"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Concepts/HspRecovery/Reduction/CompactPresentationRecovery.lean",
-          "fqn": "Qatlib.Concepts.HspRecovery.ReductionCore.compactDecode_annihilates",
-          "note": "给定 Smith 数据后的紧凑解码；未计构造 Smith 数据的位成本。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Concepts/HspRecovery/CyclicRecovery/CyclicGcdDecoder.lean",
-          "fqn": "Qatlib.Concepts.HspRecovery.CyclicRecovery.cyclic_gcd_failure_probability",
-          "note": "循环八次采样的 GCD 失败概率界；不含 Smith 后处理的位运算成本。"
+          "fqn": "Qatlib.Concepts.HspRecovery.CyclicRecovery.cyclic_gcd_failure_probability"
         }
       ],
-      "rank": "B-",
-      "target": "证明 dyadic 基本操作随 log N 的二次量级、odd-N 近似 QFT 关于 ε 与寄存器大小的门数、循环八次采样算法的 O(log²N) 时间、一般有限阿贝尔 HSP 的 O(log|G|) 次 oracle 与 poly(log|G|,T_f) 时间，以及 §5.7 任意有限群的对数查询界。"
+      "rank": "C",
+      "target": "验证循环与一般有限阿贝尔 HSP 的查询和位时间、奇数阶 Fourier 精度成本，以及 §5.7 的一般有限群查询界。"
     },
     "circuit": {
-      "boundary": "dyadic 局部词已证精确矩阵与实际作用线；给定均匀制备与字符标号时采样电路有实际宏与有限输出事件；相干配对有两标签词。待接 CRT/odd-N 映射、乘积编码、一般弱/强 QFS 的线路接口，以及 §5.7 全群顺序投影的实现。",
+      "boundary": "已有二次幂局部门词和矩阵语义。给定均匀态、可加响应和字符标号，采样电路实现零化子上的均匀分布。反射归约给出相干标签调用。尚缺一般输入制备、奇数阶与乘积编码、表示测量及整组连续投影。",
       "covered_by": [
         {
-          "coverage": "full",
-          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
-          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_positive_matrix",
-          "note": "dyadic 局部 QFT 实际正矩阵。"
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_positive_matrix"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Concepts/QftPreparation/LocalQft.lean",
-          "fqn": "Qatlib.Concepts.QftPreparation.LocalQft.aqLocalQFT_actual_matrix_and_cost",
-          "note": "局部 QFT 的实际矩阵与作用线。"
+          "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.marginalProbLeft_hiddenSubgroupSampling"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Concepts/HspRecovery/Distinguisher/HiddenSubgroupSampling.lean",
-          "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.marginalProbLeft_hiddenSubgroupSampling",
-          "note": "采样电路的有限输出事件与边际分布。"
+          "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.marginalProbLeft_hiddenSubgroupSampling_singleton"
         },
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/HiddenSubgrp04/MainResults/ReflectionOracleReduction.lean",
-          "fqn": "Qatlib.Papers.HiddenSubgrp04.MainResults.reflection_label_oracle_guarantee",
-          "note": "二面体反射标号 oracle 的相干实现保证。"
+          "fqn": "Qatlib.Papers.HiddenSubgrp04.MainResults.reflection_label_oracle_guarantee"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/HiddenSubgrp04/MainResults/LemmaA4.lean",
-          "fqn": "Qatlib.Papers.HiddenSubgrp04.MainResults.lemma_A4_disjoint",
-          "note": "附录 A 的格点分块互斥，支撑 odd-N 线路结构。"
+          "fqn": "Qatlib.Papers.HiddenSubgrp04.MainResults.cyclic_reflection_reduction"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Concepts/HspRecovery/Distinguisher/HiddenSubgroupSampling.lean",
-          "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.hiddenSubgroupSamplingCircuit_resources",
-          "note": "采样电路宏的实际操作接口。"
+          "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.hiddenSubgroupSamplingCircuit_resources"
         }
       ],
-      "rank": "B-",
-      "target": "实现源中的 dyadic QFT 局部词、CRT 组合、odd-N 格点与垃圾寄存器、有限阿贝尔群的两次 Fourier 与 f 读出，以及 §4.4 表示标签测量、§5.3.1 相干配对和 §5.7 逐元素投影。"
+      "rank": "C",
+      "target": "验证二次幂与奇数阶 Fourier 程序、有限阿贝尔采样、反射标签配对、一般表示标签测量及 §5.7 的顺序投影。"
     },
     "math": {
-      "boundary": "核心代数层由实际定理完整覆盖；采样律与显式字符表恢复概率已证；缺口在 compact 表示下由 H⊥ 样本经 Smith/模线性消元恢复 H 的端到端一般定理、A.8–A.14 与 A.17(1)(2)(4) 的完整误差估计、E.2/E.3 的 gcd 概率，以及 §5.7 顺序测量恢复全体成员（单个投影检验已证）。",
+      "boundary": "已证对偶及正交性、子群态 Fourier 变换、平移律与零化子上的均匀采样。给定正确字符核表和样本预算可用全表解码恢复 H。引理 5.39 的单次投影有界。尚缺紧凑输入上的生成集解码、附录 A 的完整近似界与引理 5.40 的顺序扰动控制。",
       "covered_by": [
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/HiddenSubgrp04/MainResults/FiniteAbelianDual.lean",
-          "fqn": "Qatlib.Papers.HiddenSubgrp04.MainResults.theorem3_7",
-          "note": "有限交换群与其加法特征群同构 χ(G)≅G。"
+          "fqn": "Qatlib.Papers.HiddenSubgrp04.MainResults.theorem3_7"
         },
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/HiddenSubgrp04/MainResults/CharacterTheory.lean",
-          "fqn": "Qatlib.Papers.HiddenSubgrp04.MainResults.theorem3_9",
-          "note": "特征和正交关系 Eq. (52)。"
+          "fqn": "Qatlib.Papers.HiddenSubgrp04.MainResults.theorem3_9"
         },
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/HiddenSubgrp04/MainResults/FiniteAbelianDual.lean",
-          "fqn": "Qatlib.Papers.HiddenSubgrp04.MainResults.theorem3_10_quotient",
-          "note": "G/H≅H⊥，Eq. (55)，在 characterAnnihilator 标号下。"
+          "fqn": "Qatlib.Papers.HiddenSubgrp04.MainResults.theorem3_10_quotient"
         },
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/HiddenSubgrp04/MainResults/FiniteAbelianDual.lean",
-          "fqn": "Qatlib.Papers.HiddenSubgrp04.MainResults.theorem3_10_double",
-          "note": "H⊥⊥=H，Eq. (56)。"
+          "fqn": "Qatlib.Papers.HiddenSubgrp04.MainResults.theorem3_10_double"
         },
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/HiddenSubgrp04/MainResults/CharacterTheory.lean",
-          "fqn": "Qatlib.Papers.HiddenSubgrp04.MainResults.theorem3_11",
-          "note": "F_G|H⟩=|H⊥⟩，Eq. (60)。"
+          "fqn": "Qatlib.Papers.HiddenSubgrp04.MainResults.theorem3_11"
         },
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/HiddenSubgrp04/MainResults/CharacterTheory.lean",
-          "fqn": "Qatlib.Papers.HiddenSubgrp04.MainResults.theorem3_12_eq67",
-          "note": "G-算子交换律 Eq. (67)。"
+          "fqn": "Qatlib.Papers.HiddenSubgrp04.MainResults.theorem3_12_eq67"
         },
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/HiddenSubgrp04/MainResults/CharacterTheory.lean",
-          "fqn": "Qatlib.Papers.HiddenSubgrp04.MainResults.theorem3_12_eq68",
-          "note": "G-算子交换律 Eq. (68)。"
+          "fqn": "Qatlib.Papers.HiddenSubgrp04.MainResults.theorem3_12_eq68"
         },
         {
-          "coverage": "full",
-          "file": "Qatlib/Papers/HiddenSubgrp04/MainResults/CharacterTheory.lean",
-          "fqn": "Qatlib.Papers.HiddenSubgrp04.MainResults.theorem3_12_eq69",
-          "note": "G-算子交换律 Eq. (69)。"
+          "fqn": "Qatlib.Papers.HiddenSubgrp04.MainResults.theorem3_12_eq69"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Concepts/HspRecovery/Distinguisher/HiddenSubgroupSampling.lean",
-          "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.marginalProbLeft_hiddenSubgroupSampling",
-          "note": "给定字符标号的采样边际 P(χ)=1/|H⊥|；源算法读出前的 Fourier 步骤见勘误 e002。"
+          "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.marginalProbLeft_hiddenSubgroupSampling_singleton"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Concepts/HspRecovery/BackendAudit/CharacterTableRecoveryProbability.lean",
-          "fqn": "Qatlib.Concepts.HspRecovery.BackendAudit.character_table_actual_subgroup_recovery_probability",
-          "note": "显式字符表解码恢复 H 的概率界；非 compact Smith 路径的端到端一般定理仍缺。"
+          "fqn": "Qatlib.Papers.HiddenSubgrp04.MainResults.theorem3_13_recovery"
         },
         {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/HiddenSubgrp04/MainResults/CosetProjectionTest.lean",
-          "fqn": "Qatlib.Papers.HiddenSubgrp04.MainResults.oracle_coset_test_acceptance",
-          "note": "非交换有限群的余类投影检验接受概率，对应 Lemma 5.39 的检验部分。"
+          "fqn": "Qatlib.Concepts.HspRecovery.BackendAudit.character_table_actual_subgroup_recovery_probability"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/HiddenSubgrp04/MainResults/LemmaA15.lean",
-          "fqn": "Qatlib.Papers.HiddenSubgrp04.MainResults.lemma_A15",
-          "note": "附录 A 误差链中的单位向量 Bernstein 型引理。"
+          "fqn": "Qatlib.Papers.HiddenSubgrp04.MainResults.oracle_coset_test_acceptance"
+        },
+        {
+          "fqn": "Qatlib.Papers.HiddenSubgrp04.MainResults.lemma_A15"
         }
       ],
-      "rank": "B",
-      "target": "有限阿贝尔 HSP 的代数核心：Thm 3.7 χ(G)≅G，Thm 3.9 特征正交性 (52)，Thm 3.10 G/H≅H⊥ (55) 与 H⊥⊥=H (56)，Thm 3.11 F_G|H⟩=|H⊥⟩ (60)，Thm 3.12 交换律 (67)–(69)，以及以概率 ≥1−1/|G| 输出 H 生成集的 Thm 3.13；并含附录 A 的 odd-N QFT 误差链与附录 E 的 gcd 概率。"
+      "rank": "C",
+      "target": "核对有限阿贝尔 HSP 代数、定理 3.13 的生成集恢复、奇数阶 Fourier 近似以及 §5.7 的连续成员检验。"
     },
     "resource": {
-      "boundary": "实际采样每次一查询并有一个 Fourier 宏，dyadic 局部词有精确分种类计数，相干配对每次恰两次 h 查询和三个置换宏。源 Smith/GCD 的位运算、odd-N 寄存器与元件级成本、以及 §5.7 全群顺序投影的总预算仍只有接口或库内替代方案。",
+      "boundary": "二次幂 QFT 有分门型计数。一次采样用一次查询和一个 Fourier 宏，反射配对用两次 h 查询与三个置换宏。字符表给出样本数与表读数。附录 A 的 qubitsUsed 仅按公式定义，未由程序推出。奇数阶工作位、GCD 与 Smith 的位成本及连续投影总预算仍缺。",
       "covered_by": [
         {
-          "coverage": "full",
-          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
-          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_gate_counts_and_wires",
-          "note": "dyadic 局部词的精确门数与线数计数。"
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_gate_counts_and_wires"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Concepts/QftPreparation/LocalQft.lean",
-          "fqn": "Qatlib.Concepts.QftPreparation.LocalQft.aqLocalQFT_actual_matrix_and_cost",
-          "note": "局部 QFT 成本接口。"
+          "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.hiddenSubgroupSamplingCircuit_resources"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Concepts/HspRecovery/Distinguisher/HiddenSubgroupSampling.lean",
-          "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.hiddenSubgroupSamplingCircuit_resources",
-          "note": "每次采样一查询加一个 Fourier 宏的计数。"
+          "fqn": "Qatlib.Concepts.HspRecovery.BackendAudit.character_table_computed_sample_budget"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/HiddenSubgrp04/MainResults/AppendixAAlgorithm.lean",
-          "fqn": "Qatlib.Papers.HiddenSubgrp04.MainResults.theorem_A17_part3_qubits",
-          "note": "odd-N 寄存器位宽接口。"
+          "fqn": "Qatlib.Concepts.HspRecovery.BackendAudit.character_table_actual_decoder_and_reads"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Concepts/HspRecovery/Reduction/CompactPresentationRecovery.lean",
-          "fqn": "Qatlib.Concepts.HspRecovery.ReductionCore.compactDecode_annihilates",
-          "note": "Smith 后处理解码接口；位成本未接。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/HiddenSubgrp04/MainResults/ReflectionOracleReduction.lean",
-          "fqn": "Qatlib.Papers.HiddenSubgrp04.MainResults.cyclic_reflection_reduction",
-          "note": "相干配对每次恰两次 h 查询和三个置换宏。"
+          "fqn": "Qatlib.Papers.HiddenSubgrp04.MainResults.cyclic_reflection_reduction"
         }
       ],
-      "rank": "C+",
-      "target": "按原文 f 的调用、H/受控相位/swap 基本操作、odd-N 峰值位数与精度预算、循环八次采样及 GCD、一般阿贝尔 oracle 次数与 Smith 后处理，以及 §5.7 一般有限群的 ⌈4log|G|+2⌉ 调用与最坏逐个群元素的顺序测试。"
+      "rank": "C",
+      "target": "核算基本门、f 调用、奇数阶寄存器、循环 GCD、阿贝尔 Smith 处理和逐元素顺序检验。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -656,7 +565,9 @@
         "basis": "取精确 dyadic N=4 与 H={0,2}，令 f(x)=x mod 2，满足分离陪集。印刷步骤先制备均匀地址，再写标签，随后直接测量。地址 x 仍按 1/4 均匀，因此八次样本全部为偶数的概率为 1/256。步骤 (2) 的 gcd 若为所需的 M=|H|=2，必然每个样本为偶数。故其正确输出 d=2 的概率至多 1/256，小于所声明的 3/4。",
         "status": "confirmed"
       },
-      "claims": [],
+      "claims": [
+        "c031"
+      ],
       "classification": "boundary",
       "id": "e002",
       "lean_evidence": [
@@ -682,7 +593,8 @@
         "status": "confirmed"
       },
       "claims": [
-        "c022"
+        "c022",
+        "c036"
       ],
       "classification": "boundary",
       "id": "e003",
@@ -1852,6 +1764,42 @@
       "claims": [],
       "fqn": "Qatlib.Papers.HiddenSubgrp04.MainResults.trace_out_coset_label",
       "supplemental": "s004"
+    },
+    {
+      "claims": [
+        "c029"
+      ],
+      "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_positive_matrix",
+      "note": "Exact positive-sign Fourier matrix on 2^n basis states up to the specified wire relabeling."
+    },
+    {
+      "claims": [
+        "c029"
+      ],
+      "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_gate_counts_and_wires",
+      "note": "Counts Hadamards, controlled phases and swaps for all n with the exact wire order. No fixed-gate-set synthesis cost is inferred."
+    },
+    {
+      "claims": [
+        "c007",
+        "c032"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.hiddenSubgroupSamplingCircuit_resources",
+      "note": "One evaluation of f and one Fourier macro per sample, starting after uniform preparation."
+    },
+    {
+      "claims": [
+        "c032"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.marginalProbLeft_hiddenSubgroupSampling",
+      "note": "For an additive response register and a character labeling, the measured events agree with Fourier sampling of the subgroup state."
+    },
+    {
+      "claims": [
+        "c032"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.Distinguisher.marginalProbLeft_hiddenSubgroupSampling_singleton",
+      "note": "Exact point law on the character annihilator, assuming a uniform initial address and a hiding additive oracle."
     }
   ],
   "title": "The Hidden Subgroup Problem - Review and Open Problems",

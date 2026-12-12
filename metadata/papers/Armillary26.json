@@ -103,7 +103,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "resource"
       ],
       "id": "c012",
       "locator": "Tables S1–S4: three explicit definitions",
@@ -120,7 +121,8 @@
     {
       "aspects": [
         "math",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c014",
       "locator": "Instance sparsity and Tanner girth",
@@ -197,7 +199,7 @@
       "reason": "固定原稿把 M 固定为 12，只研究 (q,p) = (3,101)、(3,137)、(4,181) 三个有限实例（PDF p.5 与 p.12 Table S1），全文没有随 n、d、p、精度 ε 或样本量变化的复杂度上界、下界或紧界，也没有阈值随规模变化的断言。R = 1/2+1/(3qp)（PDF p.13 Eq.(S4)）是给定 3 个保留块行、12 个数据组的设计恒等式，属数学维；Table S6 的迭代预算（pre_iter、num_sets 等）是固定运行参数，不是复杂度结论；硬件层数 5/5/6 是有限布局计数，也不是规模函数。故整维不适用。"
     },
     "circuit": {
-      "boundary": "Finite source routing, twelve-step pairing and ordered cancellation are represented. The entire forward/reverse quantum measurement semantics and noise experiment are not a single verified circuit.",
+      "boundary": "已在置换模型中证明每轮的配对关系、角色访问的唯一性及有序消去。尚缺从 CXSWAP 与删行后的纯 SWAP 门序列到测量结果的证明、正反轮角色复位以及带噪实验的寄存器语义。",
       "covered_by": [
         {
           "coverage": "full",
@@ -260,17 +262,17 @@
           "note": "Verified compiled declaration covers the stated finite or conditional aspect; see the exact Lean statement."
         }
       ],
-      "rank": "C+",
+      "rank": "C",
       "target": "12 层 CXSWAP 综合征提取线路：偶数步配对 (1,c,i,j) 与 (0,c,i,π_{h,a}(j))，奇数步配对 (0,c,i,j) 与 (1,c-1,i+δ_{h,a,j},j)；保留 X 检查时 CX 由 syndrome 指向 data，保留 Z 检查时方向相反，每个 CX 后接 SWAP；被删块行只做 SWAP 并保留其门噪声；同层所有对不相交、并行执行；正轮与反轮拼接后提取同一组检查并把 role 还原到初始位置。"
     },
     "math": {
-      "boundary": "The three fixed representative constructions have explicit paired routes, orthogonal check matrices, a logical-qubit lower bound, a rate strictly above one half and stated check weights; exact rank/dimension equality, girth and distance certificates still require separate verification in this library.",
+      "boundary": "三个实例均有显式配对见证。已证 CSS 正交、有序消去、两类检查的行列重量、k 至少为 1822、2470、4348，且码率大于 1/2。秩上界 3qp−2 只给出 k 的下界。尚缺两侧秩的反向界、六个 Tanner 图的围长证书和距离 12、14、16 的上下界。",
       "covered_by": [
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/Armillary26/Instances/Routed.lean",
           "fqn": "Qatlib.Papers.Armillary26.Instances.route_shift_pair",
-          "note": "完整类型：{p q : ℕ} -> [NeZero p] -> (a : ArmParam p q) -> (gX gZ : Fin 3 -> Fin 12) -> (rho : Fin 3 -> Fin 3 -> Fin 12 -> Fin 12) -> ShiftPair a gX gZ rho -> ((routeCode a gX gZ rho h).hX * (routeCode a gX gZ rho h).hZᵀ = 0 ∧ 6 * Fintype.card (ZMod p × Fin q) + 4 <= (routeCode a gX gZ rho h).encodedQubits ∧ (1/2 : ℚ) < encodedQubits / (12 * Fintype.card (ZMod p × Fin q) : ℕ) ∧ ordC (steps gX (fun x => armEff a (gX x))) (steps gZ (fun z => armEff a (gZ z))) = 0)。这正是原稿 Eq.(S4) 前的充分构造链，但 ShiftPair 是假设，三个实例未给见证。"
+          "note": "在 ShiftPair 条件下给出正交、有序消去、逻辑量子比特下界与码率。三个实例的配对见证由 source_route_pairing 提供。"
         },
         {
           "coverage": "restricted",
@@ -306,32 +308,32 @@
           "coverage": "restricted",
           "file": "Qatlib/Papers/Armillary26/Instances/RepresentativeChecks.lean",
           "fqn": "Qatlib.Papers.Armillary26.Instances.representative_checks_and_rate",
-          "note": "Verified compiled declaration covers the stated finite or conditional aspect; see the exact Lean statement."
+          "note": "逐实例证明正交、有序消去、逻辑量子比特数不低于表列值及码率严格大于 1/2。未给出维数上界。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/Armillary26/Instances/RepresentativeChecks.lean",
           "fqn": "Qatlib.Papers.Armillary26.Instances.representative_check_weights",
-          "note": "Verified compiled declaration covers the stated finite or conditional aspect; see the exact Lean statement."
+          "note": "给出两侧的行重 12 与列重 3，不决定 Tanner 图围长。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/Armillary26/Instances/RepresentativeChecks.lean",
           "fqn": "Qatlib.Papers.Armillary26.Instances.source_route_pairing",
-          "note": "Verified compiled declaration covers the stated finite or conditional aspect; see the exact Lean statement."
+          "note": "给出三个实例各自的 ShiftPair 见证。"
         }
       ],
-      "rank": "B-",
+      "rank": "C",
       "target": "在固定原稿模型下核验：非正交 parent 置换块经块行删除得到的 H_X、H_Z 满足 H_X H_Z^T = 0；有序条件 C = Σ_{0<=t<u<M} H_X(t)H_Z(u)^T = 0；设计码率 R = k/n > 1/2；三个显式实例 [[3636,1822,12]]、[[4932,2470,14]]、[[8688,4348,16]] 的精确秩 3qp-2、k = 6qp+4、Tanner girth 恰为 6 以及精确距离 12/14/16。"
     },
     "resource": {
-      "boundary": "The three source instances have verified column indexing, physical-position count and check weights; full decoder, routing-face, length and empirical noise accounting remain incomplete.",
+      "boundary": "已逐实例证明两类检查矩阵各自的行重 12、列重 3、数据列编号及 2n 个物理位置。未从实际线路和去重路径推出门层数、连接数、布线面及硬件开销，也未核实译码迭代和四轮样本的费用。",
       "covered_by": [
         {
           "coverage": "partial_support",
           "file": "Qatlib/Concepts/CodeCert/PermBlocks/Algebra.lean",
           "fqn": "Qatlib.Concepts.CodeCert.PermBlocks.permBlocks_rwt",
-          "note": "完整类型：(σ : α -> β -> Equiv.Perm ι) (a : α) (p : ι) -> matRowWt (permBlocks σ : Matrix (α × ι) (β × ι) K) (a,p) = Fintype.card β。取 β = Fin 12 才得到原稿的行重 12，当前未做该特化。"
+          "note": "排列块矩阵的行重等于列组数。representative_check_weights 已对三个实例给出行重 12。"
         },
         {
           "coverage": "partial_support",
@@ -343,7 +345,7 @@
           "coverage": "restricted",
           "file": "Qatlib/Papers/Armillary26/Instances/RepresentativeChecks.lean",
           "fqn": "Qatlib.Papers.Armillary26.Instances.physical_register_count",
-          "note": "Verified compiled declaration covers the stated finite or conditional aspect; see the exact Lean statement."
+          "note": "每个实例的物理位置总数是数据比特数的两倍。"
         },
         {
           "coverage": "restricted",
@@ -355,15 +357,15 @@
           "coverage": "restricted",
           "file": "Qatlib/Papers/Armillary26/Instances/RepresentativeChecks.lean",
           "fqn": "Qatlib.Papers.Armillary26.Instances.representative_check_weights",
-          "note": "Verified compiled declaration covers the stated finite or conditional aspect; see the exact Lean statement."
+          "note": "每个实例的 X 和 Z 检查矩阵分别具有行重 12、列重 3。"
         }
       ],
-      "rank": "C+",
-      "target": "按原稿计费单位核对：每个保留检查重量 12、每个数据比特属于 3 个检查、每轮 12 个两比特门层、2n 个物理位置；布局 5/5/6 个硬件层、8/8/11 个布线面、24038/32195/66065 条物理连接；Table 2 的 Length/TSVs/Bonds/C_hw 为 7.61-15.75/3.42-4.43/0.91-1.23/1.78-2.17；Table S7-S8 的样本量 N 与失败数 F（6,723,292/22；20,773,918/9；35,484,090/1）。"
+      "rank": "C",
+      "target": "按原稿计费单位核对：每个保留检查重量 12、每个数据比特各属于 3 个 X 检查和 3 个 Z 检查、每轮 12 个两比特门层、2n 个物理位置；布局 5/5/6 个硬件层、8/8/11 个布线面、24038/32195/66065 条物理连接；Table 2 的 Length/TSVs/Bonds/C_hw 为 7.61-15.75/3.42-4.43/0.91-1.23/1.78-2.17；Table S7-S8 的样本量 N 与失败数 F（6,723,292/22；20,773,918/9；35,484,090/1）。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

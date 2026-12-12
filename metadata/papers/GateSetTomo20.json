@@ -92,8 +92,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c010",
       "locator": "PDF pp.25–30, §§6.1–6.2",
@@ -101,8 +100,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c011",
       "locator": "PDF pp.30–34, §6.3 and App. A.2",
@@ -128,8 +126,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c015",
       "locator": "PDF p.49, App. F",
@@ -137,8 +134,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c016",
       "locator": "PDF pp.44–45, App. D.2, Eqs. (111)–(117)",
@@ -153,60 +149,82 @@
       "kind": "lemma",
       "locator": "arXiv:2009.07301v2 (ar5iv rendering), §5.1.1-§5.1.2, Eqs. (65)-(72), pp. 23-27",
       "statement": "§5.1.1-§5.1.2 gate-set model parameterization facts: the fully parameterized gate set model has N_p^full = N_G d^4 + (N_ρ + ∑_m N_E^(m)) d^2 parameters (Eq. (67)) and generally d^2 gauge degrees of freedom; the TP-parameterized model has N_p^TP = N_G d^2(d^2-1) + N_ρ(d^2-1) + (∑_m N_E^(m)) d^2 parameters (Eq. (68)) and its gauge transformations 'correspond exactly to matrices M that are also TP', giving d^2-d gauge parameters; N_p^gauge + N_p^nongauge = N_p with the gauge orbits manifolds of fixed dimension outside a measure-zero set; restricting the error generator ξ to the Lindblad form of Eq. (70) (ξ = ∑_i α_i H_i + ∑_{j,k≥2} β_jk S_jk with real α and positive semidefinite Hermitian β, Eqs. (71)-(72)) guarantees that e^ξ is CPTP, hence G_k = e^ξ G_k^0 is CPTP because CPTP maps form a semigroup (Eq. (69)); only infinitesimally generated CPTP maps take the Eq. (69) form."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c018",
+      "locator": "§4.2.2 and Appendix E, pp. 19–20 and 45–49, Figs. 9–10",
+      "statement": "In the reported simulations, LGST varies samples N per circuit at fixed design and exhibits accuracy scaling near 1/√N. Long-sequence GST holds N fixed, varies maximum depth L and exhibits scaling near 1/L before decoherence limits the benefit. Counting all lengths up to L gives the pessimistic linear-in-L sample budget discussed on pp. 48–49."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No asymptotic convergence, scaling law, statistical efficiency or confidence-region result is formalized in the library; only finite algebraic identities are available.",
+      "boundary": "No sample or depth bound follows from finite-word similarity. Appendix E examines 1/√N and 1/L behavior numerically under its sampling assumptions, with a decoherence limit. No uniform precision guarantee beyond those regimes is assumed.",
+      "covered_by": [],
       "rank": "D",
-      "target": "Long-sequence GST amplifies gate-parameter deviations through repeated germ circuits to reach Heisenberg-limited precision, and bootstrap plus likelihood-Hessian methods justify error regions for the estimate."
+      "target": "Relate LGST sample count and long-sequence GST maximum depth to precision in the regimes of §4.2 and Appendix E, accounting for the number of sampled circuits."
     },
     "circuit": {
-      "boundary": "Covers only the execution semantics of an arbitrary finite word and its gauge invariance. Fiducial and germ circuit design, repetition schedules, fiducial-pair reduction and the standard tomography circuit families are not formalized.",
+      "boundary": "An arbitrary finite word and its readout are covered in two representations, including the similarity action on all constituent gates. The missing step is to construct and validate the experiment family, including germ powers, fiducial pairs and reduction of redundant circuits.",
       "covered_by": [
         {
-          "coverage": "partial_support",
+          "coverage": "restricted",
           "file": "Qatlib/Papers/GateSetTomo20/MainResults/SequenceObservation.lean",
-          "fqn": "Qatlib.Papers.GateSetTomo20.MainResults.real_transfer_observation_similarity",
-          "note": "Gate-word execution via runGateWord with prep/effect pairs and similarity invariance of the predicted observation."
+          "fqn": "Qatlib.Papers.GateSetTomo20.MainResults.sequence_observation_similarity"
         },
         {
-          "coverage": "partial_support",
+          "coverage": "restricted",
           "file": "Qatlib/Papers/GateSetTomo20/MainResults/SequenceObservation.lean",
-          "fqn": "Qatlib.Papers.GateSetTomo20.MainResults.sequence_observation_similarity",
-          "note": "Trace-form circuit probability invariance for complex matrices."
+          "fqn": "Qatlib.Papers.GateSetTomo20.MainResults.real_transfer_observation_similarity"
+        },
+        {
+          "coverage": "generalization",
+          "file": "Qatlib/Foundations/ChannelTheory/GateSetGauge/WordGauge.lean",
+          "fqn": "Qatlib.Foundations.ChannelTheory.GateSetGauge.run_gate_word_similarity"
+        },
+        {
+          "coverage": "generalization",
+          "file": "Qatlib/Foundations/ChannelTheory/GateSetGauge/WordGauge.lean",
+          "fqn": "Qatlib.Foundations.ChannelTheory.GateSetGauge.gate_word_prediction_similarity"
         }
       ],
       "rank": "C+",
-      "target": "Fixed-input circuits are modelled as a preparation, a word of gate superoperators applied in chronological order, and a measurement effect; the predicted outcome probability (trace form) is invariant under the joint similarity transformation for every finite gate word."
+      "target": "Account for ordered preparation, gate and measurement operations and for constructing the fiducial and repeated-germ circuits of long-sequence GST."
     },
     "math": {
-      "boundary": "Only this gauge-invariance identity is formalized, for a fixed finite gate set given by real transfer matrices and, separately, complex Hilbert-Schmidt matrices. The surrounding derivations - superoperator representations, fiducial Gram factorization, LGST inversion and maximum-likelihood reconstruction - are not covered.",
+      "boundary": "For every finite chronological word, the shared linear similarity theorems and the real transfer and complex trace instances establish readout invariance. The missing step to a reconstruction guarantee is recovering the equivalence class from data. Gram inversion, likelihood fitting and uncertainty analysis remain open.",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/GateSetTomo20/MainResults/SequenceObservation.lean",
-          "fqn": "Qatlib.Papers.GateSetTomo20.MainResults.real_transfer_observation_similarity",
-          "note": "Real transfer-matrix form: effect after the gauge-transformed gate word equals the original outcome, i.e. Eq. (15) leaves Eq. (18) unchanged."
+          "fqn": "Qatlib.Papers.GateSetTomo20.MainResults.sequence_observation_similarity"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/GateSetTomo20/MainResults/SequenceObservation.lean",
-          "fqn": "Qatlib.Papers.GateSetTomo20.MainResults.sequence_observation_similarity",
-          "note": "Complex Hilbert-Schmidt matrix/trace form of the same similarity invariance."
+          "fqn": "Qatlib.Papers.GateSetTomo20.MainResults.real_transfer_observation_similarity"
+        },
+        {
+          "coverage": "generalization",
+          "file": "Qatlib/Foundations/ChannelTheory/GateSetGauge/WordGauge.lean",
+          "fqn": "Qatlib.Foundations.ChannelTheory.GateSetGauge.gate_word_prediction_similarity"
         }
       ],
       "rank": "C+",
-      "target": "A gate set is defined up to a joint invertible similarity transformation of preparations, gates and effects; every finite circuit outcome probability is invariant under it, so the gate-set model's predictions depend only on the gauge orbit (Eqs. 15-18)."
+      "target": "Establish similarity invariance of circuit predictions, reconstruction from fiducial data and the statistical estimation guarantees of GST."
     },
     "resource": {
-      "boundary": "No formalized parameter counting, circuit-count bounds or experiment-design resource analysis exists; the formal statements fix an arbitrary finite gate set and word without any cost accounting.",
+      "boundary": "No execution count or sensitivity-preserving reduction is proved. Gate-set parameter dimensions in (67)–(68) describe a mathematical model and do not count the experiments.",
+      "covered_by": [],
       "rank": "D",
-      "target": "Gate-set models are counted by their parameter dimension with d^2 gauge directions (d^2 - d for TP models), and fiducial-pair reduction removes redundant circuits while preserving sensitivity to non-gauge directions."
+      "target": "Count experiment circuits, chosen fiducial pairs and samples per circuit, distinguishing the number of repetitions from base circuit depth."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.22331/q-2021-10-05-557",
@@ -1114,6 +1132,20 @@
         "c001"
       ],
       "fqn": "Qatlib.Papers.GateSetTomo20.MainResults.sequence_observation_similarity"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Foundations.ChannelTheory.GateSetGauge.run_gate_word_similarity",
+      "note": "The transformed preparation is transported through the entire chronological word as in Eqs. (15)–(16)."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Foundations.ChannelTheory.GateSetGauge.gate_word_prediction_similarity",
+      "note": "An arbitrary linear readout with the inverse basis change preserves the prediction in Eq. (18)."
     }
   ],
   "title": "Gate Set Tomography",

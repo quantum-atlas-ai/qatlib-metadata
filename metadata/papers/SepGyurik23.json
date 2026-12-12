@@ -20,7 +20,7 @@
         "asymptotic"
       ],
       "id": "c002",
-      "locator": "Lemma 2 (PDF pp. 10, 32–33; §2.2, Appendix A.2)",
+      "locator": "Lemma 2, §2.2, p. 10 and Appendix A.3, pp. 32–33, Eqs. (18)–(23)",
       "statement": "A distributional decision problem solvable by a polynomial-time randomized classical algorithm with polynomial labeled sample advice (HeurBPP/samp) lies in HeurP/poly. Hence hardness even with nonuniform polynomial advice rules out a classical learner receiving samples."
     },
     {
@@ -95,6 +95,16 @@
       "kind": "theorem",
       "locator": "Theorem 10 (PDF pp. 24–25, 43–44; §5.1 and Appendix G, Eqs. (58)–(63))",
       "statement": "Theorem 10 states that if a randomized polynomial-time classical predictor, with polynomial advice for each geometrically local Hamiltonian family, achieves uniform-cube mean absolute error below 1/6 for all sums of polynomially many local observables of bounded total norm, then DLP belongs to P/poly. Equation (58) explicitly uses absolute error. In Eqs. (61)–(64), converting an integral over one corner to a conditional mean requires its probability mass. A global mean error bound alone does not give the claimed estimate on each corner."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c011",
+      "locator": "§5.2, PDF p. 26, single-parameter circuit after the first-harmonic formula",
+      "statement": "With fixed remaining parameters and a single involutory rotation, the readout is a first harmonic. The text claims that any three distinct labeled examples determine its values at unseen angles."
     }
   ],
   "coverage_claims": {
@@ -104,63 +114,77 @@
       "target": "Formalize the conditional polynomial-time learners, the advice-class transfers behind HeurBPP/samp ⊆ HeurP/poly, and the separation reductions from DLP/DCRA hardness and from BQP-complete problems outside HeurP/poly."
     },
     "circuit": {
-      "boundary": "The exponential gate has exact fixed-prefix and fixed-suffix readout on a Hermitian involutive generator, its values at three phases reconstruct the first harmonic, and the finite history-weight and output-projector masses are computed. Full gate words, the circuit-to-Hamiltonian ground-state propagation and the modular-exponentiation learner circuits are not formalized.",
+      "boundary": "将固定前后线路吸收到输入矩阵和观测量后，已证对合生成元的转动读出与精确重构。3T 归一化切片只给选取后的质量，未证全门序列、传播及基态测量语义。",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/SepGyurik23/LearningModels/GateReadout.lean",
-          "fqn": "Qatlib.Papers.SepGyurik23.rotation_conjugation"
+          "fqn": "Qatlib.Papers.SepGyurik23.physical_first_harmonic",
+          "note": "对固定上下文的单门语义。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/SepGyurik23/LearningModels/GateReadout.lean",
-          "fqn": "Qatlib.Papers.SepGyurik23.three_gate_queries"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/SepGyurik23/LearningModels/HistoryWeights.lean",
-          "fqn": "Qatlib.Papers.SepGyurik23.retained_history_mass"
+          "fqn": "Qatlib.Papers.SepGyurik23.three_gate_queries",
+          "note": "三个固定相位的读出规则。"
         }
       ],
       "rank": "C",
-      "target": "Track the source quantum learner circuits and fixed gate family, plus the input, propagation and measured readout of the padded history construction used in the proof of Theorem 10."
+      "target": "实现量子学习器、填充历史构造和单角门测量。"
     },
     "math": {
-      "boundary": "Only the one-gate first-harmonic identity, the exact three-sample interpolation with its determinant identity, and the Appendix G ramp/corner and history-weight algebra are formalized. The PAC definitions, the HeurBPP/samp ⊆ HeurP/poly transfer, the hardness assumptions and every main separation theorem (Theorems 1-10) remain open, as does the Theorem 10 reduction from a successful classical predictor to DLP ∈ P/poly.",
+      "boundary": "单个厄米对合生成元已给出一阶谐波和无混叠三点唯一性。附录 G 若干等式只能按勘误理解。PAC 等价、建议串转移和十个主要定理仍未闭合。",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/SepGyurik23/LearningModels/GateReadout.lean",
-          "fqn": "Qatlib.Papers.SepGyurik23.physical_first_harmonic"
+          "fqn": "Qatlib.Papers.SepGyurik23.physical_first_harmonic",
+          "note": "单参数读出的余弦、正弦与常数项。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/SepGyurik23/LearningModels/AngleSamples.lean",
-          "fqn": "Qatlib.Papers.SepGyurik23.three_phase_unique"
+          "fqn": "Qatlib.Papers.SepGyurik23.three_phase_unique",
+          "note": "三个半相位差的正弦非零时系数唯一。"
         },
         {
           "coverage": "restricted",
-          "file": "Qatlib/Papers/SepGyurik23/LearningModels/AngleSamples.lean",
-          "fqn": "Qatlib.Papers.SepGyurik23.sample_determinant"
+          "file": "Qatlib/Papers/SepGyurik23/LearningModels/GateReadout.lean",
+          "fqn": "Qatlib.Papers.SepGyurik23.three_gate_queries",
+          "note": "0、π/2、π 处精确重构。"
         }
       ],
       "rank": "C",
-      "target": "Formalize the paper's PAC learning-model definitions and equivalences (including CQ = QQ and HeurBPP/samp ⊆ HeurP/poly), the conditional discrete-logarithm and discrete-cube-root separations of Theorems 1-9, the Theorem 10 Hamiltonian reduction, and the single-angle first-harmonic readout with exact three-sample interpolation."
+      "target": "覆盖学习模型、条件分离与电路单角读出可学习性。"
     },
     "resource": {
-      "boundary": "Only the three exact real sample values consumed by the single-angle decoder and a factor-four amplification of a uniform input error are quantified; no sample, advice, depth or register budget for the main separations is formalized.",
-      "rank": "D",
-      "target": "Account separately for labeled examples, classical advice, quantum evaluation cost, gate depth and history-register sizes within the stated efficient PAC and fixed-hypothesis-class models."
+      "boundary": "单角类用三个指定相位的精确函数值即可重构任意角，另有非退化相位的唯一性。这不保证任意三个实角有效，也未将精确实数换为 shots、随机训练样本或建议位数。主分离的资源分析仍缺。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SepGyurik23/LearningModels/GateReadout.lean",
+          "fqn": "Qatlib.Papers.SepGyurik23.three_gate_queries",
+          "note": "参数 θ 任意，解码器输入恰为固定三次求值，说明三例足够。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SepGyurik23/LearningModels/AngleSamples.lean",
+          "fqn": "Qatlib.Papers.SepGyurik23.three_phase_unique",
+          "note": "非退化三相位唯一性，并无有限精度费用。"
+        }
+      ],
+      "rank": "C",
+      "target": "区分精确函数例数、PAC 样本数、建议长度和电路寄存器及深度。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
     {
       "assessment": {
-        "basis": "known-mistakes m001 (source_defect_confirmed) states the exact normalisation defect; the fixed transcription is not available locally, so this review relies on that record. The Lean declaration printed_branch_norm named in m001 does not exist in the canonical dev clone and is not cited.",
+        "basis": "Appendix G (47) and (57) use probability coefficients as amplitudes. The public theorem printed_branch_norm proves the squared-norm defect for orthogonal unit branches and the square-root repair.",
         "status": "documented"
       },
       "claims": [
@@ -333,10 +357,12 @@
     },
     {
       "assessment": {
-        "basis": "known-mistakes m007 (source_defect_confirmed) supplies the explicit alias responses; this review independently confirms that three distinct real angles do not determine a first harmonic unless they are distinct mod 2π, but cannot compare with the printed sentence without a local transcription, so the status is documented.",
+        "basis": "Page 26 states the three-example rule. At angles 0, 2π and 4π the three phases coincide. The counterexample uses identical samples with different responses at π/2.",
         "status": "documented"
       },
-      "claims": [],
+      "claims": [
+        "c011"
+      ],
       "classification": "counterexample",
       "id": "e007",
       "lean_evidence": [
@@ -623,7 +649,7 @@
         "circuit"
       ],
       "id": "s002",
-      "statement": "For a Hermitian involutive generator P and observable O, conjugation of the state by the rotation generated by P expands as cos squared of u times the state plus sin squared of u times P rho P plus sin u cos u times i times (rho P minus P rho); consequently the single-gate readout is the first harmonic (a+b)/2 + (a-b)/2 cos(theta) + (d/2) sin(theta) with a = Re Tr(O rho), b = Re Tr(O P rho P) and d = Re Tr(i O (rho P - P rho)), and its values at 0, pi/2 and pi reproduce it exactly at every theta."
+      "statement": "Conjugation by the rotation generated by a Hermitian involution expands into the original and conjugated input matrices and the commutator term."
     },
     {
       "aspects": [
@@ -645,7 +671,7 @@
         "math"
       ],
       "id": "s005",
-      "statement": "Three samples of a first harmonic c + x cos(t) + y sin(t) at phases a, a+2u and a+2v determine c, x and y uniquely whenever the sine of u, the sine of v and the sine of v-u are all nonzero; the underlying two-by-two sample determinant equals four times the product of the sines of u, v and v-u."
+      "statement": "At a, a+2u and a+2v, the interpolation determinant is four times the product of the sines of u, v and v-u."
     },
     {
       "aspects": [
@@ -693,9 +719,10 @@
       "fqn": "Qatlib.Papers.SepGyurik23.output_projector_mass"
     },
     {
-      "claims": [],
-      "fqn": "Qatlib.Papers.SepGyurik23.physical_first_harmonic",
-      "supplemental": "s002"
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.SepGyurik23.physical_first_harmonic"
     },
     {
       "claims": [
@@ -746,14 +773,16 @@
       "supplemental": "s005"
     },
     {
-      "claims": [],
-      "fqn": "Qatlib.Papers.SepGyurik23.three_gate_queries",
-      "supplemental": "s002"
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.SepGyurik23.three_gate_queries"
     },
     {
-      "claims": [],
-      "fqn": "Qatlib.Papers.SepGyurik23.three_phase_unique",
-      "supplemental": "s005"
+      "claims": [
+        "c011"
+      ],
+      "fqn": "Qatlib.Papers.SepGyurik23.three_phase_unique"
     }
   ],
   "title": "Exponential separations between classical and quantum learners",

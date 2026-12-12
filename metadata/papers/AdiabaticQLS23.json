@@ -70,7 +70,7 @@
       ],
       "id": "c009",
       "locator": "Section 3, Tables 1-2 (numerical comparison of the quantum-walk and randomized methods); cf. abstract 'order of magnitude' statement",
-      "statement": "In the reported numerical benchmark the QW-to-RM ratios are 7.81, 7.95, 8.03, 7.56 and 7.42 in Table 1 (mean 7.754, hence between 7 and 8), 9.58 for the Table 2 directed-graph matrix (between 9 and 10), and 457 for the Table 2 circuit-simulation matrix (at least 100)."
+      "statement": "Table 1 reports improvement factors of 7.81, 7.95, 8.03, 7.56 and 7.42 for the non-Hermitian benchmarks. Table 2 reports 9.58 for the directed graph and 457 for circuit simulation. Each ratio divides the averaged RM evolution time by the QW step count."
     }
   ],
   "coverage_claims": {
@@ -131,7 +131,7 @@
       "target": "核对 Fig.7/Fig.8 的提供 oracle、受控旋转、Qb gadget、clean corner 与完整 walk 线路的块编码和酉性。"
     },
     "math": {
-      "boundary": "已形式化块编码矩阵恒等式、过滤误差换算、条件式重试计费、下界推导链和报告数据的算术；未覆盖离散绝热定理本身、RM 的保真度分析以及 HHL/parity 归约的构造，且 Eq.26 的打印式需额外支配条件（见 e001）。",
+      "boundary": "已证正定块编码、给定过滤保真度下界的误差换算、条件重试费用、给定归约不等式的查询下界及表格算术。未从实际执行导出 RM 保真度，未构造 HHL 与 parity 归约，式 (26) 还需 e001 的支配条件。引用的离散绝热定理只作为输入。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -168,7 +168,7 @@
       "target": "核对论文的主要数学成果：QW 与 RM 的测试口径及数值比较、正定与一般矩阵的 H(s) 块编码、过滤保真度与最终误差换算、Section 4 的重试计费，以及 Ω(κ log(1/ε)) 查询下界推导链。"
     },
     "resource": {
-      "boundary": "已核对报告数据的算术、条件化停止时钟与 exact/paper 成本上界；统一执行模型下的端到端成本、真实过滤失败率与模拟费用的衔接仍缺，Eq.26 的打印式另需 e001 的支配条件。",
+      "boundary": "已核表中商值与报告常数的算术，给定失败率上界和分支预算后已证停止时钟期望界。RM 时间和 QW 步数采用不同单位，尚缺模拟开销、实际失败率及统一执行的端到端查询账。式 (26) 的限制见 e001。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -199,14 +199,26 @@
           "file": "Qatlib/Papers/AdiabaticQLS23/MainResults/NumericalBenchmark.lean",
           "fqn": "Qatlib.Papers.AdiabaticQLS23.MainResults.abstract_order_of_magnitude_comparison",
           "note": "核对摘要与 Table 2 的 7–8、9–10、至少 100 的量级比较。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AdiabaticQLS23/MainResults/NumericalBenchmark.lean",
+          "fqn": "Qatlib.Papers.AdiabaticQLS23.MainResults.table2_directed_ratio_matches_data",
+          "note": "表 2 有向图算例的时间与步数之商，允许误差 0.01。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/AdiabaticQLS23/MainResults/NumericalBenchmark.lean",
+          "fqn": "Qatlib.Papers.AdiabaticQLS23.MainResults.table2_circuit_ratio_matches_data",
+          "note": "表 2 线路模拟算例的时间与步数之商，允许误差 1。"
         }
       ],
       "rank": "C",
-      "target": "核对 QW 与 RM 的常数因子（1.84 对 2305，约 1,200 倍）、Table 1–2 的 QW/RM 比率、过滤后的总成本，以及 Eq.26 的重试计费。"
+      "target": "核对 QW 的估测常数 1.84 与既有上界常数 2305，表 1–2 的 RM 平均演化时间除以 QW 步数，及含过滤和重试的总成本。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -395,7 +407,7 @@
     "url": "https://arxiv.org/pdf/2312.07690v3",
     "version": "v3"
   },
-  "summary": "研究问题：比较两类渐近最优量子线性系统求解器的实际常数因子——基于离散绝热定理的量子行走（QW）方法（Costa 等，PRX Quantum 2022）与随机化方法（RM）（Jennings 等，arXiv:2305.11352）。作者指出 QW 的解析上界常数 α=2305 过于宽松，因而用随机矩阵与基准矩阵做数值测试。方法：为 A 为正定 Hermitian 及一般非 Hermitian 两种情形构造 H(s)=(1-f(s))H0+f(s)H1 的块编码线路，给出 select、受控旋转、Qb gadget 与 clean corner 的显式组合，并把离散绝热步数界与过滤/重试成本模型合并成总成本；附录 A 以 HHL/parity 归约重述 Ω(κ log(1/ε)) 查询下界。主要结果：测得 QW 常数因子 α=1.84，比此前上界 2305 约小 1,200 倍；Table 1 的 QW/RM 比率为 7.42–8.03（均值 7.754），Table 2 的有向图矩阵为 9.58、线路模拟矩阵为 457；含过滤的总成本至少改善 3 倍。论文以引用方式使用绝热定理与 RM 保真度分析，未重新证明这些背景结论；Section 4 的重试计费在形式化中表现为条件契约，打印的 Eq.26 上界还需额外的支配条件（见 e001）。",
+  "summary": "研究问题：比较两类渐近最优量子线性系统求解器的实际常数因子——基于离散绝热定理的量子行走（QW）方法（Costa 等，PRX Quantum 2022）与随机化方法（RM）（Jennings 等，arXiv:2305.11352）。作者指出 QW 的解析上界常数 α=2305 过于宽松，因而用随机矩阵与基准矩阵做数值测试。方法：为 A 为正定 Hermitian 及一般非 Hermitian 两种情形构造 H(s)=(1-f(s))H0+f(s)H1 的块编码线路，给出 select、受控旋转、Qb gadget 与 clean corner 的显式组合，并把离散绝热步数界与过滤/重试成本模型合并成总成本；附录 A 以 HHL/parity 归约重述 Ω(κ log(1/ε)) 查询下界。主要结果：测得 QW 常数因子 α=1.84，比此前上界 2305 约小 1,200 倍；Table 1 的 RM 平均演化时间与 QW 步数之比为 7.42–8.03（均值 7.754），Table 2 的有向图矩阵为 9.58、线路模拟矩阵为 457；含过滤的总成本至少改善 3 倍。论文以引用方式使用绝热定理与 RM 保真度分析，未重新证明这些背景结论；Section 4 的重试计费在形式化中表现为条件契约，打印的 Eq.26 上界还需额外的支配条件（见 e001）。",
   "supplemental_results": [
     {
       "aspects": [
@@ -419,7 +431,7 @@
         "resource"
       ],
       "id": "s004",
-      "statement": "Table 2 (non-Hermitian matrices, dimension 32x32): the reported QW/RM ratios (9.58 for the directed-graph matrix and 457 for the circuit-simulation matrix) agree with the quotients of the reported Randomized-Method averaged times by the reported quantum-walk step counts to within 0.01 and 1 respectively."
+      "statement": "For the two 32-by-32 benchmarks in Table 2, dividing the reported RM averaged time by the QW step count reproduces 9.58 within 0.01 and 457 within 1, respectively."
     }
   ],
   "theorem_bindings": [

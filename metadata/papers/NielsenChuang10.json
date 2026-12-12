@@ -32,11 +32,22 @@
       "id": "c003",
       "locator": "§5.3.2 pp. 232–234 and Appendix 4 p. 634, repeated random choices of a factoring base",
       "statement": "For an odd composite modulus, uniform coprime bases are tested using their orders. Repeated sampling amplifies the chance of obtaining a useful nontrivial factor."
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c004",
+      "locator": "§5.1, printed pp. 218–220, Fig. 5.1 and Eqs. (5.11)–(5.19); PDF pp. 252–254",
+      "statement": "A width-n QFT applies Hadamards and controlled positive phases in the order of Fig. 5.1 and reverses the output wires. It implements the positive-sign Fourier matrix. The word uses n Hadamards, n(n−1)/2 controlled rotations and floor(n/2) SWAPs, so its ideal gate count is quadratic in n. The text also explains that a SWAP can be implemented with three controlled-NOT gates."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Selected independent-trial failure bounds are verified. The full computational and approximation complexity of the textbook algorithms is not established.",
+      "boundary": "The actual exact QFT word has a quadratic gate upper bound in the number of qubits, with controlled phase and SWAP charged as primitives. The independent factoring-base retry failures satisfy the stated finite probability bound. Whole-algorithm order-finding complexity, finite-precision synthesis and other chapter-level cost rates remain open.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -49,13 +60,19 @@
           "file": "Qatlib/Papers/NielsenChuang10/OrderFinding/UniformRetries.lean",
           "fqn": "Qatlib.Papers.NielsenChuang10.failed_history_fraction",
           "note": "Verified compiled declaration covers the stated finite or conditional aspect; see the exact Lean statement."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ShorFactoring97/QftCircuit/SourceGateCount.lean",
+          "fqn": "Qatlib.Papers.ShorFactoring97.QftCircuit.source_qft_quadratic",
+          "note": "The actual width-n word has at most 2n² gates for n≥1 when SWAP and controlled phase are each primitive."
         }
       ],
-      "rank": "C-",
+      "rank": "C",
       "target": "Check computational and approximation complexity, QFT/order finding, search and simulation costs, coding limits and communication rates, keeping probability distributions and precision explicit."
     },
     "circuit": {
-      "boundary": "The actual ideal Bell teleportation program and corrected branch-state identities are represented including a reference system. Remaining circuits, hardware and coding constructions are incomplete.",
+      "boundary": "The QFT word implements Fig. 5.1 including its output reversal, and the ideal Bell protocol covers corrected branches in the presence of a reference system. The other hardware, algorithms and coding constructions remain open.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -74,13 +91,19 @@
           "file": "Qatlib/Papers/NielsenChuang10/Teleportation/ClassicalRecord.lean",
           "fqn": "Qatlib.Papers.NielsenChuang10.recovered_record_factors",
           "note": "Verified compiled declaration covers the stated finite or conditional aspect; see the exact Lean statement."
+        },
+        {
+          "coverage": "full",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_positive_matrix",
+          "note": "The actual local word implements the positive-sign Fourier matrix after the bit-vector relabeling, with the output bit reversal included."
         }
       ],
       "rank": "C",
       "target": "Check the universal circuits, teleportation and deferred measurement, QFT, simulation and search, physical realizations, quantum operations and error correction circuits."
     },
     "math": {
-      "boundary": "The corrected finite probability bound, independent repetition probability, Bell teleportation branch and marginal identities are represented. Whole-textbook mathematical and algorithmic statements beyond these selected results remain open.",
+      "boundary": "The positive-sign finite Fourier matrix is realized by the exact circuit of §5.1, alongside the corrected finite factoring-base probability and the teleportation branch and marginal results. Mathematical and algorithmic results across the rest of the textbook remain open.",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -129,13 +152,19 @@
           "file": "Qatlib/Papers/NielsenChuang10/Teleportation/ClassicalRecord.lean",
           "fqn": "Qatlib.Papers.NielsenChuang10.recovered_record_factors",
           "note": "Verified compiled declaration covers the stated finite or conditional aspect; see the exact Lean statement."
+        },
+        {
+          "coverage": "full",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_positive_matrix",
+          "note": "The actual local word implements the positive-sign Fourier matrix after the bit-vector relabeling, with the output bit reversal included."
         }
       ],
       "rank": "C",
       "target": "Check the 10th Anniversary Edition Chs. 1–12 and appendices, covering states and quantum operations, circuit simulation and algorithms, distances and entropy, error correction and information theory."
     },
     "resource": {
-      "boundary": "The two classical message bits and finite repetition probability are represented. Broad gate, qubit, noise, precision and reliability budgets remain outside coverage.",
+      "boundary": "The same QFT word counts n Hadamards, n(n−1)/2 controlled phases and floor(n/2) primitive SWAPs. The exact conversion of SWAP to three CNOTs, synthesis costs, other textbook budgets and end-to-end precision-dependent resources remain open. Bell communication and finite retry probabilities are separately covered.",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -148,6 +177,12 @@
           "file": "Qatlib/Papers/NielsenChuang10/OrderFinding/UniformRetries.lean",
           "fqn": "Qatlib.Papers.NielsenChuang10.crt_retry_failure",
           "note": "Verified compiled declaration covers the stated finite or conditional aspect; see the exact Lean statement."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_gate_counts_and_wires",
+          "note": "The same word has n Hadamards, n(n−1)/2 controlled phases, and floor(n/2) primitive SWAPs at the prescribed wire indices. SWAP decomposition is outside this count."
         }
       ],
       "rank": "C",
@@ -155,7 +190,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -275,6 +310,24 @@
         "c002"
       ],
       "fqn": "Qatlib.Papers.QTeleport93.MainResults.SpinHalfTeleport.uncorrected_bell_density_operator_maximally_mixed"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_positive_matrix"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localQFT_exact_gate_counts_and_wires"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.ShorFactoring97.QftCircuit.source_qft_quadratic"
     }
   ],
   "title": "Quantum Computation and Quantum Information",

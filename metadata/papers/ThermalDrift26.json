@@ -77,6 +77,27 @@
       "kind": "lemma",
       "locator": "Lemma S13",
       "statement": "Lemma S13 If N = Ω nλ2 β 2 , then for H = H (N ) ,\n                                                              \u0012                \u0013     \u0012 2 2\u0013\n                                                                   1    \u0002 −βH \u0003       λ β\n                                       log LN (P) = log              Tr  e       + O       .                             (C.60)\n                                                                  2n                   N"
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c008",
+      "kind": "algorithm",
+      "locator": "pp. 2–3, Eqs. (2)–(3) and p. 10, Eqs. (B.2)–(B.3)",
+      "statement": "For a Pauli σⱼ chosen with probability pⱼ=hⱼ/λ and τ>0, the joint branch for index j and sign ± sends ρ to pⱼ exp(±τσⱼ/2) ρ exp(±τσⱼ/2)/(2 cosh τ). The sign is recorded and determines the direction of the step."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c009",
+      "kind": "theorem",
+      "locator": "pp. 10–11, Theorem S7, Eqs. (B.5)–(B.7)",
+      "statement": "For a general n-qubit Pauli operator, the protocol uses 2n ancillas and O(n log(1/δ)) single-qubit and CNOT gates to implement the signed thermal update with failure probability at most δ, by retrying the fallback branch."
     }
   ],
   "coverage_claims": {
@@ -86,7 +107,7 @@
       "target": "验证 Theorem 1 的渐近前提 N = Ω(nλ²β²) 与总门数 O(nN log(1/δ))（对 n、β 多项式），以及 Theorem 2 的 n ≫ 1、N = Ω(nλ²β²) 条件。"
     },
     "circuit": {
-      "boundary": "directCircuit 的块矩阵、等距性与归一化分支同理想仪器分支的逐项相等已证；thermalStep 的 cosh(τ/2) 缩放、路径分支的时序乘积已证；有限门字 LCU 与 OAA 的合法性、精确门数已证；N 步存储信道与报告保持正性与迹。Theorem S6 的 Pauli 专用 CNOT 梯形 ansatz、T Z^{⊗n} T† = σ 与 Tr[Π N_≈(ρ)] 的投影恒等式未证，Algorithm 1 的整环线路也未合成为单一电路。",
+      "boundary": "已证辅助旋转、受控反射、Hadamard 组成的直接仪器与弱测量分支相等，及热路径的时序乘积和有限门字制备误差传播。缺图 S1 的双辅助寄存器、三类投影、含单位因子的 Pauli 扩展及重试语义。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -111,13 +132,19 @@
           "file": "Qatlib/Papers/ThermalDrift26/ThermalSampling/Intake/ThermalSourceExponential.lean",
           "fqn": "Qatlib.Papers.ThermalDrift26.ThermalSampling.pathInstrument_branch_thermal",
           "note": "完整类型：{L d : ℕ} (F : ReflectionFamily L d) (p : Qatlib.Concepts.MonteCarloMean.FinDistBounds.FinDist (Fin L)) (tau : ℝ) (N : ℕ) (w : Fin N → Fin L × Bool) (rho : Qatlib.Foundations.PureStateMath.Operator d) : (pathInstrument F p (Real.tanh (tau / 2)) N).branch w rho = ((∏ k : Fin N, p.prob (w k).1 / (2 * Real.cosh tau) : ℝ) : ℂ) • (pathKraus (fun o : Fin L × Bool => thermalStep F tau o.1 o.2) N w * rho * (pathKraus (fun o : Fin L × Bool => thermalStep F tau o.1 o.2) N w)ᴴ)。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ThermalDrift26/ThermalSampling/Intake/DirectThermalHistory.lean",
+          "fqn": "Qatlib.Papers.ThermalDrift26.ThermalSampling.thermalActualOAA_history_report_budget",
+          "note": "在二进制权重、精度与分布误差条件下，将实际放大门字的制备误差传至 N 步报告。"
         }
       ],
-      "rank": "B-",
-      "target": "验证 Algorithm 1 的采样线路：单步弱测量（ancilla 旋转 + 受控反射 + Hadamard）、热指数步 e^{±τσ/2} 的线路语义、路径分支的时序组合，以及可有限门实现的 LCU/振幅放大线路；以及 Theorem S6 的 U_τ、V、T ansatz 与投影测量 Π_⟲/Π_↑/Π_↓。"
+      "rank": "C",
+      "target": "实现带符号和指标的热漂移分支、N 步次序及记录，并证明 Pauli 专用 Uτ、V、T、三类投影与重复至成功过程的语义。"
     },
     "math": {
-      "boundary": "Lemma S11 的尖锐迹范数界 2‖E‖∞ 已完整证明并复用公共 Gibbs 归一化引理；Lemma S13 在把 (C.63)/(C.67) 两次展开作为假设时给出 log L_N(P) 的 O(λ²β²/N)，但其形式陈述未带 N=Ω(nλ²β²) 前提；热漂移单步/路径分支的指数形式与 Born 律已证；N 步准备与索引分布误差按 N(ε+δ) 累积。Theorem 1、Theorem 2、Theorem S6、Lemma S2、Lemma S10 本身未证，无 Ω(nλ²β²) 前提的使用。",
+      "boundary": "已证热分支与路径 Born 律、S11 的 2‖E‖ 扰动界及制备和索引误差的 N 步传播。S13 由给定的两条展开推出，未建立 S10 余项、路径浓缩或定理 2 的端点分布。",
       "covered_by": [
         {
           "coverage": "full",
@@ -150,11 +177,11 @@
           "note": "完整类型：{L d N : ℕ} {R : Type} [Fintype R] [DecidableEq R] (F : ReflectionFamily L d) (p q : Qatlib.Concepts.MonteCarloMean.FinDistBounds.FinDist (Fin L)) (a : ℝ) (native : Qatlib.Foundations.PureStateMath.DensityOperator 2) (rho : Qatlib.Foundations.PureStateMath.DensityOperator d) (report : SourceHistory L N → R) (epsilon delta : ℝ) (hprep : Matrix.traceNorm (native.val - (rotationState a).val) ≤ 2 * epsilon) (hindex : (1/2 : ℝ) * (∑ j : Fin L, |q.prob j - p.prob j|) ≤ delta) : (1/2 : ℝ) * Matrix.traceNorm (historyReport report (storedSourceRun F q native rho N) - historyReport report (pathSourceMatrix F p a rho N)) ≤ (N : ℝ) * (epsilon + delta)。只给 N 步线性误差累积，不导出 N^{−3/2} 精度。"
         }
       ],
-      "rank": "C+",
-      "target": "按 arXiv:2602.05912v2 核定：Theorem 1 的采样精度（N=Ω(nλ²β²) 时 Pr[‖ρ_N − G_{β,H}‖₁ > Õ(n^{3/2}λ³β³N^{−3/2})] ≤ δ）、Theorem 2 的标签分布、Theorem S6 的 Pauli 信道路径恒等式，以及 Lemma S2/S10/S11/S13 的矩阵分析结论；模型为实数 τ, β, 有限维复数矩阵与有限索引分布的弱测量仪器。"
+      "rank": "C",
+      "target": "在 N=Ω(nλ²β²) 下证明采样态与目标 Gibbs 态的迹范数误差以至少 1−δ 的概率为 O(K₀^(3/2) N^(3/2) τ³)，其中 K₀=(n+2)log 2+log(N/δ)。在定理 2 的系数和可达性条件下证明热加权标签分布。"
     },
     "resource": {
-      "boundary": "有限门字模型下 LCU 的门数上界 512b²+2b+27、OAA 的 1536b²+134b+103 及 query count = 0 已证，含逆线路门数保持与工作位条件 b ≤ w+2、权重恒等式 w0+w1+pad+pad = 2^b；但没有把单步门数合成为 N 步总门数，也没有以 n、N、δ 表示的 O(nN log(1/δ)) 或 2n ancilla 结论。",
+      "boundary": "直接仪器的辅助态制备有计数门字。在 b≤w+2 及二进制配重和条件下，LCU 和放大制备分别至多 512b²+2b+27、1536b²+134b+103 门，且后者对实际历史报告有条件误差界。未计受控 Pauli、测量和重试，未得原文 2n 辅助位或总门界。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -167,14 +194,20 @@
           "file": "Qatlib/Papers/ThermalDrift26/ThermalSampling/Intake/FiniteThermalAmplification.lean",
           "fqn": "Qatlib.Papers.ThermalDrift26.ThermalSampling.thermalActualOAA_cost",
           "note": "完整类型：(b w w0 w1 pad : ℕ) (hcap : b ≤ w + 2) (htotal : w0 + w1 + pad + pad = 2 ^ b) : Qatlib.Foundations.QueryWordCore.Circuit.GateCount (Qatlib.Concepts.GateVocabulary.FiniteGateDescription.finiteCodeCircuit (((b+1)+w)+1) (thermalActualOAAWord b w w0 w1 pad)) ≤ 1536 * b ^ 2 + 134 * b + 103 ∧ Qatlib.Foundations.QueryWordCore.Circuit.QueryCount (…同一线路…) = 0。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ThermalDrift26/ThermalSampling/Intake/DirectThermalHistory.lean",
+          "fqn": "Qatlib.Papers.ThermalDrift26.ThermalSampling.thermalActualOAA_history_report_budget",
+          "note": "将被计数的辅助态门字接到同一采样模型，未包含其余步骤的费用。"
         }
       ],
-      "rank": "C+",
-      "target": "按原文计费单位核对：Theorem 1 的 O(nN log(1/δ)) 个 elementary gates、Theorem S6 实现的 O(n) 单/双比特门与 2n ancilla，以及 Algorithm 1 每次重复的 LCU/OAA 门数与查询数。"
+      "rank": "C",
+      "target": "核对每次尝试 O(n) 个单比特门和 CNOT、2n 辅助位、重试后单步 O(n log(1/δ)) 及采样总计 O(nN log(1/δ)) 的预算。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -1403,9 +1436,10 @@
     },
     {
       "claims": [
-        "c003"
+        "c008"
       ],
-      "fqn": "Qatlib.Papers.ThermalDrift26.ThermalSampling.directBranch_matches_ideal"
+      "fqn": "Qatlib.Papers.ThermalDrift26.ThermalSampling.directBranch_matches_ideal",
+      "note": "直接二分支线路的输出与理想仪器一致。"
     },
     {
       "claims": [
@@ -1421,9 +1455,10 @@
     },
     {
       "claims": [
-        "c003"
+        "c008"
       ],
-      "fqn": "Qatlib.Papers.ThermalDrift26.ThermalSampling.directCircuit_isometry"
+      "fqn": "Qatlib.Papers.ThermalDrift26.ThermalSampling.directCircuit_isometry",
+      "note": "直接仪器的等距条件，不涉及三结果投影。"
     },
     {
       "claims": [
@@ -1529,9 +1564,10 @@
     },
     {
       "claims": [
-        "c003"
+        "c008"
       ],
-      "fqn": "Qatlib.Papers.ThermalDrift26.ThermalSampling.idealInstrument_branch_thermal"
+      "fqn": "Qatlib.Papers.ThermalDrift26.ThermalSampling.idealInstrument_branch_thermal",
+      "note": "代入 tanh(τ/2) 得到归一化热分支及指标权重。"
     },
     {
       "claims": [

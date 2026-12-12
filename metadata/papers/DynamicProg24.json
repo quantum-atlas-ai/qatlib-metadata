@@ -346,8 +346,24 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Lean 中只有标量深度恒等式：theorem9_epsilon_depth 证明把每步预算取 ε(1−r)/(N+1) 时 qdpDepth 恰为 K·N·(N+1)/(ε(1−r))，theorem12_pure_state_qdp 的合取项给出 K·N/(ε(1−r))。二者都只是把已定义的 stepDepth K η := K·η⁻¹ 做代数展开，不涉及门数、寄存器或宽度；宽度 ε^{-N}e^{O(N)}、副本数 L^{(2+Δ)N}ε^{-N}、展开法 (2L)^N 与 (2k/k')^N 电路尺寸比较均无陈述。lemma19_qdp_grover 因 hProfile 的 Lipschitz 前提不可满足而空真，其深度合取项不计为标度证据，故为 C-。",
+      "boundary": "交换特例的 8t²/M 误差给出实际副本数与精度的关系，常数调度有 (M+1)ⁿ 个根副本和 nM 深度。已有标量深度展开，尚未把一般记忆调用误差和成功率代入定理 9、12、22 的端到端深度与宽度。",
       "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/DynamicProg24/MainResults/SwapPrecision.lean",
+          "fqn": "Qatlib.Papers.DynamicProg24.MainResults.swap_word_error",
+          "note": "M 个等角新鲜副本步骤的迹范数误差至多 8t²/M，允许任意有限旁寄存器。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/DynamicProg24/MainResults/MemoryCopySchedule.lean",
+          "fqn": "Qatlib.Papers.DynamicProg24.constant_schedule_resources"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/DynamicProg24/MainResults/MemoryCopySchedule.lean",
+          "fqn": "Qatlib.Papers.DynamicProg24.root_copy_count"
+        },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/DynamicProg24/MainResults/SourceQDP.lean",
@@ -361,11 +377,11 @@
           "note": "合取项 qdpDepth K (ε(1−r)) N = K·N/(ε(1−r)) 给出 O(Nε⁻¹) 深度形式；宽度/副本数标度不在类型中。"
         }
       ],
-      "rank": "C-",
+      "rank": "C",
       "target": "固定原文以迭代步数 N、每步误差预算 ε（或 η）与交替长度 L 为规模变量的深度/宽度标度：Thm 9 深度 O(N²ε⁻¹)；Thm 12（纯初态）深度 O(Nε⁻¹)、宽度 ε^{-N}e^{O(N)}；Lemma 19 深度 O(L²Nε⁻¹)、初始态副本数 L^{(2+Δ)N}ε^{-N}log(p_th⁻¹)；展开法深度 O((2L)^N)；并比较电路尺寸约 (2k/k')^N 的改善与 hybrid 分配。"
     },
     "circuit": {
-      "boundary": "The constructions cover the swap specialization and supplied partial-reflection gates. General memory-usage Hamiltonians, native gate counts, and the entire Grover convergence construction remain open.",
+      "boundary": "已有部分交换信道和重复词的误差。IMR 由真实受控交换读出给出共同本征基下的零分支及条件权重，Grover 词已验证给定反射的作用。一般记忆哈密顿量的实现、净化分支在递归中制备副本以及依赖前态的反射合成仍缺，影响主要操作语义。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -380,29 +396,69 @@
           "note": "Sequential dynamic-programming update for the swap memory instruction."
         },
         {
-          "coverage": "full",
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/DynamicProg24/MainResults/SwapPrecision.lean",
+          "fqn": "Qatlib.Papers.DynamicProg24.MainResults.swap_word_error",
+          "note": "M 个等角新鲜副本步骤的迹范数误差至多 8t²/M，允许任意有限旁寄存器。"
+        },
+        {
+          "coverage": "restricted",
           "file": "Qatlib/Papers/DynamicProg24/MainResults/ImrReadout.lean",
           "fqn": "Qatlib.Papers.DynamicProg24.MainResults.imr_conditioned",
-          "note": "Successful normalized branch of the explicit IMR circuit."
+          "note": "已归一化的对角权重给出 IMR 零分支的条件分布。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/DynamicProg24/MainResults/GroverWord.lean",
           "fqn": "Qatlib.Papers.DynamicProg24.MainResults.grover_gates",
           "note": "Counted alternating word on the two supplied rank projectors."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/DynamicProg24/MainResults/GroverWord.lean",
+          "fqn": "Qatlib.Papers.DynamicProg24.MainResults.grover_run"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/DynamicProg24/MainResults/ImrReadout.lean",
+          "fqn": "Qatlib.Papers.DynamicProg24.MainResults.imr_pair_weight",
+          "note": "受控交换测量词的零分支按两个基态标签计算权重。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/DynamicProg24/MainResults/ImrReadout.lean",
+          "fqn": "Qatlib.Papers.DynamicProg24.MainResults.imr_success",
+          "note": "共同本征基下两份独立副本的辅助位零分支总权重为 (1+∑pᵢ²)/2。"
         }
       ],
-      "rank": "B",
+      "rank": "C",
       "target": "固定原文的线路内容：Eq. (6)/(S19) 的单次 memory-usage query（对记忆与工作寄存器的二分酉 e^{-iN̂s} 加偏迹，误差 O(s²)），重复 M 次得 (Ê_{1/M})^M；Eq. (7) 的 QDP 迭代 σ_{n+1}=V̂₁(Ê^{[N̂,σ_n]}_{1/M})^M V̂₀σ_nV̂₀†V̂₁†；Lemma 10 的 IMR 线路（辅助量子比特、受控 swap、测量与 |0⟩ 分支）；Grover 的部分反射 e^{-iα|ψ⟩⟨ψ|}、e^{-iβ|τ⟩⟨τ|}。"
     },
     "math": {
-      "boundary": "Lean 侧只闭合了若干前置与条件性骨架：theorem9_qdp_global_convergence、theorem12_pure_state_qdp 均以“每步误差 ≤ ε(1−r)”为假设，未从 memory-usage query 的 O(1/M) 误差推出该假设；accumulated_error_le 与 lemma13_closed_form 为真实完整结果；proposition16_dynamic_channel_distance、corollary18_associated_pure_state、theorem22_qdp_grover_algorithm 仅做三角不等式层面的推导，其物理前提为假设；lemma19_qdp_grover 要求 hProfile 满足 r<1 的 Lipschitz 界，该前提对 L≥1 不可满足，故定理对全部 L 空真；Lemma 7（多项式函数指数化）与 Lemma 10/11（IMR/mixedness reduction）无正向形式化，纯态假设在 theorem12 中未被使用。核心 QDP 逼近链仍未闭合，故为 C。",
+      "boundary": "对密度算子与任意有限旁寄存器，已证 M 个新鲜副本的等角部分交换执行相对理想演化的迹范数误差至多 8t²/M。两份独立对角输入的 IMR 零分支成功率和条件权重也已证明。定理 9、12 仍假定逐步递推界，一般记忆调用与多轮净化尚未导出整体保证。",
       "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/DynamicProg24/MainResults/SwapPrecision.lean",
+          "fqn": "Qatlib.Papers.DynamicProg24.MainResults.swap_word_error",
+          "note": "M 个等角新鲜副本步骤的迹范数误差至多 8t²/M，允许任意有限旁寄存器。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/DynamicProg24/MainResults/MemoryWord.lean",
+          "fqn": "Qatlib.Papers.DynamicProg24.MainResults.swap_dme"
+        },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/DynamicProg24/MainResults/SourceQDP.lean",
           "fqn": "Qatlib.Papers.DynamicProg24.MainResults.theorem9_qdp_global_convergence",
           "note": "在 FastSpectralConvergence 与每步 traceDistance 增量 ≤ h(·)+ε(1−r) 的假设下证明 δ_N ≤ h^[N](δ_0)+ε；步级误差为假设而非由查询模型导出。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/DynamicProg24/MainResults/SourceQDP.lean",
+          "fqn": "Qatlib.Papers.DynamicProg24.MainResults.theorem12_pure_state_qdp",
+          "note": "结论仅为条件性距离界加深度恒等式；成功率与 ε^{-N}e^{O(N)} 副本数不在类型中，纯态前提 _hpure0 未被使用。"
         },
         {
           "coverage": "equivalent",
@@ -417,12 +473,6 @@
           "note": "由 δ_{n+1}=sech((2L+1)·arcsech δ_n) 得 δ_N=sech((2L+1)^N·arcosh δ_0⁻¹)，即 Lemma 13/Eq. (S76)-(S80) 的闭式。"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/DynamicProg24/MainResults/SourceQDP.lean",
-          "fqn": "Qatlib.Papers.DynamicProg24.MainResults.theorem12_pure_state_qdp",
-          "note": "结论仅为条件性距离界加深度恒等式；成功率与 ε^{-N}e^{O(N)} 副本数不在类型中，纯态前提 _hpure0 未被使用。"
-        },
-        {
           "coverage": "equivalent",
           "file": "Qatlib/Papers/DynamicProg24/MainResults/DMEGrover.lean",
           "fqn": "Qatlib.Papers.DynamicProg24.MainResults.proposition14_dme_preserves_srel",
@@ -433,13 +483,25 @@
           "file": "Qatlib/Papers/DynamicProg24/MainResults/DMEGrover.lean",
           "fqn": "Qatlib.Papers.DynamicProg24.MainResults.corollary18_associated_pure_state",
           "note": "只验证三角不等式：由 ‖τ−ρ‖≤δ−ε/4 与 ‖ρ−ψ‖≤ε/4 得 ‖τ−ψ‖≤δ；Lemma 17 的两个前提均为假设。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/DynamicProg24/MainResults/ImrReadout.lean",
+          "fqn": "Qatlib.Papers.DynamicProg24.MainResults.imr_success",
+          "note": "共同本征基下两份独立副本的辅助位零分支总权重为 (1+∑pᵢ²)/2。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/DynamicProg24/MainResults/ImrReadout.lean",
+          "fqn": "Qatlib.Papers.DynamicProg24.MainResults.imr_conditioned",
+          "note": "已归一化的对角权重给出 IMR 零分支的条件分布。"
         }
       ],
       "rank": "C",
       "target": "固定原文 arXiv:2403.09187v2 的 QDP 主结论：对满足 fast spectral convergence（唯一稳定不动点、h 严格压缩且 r-Lipschitz，Def. 8）的量子递归，用每次消耗一份 |ψ_n⟩ 的 memory-usage query 取代 memory-call，经 N 步得到 ‖σ_N−ρ_N‖₁≤ε 且成功率≥1−p_th；并含 Lemma 13 的 sech/Chebyshev 闭式、Prop. 14/Cor. 15 的 S_rel 封闭、Prop. 16 的层间 Lπε 界与 Lemma 19/Thm 22 的 Grover 距离界。"
     },
     "resource": {
-      "boundary": "Lean 已完整形式化 Eq. (7) 的副本/深度记账：constant_schedule_resources 证明常数 M=m 时副本数 (m+1)^n、深度 n·m；root_copy_count 给出一般调度下的 ∏_k(M_k+1)，memory_calls_add_one 与 memory_depth_eq_sum 给出计数与深度 ∑_k M_k 的递归结构，child_root_inputs_disjoint 保证子副本根输入互异。尚未完成：M 与实际精度预算/IMR 成功率的联系，Lemma 11 的 (2/c)^R 副本、Thm 12 的 ε^{-N}e^{O(N)}、Lemma 19/Thm 22 的 L^{(2+Δ)N} 端到端上界，且未构造物理线路。故为 C+。",
+      "boundary": "恒定调度的副本数与深度、一般调度的乘积和求和已证。交换特例有 8t²/M 误差，IMR 在共同本征基下有单轮成功率，Grover 词每对相位计两个宏门。尚缺将逐层精度、IMR 重试和 Grover 递归放进同一资源总账。",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -464,6 +526,23 @@
           "file": "Qatlib/Papers/DynamicProg24/MainResults/MemoryCopySchedule.lean",
           "fqn": "Qatlib.Papers.DynamicProg24.memory_calls_add_one",
           "note": "memoryCalls M n + 1 = card(CopyPath M n)，把树上的总查询数与根副本数联系起来。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/DynamicProg24/MainResults/SwapPrecision.lean",
+          "fqn": "Qatlib.Papers.DynamicProg24.MainResults.swap_word_error",
+          "note": "M 个等角新鲜副本步骤的迹范数误差至多 8t²/M，允许任意有限旁寄存器。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/DynamicProg24/MainResults/GroverWord.lean",
+          "fqn": "Qatlib.Papers.DynamicProg24.MainResults.grover_gates"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/DynamicProg24/MainResults/ImrReadout.lean",
+          "fqn": "Qatlib.Papers.DynamicProg24.MainResults.imr_success",
+          "note": "共同本征基下两份独立副本的辅助位零分支总权重为 (1+∑pᵢ²)/2。"
         }
       ],
       "rank": "C+",
@@ -471,7 +550,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "55d2a079bdf4e0a483878e4af841c581c4ed6021",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "note": "Assessed against the fixed paper and the exact compiled library. Scope and open parts are recorded for each dimension.",
     "status": "reviewed"
   },

@@ -164,22 +164,47 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The higher-order extension is formal. End-to-end statistical accuracy needs separate sample count and implementation precision.",
-      "covered_by": [],
+      "boundary": "The static semigroup facts give no quantitative error for the sampled product or the corrected map. The first-order estimates, the normalized diamond bounds in (21) and (220), and their conversion to segment counts remain open. The higher-order discussion is a formal extension. Observable sampling error is separate.",
       "rank": "D",
-      "target": "Static and time-dependent first/second-order bounds with integrated generator scale and explicit segment precision."
+      "target": "Derive the first-order inverse-accuracy and second-order inverse-square-root segment bounds under the static and integrated generator scales."
     },
     "circuit": {
-      "boundary": "The first-order channel output and the second-order signed scalar estimator use different acceptance semantics. The full-generator second-order bound requires a separate implementation if used as such.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Correctly ordered deterministic and random macro channel words, controlled Kraus dilations, flags, readout and actual signed correction protocol."
+      "boundary": "For a complete finite Kraus family, an initialized register admits a coherent unitary realization. The measured program gives unnormalized mixed branches with acceptance flags. This covers a single readout given the family. Completing the paper's scaled controlled contractions, verifying the Halmos blocks, composing the ordered pair, retaining zero failures and measuring the weighted X ⊗ G estimator remain open.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/Execution/KnownKraus/KrausUnitaryDilation.lean",
+          "fqn": "Qatlib.Concepts.Execution.KnownKraus.kraus_unitary_dilation",
+          "note": "A complete family has a unitary implementation on the system and initialized outcome register."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/Execution/KnownKraus/KrausDilationReadout.lean",
+          "fqn": "Qatlib.Concepts.Execution.KnownKraus.kraus_readout_mixed_traces",
+          "note": "The readout program returns the coarse unnormalized Kraus sums and acceptance flags under the initialized-action hypothesis."
+        }
+      ],
+      "rank": "C-",
+      "target": "Implement the sampled first-order channels and the ordered pair of heralded controlled operations for the signed second-order observable estimator, including zero-valued failures."
     },
     "math": {
-      "boundary": "Use the right normalized diamond convention, prove ordered pair/flag semantics and require the uniform dilation scale premise when stated.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "GKSL evolution, contractive scale derivatives, time-independent and time-dependent averaged algorithms and signed observable estimators."
+      "boundary": "For a static D-dimensional GKSL record with D² jump slots the exponential solves the evolution equation and is CPTP for nonnegative time. Applying this to local terms requires absorbing rates into jumps and matching the finite list to these slots. The scale derivative for ordered evolution, randomized channel comparison, second-order correction and signed expectation identities remain open.",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/LindbladFlow/GkslSemigroup/LindbladSemigroupKmsMixing.lean",
+          "fqn": "Qatlib.Concepts.LindbladFlow.GkslSemigroup.hasDerivAt_lindbladSemigroup",
+          "note": "The derivative of the static exponential on any input matrix gives the generator applied to its evolution."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/LindbladFlow/GkslSemigroup/LindbladSemigroupCore.lean",
+          "fqn": "Qatlib.Concepts.LindbladFlow.GkslSemigroup.LindbladSemigroupCore.lindbladSemigroup_cptp",
+          "note": "Kraus representation and trace preservation for nonnegative static time. This does not assert that the signed correction is CPTP."
+        }
+      ],
+      "rank": "C-",
+      "target": "Establish the static and time-ordered GKSL evolutions, the averaged first-order and corrected second-order error bounds, and the unbiased signed observable estimators."
     },
     "resource": {
       "boundary": "Track same word and realized failure cost, along with both estimator ranges and classical sampling and synthesis where relevant.",
@@ -189,7 +214,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -404,7 +429,34 @@
   },
   "summary": "This paper develops randomized product-formula compilers for simulating Lindbladian (Markovian open-system) dynamics, motivated by the fact that higher-order randomized compilers had been developed mainly for Hamiltonian simulation. For time-independent Lindbladians with a finite local decomposition of the Hamiltonian and dissipative generators, the authors recall the first-order qDRIFT-type averaged channel and introduce a qSWIFT-type second-order correction obtained by comparing the one-step Taylor expansions of the exact evolution and the averaged channel; the corrected approximation has normalized diamond-norm error O((lambda^3 t^3 + lambda^4 t^4)/r^2), so that error at most epsilon is reached with r = O(lambda^2 t^2 / sqrt(epsilon)) time slices when lambda t >= 1, improving the first-order epsilon^-1 precision dependence to epsilon^-1/2. For general time-dependent Lindbladians the authors give continuous-time first- and second-order sampling algorithms in which a time (and, for a linear-combination input model over local Hamiltonian and dissipative generators, a local term) is sampled within each interval; the second-order construction again attains O(r^-2) averaged diamond-norm convergence and epsilon^-1/2 slice scaling, and the linear-combination model formulates the sampler through sampled local evolutions rather than the full time-dependent Lindbladian. Because the second-order corrected maps need not be completely positive trace-preserving, the authors use swift-map, Hadamard-test-type constructions with controlled Kraus dilations and flags to obtain unbiased estimators of second-order observable expectation values under stated implementation assumptions, including bounds on the estimator range. Time-slice counts assume access to the required sampling, evolution, dilation, state-preparation and measurement primitives; classical preprocessing and finite-precision synthesis are excluded, and higher-order extensions are only sketched formally.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.LindbladFlow.GkslSemigroup.hasDerivAt_lindbladSemigroup"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.LindbladFlow.GkslSemigroup.LindbladSemigroupCore.lindbladSemigroup_cptp"
+    },
+    {
+      "claims": [
+        "c006",
+        "c017"
+      ],
+      "fqn": "Qatlib.Concepts.Execution.KnownKraus.kraus_unitary_dilation"
+    },
+    {
+      "claims": [
+        "c006",
+        "c017"
+      ],
+      "fqn": "Qatlib.Concepts.Execution.KnownKraus.kraus_readout_mixed_traces"
+    }
+  ],
   "title": "Fast Random Compilers for Time-Dependent and Time-Independent Lindbladian Simulation",
   "venue": "arXiv preprint; publication venue not separately verified",
   "year": "2026"

@@ -365,11 +365,12 @@
     {
       "aspects": [
         "math",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c038",
-      "locator": "Section 3.2 (Figure 1 circuit)",
-      "statement": "For $f_1,\\dots,f_k:\\{0,1\\}^n\\to\\{-1,1\\}$, let the $k$-fold Forrelation circuit start in $|0\\rangle^{\\otimes n}$ and apply the sign oracles $U_{f_i}:|x\\rangle\\mapsto f_i(x)|x\\rangle$ sandwiched between layers of Hadamard gates, in the pattern $H^{\\otimes n}\\to U_{f_1}\\to H^{\\otimes n}\\to U_{f_2}\\to\\cdots\\to H^{\\otimes n}\\to U_{f_k}$. The amplitude with which this circuit returns $|0\\rangle^{\\otimes n}$ is exactly the twisted sum $\\Phi_{f_1,\\dots,f_k} = 2^{-(k+1)n/2}\\sum_{x_1,\\dots,x_k\\in\\{0,1\\}^n} f_1(x_1)(-1)^{x_1\\cdot x_2}f_2(x_2)\\cdots(-1)^{x_{k-1}\\cdot x_k}f_k(x_k)$; hence $k$ quantum queries suffice to estimate $\\Phi_{f_1,\\dots,f_k}$ and solve the $k$-fold Forrelation promise."
+      "locator": "§3.2, pp.13–14, Figure 1 and Eq. (1)",
+      "statement": "For Boolean sign tables f₁,…,fₖ on n bits, start in the all-zero state and apply an initial Hadamard layer followed by k pairs of a sign query and a Hadamard layer. The final all-zero amplitude is the k-fold Forrelation sum Φ. The unfolded circuit uses k queries to solve the promise problem with bounded error."
     },
     {
       "aspects": [
@@ -443,58 +444,109 @@
       "id": "c046",
       "locator": "Section 10 (Appendix: Property Testing), final paragraph, p. 59",
       "statement": "Let $Y$ be the set of all $k$-tuples $\\langle f_1,\\dots,f_k\\rangle$ with $\\Phi_{f_1,\\dots,f_k}\\le 1/100$, and let $N_\\varepsilon$ be the set of all $k$-tuples differing from every tuple in $Y$ on at least $\\varepsilon\\cdot k2^n$ of the $k2^n$ positions. If $\\varepsilon\\le C/(k^3\\log^2 k)$ for a suitably small constant $C$, then any randomized algorithm distinguishing $Y$ from $N_\\varepsilon$ with constant bias would also distinguish good $k$-tuples with $|\\Phi_{f_1,\\dots,f_k}|\\le 1/100$ from tuples with $\\Phi_{g_1,\\dots,g_k}\\ge 3/5$; hence it requires $\\Omega(\\sqrt N/\\log N)$ queries for $k=2$ and $\\Omega(\\sqrt N/\\log^{7/2}N)$ queries for $k>2$."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c047",
+      "locator": "p.41, Fourier Sampling before Theorem 27",
+      "statement": "A Hadamard layer, a single sign query and another Hadamard layer followed by computational measurement sample the squared Fourier coefficients exactly."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "渐近维在库中没有已证结论：查询数的 Ω/O 量级、big-O 隐含的 exp(t) 类因子及高概率/常数加性误差口径都未形式化；现有声明均为常数级算术或模型结构引理，无法支撑任何渐近分离陈述。",
+      "boundary": "已证 Gaussian 好事件与局部线性型界，尚未得到随查询预算变化的区分优势。每个种子的集合大小是结构前提，未从算法证明模拟预算、性质测试代价或下界。",
+      "covered_by": [],
       "rank": "D",
-      "target": "按原文核定渐近目标：Forrelation 随机查询下界 Ω(√N/log N)（Thm 1，N=2^n）、Gaussian Distinguishing 下界 Ω((1/ε)/log(M/ε))（Thm 2、Thm 11）、任意 t 查询量子算法的非自适应随机估计上界 O(N^{1−1/(2t)})（Thm 3）、块多线性估计上界 O((N/ε²)^{1−1/k})（Thm 4、Thm 18）、Fourier Sampling 下界 Ω(N/log N)（Thm 27）与 k-fold Forrelation 下界 Ω(√N/log^{7/2}N)（Thm 39）。"
+      "target": "证明随机查询下界 Ω(√N/log N)、Gaussian Distinguishing 的 Ω((1/ε)/log(M/ε))、Fourier Sampling 的 Ω(N/log N) 与 k-fold Real Forrelation 的 Ω(√N/log^(7/2)N)，以及非自适应模拟 O(N^(1−1/(2t)))、块多线性估计 O((N/ε²)^(1−1/k))、性质测试与归约复杂度。"
     },
     "circuit": {
-      "boundary": "库内没有真实线路对象：QuantumQueryAlgorithm 只存 accepts : (σ→Bool)→ℝ，没有门、测量基或查询轨迹；控制读出只到分支振幅的算术恒等式，gadget 恒等式、控制分支、编译顺序及 BQP 归约的函数/门列表均未建立，故线路构造尚未开始。",
-      "rank": "D",
-      "target": "按原文核定线路目标：Figure 1 的 k 层 U_{f_i} 夹 H^{⊗n} 的 k-fold 线路，输出振幅 α_{0…0}=Φ；Prop 6 以 |+⟩ 控制比特把两段 H^{⊗n}/U_f 序列折叠为 ⌈k/2⌉ 次查询并在 {|+⟩,|−⟩} 基测量控制比特；Thm 25–26 用三枚 CSIGN 夹 H 的 gadget 把任意 {H,CCSIGN} 线路编译为 f_i∈{1,(−1)^{z_a z_b},(−1)^{z_a z_b z_c}} 并按深度压成 2d+1 个函数；Fourier Sampling 是 H–U_f–H–计算基测量的 1 查询线路。"
+      "boundary": "对 k>0 和任意输出 z，实振幅递推从均匀态开始，每步先乘末函数符号再作归一化 Walsh 变换，已证等于路径和且平方和为 1。双函数正分支有重叠公式。未接通计费的复酉门词、一般 k 受控折叠、编译及读出。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/Forrelation14/MainResults/OutputMass.lean",
+          "fqn": "Qatlib.Papers.Forrelation14.MainResults.kfoldForrelationAt_eq_amplitude",
+          "note": "Fig.1 未折叠顺序和逐输出振幅。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/Forrelation14/MainResults/OutputMass.lean",
+          "fqn": "Qatlib.Papers.Forrelation14.MainResults.kfoldForrelationAt_sum_sq",
+          "note": "最终振幅归一化。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/Forrelation14/MainResults/ControlReadout.lean",
+          "fqn": "Qatlib.Papers.Forrelation14.MainResults.two_function_plus_probability",
+          "note": "两函数的正分支，未构造控制门。"
+        }
+      ],
+      "rank": "C",
+      "target": "核对 Fig.1 的交替相位预言机和 Hadamard 层、Prop.6 正反受控折叠、BQP 编译 gadget 和 Fourier Sampling 测量。"
     },
     "math": {
-      "boundary": "库内只证了模型定义与 Prop 6、Prop 12、Lemma 28 的初等算术与 Fourier 恒等式片段；似然比与混合论证、Gaussian Azuma、E[sgn·sgn]=(2/π)arcsin ρ、DFKO 影响定理、χ² 浓度及 BQP 归约都没有证明，主要下界与估计结论没有对应的已核数学成果。",
+      "boundary": "已证 k>0 的逐输出振幅递推、平方和 1、双函数正分支恒等式及标准高斯积测度下 well-behaved 概率至少 0.99。影响界按翻转平方差除以 4 成立。缺一般折叠成功事件、下界的似然比与鞅论证、估计和 BQP 归约。零方向和影响归一化问题另列勘误。",
       "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/Forrelation14/MainResults/OutputMass.lean",
+          "fqn": "Qatlib.Papers.Forrelation14.MainResults.kfoldForrelationAt_eq_amplitude",
+          "note": "正 k 的逐输出路径和。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/Forrelation14/MainResults/OutputMass.lean",
+          "fqn": "Qatlib.Papers.Forrelation14.MainResults.kfoldForrelationAt_sum_sq",
+          "note": "式 (1) 的确定性部分。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/Forrelation14/MainResults/GaussianData.lean",
+          "fqn": "Qatlib.Papers.Forrelation14.MainResults.prop12_gauss_well_behaved",
+          "note": "正 t 的 gaussProb 事件下界。"
+        },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/Forrelation14/MainResults/ControlReadout.lean",
           "fqn": "Qatlib.Papers.Forrelation14.MainResults.two_function_plus_probability",
-          "note": "type: ∑ x, ((walshBranch f x + signedUniformBranch g x)/2)^2 = (1 + forrelation f g)/2。只证 Prop 6 两函数控制读出的分支归一化与 Walsh 重叠恒等式，不含 ⌈k/2⌉ 查询线路。"
+          "note": "仅两个函数的重叠读出。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/Forrelation14/MainResults/ForrelationModel.lean",
           "fqn": "Qatlib.Papers.Forrelation14.MainResults.kfold_Forrelation_solvable_error_four_tenths",
-          "note": "只证 Prop 6 的数值阈值算术：|Φ|≤1/100 与 3/5≤Φ 两分支下 (3/4)((1+Φ)/2) 的界，未接入 k-fold 线路或查询数。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/Forrelation14/MainResults/ForrelationModel.lean",
-          "fqn": "Qatlib.Papers.Forrelation14.MainResults.well_behaved_measure_lower_bound",
-          "note": "只证 Prop 12 的 union-bound 算术；p_i 与真实 N(0,1) 尾事件及 gaussProb 测度的连接未证。"
+          "note": "给定成功表达式时的条件阈值。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/Forrelation14/MainResults/CubeMoments.lean",
           "fqn": "Qatlib.Papers.Forrelation14.MainResults.lemma28_normalized_influence",
-          "note": "只覆盖 Lemma 28 的归一化 Fourier 影响形式 ∑ i, influence i / 4 ≤ degree * variance。"
+          "note": "翻转影响除以四的归一化版本。"
         }
       ],
-      "rank": "C-",
-      "target": "按原文核定数学目标：Gaussian Distinguishing 下界（Thm 1–2、Thm 11）、sgn 相关高斯的 2/π 期望（Thm 9、Thm 37）、Gram–Schmidt 与 martingale transcript 估计（Lemma 7、13、Prop 15、Lemma 16–17）、有界块多线性多项式的非自适应估计（Thm 3–4、Thm 18、Lemma 20–23）、BQP 完备性归约（Thm 5、25–26）、Fourier Sampling 下界（Thm 27）、Fourier 影响界（Lemma 28、Cor 32、Lemma 33）以及随机 tuple 的浓度与稳定性（Lemma 34–35、Prop 36、Prop 41、Lemma 40–42）。"
+      "rank": "C",
+      "target": "核对 Forrelation 读出与误差、Gaussian 数据及似然比、相关符号期望、块多线性估计、Fourier 影响、Fourier Sampling、BQP 归约和随机元组稳定性结论。"
     },
     "resource": {
-      "boundary": "库中没有任何查询数或门数的计数定理：ClassicalEstimator.queries_card 只是每 seed 查询集的上限，QuantumQueryAlgorithm 的 t 不参与 accepts，freeSuccess 更给出 t=0 的零查询求解记录；故 ⌈k/2⌉ 查询与 O(nk) 门没有可核的费用结论。",
+      "boundary": "共享全线 Hadamard 层有 n 门、零查询的局部实现。没有把两分支选择编成一次索引预言机调用的证明，也没有本篇采样或放大词的实际计数。查询记录的 t 不限制接受函数，甚至允许零查询读取输入位。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QftPreparation/LocalQFTImplementation.lean",
+          "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localHadamard_actual_implementation",
+          "note": "全线 Hadamard 层的 0 查询、n 门计数，仅作辅助，未与相位预言机组合。"
+        }
+      ],
       "rank": "D",
-      "target": "按原文单位核定费用目标：Prop 6 为 ⌈k/2⌉ 次量子查询加 O(nk) 个量子门；Fourier Sampling 为 1 次量子查询、ε=0 的采样开销；Thm 1/27 的 Ω 查询数属下界口径，归入渐近维。计费以 U_{f_i} 调用计，门以 H^{⊗n} 与 U_f 为单位，失败概率取常数（Prop 6 为 2/5）。"
+      "target": "核对折叠过程的 ⌈k/2⌉ 次查询、O(nk) 门，Fourier Sampling 的一次查询及性质测试的 O(1/ε) 查询和弱偏差特例。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -644,7 +696,7 @@
         "circuit"
       ],
       "id": "s003",
-      "statement": "The zero-query free decider solves every predicate with error 1/2, and for the predicate reading a single input bit it accepts the all-true and all-false inputs differently; the `accepts` interface therefore imposes no query cost and can distinguish a bit it never queried."
+      "statement": "In the acceptance-function interface, a zero-query record can solve any predicate with bias 1/2 (success probability 1). A one-bit example has different acceptance values on the two inputs."
     }
   ],
   "theorem_bindings": [
@@ -875,9 +927,10 @@
     },
     {
       "claims": [
-        "c036"
+        "c030"
       ],
-      "fqn": "Qatlib.Papers.Forrelation14.MainResults.goodTuple_iff_nonzero"
+      "fqn": "Qatlib.Papers.Forrelation14.MainResults.goodTuple_iff_nonzero",
+      "note": "只拆分含零方向的切片事件，不证明 Prop.41。"
     },
     {
       "claims": [
@@ -900,9 +953,10 @@
     },
     {
       "claims": [
-        "c040"
+        "c030"
       ],
-      "fqn": "Qatlib.Papers.Forrelation14.MainResults.kfoldForrelationAt_zero_slice"
+      "fqn": "Qatlib.Papers.Forrelation14.MainResults.kfoldForrelationAt_zero_slice",
+      "note": "反例的零方向切片，不能支持 Prop.6。"
     },
     {
       "claims": [
@@ -918,9 +972,10 @@
     },
     {
       "claims": [
-        "c045"
+        "c030"
       ],
-      "fqn": "Qatlib.Papers.Forrelation14.MainResults.not_goodTuple_of_small_budget"
+      "fqn": "Qatlib.Papers.Forrelation14.MainResults.not_goodTuple_of_small_budget",
+      "note": "小容差下含零方向的事件不成立，不证明性质测试。"
     },
     {
       "claims": [
@@ -982,6 +1037,14 @@
         "c011"
       ],
       "fqn": "Qatlib.Papers.Forrelation14.MainResults.well_behaved_measure_lower_bound"
+    },
+    {
+      "claims": [
+        "c038",
+        "c047"
+      ],
+      "fqn": "Qatlib.Concepts.QftPreparation.LocalQFTImplementation.localHadamard_actual_implementation",
+      "note": "独立全线 H 层的实现和计数，没有本篇预言机或总账。"
     }
   ],
   "title": "Forrelation: A Problem that Optimally Separates Quantum from Classical Computing",

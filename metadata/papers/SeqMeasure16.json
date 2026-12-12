@@ -213,17 +213,17 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已证仅 einselected_acceptance_pow：单副本接受概率 ((1+x)/2)^k ≤ e^{−εk/2}（|x| ≤ 1−ε），即引理 12 / 定理 4 副本数推导所需的指数衰减核心。未证：由该衰减解出 k = ⌈c log n/ε⌉ 与 k = ⌈c log|P|/ε²⌉ 的取整、按 |G|/|S|/n 的规模族陈述、定理 8 的 w log²w 组装，以及命题 17 的 Ω(2^{n/2})；Lean 侧只有真实查询计数模型，无下界。",
+      "boundary": "对 0<ε≤1、|x|≤1−ε 及任意 k 已证 ((1+x)/2)^k ≤ exp(−εk/2)，直接支持引理 12 选取 O(log n/ε) 副本。缺整数选择、OR 拼接、各测试的参数归约、w log²w 放大和 Ω(2^(n/2)) 下界。",
       "covered_by": [
         {
-          "coverage": "partial_support",
+          "coverage": "restricted",
           "file": "Qatlib/Papers/SeqMeasure16/MainResults/ScalarBounds.lean",
           "fqn": "Qatlib.Papers.SeqMeasure16.MainResults.ScalarBounds.einselected_acceptance_pow",
-          "note": "证明 (0 < ε ≤ 1、|x| ≤ 1−ε、k ∈ ℕ) ⇒ ((1+x)/2)^k ≤ e^{−εk/2}，是规模界副本数推导的指数衰减核心，但未由此解出 ceiling 形式的 k 或规模族陈述。"
+          "note": "引理 12 证明中用于选择 k 的衰减估计。"
         }
       ],
       "rank": "C",
-      "target": "核对固定 v3 的规模目标：定理 2 的 O((log|G|)/ε) 查询；定理 4 的 O((log|P|)/ε²) 副本；推论 5 与定理 6 的 O((log|S|)/ε²) uses；定理 7 的 O(n/ε²) 副本；引理 12 的 O((log n)/ε) 副本；定理 8 的 Q¹(f) = O(QMA¹_w(f)·w log²w)；以及命题 17 的 Ω(2^{n/2}) 经典下界。"
+      "target": "核定各测试的查询和副本规模、Q¹ 通信上界及线性同构的经典指数下界。"
     },
     "circuit": {
       "boundary": "Lean 侧只导入 Operator 与 IsOrthogonalProjector 词汇，没有门词、寄存器过程、序贯测量语义、Π 的 QFT 构造或 ΔΠΔ 分解。整维无直接证明起点，故记 D；一旦补上 mwWord/bornAcceptWord 与 Π 的构造即可转为可评估状态。",
@@ -232,41 +232,23 @@
       "target": "核对线路目标：引理 12 的五步受控测量线路（k 份寄存器上的受控 U_i、逐位 Hadamard、全零受控 X、测量末位、逆运算 1–3）；§2 Algorithm 1 的两个投影测量 {Π, I−Π} 与 {Δ, I−Δ}，其中 Π = n⁻¹Σ_{i=0}^{n−1} Λ_{i+1} ⊗ (Q|i⟩⟨i|Q†)、Q 为 Z_n 上 QFT、Δ = I ⊗ |0⟩⟨0|，且 ΔΠΔ = Λ ⊗ |0⟩⟨0|；定理 2 的 U'_σ = Pauli-X·controlled-U_σ·controlled-U_σ⁻¹ 线路；附录 A Algorithm 2 的受控扰动测试。"
     },
     "math": {
-      "boundary": "已证：定理 9 在『纯态 + Λ 本征基权重 (w, λ)』标量形式下的下界 (1−e^{−1})Σ_{λ_i≥1/(2N)}w_i 与上界 2NΣw_iλ_i；推论 11/13 的显示不等式；1/7 ≥ (1−e^{−1})/4 的常数链。未证：定理 9 的混合态凸性延拓；推论 11/13 的 test 是经典判定构造而非 Algorithm 1 的实际接受概率，故 (1−ε)²/7 的物理常数未接通；定理 16 的 Lean 见证退化（test ≡ 0，C = n³/7+1 依赖 n，下界非正），只保留真值不保留内容；四个 tester 仅有合同结构而无存在性；SeqRefute 证明旧存在性陈述在空函数域与零维 unitary 下为假，因此任何一般存在性结论必须带非空域与正维数前提。",
+      "boundary": "归一非负权和 [0,1] 谱值给出 1−Σwᵢ(1−λᵢ)^(2N) 的两侧界，单个测试的失败侧有指数衰减。未从 Π、Δ 的循环和混合态推出该公式，未构造物理 OR、扰动和完整测试器。",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/SeqMeasure16/MainResults/ModifiedMW/SourceModifiedMW.lean",
           "fqn": "Qatlib.Papers.SeqMeasure16.MainResults.ModifiedMW.source_modified_mw_bounds",
-          "note": "覆盖定理 9 的纯态本征基标量形式：(1−e^{−1})Σ_{λ_i≥1/(2N)}w_i ≤ mwAcceptanceProb ≤ 2NΣw_iλ_i，其中 mwAcceptanceProb := 1−Σw_i(1−λ_i)^{2N}；未从 Algorithm 1 的投影序列推出，混合态只作凸性说明。"
+          "note": "定理 9 的谱和不等式。"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/SeqMeasure16/MainResults/OrBound/SourceOrBound.lean",
-          "fqn": "Qatlib.Papers.SeqMeasure16.MainResults.OrBound.source_or_bound_corollary11",
-          "note": "以经典判定构造的 test 给出推论 11 的两条显示不等式（case 1 ≥ (1−ε)²/7，case 2 ≤ 4δn），但 test 不是 Algorithm 1，也不含单副本测量过程。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/SeqMeasure16/MainResults/Demerlin/SourceCorollary13.lean",
-          "fqn": "Qatlib.Papers.SeqMeasure16.MainResults.Demerlin.Corollary13.source_corollary13",
-          "note": "给出推论 13 的阈值型结论（存在 σ 时 η²/7 ≤ test；全 σ 上界 ≤ 2ζ⌈d/η⌉），但上界用 1−Γ 正半定与 ceiling 界，非 de-Merlinization 的实际测量。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/SeqMeasure16/MainResults/Disturbance/SourceDisturbance.lean",
-          "fqn": "Qatlib.Papers.SeqMeasure16.MainResults.Disturbance.source_theorem16",
-          "note": "Case 1/2 的 η²/7 − O(1/n) 与 2⌈5n/η + 5/η²⌉ζ 形式成立，但见证取 test ≡ 0 与 C = n³/7+1（依赖 n），下界非正，故不承载原文常数与 Algorithm 2 的实际接受概率。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/SeqMeasure16/MainResults/SeqRefute.lean",
-          "fqn": "Qatlib.Papers.SeqMeasure16.MainResults.ContractRefute.g_iso_counter",
-          "note": "空域（X = ∅、G = {id}）反例说明『对任意 G 存在查询数 ≤ c·log|G|/ε 的 tester』在字面上为假，故一般存在性结论须带非空域与正维数前提。"
+          "file": "Qatlib/Papers/SeqMeasure16/MainResults/ScalarBounds.lean",
+          "fqn": "Qatlib.Papers.SeqMeasure16.MainResults.ScalarBounds.einselected_acceptance_pow",
+          "note": "引理 12 的标量衰减。"
         }
       ],
       "rank": "C",
-      "target": "核对论文数学目标：§2 定理 9 的接受概率上下界；§3 推论 11 的单副本 OR 型区分；§4 推论 13；附录 A 定理 16 的扰动测试界；以及定理 2/4/6/7 的 ε-tester 正确性（完备 2/3、可靠 1/3）。"
+      "target": "从真实测量推出接受界、单副本 OR、去见证和性质测试正确性。"
     },
     "resource": {
       "boundary": "Tester 结构的 queries / copies / uses 字段在文件头只是标签；RealizesGTester 等只把预算移植到外部 TesterModel，未构造模型也无线路轨迹；无每副本 oracle 计费、无 Q¹/QMA¹ 的 qubit 记账、无 N 的取整计数。整维无计数或预算证明，故记 D。",
@@ -276,7 +258,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -510,14 +492,6 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
-      ],
-      "id": "s007",
-      "statement": "本征选择衰减界：对 0 < ε ≤ 1、|x| ≤ 1 − ε 与 k ∈ ℕ，((1 + x)/2)^k ≤ e^{−εk/2}。这是引理 12 证明中单副本接受概率 ((1 + Re⟨ψ|U_i|ψ⟩)/2)^k ≤ (1 − ε/2)^k ≤ e^{−εk/2} 的标量核心，也是定理 4 中 (1 − ε²)^k 衰减的同类估计。"
-    },
-    {
-      "aspects": [
         "math"
       ],
       "id": "s008",
@@ -663,9 +637,10 @@
       "fqn": "Qatlib.Papers.SeqMeasure16.MainResults.OrBound.source_or_bound_corollary11"
     },
     {
-      "claims": [],
-      "fqn": "Qatlib.Papers.SeqMeasure16.MainResults.ScalarBounds.einselected_acceptance_pow",
-      "supplemental": "s007"
+      "claims": [
+        "c009"
+      ],
+      "fqn": "Qatlib.Papers.SeqMeasure16.MainResults.ScalarBounds.einselected_acceptance_pow"
     },
     {
       "claims": [],

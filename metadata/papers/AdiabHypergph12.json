@@ -30,26 +30,42 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic",
+        "resource"
       ],
       "id": "c006",
       "kind": "lemma",
-      "locator": "92.md L697-L709",
+      "locator": "Appendix B.5, p. 18, level weights (B7), (B10), (B24)",
       "statement": "Appendix B.5 (Binomial distribution of the level weights and the large β limit): Since the weights assigned to the levels, w(n, n₁) given in Eq. (B7) (w(n, n₁) = 2^{−n} (n choose n₁)), correspond to a binomial distribution with p = q = 1/2, the weights are sharply peaked around n₁ = n/2, i.e., the mid-point of the sequence; the standard deviation of the distribution is σ = (1/2)√n, meaning that in the limit of very large n, most of the weight is sharply peaked around n/2 and there is no need to perform measurements over the entire sequence, as most of the weight is concentrated in the region within of order √n of n/2. In the case of large β, the ground state can in fact be obtained by sampling anywhere far from the boundaries: ⟨A⟩ = (1/Z)⟨φ|e^{−(1−λ)βĤ} Â e^{−λβĤ}|φ⟩ (Eq. B24), where λ can take any value between 0 and 1 for which both e^{−λβĤ}|φ⟩ and e^{−(1−λ)βĤ}|φ⟩ project out the ground state; repeating the analysis, the weights are now sharply peaked around n₁ = λn, and since different values of λ give the same result, ground state properties can be obtained by omitting the weights w(n, n₁) and averaging uniformly over a range of levels around the middle (in practice the middle n/4 levels), improving the signal to noise."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "原文的尺寸标度结论全部来自 QMC 数据拟合与腔法 N→∞ 外推，尚无对应的 Lean 形式化；已证的 groundWeight_tendsto 只是固定维数下 β→∞ 的虚时间过滤极限，不给出 N-标度或运行时间界。",
-      "rank": "D",
-      "target": "核验两类随机实例中位最小能隙随 N 的标度及其外推的 QAA 运行时间：3-XORSAT 在 s_c=1/2 附近的指数小能隙，Max-Cut 在二阶相变点和 s>s_c 自旋玻璃区的极小能隙。"
+      "boundary": "已有二项上下尾界。对 n≥1 和 0≤c/√n≤2，取 p=1/2 后两侧各得 exp(−c²/4) 的质量界，直接支撑固定截断容差时的窗口选择。尚缺转为观测量误差和实际访问层数的证明。关于 N 的最小隙与运行时间只有数值拟合和外推，未据此认定复杂度定理。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ArthurMerlin05/StaticGames/Qam/BinomialTail.lean",
+          "fqn": "Qatlib.Papers.ArthurMerlin05.StaticGames.Qam.binomTail_chernoff",
+          "note": "p=1/2、δ=c/√n≤2 时，k≥n/2+c√n 的二项质量至多 exp(−c²/4)，n≥1、c≥0。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ArthurMerlin05/StaticGames/Qam/BinomialTail.lean",
+          "fqn": "Qatlib.Papers.ArthurMerlin05.StaticGames.Qam.binomTailLower_chernoff",
+          "note": "同参数下 k<n/2−c√n 的二项质量至多 exp(−c²/4)，与上尾组成半开窗口。"
+        }
+      ],
+      "rank": "C-",
+      "target": "区分问题比特数 N 下的 QAA 性能分析与附录 B.5 中 SSE 串长 n 下的测量工作量。核验二项加权时中心测量窗口的 √n 尺度及大 β 时按 n 成比例的平均范围。"
     },
     "circuit": {
       "rank": "not_applicable",
       "reason": "全文以 Hamiltonian 绝热插值、经典 QMC/SSE 投影采样和量子腔方法为工具，不给出数字量子门序列、oracle 线路、寄存器编译或线路语义；Appendix B 的对称性投影方案是经典蒙特卡洛更新，不按数字线路计费。"
     },
     "math": {
-      "boundary": "已证均匀初态的位翻转偶性、与置换线性作用可交换算子的任意自然数幂保持偶子空间、严格主峰下有限实对角过滤坐标的归一化权重趋 1，以及二项切割权重非负且归一。GF(2) 转置对偶谱、一般哈密顿量指数与退化扇区的投影收敛、SSE 期望估计器、腔法自洽方程和数值拟合并未核验；Appendix B 的公共归一化因子见 e001。",
+      "boundary": "已证均匀初态的位翻转偶性、交换算子幂保持偶扇区、严格主峰的有限实对角过滤收敛与切割权重归一。二项一二阶矩和上下尾界可特化至 (B7)。尚缺与投影估计量的连接、一般退化扇区的收敛、转置对偶谱及腔法结果。式 (B3) 的公共归一化按勘误处理。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.AdiabHypergph12.SymmetrySector.uniformVec_bitFlip_even"
@@ -62,18 +78,57 @@
         },
         {
           "fqn": "Qatlib.Papers.AdiabHypergph12.SymmetrySector.sum_cutWeight"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSingValue19/AlgorithmApps/LcuQsvtStack.lean",
+          "fqn": "Qatlib.Papers.QSingValue19.AlgorithmApps.lcu_binomial_moment1_one",
+          "note": "n≥1、u=v=1/2 时给出 (B7) 权重的一阶矩 n/2。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QSingValue19/AlgorithmApps/LcuQsvtStack.lean",
+          "fqn": "Qatlib.Papers.QSingValue19.AlgorithmApps.lcu_binomial_moment2_one",
+          "note": "n≥1、u=v=1/2 时二阶矩为 n/2+n(n−1)/4，是 B.5 方差计算所需的二阶项。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ArthurMerlin05/StaticGames/Qam/BinomialTail.lean",
+          "fqn": "Qatlib.Papers.ArthurMerlin05.StaticGames.Qam.binomTail_chernoff",
+          "note": "p=1/2、δ=c/√n≤2 时，k≥n/2+c√n 的二项质量至多 exp(−c²/4)，n≥1、c≥0。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ArthurMerlin05/StaticGames/Qam/BinomialTail.lean",
+          "fqn": "Qatlib.Papers.ArthurMerlin05.StaticGames.Qam.binomTailLower_chernoff",
+          "note": "同参数下 k<n/2−c√n 的二项质量至多 exp(−c²/4)，与上尾组成半开窗口。"
         }
       ],
       "rank": "C",
       "target": "核验 3-XORSAT 子句矩阵 M 与其转置 M^T 的对偶谱等价所给出的 s_c=1/2，两类实例的有限尺寸基态与能隙判断，以及 Max-Cut 偶扇区投影的 QMC/SSE 采样、切割权重与有限观测量。"
     },
     "resource": {
-      "rank": "not_applicable",
-      "reason": "原文的资源性讨论仅为最小能隙所决定的绝热运行时间 T，已归入 asymptotic；全文没有精确 oracle 调用、逻辑门、样本、工作空间或通信的计数与预算，每尺寸约 50 个实例及 β、N 取值属于数值实验参数而非端到端算法资源合同。"
+      "boundary": "二项上下尾界控制窗口外的权重，是选择保留层数的前置。尚未实现整数窗口的测量计数，也未证明大 β 下中间 n/4 层等权平均的投影有效性及信噪比改进。这不提供 QAA 查询数或独立样本总量。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ArthurMerlin05/StaticGames/Qam/BinomialTail.lean",
+          "fqn": "Qatlib.Papers.ArthurMerlin05.StaticGames.Qam.binomTail_chernoff",
+          "note": "p=1/2、δ=c/√n≤2 时，k≥n/2+c√n 的二项质量至多 exp(−c²/4)，n≥1、c≥0。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/ArthurMerlin05/StaticGames/Qam/BinomialTail.lean",
+          "fqn": "Qatlib.Papers.ArthurMerlin05.StaticGames.Qam.binomTailLower_chernoff",
+          "note": "同参数下 k<n/2−c√n 的二项质量至多 exp(−c²/4)，与上尾组成半开窗口。"
+        }
+      ],
+      "rank": "C-",
+      "target": "按每条长度 n 的 SSE 算符串实际测量的层数计费。核验附录 B.5 中二项加权的中心窗口和大 β 投影下取中间 n/4 层等权平均的做法。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -479,6 +534,30 @@
         "c004"
       ],
       "fqn": "Qatlib.Papers.AdiabHypergph12.SymmetrySector.uniformVec_mem_evenSubspace"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.QSingValue19.AlgorithmApps.lcu_binomial_moment1_one"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.QSingValue19.AlgorithmApps.lcu_binomial_moment2_one"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.ArthurMerlin05.StaticGames.Qam.binomTail_chernoff"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.ArthurMerlin05.StaticGames.Qam.binomTailLower_chernoff"
     }
   ],
   "title": "The performance of the quantum adiabatic algorithm on random instances of two optimization problems on regular hypergraphs",

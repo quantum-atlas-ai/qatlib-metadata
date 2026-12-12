@@ -131,8 +131,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c016",
       "locator": "Corollary 2, PDF pp. 5–6 and Supp. Note 8.B p. 38, Eqs. (19)–(20), (189)–(190)",
@@ -164,8 +163,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c020",
       "locator": "Corollary 1, PDF p. 5 and Supp. Note 8.A pp. 37–38, Eqs. (14)–(15), (186)–(188)",
@@ -199,10 +197,9 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The lower scales are conditional on a visible inverse-polynomial (or inverse-quasipolynomial) weighted local term and hold for fixed block width with L=O(log n) or polylog depth; the signed-coefficient gap in Theorem 1(ii) means the global upper bound need not control the variance of an allowed observable.",
-      "covered_by": [],
+      "boundary": "No composition bound for the implemented layers or shot complexity for a specified gradient estimator was found. The global and local variance rates are mathematical bounds. The reported training experiments alone do not yield uniform shot guarantees.",
       "rank": "D",
-      "target": "Verify the exponential global upper variance bounds, the conditional local inverse-polynomial and quasipolynomial lower scales, and the stated depth-connectivity and shot claims."
+      "target": "Depth of the L-layer ansatz from block implementation costs, including O(m²L) exact and O(mL) or O(√m L) approximate depth, and sampling requirements where an estimation procedure is specified."
     },
     "circuit": {
       "boundary": "Exact local 2-design blocks are an assumption; concrete block circuits are approximate designs of depth O(m) in 1D or O(sqrt(m)) under 2D connectivity, and the readout is a common computational-basis record, so the paper does not supply a formal gate-level model at that granularity.",
@@ -211,10 +208,21 @@
       "target": "Match the alternating m-qubit block support, the single-Pauli half-angle parameter derivative, the two-layer RY/CZ implementation and the joint trash-register readout in one explicitly specified gate model."
     },
     "math": {
-      "boundary": "Retain the source issues concerning signed global coefficient sums, repeated Pauli terms, and arbitrary-depth contraction certificates.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Verify product costs, warm-up tail inequalities, exact finite Haar identities, local/global gradient moment formulae and the common-readout faithfulness claim under stated support."
+      "boundary": "The first Haar coordinate contraction and the fourth moment of a single Haar unitary entry are available. The latter supplies the non-derivative block factor in Eq. (40) for the zero-state example. The transfer to the local designs, independent block product and derivative factor, full gradient bounds, warm-up and common-readout proofs remain open. The signed coefficient counterexample limits Theorem 1(ii).",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.Trainability23.HaarAverages.haar_entryPair_eq",
+          "note": "Eq. (52) for normalized Haar measure. The trace of the single-entry matrix is the second Kronecker delta."
+        },
+        {
+          "coverage": "partial_support",
+          "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.gkkt_haar_entry_moment",
+          "note": "For the zero-state input and projector in Eq. (40), specialize p=2 and both indices to the all-zero label. The Haar fourth moment is 2/[d(d+1)]."
+        }
+      ],
+      "rank": "C-",
+      "target": "Product costs and tails, design and Haar averages needed in the derivative calculation, global and local gradient moments and their scaling, and the autoencoder common-readout inequalities."
     },
     "resource": {
       "boundary": "A gradient-scale-to-shot lower bound needs a stated estimator and task; finite observation noise and optimizer iteration counts are separate.",
@@ -224,7 +232,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1038/s41467-021-21728-w",
@@ -568,7 +576,22 @@
   },
   "summary": "Asks when variational quantum algorithms are trainable by tying the scaling of gradient variance to the locality of the cost function. For an alternating layered ansatz whose m-qubit blocks form local 2-designs, the paper proves two analytic results: cost functions built from global observables have gradients with exponentially vanishing variance even at shallow depth (Theorem 1, with Corollary 1 giving exponential upper scales for fixed block width and polylogarithmic depth), while local cost functions have at worst polynomially vanishing gradients when the depth is O(log n), provided a visible weighted local term is inverse polynomial (Theorem 2 and Corollary 2). The derivations use local-design twirling and moment lemmas, forward and backward light-cone contraction counting, and Markov/Paley-Zygmund tail bounds, and are illustrated by simulations of a quantum autoencoder up to 100 qubits. A recorded erratum notes that the signed coefficient sum in Theorem 1(ii), Eq. (13), can vanish for an allowed traceless observable with positive gradient variance; it remains unrepaired. The results are analytic: no machine-checked formalization of this paper is bound in the library.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.Trainability23.HaarAverages.haar_entryPair_eq",
+      "note": "Eq. (52) for normalized Haar measure. The trace of the single-entry matrix is the second Kronecker delta."
+    },
+    {
+      "claims": [
+        "c010"
+      ],
+      "fqn": "Qatlib.Papers.AmpInvReqTang26.Reductions.gkkt_haar_entry_moment",
+      "note": "For the zero-state input and projector in Eq. (40), specialize p=2 and both indices to the all-zero label. The Haar fourth moment is 2/[d(d+1)]."
+    }
+  ],
   "title": "Cost Function Dependent Barren Plateaus in Shallow Parametrized Quantum Circuits",
   "venue": "LA-UR-19-32681",
   "year": "2020"

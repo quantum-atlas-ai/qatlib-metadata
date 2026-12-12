@@ -98,7 +98,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c011",
       "kind": "proposition",
@@ -107,7 +108,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c012",
       "kind": "proposition",
@@ -144,6 +146,7 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c017",
@@ -175,6 +178,7 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "resource"
       ],
       "id": "c021",
@@ -216,150 +220,105 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The local Pauli upper rate is realized by the exact m, r and (2r+1)m ledger for D targets of support <= k with norm bound B, and the local lower bound as N >= 3^k((1-delta) log M - 1)/(9 eps^2) for fixed local rank-one product POVMs. On the Clifford side only the per-observable 3 tr(O^2) moment bound exists, with no log-M assembly; Theorem 5 has only a scalar wrapper under an assumed ratio, not Omega(B log M/eps^2). Hence B-.",
+      "boundary": "The local Pauli block size is max(1, ⌈16·4^k B²/ε²⌉) with logarithmically many blocks in the target count and inverse failure probability. Under the specified local moments, distinct weight-k words and uniform prediction guarantee, 9Nε²/3^k ≥ (1−δ) log M − 1. Finite ensembles and Pauli quadratic estimates supply conditional bounds. The general B log(M)/ε² lower bound is missing, as are the complete Clifford and nonlinear sample-rate arguments.",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Concepts/MbqcFlow/FlowDecision/LocalShadowConfidenceConsumers.lean",
-          "fqn": "Qatlib.Concepts.MbqcFlow.FlowDecision.local_pauli_many_observables_shared_quantum_ledger",
-          "note": "With m = max 1 ceil(16 4^k B^2/eps^2) and r = clog2(max 1 D) + clog2(max 1 ceil(1/delta)) + 2, gives the source's O(log(D/delta) 4^k B^2/eps^2) local-Pauli record rate without a stated big-O theorem and with B a norm bound rather than max_i shadow norm."
+          "fqn": "Qatlib.Concepts.MbqcFlow.FlowDecision.local_pauli_same_records_computed_joint_confidence"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Concepts/MbqcFlow/FlowDecision/LocalShadowConfidenceConsumers.lean",
-          "fqn": "Qatlib.Concepts.MbqcFlow.FlowDecision.localShadowBlockBudget_spec",
-          "note": "Exact 4^k B^2/eps^2 block scale with 4^k B^2 / m <= eps^2/16 and no n-dependence, matching the dimension-independent claim in this branch."
+          "fqn": "Qatlib.Concepts.MbqcFlow.FlowDecision.localShadowBlockBudget_spec"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/ClassShadows20/LowerBound/LocalMeasurementLowerBoundSubgoalHuan.lean",
-          "fqn": "Qatlib.Papers.ClassShadows20.LowerBound.localMeasurementLowerBoundSubgoal",
-          "note": "Rearranged lower bound N >= 3^k((1-delta) log M - 1)/(9 eps^2), the source's Omega(3^k log M/eps^2) up to slack, restricted to fixed local rank-one product POVMs, finite single-qubit ensembles and exact-weight k Pauli codes."
+          "fqn": "Qatlib.Papers.ClassShadows20.LowerBound.localMeasurementLowerBoundSubgoal"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/ClassShadows20/MainTheorem/GlobalShadowEffective.lean",
-          "fqn": "Qatlib.Papers.ClassShadows20.MainTheorem.theorem5_wrapper",
-          "note": "Only the scalar rearrangement theorem5WrapperDemand M delta <= N * theorem5WrapperAllowance d r alpha under an assumed positive ratio; it neither proves nor instantiates Omega(B log M/eps^2)."
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.finite_ensemble_same_records_many_observables"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/CliffordBasisShadowNormSubgoalHuan.lean",
-          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.cliffordBasisShadowNormSubgoal",
-          "note": "Per-observable quadratic moment <= 3 tr(O0^2) under explicit Clifford third-moment hypotheses; supplies the Clifford norm factor but no M-target union bound or sample-complexity assembly."
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowVariance.quadratic_group_variance_source_budget"
+        },
+        {
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.cliffordBasisShadowNormSubgoal"
         }
       ],
-      "rank": "B-",
-      "target": "Fixed-v2 sample-complexity statements: N_tot = O(log(M) max_i ||O_i - tr(O_i) I/2^n||^2_shadow / eps^2) (S15), with the Clifford instance O(log M tr(O^2)/eps^2) and the k-local Pauli instance O(log M 4^k/eps^2) (3^k for tensor products), plus the lower bounds Omega(log M tr(O^2)/eps^2) and Omega(3^k log M/eps^2); scaling in M, n, k, eps and delta."
+      "rank": "C",
+      "target": "Derive the sample bounds in (S13)–(S15) and (S23)–(S24), including the global Clifford and local Pauli specializations and the single-copy lower bounds (S86) and (S104) in their respective parameter ranges."
     },
     "circuit": {
-      "boundary": "The local tensor-Pauli instance is a real program: 2^n leaves with a bijective leaf map, leaf operator sqrt(3^n) * tensorPauliKraus, 0 queries, 2n macro gates and n measurements, with the joint Born law and fresh-record product law proved; the fair-bit axis sampler consumes at most 2R bits per axis. Missing: an n-qubit Clifford sampling circuit and 3-design realization (only an explicit 24-unitary qubit 2-design exists), the global-Clifford measurement program, and synthesis of macro gates into elementary gates. Hence B-.",
+      "boundary": "For fixed local Pauli axes the program has 2^n leaves with explicit Kraus operators. The fresh-record law and operation counts are proved. A capped fair-bit sampler has residual mass 4^(−R) assigned to its fallback axis, so its unconditional law is not uniform at finite R. Uniform global n-qubit Clifford sampling and its complete measurement program remain open.",
       "covered_by": [
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
-          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
-          "note": "Actual sequential basis-change/measurement/inverse program for tensor Pauli with 2^n leaves, Boolean leaf bijection, leaf operator sqrt(3^n) * tensorPauliKraus, 0 queries, 2n macro gates and n measurements; macro gates are not decomposed."
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
-          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_fresh_born_and_cost",
-          "note": "Fresh-record Born law as a product over independent acquisitions plus total 2n(KL) macro gates and n(KL) measurements; no elementary-gate or bit-time bridge."
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_fresh_born_and_cost"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Concepts/ShadowModels/FairBitRecords/FairBitPauliRecords.lean",
-          "fqn": "Qatlib.Concepts.ShadowModels.FairBitRecords.fair_pauli_axis_exact_law_and_actual_cost",
-          "note": "Finite-random-bit axis sampler with explicit law biased by 4^(-R) and at most R attempts, i.e. at most 2R consumed fair bits per axis."
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/ClassShadows20/MainTheorem/GlobalShadowEffective.lean",
-          "fqn": "Qatlib.Papers.ClassShadows20.MainTheorem.designEnsemble_haar_moments",
-          "note": "Explicit 24-unitary qubit conjugation 2-design with a 5-bit sampler; it is not the n-qubit Clifford group, not a 3-design, and gives no n-qubit gate synthesis."
+          "fqn": "Qatlib.Concepts.ShadowModels.FairBitRecords.fair_pauli_axis_exact_law_and_actual_cost"
         }
       ],
-      "rank": "B-",
-      "target": "The data-acquisition circuit family for the two named instances (uniform n-qubit Clifford rotations and tensor products of single-qubit Cliffords): sample U, apply rho -> U rho U^dag, measure in the computational basis, classically store U^dag |b><b| U, with actual instructions, registers, branches, Born semantics and the n^2/log n entangling-gate remark for Clifford sampling."
+      "rank": "C",
+      "target": "Implement and interpret the two acquisition procedures in Propositions 1 and 2, including random basis selection, rotation, measurement and the record used in reconstruction."
     },
     "math": {
-      "boundary": "The local Pauli/tensor-Pauli branch is proved end to end for rational sparse Pauli targets of support <= k under an operator-norm bound B, with Pauli-word second moment 3^k and the restricted 4^k bound; the Clifford branch has only the actual channel and the upper half 3 tr(O^2) of the shadow-norm sandwich. Missing: the abstract measurement primitive and state-sup shadow norm, the Clifford lower sandwich, Lemma 6 / Proposition 5 pair-variance aggregation, the Grassmannian packing of Lemma 7, and the general Omega(log M tr(O^2)/eps^2) lower bound, so B-.",
+      "boundary": "For finite unitary ensembles with invertible measurement map, a moment-effect bound gives a joint median-of-means error bound. The local Pauli program meets a computed confidence target for rational sparse observables. A symmetric finite kernel has a variance bound, and the Pauli quadratic estimator has a same-record tail estimate under explicit moment bounds. The Clifford channel and moment results require ensemble identities. Missing steps include the general shadow-norm and confidence parameters, the full Clifford quadratic estimate and the projector packing and information argument for Theorem 5.",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Concepts/MbqcFlow/FlowDecision/LocalShadowConfidenceConsumers.lean",
-          "fqn": "Qatlib.Concepts.MbqcFlow.FlowDecision.local_pauli_same_records_computed_joint_confidence",
-          "note": "Theorem 1 mechanism (S13-S14) for D sparse Pauli targets sharing one fresh-record source: block law failure mass <= delta at m = localShadowBlockBudget k B eps and r = localShadowRepetitions D delta. Restricted to rational sparse Pauli observables, tensorPauliLaw and library constants."
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.finite_ensemble_same_records_many_observables"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Concepts/ShadowModels/FairBitRecords/SharpLocalPauliShadows.lean",
-          "fqn": "Qatlib.Concepts.ShadowModels.FairBitRecords.local_pauli_shadow_sharp_support_moments",
-          "note": "Proposition 3 (S51) in rational sparse Pauli form: unbiased value and second/variance moments bounded by 4^{|S|} ||O||^2 for support S with |S| <= k."
+          "fqn": "Qatlib.Concepts.MbqcFlow.FlowDecision.local_pauli_same_records_computed_joint_confidence"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliShadowStatistics.lean",
-          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_word_exact_moments",
-          "note": "Exact effect computation behind Lemma 3 (S50): expectation equals tr(O rho) and variance equals 3^{weight} - tr(O rho)^2, stated at the law level since no state-sup shadow norm is defined."
+          "fqn": "Qatlib.Concepts.ShadowModels.FairBitRecords.local_pauli_shadow_sharp_support_moments"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/CliffordBasisShadowChannelSubgoalHuan.lean",
-          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.cliffordBasisShadowChannelSubgoal",
-          "note": "Proposition 1 (S38/S42) channel and unbiasedness with the Clifford moment identities as an explicit hypothesis rather than a constructed n-qubit Clifford group."
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_word_exact_moments"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/ClassShadows20/LowerBound/LocalMeasurementLowerBoundSubgoalHuan.lean",
-          "fqn": "Qatlib.Papers.ClassShadows20.LowerBound.localMeasurementLowerBoundSubgoal",
-          "note": "Theorem 6 locality lower bound for fixed local rank-one product POVMs and exact-weight k Pauli code families: 9 N eps^2 / 3^k >= (1-delta) log M - 1."
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.cliffordBasisShadowChannelSubgoal"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Concepts/ShadowModels/UStatBackend/FinitePairUStatistic.lean",
-          "fqn": "Qatlib.Concepts.ShadowModels.UStatBackend.finite_pair_u_statistic_exact_variance",
-          "note": "Exact shared-record U-statistic variance behind Lemma 5 (S63/S65), for a general symmetric real kernel and without the swap-symmetrization instantiation."
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.cliffordBasisShadowNormSubgoal"
+        },
+        {
+          "fqn": "Qatlib.Concepts.ShadowModels.UStatBackend.finite_pair_u_statistic_exact_variance"
+        },
+        {
+          "fqn": "Qatlib.Papers.ClassShadows20.ShadowVariance.finite_pair_u_statistic_variance_le_s66"
+        },
+        {
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowVariance.quadratic_same_born_records_many_observables"
+        },
+        {
+          "fqn": "Qatlib.Papers.ClassShadows20.LowerBound.localMeasurementLowerBoundSubgoal"
         }
       ],
-      "rank": "B-",
-      "target": "Theorem 1's linear-prediction guarantee (median of means over classical shadows, additive error eps at confidence delta) together with Lemmas 1-8 and Propositions 1-5, for M Hermitian targets and a general measurement primitive; the check covers hypotheses, quantified range, output event and conclusion strength for single-copy measurements."
+      "rank": "C",
+      "target": "Verify simultaneous linear and quadratic estimation on the same independent shadows, the Pauli and Clifford moment bounds, and the single-copy prediction lower bounds of Theorems 5 and 6."
     },
     "resource": {
-      "boundary": "Exact ledgers exist for the local Pauli branch: tensorPauliFreshResourceCounts = ((2r+1)m, 2n(2r+1)m, n(2r+1)m, 0) for copies/macro gates/measurements/queries, per-target multiplications (2r+1)m q(n+1) and <= 10000(2r+1) comparisons, pair U-statistics adding (2r+1) C(m,2) kernel calls, and axis sampling costing at most R attempts and 2R bits. Missing: elementary-gate and integer bit-time accounting, peak space, the n^2/log n entangling-gate count for Clifford sampling, and the full 34-based N K total of Theorem 1; the measurement-count unit is covered for the practical local-Pauli path, hence B.",
+      "boundary": "For 2r+1 blocks of size m the local Pauli program shares (2r+1)m copies across targets. Per copy it uses 2n macro gates, n measurements and zero queries. The quadratic estimator evaluates (2r+1)·binom(m,2) pairs per target. These local counts and the sparse classical work bounds do not yet give the general NK prescriptions or the global Clifford sampling and postprocessing costs.",
       "covered_by": [
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Concepts/MbqcFlow/FlowDecision/LocalShadowConfidenceConsumers.lean",
-          "fqn": "Qatlib.Concepts.MbqcFlow.FlowDecision.local_pauli_many_observables_shared_quantum_ledger",
-          "note": "Exact shared-record ledger charging ((2r+1)m, 2n(2r+1)m, n(2r+1)m, 0) once for D targets, plus per-target rational multiplication and comparison counts; no elementary-gate, bit-time or peak-space charge."
+          "fqn": "Qatlib.Concepts.MbqcFlow.FlowDecision.local_pauli_many_observables_shared_quantum_ledger"
         },
         {
-          "coverage": "restricted",
-          "file": "Qatlib/Concepts/ShadowModels/ShadowVariance/PauliPairRecords.lean",
-          "fqn": "Qatlib.Concepts.ShadowModels.ShadowVariance.pauli_pair_endpoint_ledger",
-          "note": "Quadratic (Lemma 5 / Theorem 4) ledger: the same fresh-resource counts, 2r+1 median reads, <= (2r+1)^2 comparisons and (2r+1) C(m,2) pair kernel calls."
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowVariance.quadratic_shadow_actual_quantum_and_pair_ledger"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Concepts/ShadowModels/FairBitRecords/SharpLocalPauliShadows.lean",
-          "fqn": "Qatlib.Concepts.ShadowModels.FairBitRecords.local_pauli_native_means_median_and_work",
-          "note": "Actual median-of-means execution semantics with per-target work (2r+1)m q(n+1) rational multiplications and <= 10000(2r+1) comparisons; divisions and bit complexity are separate."
+          "fqn": "Qatlib.Concepts.ShadowModels.FairBitRecords.local_pauli_native_means_median_and_work"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Concepts/ShadowModels/FairBitRecords/FairBitPauliRecords.lean",
-          "fqn": "Qatlib.Concepts.ShadowModels.FairBitRecords.fair_pauli_axis_exact_law_and_actual_cost",
-          "note": "The only bit-level accounting present: at most R attempts per axis, hence at most 2R consumed fair bits; no bit-time or peak-space model."
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_fresh_born_and_cost"
         }
       ],
-      "rank": "B",
-      "target": "Shadow size N and total N K measurements, plus gate, measurement and classical post-processing costs (stabilizer O(n^2)) of the Pauli and Clifford sampling procedures, in the source's units of copies, macro gates, measurements, queries and classical operations."
+      "rank": "C",
+      "target": "Check the NK independent copies for linear and quadratic prediction, including reuse across targets, and the costs of implementing the local and global measurement procedures in the units discussed on pp. 3–6."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -396,8 +355,8 @@
         "note": "The source states the asymptotic sample complexity; the exact shared-record ledger over copies/macro-gates/measurements/queries is the library-derived supplemental fact."
       },
       "id": "s002",
-      "scope": "m observables estimated from the same measurement records; billed in copies, macro-gates, measurements and queries.",
-      "statement": "Estimating m observables that share one local-Pauli record source uses (2r+1)·m copies, 2n·((2r+1)·m) macro-gates, n·((2r+1)·m) measurements and 0 oracle queries."
+      "scope": "D observables sharing one local Pauli record set with 2r+1 blocks of m independent copies each. The quantum cost is shared across targets.",
+      "statement": "The shared record set uses (2r+1)m copies, 2n(2r+1)m macro gates, n(2r+1)m single-qubit measurements and zero oracle queries. For a quadratic target each block contributes m choose 2 unordered pairs."
     },
     {
       "aspects": [
@@ -2248,6 +2207,13 @@
         "c005"
       ],
       "fqn": "Qatlib.Papers.ClassShadows20.ShadowVariance.tensor_pauli_word_snapshot_variance_le_opNorm_sq"
+    },
+    {
+      "claims": [
+        "c017"
+      ],
+      "fqn": "Qatlib.Concepts.MbqcFlow.FlowDecision.localShadowBlockBudget_spec",
+      "note": "Local Pauli instantiation. The rounded block size makes the variance proxy divided by the block size at most ε²/16. This is not the general constant in (S13)."
     }
   ],
   "title": "Predicting Many Properties of a Quantum System from Very Few Measurements",

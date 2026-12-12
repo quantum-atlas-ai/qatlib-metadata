@@ -104,20 +104,23 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "已证的只是账本算术：K·R·C 在 (1.6) 下恰为 80κ_F⁴log(1/ε)/ε²，且支撑 ≤K·R=8κ_F²log(1/ε)。没有计算模型与逐步代价定义，Õ 记号、κ⁶ 采样界、以及「每条记录单位代价」的乘法合成都未证；构建时间界依赖 Assumption 1.2 的输入假设。",
+      "boundary": "已证具体迭代的支撑至多 KR 与实参数恒等式 KR=8κ_F²log(1/ε)、KRC=80κ_F⁴log(1/ε)/ε²，为源预算的关键前置。Lemma 1.4 的构建时间还包含按至多 s=KR 个非零元计算 C 个内积的 KCs 项，以及 SQ 单位成本与整数取整。单坐标与按坐标平方抽样的运行时间尚未证明。",
       "covered_by": [
         {
           "coverage": "partial_support",
+          "file": "Qatlib/Papers/LowRankSolve25/MainResults/SourceMainResults.lean",
           "fqn": "Qatlib.Papers.LowRankSolve25.MainResults.lemma14_cost",
           "note": "paramK·paramR·paramC = 80κ_F⁴log(1/ε)/ε² 的记录数算术，不含每记录代价与 Õ 隐含常数。"
         },
         {
           "coverage": "partial_support",
+          "file": "Qatlib/Papers/LowRankSolve25/MainResults/SourceMainResults.lean",
           "fqn": "Qatlib.Papers.LowRankSolve25.MainResults.lemma14_sample_count",
           "note": "paramK·paramR = 8κ_F²log(1/ε)，把 Lemma 1.4 的非零元个数落实为参数算术。"
         },
         {
           "coverage": "partial_support",
+          "file": "Qatlib/Papers/LowRankSolve25/MainResults/SourceMainResults.lean",
           "fqn": "Qatlib.Papers.LowRankSolve25.MainResults.lemma14_sparsity",
           "note": "支撑 ≤ K·R 的归纳证明为非零元计数提供算法侧前提。"
         }
@@ -130,67 +133,76 @@
       "reason": "固定 v1 §1.1–§2 给出的是经典 quantum-inspired 算法：只用 Assumption 1.2 的行/列范数平方抽样与单位代价 sample-and-query 访问，迭代为 y_{k+1}=y_k−α(u_k−v_k)，输出为经典压缩表示。全文不构造门词、oracle 线路或寄存器过程，量子算法仅作动机与对比引用（§1.1 对 HHL 的讨论），故整维无适用线路目标。"
     },
     "math": {
-      "boundary": "已完整证明：Lemma 2.1 的一阶矩 E[M_k]=AᵀA（任意非零行质量分布）与精确二阶矩 E[M_k²]=(1/R)‖A‖_F²AᵀA+(1−1/R)(AᵀA)²（行范数平方抽样）、Lemma A.1 的 iid 样本均值二阶矩（实与复两版）、Lemma 1.4 的支撑基数 ≤K·R 与参数算术恒等式。未证：Theorem 1.6 的单步收缩与 K 步展开、Theorem 1.7 的 φ 一阶矩加 Markov 步骤、Lemmas 2.2–2.5 的二阶矩上界——它们在 SourceMainResults.lean 中均为 def … : Prop 占位（含未使用的 _hRparam/_hCparam 等参数）。",
+      "boundary": "已证 Lemma 2.1 的一阶矩及按平方行范数抽样的精确二阶矩、Lemma A.1 的独立样本均值二阶矩，以及具体 sourceIterate 的非零支撑至多 KR。Lemmas 2.2–2.5 的误差矩界、Theorem 1.6 的收缩和多步输出保证、Theorem 1.7 的 φ(y) 控制仍缺。",
       "covered_by": [
         {
           "coverage": "restricted",
+          "file": "Qatlib/Papers/LowRankSolve25/MainResults/SourceMainResults.lean",
           "fqn": "Qatlib.Papers.LowRankSolve25.MainResults.lemma21_first_moment",
           "note": "Lemma 2.1 一阶矩的复矩阵版：Σ_ω probOf ω · sourceM ω i j = (AᴴA) i j，要求 sketchSquared A ≠ 0；原文实情形由 star=id 取回。"
         },
         {
           "coverage": "generalization",
+          "file": "Qatlib/Papers/LowRankSolve25/MainResults/SecondMoment.lean",
           "fqn": "Qatlib.Papers.LowRankSolve25.MainResults.SecondMoment.exp_Mk",
           "note": "ematM p (Mk p A) = AᵀA 对任意非零抽样权重成立，强于原文要求行范数平方抽样。"
         },
         {
           "coverage": "equivalent",
+          "file": "Qatlib/Papers/LowRankSolve25/MainResults/SecondMoment.lean",
           "fqn": "Qatlib.Papers.LowRankSolve25.MainResults.SecondMoment.exp_Mk_sq",
           "note": "ematM p (Mk·Mk) = (frob2 A / R)•(AᵀA) + (1−R⁻¹)•(AᵀA AᵀA)，即 Lemma 2.1 的精确二阶矩；要求每行非零。"
         },
         {
           "coverage": "generalization",
+          "file": "Qatlib/Papers/LowRankSolve25/MainResults/SourceMainResults.lean",
           "fqn": "Qatlib.Papers.LowRankSolve25.MainResults.lemmaA1_sample_mean_second_moment",
           "note": "任意有限概率空间与复矩阵尺寸上的 iid 样本均值二阶矩恒等式，推广 Lemma A.1 的范数部分。"
         },
         {
           "coverage": "equivalent",
+          "file": "Qatlib/Papers/LowRankSolve25/MainResults/SourceMainResults.lean",
           "fqn": "Qatlib.Papers.LowRankSolve25.MainResults.cAvg_second_moment",
           "note": "复值函数的样本均值二阶矩：Σ p normSq(cAvg) = (1/m)Σ p normSq f + (1−1/m) normSq(Σ p f)，Lemma A.1 的复值版本。"
         },
         {
           "coverage": "equivalent",
+          "file": "Qatlib/Papers/LowRankSolve25/MainResults/SourceMainResults.lean",
           "fqn": "Qatlib.Papers.LowRankSolve25.MainResults.real_avg_second_moment",
           "note": "实值函数的样本均值二阶矩 E[avg²] = (1/m)Σ p f² + (1−1/m)(p.expect f)²，Lemma A.1 的实值版本。"
         },
         {
           "coverage": "restricted",
+          "file": "Qatlib/Papers/LowRankSolve25/MainResults/SourceMainResults.lean",
           "fqn": "Qatlib.Papers.LowRankSolve25.MainResults.lemma14_sparsity",
           "note": "支撑基数 ≤ K·R（step 局部性 + 支撑包含），配合 lemma14_sample_count 的算术得到 8κ_F²log(1/ε)。"
         }
       ],
-      "rank": "C+",
+      "rank": "C",
       "target": "固定 arXiv:2508.13108v1 的主结果 (1.3)、Lemma 1.4、Theorems 1.6–1.7、Lemmas 2.1–2.5、A.1：在 Assumption 1.2 的单位代价 sample/query 模型与参数 (1.6)（α=1/‖A‖²、R≈2κ_F²/κ²、C≈10κ_F²/ε²、K≈4κ²log(1/ε)）下，x=Aᵀy 满足 E‖x*−x‖²≤2ε²‖x*‖²。"
     },
     "resource": {
-      "boundary": "已证支撑 ≤K·R 且 K·R=8κ_F²log(1/ε)，这是单坐标查询代价所依赖的账本；K·R·C=80κ_F⁴log(1/ε)/ε² 的采样记录数也已作为算术恒等式证明。未证：φ(y) 的 Õ(κ_F²κ⁶log³(1/ε)) 界（Theorem 1.7）与由它导出的采样代价；每次 sample/query 的单位代价是输入假设，非本库结论。",
+      "boundary": "已证迭代支撑大小 ≤KR，且原文实参数下 KR=8κ_F²log(1/ε)。KRC 的参数恒等式只对应双索引系数计算量。每轮抽取 R 个行索引与 C 个列索引，列内积开销还取决于当前非零支撑。实际采样调用、逐条目读取和 φ(y) 到期望输出抽样代价的统一账本仍待证明。",
       "covered_by": [
         {
           "coverage": "partial_support",
+          "file": "Qatlib/Papers/LowRankSolve25/MainResults/SourceMainResults.lean",
           "fqn": "Qatlib.Papers.LowRankSolve25.MainResults.lemma14_sparsity",
           "note": "支撑基数 ≤ K·R，配合 lemma14_sample_count 得 8κ_F²log(1/ε)；这是 Õ(κ_F²) 单坐标查询的实际计费对象。"
         },
         {
           "coverage": "partial_support",
+          "file": "Qatlib/Papers/LowRankSolve25/MainResults/SourceMainResults.lean",
           "fqn": "Qatlib.Papers.LowRankSolve25.MainResults.lemma14_sample_count",
           "note": "参数 (1.6) 下 K·R 的精确值 8κ_F²log(1/ε)，把符号界落实为记录数。"
         }
       ],
       "rank": "C-",
-      "target": "按原文单位（Assumption 1.2 的单位代价 sample/query、存储记录数）核定压缩表示的非零元规模 K·R、读出单坐标的 Õ(κ_F²) 查询与按坐标平方的 Õ(κ_F⁴κ⁶) 采样代价。"
+      "target": "按 Assumption 1.2 的经典 SQ 单位核定 Lemma 1.4 的行列采样与条目访问、输出支撑、单坐标读出及 Theorem 1.7 支撑的期望抽样成本。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

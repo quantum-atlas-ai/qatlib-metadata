@@ -295,137 +295,186 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "固定 commit 上没有任何关于本篇攻击的 Big-O 陈述：库内只有逐字常数计数，word_resources 给 1 次 query、2 个 gate，与 n 和 ℓ 均无关，不能推出 O(n) 或 poly(ℓ,n)；也没有 ℓ−1 次循环、2n 截断或经典后处理步骤的规模界。可复用的邻近结果属其他论文的模型，未登记为本维证据：Qatlib.Concepts.AbelianDecoders.SimonDecoding.simon_verified_unbounded_expected_queries_and_cutoff 在强 promise + 验证重试模型给期望试验数 ≤ 2、期望查询 ≤ 2(n+3)、剩余质量 ≤ 2^(−K)；Qatlib.Papers.LinearSystems09.SimonLower.simon_birthday_query_lower 给经典生日下界。原文 §1.1 的 Ω(2^{n/2}) 归因于 \\[MW16\\]，本篇不证，故该下界在本篇口径下只是引用。",
-      "covered_by": [],
-      "rank": "D",
-      "target": "攻击总量子查询次数关于 n 与消息块数 ℓ 的多项式上界：单次 Simon 子程序对 f 作 O(n) 次查询、共 ℓ−1 次子程序，且 §1.1 引用的 O(n) 量子 vs Ω(2^{n/2}) 经典查询分离；计费单位是对 f（进而对 V、对 CBC^ℓ_π）的 oracle 调用次数，渐近变量为 n，计算模型为量子 oracle 查询。原文只给 O/Ω 与 polynomial 量级，未给精确常数。"
-    },
-    "circuit": {
-      "boundary": "已证：抽象 f 上的实际指令列 word = [gate inputGate, query, gate inputGate]，Space n m = CipherOracle.Whole (Reg n) (Fin m) = Reg n × (Reg m × Bool)，即输入、输出与 flag 三寄存器；其酉性 word_unitary、从 clean 基态出发的完整振幅语义 output_amplitude（scale n ^ 2 乘以字符和）、归一 output_normalized，以及把真实三轮派生函数 nativeFunction 接入该字后的归一 feistel_output_normalized。未证：由 V 装配 U_f 的线路（≤2 次 U_V、按 b 选择 α_b、取首半、工作位清理）与由 CBC 装配 U_{g_j} 的线路（padding 消息嵌入、一次未知查询、寄存器归还）。feistel_nonorthogonal_probability 直接消费 nativeFunction，不经过由 V 编译的 oracle；g_j 只以 ChainingTags.gfun 的代数形式出现，未与 cbc 的 padding 消息相等（c024 仍为 D）。故本维核心字与其语义成立，两个装配桥是明确剩余子结论。",
+      "boundary": "共享 Simon 程序对任意 m 个新样本证明 m 次派生函数查询。在精确 Simon 承诺下，输入宽度 d 时 d+k 个样本的失败率至多 2⁻ᵏ。这给出 CBC 各轮的线性采样界所需的关键一步。仍需接入实际 gⱼ 的双向碰撞条件、合成各轮、转到底层 oracle，并独立处理弱周期的截断分支。",
       "covered_by": [
         {
-          "coverage": "full",
-          "file": "Qatlib/Concepts/PeriodSampling/WeakPeriod.lean",
-          "fqn": "Qatlib.Concepts.PeriodSampling.WeakPeriod.output_amplitude",
-          "note": "类型 (f : Reg n → Reg m) (y : Reg n) (z : Reg m) (b : Bool) : output f (y,z,b) = scale n ^ 2 * ∑ x : Reg n, character y x * (if z = f x ∧ b = false then 1 else 0)；给出该字从 clean 基态出发的完整输入-输出寄存器语义，是 j·s=1 零概率的直接依据。"
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/Reduction/CountedSimonDecoder.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.ReductionCore.simon_actual_preparation_and_quantum_cost",
+          "note": "新鲜采样 m 次的查询、宏操作、样本计数为 (m,2m,m)，不含自适应停止。"
         },
         {
-          "coverage": "full",
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/Reduction/CountedSimonDecoder.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.ReductionCore.simon_gaussian_accessible_budget",
+          "note": "精确 Simon 承诺下宽度 d 的 d+k 个样本给出失败率至多 2⁻ᵏ。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/PeriodSampling/WeakPeriod.lean",
+          "fqn": "Qatlib.Concepts.PeriodSampling.WeakPeriod.word_resources",
+          "note": "单次抽象采样的一次函数查询和两个固定宏操作。"
+        }
+      ],
+      "rank": "C",
+      "target": "核对带 2n 截断的区分过程与多轮 CBC 子程序随 n、消息长度 ℓ 变化的查询复杂度，区分底层置换、CBC 和派生函数的调用。"
+    },
+    "circuit": {
+      "boundary": "已证明抽象函数上的酉门字、干净输入的振幅与归一化，并对 Feistel 派生函数证明非正交事件概率为零。两种底层 oracle 的可逆装配都没有实现，不能把它们当作次要缺口。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
           "file": "Qatlib/Concepts/PeriodSampling/WeakPeriod.lean",
           "fqn": "Qatlib.Concepts.PeriodSampling.WeakPeriod.word_unitary",
-          "note": "IsUnitaryCircuit (word n m)，由 inputGate 的张量酉性与 .query 的 permMatrix 得到；保证字是合法量子线路而非形式符号。"
+          "note": "验证输入门构成合法酉字。"
         },
         {
-          "coverage": "full",
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/PeriodSampling/WeakPeriod.lean",
+          "fqn": "Qatlib.Concepts.PeriodSampling.WeakPeriod.output_amplitude",
+          "note": "干净输入下逐基态的输出振幅。"
+        },
+        {
+          "coverage": "restricted",
           "file": "Qatlib/Concepts/PeriodSampling/WeakPeriod.lean",
           "fqn": "Qatlib.Concepts.PeriodSampling.WeakPeriod.output_normalized",
-          "note": "Normalized (output f)，由 word_unitary 与 permMatrix 酉性经 normalized_run 得到；归一性本身不含输出分布结论。"
+          "note": "抽象函数采样输出归一化。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SimonSymKey16/FeistelPeriod/NativeSampling.lean",
+          "fqn": "Qatlib.Papers.SimonSymKey16.FeistelPeriod.feistel_nonorthogonal_probability",
+          "note": "在寄存器实现上非正交事件的 Born 概率为零。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/SimonSymKey16/FeistelPeriod/NativeSampling.lean",
           "fqn": "Qatlib.Papers.SimonSymKey16.FeistelPeriod.feistel_output_normalized",
-          "note": "Normalized (output (nativeFunction P1 P2 α β))，把真实三轮派生函数接入字；只到归一，不含由两次 U_V 装配 U_f 的线路或误差预算。"
+          "note": "三轮派生函数在寄存器上的输出归一化。"
         }
       ],
-      "rank": "B",
-      "target": "原文实际装配的门词及其语义：p3 的 (n+1) 位输入寄存器 + n 位输出寄存器字 H^(⊗(n+1)) · U_f · H^(⊗(n+1))，从 clean 基态出发；用至多两次 U_V 由未知置换 V 装配 U_f: |u,y⟩ ↦ |u, y ⊕ f(u)⟩（p8）；对每个 1 ≤ j ≤ ℓ−1 用一次 U_{CBC^ℓ_π} 装配 U_{g_j}（p11）；寄存器接口含 α_b 选择、取首半与全部工作位归还。计费/接口单位是指令（gate/query）、寄存器与 oracle 句柄。"
+      "rank": "C",
+      "target": "核对 H–查询–H 的寄存器语义及从底层 U_V、U_CBC 到派生函数的可逆装配和工作位复原。"
     },
     "math": {
-      "boundary": "脚注 f 的均匀二元矩阵秩不足概率上界已证，精确乘积公式仍开放。已证：三轮轮置换的组合与显式逆（roundPerm、three_round_composition），任意轮函数的非零周期（feistel3_simon_period、feistelPeriod_ne_zero），周期到 Bool 寄存器表示的桥（decode_shift、native_period、nativePeriod_nonzero），非正交事件零概率（output_amplitude、output_zero_of_nonorthogonal、nonorthogonal_event_zero、feistel_nonorthogonal_probability），一般 k 块前缀的 CBC 奇偶标签恒等式（cbc_prefix_tag_identity、source_prefix_tag），后缀全非零（zblocks_all_ne_zero），含零后缀清单失配（source_suffix_fresh）。未证：(a) 区分器随机置换分支——随机 π 下 j 的联合律、以及学到 s 之后的自适应最后测试（c019）；Dev 已证明任意固定两点像的均匀无放回分布，以及两个选择位情形的精确碰撞率；自适应耦合与量子采样仍开放。(b) 算法化程序——Step 3 的尾坐标线性系统与 2n 截断、Step 4 的整段区分器与终止（c017）；§4 的 ℓ−1 次子程序、解全部 z^j 与取 t0/t1（c027）。(c) §4.1 辅助前缀的选择概率（c033），以及由 π^{ℓ−k+1}(α) ≠ π^{ℓ−k+1}(β) 推出 α ≠ β 的桥（可由置换性得到，但未成文）。(d) freshness 只到「后缀清单含 0」，未搬成完整 ℓ 块查询消息与 forged 消息的失配；原文自身也承认任意给定前缀可含零（c029）。(e) 纤维结构（每个 P2 输出对应二元原像对）与「允许额外碰撞」的计数未证；ℓ=2 的非 PRF 备注（c030）及经典/量子安全游戏（c008–c011、c022、c023）完全未建，属安全模型而非本维核心，但限制整篇到 A。",
+      "boundary": "已证周期、非正交事件零概率、固定两点随机置换碰撞率、均匀二元矩阵的秩亏上界，以及 CBC 前缀标签恒等式和后缀性质。未建立同一随机置换下的真实多次采样与自适应终检，也未证明所有掩码联合恢复及完整消息新鲜性。两条主要保证均有缺口。",
       "covered_by": [
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/SimonSymKey16/RandomAnalysis/UniformBinaryRank.lean",
-          "fqn": "Qatlib.Papers.SimonSymKey16.RandomAnalysis.rank_deficient_fraction_twice",
-          "note": "Fixed arXiv 1603.07856v3, footnote f. A uniform binary matrix with twice as many rows as columns has a nontrivial kernel with probability at most 2 to the negative column count. The exact product formula and the distribution of the paper's actual samples remain open."
-        },
-        {
-          "coverage": "full",
+          "coverage": "restricted",
           "file": "Qatlib/Papers/SimonSymKey16/FeistelPeriod/Algebra.lean",
           "fqn": "Qatlib.Papers.SimonSymKey16.FeistelPeriod.feistel3_simon_period",
-          "note": "类型 (P1 P2 : Block n → Block n) (α β : Block n) : ∀ u : Bool × Block n, feistelSimonFun P1 P2 α β (bxorShift u (feistelPeriod P1 α β)) = feistelSimonFun P1 P2 α β u；对任意（不可逆）轮函数成立，周期为 (true, P1 α + P1 β)，即原文 s = 1‖(P1α⊕P1β)。不涉及纤维结构或恢复。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/SimonSymKey16/FeistelPeriod/NativeSampling.lean",
-          "fqn": "Qatlib.Papers.SimonSymKey16.FeistelPeriod.native_period",
-          "note": "类型 (P1 P2) (α β) (x : Reg (n+1)) : nativeFunction P1 P2 α β (shift x (nativePeriod P1 α β)) = nativeFunction P1 P2 α β x；经 decode_encode/decode_shift 把 ZMod 2 周期搬到 Bool 寄存器表示，是原文「每个 u 有 f(u)=f(u⊕s)」的电路寄存器对应。"
+          "note": "对任意轮函数得到派生函数周期。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/SimonSymKey16/FeistelPeriod/NativeSampling.lean",
-          "fqn": "Qatlib.Papers.SimonSymKey16.FeistelPeriod.nativePeriod_nonzero",
-          "note": "nativePeriod P1 α β ≠ ZeroStr (n+1)，仅由首位为真得到；保证 s≠0，但不含任何概率或恢复内容。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Papers/SimonSymKey16/FeistelPeriod/NativeSampling.lean",
           "fqn": "Qatlib.Papers.SimonSymKey16.FeistelPeriod.feistel_nonorthogonal_probability",
-          "note": "类型 (P1 P2) (α β) : MeasureProb (output (nativeFunction P1 P2 α β)) (Finset.univ.filter (fun q : Space (n+1) n => character q.1 (nativePeriod P1 α β) = -1)) = 0；即 j·s=1 事件的联合 Born 质量为零，强于输入寄存器边际。"
+          "note": "在寄存器实现上非正交事件的 Born 概率为零。"
         },
         {
-          "coverage": "full",
-          "file": "Qatlib/Concepts/PeriodSampling/WeakPeriod.lean",
-          "fqn": "Qatlib.Concepts.PeriodSampling.WeakPeriod.nonorthogonal_event_zero",
-          "note": "类型 (f : Reg n → Reg m) (s : Reg n) (hp : ∀ x, f (shift x s) = f x) : MeasureProb (output f) (Finset.univ.filter (fun q : Space n m => character q.1 s = -1)) = 0；只要求平移不变，不要求二对一、满秩或自由输出分布。"
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SimonSymKey16/RandomAnalysis/RandomProjection.lean",
+          "fqn": "Qatlib.Papers.SimonSymKey16.RandomAnalysis.random_feistel_reference_collision",
+          "note": "给定两个不同输入的随机置换投影碰撞率。"
         },
         {
-          "coverage": "full",
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SimonSymKey16/RandomAnalysis/UniformBinaryRank.lean",
+          "fqn": "Qatlib.Papers.SimonSymKey16.RandomAnalysis.rank_deficient_fraction_twice",
+          "note": "仅在均匀二元矩阵分布下证明 2n 行时秩亏率至多 2⁻ⁿ。"
+        },
+        {
+          "coverage": "restricted",
           "file": "Qatlib/Concepts/CipherCircuits/ChainingTags.lean",
-          "fqn": "Qatlib.Concepts.CipherCircuits.ChainingTags.cbc_prefix_tag_identity",
-          "note": "类型 (π : Block n → Block n) (αBlocks βBlocks : List (Block n)) (hβne : βBlocks ≠ []) (k : ℕ) : cbc π (βBlocks ++ zblocks π k (chain π αBlocks) (chain π βBlocks)) = if Even (k+1) then piter π (k+1) (chain π αBlocks) else piter π (k+1) (chain π βBlocks)；正是 §4.1 的归纳结论，cbc 以 π 作用于首块、链值取 chain。"
+          "fqn": "Qatlib.Concepts.CipherCircuits.ChainingTags.gfun_period",
+          "note": "证明 gⱼ 周期方向，未给出完整隐藏子群承诺。"
         },
         {
-          "coverage": "equivalent",
+          "coverage": "restricted",
           "file": "Qatlib/Papers/SimonSymKey16/CbcAlgebra.lean",
           "fqn": "Qatlib.Papers.SimonSymKey16.CbcAlgebra.source_prefix_tag",
-          "note": "类型 (π : Equiv.Perm (Block n)) (a b : List (Block n)) (hb : b ≠ []) (k : ℕ) : cbc π (b ++ zblocks π k (chain π a) (chain π b)) = if Even (k+1) then piter π (k+1) (chain π a) else piter π (k+1) (chain π b)；取 a=[α0], b=[α1], k=ℓ−1 即原文 ℓ 偶 π^ℓα0、ℓ 奇 π^ℓα1。"
-        },
-        {
-          "coverage": "full",
-          "file": "Qatlib/Concepts/CipherCircuits/ChainingTags.lean",
-          "fqn": "Qatlib.Concepts.CipherCircuits.ChainingTags.zblocks_all_ne_zero",
-          "note": "类型 (π : Block n → Block n) (hπ : Function.Injective π) (α β) (hαβ : α ≠ β) (k) : ∀ z ∈ zblocks π k α β, z ≠ 0；只需注入，篇中 π 为置换故适用；不含「不同 j 的 z^j 与查询消息位置」的联合清单。"
+          "note": "前缀和后缀组合的标签按奇偶化为迭代。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/SimonSymKey16/CbcAlgebra.lean",
           "fqn": "Qatlib.Papers.SimonSymKey16.CbcAlgebra.source_suffix_fresh",
-          "note": "类型 (π : Equiv.Perm (Block n)) (a b : List (Block n)) (hab : chain π a ≠ chain π b) (k) (queried) (hq : 0 ∈ queried) : queried ≠ zblocks π k (chain π a) (chain π β)；只比较后缀清单，未搬成整条 ℓ 块消息与含零查询消息的失配。"
+          "note": "仅排除含零块的后缀清单。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SimonSymKey16/CbcAlgebra.lean",
+          "fqn": "Qatlib.Papers.SimonSymKey16.CbcAlgebra.source_suffix_nonzero",
+          "note": "不同链值下后缀各块非零。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SimonSymKey16/FeistelPeriod/NativeSampling.lean",
+          "fqn": "Qatlib.Papers.SimonSymKey16.FeistelPeriod.native_period",
+          "note": "派生函数的寄存器周期。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/SimonSymKey16/FeistelPeriod/NativeSampling.lean",
+          "fqn": "Qatlib.Papers.SimonSymKey16.FeistelPeriod.nativePeriod_nonzero",
+          "note": "寄存器中的周期非零。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/PeriodSampling/WeakPeriod.lean",
+          "fqn": "Qatlib.Concepts.PeriodSampling.WeakPeriod.nonorthogonal_event_zero",
+          "note": "弱周期下的非正交事件零概率。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/CipherCircuits/ChainingTags.lean",
+          "fqn": "Qatlib.Concepts.CipherCircuits.ChainingTags.cbc_prefix_tag_identity",
+          "note": "按链值和后缀长度证明标签公式。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/CipherCircuits/ChainingTags.lean",
+          "fqn": "Qatlib.Concepts.CipherCircuits.ChainingTags.zblocks_all_ne_zero",
+          "note": "单射及不同种子保证每一后缀块非零。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/SimonSymKey16/FeistelPeriod/Algebra.lean",
           "fqn": "Qatlib.Papers.SimonSymKey16.FeistelPeriod.random_permutation_bad_count",
-          "note": "类型 (hcard : 2 ≤ Fintype.card (Block n)) (p q) (hpq : p ≠ q) (c) : Fintype.card (Block n) * (badPerms p q c).card ≤ 2 * Fintype.card ((Block n × Block n) ≃ (Block n × Block n))；给出固定对首半差分的置换计数上界（约 2/2^n），但未导出随机 π 下周期测试通过概率，也未处理学到 s 后的自适应测试。"
+          "note": "固定输入对的坏置换计数上界。"
         }
       ],
-      "rank": "B",
-      "target": "两条主结果的数学核心：(1) 对任意（不必可逆）轮函数 P1,P2,P3，三轮 Feistel V(a,c) = (c ⊕ P2(a ⊕ P1 c), a ⊕ P1 c ⊕ P3(c ⊕ P2(a ⊕ P1 c))) 是 2n 位置换，且 α≠β 时派生函数 f(b,a) = W(a‖α_b) ⊕ α_b（W 为 V 首半）具有非零周期 s = 1‖(P1 α ⊕ P1 β)，即 ∀u, f(u) = f(u ⊕ s)；(2) 该周期下 H/query/H 的输出在 j·s = 1 上的总 Born 概率为零，不要求 f 二对一或满秩；(3) 固定长度 CBC-MAC：π 为置换、任意非空前缀 b 与辅助前缀 a、后缀长度 k（原文 k ≤ ℓ−2）时，cbc π (b ++ zblocks π k (chain π a) (chain π b)) 在 k+1 偶时等于 piter π (k+1) (chain π a)、否则等于 piter π (k+1) (chain π b)，单块 a=[α0], b=[α1], k=ℓ−1 即原文 ℓ 偶 t0=π^ℓα0、ℓ 奇 t1=π^ℓα1；全部 z^j 非零，且含零块的后缀清单与该后缀失配。概率口径按原文的随机 P_i、随机 π 与随机 u。"
+      "rank": "C",
+      "target": "核对三轮 Feistel 区分器两分支的成功概率，以及固定长度和指定前缀 CBC-MAC 的掩码恢复、标签正确性与消息新鲜性。"
     },
     "resource": {
-      "boundary": "已证：word_resources : QueryCount (word n m) = 1 ∧ GateCount (word n m) = 2，其中 QueryCount 数 .query 步、GateCount 数 .gate 步（Circuit.lean），是语法指令计数，模型单位为「一次 oracle 调用 + 两个固定矩阵宏」，对应原文单次子程序的一次 f 查询；另 source_prefix_tag 与 cbc_eq_pi_chain 确认 t0、t1 就是 π^ℓ(α0)、π^ℓ(α1)，使「两次经典查询之值」有真实对象。未证：≤2 次 U_V 与 1 次 U_CBC 的编译计费（c016、c026 仍为 D）；ℓ−1 次子程序与 2 次经典查询的总预算（c027）；跨被调 oracle 的计费桥与任何 T-count、空间或通信费用。逐字常数不随 n 增长，不能充当总量，故整维核心资源主张（poly 次查询的攻击总费用）仍待闭合。",
+      "boundary": "单次采样门字恰有一次查询和两次 Hadamard 宏操作。共享的固定样本程序还给出 m 次查询、2m 个宏操作与 m 个样本。尚缺底层装配成本、2n 截断与最后测试、全部恢复任务和经典查询的合计，以及前缀重试成本。",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Concepts/PeriodSampling/WeakPeriod.lean",
           "fqn": "Qatlib.Concepts.PeriodSampling.WeakPeriod.word_resources",
-          "note": "(n m : ℕ) : QueryCount (word n m) = 1 ∧ GateCount (word n m) = 2；计的是抽象 f oracle 的一次调用与两个固定矩阵宏，不含 V 的 ≤2 次调用、CBC 的 1 次调用或 ℓ−1 次循环的总和。"
+          "note": "单次抽象采样的一次函数查询和两个固定宏操作。"
         },
         {
           "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/Reduction/CountedSimonDecoder.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.ReductionCore.simon_actual_preparation_and_quantum_cost",
+          "note": "新鲜采样 m 次的查询、宏操作、样本计数为 (m,2m,m)，不含自适应停止。"
+        },
+        {
+          "coverage": "restricted",
           "file": "Qatlib/Concepts/CipherCircuits/ChainingTags.lean",
           "fqn": "Qatlib.Concepts.CipherCircuits.ChainingTags.cbc_eq_pi_chain",
-          "note": "(π) (l) (hl : l ≠ []) : cbc π l = π (chain π l)；配合 source_prefix_tag 定位 t0、t1，即原文两个经典查询的取值，但不含查询次数或总预算。"
+          "note": "非空消息的标签值与链终值关系，不计经典访问次数。"
         }
       ],
       "rank": "C",
-      "target": "按原文单位计费：每次 Simon 子程序 1 次对 f 的量子查询（字内 1 个 query 指令）；由至多 2 次 U_V 调用实现 U_f（p8 明言 at most two invocations）；每个 j 由 1 次 U_{CBC^ℓ_π} 调用实现 U_{g_j}（p11 明言 one invocation）；共 ℓ−1 个子程序，再加 2 次经典 CBC 查询 t0 = CBC^ℓ_π(α0‖0^(ℓ−1)) = π^ℓα0 与 t1 = π^ℓα1。原文不做 T-count 或物理量子位声明。"
+      "target": "按派生函数查询、底层 V 或 CBC 调用及经典查询分别计费，核对至多两次 V、一次 CBC 的装配，ℓ−1 个恢复任务、两个经典标签及指定前缀的重试。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -881,6 +930,28 @@
         "c019"
       ],
       "fqn": "Qatlib.Papers.SimonSymKey16.RandomAnalysis.uniform_permutation_pair_law"
+    },
+    {
+      "claims": [
+        "c017",
+        "c027"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.ReductionCore.simon_actual_preparation_and_quantum_cost",
+      "note": "仅支持固定次数的抽象 Simon 采样成本，未实现停止规则和底层 oracle 装配。"
+    },
+    {
+      "claims": [
+        "c027"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.ReductionCore.simon_gaussian_accessible_budget",
+      "note": "精确 Simon 承诺下的单轮有限样本恢复，仍需证明 gⱼ 满足承诺。"
+    },
+    {
+      "claims": [
+        "c029"
+      ],
+      "fqn": "Qatlib.Concepts.CipherCircuits.ChainingTags.zblocks_all_ne_zero",
+      "note": "已列入数学维的证据，证明不同种子产生的后缀各块非零，未覆盖整条消息。"
     }
   ],
   "title": "Using Simon's Algorithm to Attack Symmetric-Key Cryptographic Primitives",

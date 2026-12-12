@@ -69,10 +69,11 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c008",
-      "locator": "Lemma 20",
+      "locator": "p. 9, Lemma 20 and circuit (7)",
       "statement": "k(n)-Minimum Eigenvalue is contained in (poly, $\\mathcal { O } ( k ( n ) )$ -bounded ${ \\mathsf { Q M A } } _ { { \\mathcal { O } } ( k ( n ) ) } ( c , s )$ for some c, s such that c − s > 2−O(k(n)). $c - s > 2 ^ { - \\mathcal { O } ( k ( n ) ) }$"
     },
     {
@@ -215,14 +216,43 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "形式化侧只有三个 ceiling 化的数值函数（amplifiedGateBound、amplifiedGateBoundLinear、amplifiedSpaceBound），它们不引用任何线路或机器、不断言阶关系，原文的渐近上界既未被陈述也未被证明；T26/T27 的证明在原文中亦被省略。",
-      "rank": "D",
-      "target": "按规模变量（n、k、T、κ、ε、c−s、r）陈述门数与空间上界：T15 要求 poly(n) 时间、O(k+log(κ/ε)) 空间可一致生成，门数 poly(T,k,κ,1/ε)、量子比特 O(k+log(κ/ε))；L16 的 W_H 用 poly(k,κ/ε') 门、k+ℓ = O(k+log(κ/ε')) 量子比特；L31/L32 门数 O(t2^r/(c−s)) 与 O(rt/(c−s))、附加空间 O(k+r+log(1/(c−s)))；C33 把空间收紧到 Θ(k)；T26/T27 以 poly(T) 门数、O(k) 空间为类参数，统一前提 Ω(log n) ≤ k(n) ≤ T(n) ≤ 2^{O(k)} ≤ 2^{poly(n)}。"
+      "boundary": "对 0≤s<c≤1，已证 arccos√p/π 阈值间距至少 (c−s)/(π(√c+√s))。M 点相位估计有离网尾界，r 次检测实际调用 r(M−1) 次受控算子。尚缺将反射积谱、误差参数和整数量化连成验证器，及压缩空间、反演和时空归约。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/QMAAmplify09/MainResults/FastAmplification.lean",
+          "fqn": "Qatlib.Papers.QMAAmplify09.MainResults.FastAmplification.phaseGap_ge"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/AEMeanReadout/LocalAEBackend/PreparedRelativeAeCertifiedStopping.lean",
+          "fqn": "Qatlib.Concepts.AEMeanReadout.LocalAEBackend.qpeKernel_phase_tail_le"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpectralFilter/PhaseReadout/CountedPhaseReflection.lean",
+          "fqn": "Qatlib.Concepts.SpectralFilter.PhaseReadout.phaseDetectionWord_resources"
+        }
+      ],
+      "rank": "C",
+      "target": "定理 15 要求 poly(T,k,κ,1/ε) 门、O(k+log(κ/ε)) 空间及一致生成。引理 31–32 把放大门数从 O(t·2ʳ/(c−s)) 收紧到 O(rt/(c−s))，空间 O(k+r+log(1/(c−s)))。定理 26–27 要求 poly(T) 门及 O(k) 空间。"
     },
     "circuit": {
-      "boundary": "UnitarySpaceModel 把线路抽象为不透明矩阵 circuit n x，仅带 gates 与 uniform 字段，既无门表，也无门的组合顺序与一致性见证；acceptProb 只是有限求和概率定义。因此『无中间测量的一致线路』本身未被建模，无法核对指令、接口与寄存器顺序。",
-      "rank": "D",
-      "target": "逐门 poly(n) 时间、O(k) 空间一致生成、无中间测量、末尾统一测量的线路族（Def 4）；具体构造包括 L16 的 W_H（eq. 5）、附录 C 的 clock 幺正、L29 的 Q̃_x、L31/L32 的反射算子相位估计（eq. 31）与附录 F 的 walk 算子（eq. 39）。"
+      "boundary": "对 Uψ=exp(2πiφ)ψ，已证 H、受控 U、H 的输出和两种 Born 概率。取 φ=−λt/(2π) 即得线路 (7) 的本征态分支。重复相位检测也有本征态输出。未构造指定稀疏 H 的受控模拟、反射积、时钟或一致生成器。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/HspRecovery/KitaevReadout/HadamardTestBitLawSubgoalQuan.lean",
+          "fqn": "Qatlib.Concepts.HspRecovery.KitaevReadout.hadamardTestBitLawSubgoal"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpectralFilter/PhaseReadout/CountedPhaseReflection.lean",
+          "fqn": "Qatlib.Concepts.SpectralFilter.PhaseReadout.phaseDetectionWord_eigenstate"
+        }
+      ],
+      "rank": "C",
+      "target": "在无中间测量的一致线路中实现矩阵反演、时钟操作、单比特相位检验及反射积的相位估计。"
     },
     "math": {
       "boundary": "仅形式化了 Theorem 15 的逆矩阵输出数值稳定性、Lemma 20 的理想相位检验概率阈值与间隔、Theorem 35 的混合见证谱阈值；完整逆矩阵线路、哈密顿量模拟、见证制备、复杂度类等式与完备性归约均未形式化，故只构成部分支撑。",
@@ -256,13 +286,25 @@
       "target": "在 Ω(log n) ≤ k(n) ≤ poly(n) 下，k(n)-Well-conditioned Matrix Inversion（Def 13）与 k(n)-Minimum Eigenvalue（Def 17）对 BQU SPACE[O(k(n))] 在 poly(n) 时间、O(k(n)) 空间经典归约下完备（T14、T18）；BQU SPACE[O(k(n))] 等于缺口 2^{-O(k(n))} 的 (poly,O(k(n)))-bounded QMA（T19）；PSPACE 极限给出 PreciseQMA = BQU PSPACE = PSPACE（C3），logspace 极限给出 C1、C2；Precise 3-local Hamiltonian 与 frustration-free 版本 PSPACE-完备（T25、T39）。前提包括 PSD、κ⁻¹I ⪯ H ⪯ I、‖H‖max ≤ const、b−a > 2^{-O(k)}。"
     },
     "resource": {
-      "boundary": "ResourceBounds 的 ceiling 表达式与被计费对象脱钩（gates 字段与 circuit 无关），T35 的 k+m 空间未计混合态制备工作空间，C34 缺 m ≤ k 前提且门数写作 2^{Ck+C}，T27 的 1/poly(T) 缺口在类定义处已丢失；无一条预算被证明。原文不给 T-count、物理量子比特、容错或硬件工期，故不在这些模型下评估。",
-      "rank": "D",
-      "target": "按原文计费单位核定：1-/2-量子比特门数（固定通用门集）、量子比特数（含 ancilla 与 witness 大小 m）、经典控制工作空间、附录 C/E 的寄存器维数；代表目标为 T15 的 poly(T,k,κ,1/ε) 门与 O(k+log(κ/ε)) 量子比特、L31/L32 的门数与附加 ancilla、C34 的 O(t2^{Θ(k)}) 与 O(k)、T35 的 k+m 空间与 3/4·2^{-m}、1/4·2^{-m} 概率、T19/T27 的 witness 大小 O(k)。"
+      "boundary": "M>0 的展开相位估计词中，给定合规主体的查询与宏门数 Q、G，计 (M−1)Q 次查询和 2(M−1)+2+(M−1)G 个宏门，逆词同价。重复检测亦有精确调用数。缺 R₁R₀ 的实际主体及基本门分解、辅助位复用、混合见证制备和反演预算。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/CoherentSim/CleanQPEBands.lean",
+          "fqn": "Qatlib.Concepts.CoherentSim.CleanQPEBands.clean_qpe_actual_expansion_semantics_and_paid_inverse"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpectralFilter/PhaseReadout/CountedPhaseReflection.lean",
+          "fqn": "Qatlib.Concepts.SpectralFilter.PhaseReadout.phaseDetectionWord_resources"
+        }
+      ],
+      "rank": "C",
+      "target": "分别计受控反射调用、基本门、相位辅助位、见证和经典控制空间，核对放大、去见证与反演的用量。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -599,6 +641,51 @@
         "c008"
       ],
       "fqn": "Qatlib.Papers.UnitarySpace16.MainResults.phase_test_spectral_thresholds"
+    },
+    {
+      "claims": [
+        "c008"
+      ],
+      "fqn": "Qatlib.Concepts.HspRecovery.KitaevReadout.hadamardTestBitLawSubgoal",
+      "note": "引理 20 线路 (7) 的理想本征态分支。控制位位于末因子，φ=−λt/(2π)。"
+    },
+    {
+      "claims": [
+        "c016",
+        "c017"
+      ],
+      "fqn": "Qatlib.Papers.QMAAmplify09.MainResults.FastAmplification.phaseGap_ge",
+      "note": "支持相位间距、离网尾界或相位检测子程序，尚未实例化 R₁R₀。"
+    },
+    {
+      "claims": [
+        "c016",
+        "c017"
+      ],
+      "fqn": "Qatlib.Concepts.AEMeanReadout.LocalAEBackend.qpeKernel_phase_tail_le",
+      "note": "支持相位间距、离网尾界或相位检测子程序，尚未实例化 R₁R₀。"
+    },
+    {
+      "claims": [
+        "c016",
+        "c017"
+      ],
+      "fqn": "Qatlib.Concepts.CoherentSim.CleanQPEBands.clean_qpe_actual_expansion_semantics_and_paid_inverse",
+      "note": "支持相位间距、离网尾界或相位检测子程序，尚未实例化 R₁R₀。"
+    },
+    {
+      "claims": [
+        "c017"
+      ],
+      "fqn": "Qatlib.Concepts.SpectralFilter.PhaseReadout.phaseDetectionWord_resources",
+      "note": "附录 H 引理 40 的重复相位估计步骤，未证明最终放大和压缩空间。"
+    },
+    {
+      "claims": [
+        "c017"
+      ],
+      "fqn": "Qatlib.Concepts.SpectralFilter.PhaseReadout.phaseDetectionWord_eigenstate",
+      "note": "附录 H 引理 40 的重复相位估计步骤，未证明最终放大和压缩空间。"
     }
   ],
   "title": "A Complete Characterization of Unitary Quantum Space",

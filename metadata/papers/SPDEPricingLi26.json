@@ -313,21 +313,50 @@
       "id": "c033",
       "locator": "Proof of Proposition 11, equations (B86)-(B92)",
       "statement": "In the proof of Proposition 11, the second-order FBT kernel for the accumulated payoff is decomposed into the terms $\\Lambda_F(s,X,J,K) := (J^j)^\\top \\nabla_x^2(F+dH)(s,X) J^i + \\nabla_x(F+dH)(s,X)^\\top K$ and, for $1 \\le \\nu \\le \\ell$, $B_\\nu(s,X,J,K) := (J^j)^\\top \\nabla_x^2 H_\\nu(s,X) J^i + \\nabla_x H_\\nu(s,X)^\\top K$, together with the $WB$ kernel $A_{\\nu a}$ built from $\\nabla_x^3 H_\\nu$, $\\nabla_x^2 H_\\nu$, $\\nabla_x H_\\nu$, $\\nabla_x\\sigma_{\\cdot a}$, $\\nabla_x^2\\sigma_{\\cdot a}$ and $\\widetilde c_a$. Under $F \\in C_b^3$, $H \\in C_b^4$, $\\sigma \\in C_b^3$ and bounded $d,\\widetilde c$, these kernels are locally Lipschitz in $(X,J,K)$ uniformly in $s$, with at most quadratic growth in $J$ and linear growth in $K$; in particular, writing $\\Delta X_r := X^{t,x}_{t_r} - X^{(h)}_r$, $\\Delta J_r := J^{t,x}_{t_r} - J^{(h)}_r$, $\\Delta K_r := K^{(ij),t,x}_{t_r} - K^{(ij,h)}_r$ and $\\delta$ for the sum of the four $L^4$ sup-norms of $\\Delta\\Phi,\\Delta X,\\Delta J,\\Delta K$, one has the pointwise estimate $|A_{\\nu a}(t_r, X^{t,x}_{t_r}, J^{t,x}_{t_r}, K^{(ij),t,x}_{t_r}) - A_{\\nu a}(t_r, X^{(h)}_r, J^{(h)}_r, K^{(ij,h)}_r)| \\le C(1+|J^{t,x}_{t_r}|^2 + |J^{(h)}_r|^2 + |K^{(ij),t,x}_{t_r}| + |K^{(ij,h)}_r|)|\\Delta X_r| + C(1+|J^{t,x}_{t_r}| + |J^{(h)}_r|)|\\Delta J_r| + C|\\Delta K_r|$. Consequently, using Holder's inequality and the uniform $L^{16}$ moment bounds, each of the $\\Phi$-weighted kernel differences (including the $WB$ and $BB$ correction sums weighted by the backward increments and by $d_\\alpha$, with $\\|J^{WB}_{\\nu a}(t_r,h)\\|_{L^2},\\|J^{BB}_{\\nu\\alpha}(t_r,h)\\|_{L^2} \\le Ch$) is bounded in $L^2$ by $C\\delta$, and the discrete Burkholder-Davis-Gundy bound for the $\\Delta\\overleftarrow{B}$ increments gives $\\sqrt{h}$-summed contributions of order $C\\sqrt{T}\\,\\delta$."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "id": "c034",
+      "kind": "algorithm",
+      "locator": "PDF pp. 11–12, §III.A, Algorithm 1, steps 2–9",
+      "statement": "On each of the N coarse intervals the coupled register procedure uses two fine updates and one coarse update. It shares the fine increments by summing each pair for the coarse path and returns the difference of terminal payoffs."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The asymptotic claim is conditional on the cited QA-MLMC black box and on the per-level cost C_l = O(2^l). No Lean definition of asymptotic cost, MLMC exponents or the epsilon^-1 budget exists; only per-level conditional moment bounds with dyadic scaling are available.",
-      "rank": "D",
-      "target": "Total cost O~(epsilon^-1) for additive error epsilon at constant success probability, obtained from multilevel exponents (alpha, beta, gamma) = (1, 2, 1) and the QA-MLMC threshold beta >= 2 gamma (Theorems 3-4, Corollaries 1-2)."
+      "boundary": "若联合均方误差≤C·4⁻ˡ，则对几乎所有 B 用同一有限随机系数控制各级价格误差和相邻级修正的条件二阶矩，上界为 K(B)(ℓ+1)^a4⁻ˡ，a>1。给出了偏差阶 1 与方差阶 2 的输入。未证每层费用阶 1、带对数损失的预算求和、外层和 Greeks 的总费用。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SPDEPricingLi26/ConditionalMom/JointToConditional.lean",
+          "fqn": "Qatlib.Papers.SPDEPricingLi26.ConditionalMom.conditional_price_and_correction_moments_le",
+          "note": "联合二阶矩到条件价格及相邻修正估计，对应定理 3 证明中方差衰减的一步。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SPDEPricingLi26/ConditionalMom/JointToConditional.lean",
+          "fqn": "Qatlib.Papers.SPDEPricingLi26.ConditionalMom.conditional_moment_le_polynomial_loss"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/SPDEPricingLi26/ClippedEstimate/NestedError.lean",
+          "fqn": "Qatlib.Papers.SPDEPricingLi26.ClippedEstimate.clipped_price_mean_square_le"
+        }
+      ],
+      "rank": "C",
+      "target": "在条件及嵌套 QA-MLMC 中取得 Õ(ε⁻¹) 总费用，含价格和 Greeks。"
     },
     "circuit": {
-      "boundary": "No Lean circuit or register model exists. Only a generic gate-word vocabulary is available; the paper assumes reversible oracle implementations without giving a gate decomposition, composition order or formal semantics.",
+      "boundary": "已有经典概率论的裁剪和分层误差证明，未见对共享增量、工作寄存器、反算或差分输出的线路保证。",
+      "covered_by": [],
       "rank": "D",
-      "target": "Section III circuit process: reversible one-step oracles O_X, O_Phi and O_int composed into U_{S,eta} for eta in {h, 2h}; Algorithm 1 prepares the fine Brownian superposition, applies two fine steps and one coarse step on shared increments and writes the coupled payoff difference, and Algorithms 3-4 compose these with quantum mean estimation and clipping."
+      "target": "联接可逆的 X、Φ、积分预言机，共享增量，按两细一步粗生成差分态，再接内外层量子均值估计。"
     },
     "math": {
-      "boundary": "Lean covers the finite-grid payoff error from uniform L4 component bounds, the joint-to-conditional moment transfer with polynomial level loss and its dyadic specialization, and the inner clipping estimate under an almost-sure price bound. The BDSDE representation itself, the FBT scheme-specific stochastic estimates and accumulated stability, the Greek payoff analysis, outer/nested estimation, and the end-to-end cost and success accounting are not formalized.",
+      "boundary": "由有限网格 L⁴ 分量及累计积分误差推出收益误差，联合矩转为带多项式损失的条件矩，内层裁剪均方误差受容差和失败率控制。缺 FBT 的具体随机估计、Greeks、外层集中和成功率合成。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -345,7 +374,7 @@
           "coverage": "partial_support",
           "file": "Qatlib/Papers/SPDEPricingLi26/ConditionalMom/JointToConditional.lean",
           "fqn": "Qatlib.Papers.SPDEPricingLi26.ConditionalMom.conditional_price_and_correction_moments_le",
-          "note": "Simultaneous almost-sure conditional second-moment bounds for the dyadic payoff error and same-sample level correction from joint strong errors; quantum mean estimation, success and cost remain open."
+          "note": "联合二阶矩到条件价格及相邻修正估计，对应定理 3 证明中方差衰减的一步。"
         },
         {
           "coverage": "partial_support",
@@ -355,7 +384,7 @@
         }
       ],
       "rank": "C",
-      "target": "Fixed 2606.31076v1 main results: the BDSDE representation of the linear backward SPDE (Theorem 1), pathwise first- and second-order Greek representations (Propositions 1-2), global strong-error order one for price and Greek payoff approximations (Propositions 3-11), and the conditional and nested QA-MLMC guarantees with additive error epsilon and success probabilities 0.9/0.8 at cost O~(epsilon^-1) (Theorems 3-4, Corollaries 1-2)."
+      "target": "在 BDSDE 表示下证明价格与一、二阶 Greeks 的强误差、条件及嵌套估计的加性 ε 误差与 0.9、0.8 成功保证。"
     },
     "resource": {
       "boundary": "No Lean cost ledger, gate count, T-count, qubit count or wall-clock budget exists. The efficient quantum encoding of Phi and the reversible discretization oracles is assumed but not formalized.",
@@ -364,7 +393,7 @@
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -774,9 +803,11 @@
     },
     {
       "claims": [
+        "c001",
         "c016"
       ],
-      "fqn": "Qatlib.Papers.SPDEPricingLi26.ConditionalMom.conditional_price_and_correction_moments_le"
+      "fqn": "Qatlib.Papers.SPDEPricingLi26.ConditionalMom.conditional_price_and_correction_moments_le",
+      "note": "联合二阶矩到条件价格及相邻修正估计，对应定理 3 证明中方差衰减的一步。"
     },
     {
       "claims": [

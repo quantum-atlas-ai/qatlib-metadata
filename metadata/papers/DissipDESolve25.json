@@ -10,6 +10,7 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "circuit",
         "resource"
       ],
@@ -20,6 +21,7 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "circuit",
         "resource"
       ],
@@ -213,6 +215,7 @@
       "aspects": [
         "math",
         "asymptotic",
+        "circuit",
         "resource"
       ],
       "id": "c022",
@@ -288,12 +291,31 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The asymptotic target is stated explicitly in Result 2, Eqs. (10)-(11), and Table 1, but no Lean theorem establishes the T-independence or the polylogarithmic query scaling. The only nearby Lean artefact is a bare Prop definition of the query bound with no instance and no proof. The derivation of the general inhomogeneous normalized-history branch also relies on the defective Eq. 113 (erratum e001). No covered_by is claimed.",
-      "rank": "D",
-      "target": "Result 2: for A(t) + A†(t) ≤ −2η < 0 with constant η, an ε-approximation of the history state or final state needs O(log³(1/ε)) queries to A(t) via time-marching, or O(log^{3+o(1)}(1/ε)) via LCHS, independent of the physical time T, while keeping state-preparation cost independent of T and ε. The semi-dissipative comparison rows retain O(T² (log(T/ε))²) and O(T (log(T/ε))^{2+o(1)})."
+      "boundary": "给定终态范数和尾项估计，已解出 T₀ = η⁻¹ log(4 bmax/(η ε ‖u(T)‖)) 的充分条件，且 M≥2 时单步归一化因子乘积至多为范数乘积的 9 倍。这两步分别控制有效时长和分步开销。仍缺范数比一致界、HAM-T 计数和历史态分支，不能推出无条件的 T 无关性。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/DissipDESolve25/MainResults/PrepLemmas.lean",
+          "fqn": "Qatlib.Papers.DissipDESolve25.MainResults.PrepLemmas.tail_truncation_error",
+          "note": "保留精确 Duhamel 表示和指数衰减前提。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/DissipDESolve25/MainResults/SourceTruncationTime.lean",
+          "fqn": "Qatlib.Papers.DissipDESolve25.MainResults.SourceTruncationTime.lemma9_truncation_time",
+          "note": "只给出有条件的截断时间选择。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/DissipDESolve25/MainResults/SourceOneStepPropagator.lean",
+          "fqn": "Qatlib.Papers.DissipDESolve25.MainResults.SourceOneStepPropagator.theorem6_product_factor"
+        }
+      ],
+      "rank": "C",
+      "target": "在 η 与解范数等前因子受控时，证明终态或历史态对 A 的查询为 O(log³(1/ε)) 或 O(log^(3+o(1))(1/ε))，并核对半耗散历史态的时间依赖。"
     },
     "circuit": {
-      "boundary": "Formalized at the matrix level: theorem6_step_encoding composes per-step errors, theorem6_product_factor proves ∏α_t ≤ 9∏Ξ, and theorem5_full combines the boosted error and factor. The BlockEncoding interface is a matrix predicate (U unitary, L/R isometries, ‖Ξ − α·compress‖ ≤ ε) with no ancilla register, no controlled gates, no LCU, and no history-state construction; the m+1 ancilla count is only existential. Hence only the encoding/composition algebra is covered, while the circuit semantics remain open.",
+      "boundary": "已有矩阵块编码的条件误差传递。共享齐次时变 LCHS 电路对连续半正定耗散部和 Hermitian 部给出实际初始选中分支的方向误差。该有限网格与原文高精度求积不同，尚缺其受控选择、一般历史态电路及强健放大。原单步定理的类型没有 m+1 辅助比特结论。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -312,13 +334,25 @@
           "file": "Qatlib/Papers/DissipDESolve25/MainResults/SourceOneStepPropagator.lean",
           "fqn": "Qatlib.Papers.DissipDESolve25.MainResults.SourceOneStepPropagator.theorem6_product_factor",
           "note": "Numerical product bound ∏α_t ≤ 9∏Ξ (the constant in Eq. (30) with δ = 1/M), not a compilation of the M-step LCU circuit."
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/LchsSimulation/WindowLchs/TimeDependentLCHSConsumers.lean",
+          "fqn": "Qatlib.Concepts.LchsSimulation.WindowLchs.time_dependent_lchs_actual_prepared_output",
+          "note": "只覆盖有限求积与方向误差。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/BlockEncoding/EncodingCore/PairedPrepareAccess.lean",
+          "fqn": "Qatlib.Concepts.BlockEncoding.EncodingCore.paired_prepare_actual_corner_and_word",
+          "note": "式 (131)–(132) 的左右制备和 SELECT 的压缩语义。"
         }
       ],
       "rank": "C",
-      "target": "The paper's circuit-level constructions: (a) robust amplitude amplification turning an (α, m, ε_ori)-block-encoding into an (α′, m+1, ε_a‖Ξ‖ + ε_ori + ε_aε_ori)-block-encoding with α′ ≤ ‖Ξ‖/(1−δ); (b) the LCU/time-marching one-step propagator P_ℓ and its M-fold product with the product-factor bound Eq. (30); (c) controlled-P_ℓ and its inverse, and the controlled construction of the history state."
+      "target": "实现单步块编码与放大、受控时间推进和 LCHS 的制备、选择及历史态电路。"
     },
     "math": {
-      "boundary": "Formalized: Lemma 7 as norm_normalized_sub_le; Lemma 9 in explicit-constant scalar form (tail_truncation_error, lemma9_truncation_time), with the propagator decay supplied as a hypothesis rather than derived from A + A† ≤ −2η; Theorem 5's error and factor conclusions (theorem5_full) conditional on the amplified encoding; Theorem 6's per-step error composition and product-factor bound ∏α ≤ 9∏‖Ξ‖; and the per-time Duhamel norm bound history_norm_bound. Not formalized: the central Result-2 statement that an ε-approximation with T-independent cost exists, and the general inhomogeneous history-state normalization, whose displayed lower bound Eq. 113 is a confirmed counterexample (erratum e001).",
+      "boundary": "归一化扰动、给定指数衰减与非零向量时的尾段误差、给定放大编码时的单步误差及乘积尺度已证。尚需从生成元得到衰减，构造放大过程，控制全历史态归一化并闭合最终误差。非齐次历史分支受式 (113) 反例限制。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -349,19 +383,44 @@
           "file": "Qatlib/Papers/DissipDESolve25/MainResults/PrepLemmas.lean",
           "fqn": "Qatlib.Papers.DissipDESolve25.MainResults.PrepLemmas.history_norm_bound",
           "note": "Per-time norm bound ‖Φₜ u₀ + ∫ Ψ b‖ ≤ ‖u₀‖ + ∫‖b‖ under contraction hypotheses; only the per-time core relevant to the history-state analysis."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/DissipDESolve25/MainResults/SourceOneStepPropagator.lean",
+          "fqn": "Qatlib.Papers.DissipDESolve25.MainResults.SourceOneStepPropagator.theorem6_product_factor"
         }
       ],
-      "rank": "C+",
-      "target": "For du/dt = A(t)u + b(t) with A(t) + A†(t) ≤ −2η < 0 and η > 0, prepare an ε-approximation of u(T)/‖u(T)‖ or of the normalized history state by simulating only an effective window [T−T₀, T] with T₀ = O((1/η) log(1/ε)), via time-marching or LCHS. Supporting ingredients are Lemma 7 (normalized-state perturbation), Lemma 9 (truncation time), Theorem 5 (robust block-encoding boost), and Theorem 6 (one-step propagator product)."
+      "rank": "C",
+      "target": "从严格耗散不等式推出短时间窗的归一化终态和历史态误差，并给出半耗散历史态保证。"
     },
     "resource": {
-      "boundary": "The target counts are explicit, but no Lean theorem derives a query ledger from a procedure. The closest artefact, theorem5_query_cost_comparison, is a scalar monotonicity inequality comparing the same query expression at ‖Ξ + ε_ori•Λ‖ and at ‖Ξ‖, not a circuit query count. Theorem 6's O(α_A T log(1/ε_a)) count and the Result 2/3 counts have no formal statement, and the inhomogeneous-history cost derivations depend on the failed Eq. 113 normalization. No covered_by is claimed.",
-      "rank": "D",
-      "target": "The paper's query budgets: Theorem 5 uses O(α/(δ‖Ξ‖) · log(α/(‖Ξ‖ε_a))) applications of controlled-U and its inverse; Theorem 6 uses O(α_A T log(1/ε_a)) applications of controlled-P_ℓ and its inverse; Result 2 gives O(log³(1/ε)) (time-marching) and O(log^{3+o(1)}(1/ε)) (LCHS); Result 3 gives O(Q α_A T log^{1+1/β}(1/ε)) with Q = ‖u₀‖/(M⁻¹Σ‖u(kh)‖²)^{1/2}."
+      "boundary": "对齐次时变 LCHS，给定正的解范数下界和精度条件，实际放大词的输入和 SELECT 正逆访问分别是 k+1 和 k。短时精确网格的 Dyson 编码另有 K 次受控选择计数。尚缺新求积核、每次 SELECT 还原至 HAM-T、稳健放大及受控历史和驱动制备的全程计费。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/LchsSimulation/WindowLchs/TimeDependentLCHSWindow.lean",
+          "fqn": "Qatlib.Concepts.LchsSimulation.WindowLchs.time_dependent_lchs_window_actual_access_ledger",
+          "note": "齐次 LCHS 的输入与选择访问，限共享网格与宏指令。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/LchsSimulation/WindowLchs/TimeDependentLCHSConsumers.lean",
+          "fqn": "Qatlib.Concepts.LchsSimulation.WindowLchs.time_dependent_lchs_actual_prepared_output",
+          "note": "只覆盖有限求积与方向误差。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/Cbmd26/Algorithms/DysonGridCircuitBridge.lean",
+          "fqn": "Qatlib.Papers.Cbmd26.Algorithms.CBMD.dyson_grid_lcu_counted",
+          "note": "只覆盖定理 6 输入 Pℓ 的短时网格构造，见式 (25)。"
+        }
+      ],
+      "rank": "C",
+      "target": "分别计算受控 U、Pℓ 及其逆、系数访问 HAM-T 与初态和驱动态制备的查询次数。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -789,9 +848,11 @@
     },
     {
       "claims": [
-        "c004"
+        "c004",
+        "c012"
       ],
-      "fqn": "Qatlib.Papers.DissipDESolve25.MainResults.PrepLemmas.tail_truncation_error"
+      "fqn": "Qatlib.Papers.DissipDESolve25.MainResults.PrepLemmas.tail_truncation_error",
+      "note": "保留精确 Duhamel 表示和指数衰减前提。"
     },
     {
       "claims": [
@@ -873,9 +934,39 @@
     },
     {
       "claims": [
-        "c004"
+        "c004",
+        "c012"
       ],
-      "fqn": "Qatlib.Papers.DissipDESolve25.MainResults.SourceTruncationTime.lemma9_truncation_time"
+      "fqn": "Qatlib.Papers.DissipDESolve25.MainResults.SourceTruncationTime.lemma9_truncation_time",
+      "note": "只给出有条件的截断时间选择。"
+    },
+    {
+      "claims": [
+        "c022"
+      ],
+      "fqn": "Qatlib.Concepts.LchsSimulation.WindowLchs.time_dependent_lchs_window_actual_access_ledger",
+      "note": "齐次 LCHS 的输入与选择访问，限共享网格与宏指令。"
+    },
+    {
+      "claims": [
+        "c022"
+      ],
+      "fqn": "Qatlib.Concepts.LchsSimulation.WindowLchs.time_dependent_lchs_actual_prepared_output",
+      "note": "只覆盖有限求积与方向误差。"
+    },
+    {
+      "claims": [
+        "c022"
+      ],
+      "fqn": "Qatlib.Concepts.BlockEncoding.EncodingCore.paired_prepare_actual_corner_and_word",
+      "note": "式 (131)–(132) 的左右制备和 SELECT 的压缩语义。"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.Cbmd26.Algorithms.CBMD.dyson_grid_lcu_counted",
+      "note": "只覆盖定理 6 输入 Pℓ 的短时网格构造，见式 (25)。"
     }
   ],
   "title": "Quantum Differential Equation Solvers with Low State Preparation Cost: Eliminating the Time Dependence in Dissipative Equations",

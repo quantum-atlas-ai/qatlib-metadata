@@ -15,7 +15,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit"
       ],
       "id": "c002",
       "locator": "Section 3.1, equations (9)-(10)",
@@ -179,12 +180,32 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Lean 侧没有任何 bit 时间或精度-规模函数：只有 adjointQueryCount=N、adjointGateCount=N+1 的精确组合计数与固定常数误差（13u/32、13E/32、block-encoding 误差 E），没有 RAM/图灵机计费模型，也没有 polylog 因子。该维的直接证明尚未开始；现有计数应计入 circuit/resource 而非渐近。",
-      "rank": "D",
-      "target": "原文该维目标：§4.3 与 §1 的算法级复杂度——每步至多 R 位、R=Θ(N log(N/ε))，顺序 RAM 上 O(N³ polylog(N/ε)) 总 bit 时间，指数精度加倍 R_{r+1}=2R_r 只付最后一轮的常因子；§5 的截断带宽 N=Ω(|τ|+log(1/ε))；§6 的逆变换成功概率 Ω(1/(κ log(1/ε))²) 与放大乘子 O(κ log(1/ε))。"
+      "boundary": "τ≥0、0<ε≤1 时，显式 q=lcCorrectedQ 使 q≥τ+1 且 4τ^q/(2^q q!)≤ε/8，配合成对截断界给出式 (40) 的充分带宽。另有实有理输入的 R 依赖误差预算。缺一般复输入的位宽增长、逐步 RAM 和重试计费、矩阵逆放大。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QsvtCore/PhaseExistence/Lc17AuxBessel.lean",
+          "fqn": "Qatlib.Concepts.QsvtCore.PhaseExistence.lcBesselJacobiAnger_tail",
+          "note": "For τ≥0 and q≥τ+1 the paired Jacobi–Anger sum before q approximates exp(−iτ sin θ) with factorial tail, uniformly in θ."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QspSimulation/JacobiAnger/JacobiAngerCorrectedDegreeLowc.lean",
+          "fqn": "Qatlib.Concepts.QspSimulation.JacobiAnger.jacobiAngerCorrectedDegree",
+          "note": "The explicit cutoff lcCorrectedQ gives the required factorial-tail inequality and q≥τ+1 for τ≥0 and 0<ε≤1."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/MatrixAccess/MatrixBackend/RationalQsp/NativeSourceBitPrecision.lean",
+          "fqn": "Qatlib.Concepts.MatrixAccess.MatrixBackend.RationalQsp.Data.SourceInput.source_input_budget",
+          "note": "For positive rational target E the real Chebyshev pipeline chooses an input-dependent R and discharges two error envelopes. This supports precision selection only, without the full complex Laurent or RAM estimate."
+        }
+      ],
+      "rank": "C",
+      "target": "核对 R=Θ(N log(N/ε))、顺序 RAM 时间 O(N³ polylog(N/ε)) 及倍增重试，§5 带宽选择和 §6 放大开销。"
     },
     "circuit": {
-      "boundary": "已证：对任意投影编码 ProjectedUnitaryEncoding A U L R 与满足尾零/奇偶/范数 ≤1 的系数表，生成 packet 给出实际有序词 nativeStandardPhaseWord (rangeProjector R) (rangeProjector L) standard，WellFormedAdjointCircuit 成立，adjointQueryCount=N、adjointGateCount=N+1，且按 N 的奇偶分别 block-encode odd/right singular transform，误差 E；另有 nativePacketFromStandard_matrix_real_imag 把 native responseP 实部桥接到 standard 词虚部，native_standard_quarter_response 记录 (−i) 代换下的半角相位约定，residualPhase_of_antiReciprocal 给出 E0 对角相位保留。缺口：没有 h+|F(t)|+i=f(t²) 的后选择恒等式，没有半角 t=e^{iθ/2} 与 ancilla-free z=e^{iθ} 的整体等价桥，输入限于单个实 Chebyshev 信号而非复 A+iB，Appendix A 的反射块只到通用两投影帧。",
+      "boundary": "投影酉编码与有理实 Chebyshev 数据可生成有序词并证明奇偶奇异值变换语义。还有四分之一转相位和矩阵读数的局部转换。未实现一般复 A+iB、对应半角双倍长度和受控 W 的后选择。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -211,11 +232,11 @@
           "note": "证明残余 E0 是对角单位相位并在给定分解下等于 F(1)，覆盖电路语义中 E0 必须保留的要点。"
         }
       ],
-      "rank": "C+",
-      "target": "原文该维目标：§2 的受控 W 与受控 W† 交替、单比特旋转与本原矩阵 E_P(t)=tP+t⁻¹(I−P) 的实现（Eq.(1)–(2)），E0 的保留与末端后选择 h+|F(t)|+i 的矩阵元（Eq.(3)）；§4 输出的有序 2n 因子词与 30ε 元素误差（Eq.(19)）；Appendix A 的两反射块与 block-encoded Hamiltonian 压缩（Eq.(54)）。"
+      "rank": "C",
+      "target": "实现 controlled-W/W† 与单比特相位的交替词、残余 E₀、半角约定和 |+⟩ 后选择。"
     },
     "math": {
-      "boundary": "已证（固定提交）：给定 Laurent 有序分解与互反/反互反及 t=1 单位性前提时 F(1)=E0，E0 为对角相位且 ‖E0−I‖²=2(1−Re E0₀₀)；有理 Chebyshev 实输入的 packet 管线（相位长度 N、单位模相位、responseP 实部误差 ≤13u/32、残差质量 ≤13E/32、自检为真）；有序词的线性扰动界；两投影的通用帧分解。缺口：Theorem 2 的唯一性与末端 Gram 比、Lemma 4 的 inside 根构造与正归一化、Lemma 5、Lemma 6 与 §3.1 的全赤道结论未证；输入限于实 Chebyshev 系数表而非复 Fourier 数据 A+iB，半角 t=e^{iθ/2} 约定未整体桥接。",
+      "boundary": "已给分解和相应对称性时可恢复 E₀，有理实 Chebyshev 输入可生成并自检相位包，单位相位词的扰动可线性控制。τ≥0 时另有成对 Fourier 截断的一致尾界。缺一般复输入的唯一分解、内根补全、根分离、全误差和逆变换的证明。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -246,13 +267,19 @@
           "file": "Qatlib/Concepts/MixedInstrument/RewindAlgebra/JordanTwoProjectorsQuan.lean",
           "fqn": "Qatlib.Concepts.MixedInstrument.RewindAlgebra.Temme2011.jordanTwoProjectors",
           "note": "以正交帧加残余投影的算子恒等式给出两自伴幂等投影的 1/2 维不变块分解，覆盖 c018（Lemma 7）内容；属 Concepts 层通用事实。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/QsvtCore/PhaseExistence/Lc17AuxBessel.lean",
+          "fqn": "Qatlib.Concepts.QsvtCore.PhaseExistence.lcBesselJacobiAnger_tail",
+          "note": "For τ≥0 and q≥τ+1 the paired Jacobi–Anger sum before q approximates exp(−iτ sin θ) with factorial tail, uniformly in θ."
         }
       ],
       "rank": "C",
-      "target": "原文该维目标：§3 Theorem 2 的 E_n 唯一分解与末端 P_n=C_n†C_n/Tr(C_n†C_n)；§3.1 的赤道投影约束与 E0 对角相位；Definition 3/Eq.(11) 的实-实圆值-互反三分律；Lemma 4 的同次数互补多项式与 inside 根；Lemma 5 的零点距单位圆下界 m/(4Md²)；Lemma 6 的 1/(κ sin φ) Laurent 逼近；Lemma 7 的两自伴投影正交 1/2 维分解；§4 的 30ε 值级输出保证。"
+      "target": "核对 Laurent 分解及唯一性、补全、根分离、30ε 输出保证、Jacobi–Anger 与逆变换应用。"
     },
     "resource": {
-      "boundary": "已证的精确计数：同一 packet 两种投影序下 adjointQueryCount=N、adjointGateCount=N+1，standard/native 相位长度=N，全部相位单位模，实部一致误差 ≤13u/32，残差质量 ≤13E/32。缺口：没有 R 位精度预算、各步算术操作计数与总 bit 时间，没有原文“至多 2N 个因子”与 N 个半角因子的换算，没有指数加倍重试的常因子与 §6 的放大乘子。",
+      "boundary": "有理实输入下，生成词长为 N，实际 N 次查询与 N+1 个宏门。sourceInputR 使 K·2^(−R)·(128/h)^(N+1) 同时不超过 h/16 与 u/(32(N+1))。未换算原文 2N 半角因子，缺任意复输入全流程与 O(κ log(1/ε)) 放大计费。",
       "covered_by": [
         {
           "coverage": "partial_support",
@@ -265,14 +292,20 @@
           "file": "Qatlib/Papers/QSPHaah19/Theory/GeneratedWord.lean",
           "fqn": "Qatlib.Papers.QSPHaah19.Theory.generated_rectangular_signal_word",
           "note": "给出同一词在两个投影序下的精确门/查询计数 adjointQueryCount=N、adjointGateCount=N+1 与误差参数 E 的预算。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/MatrixAccess/MatrixBackend/RationalQsp/NativeSourceBitPrecision.lean",
+          "fqn": "Qatlib.Concepts.MatrixAccess.MatrixBackend.RationalQsp.Data.SourceInput.source_input_budget",
+          "note": "For positive rational target E the real Chebyshev pipeline chooses an input-dependent R and discharges two error envelopes. This supports precision selection only, without the full complex Laurent or RAM estimate."
         }
       ],
       "rank": "C",
-      "target": "原文该维目标与计费单位：§4 的输出账——E0∈SU(2) 与至多 2N 个本原因子（每个用 Ω(log(N/ε)) 位表示）、输出 30ε 元素误差、R 位浮点精度与 Θ(N log(N/ε)) 上界；§4.2 的分步预算：Step 3 的 200N³2^{−R}ε^{−1}、Step 4 的 δ_{2n}≤400N³ε^{−1}2^{−R}、Step 5 的 β_m≤36Nε^{−1}δ_m 与 δ_{m−1}≤76Nε^{−1}δ_m、Γ=400N³ε^{−1}(76Nε^{−1})^{2N}2^{−R}、Step 6 的 (2N+1)2Γ(1+2Γ)^{2N+1}≤ε；§4.3 的各步算术次数；§6 的门数乘子 O(κ log(1/ε))。"
+      "target": "分别核算至多 2N 个本原因子、表示位数、各步算术与位操作、精度重试及逆变换的放大乘子。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.22331/q-2019-10-07-190",
@@ -468,6 +501,28 @@
         "c002"
       ],
       "fqn": "Qatlib.Papers.QSPHaah19.residualPhase_of_antiReciprocal"
+    },
+    {
+      "claims": [
+        "c012",
+        "c013"
+      ],
+      "fqn": "Qatlib.Concepts.MatrixAccess.MatrixBackend.RationalQsp.Data.SourceInput.source_input_budget",
+      "note": "For positive rational target E the real Chebyshev pipeline chooses an input-dependent R and discharges two error envelopes. This supports precision selection only, without the full complex Laurent or RAM estimate."
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Concepts.QsvtCore.PhaseExistence.lcBesselJacobiAnger_tail",
+      "note": "For τ≥0 and q≥τ+1 the paired Jacobi–Anger sum before q approximates exp(−iτ sin θ) with factorial tail, uniformly in θ."
+    },
+    {
+      "claims": [
+        "c014"
+      ],
+      "fqn": "Qatlib.Concepts.QspSimulation.JacobiAnger.jacobiAngerCorrectedDegree",
+      "note": "The explicit cutoff lcCorrectedQ gives the required factorial-tail inequality and q≥τ+1 for τ≥0 and 0<ε≤1."
     }
   ],
   "title": "Product Decomposition of Periodic Functions in Quantum Signal Processing",

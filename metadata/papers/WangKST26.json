@@ -8,8 +8,7 @@
   "claims": [
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c001",
       "locator": "Main pp.2–3 Eqs.(5)–(11), Thm.1; Supplementary Note 1 PDF pp.10–11",
@@ -17,8 +16,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c002",
       "locator": "Main p.3 Eqs.(12),(13), Thm.2; Supplementary Note 2 PDF pp.11–12",
@@ -26,8 +24,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c003",
       "locator": "Main pp.3–4 Thm.3; Methods p.7 Eqs.(17),(18); Supplementary Notes 3,4 PDF pp.12–13",
@@ -36,18 +33,15 @@
     {
       "aspects": [
         "math",
-        "asymptotic",
-        "circuit",
         "resource"
       ],
       "id": "c004",
-      "locator": "Methods pp.7–8 Algorithm 1 Eqs.(19),(20); Figs.2–6 pp.4–6",
+      "locator": "Methods p. 7, Table I (KrylovBounds), Eqs. (19)–(20), Figs. 2–6 on pp. 4–6",
       "statement": "Estimate moments up to degree 2n+1 by splitting M shadow samples into 2n+1 disjoint batches, forming mean snapshots, and averaging ordered distinct batch assignments before inverting the estimated Hankel matrix. Distinguish exact expectation results from conditioning of finite noisy estimates. The low-rank, random-state and entanglement-detection figures are simulated, with the explicitly inherited measurement-overhead model."
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c005",
       "locator": "Main p.3, Theorem 1 (11); Supplementary Note 1 pp.10–11",
@@ -63,8 +57,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c007",
       "locator": "Main pp.3–4, Theorem 3 (14) and rank-r consequence; Suppl. Note 3 pp.12–13",
@@ -80,53 +73,74 @@
     },
     {
       "aspects": [
-        "circuit",
         "resource"
       ],
       "id": "c009",
-      "locator": "Methods pp.7–8, Table I Algorithm 1, (19)–(20)",
+      "locator": "Methods p. 7, Table I (KrylovBounds), Eqs. (19)–(20)",
       "statement": "Split the M snapshots into 2n+1 independent batches of floor(M/(2n+1)) records, combine distinct batches in each moment polynomial, and form the empirical b and Hankel A. Preserve copy counts and classical averaging separately. The exact-moment identities alone do not prove an estimated inverse exists."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No asymptotic statement is formalized. The only formalized result is the finite-order stabilization bound that linear independence implies n is at most the number of distinct unequal pair sums; it yields neither the geometric rate, the factor 4, nor the Taylor comparison. Finite-sample variance and asymptotic normality are not treated.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Geometric decay of the relative Krylov gap at rate ((sqrt(kappa)-1)/(sqrt(kappa)+1))^(2n) and the per-order domination of the (2n-1)-th Taylor gap, together with the finite stabilization order n* bounded by the distinct pair-sum count and by r(r+1)/2 for rank r."
+      "rank": "not_applicable",
+      "reason": "定理 1–3 给出总体 QFI 缺口随阶数的变化及有限稳定阶。测量与后处理随阶数指数增长明确援引 [37]，同次数多项式的资源比较未给出新的计算模型复杂度界。表 I 给出固定批处理步骤。"
     },
     "circuit": {
-      "boundary": "No explicit gate-level circuit, qubit overhead or noise model is developed; the measurement budget is inherited from the companion KST work. No circuit-level construction or measurement scheme is formalized in Lean.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Batch-shadow measurement and post-processing scheme of Methods Table I / Algorithm 1: split M classical shadows into 2n+1 batches, estimate the polynomials T_k by U-statistics up to degree 2n+1, assemble the Hankel matrix A and vector b, and evaluate b^T A^{-1} b."
+      "rank": "not_applicable",
+      "reason": "表 I 从已有 M 条经典影子记录开始，执行分批、矩估计和经典矩阵运算。讨论提到可用随机 Pauli 测量生成输入并引用 [40]，未提出新的量子门、预言机或寄存器过程保证。"
     },
     "math": {
-      "boundary": "Only the Theorem 3 stabilization-order core is formalized: linear independence of the Krylov iterates is equivalent to n being at most the cardinality of the active pair-sum set, and is bounded by the number of distinct unequal pair sums. The geometric conjugate-gradient bound of Theorem 1 and the Taylor comparison of Theorem 2 are not formalized; nothing here concerns gate-level circuits.",
+      "boundary": "迭代族实线性无关当且仅当阶数不超过活跃均值数，并有不等本征值对和数上界。总体矩已化为谱和，移位 Hankel 在活跃谱范围内正定，超阶行列式为零。缺 QFI 精确匹配衔接、秩 r 推论、常数 4 的几何界和 Taylor 比较。",
       "covered_by": [
         {
-          "coverage": "equivalent",
-          "fqn": "Qatlib.Foundations.SpectralForms.MomentGram.orbit_indep_iff",
-          "note": "Characterizes the exact stabilization order by the cardinality of the active pair-sum set, matching the Methods equality n* = N[S] - N[J]."
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/SpectralForms/MomentGram/SymmetricMap.lean",
+          "fqn": "Qatlib.Foundations.SpectralForms.MomentGram.orbit_indep_iff"
         },
         {
           "coverage": "partial_support",
-          "fqn": "Qatlib.Foundations.SpectralForms.MomentGram.order_le_sums",
-          "note": "Gives the Theorem 3 upper bound of the independence order by the number of distinct unequal eigenvalue pair sums, but not the rank-r consequence nor the equality refinement."
+          "file": "Qatlib/Foundations/SpectralForms/MomentGram/SymmetricMap.lean",
+          "fqn": "Qatlib.Foundations.SpectralForms.MomentGram.order_le_sums"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/SpectralForms/MomentGram/SymmetricMap.lean",
+          "fqn": "Qatlib.Foundations.SpectralForms.MomentGram.moment_spectral"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/SpectralForms/MomentGram/SymmetricMap.lean",
+          "fqn": "Qatlib.Foundations.SpectralForms.MomentGram.source_pd_iff"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/SpectralForms/MomentGram/SymmetricMap.lean",
+          "fqn": "Qatlib.Foundations.SpectralForms.MomentGram.active_means_eq"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Foundations/SpectralForms/MomentGram/SymmetricMap.lean",
+          "fqn": "Qatlib.Foundations.SpectralForms.MomentGram.excess_det_zero"
         }
       ],
       "rank": "C",
-      "target": "Analytic core of Theorems 1-3 and Methods Eqs.(17)-(18): exponential relative-gap bound with condition number kappa, Krylov-versus-Taylor order comparison at degree 2n+1, and the exactness order n* characterized by distinct unequal pair sums with the refinement n* = N[S] - N[J]."
+      "target": "证明 Krylov 总体相对差的几何界、逐阶 Taylor 比较，精确阶的不等本征值对和刻画与总体 Hankel 矩阵可逆范围。"
     },
     "resource": {
-      "boundary": "No sample-complexity theorem with explicit constants or confidence bounds is given; the measurement overhead is quoted from the companion paper, the finite-M behavior is numerical only (up to about 7x10^6 shadows), and no resource claim is formalized.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Degree-2n+1 polynomial evaluation makes the n-th Krylov bound cost comparable to the (2n-1)-th Taylor bound, and low-rank states keep n* at most r(r+1)/2 so exact matching is reachable at low order and low sample cost."
+      "boundary": "有序 U 统计量求值器已证明枚举无重无漏，令 m=2n+1、r=k+2，每个矩执行 m!/(m−r)! 次核求值并按同一数量平均。尚缺分批、余数处理、具体迹核与全矩表的组合，不能由此推出所需测量数或有噪逆矩阵的可靠性。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/UStatBackend/OrderedHigherUStatistic.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.UStatBackend.higher_u_ordered_enumeration_and_cost"
+        }
+      ],
+      "rank": "C",
+      "target": "把 M 条输入记录组成 2n+1 批，逐个 k=0,…,2n−1 估计矩。区分原始影子数、批均值数和有序不同批次的核求值次数。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1038/s41534-026-01216-z",
@@ -150,15 +164,56 @@
   "theorem_bindings": [
     {
       "claims": [
+        "c003",
         "c008"
       ],
-      "fqn": "Qatlib.Foundations.SpectralForms.MomentGram.orbit_indep_iff"
+      "fqn": "Qatlib.Foundations.SpectralForms.MomentGram.orbit_indep_iff",
+      "note": "活跃谱均值的基数与线性无关阶数的等价。"
     },
     {
       "claims": [
+        "c003",
         "c007"
       ],
-      "fqn": "Qatlib.Foundations.SpectralForms.MomentGram.order_le_sums"
+      "fqn": "Qatlib.Foundations.SpectralForms.MomentGram.order_le_sums",
+      "note": "不同不等本征值对和的上界，未直接证明秩 r 推论。"
+    },
+    {
+      "claims": [
+        "c004",
+        "c009"
+      ],
+      "fqn": "Qatlib.Concepts.ShadowModels.UStatBackend.higher_u_ordered_enumeration_and_cost",
+      "note": "表 I 第 3 步，以批均值为输入，m=2n+1、r=k+2，计有序互异核调用。未实例化矩阵核或反演。"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Foundations.SpectralForms.MomentGram.moment_spectral",
+      "note": "式 (19)–(20) 中的总体矩或其 Hankel 矩阵条件。未断言有限样本逆存在。"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Foundations.SpectralForms.MomentGram.source_pd_iff",
+      "note": "式 (19)–(20) 中的总体矩或其 Hankel 矩阵条件。未断言有限样本逆存在。"
+    },
+    {
+      "claims": [
+        "c003",
+        "c008"
+      ],
+      "fqn": "Qatlib.Foundations.SpectralForms.MomentGram.active_means_eq",
+      "note": "去零跃迁后的活跃均值谱与加权支撑相同。"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Foundations.SpectralForms.MomentGram.excess_det_zero",
+      "note": "式 (19)–(20) 中的总体矩或其 Hankel 矩阵条件。未断言有限样本逆存在。"
     }
   ],
   "title": "Superiority of Krylov shadow tomography in estimating quantum Fisher information: From bounds to exactness",

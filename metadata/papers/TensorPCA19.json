@@ -359,17 +359,17 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No Lean declaration in the pinned Public tree states any runtime, space or complexity bound; the asymptotic dimension has no closed fragment. What exists is only the scale vocabulary (SpikedTensor, Jval/JvalOdd, Emax/xi/E0/Ecut, symmetricDim, Assumption1 with the θ and θ0 quantifiers) plus two dimension estimates that the source uses inside the Lemma 5 proof (p.14) and inside every D-dependent runtime: D(N,n_bos) ≤ N^{n_bos} (symmetricDim_le_pow) and log D(N,n_bos) ≤ n_bos log N (log_symmetricDim_le). Consequently the quartic speedup, the classical/quantum space contrast, Theorem 6 and Corollary 2 (λ1 = O(N^{p/2}) for n_bos = p−1) are all unstarted as Lean targets.",
+      "boundary": "已证 D≤N^n_bos 和 log D 上界、条件投影质量及标量反集中推论。缺实际输入通过相位筛选的概率、重采样停止律、放大次数及经典迭代费用。",
       "rank": "D",
-      "target": "Check the source's complexity claims in N, n_bos and λ: §5.1 classical power method O~(D(N,n_bos)) time with O~(D) space and O~(log D / log(E0/E_max)) iterations, path integral O~(D^m) time in O~(log D · m) space, the Aaronson-Chen recursion F(d) ≤ poly(n_bos)(2D)^{⌈log d⌉}; §5.2 quantum Algorithm 3/4 at D^{1/2} poly(...) and Algorithm 5/6/7 at D^{1/4} poly(...) (quartic speedup, super-polynomial speedup over polynomial-space classical algorithms); and Theorem 6 (p.31) expected runtime poly(N, n_bos, 1/(E0 − E_max), log(D/ε)) · exp(O(n_bos)) · log(N)^{4 n_bos} · (N^{−p/4}/λ)^{n_bos/p} · D(N,n_bos)^{1/4}."
+      "target": "核对幂迭代的近线性 D 存储、路径求和的 Õ(D^m) 时间和 Õ(m log D) 空间、递归分治的调用数。验证算法 4 的 √D 时间因子与定理 6 在 Assumption 1、E₀≥(1+c)Emax 下的高概率期望时间，其中算法 7 依赖 D^(1/4) exp(O(n_bos)) log(N)^(4n_bos) (N^(−p/4)/λ)^(n_bos/p) 和精度、能隙的多项式因子。"
     },
     "circuit": {
-      "boundary": "There is no Lean circuit, register, gate word, phase-estimation or amplitude-amplification declaration anywhere in the TensorPCA19 layer. The only adjacent objects are the mathematical interfaces SpectralDecomposition (finite spectrum on a unit state) and InputStateModel (x, x′, inputExpectation, signalExpectation fields), which are expectation-value records, not circuits; the source's success probability 1/D(N,n_bos), the phase-estimation precision s = O(log(‖H(T0)‖/(E0 − E_max))) and the state-preparation depth O(N^p) have no formal counterpart.",
+      "boundary": "谱投影和单粒子观测的数学模型可用。未构造操作寄存器或保证相位估计误差，未证忽略相位误差时算法 3 的成功概率至少为 1/D。",
       "rank": "D",
-      "target": "Check the gate/register-level content of §5.2: the n_bos qudits of dimension N and the sparse/local Hamiltonian H(T0) of Eqs. (5), (6), (9); Algorithm 3 (maximally entangled two-qudit input, phase estimation with H(T0) ⊗ I, success bit, measurement of ⟨ψ|a†_μ a_ν ⊗ I|ψ⟩); Algorithm 4 (amplitude amplification around the uncomputed success bit); Algorithm 5/6 (state preparation Ψ_input = |T0⟩^{⊗n_bos/p} / |T0|^{n_bos/p} of Eq. (42) stated to take circuit depth O(N^p), symmetric-subspace test, phase estimation); Algorithm 7 with resampled y, x′; and the idealised phase-estimation operator E_PE of Eq. (41) with its two-sided error guarantees."
+      "target": "实现双寄存器相位筛选、成功位反计算与放大、张量态制备、对称性检验及随机重采样。"
     },
     "math": {
-      "boundary": "In the real signal-aligned occupation model, Dev computes the exact planted-state spike energy, separates top Rayleigh values under deterministic perturbation bounds, and proves a uniform bound on the averaged one-particle overlap of high-energy unit states. The bound uses the actual binomial occupation spectrum and a supplied operator-norm budget that can include odd-order cross terms. The Dev result is stated for the site average. The identification with a chosen marginal for permutation-symmetric states is outside this formalization. Proved in Public Qatlib: the variational principle in the finite spectral model; the union bound turning two 3/4 events into a 1/2 overlap event under a pointwise overlap hypothesis; the threshold arithmetic E_max < E_cut < E0; the complement step from a supplied tail bound; Lemma 8 with explicit constant c/(16(1+c)) (source states Ω(1)·c/(1+c)); the projection form of Theorem 3/5, but with hypothesis ⟨Ψ|H(T0)|Ψ⟩ ≥ E0 instead of the source's ≥ (1+c′)E_max; the exact even/odd tail-constant identities A ξ^{-2} = n_bos log N and E_max = 2 n_bos log N ξ; the scalar variance balance and the Carbery-Wright optimisation given both input inequalities; the Lemma 14 complement step. Not proved: the Gaussian trace-MGF bound of Lemma 4 and its odd-p analogue Lemma 6; hence Theorem 1 and Lemmas 5/7 tails exist only as hypotheses (exp_tail_bound takes Z τ ≤ D exp(τ²A) as an input); the Gaussian bounds on the perturbed planted-state energy and the uniform noise budget needed to apply the deterministic results at the source thresholds; Lemma 9/10/11/12. Lemma 3 is not proved either: CrossTermModel.norm_le carries it as a field. Corollary 2 (λ1 = O(N^{p/2}) for n_bos = p−1) is absent. A distribution-agnostic strengthening of Lemma 10 is refuted by lemma10_random_point_counterexample (p = X−1, n = 1, [1,2], Dirac at the root); the literal uniform-distribution version is not formalized. The explicit constant differs from the source: c/(16(1+c)) versus (1/2)c/(1+c), and the o(1)/λ1 ≤ (1+o(1))(E0+E_max) slack is not modeled.",
+      "boundary": "已证实数信号对齐占据模型的确定性谱分离、平均单粒子重叠下界及给定能量约束下的投影质量。尚缺高斯矩母函数与奇阶交叉项界、从平均到指定边缘态的识别及反集中和采样保证。",
       "covered_by": [
         {
           "coverage": "equivalent",
@@ -387,7 +387,7 @@
           "coverage": "partial_support",
           "file": "Qatlib/Papers/TensorPCA19/MainResults/Source/RecoverySampling.lean",
           "fqn": "Qatlib.Papers.TensorPCA19.MainResults.corollary1_strong_recovery",
-          "note": "Type: (B : BoostingStep) {ov c : ℝ} (h : WeakRecovery ov c) : StrongRecovery (B.boost c). Only applies the supplied boosting map; the polynomial running time and Eq. (3) of Ref. [1] Prop. 2.6 are carried in the BoostingStep fields, so Corollary 1's computational content is assumed, not proved."
+          "note": "只把弱恢复中常数为正这一条件传给强恢复字段。结构没有计算代价或运行时间保证。"
         },
         {
           "coverage": "restricted",
@@ -472,19 +472,25 @@
           "file": "Qatlib/Papers/TensorPCA19/MainResults/OccupationRecovery.lean",
           "fqn": "Qatlib.Papers.TensorPCA19.MainResults.one_particle_overlap_of_high_energy",
           "note": "For every unit state in the real signal-aligned product basis, a Rayleigh value at least threshold implies averaged one-particle signal overlap at least (threshold − budget) / (scale * choose(n,k)), with a single operator-norm budget for the perturbation. Gaussian concentration and sample-based recovery remain open."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/TensorPCA19/MainResults/Model/SpectralModel.lean",
+          "fqn": "Qatlib.Papers.TensorPCA19.MainResults.exp_tail_bound",
+          "note": "从已给定的迹矩母函数及 Markov 条件导出谱尾，不提供高斯矩母函数本身。"
         }
       ],
-      "rank": "C+",
-      "target": "Under the spiked-tensor model of §1.1 (T0 = λ v_sig^{⊗p} + G, real or complex Gaussian G, symmetrized or not, |v_sig| = √N) and Assumption 1 (n_bos = O(N^θ) with pθ < 1, λ = Ω(N^{-θ0}) with θ0 > p/4, λ = O(N^{-p/4})), verify correctness and success probability of: Theorem 2/4 (deciding λ = 0 versus λ = λ̄ at E_cut = (E0 + E_max)/2), Theorem 3/5 (lower bound on ⟨v_sig|ρ1|v_sig⟩/N), Lemmas 1-2 and Corollary 1 (sampling/boosting), Lemma 8 (projection mass), Theorem 1 with Lemmas 4-7 (largest-eigenvalue tail), and the polynomial anti-concentration inputs Lemmas 9-14. Probability is over G, in the source's high-probability and expectation sense."
+      "rank": "C",
+      "target": "在原高斯噪声和 Assumption 1 下证明检测、单粒子恢复、谱尾和投影质量，再推出采样与增强的成功保证。"
     },
     "resource": {
-      "boundary": "Only the algebraic expression of the Theorem 6 bound is transcribed, in Dev: QatlibDev.Papers.TensorPCA19.MainResults.runtimeBound (QatlibDev/Papers/TensorPCA19/MainResults/Source/Runtime.lean:45) is def runtimeBound (s : SpikedTensor) (poly C : ℝ) : ℝ := poly * exp(C * n_bos) * log N ^ (4 * n_bos) * (N ^ (−p/4) / λ) ^ (n_bos / p) * D ^ (1/4), and RuntimeModel carries a single nonnegative runtime scalar. There is no cost ledger, no program, and no theorem of the form runtime ≤ runtimeBound; the printed Theorem 6 has an unbalanced parenthesis 1/(E0 − E_max, log(D/ε)) which runtimeBound inherits verbatim. No qudit, gate, measurement or repetition count is formalized, so no A/B/C evidence exists for this dimension.",
+      "boundary": "已给强恢复接口和对称子空间维数上界。尚无算法轨迹、O(N^p) 并行制备深度、读出重复次数或期望运行时间的核算。",
       "rank": "D",
-      "target": "Check the source's accounting: quantum expected runtime of Theorem 6 in units of phase-estimation plus amplitude-amplification repetitions and the poly(N, 1/ε) measurement repetitions of §5.2-5.3, with polynomial qudit space (2 qudits of dimension D for Algorithm 3/4, n_bos qudits of dimension N otherwise) against the classical O~(D) power-method vector space and O~(D²) eigendecomposition space, and the classical path-integral space O~(log D · m) with time O~(D^m)."
+      "target": "按经典向量和矩阵存储、算法 3–4 的两个 D 维寄存器、算法 5–7 的 n_bos 个 N 维寄存器及附加辅助位，分别核对态制备深度、相位估计与放大调用及独立测量重复次数。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

@@ -100,7 +100,8 @@
     {
       "aspects": [
         "math",
-        "asymptotic"
+        "asymptotic",
+        "resource"
       ],
       "id": "c010",
       "kind": "lemma",
@@ -119,8 +120,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c012",
       "locator": "Section 4.1.1, Eq. (4.11) (homogeneous case of Lemma 1)",
@@ -128,12 +128,11 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c013",
       "locator": "Section 4.1.1, Eqs. (4.42)--(4.43)",
-      "statement": "In the homogeneous setting of Corollary 1 with $\\mathrm{Re}(\\lambda_1)=0$, the integral in (4.40) reduces to $t^N/N!$, so the $j=1$ truncation error obeys $\\|\\eta_1(t)\\| \\le \\|u_{\\mathrm{in}}\\|(\\|u_{\\mathrm{in}}\\|\\|F_2\\|t)^N$. Hence for any fixed finite time the bound can be made arbitrarily small by increasing $N$, but the bound diverges once $t > 1/(\\|u_{\\mathrm{in}}\\|\\|F_2\\|)$."
+      "statement": "In the homogeneous case with Re(λ₁)=0, the integral in (4.42) is t^N/N! and (4.43) bounds the error by ‖u_in‖(‖u_in‖‖F₂‖t)^N. This upper bound tends to zero when ‖u_in‖‖F₂‖t<1 and diverges for ‖u_in‖‖F₂‖t>1."
     },
     {
       "aspects": [
@@ -211,10 +210,28 @@
       "target": "核验一般谱与实谱两式查询成本对 T²、q、1/ε、稀疏度 s、维数 n 与衰减参数 g 的依赖，以及 R≥√2 时最坏情形时间对 T 的指数下界。"
     },
     "circuit": {
-      "boundary": "只有标量权重、归一化恒等式与概率／成本规格；源态制备、带稀疏访问的相干线性求解、旗标读出与放大均无门级实现或计数。",
-      "covered_by": [],
-      "rank": "D",
-      "target": "实现时间与张量阶数寄存器上的 |B⟩ 态制备、受控 Euler 步与稀疏 QLS 访问、末时段首块的概率读出和振幅放大，并给出相应门级电路。"
+      "boundary": "取非负范数为权重且初始权重非零，式 (4.111) 的时间振幅平方和为 1。共享反射酉在零基向量上输出这组振幅，给出时间寄存器子步骤。尚无按时间选择的张量数据载入、稀疏求解、旗标读出和放大。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/DissipNonlin20/MainResults/StateMeasurement.lean",
+          "fqn": "Qatlib.Papers.DissipNonlin20.MainResults.StateMeasurement.lemma5_B_normalization"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/BlockEncoding/EncodingCore/PrepareUnitary.lean",
+          "fqn": "Qatlib.Concepts.BlockEncoding.EncodingCore.nonnegativePrepare_unitary",
+          "note": "式 (4.111) 非负归一化时间振幅，单寄存器。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/BlockEncoding/EncodingCore/PrepareUnitary.lean",
+          "fqn": "Qatlib.Concepts.BlockEncoding.EncodingCore.nonnegativePrepare_mulVec_ket",
+          "note": "输入零基态时给出上述反射的输出。"
+        }
+      ],
+      "rank": "C",
+      "target": "制备时间与张量阶数寄存器、受控载入右端，求解后读出末段首块并放大。"
     },
     "math": {
       "boundary": "已闭合的是带给定标量不等式或系数前提的范数壁垒、截断与 Euler 算术、修正后的测量乘积界以及硬实例标量轨道；非正规 F₁ 的原范数比较失败（e001），Eq. (4.11) 把标量比较解写成原系统范数等式（e005），Lemma 6 的印刷分母与后选时间集合有误（e002、e003），终态非零与成本对数的定义域未声明（e004）。完整算符级误差、态制备与端到端量子归约仍缺。",
@@ -290,20 +307,8 @@
       "target": "在 R<1 下建立非齐次 Carleman 线性化的收敛：范数壁垒 r₋ ≤ ‖u(t)‖ < ‖u_in‖ < r₊、截断误差（一般界 tN‖F₂‖‖u_in‖^{N+1}，齐次时为 ‖u_in‖^j R^{N+1−j}）、向前 Euler 全局误差 3N^{2.5}Th[(‖F₂‖+‖F₁‖+‖F₀‖)²+‖F₀′‖]、条件数 κ ≤ 3(m+p+1)、测量成功概率下界，以及 R≥√2 时指数于 T 的硬实例。"
     },
     "resource": {
-      "boundary": "仅有测量概率的条件乘积界与给定 Helstrom 优势后的显式查询下界；Lemma 5 的 O(N)、O(m) 次数按记录指定，未从实际电路词计数。各 oracle 的实际费用与整体执行尚未计入。",
+      "boundary": "仅给定 k 份态的 Helstrom 优势不等式后推出 k≥1/(18ε)，据此超过 D。制备记录把 N 和 m 写进字段，未证明实际查询开销。还缺从访问模型导出副本条件、求解和放大总账。",
       "covered_by": [
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/DissipNonlin20/MainResults/StateMeasurement.lean",
-          "fqn": "Qatlib.Papers.DissipNonlin20.MainResults.StateMeasurement.lemma5_statement",
-          "note": "以规格形式给出 |B⟩ 制备的 O(N)、O(m) oracle 调用次数。"
-        },
-        {
-          "coverage": "restricted",
-          "file": "Qatlib/Papers/DissipNonlin20/MainResults/StateMeasurement.lean",
-          "fqn": "Qatlib.Papers.DissipNonlin20.MainResults.StateMeasurement.lemma6_probability_chain",
-          "note": "给定振幅比、总质量比与 Born 因子后，得分母 36 的乘积下界。"
-        },
         {
           "coverage": "restricted",
           "file": "Qatlib/Papers/DissipNonlin20/MainResults/LowerBound.lean",
@@ -312,11 +317,11 @@
         }
       ],
       "rank": "C-",
-      "target": "核验原始制备 oracle、稀疏矩阵访问、线性求解与振幅放大的调用次数和门数，并保留态制备下界的口径。"
+      "target": "计算 O_x、稀疏 O_F 和求解及放大调用，区分态辨别副本下界与制备预言机费用。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -848,6 +853,14 @@
       ],
       "id": "s015",
       "statement": "For 0 ≤ ε ≤ 1 and k ∈ ℕ, sqrt(1 − (1 − ε)^(2k)) ≤ sqrt(2 k ε)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "s016",
+      "scope": "Counterexample to the record interface only. No algorithm satisfying the state-preparation task of Theorem 2 is constructed.",
+      "statement": "The record QuadraticODEAlgorithm permits bounded_error to be true with identically zero queries, falsifying an exponential lower bound quantified over all such records."
     }
   ],
   "theorem_bindings": [
@@ -948,10 +961,10 @@
       "supplemental": "s013"
     },
     {
-      "claims": [
-        "c009"
-      ],
-      "fqn": "Qatlib.Papers.DissipNonlin20.MainResults.LowerBound.theorem2_statement_refuted"
+      "claims": [],
+      "fqn": "Qatlib.Papers.DissipNonlin20.MainResults.LowerBound.theorem2_statement_refuted",
+      "note": "零查询记录只反驳弱化接口。",
+      "supplemental": "s016"
     },
     {
       "claims": [
@@ -1135,6 +1148,20 @@
         "c003"
       ],
       "fqn": "Qatlib.Papers.DissipNonlin20.MainResults.TruncError.lemma2_forcing_estimate"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Concepts.BlockEncoding.EncodingCore.nonnegativePrepare_unitary",
+      "note": "式 (4.111) 非负归一化时间振幅，单寄存器。"
+    },
+    {
+      "claims": [
+        "c007"
+      ],
+      "fqn": "Qatlib.Concepts.BlockEncoding.EncodingCore.nonnegativePrepare_mulVec_ket",
+      "note": "输入零基态时给出上述反射的输出。"
     }
   ],
   "title": "Efficient quantum algorithm for dissipative nonlinear differential equations",

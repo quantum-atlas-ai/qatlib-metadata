@@ -49,7 +49,10 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
       ],
       "id": "c006",
       "locator": "Mapping to a local Hamiltonian, Eq. (10), p. 4; Supplemental Material, Eqs. (11)-(13)",
@@ -65,7 +68,9 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic",
+        "resource"
       ],
       "id": "c008",
       "locator": "Mapping to a local Hamiltonian, p. 4 (Chernoff-Hoeffding bound)",
@@ -73,7 +78,9 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic",
+        "resource"
       ],
       "id": "c009",
       "locator": "Ranking the top, p. 4; footnote [46]",
@@ -81,7 +88,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic"
       ],
       "id": "c010",
       "locator": "Simulation results, Eq. (9), p. 3",
@@ -89,7 +97,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic"
       ],
       "id": "c011",
       "locator": "Simulation results and Fig. 2, p. 3",
@@ -97,7 +106,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic"
       ],
       "id": "c012",
       "locator": "Role of the out-degrees (Supplemental Material), Figs. 3-5, pp. 6-7",
@@ -105,7 +115,10 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
       ],
       "id": "c013",
       "locator": "Comparing successive PageRanks, p. 4",
@@ -122,30 +135,36 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "仅在给定路径统一 Rayleigh 间隙证书时得到激发本征值下界；原图族的平均谱隙、绝热时间和顶端读出/SWAP 比较成本均无形式化渐近账。",
+      "boundary": "已证理想归一态的 SWAP 零支概率为 (1+F)/2，其中 F 为重叠模方。对任意独立同分布的 L 次伯努利试验，频率偏差至少 u 的概率至多 2 exp(−2Lu²)。取 u 为保真度误差的一半，尾界不含图规模。这给出固定精度比较的统计前置。尚未将独立试验接到实际重复制备，未证排名前列的相对精度成本或图族制备时间。式 (9) 依赖数值标度。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.AdiabPageRank12.uniform_gap_excited_eigenvalue"
+          "fqn": "Qatlib.Papers.AdiabPageRank12.page_rank_born_sum"
         },
         {
-          "fqn": "Qatlib.Papers.AdiabPageRank12.endpoint_eigenvalue_ge"
+          "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.normalized_outcome_weights"
+        },
+        {
+          "fqn": "Qatlib.Papers.BettiNumber25.MainResults.TraceEstimation.lemma_3_1_hoeffding_iid"
         }
       ],
-      "rank": "D",
-      "target": "核验图族平均最小谱隙的多对数标度、绝热时间 T ∼ ε⁻²(log log n)^{b−1}(log n)^b，以及高排名节点估计与前后状态比较的复杂度。"
+      "rank": "C-",
+      "target": "核验式 (9) 在给定图族标度下的时间推论、排名前列节点估计的条件复杂度，以及固定精度下比较两个已制备 PageRank 态所需测量次数对 n 的依赖。"
     },
     "circuit": {
-      "boundary": "已证任意有限地址上两态的实际 H–CSWAP–H 读出 Born 权重差等于平方内积；从真实图输入到单激发态制备及更新流程的组合电路仍缺。",
+      "boundary": "对任意有限地址，H–受控 SWAP–H 的实际 Born 权重差等于重叠模方，归一时还给出两支各自的概率。仍缺从图输入到单激发嵌入、初态制备、局域演化和占据测量的完整过程。",
       "covered_by": [
         {
           "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.actual_born_overlap"
+        },
+        {
+          "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.normalized_outcome_weights"
         }
       ],
       "rank": "C-",
       "target": "核验单激发 XY 型局域哈密顿量实现、初态制备、σ^z 采样读出，以及两次 PageRank 的 SWAP-test 受控交换比较电路。"
     },
     "math": {
-      "boundary": "已证阻尼不动点、零特征空间、振幅编码、Born 概率和 (1−α)²/n 型残差隙；真实图族的数值结果、局部物理映射与完整绝热路径尚未覆盖。",
+      "boundary": "已证阻尼不动点、Gram 零能态、逐点 Born 概率及归一性。行随机输入及均匀传送时，均匀概率向量是初始零模。端点残差下界 (1−α)²/n 未给出整条路径的最小隙，仍缺单激发嵌入、沿途演化与实际制备。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.AdiabPageRank12.exists_page_rank"
@@ -154,46 +173,55 @@
           "fqn": "Qatlib.Papers.AdiabPageRank12.google_ground_iff"
         },
         {
+          "fqn": "Qatlib.Papers.AdiabPageRank12.google_eigenvalue_abs_le"
+        },
+        {
+          "fqn": "Qatlib.Papers.AdiabPageRank12.uniform_initial_ground"
+        },
+        {
           "fqn": "Qatlib.Papers.AdiabPageRank12.page_rank_ket_ground"
+        },
+        {
+          "fqn": "Qatlib.Papers.AdiabPageRank12.path_endpoints"
         },
         {
           "fqn": "Qatlib.Papers.AdiabPageRank12.page_rank_amplitude"
         },
         {
+          "fqn": "Qatlib.Papers.AdiabPageRank12.page_rank_born"
+        },
+        {
           "fqn": "Qatlib.Papers.AdiabPageRank12.page_rank_born_sum"
         },
         {
-          "fqn": "Qatlib.Papers.AdiabPageRank12.hamiltonian_energy"
-        },
-        {
-          "fqn": "Qatlib.Papers.AdiabPageRank12.hamiltonian_mulvec_eq_zero_iff"
-        },
-        {
-          "fqn": "Qatlib.Papers.AdiabPageRank12.google_mulvec"
-        },
-        {
-          "fqn": "Qatlib.Papers.AdiabPageRank12.google_eigenvalue_abs_le"
-        },
-        {
-          "fqn": "Qatlib.Papers.AdiabPageRank12.walk_ground"
+          "fqn": "Qatlib.Papers.AdiabPageRank12.google_residual_gap"
         }
       ],
-      "rank": "C+",
-      "target": "核验源 Google 矩阵的阻尼构造与谱界、Gram 基态、原始 PageRank 振幅与归一化、插值端点、单激发子空间及读出概率。"
+      "rank": "C",
+      "target": "核验阻尼矩阵的不动点与谱、Gram 基态、插值端点、PageRank 振幅与读出概率，以及单激发嵌入和绝热制备。区分图族数值观察与一般结论。"
     },
     "resource": {
-      "boundary": "仅读出语义可复用；原图族的制备时间、实际激发占据读出和重复采样/比较的样本与门数账目尚无形式化对应。",
+      "boundary": "已证理想 PageRank 态的归一和节点概率，以及 SWAP 两支的读出律。独立伯努利采样引理直接约束 L 次测量的频率误差，适用于已给定的理想节点事件或 SWAP 零支。仍缺从物理测量生成相应独立记录、给定置信度的整数预算及每次重新制备的费用。一般加性误差尾界也未给出注 [46] 的 1/πᵢ 样本标度或寄存器实现用量。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.actual_born_overlap"
+          "fqn": "Qatlib.Papers.AdiabPageRank12.page_rank_born"
+        },
+        {
+          "fqn": "Qatlib.Papers.AdiabPageRank12.page_rank_born_sum"
+        },
+        {
+          "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.normalized_outcome_weights"
+        },
+        {
+          "fqn": "Qatlib.Papers.BettiNumber25.MainResults.TraceEstimation.lemma_3_1_hoeffding_iid"
         }
       ],
-      "rank": "D",
-      "target": "核验 log n 量子比特压缩表示、逐次累积的制备时间、顶端 π_i 的 poly(e_i⁻¹) 采样次数，以及 SWAP 估计的 O(1) 辅助比特测量成本。"
+      "rank": "C-",
+      "target": "分别核验压缩表示与 n 比特单激发实现、制备及更新开销、节点概率的采样次数和固定精度 SWAP 辅助比特测量次数。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [
@@ -392,7 +420,8 @@
     },
     {
       "claims": [
-        "c002"
+        "c002",
+        "c007"
       ],
       "fqn": "Qatlib.Papers.AdiabPageRank12.page_rank_born"
     },
@@ -439,7 +468,8 @@
     },
     {
       "claims": [
-        "c002"
+        "c002",
+        "c005"
       ],
       "fqn": "Qatlib.Papers.AdiabPageRank12.uniform_initial_ground"
     },
@@ -453,6 +483,18 @@
         "c004"
       ],
       "fqn": "Qatlib.Papers.AdiabPageRank12.walk_ground"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.actual_born_overlap"
+    },
+    {
+      "claims": [
+        "c013"
+      ],
+      "fqn": "Qatlib.Foundations.TensorRegisters.SwapReadout.normalized_outcome_weights"
     }
   ],
   "title": "Adiabatic quantum algorithm for search engine ranking",

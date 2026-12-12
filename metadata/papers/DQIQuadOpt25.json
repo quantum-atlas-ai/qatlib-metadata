@@ -24,7 +24,10 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
       ],
       "id": "c004",
       "locator": "Theorem 1 (p.3); Algorithm 1, §4.2, pp.9-10",
@@ -64,7 +67,10 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
       ],
       "id": "c009",
       "locator": "Claim 7, §4.2, p.9; Step 7 disclaimer, p.10",
@@ -112,7 +118,10 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
       ],
       "id": "c015",
       "locator": "Primitive 1 / eq. (35), Appendix A, pp.15-16",
@@ -120,7 +129,10 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
       ],
       "id": "c016",
       "locator": "Primitive 2 (shifted quadratic phase), Appendix A, p.17",
@@ -128,7 +140,10 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
       ],
       "id": "c017",
       "locator": "Primitive 3 / eq. (36), Appendix A, p.17",
@@ -136,7 +151,9 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic",
+        "circuit"
       ],
       "id": "c018",
       "locator": "Primitive 4 (quantum conditions), Appendix A, pp.17-18",
@@ -161,16 +178,14 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "No growth statement is derived: the only occurrence of (m+n+p)^c is inside the cost predicate and as the hypothesis hprep of theorem2_quadraticOPI, so the polynomial bound is assumed rather than proved, and it is pointwise in the instance rather than uniform over an input family. The source itself withdraws the route - the 9 March 2026 disclaimer invalidates Theorem 1/Algorithm 1 at Step 7 - so the efficiency claim currently has no valid derivation in the fixed version. D is the honest ceiling until the algorithm is repaired or the claim is restated.",
-      "covered_by": [],
+      "boundary": "定理 1 和定理 2 的公开包装都要求已有制备前提，指数可随实例变化。未证独立原语的统一复杂度或相干解码成本。作者已在第 1、10 页撤回算法 1 的制备论证。",
       "rank": "D",
-      "target": "Polynomial-cost preparation of the max-QUADSAT DQI state, and hence polynomial-time optimization for max-QUADSAT and quadratic-OPI: the abstract claims an efficient algorithm preparing the DQI state, formalized as existence of a two-level-operation count polynomial in the problem size, PreparesIn (dqiAmplitude inst P) ((m+n+p)^c + 1)."
+      "target": "核实附录 A 二次相位和条件变换的效率，区分独立原语、带解码假设的算法 1 以及定理 2 对算法 1 的依赖。"
     },
     "circuit": {
-      "boundary": "The Lean side fixes only the interface: StateProcedure (state, cost), TwoLevelGate with a 2x2 unitary and its apply, executeGates as a fold over an operation list, PreparesIn psi T := exists Q gates, Q.state = executeGates gates, Q.cost = gates.length, Q.state = psi and Q.cost <= T, plus the degenerate preparesIn_zero. No operation list for Algorithm 1 is constructed, no register layout, no Dicke-state or QFT primitive, and no synthesis into local gates. The target is additionally blocked at the source, since the author declares Step 7 wrong (per-sub-register F_0 succeeds only with probability 8^{-m}), so the stated circuit is not achievable as written.",
-      "covered_by": [],
+      "boundary": "已有两能级操作列表和零步必要条件。未构造二次相位的测量分支、条件操作或可执行的解码与反计算。第 7 步的既有方案由作者标明失效。",
       "rank": "D",
-      "target": "Algorithm 1 for max-QUADSAT: prepare the weight-k register and the Dicke state over the weight-k y, create the error register from the Fourier transforms of the rescaled constraints, reversibly compute B^T y into an ancilla, uncompute |y> by decoding, apply F_0 to each syndrome sub-register, and apply the QFT - formalized as an explicit list of two-level unitaries witnessing PreparesIn."
+      "target": "实现附录 A 的测量后选择原语及其操作语义，区分独立输入重试与算法 1 在相干综合征寄存器上的应用。"
     },
     "math": {
       "boundary": "The Theorem 2 embedding and objective identity are proved unconditionally (diagonality, constraint argument, satisfied-count identification, and the 2 f_OPI - (p-1) identity); the Reed-Solomon instantiation of the decoder hypothesis is not. Theorem 3 is recorded only as a statement carrier: the distance hypothesis, the Krawtchouk expansion and the moment-matching step are hypotheses, and what is proved around it is the algebraic interface of A (entrywise formula, diagonal, super/subdiagonal entries, symmetry, the a_k identities and the d identity) - necessary but far from the law. Theorem 1 is withdrawn by the author, so its mathematical content is not counted as an open goal. The conditional quadratic-phase kernel identities and Gauss-sum evaluation behind Claim 5 are not formalized.",
@@ -200,17 +215,50 @@
       "target": "Two surviving mathematical results of v2. Theorem 2: quadratic-OPI is a special case of max-QUADSAT - for a primitive root gamma of F_p set (C_i)_jj = gamma^{i j} and b_i = 0, so q^T C_i q = Q*(gamma^i) with coefficients q_j^2 and f_QUADSAT(q) = 2 f_OPI(Q*) - (p-1). Theorem 3 (new proof of the semicircle law, eq. 8): for max-LINSAT with B in F_p^{m x n}, m > n, |f_i^{-1}(+1)| = r and 2 ell + 1 < d^perp, the expected satisfied constraints of the degree-ell DQI state satisfy <s^{(m,ell)}> = m r/p + sqrt(r(p-r))/p * w^dagger A^{(m,ell,d)} w, with A symmetric tridiagonal of diagonal 0, d, ..., ell d and off-diagonals a_k = sqrt(k(m-k+1)), d = (p-2r)/sqrt(r(p-r)); the same law is claimed for max-QUADSAT with diagonal C_i in the limit rank(C_i) -> infinity."
     },
     "resource": {
-      "boundary": "Only the interface exists, and the cost is a field of StateProcedure with the contract cost = gates.length; no count is computed for any instance, no decoding cost is modeled beyond time <= steps, and no lower or upper bound is proved. Because the operation-list construction is absent and the source algorithm is withdrawn, neither an exact count nor a budget can be verified at the fixed version.",
-      "covered_by": [],
+      "boundary": "现有 Lean 接口按两能级操作列表长度计费，未证明它与原文后选择、重试及解码成本等价。没有这些原语的实际用量定理。第 10 页的联合成功率警告也未在程序模型中验证。",
       "rank": "D",
-      "target": "The preparation cost of Algorithm 1 in the paper's own unit - a polynomial number of elementary (two-level) operations in (m+n+p), i.e. the count of PreparesIn - together with the decoding overhead that would make the DQI pipeline end-to-end efficient."
+      "target": "核算原语 1–4 的后选择与重试用量、原语 3 可以独立重试的条件以及算法 1 的联合后选择和解码开销。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "The author reports per-register success 1/8 and prints 8^(−m) for the joint step. The preceding product runs from j=1 to n. This records the author's warning without certifying the exponent or excluding a different algorithm. The two cited Lean declarations transfer assumed preparation and supply no joint-success proof.",
+        "status": "documented"
+      },
+      "claims": [
+        "c004",
+        "c009",
+        "c002"
+      ],
+      "classification": "boundary",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/DQIQuadOpt25/MainResults/Theorem1StatePrep.lean",
+          "fqn": "Qatlib.Papers.DQIQuadOpt25.MainResults.theorem1_prepares_dqiState"
+        },
+        {
+          "file": "Qatlib/Papers/DQIQuadOpt25/MainResults/Theorem2QuadraticOPI.lean",
+          "fqn": "Qatlib.Papers.DQIQuadOpt25.MainResults.theorem2_quadraticOPI"
+        }
+      ],
+      "repair": {
+        "status": "unrepaired"
+      },
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2510.08061v2"
+        ],
+        "locator": "p. 1, disclaimer dated 9 March 2026, p. 10, Algorithm 1 step 7, and p. 11, proof of Theorem 2"
+      },
+      "summary": "The author invalidates Algorithm 1 and Theorem 1 at step 7. The efficient-preparation clause of Theorem 2 invokes the same argument. The algebraic OPI embedding is separate."
+    }
+  ],
   "id": "DQIQuadOpt25",
   "relations": [
     {
@@ -509,13 +557,15 @@
       "claims": [
         "c004"
       ],
-      "fqn": "Qatlib.Papers.DQIQuadOpt25.MainResults.theorem1_prepares_dqiState"
+      "fqn": "Qatlib.Papers.DQIQuadOpt25.MainResults.theorem1_prepares_dqiState",
+      "note": "Only transfers the assumed preparation contract to a definitionally equal amplitude vector. No preparation or complexity bound follows independently."
     },
     {
       "claims": [
         "c002"
       ],
-      "fqn": "Qatlib.Papers.DQIQuadOpt25.MainResults.theorem2_quadraticOPI"
+      "fqn": "Qatlib.Papers.DQIQuadOpt25.MainResults.theorem2_quadraticOPI",
+      "note": "The objective embedding survives. Efficient preparation is returned from a separate hypothesis."
     },
     {
       "claims": [

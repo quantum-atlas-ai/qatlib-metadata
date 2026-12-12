@@ -7,7 +7,9 @@
   "claims": [
     {
       "aspects": [
-        "math"
+        "math",
+        "circuit",
+        "resource"
       ],
       "id": "c001",
       "locator": "Equation (2), Algorithm B and Theorem 3",
@@ -47,7 +49,8 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic"
       ],
       "id": "c006",
       "locator": "§4, paragraph defining $H_k^n$ (also §2 for $H_2^n$)",
@@ -55,11 +58,14 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
       ],
       "id": "c007",
-      "locator": "Theorem 4 and Algorithm C, §5",
-      "statement": "Let $\\theta = \\csc^{-1}(\\sqrt{k})$. Algorithm C — prepare $|0\\cdots0\\rangle \\otimes |0\\rangle$, apply $F_k^{\\otimes n} \\otimes (F_2 \\circ T_2)$, repeat $\\lfloor \\tfrac{\\pi}{2\\theta} - 1 \\rfloor$ times the oracle call $O_{h_a}$ followed by $V_k^{\\otimes n} \\otimes I_2$, then measure the query register — identifies an element of $H_k^n$ with probability at least $\\tfrac12 + \\varepsilon$ (for $0 < \\varepsilon \\leq \\tfrac12$) whenever $n \\leq -k \\ln(\\tfrac12 + \\varepsilon)$, using $\\lfloor \\tfrac{\\pi}{2\\theta} - 1\\rfloor \\sim \\tfrac{\\pi}{4}\\sqrt{k}$ quantum queries."
+      "locator": "PDF p. 7, §5, Algorithm C step 3 and Theorem 4",
+      "statement": "For θ=arcsin(1/√k), prepare the query and response registers using F_k^⊗n and F₂∘T₂. Repeat the oracle followed by V_k^⊗n ⊗ I₂ a nearest integer to (π/(2θ)−1)/2 times and measure the query register. Theorem 4 claims success at least 1/2+ε for 0<ε≤1/2 and n≤−k ln(1/2+ε), with the query count asymptotic to (π/4)√k."
     },
     {
       "aspects": [
@@ -96,14 +102,17 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "逐因子的 Θ(√k) 轮数仅以 π/(4θ) 计数形式出现；整串渐近查询界与经典 Ω(n log_r k) 下界尚未形式化。",
+      "boundary": "给定 θ 时，已证明明确轮数 ⌊π/(4θ)⌋ 达到单因子成功界。仍须证明随 k 的增长、实际并行整串算法的有效范围、经典下界和最优性。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.HunzikerMeyer02.bbht_steps_letter_success"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/HunzikerMeyer02/ModularReadout.lean",
+          "fqn": "Qatlib.Papers.HunzikerMeyer02.bbht_steps_letter_success",
+          "note": "For 0 < θ ≤ π/2 the count ⌊π/(4θ)⌋ gives sine-squared success ≥ 1−sin²θ. This is the nearest-integer instruction with upward ties. The theorem takes the angle as input and does not prove the full string claim."
         }
       ],
-      "rank": "C",
-      "target": "结构化查询的经典下界与 Algorithm C 的量子查询复杂度。"
+      "rank": "C-",
+      "target": "证明经典 Ω(n log_r k) 下界、量子 Θ(√k) 查询量与相应最优性。"
     },
     "circuit": {
       "boundary": "已有字母矩阵正交性、相位单位模与迹恒等式；门级线路与测量后效尚未形式化。",
@@ -125,7 +134,7 @@
       "target": "应答寄存器 Fourier 制备、相位回踢与字母变换线路。"
     },
     "math": {
-      "boundary": "Algorithm B 的精确读出与逐因子 Grover 角度模型已证；印刷轮数在 k=3 时有反例，修正计数只覆盖单因子成功界，整串成功率仍依赖 n ≤ −k ln(1/2+ε)。",
+      "boundary": "已证 k=2、3、4 的振幅读出和给定角度的单因子界。实际寄存器到各因子旋转的推导、整串概率和有效长度条件仍缺。原文定理 4 的长度条件有 k=15 反例。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.HunzikerMeyer02.structured_readout_exact"
@@ -137,61 +146,52 @@
           "fqn": "Qatlib.Papers.HunzikerMeyer02.small_alphabet_phase_trace"
         },
         {
-          "fqn": "Qatlib.Papers.HunzikerMeyer02.bbht_steps_letter_success"
-        }
-      ],
-      "rank": "B",
-      "target": "模汉明距离的有限字母表精确读出，以及 Algorithm C 的逐因子成功界。"
-    },
-    "resource": {
-      "boundary": "查询 slot 仅以逐因子迭代数建模；完整计费线路与整串读出账未认证。",
-      "covered_by": [
-        {
-          "fqn": "Qatlib.Papers.HunzikerMeyer02.bbht_steps_letter_success"
-        },
-        {
-          "fqn": "Qatlib.Papers.HunzikerMeyer02.algorithm_c_three_letter_counterexample"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/HunzikerMeyer02/ModularReadout.lean",
+          "fqn": "Qatlib.Papers.HunzikerMeyer02.bbht_steps_letter_success",
+          "note": "For 0 < θ ≤ π/2 the count ⌊π/(4θ)⌋ gives sine-squared success ≥ 1−sin²θ. This is the nearest-integer instruction with upward ties. The theorem takes the angle as input and does not prove the full string claim."
         }
       ],
       "rank": "C",
-      "target": "整串的查询数、门数与测量费用。"
+      "target": "验证小字母表的模距离精确识别、一般字母表下并行 Grover 的因子化、单因子与整串成功率及适用范围。"
+    },
+    "resource": {
+      "boundary": "单因子成功下界已有显式重复数。尚缺从实际应答寄存器、共享查询与读出程序证明一次查询及各轮调用总数。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/HunzikerMeyer02/ModularReadout.lean",
+          "fqn": "Qatlib.Papers.HunzikerMeyer02.bbht_steps_letter_success",
+          "note": "For 0 < θ ≤ π/2 the count ⌊π/(4θ)⌋ gives sine-squared success ≥ 1−sin²θ. This is the nearest-integer instruction with upward ties. The theorem takes the angle as input and does not prove the full string claim."
+        }
+      ],
+      "rank": "C-",
+      "target": "按模距离预言机调用次数核对 Algorithm B 的一次查询及 Algorithm C 每轮一次、各坐标共用一次的整串计数。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1023/A:1019868924061",
   "errata": [
     {
       "assessment": {
-        "basis": "For k = 3, θ = arcsin(1/√3), the closest integer to π/(4θ) − 1 is zero. The success probability is 1/3 even though the one-letter instance satisfies the theorem's length condition at ε = 1/10. Algorithm C is introduced for all k ≥ 2.",
+        "basis": "Take k=15, n=1, ε=2177/5000. Since π/16<θ=arcsin(1/√15)<π/12, the prescribed number is 3. The binary response oracle and reflection V₁₅ give success sin²(7θ)=(7−56/15+112/225−64/3375)²/15=159794881/170859375 < 4677/5000. Yet exp(−1/15)>1−1/15+1/450−1/20250=9472/10125>4677/5000, so the length condition holds. In general (1−1/k)^n ≤ exp(−n/k) gives the opposite direction to a sufficient lower bound.",
         "status": "confirmed"
       },
-      "claims": [],
+      "claims": [
+        "c007"
+      ],
       "classification": "counterexample",
       "id": "e001",
-      "lean_evidence": [
-        {
-          "file": "Qatlib/Papers/HunzikerMeyer02/ModularReadout.lean",
-          "fqn": "Qatlib.Papers.HunzikerMeyer02.algorithm_c_three_letter_counterexample"
-        },
-        {
-          "file": "Qatlib/Papers/HunzikerMeyer02/ModularReadout.lean",
-          "fqn": "Qatlib.Papers.HunzikerMeyer02.bbht_steps_letter_success"
-        }
-      ],
-      "repair": {
-        "status": "unrepaired"
-      },
       "source": {
         "evidence_urls": [
-          "https://web.archive.org/web/20070417145550id_/http://www3.baylor.edu/~Markus_Hunziker/HunzikerMeyer2002.pdf",
-          "https://doi.org/10.1023/A:1019868924061"
+          "https://web.archive.org/web/20070417145550id_/http://www3.baylor.edu/~Markus_Hunziker/HunzikerMeyer2002.pdf"
         ],
-        "locator": "Algorithm C, step 3; Theorem 4 and its proof, p. 7"
+        "locator": "PDF p. 7, Algorithm C step 3, Theorem 4 and its proof"
       },
-      "summary": "Algorithm C's closest-integer step count falls short of the claimed one-factor success bound."
+      "summary": "The stated length condition does not ensure the success probability of Theorem 4, even using the source nearest-integer iteration count."
     }
   ],
   "id": "HunzikerMeyer02",
@@ -201,22 +201,14 @@
     "sha256": "df392b901f418c6f5255d970647437f56f92b5806f7878bd5439611f23a83e24",
     "url": "https://web.archive.org/web/20070417145550id_/http://www3.baylor.edu/~Markus_Hunziker/HunzikerMeyer2002.pdf"
   },
-  "summary": "论文研究高结构化搜索问题：预言机返回查询串与隐藏 base-k 串的（广义）Hamming 距离模 r=max{2,6−k}。经典情形需 Ω(n log_r k) 次查询；对 k∈{2,3,4}，Algorithm A/B 用单次量子查询以概率 1 精确读出隐藏串；对 k>4，Algorithm C 以 Θ(√k) 次查询、在 n=O(k) 时以高于 1/2 的概率成功，并论证其最优性。文中还证明 mod 2 应答在经典与量子下均不可解，并给出 Algorithm C 印刷轮数在 k=3 时失效的反例。",
+  "summary": "论文研究预言机返回模 r 的广义 Hamming 距离时的结构化搜索，r=max{2,6−k}。小字母表 k∈{2,3,4} 可用一次量子查询精确识别隐藏串。Algorithm C 将各坐标的 Grover 旋转并行，按最近整数选择约 π√k/4 轮。Theorem 4 的整串成功率条件存在反例，须区分单因子保证和联合成功率。",
   "supplemental_results": [
     {
       "aspects": [
         "math"
       ],
       "id": "s001",
-      "statement": "For k = 3 with $\\theta = \\arcsin(1/\\sqrt3)$, the printed Algorithm C step count $\\lfloor \\pi/(2\\theta)\\rceil - 1$ (closest integer) equals 0, so Algorithm C performs no Grover iteration; the one-letter success probability is then $1/3$, which is below $1/2 + 1/10$ even though the one-letter instance satisfies $n = 1 \\leq -3\\ln(1/2+1/10)$. Hence the success bound of Theorem 4 fails for $k = 3$."
-    },
-    {
-      "aspects": [
-        "math",
-        "asymptotic"
-      ],
-      "id": "s002",
-      "statement": "For every $\\theta \\in (0, \\pi/2]$, using the nearest-integer number of Grover iterations $\\lfloor \\pi/(4\\theta)\\rceil$ gives letter success probability at least $1 - \\sin^2\\theta$; this is the corrected single-factor step count that replaces the printed closest-integer count and yields the per-factor success bound $\\geq 1 - 1/k$."
+      "statement": "At θ=arcsin(1/√3), the alternative count ⌊π/(4θ)−1/2⌋₊ is zero. Its one-letter sine-squared success is 1/3 even though n=1 satisfies the length condition for ε=1/10. This count differs from Algorithm C’s nearest integer to π/(4θ)−1/2."
     },
     {
       "aspects": [
@@ -247,9 +239,11 @@
       "supplemental": "s001"
     },
     {
-      "claims": [],
+      "claims": [
+        "c007"
+      ],
       "fqn": "Qatlib.Papers.HunzikerMeyer02.bbht_steps_letter_success",
-      "supplemental": "s002"
+      "note": "For 0 < θ ≤ π/2 the count ⌊π/(4θ)⌋ gives sine-squared success ≥ 1−sin²θ. This is the nearest-integer instruction with upward ties. The theorem takes the angle as input and does not prove the full string claim."
     },
     {
       "claims": [

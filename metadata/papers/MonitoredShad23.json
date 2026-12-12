@@ -16,11 +16,14 @@
     },
     {
       "aspects": [
-        "math"
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
       ],
       "id": "c002",
-      "locator": "§§IV–V pp.7–12 Eqs. (16)–(29), Appendix B",
-      "statement": "Define actual measure-and-prepare shadow channels for these records, including η_m=σ_m and alternative choices. When invertible, identify Pauli eigenmodes and their squared shadow norms under the stated Pauli symmetry and state-average convention. Relate the λ_P spectrum and subsystem purities by replica/swap sums and describe the learnability scaling by operator type."
+      "locator": "§§IV–V, Eqs. (16)–(35), PDF pp.7–12, Appendix B",
+      "statement": "The monitored-record measure-and-prepare channel, including the dual-snapshot choice, is related to the replica moment. Under the stated scrambling and invertibility assumptions the authors derive Pauli shadow norms and the circuit-run and measurement scaling for their estimators."
     },
     {
       "aspects": [
@@ -34,26 +37,20 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "The scalings rely on the purification ansatz s(t) ~ s_0 - log_q(t)/N (Eq. 33) and on exact-diagonalization fits (p_c ~ 0.16, nu ~ 1.3) limited to N <= 12; the extension to generic non-Clifford dynamics and the behavior at the critical point are conjectural, and subleading/correction terms are not controlled.",
+      "boundary": "已证明二阶 replica 与双份交换迹给出平均纯度。这是先提取纯度、再作全局扰乱通道谱分析及大 D 展开的前置步骤。尚缺通道特征值、纯度随规模的条件推导、信息功率转变及 fidelity/电荷标度。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.MonitoredShad23.replica_moment_average_purity"
         },
         {
-          "fqn": "Qatlib.Papers.MonitoredShad23.replica_moment_law"
-        },
-        {
           "fqn": "Qatlib.Papers.MonitoredShad23.dual_shadow_eq_partial_trace"
-        },
-        {
-          "fqn": "Qatlib.Papers.MonitoredShad23.record_weights_sum"
         }
       ],
-      "rank": "B+",
+      "rank": "C-",
       "target": "Derives the large-N/large-D behavior that carries the paper's central claim: informational power W(Pi) ~ q^{-sN} in the entangling phase versus a positive constant in the disentangling phase (Eqs. 14-15), Pauli shadow norms ||P||_sh^2 ~ D^{1+s} for every traceless Pauli under pre-scrambling (Eqs. 31-32), fidelity sample complexity ~ q^{sN} with XEB' fluctuations ~ D^{-s/2} (Eqs. 43-49), and charge-learning cost O(N) (sharp phase) versus ~ N^2/t per experiment, ~ N^3 total measurements (fuzzy phase, Eqs. 59-60), all controlled by the entropy density s(p) of the purification transition."
     },
     "circuit": {
-      "boundary": "No gate-level decompositions, explicit circuit diagrams with gate counts, compilation, or hardware/noise analysis; the treatment assumes Haar-random gates, arbitrary-depth pre-scrambling, a global Clifford scrambling stage, and oracle access to the full classical description of every trajectory, so the results are model-level rather than implementable circuit constructions.",
+      "boundary": "以给定完备的 Kraus 族为输入，已证记录的 Born 概率和经典记录驱动的 dual measure-and-prepare 通道。尚缺随机砖墙门、逐层测量、预扰乱与记录分支实际组合成该 Kraus 族，也缺原文所用的通道反演。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.MonitoredShad23.instrument_prob_record"
@@ -68,11 +65,11 @@
           "fqn": "Qatlib.Papers.MonitoredShad23.dual_shadow_eq_moment"
         }
       ],
-      "rank": "C+",
+      "rank": "C-",
       "target": "Fully specifies the model as a brickwork random circuit of Haar-random two-qubit gates interspersed with single-qubit Z measurements at rate p, and defines the circuit-level protocol: pre-scramble rho by a global random Clifford, run the monitored circuit, collect the mid-circuit record, reconstruct snapshots from the Kraus operators, and classically invert the shadow channel; notes Clifford realizations and matchgate/Clifford classical simulability."
     },
     "math": {
-      "boundary": "The subentropy/Haar-integral steps invoke cited results (App. A) rather than self-contained proofs, several identities are leading-order in large D, and the generic non-Clifford case is argued only through a Renyi-2 surrogate (App. A4) and conjecture; the charge-sector and fidelity shadow-norm bounds are derived for stated model assumptions rather than fully general finite-N settings.",
+      "boundary": "给定完备有限 Kraus 族，已证记录 Born 律、归一化快照、dual measure-and-prepare 通道、二阶矩与 swap 平均纯度。尚缺 subentropy 信息功率、Pauli 特征模与反演、第三矩 fidelity 方差以及 U(1) 电荷估计的结论。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.MonitoredShad23.instrument_prob_record"
@@ -108,34 +105,25 @@
           "fqn": "Qatlib.Papers.MonitoredShad23.replica_moment_average_purity"
         }
       ],
-      "rank": "B+",
+      "rank": "C",
       "target": "Recasts monitored dynamics as the POVM E_m = K_m^dagger K_m with pi_m = Tr(E_m)/D and sigma_m = E_m/Tr(E_m), and derives the informational power as the pre-scrambled subentropy difference W(Pi) = Q(I/D) - sum_m pi_m Q(sigma_m) (Eq. 10), with the Clifford/stabilizer form W = E_m[deltaH(q^{S_m})] - deltaH(q^N) (Eq. 13). Defines measure-and-prepare eavesdropper shadow channels M(rho) = sum_m Tr(rho E_m) eta_m for eta_m = sigma_m (and the least-squares and maximum-fidelity alternatives), shows M is the second moment of the dual trajectory ensemble (Eqs. 16-19), identifies Pauli operators as eigenmodes with squared shadow norm lambda_P^{-1} (Eqs. 23-24), and relates the lambda_P spectrum to subsystem purities by replica/swap sums (Eqs. 25-29)."
     },
     "resource": {
-      "boundary": "Only sample/experiment counts are estimated; classical computational cost is explicitly excluded and expected to be exponential (Sec. VIII), and no gate counts, wall-clock time, memory, state-preparation, or measurement-overhead resources are quantified, nor are constant factors for practical accuracy targets.",
+      "boundary": "已证双份交换迹与平均纯度、dual 通道的二阶矩形式。这给出推导扰乱后 Pauli 方差控制量的关键输入。尚缺由纯度到反演通道的方差桥及 Pauli、fidelity 和全局电荷的实际运行次数与逐次测量数。",
       "covered_by": [
-        {
-          "fqn": "Qatlib.Papers.MonitoredShad23.mixed_record_prob"
-        },
-        {
-          "fqn": "Qatlib.Papers.MonitoredShad23.record_weights_sum"
-        },
-        {
-          "fqn": "Qatlib.Papers.MonitoredShad23.dual_shadow_eq_moment"
-        },
         {
           "fqn": "Qatlib.Papers.MonitoredShad23.replica_moment_average_purity"
         },
         {
-          "fqn": "Qatlib.Papers.MonitoredShad23.dual_channel_law"
+          "fqn": "Qatlib.Papers.MonitoredShad23.dual_shadow_eq_moment"
         }
       ],
-      "rank": "B",
+      "rank": "C-",
       "target": "Gives explicit experiment-count resource estimates for the three tasks: ||P||_sh^2 ~ q^{(1+s)N} samples per traceless Pauli (Eq. 32), with total measurements M_tot ~ N q^{(1+s_0)N} that are t-independent (Eq. 35); O(1) to ~ q^{sN} samples for many-body fidelity (Eqs. 46, 49); and O(N) experiments (~ N^2 measurements) in the sharp phase versus ~ N^2/t experiments (~ N^3 measurements) in the fuzzy phase for global charge (Sec. VII), interpreted as a fixed amount of information per measurement."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/prxquantum.5.020304",

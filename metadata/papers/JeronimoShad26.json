@@ -156,23 +156,25 @@
       "aspects": [
         "math",
         "asymptotic",
-        "resource"
+        "resource",
+        "circuit"
       ],
       "id": "c016",
       "kind": "corollary",
       "locator": "Corollary 5.7",
-      "statement": "Corollary 5.7. For every known list of M effects, every ϵ ∈ (0, 1), and δ ∈ (0, 1), there is a\nfinite-outcome shadow-tomography strategy with accuracy ϵ and failure probability δ using at most\n\n                                       O(ϵ−4 log(2M ) log(2M/δ))\n\ncopies. The bound is independent of the Hilbert-space dimension."
+      "statement": "For M effects, 0<ε<1 and 0<δ<1, a finite-outcome strategy with error ε and failure probability δ uses O(ε⁻⁴ log(2M) log(2M/δ)) copies independently of dimension. Its proof repeats the block measurement independently on disjoint groups and averages each decoded coordinate."
     },
     {
       "aspects": [
         "math",
         "asymptotic",
-        "resource"
+        "resource",
+        "circuit"
       ],
       "id": "c017",
       "kind": "theorem",
       "locator": "Theorem 5.8",
-      "statement": "Theorem 5.8. For every finite-dimensional H, every set of observables 0 ⪯ E1 , . . . , EM ⪯ I, and\nevery 0 < ε ≤ 1, 0 < δ < 1, there is a finite-outcome collective POVM and decoder with\n                                           \u0014                        \u0015\n                                 sup Pρ max |θbj − θj (ρ)| > ε ≤ δ\n                                ρ∈D(H)     1≤j≤M\n\n\nusing                                          \u0010                     \u0011\n                                   T = O ε−2 log(M ) log(M/δ)                                     (33)\ncopies. The implied constant is independent of dim H."
+      "statement": "For every finite-dimensional H, M effects on H, 0<ε≤1 and 0<δ<1, a collective finite-outcome POVM and decoder achieve sup_ρ Pr[max_j |θ̂_j−Tr(E_jρ)|>ε]≤δ with T=O(ε⁻² log(M) log(M/δ)) copies, with implied constant independent of dim H. The construction uses geometric precision refinement."
     },
     {
       "aspects": [
@@ -227,21 +229,60 @@
       "kind": "proposition",
       "locator": "Proposition C.2",
       "statement": "Proposition C.2. Fix the same ensemble {(px , ρx )} on the same finite-dimensional input space,\nand give it real scalar labels zx . Let RPGM and Rrec be the mean-square risks when the ordinary\nPGM and the averaged recovery measurement, respectively, report zy on outcome y. Let Ropt be the\ninfimum over all scalar strategies on that input space. Then\n\n                                                   RPGM ≤ Rrec ≤ 2Ropt .                                                             (48)"
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "id": "c024",
+      "kind": "algorithm",
+      "locator": "PDF pp. 5–7, Definition 2.1, Eqs. (2)–(4), Algorithm 1",
+      "statement": "Use r blocks of n fresh copies. At each positive-probability history h use its normalized posterior weights and apply the completed PGM on the next block. The support part sums to the support projector and the posterior-weighted complement completes the POVM. At a null history an arbitrary full POVM is allowed. Keep the complete history for decoding."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "无任何 Lean 渐近声明，记 D。SourceModel 只把 T 作为 EstimationStrategy 的索引参数，failureProb 对固定 T 求值；全树没有从 (d,M,ε,δ) 到 T 的计费函数，也没有 Asymptotics.IsBigO 或 ε/M/δ 的显式上界定理，更没有『界与 d 无关』的量词表达。",
-      "rank": "D",
-      "target": "原文的渐近目标：以 M、ε、δ 为规模变量、dim H 为一致参数，给出样本复杂度上界 T=O(ε^{-2}log M log(M/δ))（Theorem 1.2、Theorem 5.8），中间层包括 Corollary 3.3、Proposition 5.2、Theorem 5.5、Corollary 5.7 以及 Lemma 4.3 的偏差–样本率。计算模型为信息论：允许对 ρ^{⊗T} 的任意集体 POVM 与经典解码器，成本单位是 ρ 的份数；原文明确不主张计算效率，故不涉及时间复杂度的规模函数。"
+      "boundary": "已证新鲜独立块上有界 POVM 统计量的加权 Hoeffding 界。等权、[0,1] 读出、阈值 ε/2 给出推论 5.7 的单坐标尾率。尚缺引理 5.6 的低偏差测量及其份数、整数重复数和总体并界、式 (36)–(37) 的分阶段总量。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/SdpDuality/ConeSeparation/MeasurementStatistics.lean",
+          "fqn": "Qatlib.Concepts.SdpDuality.ConeSeparation.freshPovm_weighted_hoeffding",
+          "note": "取 r 个新块、权重 1/r、读出范围 [0,1]、阈值 ε/2，得到单坐标 2exp(−rε²/2) 尾界。"
+        }
+      ],
+      "rank": "C-",
+      "target": "推论 3.3、定理 5.5、推论 5.7 和定理 5.8 的维数无关副本复杂度，含独立重复与几何精化。全 M≥1 的表述须保留式 (37) 的非零对数因子。"
     },
     "circuit": {
-      "boundary": "无任何过程语义定理，记 D。Lean 仅有定义级建模（pgmJoint、IsPosteriorPGMLaw、IsRecoveryEffectFamily/recoverKernel、EstimationStrategy），没有断言联合律归一性、后验递推与 Eq.(2)(3) 的一致性、t 的均匀混合律或后缀副本的丢弃语义，也未建模 Algorithm 3 的块效应与阶段调度。过程本身已在原文精确定义，故该维是适用目标已确认、证明尚未开始，而非整维不适用。",
-      "rank": "D",
-      "target": "原文可评的线路维对象是寄存器级测量过程及其语义，而非门级编译：Algorithm 1 把 T=rn 份新鲜副本划成 r 个各 n 份的块，第 s 轮用给定历史的后验系综的完成 PGM 测 B_s 并记录完整历史；Algorithm 2 取 t∼Unif{0,…,N−1}，用 t 份前缀执行恢复测量、其余 N−t 份丢弃并输出标签；Algorithm 3 在第 s 阶段以块效应 F_{j,s} 调用 Corollary 5.7。语义目标是这些过程在给定输入上的输出律与失败事件。"
+      "boundary": "已证加权正矩阵的 PGM 支撑部分为正且求和为支撑投影，并已证不同新鲜寄存器上固定 POVM 的联合记录乘积律，后者用于推论 5.7。仍缺历史归一、核补空间填充、恢复测量的随机前缀与丢弃、几何精化调度。独立块乘积律不能替代自适应后验。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/SemidirectHSP/Measurement/PgmSpectrum.lean",
+          "fqn": "Qatlib.Concepts.SemidirectHSP.PgmSpectrum.sum_pgmEffect_eq_supportProj",
+          "note": "加权块状态之和为 S 时的支撑部分完备性。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SemidirectHSP/Measurement/PgmSpectrum.lean",
+          "fqn": "Qatlib.Concepts.SemidirectHSP.PgmSpectrum.pgmEffect_posSemidef",
+          "note": "给定 SpecData S 的支撑部分正性。"
+        },
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/SdpDuality/ConeSeparation/MeasurementStatistics.lean",
+          "fqn": "Qatlib.Concepts.SdpDuality.ConeSeparation.freshPovm_record_mass",
+          "note": "预先固定每个块的测量，在乘积态上因子化。"
+        }
+      ],
+      "rank": "C",
+      "target": "算法 1–3 的新鲜块、后验 PGM、恢复测量和几何精化，及推论 5.7 的独立分组测量过程及输出分布。"
     },
     "math": {
-      "boundary": "已形式化 Proposition 2.3（最优标量策略与 Sylvester 方程）、Lemma A.1/A.2 及其推论、Lemma B.1 的支撑/迹距离变分/保真度/信道收缩、Lemma 5.1 的有限对手 minimax 与统一响应、Lemma 5.3 的单副本效果期望、张量幂迹距离与集体测量事件稳定性，以及 Theorem 5.4 的有限迹距离网迁移。尚缺 Proposition 5.2 的具体测量构造、顺序 PGM 的尾界、恢复测量的偏差界与几何精化，Theorem 1.2/5.5/5.8 的端到端样本界未闭合；库中模型把维数固定为 Fin d，未表达『界与 d 无关』。",
+      "boundary": "已证有限对手 minimax、固定 T 的集体事件稳定性和给定有限迹距离网的失败概率迁移，以及若干矩界。网迁移对任意有限 d 成立。尚缺顺序后验 PGM 尾界、恢复测量偏差、统一测量构造与几何精化，未得维数无关的总样本上界。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.JeronimoShad26.MainResults.Proposition23.proposition_2_3"
@@ -290,16 +331,37 @@
       "target": "原文的数学目标：对任意有限维 H、任意 M 个效果 0⪯E_j⪯I、0<ε≤1、0<δ<1，构造 T 副本集体 POVM {N_z} 与解码器 g:Z→[0,1]^M，使 sup_ρ P_ρ[max_j |g_j(Z)−Tr(E_jρ)|>ε]≤δ，且 T=O(ε^{-2}log M log(M/δ)) 与 dim H 无关（Theorem 1.2 = Theorem 5.8）。支撑链为 Definition 1.1 的策略语义、Definition 2.1 的完成 PGM、Theorem 2.4 的二倍因子、Theorem 3.1/3.2 与 Corollary 3.3 的后验 PGM 尾界、Lemma 4.1/4.3 与 Corollary 4.4 的恢复测量偏差、Lemma 5.1 的有限维 minimax、Proposition 5.2 与 Lemma 5.3/Theorem 5.4 的 net 提升、Lemma 5.6 与 Corollary 5.7/Theorem 5.8 的重复与几何精化，以及附录 A/B/C 的辅助估计。"
     },
     "resource": {
-      "boundary": "无任何计数型定理，记 D。SourceModel 的 Povm 与 EstimationStrategy 都不带费用字段，tensorPower 与 failureProb 只解释固定的 T；没有 T 关于 (ε,M,δ) 的上界，也没有『与 d 无关』的计数陈述，原文计量单位与库内对象之间尚无表示桥。",
+      "boundary": "已有带任意块数的乘积测量概率和集中界，尚未计数实现引理 5.6 偏差所需的副本、独立重复消耗的总副本或几何精化的实际块账。",
+      "covered_by": [],
       "rank": "D",
-      "target": "原文的计费口径为 ρ 的新鲜副本数（集体测量，成功概率 ≥1−δ、误差 ε；无物理量子位、门数、T-count、通信或工作空间主张）：Algorithm 1 取 r=⌈log₂(M/δ)⌉、n=⌈18r²/ε²⌉、T=rn；Proposition 5.2 的 T≤C L_β³/ε²；Lemma 5.6 的 N=⌈C log(2M)/ε²⌉；Corollary 5.7 的 O(ε^{-4}log(2M)log(2M/δ))；Theorem 5.8 总计 T=O(ε^{-2}log M log(M/δ))；Algorithm 2 只用前 t≤N−1 份并丢弃其余副本。"
+      "target": "推论 3.3 的 rn 份、算法 2 的随机前缀与丢弃、推论 5.7 的重复份数，以及算法 3 的每阶段 k_s q_s 和式 (36)–(37) 总副本数。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "With ordinary logs, ε<1/2 and δ<1/2, zero copies cannot distinguish two states with expectation values 0 and 1 for one projector. The two disjoint success intervals cannot each have probability greater than 1/2 under the same output law. Keep the factors in (37) or state a lower cutoff convention for logarithms.",
+        "status": "documented"
+      },
+      "claims": [
+        "c001",
+        "c017"
+      ],
+      "classification": "boundary",
+      "id": "e001",
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2608.06345v3"
+        ],
+        "locator": "PDF p. 2, Theorem 1.2. pp. 27–30, Theorem 5.8, (33), (36)–(37)."
+      },
+      "summary": "For M=1 the literal product log(M) log(M/δ) vanishes. The proof gives a nonzero bound with log(2M), including the singleton case."
+    }
+  ],
   "id": "JeronimoShad26",
   "relations": [],
   "source": {
@@ -473,6 +535,34 @@
         "c012"
       ],
       "fqn": "Qatlib.Papers.JeronimoShad26.MainResults.TraceNet.tensorPower_traceDist_le"
+    },
+    {
+      "claims": [
+        "c024"
+      ],
+      "fqn": "Qatlib.Concepts.SemidirectHSP.PgmSpectrum.pgmEffect_posSemidef",
+      "note": "Positive weighted state matrices give positive support-part effects in the spectral representation."
+    },
+    {
+      "claims": [
+        "c024"
+      ],
+      "fqn": "Qatlib.Concepts.SemidirectHSP.PgmSpectrum.sum_pgmEffect_eq_supportProj",
+      "note": "For weighted block states with sum S, the support-part effects sum to the support projector. The posterior-dependent complement remains to be implemented."
+    },
+    {
+      "claims": [
+        "c016"
+      ],
+      "fqn": "Qatlib.Concepts.SdpDuality.ConeSeparation.freshPovm_record_mass",
+      "note": "Product states of independent blocks and a fixed POVM per block yield the joint record factorization used in Corollary 5.7."
+    },
+    {
+      "claims": [
+        "c016"
+      ],
+      "fqn": "Qatlib.Concepts.SdpDuality.ConeSeparation.freshPovm_weighted_hoeffding",
+      "note": "For r independent block readouts use weights 1/r, range [0,1] and threshold ε/2 to obtain the per-coordinate tail. The recovery POVM is still needed."
     }
   ],
   "title": "Dimension-Free Polylogarithmic Quantum Shadow Tomography",

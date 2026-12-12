@@ -51,12 +51,32 @@
       "target": "Theorem 1's three sample-complexity regimes in eta and epsilon, split at eta = 1/s* and at eta = sqrt(epsilon) with s* = sqrt(B)/epsilon + 1/epsilon^2: O(s*), O((B eta + 1)/epsilon^2), and O(B eta/epsilon^2 + eta/epsilon^(5/2)), plus the O(log M) amplification for M observables."
     },
     "circuit": {
-      "boundary": "No POVM realization, measurement circuit or gate-level construction is formalized; the formalized lemmas are purely combinatorial statements about permutation averages.",
-      "rank": "D",
-      "target": "Realization of the standard symmetric joint measurement as an algorithmic subroutine: discretizing the continuous POVM with t-designs, compiling the finite POVM into a projective measurement, and the purification, measurement and averaging steps of the compound procedure."
+      "boundary": "n=2 时 Πsym=(I+SWAP)/2。已有投影的成功及失败分支振幅，另有归一量子态上的两副本布尔 POVM 与接受概率。只实现合并后的成功或失败读出。未给任意 n、输出 ψ 的细分测量、离散设计实现和全协议。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/StateHSP24/MainResults/SourceSwapTest.lean",
+          "fqn": "Qatlib.Papers.StateHSP24.MainResults.proposition3_swapTest_projective",
+          "note": "证明两正交投影及辅助位 0 的分支作用。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/StateHSP24/MainResults/SourceSwapTest.lean",
+          "fqn": "Qatlib.Papers.StateHSP24.MainResults.swapTestState_reject_amplitude",
+          "note": "辅助位 1 对应反对称投影。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/StateTesting26/MainResults/Protocols/SwapTester.lean",
+          "fqn": "Qatlib.Papers.StateTesting26.MainResults.Protocols.swapScheme_acceptProb",
+          "note": "两副本布尔测量在归一态上的成功律，不输出 ψ。"
+        }
+      ],
+      "rank": "C",
+      "target": "在联合测量中识别失败分支，以两副本检测估计 η，组织净化、测量和平均。"
     },
     "math": {
-      "boundary": "Only the acceptance (success-probability) law is formalized, in an abstract finite-spectrum projector/weight model; the estimator itself, its conditional mean and variance, the closeness of the partial trace M1 to the principal eigenstate, and the multinomial/geometric distributional approximation are not formalized.",
+      "boundary": "归一化有限谱下，置换平均的迹满足 n 副本成功率至少 (1−η)^(n−1)。两副本对称测试给出成功率 (1+Tr ρ²)/2，结合对角态可手算反驳式 (6) 的下界。尚缺从一般输入到谱模型、成功时的估计量及其一阶和二阶矩。",
       "covered_by": [
         {
           "coverage": "restricted",
@@ -93,22 +113,61 @@
           "file": "Qatlib/Papers/PrincipalShad24/SymAccept.lean",
           "fqn": "Qatlib.Papers.PrincipalShad24.SymAccept.single_word_weight",
           "note": "Weight of a single-deviation word equals p(a)^n * p(b), the combinatorial core of the acceptance law."
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/StateTesting26/MainResults/Protocols/SwapTester.lean",
+          "fqn": "Qatlib.Papers.StateTesting26.MainResults.Protocols.swapScheme_acceptProb",
+          "note": "两副本布尔 POVM 的成功律，用于核对式 (6)，未证明原印刷下界。"
         }
       ],
       "rank": "C+",
-      "target": "Theorem 2's representation-theoretic analysis of the standard symmetric joint measurement: the success probability is at least (1-eta)^(n-1), and conditioned on success the estimator ((d+n)Psi - I)/n has mean Tr(O phi) + eta Tr(O(sigma - phi))/(n(1-eta)) + O(eta^2/n) and variance Tr(O^2)/n^2 + O(eta^2 + 1/n)."
+      "target": "标准对称联合测量的成功率、条件估计量均值和方差，以及两副本失败率。"
     },
     "resource": {
-      "boundary": "Copy counts, their optimization and the strategy comparisons are not formalized; only per-measurement success probability bounds exist.",
-      "rank": "D",
-      "target": "Copy (sample) complexity of the protocol: the choice of the k, n, b parameters minimizing the expected number of samples (Theorem 9), the trial cost of estimating eta from 2-copy failure statistics (Theorem 10), and the comparison with single-copy-plus-purification and no-averaging strategies (Theorems 11-12)."
+      "boundary": "给定正成功率 p 的独立同分布重试，两分支各耗 n≥1 个副本时，已证期望 n+n(1−p)/p=n/p 且几乎必停。这直接覆盖无净化、收集一个成功块的计费子问题。两副本 p 有明确的测量律。尚缺把实际测量接成独立历史、随机净化耗用、b 次累加、Thm 10 的 r 次失败截断及策略比较。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/FairRandomBits/GeometricRetry.lean",
+          "fqn": "Qatlib.Concepts.FairRandomBits.GeometricRetry.branch_cost_geometric_retry_expected_paid_cost",
+          "note": "独立、正成功率、两分支各 n 个副本，代入得到单个成功块的期望成本。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/StateTesting26/MainResults/Protocols/SwapTester.lean",
+          "fqn": "Qatlib.Papers.StateTesting26.MainResults.Protocols.swapScheme_acceptProb",
+          "note": "两副本检测的 p=(1+Tr ρ²)/2。"
+        }
+      ],
+      "rank": "C",
+      "target": "按原始副本计净化、成功前重试及 b 次平均的期望代价，区分估计失败率的高概率试验数。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "For ρ = diag(3/4, 1/4) the deviation is η = 1/4. The two-copy symmetric projector is (I + SWAP)/2, so the failure probability is (1 − Tr(ρ²))/2 = 3/16 < η. For orthogonal supports the correct expression is η − η²(1 + Tr(σ²))/2. The order Θ(η) survives.",
+        "status": "documented"
+      },
+      "claims": [
+        "c004"
+      ],
+      "classification": "counterexample",
+      "id": "e001",
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2405.13939v1"
+        ],
+        "locator": "arXiv:2405.13939v1, Definition 5 (p. 6) and Eq. (6) (p. 10)."
+      },
+      "summary": "For two copies the failure probability can be strictly smaller than η, contradicting the lower bound in (6)."
+    }
+  ],
   "id": "PrincipalShad24",
   "relations": [
     {

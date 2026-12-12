@@ -12,7 +12,8 @@
     {
       "aspects": [
         "math",
-        "resource"
+        "resource",
+        "asymptotic"
       ],
       "id": "c001",
       "kind": "corollary",
@@ -63,7 +64,8 @@
     {
       "aspects": [
         "asymptotic",
-        "resource"
+        "resource",
+        "math"
       ],
       "id": "c006",
       "kind": "theorem",
@@ -96,7 +98,8 @@
       "aspects": [
         "math",
         "asymptotic",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c009",
       "kind": "theorem",
@@ -301,112 +304,142 @@
       "kind": "lemma",
       "locator": "Lemma F.4 (Covering-net witness for diamond separation)",
       "statement": "Lemma F.4. Suppose 0 < η < 1, U, V ∈ U(d), ∥U − V∥⋄ > η, and C = {|ψa ⟩}a is a pure-state 1/40-covering\nnet on Cd with |C| = exp(O(d)). Then there exist two pure states ψin , ψout ∈ C such that\n2\ntr ψout U ψin U † − tr ψout V ψin V † > η.\n5"
+    },
+    {
+      "aspects": [
+        "math",
+        "asymptotic",
+        "circuit",
+        "resource"
+      ],
+      "id": "c032",
+      "kind": "bound",
+      "locator": "§3.3, PDF p. 10, direct sampling and displayed K_AE after Corollary 3.3",
+      "statement": "Combining direct forward sampling of the projective test on U|0⟩ with the CSEU protocol gives O(min{d^(3/2)/ε,1/ε²}) forward queries for inverse-free amplitude estimation."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "无任何渐近定理。`SourceModel` 只定义 `IsBigO`、`IsBigOmega`、`IsSoftBigO`、`IsSoftBigOmega` 以及 `theorem23Bound`、`theorem24Bound`、`theorem31TimeBound`、`theorem32QueryBound`、`propD1QueryBound` 这些数值剖面，未证明存在协议达到它们，也未证明任何下界。`theorem31TimeBound` 还返回 `d/ε`、`d^{7/4}/√ε`、`d/ε^{3/2}`，缺少原文 T_tot 的 `1/‖H‖∞` 因子，只编码归一化 `‖H‖∞=1` 的情形；`propD1QueryBound` 对应查询数 K_Ham，本身不含该因子，不能与 T_tot 混用。§3.3 的 7/(4ε²) 样本界只属 direct-sampling 基线，不构成本文任何 CSEU/Hamiltonian/PTM/层析/QNC0 剖面，故不据此升级本维。",
-      "rank": "D",
-      "target": "按 d、ε、B（以及 n=log₂d、P、‖H‖∞）核定查询复杂度、总演化时间、存储与经典预测时间的渐近上下界：Theorem 2.3 的 O(min{d/ε²+√(dB)/ε, d^{3/2}/ε})；Theorem 2.4 的 Ω(min{d/ε², d^{3/2}/ε}) 且对 U、U†、cU、cU† 的强访问成立；Theorem 4.2 两段 K；Theorem 3.1 分段 T_tot（Õ(d/(‖H‖∞ε))、Õ(d^{7/4}/(‖H‖∞√ε))、Õ(d/(‖H‖∞ε^{3/2}))）；Theorem 3.2 分段 K_PTM；Proposition 3.4 的 O(d)·K(d,ε)；Corollary 3.3 的 O(d^{3/2}ε^{-1})；Corollary 3.5 的分段 K_QNC0。"
-    },
-    "circuit": {
-      "boundary": "无线路构造或语义证明。`SourceModel.CSEUProtocol` 只是含 `access : AccessModel`、`queryCount : ℕ`、`storageSize : ℕ`、`predictTime : ℕ`、`shadow : Ω → Op d → String`、`predict : String → Op d → Op d → ℝ` 的记录；没有探针态、协变 POVM、寄存器或 `Run` 语义，`AccessModel.parallel|coherentFull` 未被任何定理约束。Schur-Weyl 分解（Eq. (5)）与 Construction B.6 的 sine-power 探针族未形式化；Public 只有 qubit 24 元 2-design（`QubitTwoDesignMoments`）、Haar 测度/扭称的抽象结构，以及 `GroupReps08` 的 Schur 变换矩阵元估计，不能承载 Figure 2 的线路。§5 明确把 Schur 变换与 Haar 随机性的 gate complexity 留作 open，原文本身没有端到端门级编译定理。",
-      "rank": "D",
-      "target": "验证 §4.1.1/Figure 2 的并行非自适应 oracle 线路语义：s 个 qudit 探针 `|Ψ_q⟩ = ⊕_{λ∈Y} √(q_λ/d_λ) |I_{H_λ}⟩⟩ ⊗ |η_λ⟩`、`U^{⊗s}` 的 s 次并行调用、协变 POVM `M = {|Ψ_Û⟩⟨Ψ_Û| dÛ}`、输出 Û 作为经典影子；以及 Theorem 3.1 的 `e^{-iHt}` 演化查询与短时插值线路、Proposition 3.4 的 CSEU→层析归约保持查询架构、Corollary 3.5 的 QNC0 光锥与 sewing 后处理。"
-    },
-    "math": {
-      "boundary": "核心数学目标只有接口定义，没有定理证明。Public 的 `Qatlib/Papers/ShadowChannel26/MainResults/SourceModel.lean` 把 `Op`、`IsUnitary`、`IsDensity`、`purity`、`tracelessPartMat`、`Obs`、`CSEUProtocol`、`SolvesCSEU`、`SolvesCSEURestricted`、`HamLearnProtocol`、`PTMLearnProtocol`、`ChannelTomographyProtocol`、`AmpEstProtocol` 及分段界写成 `def`/`structure`，没有声明级 `theorem`/`lemma`。Theorem 2.3/2.4/4.2、Lemmas 4.4–4.7 与附录 B–G 的证明均未形式化。已计入 C- 的只是 §3.3 direct-sampling 基线、Haar 扭称结构与若干局部恒等式：`inverseFreeAESamplingBound` 证明有限维酉/正交投影/锚、0<ε<1 下 `⌈3/(4ε²)⌉₊` 次独立 Born 采样的经验频率以 ≥2/3 概率落在 ε 内；`inverseFreeAESamplingBound_query_count` 给出样本数 ≤7/(4ε²)；`clause4_conj3` 证明 Haar 扭称的 CPTP、幂等、共轭不变与投影公式。三者都不证明 Corollary 3.3 的 O(d^{3/2}ε^{-1}) Heisenberg 支，也不证明 Lemma 4.4 的 p_q 闭式或协变 POVM 结果平均，故核心目标仍待闭合。Dev 侧（`Qatlib.Papers.ShadowChannel26.MainResults` 与 `Qatlib.Concepts.MonteCarloMean.FinDistBounds.OneShotChebyshev`）补了 §3.2 的 PTM 期望值恒等式、§3.3 的无求逆振幅迹形式与 L 次顺序重复的查询计数、§4.1.2 的无迹分解迹恒等式，以及由方差 ε²/3 到 2/3 成功质量的单次 Chebyshev 包装；这些都是局部恒等式与单步计数，不改变本维 C- 判定。",
+      "boundary": "直接抽样在任意有限维、0<ε<1 下有 n=⌈3/(4ε²)⌉≤7/(4ε²) 的成功保证，每份用一次前向 U。这给出组合上界的 ε⁻² 分支。未证另一分支、统一选择、CSEU 主界或 Hamiltonian 总演化时间。",
       "covered_by": [
         {
           "coverage": "restricted",
           "file": "Qatlib/Concepts/AmplitudeCore/InvFreeSampling/InverseFreeAESamplingBoundOpti.lean",
           "fqn": "Qatlib.Concepts.AmplitudeCore.InvFreeSampling.inverseFreeAESamplingBound",
-          "note": "完整类型为 `InverseFreeAESamplingBound : Prop`：有限维正交投影 P、0<ε<1、酉 U 下，`invFreeSampleCount ε` 次独立 Born 采样的经验频率以 ≥2/3 概率落在 ε 内。只覆盖 §3.3 的 direct-sampling 基线（O(ε^{-2}) 支），不覆盖 Corollary 3.3 的 Heisenberg 支或组合 min。"
+          "note": "用给定样本数证明 2/3 成功。"
         },
         {
           "coverage": "restricted",
           "file": "Qatlib/Concepts/AmplitudeCore/InvFreeSampling/InverseFreeAESamplingBoundOpti.lean",
           "fqn": "Qatlib.Concepts.AmplitudeCore.InvFreeSampling.inverseFreeAESamplingBound_query_count",
-          "note": "`∀ ε, 0<ε → ε≤1 → (invFreeSampleCount ε : ℝ) ≤ 7/(4ε²)`，是单轮 Born 采样的样本计数，不是 L 次重复程序的联合 law 或 `QueryCount` 合计数。"
+          "note": "样本数的显式全精度上界。"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Concepts/ChannelTheory/TwirlChannel.lean",
-          "fqn": "Qatlib.Concepts.ChannelTheory.TwirlChannel.clause4_conj3",
-          "note": "证明 Haar 扭称的 CPTP、幂等、共轭不变与投影公式；只给 p=1 的结构性扭称结果，不证明 `HaarTwirl H ρ = (tr ρ / D) • 1`、p_q<1 的退极化律或协变测量结果平均。"
+          "file": "Qatlib/Concepts/AmplitudeCore/InvFreeSampling/InvFreeAESemantics.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.InvFreeSampling.invFreeRoundCircuit_queryCount",
+          "note": "单轮一次前向查询。"
+        }
+      ],
+      "rank": "C",
+      "target": "证明 Theorem 2.3 的 O(min{d/ε²+√(dB)/ε, d^(3/2)/ε}) 和 Theorem 2.4 强访问 Ω(min{d/ε², d^(3/2)/ε})、Theorem 4.2 对 P 的细化、Hamiltonian、PTM、层析、QNC⁰ 的分段费用和 K_AE=O(min{d^(3/2)/ε, ε⁻²})。"
+    },
+    "circuit": {
+      "boundary": "在直接抽样分支，单轮查询词把基态映到 U|0⟩，投影分支的期望等于目标迹。未实现 s 个探针、并行 U、协变 POVM、完整的数据获取或层析归约。顺序拼接不提供张量并行。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/AmplitudeCore/InvFreeSampling/InvFreeAESemantics.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.InvFreeSampling.invFreeRoundCircuit_run",
+          "note": "前向查询作用于基态。"
         },
         {
-          "coverage": "partial_support",
-          "file": "Qatlib/Concepts/MonteCarloMean/FinDistBounds/OneShotChebyshev.lean",
-          "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.probEvent_single_abs_le_of_variance",
-          "note": "Problem 2.1 eq. (1) 的方差 ε²/3 到 2/3 成功质量的单次 Chebyshev 一步。"
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/AmplitudeCore/InvFreeSampling/InvFreeAESemantics.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.InvFreeSampling.invFree_expect_amplitude",
+          "note": "按投影 Born 律读出期望。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/ShadowChannel26/MainResults/InverseFreeSemantics.lean",
           "fqn": "Qatlib.Papers.ShadowChannel26.MainResults.invFreeAmplitude_eq_zeroProjector_trace",
-          "note": "把 Born 分支质量语义与原文 a(U)=tr[ΠU|0⟩⟨0|U†] 对齐（仅锚 |0⟩，无概率内容）。"
+          "note": "锚点为零的原文振幅。"
+        }
+      ],
+      "rank": "C",
+      "target": "核对无求逆抽样的前向制态与投影读出，以及 CSEU 并行制备、U 张量幂、协变测量和应用线路。"
+    },
+    "math": {
+      "boundary": "已证投影振幅的迹式、在 0<ε<1 下直接抽样达到 ε 误差与至少 2/3 成功、非恒等输出 Pauli 的 PTM 迹恒等式及无迹分解。尚缺协变快照分布、主估计量的方差、强访问下界和各应用的完整归约。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Concepts/AmplitudeCore/InvFreeSampling/InverseFreeAESamplingBoundOpti.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.InvFreeSampling.inverseFreeAESamplingBound",
+          "note": "独立 Born 样本的经验频率，0<ε<1。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/ShadowChannel26/MainResults/InverseFreeSemantics.lean",
-          "fqn": "Qatlib.Papers.ShadowChannel26.MainResults.invFreeAmplitude_eq_re_inner",
-          "note": "把 `invFreeAmplitude P 0 U` 写成内积实部；只是振幅语义的局部恒等式，不含估计量或查询界。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/ShadowChannel26/MainResults/InverseFreeSemantics.lean",
-          "fqn": "Qatlib.Papers.ShadowChannel26.MainResults.zeroProjector_eq_outerProduct",
-          "note": "`zeroProjector d = |0⟩⟨0|` 的定义对齐，无协议或误差内容。"
+          "fqn": "Qatlib.Papers.ShadowChannel26.MainResults.invFreeAmplitude_eq_zeroProjector_trace",
+          "note": "将基态锚点的投影分支质量化为原文迹式。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/ShadowChannel26/MainResults/PTMPrediction.lean",
           "fqn": "Qatlib.Papers.ShadowChannel26.MainResults.ptmEntry_eq_mixed_state_prediction",
-          "note": "§3.2 的期望值恒等式（p≠1 时 σ_p 无迹），不含 Theorem 3.2 的估计与查询界。"
+          "note": "仅 PTM 等式，输入的密度条件另核。"
         },
         {
           "coverage": "partial_support",
           "file": "Qatlib/Papers/ShadowChannel26/MainResults/TracelessReduction.lean",
           "fqn": "Qatlib.Papers.ShadowChannel26.MainResults.trace_conj_traceless_decomp",
-          "note": "§4.1.2 的无迹分解迹恒等式（估计器第一步），不含 Lemma 4.6/4.7 的方差界。"
+          "note": "提取无迹项与标量项。"
         },
         {
           "coverage": "partial_support",
-          "file": "Qatlib/Papers/ShadowChannel26/MainResults/PTMPrediction.lean",
-          "fqn": "Qatlib.Papers.ShadowChannel26.MainResults.trace_pauliWordOp_eq_zero",
-          "note": "非恒等 Pauli 字无迹，是 PTM 恒等式的局部代数输入。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/ShadowChannel26/MainResults/TracelessReduction.lean",
-          "fqn": "Qatlib.Papers.ShadowChannel26.MainResults.tracelessPartMat_trace_eq_zero",
-          "note": "无迹部分的迹为零，是无迹分解的局部代数输入。"
-        },
-        {
-          "coverage": "partial_support",
-          "file": "Qatlib/Papers/ShadowChannel26/MainResults/InverseFreeSemantics.lean",
-          "fqn": "Qatlib.Papers.ShadowChannel26.MainResults.queryCount_replicate_round",
-          "note": "L 次顺序重复轮次的查询计数为 L；不含并行 U^{⊗s} 架构与样本预算合成。"
-        },
-        {
-          "coverage": "equivalent",
-          "file": "Qatlib/Papers/ShadowChannel26/MainResults/PureTraceDistance.lean",
-          "fqn": "Qatlib.Papers.ShadowChannel26.MainResults.pure_trace_distance_attained",
-          "note": "固定 arXiv v2 Lemma A.6：两个不等纯态的差矩阵有正本征向量，并以该秩一投影达到半迹范数。"
+          "file": "Qatlib/Concepts/MonteCarloMean/FinDistBounds/OneShotChebyshev.lean",
+          "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.probEvent_single_abs_le_of_variance",
+          "note": "需要另证无偏和方差≤ε²/3。"
         }
       ],
-      "rank": "C-",
-      "target": "按固定 v2 原文核定 CSEU（Problem 2.1）在全部 d 维酉 U、全部量子态 ρ 与 O∈Obs(B)（O=O†、‖O‖∞=1、tr(O₀²)≤B）上的加性误差 ε 与成功率 ≥2/3 保证，以及 Theorem 2.3 上界协议、Theorem 2.4 在 U、U†、cU、cU† 访问下的下界、Theorem 4.2 的 R_{P,B} 精化、Lemmas 4.4–4.7 的估计量与方差界，以及 §3 各应用（Hamiltonian、PTM、振幅估计、层析、QNC0）的正确性陈述。"
+      "rank": "C",
+      "target": "证明酉信道影子估计的误差、成功概率、上下界及 PTM、振幅、Hamiltonian、层析和 QNC⁰ 应用。"
     },
     "resource": {
-      "boundary": "无资源计数定理。`SourceModel` 的 `queryCount`、`storageSize`、`predictTime` 只是协议记录字段，没有从线路、重复策略或采样程序导出其值；Fact 4.3 的 K=sL、§4.1.2 的 L=O(d)、O(Ld²) 存储与 O(L²poly(d)) 预测时间均未证明。唯一相关的计数证据是 `inverseFreeAESamplingBound_query_count`（样本数 ≤7/(4ε²)）与 `queryCount_replicate_round`（L 次顺序重复轮次的查询计数为 L）；它们属 §3.3 direct-sampling 基线或单步重复计数，未合成 L 次重复程序的联合 `QueryCount`，也不是本文任何 CSEU/Hamiltonian/PTM/层析/QNC0 协议的预算。",
-      "rank": "D",
-      "target": "按原文计费单位核定：Theorem 2.3 的 K=sL 次并行 U 查询、O(poly(d)) 个复数存储、O(poly(d)) 经典预测时间；Theorem 4.2 的 K 与 L=O(d) 时的 O(Ld²) 存储、O(L²poly(d)) 预测时间；Theorem 3.1/Prop D.1 的 K_Ham 次并行 `e^{-iHt}` 查询（每次演化 O(‖H‖∞^{-1})）与 T_tot；Theorem 3.2 的 K_PTM；Proposition 3.4 的 O(d)K(d,ε)；Corollary 3.3 的 O(d^{3/2}ε^{-1})；Corollary 3.5 的 K_QNC0。"
+      "boundary": "直接抽样已有单轮 QueryCount=1、顺序 L 轮精确 L 次及独立样本的显式预算。顺序词未证明每轮重置或合成独立联合律。尚无 CSEU 的 sL 次并行计费、存储和预测时间证明。",
+      "covered_by": [
+        {
+          "coverage": "restricted",
+          "file": "Qatlib/Papers/ShadowChannel26/MainResults/InverseFreeSemantics.lean",
+          "fqn": "Qatlib.Papers.ShadowChannel26.MainResults.queryCount_replicate_round",
+          "note": "只计顺序调用次数。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/AmplitudeCore/InvFreeSampling/InvFreeAESemantics.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.InvFreeSampling.invFreeRoundCircuit_queryCount",
+          "note": "单轮门词。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/AmplitudeCore/InvFreeSampling/InverseFreeAESamplingBoundOpti.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.InvFreeSampling.inverseFreeAESamplingBound_query_count",
+          "note": "对应精度的样本数上界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/AmplitudeCore/InvFreeSampling/InverseFreeAESamplingBoundOpti.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.InvFreeSampling.inverseFreeAESamplingBound",
+          "note": "独立记录的成功概率。"
+        }
+      ],
+      "rank": "C",
+      "target": "分别核算直接抽样预算、并行 K=sL、重复 RK、O(Ld²) 存储、预测时间和 Hamiltonian 总演化时间。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -423,13 +456,13 @@
   "theorem_bindings": [
     {
       "claims": [
-        "c001"
+        "c032"
       ],
       "fqn": "Qatlib.Concepts.AmplitudeCore.InvFreeSampling.inverseFreeAESamplingBound"
     },
     {
       "claims": [
-        "c001"
+        "c032"
       ],
       "fqn": "Qatlib.Concepts.AmplitudeCore.InvFreeSampling.inverseFreeAESamplingBound_query_count"
     },
@@ -453,7 +486,8 @@
     },
     {
       "claims": [
-        "c001"
+        "c001",
+        "c032"
       ],
       "fqn": "Qatlib.Papers.ShadowChannel26.MainResults.invFreeAmplitude_eq_zeroProjector_trace"
     },
@@ -471,7 +505,7 @@
     },
     {
       "claims": [
-        "c009"
+        "c032"
       ],
       "fqn": "Qatlib.Papers.ShadowChannel26.MainResults.queryCount_replicate_round"
     },
@@ -498,6 +532,24 @@
         "c001"
       ],
       "fqn": "Qatlib.Papers.ShadowChannel26.MainResults.zeroProjector_eq_outerProduct"
+    },
+    {
+      "claims": [
+        "c032"
+      ],
+      "fqn": "Qatlib.Concepts.AmplitudeCore.InvFreeSampling.invFreeRoundCircuit_run"
+    },
+    {
+      "claims": [
+        "c032"
+      ],
+      "fqn": "Qatlib.Concepts.AmplitudeCore.InvFreeSampling.invFree_expect_amplitude"
+    },
+    {
+      "claims": [
+        "c032"
+      ],
+      "fqn": "Qatlib.Concepts.AmplitudeCore.InvFreeSampling.invFreeRoundCircuit_queryCount"
     }
   ],
   "title": "Optimal classical shadow estimation of unitary channels at Heisenberg limit",

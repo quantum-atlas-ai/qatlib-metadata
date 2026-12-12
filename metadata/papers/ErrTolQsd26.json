@@ -30,7 +30,7 @@
         "math"
       ],
       "id": "c003",
-      "locator": "PDF pp. 5–7, §2.2, Eq. (5) and Fig. 2",
+      "locator": "PDF pp. 5–6, §2.2, Eq. (5) and Fig. 1",
       "statement": "Represent CrossQSD's two conditional accuracy tolerances using the actual noisy joint Born law and establish the feasible constraints with the stated denominators."
     },
     {
@@ -38,7 +38,7 @@
         "math"
       ],
       "id": "c004",
-      "locator": "PDF pp. 7–9, §2.3, Eqs. (6)–(8) and Fig. 3",
+      "locator": "PDF pp. 7–9, §2.3, Eqs. (6)–(9) and Fig. 2",
       "statement": "Encode the noiseless reference distribution and noisy joint distribution, their absolute and squared discrepancy objectives, and the fit-constrained success program."
     },
     {
@@ -46,7 +46,7 @@
         "math"
       ],
       "id": "c005",
-      "locator": "PDF pp. 9–10, §2.4, Eqs. (9)–(10) and Fig. 4",
+      "locator": "PDF pp. 9–11, §2.4, Eqs. (9)–(11) and Figs. 3–4",
       "statement": "Represent the hybrid objectives and the trade-off controlled by the reported weight on the selected score."
     },
     {
@@ -56,55 +56,53 @@
         "resource"
       ],
       "id": "c006",
-      "locator": "PDF pp. 10–11, §3, Eqs. (11)–(14)",
-      "statement": "Realize a general POVM through the usual projective outcome dilation and compare the source's enlarged carrier dimensions with the normalized input space."
+      "locator": "PDF p. 11, §3, Eqs. (12)–(14)",
+      "statement": "The standard construction maps an input of dimension D into the tensor product with a k-outcome register using square roots of the effects. It is intended to reproduce the POVM statistics, with total dimension kD. Equation (13) additionally asserts VΠᵢV† = Pᵢ."
     },
     {
       "aspects": [
         "math",
-        "circuit"
+        "circuit",
+        "resource"
       ],
       "id": "c007",
       "locator": "PDF pp. 11–12 and 22, Theorem 2, Eqs. (15)–(18) and (32)–(37)",
-      "statement": "Derive the rank-indexed projective measurement realization for an arbitrary finite POVM using its rank-one factorization. Check the direction of the isometry in the claimed operator relation."
+      "statement": "Theorem 2 uses ℓ = Σᵢ rank(Πᵢ) rank-one outcome projectors to realize the POVM by grouping readout labels. Equations (16) and (34)–(35) assert a forward isometric image of each effect or rank-one summand equal to its corresponding projector sum or projector."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Only numerical sweeps, benchmark plots and a heuristic high-noise limit are present; no asymptotic theorem, convergence rate or finite-sample guarantee is stated. The only formal bound available is the universal success ceiling in the concrete instance.",
-      "covered_by": [
-        {
-          "fqn": "Qatlib.Papers.ErrTolQsd26.MainResults.concrete_upper"
-        }
-      ],
-      "rank": "C-",
-      "target": "Noise-level behaviour of the proposed schemes: success probability and L2 closeness as functions of the depolarizing level lambda, the lambda -> 1 limits (MED tending to the largest prior, UQSD success tending to zero), and runtime scaling with qubit count."
+      "rank": "not_applicable",
+      "reason": "Sections 2–3 compare noise-dependent performance and finite circuit sizes. Appendix B reports measured runtimes for three tasks. Neither the noise limits nor those benchmarks state an asymptotic computational complexity bound."
     },
     "circuit": {
-      "boundary": "The available formal evidence covers the one-way implication from idempotence of a forward image to idempotence of the preimage, together with a concrete obstruction built from two half-identity effects. The full rank-indexed construction, isometry circuit synthesis and gate-level workflow are not formalized.",
+      "boundary": "The standard finite dilation proves compression V†PᵢV = Πᵢ and the pure-input outcome law. Two half-identity effects admit compression and refute the forward identity for general effects. The reduced rank-indexed register, circuit synthesis and accuracy after truncation are not established.",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.ErrTolQsd26.MainResults.idempotent_of_forward_image"
+          "file": "Qatlib/Concepts/ChannelTheory/Naimark/ChannelStructureNaimark.lean",
+          "fqn": "Qatlib.Concepts.ChannelTheory.Naimark.naimark_dilation"
         },
         {
-          "fqn": "Qatlib.Papers.ErrTolQsd26.MainResults.forward_dilation_counterexample"
+          "file": "Qatlib/Concepts/ChannelTheory/Naimark/ChannelStructureNaimark.lean",
+          "fqn": "Qatlib.Concepts.ChannelTheory.Naimark.naimarkV_P_V"
+        },
+        {
+          "file": "Qatlib/Concepts/ChannelTheory/Naimark/ChannelStructureNaimark.lean",
+          "fqn": "Qatlib.Concepts.ChannelTheory.Naimark.naimark_born"
         },
         {
           "fqn": "Qatlib.Papers.ErrTolQsd26.MainResults.half_embedding_compression"
         },
         {
-          "fqn": "Qatlib.Papers.ErrTolQsd26.MainResults.half_effect_rank_and_complete"
+          "fqn": "Qatlib.Papers.ErrTolQsd26.MainResults.forward_dilation_counterexample"
         }
       ],
-      "rank": "B-",
-      "target": "Modified Naimark dilation mapping an arbitrary finite POVM to a rank-indexed PVM through an isometry V with V * Pi * V-dagger = sum_j P_{i,j}, plus the isometry-resynthesis and approximation workflow and the direction of the claimed forward conjugation."
+      "rank": "C",
+      "target": "Implement finite POVM readout via isometry, projective measurement and grouping. Check the forward identities in Eqs. (13), (16) and (34)–(35), and assess the rank-indexed synthesis and truncation procedure."
     },
     "math": {
-      "boundary": "Formalized only for finite label sets and finite dimensions at the level of the augmented-POVM success functional. The vanishing-inconclusive conclusion of Theorem 1 is not valid in general, since a nonzero inconclusive operator can attain the same optimum; the CrossQSD, FitQSD and hybrid SDP formulations are not formalized.",
+      "boundary": "For finite density preparations with nonnegative priors and a chosen label, ordinary and augmented success functionals have identical upper bounds. An optimal inconclusive effect is silent on positive-prior inputs but can be nonzero. The noisy constraints, reference distributions, hybrid optimization and general rank-indexed construction remain open.",
       "covered_by": [
-        {
-          "fqn": "Qatlib.Papers.ErrTolQsd26.MainResults.embed"
-        },
         {
           "fqn": "Qatlib.Papers.ErrTolQsd26.MainResults.same_success_upper_bounds"
         },
@@ -115,28 +113,33 @@
           "fqn": "Qatlib.Papers.ErrTolQsd26.MainResults.optimal_inconclusive_silent"
         },
         {
-          "fqn": "Qatlib.Papers.ErrTolQsd26.MainResults.concrete_upper"
-        }
-      ],
-      "rank": "B",
-      "target": "Optimal-success comparison between MED and MED+ (equal optima under the same states and priors) and the augmented (k+1)-outcome POVM framework, including transfer of success upper bounds to augmented measurements and a concrete optimality instance."
-    },
-    "resource": {
-      "boundary": "Resource statements are empirical tables and runtime benchmarks with no asymptotic or worst-case guarantee; only a small embedding-compression identity and rank bookkeeping are formally available.",
-      "covered_by": [
-        {
-          "fqn": "Qatlib.Papers.ErrTolQsd26.MainResults.half_embedding_compression"
-        },
-        {
-          "fqn": "Qatlib.Papers.ErrTolQsd26.MainResults.half_effect_rank_and_complete"
+          "file": "Qatlib/Papers/ErrTolQsd26/MainResults/Inconclusive.lean",
+          "fqn": "Qatlib.Papers.ErrTolQsd26.MainResults.nonzero_inconclusive_optimum"
         }
       ],
       "rank": "C",
-      "target": "Resource savings of the rank-indexed dilation: ancillary dimension bounded by the total POVM rank instead of k dim H, and the reported reductions in ancilla qubits, single- and two-qubit gates, circuit depth and total POVM rank under truncation."
+      "target": "Compare MED, MED+ and UQSD for common inputs and priors, and formulate the noisy CrossQSD, FitQSD and hybrid objectives and the rank-indexed measurement construction."
+    },
+    "resource": {
+      "boundary": "The standard construction uses an environment of size k for input dimension D. A one-dimensional two-effect example has total rank two and an explicit compression. No general rank-sensitive savings, compiled gate counts, depth or benchmark guarantees follow from these results.",
+      "covered_by": [
+        {
+          "file": "Qatlib/Concepts/ChannelTheory/Naimark/ChannelStructureNaimark.lean",
+          "fqn": "Qatlib.Concepts.ChannelTheory.Naimark.naimark_dilation"
+        },
+        {
+          "fqn": "Qatlib.Papers.ErrTolQsd26.MainResults.half_effect_rank_and_complete"
+        },
+        {
+          "fqn": "Qatlib.Papers.ErrTolQsd26.MainResults.half_embedding_compression"
+        }
+      ],
+      "rank": "C",
+      "target": "Compare the kD-dimensional standard output with a rank-indexed output of dimension ℓ = Σᵢ rank(Πᵢ), and account for ancillary qubits, gate counts, depth and truncation in the reported implementations."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1007/978-3-032-22749-2_22",
@@ -188,6 +191,7 @@
         "status": "confirmed"
       },
       "claims": [
+        "c006",
         "c007"
       ],
       "classification": "counterexample",
@@ -217,11 +221,12 @@
         "evidence_urls": [
           "https://arxiv.org/pdf/2602.10731v1",
           "https://arxiv.org/pdf/2602.10731v1#page=12",
-          "https://arxiv.org/pdf/2602.10731v1#page=22"
+          "https://arxiv.org/pdf/2602.10731v1#page=22",
+          "https://arxiv.org/pdf/2602.10731v1#page=11"
         ],
-        "locator": "PDF pp. 12 and 22, Eq. (16) and Eqs. (34)–(35)"
+        "locator": "PDF pp. 11–12 and 22, Eqs. (13), (16) and (34)–(35)"
       },
-      "summary": "Theorem 2 and Appendix A.3 use forward conjugation from an arbitrary POVM effect to a projection."
+      "summary": "The standard dilation discussion, Theorem 2 and Appendix A.3 assert forward isometric conjugation to projectors for effects that need not be idempotent."
     }
   ],
   "id": "ErrTolQsd26",
@@ -469,9 +474,11 @@
     },
     {
       "claims": [
+        "c006",
         "c007"
       ],
-      "fqn": "Qatlib.Papers.ErrTolQsd26.MainResults.forward_dilation_counterexample"
+      "fqn": "Qatlib.Papers.ErrTolQsd26.MainResults.forward_dilation_counterexample",
+      "note": "The same two-effect counterexample excludes both forward identities in Eqs. (13) and (16)."
     },
     {
       "claims": [],
@@ -523,6 +530,27 @@
       "claims": [],
       "fqn": "Qatlib.Papers.ErrTolQsd26.MainResults.unused_effect_ne_zero",
       "supplemental": "s008"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.ChannelTheory.Naimark.naimark_dilation",
+      "note": "Standard k-outcome tensor-product construction in Eq. (14), with the compression law."
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.ChannelTheory.Naimark.naimarkV_P_V",
+      "note": "Proves the compressed operator identity, without assuming the forward equality in Eq. (13)."
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Concepts.ChannelTheory.Naimark.naimark_born",
+      "note": "Pure-input outcome probabilities of the standard dilation."
     }
   ],
   "title": "Error-Tolerant Quantum State Discrimination: Optimization and Quantum Circuit Synthesis",

@@ -295,55 +295,104 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "现有形式化结果均为精确的有限维等式或不等式，不含 Poly/Õ/o(·)/≲ 等渐近记号，也没有随 n、m、p、η 的显式多项式或指数速率、期望/高概率尾界。渐近维度尚无直接形式化成果。",
-      "rank": "D",
-      "target": "原文渐近目标：Theorem II.1 的 G = Poly(n, ε⁻¹) 与成功率 1−e^{−c₃n^{1/3}}；Theorem II.2 的 G = õ(ε₁√m)（õ 抑制 log m 因子）；Theorem III.1 的 p-范数差 ≲ (p^{3/4}/m^{1/4}+p/√m)(1+p^{3/4}/2^{n/2}) 与谱范数尾界 exp(−c₂n)；Theorem III.2 的预解式矩比较；Theorem IV.1/IV.2 的 1+(m/p) 型误差随 t 的衰减；Prop V.1 的 d = O(1/√ε) 与 O((dm)^{2d}n^d) 运行时间。"
-    },
-    "circuit": {
-      "boundary": "仅有通用接口模型：CircuitArch 的 G、states、prepares 三个字段；CircuitRealization 要求每个门词长度等于 C.G、门允许且酉、states 恰为门词作用在归一化初态上的结果、prepares 恰为这些纯态的密度矩阵。没有实例化的 two-qubit 门库、相位估计或 Trotter/qDRIFT 门词，也没有“线路输出态能量 ≤ (1−ε)λ_min”的定理。",
-      "rank": "D",
-      "target": "原文线路目标：以初态 |0⟩、G 个 two-qubit 门的线路族 Circ(G) 为对象。Theorem II.1 要求存在实例相关低能态 ρ（Tr[ρH_PS] ≤ (1−ε)λ_min）并由 G = Poly(n, ε⁻¹) 的线路制备；Sec. II 说明实现是对最大混态做相位估计（成功概率 Ω(ε^{3/2})，可重复放大），Hamiltonian simulation 以 Poly(m, ε⁻¹) 个门提供受控时间演化；Theorem II.2/Lemma D.1 对任意此类架构给出 inf 能量下界。"
-    },
-    "math": {
-      "boundary": "已形式化的是确定性有限维预解式与谱计数：正虚移位下 ‖R‖ ≤ η⁻¹、预解式差 ‖R_H−R_K‖ ≤ η⁻²‖H−K‖、偶数阶绝对迹矩等于谱和、由单个预解探针的迹矩给出低能特征值数下界。尚未形式化随机 Pauli 系综本身、期望与高概率尾界、Pauli 与 GUE 的矩匹配与 universality、局部态密度集中以及低能态存在性。",
+      "boundary": "共享 Pauli qDRIFT 对有限精度权重总和 W、时间上界 T 和误差 2⁻ˢ 给出 N=max(1,16W²T²2ˢ) 步及每路径 N(6n+1) 门上界。该界仅覆盖模拟子步骤。缺把 ±1/√m 的量化和受控演化误差换成所需精度、合入重复次数及证明短线路下界和经典验证时间。",
       "covered_by": [
         {
           "coverage": "partial_support",
+          "file": "Qatlib/Concepts/RandCompile/ReferenceModel/LocalRationalPauliQDrift.lean",
+          "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.local_pauli_qdrift_computed_finite_precision_budget",
+          "note": "满足系数量化预算的 Pauli 和模拟，误差为参考系统扩展后的平均通道迹范数误差。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/RandCompile/ReferenceModel/LocalRationalPauliQDrift.lean",
+          "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.localPauliQdrift_path_gates",
+          "note": "qDRIFT 每条实际路径的门数，未计估相控制与重复。"
+        }
+      ],
+      "rank": "C-",
+      "target": "ε≥2^(−n/c₁)、m=⌊c₂ n⁵/ε⁴⌋ 时低能制备门数为 Poly(n,1/ε)，m≤ε₁²·2ⁿ 下的小线路阈值 õ(ε₁√m)，另核 d=O(1/√ε) 的经典验证时间 O((dm)^{2d}n^d)。"
+    },
+    "circuit": {
+      "boundary": "有实际 Pauli 串门序列、量化 qDRIFT 平均通道的迹范数误差，以及给定受控 U 的估相寄存器输出。还缺 HPS 张量索引重排、受控支路相位、混态测量与低能事件的衔接。平均通道误差不能直接当作相干受控误差，CircuitRealization 字段也不能提供制备构造。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/RandCompile/ReferenceModel/LocalPauliEvolution.lean",
+          "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.localPauliExactSteps_evolution",
+          "note": "单 Pauli 串有理时间演化，显式保留全局相位。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/RandCompile/ReferenceModel/LocalRationalPauliQDrift.lean",
+          "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.local_pauli_qdrift_computed_finite_precision_budget",
+          "note": "满足系数量化预算的 Pauli 和模拟，误差为参考系统扩展后的平均通道迹范数误差。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpectralReadout/OffGridPhaseReadout.lean",
+          "fqn": "Qatlib.Concepts.SpectralReadout.OffGridPhaseReadout.counted_offgrid_qpe_clean_flag",
+          "note": "给定受控演化时单次估相的线路语义及计数。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpectralReadout/OffGridPhaseReadout.lean",
+          "fqn": "Qatlib.Concepts.SpectralReadout.OffGridPhaseReadout.offgrid_qpe_eigen_and_spectral_law",
+          "note": "估相核在各本征态及其叠加上的输出概率，未导出混态低能事件。"
+        }
+      ],
+      "rank": "C",
+      "target": "在最大混态上估相，按能量读出并放大，验证两比特门架构上的可达态约束。"
+    },
+    "math": {
+      "boundary": "HPS、Draw、drawProb 和 ensembleExpectation 定义了有限随机系综。已证确定性 Hermitian 预解式范数与差界、偶次迹矩谱和，以及单个探针给出的低能特征值个数下界。未证该系综与 GUE 的矩比较、浓缩、低能质量 Ω(ε^{3/2})、随机实例高概率结论及遍历全部短线路的能量界。",
+      "covered_by": [
+        {
           "file": "Qatlib/Papers/SparseRndHam23/MainResults/ResolventSpectralMass.lean",
           "fqn": "Qatlib.Papers.SparseRndHam23.MainResults.resolvent_opNorm_le"
         },
         {
-          "coverage": "partial_support",
           "file": "Qatlib/Papers/SparseRndHam23/MainResults/ResolventSpectralMass.lean",
           "fqn": "Qatlib.Papers.SparseRndHam23.MainResults.resolvent_sub_opNorm_le"
         },
         {
-          "coverage": "partial_support",
           "file": "Qatlib/Papers/SparseRndHam23/MainResults/ResolventSpectralMass.lean",
           "fqn": "Qatlib.Papers.SparseRndHam23.MainResults.traceAbsPow_even"
         },
         {
-          "coverage": "partial_support",
           "file": "Qatlib/Papers/SparseRndHam23/MainResults/ResolventSpectralMass.lean",
           "fqn": "Qatlib.Papers.SparseRndHam23.MainResults.traceAbsPow_resolvent_even"
         },
         {
-          "coverage": "partial_support",
           "file": "Qatlib/Papers/SparseRndHam23/MainResults/ResolventSpectralMass.lean",
           "fqn": "Qatlib.Papers.SparseRndHam23.MainResults.spectral_count_ge_resolvent_moment"
         }
       ],
       "rank": "C",
-      "target": "原文数学目标：定义随机 Pauli 串系综 H_PS = m^{-1/2} Σ_j r_j σ_j（Eq. (2)：σ_j 独立均匀取自 {I,X,Y,Z}^{⊗n}，r_j 为随机符号，m 为 n 的多项式），并证明 Theorem II.1（m = ⌊c₂n⁵/ε⁴⌋、成功概率 ≥ 1−e^{−c₃n^{1/3}}、低能态 ρ 满足 Tr[ρH_PS] ≤ (1−ε)λ_min）、Theorem II.2/Lemma D.1（G = õ(ε₁√m) 时任意可达态的能量下界）、Theorem III.1/III.2（与 GUE 的 p-范数及预解式矩比较、谱范数尾界）、Theorem IV.1/IV.2 与 Prop IV.1（矩匹配下的 universality）、Theorem B.1/Cor B.1 与 Prop D.1（GUE 矩界与 Eλ_min ≤ −1/2）。"
+      "target": "随机带符号 Pauli 和的谱矩、预解式矩及普适性，低能谱密度与制备成功率，小线路能量下界。"
     },
     "resource": {
-      "boundary": "仅有 unit-cost 语义：VerifierRealization.runtime 定义为程序指令条数（runtime_eq），classicalWitnessCost 只是表达式 ((dm)^{2d})·n^d，WitnessVerifier 未证明任何门计数、指令计数或 bit complexity 上界；不存在 Poly/Õ 规模定理。",
-      "rank": "D",
-      "target": "原文计费口径：量子侧以 two-qubit 门计数，Theorem II.1 为 G = Poly(n, ε⁻¹)，Theorem II.2 为 G = õ(ε₁√m)，Hamiltonian simulation 为 Poly(m, ε⁻¹)；经典侧 Prop V.1 以单位代价算术指令计运行时间 O((dm)^{2d}n^d)，d = O(1/√ε)；实例由 m(2n+1) bits 随机性生成。"
+      "boundary": "每条 N 步 Pauli qDRIFT 路径合法且无外部查询，编译门数不超过 N(6n+1)。M 档估相用 M−1 次受控调用。尚缺相位精度到两比特门的总换算、重复与失败回退开销，以及实例采样和经典验证的真实计数。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/RandCompile/ReferenceModel/LocalRationalPauliQDrift.lean",
+          "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.localPauliQdrift_path_gates",
+          "note": "qDRIFT 每条实际路径的门数，未计估相控制与重复。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/SpectralReadout/OffGridPhaseReadout.lean",
+          "fqn": "Qatlib.Concepts.SpectralReadout.OffGridPhaseReadout.counted_offgrid_qpe_clean_flag",
+          "note": "给定受控演化时单次估相的线路语义及计数。"
+        }
+      ],
+      "rank": "C",
+      "target": "分别计 m(2n+1) 个实例随机位、模拟门、相位估计与 O(ε^(−3/2) log(√m/ε)) 次重复的总门数和经典验证指令。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],
@@ -463,6 +512,41 @@
         "c020"
       ],
       "fqn": "Qatlib.Papers.SparseRndHam23.MainResults.traceAbsPow_resolvent_even"
+    },
+    {
+      "claims": [
+        "c019"
+      ],
+      "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.localPauliExactSteps_evolution",
+      "note": "单 Pauli 串有理时间演化，显式保留全局相位。"
+    },
+    {
+      "claims": [
+        "c019"
+      ],
+      "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.localPauliQdrift_path_gates",
+      "note": "qDRIFT 每条实际路径的门数，未计估相控制与重复。"
+    },
+    {
+      "claims": [
+        "c019"
+      ],
+      "fqn": "Qatlib.Concepts.RandCompile.ReferenceModel.local_pauli_qdrift_computed_finite_precision_budget",
+      "note": "满足系数量化预算的 Pauli 和模拟，误差为参考系统扩展后的平均通道迹范数误差。"
+    },
+    {
+      "claims": [
+        "c019"
+      ],
+      "fqn": "Qatlib.Concepts.SpectralReadout.OffGridPhaseReadout.counted_offgrid_qpe_clean_flag",
+      "note": "给定受控演化时单次估相的线路语义及计数。"
+    },
+    {
+      "claims": [
+        "c019"
+      ],
+      "fqn": "Qatlib.Concepts.SpectralReadout.OffGridPhaseReadout.offgrid_qpe_eigen_and_spectral_law",
+      "note": "估相核在各本征态及其叠加上的输出概率，未导出混态低能事件。"
     }
   ],
   "title": "Sparse random Hamiltonians are quantumly easy",

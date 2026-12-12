@@ -132,8 +132,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c014",
       "kind": "theorem",
@@ -470,8 +469,7 @@
     },
     {
       "aspects": [
-        "math",
-        "asymptotic"
+        "math"
       ],
       "id": "c052",
       "locator": "Eqs. (5.165)-(5.169)",
@@ -639,7 +637,8 @@
       "aspects": [
         "math",
         "circuit",
-        "resource"
+        "resource",
+        "asymptotic"
       ],
       "id": "c072",
       "locator": "Appendix K.1, Eqs. (K.75)-(K.96)",
@@ -649,7 +648,8 @@
       "aspects": [
         "math",
         "circuit",
-        "resource"
+        "resource",
+        "asymptotic"
       ],
       "id": "c073",
       "locator": "Appendix K.1, Eqs. (K.97)-(K.101)",
@@ -738,14 +738,14 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "证据集中没有形式化的渐近定理：Theorems 3.6、4.1、4.4、5.9、5.12、5.13 与 §7 的指数收敛率和 Õ 查询/门数均未写成 Lean 定理。现有声明只提供谱间隙、旋转坐标和欧氏张量误差恒等式等局部构件，尚不能推出收敛率或复杂度结论。",
-      "rank": "D-",
-      "target": "固定 arXiv:2509.07155v2 §3–§7 与附录 K 的渐近目标：在 R_P<1、R_δ<1 或 R_Δ<1 条件下，截断 Carleman 误差随 k 指数下降；量子线性 ODE 求解器需 Õ(αgT2^kκ_Q^k log(1/ε)) 次对 (controlled-)U1,U2,V0 及其逆的查询，门数为同阶乘 poly(log N)，其中 k=O(max(log(gκ_Q T Δ/(sε)),1))（Theorem 6.3 用 ω）；Theorem 6.4 给出历史态算法对 Fi、Q 和初态制备的 Õ(‖Q^{-1}‖(α_F0α_Q+α_F1κ_Q+α_F2κ_Q²/α_Q)log(1/ε)log²(T/ε)) 等调用计数；§7 在 O(poly(n)) 时间内求解 Poly-CNOP/Poly-NLSE（n=log₂N），并由 Poly-CLOP 的 BQP-hardness 得到 BQP-完全性（Theorems 7.6/7.9/7.10）。"
+      "boundary": "旋转坐标和非共振结论是截断误差分析的数学步骤。BQPSolver 和 PolyReduction 的七项相关声明只读取预算、承诺或归约字段。没有算法给出 k 随精度的选择及对应成本，也没有多项式时间归约的实现。",
+      "rank": "D",
+      "target": "核验受控 U₁、U₂、V₀ 及逆操作的 Õ(αgT·2^k κ_Q^k log(1/ε)) 查询、另乘 poly(log N) 的门界、历史态算法对 Fᵢ、Q 和初态的复杂度、附录 K 的随 k 与 N 的费用以及 §7 多项式时间和归约。"
     },
     "circuit": {
-      "boundary": "没有形式化的线路级声明：BlockEncodingData 只有正缩放因子与辅助位计数，没有矩阵、寄存器、受控门、PREP/SELECT 或 block-encoding 酉算子；因此附录 K.1 的 (α,a,0)-block-encoding 等式与 |Y(0)⟩ 制备线路在证据集中均无对应 Lean 对象。",
-      "rank": "D-",
-      "target": "固定 arXiv:2509.07155v2 附录 K.1（Eqs. (K.75)–(K.101)）的线路目标：把 M 维 Carleman 矩阵 Ā 映射为 r=q+kn 量子位算子 A；构造 B_l 的 (α1,a1+1,0)-block-encoding U_l=X^{(2)} c-U1^{(2,3,l+4)} R_l^{(1,2)}（Eq. (K.85)）与 C_l 的 (α2′,a2+2,0)-block-encoding V_l=X_k W_{k−1}…W_{l+2} X^{(2)} c-U2^{(2,4,l+5,l+6)} R_{l+1}^{(1,2)}（Eq. (K.89)）；用 LCU 的 PREP/SELECT 组合（Eqs. (K.92)–(K.96)）；再用 W 与 V 制备 |Y(0)⟩（Eqs. (K.97)–(K.101)）。目标是这些寄存器级线路在 |0⟩ 辅助位上的语义分别等于 B_l/α1、C_l/α2′、A/(kα1+(k−1)α2′) 与 |Y(0)⟩。"
+      "boundary": "BlockEncodingData 仅记录正缩放与辅助位数。没有带酉矩阵和压缩等式的 Uₗ、Vₗ，也没有证明所选块的排列、叠加系数及条件张量积制备。",
+      "rank": "D",
+      "target": "核验 Bₗ、Cₗ 的受控块编码，PREP/SELECT 合成 A，W 和 V 制备 |Y(0)⟩ 的寄存器语义及历史态制备。"
     },
     "math": {
       "boundary": "形式化证据覆盖 Lemma 5.6 的两个方向，以及对应 Lemma 5.11 谱结论的推广形式；还覆盖旋转坐标变换、移位间隙 ω/4 和 Theorem 5.13 所用的欧氏张量误差恒等式。尚缺自治截断误差估计，因而 Theorem 5.13 所述误差界未闭合；稳定系统与守恒/振动系统的误差界、分块对角化、森林估计及 Siegel 域截断也未形式化。ODE 接口还假定解全局可微。",
@@ -785,13 +785,13 @@
       "target": "固定 arXiv:2509.07155v2 §3–§5 与附录 B–J 的数学目标：对 N 维二次 ODE ẋ=F0+F1x+F2x^{⊗2} 及 k 阶截断 Carleman 系统，(i) P>0、μ_P(F1)<0、R_P<1 ⇒ ‖x(t)‖_P≤‖x(0)‖_P（Lemma 3.3）；(ii) 稳定系统 α(F1)<0、Lyapunov 不等式、R_P<1 下 ‖η_j(t)‖≤(-ξ_P)^{-1}k‖F2‖_P‖P^{-1}‖^{j/2}‖x(0)‖_P^{k+1}（Theorem 3.6）；(iii) 守恒/振动系统 F1=QΛQ^{-1}、非负实部仅来自守恒量、‖Q^{-1}x(t)‖≤‖x̃_max‖、γ=pγ0 下 (j/(2(k+1)))p^j R_δ^{k+1} 误差界（Theorem 4.1、Corollary 4.3）及多项式守恒量嵌入 O(N^r) 维系统（Theorem 4.4）；(iv) 非共振 Poincaré/Siegel 域的 Ā=Q̃D Q̃^{-1} 分块对角化、块范数界与误差界（Proposition 5.3/5.4、Lemmas 5.6–5.8、Theorems 5.9/5.12/5.13、I.5）；(v) 组合辅助结论 S_k^1=C_k、S_k^j 的 Fuss–Catalan 表达式、‖A⊗B‖≤sδ‖A‖、二叉森林计数≤4^{j-i} binom(j-1,i-1) 与 ‖e^{Āt}‖≤2^kκ_Q^k/√3（Lemmas C.1/C.2/H.1/H.2/K.1）。参数范围：Re λ_i≤0、Δ-非共振、F̃2 为 s-列稀疏、‖x̃(t)‖ 在 [0,T] 有界；范数为算子 2-范数或 P-范数。"
     },
     "resource": {
-      "boundary": "没有形式化的资源计数定理：LinearOdeSolverGuarantee 仅提供任意的非负 queryCost 与 gateCost 函数，未连接到 Õ(αgT2^kκ_Q^k log(1/ε))；BlockEncodingData 只有辅助位数；附录 K.1 的 O(k)、Õ(k² log N)、k、q+a+4 等计数以及 §7 的 poly(n) 预算均未形式化。因此该维度只有计费接口，没有预算结论。",
-      "rank": "D-",
-      "target": "固定 arXiv:2509.07155v2 附录 K.1 与 §6–§7 的计费口径：单位是对 block-encoding/oracle 的查询次数、基本量子门数与辅助量子位数。目标：Ā 的 block-encoding 用 O(k) 次 controlled-U1/U2 查询与 Õ(k² log N) 个额外基本门，辅助位数 q+a+4；|Y(0)⟩ 制备用 k 次 controlled-V0 查询与 Õ(k) 个门；R_m 用 O(log k) 门加 1 个辅助位；X_k 用 O(poly(log k)) 门；Theorems 6.1–6.3 的查询数与门数均为 Õ(αgT2^kκ_Q^k log(1/ε))（门数再乘 poly(log N)）；Theorem 6.4 给出对 Fi、Q、初态制备的三类调用计数；§7 的 BQP 包含给出 O(poly(n)) 次 oracle 调用与 O(poly(n)) 个基本门。"
+      "boundary": "线性 ODE 求解器只带任意非负费用函数，未从执行序列得到任一调用数或辅助位预算。没有可作为计数依据的实际阶段。",
+      "rank": "D",
+      "target": "核验 A 的 q+a+4 个辅助位、O(k) 次受控 U₁/U₂ 和 Õ(k² log N) 额外门，初态的 k 次受控 V₀ 和 Õ(k) 额外门，以及求解器、历史态和 §7 各自的查询与门数。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "errata": [],

@@ -83,14 +83,23 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Only the finite-n local Pauli variance bound is formalized; no sample-complexity theorem, no exponential-in-n magic-bias scaling, and no growth-in-d statements are formalized.",
+      "boundary": "仅局域 Pauli 分支给出任意位宽的 3ʷ 方差界，可作为独立分组均值估计的输入。尚未得到一般局域或全局样本阶，也没有把含噪中心转为理想期望下的精度保证。",
       "covered_by": [
         {
-          "fqn": "Qatlib.Papers.GateNoiseShad23.MainResults.LocalPauliVariance.noisy_pauli_variance_le"
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GateNoiseShad23/MainResults/LocalPauliVariance.lean",
+          "fqn": "Qatlib.Papers.GateNoiseShad23.MainResults.LocalPauliVariance.noisy_pauli_variance_le",
+          "note": "c002 给出实际记录的方差上界。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/MonteCarloMean/FinDistBounds/Estimator.lean",
+          "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.FinDist.median_of_means_concentration",
+          "note": "对独立分组的有限分布均值给出失败上界，中心为分布本身的期望。"
         }
       ],
       "rank": "C-",
-      "target": "Scaling of shadow-estimator variance and sample complexity under gate-dependent noise, including the noise-free-matching local variance at most three to the support size and the exponential-in-n bias for magic observables."
+      "target": "门依赖噪声下，局域 Pauli 的方差上界仍为 3ʷ，一般 k 局域观测量为 4ᵏ‖O_loc‖∞²。全局 Clifford 的方差随去迹观测量的稳定子范数与 Hilbert–Schmidt 范数变化，这些上界控制统计采样复杂度。"
     },
     "circuit": {
       "boundary": "Formalized for the local product Pauli program with an arbitrary noise family; the Clifford group orbit structure, the ideal-versus-noisy inverse calibration circuits, and robust-shadow reference circuits are not formalized.",
@@ -109,7 +118,7 @@
       "target": "Protocol-level circuit model of noisy Clifford shadow measurements: Born record distribution for the tensor Pauli program, the sign law, and insertion of gate-dependent CPTP right noise before the ideal inverse score."
     },
     "math": {
-      "boundary": "The formalized Lean slice covers only the local Pauli-word branch of Theorem 4: the measured second moment equals three to the support size, the variance identity and its bound by that same value, plus the protocol record and sign-law machinery. The general stabilizer-norm bias theorem, the global-Clifford variance bound, the magic-state worst case of Proposition 1 and the robust-shadow bias analysis are not formalized.",
+      "boundary": "已证均匀局域 Pauli 轴和依赖于轴与门标签的 CPTP 噪声下，权重 w 的词得分二阶矩为 3ʷ，方差为 3ʷ 减去含噪均值的平方。仍缺一般 k 局域交叉项、全局 Clifford、稳定子范数偏差、魔态与稳健校准分支。",
       "covered_by": [
         {
           "fqn": "Qatlib.Papers.GateNoiseShad23.MainResults.LocalPauliVariance.noisy_pauli_second_moment"
@@ -121,17 +130,37 @@
           "fqn": "Qatlib.Papers.GateNoiseShad23.MainResults.LocalPauliVariance.proves_local_pauli_variance"
         }
       ],
-      "rank": "C+",
-      "target": "Gate-dependent-noise stability of Clifford shadow estimation: the Pauli-sector frame decomposition with normalized CPTP sector averages and the stabilizer-norm bias bound of Theorem 3, together with the local uniform-Clifford Pauli variance guarantee of Theorem 4."
+      "rank": "C",
+      "target": "证明门依赖噪声下阴影估计的偏差、全局与局域方差、魔态不稳定性及稳健校准的适用条件。"
     },
     "resource": {
-      "boundary": "No readout-count or sample-complexity result is formalized; the local variance bound is not converted into a measurement budget, and calibration-cost accounting is absent.",
-      "rank": "D+",
-      "target": "Measurement and calibration cost of the shadow protocol: reference and target readout counts and the sample complexity needed for a given accuracy under gate-dependent noise."
+      "boundary": "局域 Pauli 词的方差上界可代入独立样本均值定理。实际测量子程序每叶使用 n 次单比特测量。尚缺含噪多次实验与独立乘积律的形式化连接、偏差和校准误差预算，以及其他观测量的总费用。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Papers/GateNoiseShad23/MainResults/LocalPauliVariance.lean",
+          "fqn": "Qatlib.Papers.GateNoiseShad23.MainResults.LocalPauliVariance.noisy_pauli_variance_le",
+          "note": "c002 给出局域含噪得分的方差输入。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/MonteCarloMean/FinDistBounds/Estimator.lean",
+          "fqn": "Qatlib.Concepts.MonteCarloMean.FinDistBounds.FinDist.chebyshev_avg",
+          "note": "对正整数 L 和 ε>0，独立均值偏离自身期望的概率至多 Var/(Lε²)。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/ShadowModels/ShadowChannel/TensorPauliRecords.lean",
+          "fqn": "Qatlib.Concepts.ShadowModels.ShadowChannel.tensor_pauli_actual_local_program",
+          "note": "noisy_record_prob 使用的测量叶有明确测量计数，只计局域测量子程序。"
+        }
+      ],
+      "rank": "C",
+      "target": "原文以独立 shot 计量阴影估计的样本用量，并通过方差控制统计误差。区分目标态和参考校准的读出，图示每次估计 10⁵ shots 是实验设置。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/physrevlett.134.090801",

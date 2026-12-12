@@ -134,9 +134,35 @@
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "库中只有固定 M/r/k 的精确账本与阈值形式结论，没有对 ε,λ,δ 的 O/Ω 命题，没有经典 O(1/ε²) 对照，也没有 Eq 44 的 O~(λ/ε) 推导；原文 Fig 3–4 的拟合指数是数值观察，不构成渐近定理。",
-      "rank": "D",
-      "target": "固定 v2 §IV–§VI 的复杂度目标：Theorem 2 的绝对/相对均值估计 t=O(1/ε)、t=O(1/(ε√μ))，O(t log(1/δ)) 次 U 调用与 O(log(1/δ)) 个 |χ> 副本；Theorem 3 的 O(log(λ/ε)loglog(λ/ε)) 副本与 O((λ/ε)log^{3/2}(λ/ε)loglog(λ/ε)) 次 U 调用；Eq 44 的 O~(λ/ε) 与经典 Monte Carlo O(1/ε²) 的二次加速。规模变量 ε,λ,δ；前提 0<ε≤1、ε<4λ、λ/ε>1 的渐近区。"
+      "boundary": "已证任意 M≥2、r 的同一有限收益 AE 的误差、放大与重复调用数，且有 k 层中心化算法的精度与开销。尚未用 ε、δ 反解参数并证明原文 U 调用口径、定理 3 的对数幂及金融实例的总复杂度。",
+      "covered_by": [
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/AmplitudeCore/PayoffMedian/QuantumPayoffEstimation.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PayoffMedian.quantum_mean_sorted_median_amplification",
+          "note": "有限 [0,1] 收益的中位数误差阈值随 M 缩小，失败率随 r 衰减。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/AmplitudeCore/PayoffMedian/QuantumPayoffEstimation.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PayoffMedian.quantum_mean_repeated_actual_accesses",
+          "note": "相同 payoffPreparation 的 2r+1 次 AE 的查询数恰为 (2r+1)(M−1)。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/AmplitudeCore/PayoffMedian/SignedCenteredQuantumMean.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PayoffMedian.signed_centered_same_program_mean_guarantee",
+          "note": "k≥4、方差不超过 σ² 时，中心化估计以至少 2/3 的概率达到 8σ·2⁻ᵏ 精度。"
+        },
+        {
+          "coverage": "partial_support",
+          "file": "Qatlib/Concepts/AmplitudeCore/PayoffMedian/SignedCenteredQuantumMean.lean",
+          "fqn": "Qatlib.Concepts.AmplitudeCore.PayoffMedian.signed_centered_full_resources",
+          "note": "中心化算法的副本、正逆访问、测量和门数显式依赖 k。"
+        }
+      ],
+      "rank": "C",
+      "target": "由有界和有界方差均值估计推出精度 ε、失败率 δ 和标准差上界 λ 下的调用与副本标度，核对式 (44) 的金融实例。"
     },
     "circuit": {
       "boundary": "已形式化 Eq 17–18 的块对角 ancilla rotation、其酉性与 Born 均值恒等式，以及通用 counted amplitude-estimation 线路的输出律和误差。未形式化 value 寄存器的 compute–rotate–uncompute 与实际 inverse 清理、递归条件概率态制备、原文字符串中的 Q=US/平方反射字及 μ↔1−μ 分支，也未把 payoff 与分布线路组装成欧洲/亚洲端到端线路。",
@@ -158,7 +184,7 @@
       "target": "固定 v2 Fig 2 与 Appendix C–E 的线路目标：Eq 17–18 的 |x>|0> ↦ |x>(√(1−v(x))|0>+√v(x)|1>) ancilla rotation；Appendix C–D 的可逆 value 计算、受控旋转与 inverse 清理；Appendix E 的 Grover–Rudolph 递归条件态制备；以及 Eq 23–31 的 U=I−2|χ><χ|、V=I−2P、S=VUV、Q=US 与相位估计线路。输入为有限编码 payoff 0≤v≤1。"
     },
     "math": {
-      "boundary": "已证明终端 Gaussian law 下的 BSM 公式、二阶矩/精确方差/多项式方差界、相位解码双界，以及风险中性 Brownian 路径上的贴现股价鞅与各时刻可积性；Lemma 6 的任意 δ<1/2 中位数放大也有完整证明。Lemma 1 的 Itô 积分与 SDE 强解仍待证明，Theorem 2/3 的渐近复杂度与金融分布上的实例化（截断、ν 预算）未覆盖。",
+      "boundary": "已证给定终端高斯律的价格、方差与贴现路径鞅，有限分布上有均值估计和中位数放大。尚缺从 SDE 到离散分布的完整桥、截断与算术误差 ν 以及欧洲和亚洲路径上实际估计事件的总保证。",
       "covered_by": [
         {
           "coverage": "full",
@@ -239,11 +265,11 @@
           "note": "通用 FinDist 上的同一中位数放大结论。"
         }
       ],
-      "rank": "B-",
-      "target": "固定 v2 的 Black-Scholes-Merton 风险中性模型与均值估计算法：Lemma 1–2 的 SDE 解与贴现鞅、Result 1/Lemma 3 的欧洲 call 价格、Lemma 4 的二阶矩/方差、Lemma 5 的相位均值误差、Lemma 6 的中位数放大、Theorems 1–3 的 AE/有界均值/有界方差均值。模型为连续 Brownian 与风险中性测度 Q，参数 S0,K,T,σ,r；AE 参数为 t,δ,λ,ε，前提 0<ε≤1 与 ε<4λ。"
+      "rank": "C",
+      "target": "核对风险中性过程、欧式价格和方差、相位解码与均值估计，并将其落实到欧式与亚式定价精度。"
     },
     "resource": {
-      "boundary": "已给 [0,1] payoff 重复 AE 的精确 query/gate 计数，以及符号中心化和相对方差估计的七字段资源记录（source preparations、layer copies、measurements、forward/inverse layer accesses、queries、gates）。未导出 O(log(1/δ))、O((λ/ε)log^{3/2}…) 或 O~(λ/ε) 的渐近推论，未计分布制备 O(n)/O(Lm)、算术 O(n) 与欧洲/亚洲端到端预算。",
+      "boundary": "已证重复 AE 的查询与宏门数，以及中心化层算法的逐类资源。查询、制备和反射属于不同单位。缺原文副本与 U 调用的对应、精度预算和多时刻定价电路实际账本。",
       "covered_by": [
         {
           "coverage": "full",
@@ -258,24 +284,18 @@
           "note": "Theorem 3 符号中心化分支的七字段完整资源账本。"
         },
         {
-          "coverage": "full",
-          "file": "Qatlib/Concepts/AmplitudeCore/PayoffMedian/SignedCenteredQuantumMean.lean",
-          "fqn": "Qatlib.Concepts.AmplitudeCore.PayoffMedian.relative_variance_full_resources",
-          "note": "相对方差分支的七字段完整资源账本。"
-        },
-        {
           "coverage": "partial_support",
           "file": "Qatlib/Concepts/AmplitudeCore/PreparedReadout/PreparedAmplitudeEstimation.lean",
           "fqn": "Qatlib.Concepts.AmplitudeCore.PreparedReadout.prepared_ae_access_ledger",
           "note": "单次 counted AE 的基础 query/gate 账本，是上述重复与分层计数的前提。"
         }
       ],
-      "rank": "C+",
-      "target": "固定 v2 的计费口径：Theorem 2 的 O(log(1/δ)) 个 |χ> 副本与 O(t log(1/δ)) 次 U 调用；Theorem 3 的 O(log(λ/ε)loglog(λ/ε)) 副本与 O((λ/ε)log^{3/2}(λ/ε)loglog(λ/ε)) 次 U 调用；Eq 44 的 O~(λ/ε)；以及 §V–§VI 的 O(n) 算术门、O(m)/O(Lm) 态制备。单位分别为 oracle 调用、状态副本、elementary gate 与工作 qubit；成功口径为 2/3 或 1−δ。"
+      "rank": "C",
+      "target": "分别计状态副本、U 反射、正逆层访问和金融分布制备、算术门及路径寄存器。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/physreva.98.022321",

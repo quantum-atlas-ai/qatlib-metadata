@@ -11,7 +11,7 @@
         "circuit"
       ],
       "id": "c001",
-      "locator": "§III, Proposition 1, Eqs. (5)–(12) and Figures 3–6, PDF pp. 6–8",
+      "locator": "§III, Proposition 1, Eqs. (5)–(13) and Figs. 3–6, PDF pp. 6–8",
       "statement": "Primitive stabilizer operations enforce sparse symplectic constraints. Joining their spacetime bit/check graphs gives a binary check matrix for the full stabilizer circuit."
     },
     {
@@ -62,38 +62,72 @@
     {
       "aspects": [
         "math",
+        "asymptotic",
         "circuit",
         "resource"
       ],
       "id": "c007",
       "locator": "§X, Figures 26–28 and qubit-cost comparisons, PDF pp. 24–31",
-      "statement": "The HGP protocol uses the given row and column operations, transfers and injection procedures to synthesize the described universal logical operations. For the CSS, Hadamard and magic state cases, the paper compares explicit physical qubit counts for stated parallel batches."
+      "statement": "The HGP protocol uses the given row and column operations, transfers and injection procedures to synthesize the described universal logical operations. For the CSS, Hadamard and magic state cases, the paper compares explicit physical qubit counts for stated parallel batches. The line-wise construction gives a qubit cost reduction by a factor of Ω(k₀ d₀ / n₀) under the stated code and batch assumptions."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Preserve the maximum-degree loss, parallel batch size and code family assumptions.",
+      "boundary": "The gate identities do not bound qubit use as the code parameters vary. The HGP construction and its comparison with the reference implementation still require a common cost model.",
+      "covered_by": [],
       "rank": "D",
-      "target": "Analyze distance guarantees and the stated qubit scaling for the HGP protocols."
+      "target": "Check the physical-qubit saving Ω(k₀ d₀ / n₀) for parallel line operations in §X under its code family and batch assumptions."
     },
     "circuit": {
-      "boundary": "Bind Tanner transformations to the actual primitive operations and observed outcomes.",
-      "rank": "D",
-      "target": "Build the source circuits and check logical action and fault propagation on the same schedules."
+      "boundary": "The H, S and distinct-site CNOT matrices conjugate Pauli operators according to the phase-corrected action, also for legal gate lists in execution order. This gives a concrete unitary fragment. It does not identify the full spacetime code, verify the signed measurement correlations or construct the CSS and HGP schedules.",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Concepts.PauliClifford.PauliAlgebra.PauliCliffordLawsProofs.cliffordGateOp_H_conj"
+        },
+        {
+          "fqn": "Qatlib.Concepts.PauliClifford.PauliAlgebra.PauliCliffordLawsProofs.cliffordGateOp_S_conj"
+        },
+        {
+          "fqn": "Qatlib.Concepts.PauliClifford.PauliAlgebra.PauliCliffordLawsProofs.cliffordGateOp_CNOT_conj"
+        },
+        {
+          "fqn": "Qatlib.Concepts.PauliClifford.PauliAlgebra.Uword_conj"
+        }
+      ],
+      "rank": "C-",
+      "target": "Verify the primitive operations in Fig. 3, composition with initialization and readout, fault propagation and logical action of the synthesized circuits."
     },
     "math": {
-      "boundary": "Use source space-time indexing and keep B and L distinct.",
-      "rank": "D",
-      "target": "Verify binary constraints, fault classification, codeword bijections and preservation estimates."
+      "boundary": "For legal H, S and CNOT words the binary Pauli update agrees with the symplectic circuit and preserves the symplectic form. The CNOT coordinates give the two cross-site additions in (8). This covers the unitary part of §III only. The Tanner constraints with preparation and measurement, the distinct check and logical matrices, and the splitting theorems remain open.",
+      "covered_by": [
+        {
+          "fqn": "Qatlib.Concepts.PauliClifford.PauliAlgebra.StabilizerDesign.symplecticVec_cliffordAction"
+        },
+        {
+          "fqn": "Qatlib.Concepts.PauliClifford.PauliAlgebra.StabilizerDesign.symplecticVec_cliffordActionCircuit"
+        },
+        {
+          "fqn": "Qatlib.Concepts.PauliClifford.PauliAlgebra.StabilizerDesign.symplecticForm_cliffordActionCircuit"
+        },
+        {
+          "fqn": "Qatlib.Concepts.PauliClifford.PauliAlgebra.StabilizerDesign.cliffordSymplecticMap_CNOT_x"
+        },
+        {
+          "fqn": "Qatlib.Concepts.PauliClifford.PauliAlgebra.StabilizerDesign.cliffordSymplecticMap_CNOT_z"
+        }
+      ],
+      "rank": "C-",
+      "target": "Establish the primitive binary constraints, spacetime check matrix, codeword correlations, fault criterion and distance guarantees under splitting."
     },
     "resource": {
-      "boundary": "Keep the source overhead conventions and parallel execution choices.",
+      "boundary": "No count is derived from the schedules. The memory block, extra blocks and transferred qubits must be counted for the same batch in each comparison.",
+      "covered_by": [],
       "rank": "D",
-      "target": "Check physical qubit and schedule cost on the actual synthesized protocol instances."
+      "target": "Count the physical qubits for the CSS, Hadamard and magic-state batches of §X using the stated levels of parallelism."
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "5d52b36c7d971c91b333adb9fa74cdfd7024288c",
     "status": "reviewed"
   },
   "doi": "10.1103/physrevresearch.7.013115",
@@ -489,7 +523,71 @@
   },
   "summary": "This paper develops a classical low-density parity-check (LDPC) representation of fault-tolerant stabilizer circuits. By joining the spacetime bit and check graphs of primitive stabilizer operations into a binary check matrix, it shows that each codeword encodes a quantum-mechanical relation between measured outcomes and boundary Pauli operators, with the decomposition separating checkers, detectors, emitters and genuine coherent propagators. Compatible matrices then characterize circuit constraints, fault-detection checks and logical propagation, and the circuit distance is defined as the minimum weight of an undetected fault with nontrivial logical action. The paper introduces bit splitting and symmetric splitting that preserve code structure and bound the distance loss, and establishes that any Tanner graph with bit-check symmetry can be realized as a stabilizer circuit up to the specified splitting relation with a stated distance lower bound. A transversal-parity-check example and a resource-efficient universal fault-tolerant scheme for hypergraph product codes, including explicit physical-qubit comparisons for stated parallel batches, illustrate how the representation supports circuit analysis, logical-operation verification and optimization.",
   "supplemental_results": [],
-  "theorem_bindings": [],
+  "theorem_bindings": [
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.PauliClifford.PauliAlgebra.StabilizerDesign.symplecticVec_cliffordAction",
+      "note": "Binary Pauli coordinates of the unitary primitives in §III. This does not encode measurement outcomes or the Tanner matrix."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.PauliClifford.PauliAlgebra.StabilizerDesign.symplecticVec_cliffordActionCircuit",
+      "note": "Binary Pauli coordinates of the unitary primitives in §III. This does not encode measurement outcomes or the Tanner matrix."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.PauliClifford.PauliAlgebra.StabilizerDesign.symplecticForm_cliffordActionCircuit",
+      "note": "Binary Pauli coordinates of the unitary primitives in §III. This does not encode measurement outcomes or the Tanner matrix."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.PauliClifford.PauliAlgebra.StabilizerDesign.cliffordSymplecticMap_CNOT_x",
+      "note": "Binary Pauli coordinates of the unitary primitives in §III. This does not encode measurement outcomes or the Tanner matrix."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.PauliClifford.PauliAlgebra.StabilizerDesign.cliffordSymplecticMap_CNOT_z",
+      "note": "Binary Pauli coordinates of the unitary primitives in §III. This does not encode measurement outcomes or the Tanner matrix."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.PauliClifford.PauliAlgebra.PauliCliffordLawsProofs.cliffordGateOp_H_conj",
+      "note": "Matrix conjugation for the stated Clifford primitives, using the phase-corrected action. No initialization, measurement or fault schedule is included."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.PauliClifford.PauliAlgebra.PauliCliffordLawsProofs.cliffordGateOp_S_conj",
+      "note": "Matrix conjugation for the stated Clifford primitives, using the phase-corrected action. No initialization, measurement or fault schedule is included."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.PauliClifford.PauliAlgebra.PauliCliffordLawsProofs.cliffordGateOp_CNOT_conj",
+      "note": "Matrix conjugation for the stated Clifford primitives, using the phase-corrected action. No initialization, measurement or fault schedule is included."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Concepts.PauliClifford.PauliAlgebra.Uword_conj",
+      "note": "Matrix conjugation for the stated Clifford primitives, using the phase-corrected action. No initialization, measurement or fault schedule is included."
+    }
+  ],
   "title": "Low-density parity-check representation of fault-tolerant quantum circuits",
   "venue": "Physical Review Research",
   "year": "2024"
