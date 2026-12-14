@@ -110,3 +110,18 @@ registry、工具链及模块依赖身份必须严格一致。写入器校验独
 ``--transition-*`` 证据。导出器根据前一正式版本、实际原件以及前一版、候选版、
 最终 Public 版的三份固定 registry 独立重算计划与回执。
 ``finalize`` 仅用于复现队列结果，不能授权发布。
+
+复现模块迁移
+------------
+
+使用包含新 Lean 源码和导入对照表的检出。输出应为两个仓库之外的新目录。
+
+.. code-block:: bash
+
+   python -m qatlib_metadata.relocation --root . --checkout "$LEAN_TREE" --output "$OUT"
+
+程序核对所有共享模块、Unit 归属和导入对照表，在独立目录重建论文证据、
+Unit、定理分片及阅读索引。生成的 ``changes.json`` 可供转换规划使用。
+默认根据已配对库存计算预期绑定。增加 ``--registry "$COMPILED_JSONL"``
+可用新源码的已核验编译导出逐条比对。候选中没有发行清单，不能用它改锁、
+发布或替代正式转换检查。

@@ -30,7 +30,11 @@ def project(store: MetadataStore):
 
     catalog = [{"id": key, "grades": {dim: item["rank"] for dim, item in row["coverage_claims"].items()}}
                for key, row in papers.items()]
-    yield "catalog.json", {"schema_version": 4, "papers": catalog}
+    index = {"schema_version": 4, "papers": catalog}
+    if any("topic" in unit for unit in units.values()):
+        index["topics"] = store.domains()["topics"]
+        index["units"] = {uid: unit["topic"] for uid, unit in units.items() if unit["modules"]}
+    yield "catalog.json", index
     for key, paper in papers.items():
         relevant = by_paper[key] | {item["fqn"] for item in paper["theorem_bindings"]}
         relevant |= {item["fqn"] for grade in paper["coverage_claims"].values() for item in grade.get("covered_by", [])}
@@ -38,7 +42,10 @@ def project(store: MetadataStore):
         yield f"papers/{key}.json", {"id": key, "theorems": rows(relevant)}
     for key, unit in units.items():
         relevant = {fqn for mod in unit["modules"] for fqn in by_module[mod["module"]]}
-        yield f"units/{key}.json", {"id": key, "theorems": rows(relevant)}
+        entry = {"id": key, "theorems": rows(relevant)}
+        if "topic" in unit:
+            entry.update(topic=unit["topic"], modules=unit["modules"])
+        yield f"units/{key}.json", entry
 
 
 def generate(root: Path, *, check: bool = False) -> dict[str, int]:

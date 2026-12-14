@@ -133,3 +133,22 @@ Exporting a new release requires every ``--transition-*`` option listed by
 the plan and receipt using the previous release, source artifacts and
 verified registries for the previous, candidate and final Public revisions.
 ``finalize`` only reproduces queue results and cannot authorize publication.
+
+Rehearsing module relocation
+----------------------------
+
+Use a checkout with the proposed Lean sources and the matching import
+table. The output directory must be new and outside both repositories.
+
+.. code-block:: bash
+
+   python -m qatlib_metadata.relocation --root . --checkout "$LEAN_TREE" --output "$OUT"
+
+This reads the Unit targets and checks the import table against every
+shared source. It rebuilds the Paper evidence, Units, theorem shards and
+reader in a detached directory. The generated ``changes.json`` supplies
+records for transition planning. The expected bindings come from the
+paired inventory. Pass ``--registry "$COMPILED_JSONL"`` with a verified
+export of the new checkout to compare the actual declarations. The output
+has no release manifest. It cannot establish a new library pin, authorize
+publication, or replace the normal transition checks.
