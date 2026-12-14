@@ -4,7 +4,7 @@ import tempfile
 import unittest
 
 from qatlib_metadata.navigation import navigation, source
-from qatlib_metadata.relocation import stage, relocate, verify_bindings, read_moves
+from qatlib_metadata.relocation import stage, relocate, verify_bindings, read_moves, paper_inventory
 from qatlib_metadata.schema import validate_record
 
 
@@ -97,3 +97,20 @@ class RelocationTest(unittest.TestCase):
             file.write_text(file.read_text()+line)
             with self.assertRaisesRegex(ValueError, "one-to-one"):
                 read_moves(root)
+
+    def test_exclusions_retain_compiled_declarations(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            listed = "Qatlib.Papers.Listed.Main"
+            deferred = "Qatlib.Papers.Deferred.Main"
+            for module in (listed, deferred):
+                path = root / source(module)
+                path.parent.mkdir(parents=True)
+                path.touch()
+            index = {"Listed": {"modules": [listed]}}
+            declarations = {"Deferred.example": {"module": deferred}}
+            self.assertEqual(paper_inventory(index, {"Deferred": "source_unavailable"},
+                                             declarations, root), {listed, deferred})
+            self.assertNotIn("Deferred", index)
+            with self.assertRaisesRegex(ValueError, "paper module inventory"):
+                paper_inventory(index, {}, declarations, root)

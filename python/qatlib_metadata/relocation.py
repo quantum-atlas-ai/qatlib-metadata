@@ -114,6 +114,22 @@ def verify_bindings(released, moved, moves):
                 raise ValueError(f"changed {key} for {fqn}")
 
 
+def paper_inventory(index, excluded, declarations, checkout):
+    """Include compiled sources whose bibliographic records are explicitly deferred."""
+    modules = {m for row in index.values() for m in row["modules"]}
+    for row in declarations.values():
+        name = row["module"]
+        parts = name.split(".")
+        if len(parts) >= 3 and parts[:2] == ["Qatlib", "Papers"] and parts[2] in excluded:
+            modules.add(name)
+    actual = {p.relative_to(checkout).with_suffix("").as_posix().replace("/", ".")
+              for p in (checkout / "Qatlib/Papers").rglob("*.lean")
+              if p.is_file() and not p.is_symlink()}
+    if actual != modules:
+        raise ValueError("paper module inventory differs from the paired snapshot")
+    return modules
+
+
 def prepare(root, checkout, output, *, vocabulary=None, registry=None):
     root, checkout, output = (Path(p).resolve() for p in (root, checkout, output))
     if output.exists() or output.is_relative_to(root) or output.is_relative_to(checkout):
@@ -146,7 +162,8 @@ def prepare(root, checkout, output, *, vocabulary=None, registry=None):
     files = {source(m if vocabulary else n) for m, n in moves.items()}
     counts["evidence"] = sum(ref.get("file") in files for p in papers.values() for ref in evidence(p))
     counts["evidence_papers"] = sum(any(r.get("file") in files for r in evidence(p)) for p in papers.values())
-    paper_modules = {m for row in store.papers_index().values() for m in row["modules"]}
+    paper_modules = paper_inventory(store.papers_index(), store.manifest().get("excluded_papers", {}),
+                                    released, checkout)
     if registry:
         from .declarations import load_verified_registry
         inventory = load_verified_registry(registry, checkout)
