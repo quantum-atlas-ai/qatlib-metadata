@@ -313,6 +313,8 @@ RECORDED_COMPARISONS: frozenset[str] = frozenset(
     {
         # 14,914 module pairs, 89,484 compiled parts, 423,644 constants.
         "540d944a84ca44a5f814c6dd18894654e0f9a873072e7bda524a721e4da0026e",
+        # Two changed modules. Both 96-module batches compared again against compiled inputs.
+        "15d5fed4429c0c408f196e943c8a1415d260629b4bf0e24bbe7b28088174b415",
     }
 )
 BATCH_SIZE = 96
