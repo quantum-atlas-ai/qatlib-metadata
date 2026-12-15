@@ -142,6 +142,7 @@ class Snapshot:
     module_source: dict[str, str]
     dependency_digest: str
     registry_digest: str
+    source_root: Path | None = None
 
     def identity(self) -> dict:
         return {"commit": self.commit, "tree": self.tree, "toolchain": self.toolchain,
@@ -211,7 +212,7 @@ def capture_snapshot(registry_file: Path, repo: Path) -> Snapshot:
     reg_digest = digest_json({"declarations": registry["declarations"],
                               "modules": sorted(modules.values(), key=lambda r: r["module"])})
     return Snapshot(commit, tree, manifest["toolchain"], registry, identities,
-                    {m: r["source_sha256"] for m, r in modules.items()}, dependency_digest, reg_digest)
+                    {m: r["source_sha256"] for m, r in modules.items()}, dependency_digest, reg_digest, repo)
 
 
 def _semantic_paper(row: dict) -> dict:
@@ -267,7 +268,8 @@ def formal_base_identity(store: MetadataStore, tag: str) -> dict:
 
 
 def build_plan(store: MetadataStore, old: Snapshot, new: Snapshot, changes: dict,
-               shared_impact: dict, *, base_tag: str | None = None, version: str = VERSION) -> dict:
+               shared_impact: dict, *, base_tag: str | None = None, version: str = VERSION,
+               relocation: dict | None = None) -> dict:
     """Discover all mechanically affected papers plus explicitly reviewed shared impact."""
     if version not in {VERSION, LEGACY_VERSION}:
         raise ValueError("unsupported transition version")
@@ -275,8 +277,30 @@ def build_plan(store: MetadataStore, old: Snapshot, new: Snapshot, changes: dict
         raise ValueError("old compiled snapshot does not match formal Metadata pin")
     if set(changes) - {"papers", "units", "manifest", "domains", "theorem_notes", "references"}:
         raise ValueError("unsupported transition changes")
-    original, _ = read_records(store.root)
+    original, old_units = read_records(store.root)
     papers, units = _draft_records(store, changes)
+    projection = original
+    proof = None
+    if relocation is not None:
+        from .verified_relocation import verify
+        if not base_tag or version != VERSION:
+            raise ValueError("verified migration requires a formal v2 release base")
+        if _curated_artifacts(store, changes) != _curated_artifacts(store, {}):
+            raise ValueError("curated artifacts differ in a pure relocation")
+        if set(original) != set(papers):
+            raise ValueError("Paper inventory differs in a pure relocation")
+        if "manifest" in changes:
+            def baseline(manifest):
+                value = copy.deepcopy(manifest)
+                value.pop("coverage_review_bases", None)
+                value.pop("transition_sha256", None)
+                for lib in value["libraries"]:
+                    if lib["namespace"] == "Qatlib":
+                        lib.pop("commit", None)
+                return value
+            if baseline(changes["manifest"]) != baseline(store.manifest()):
+                raise ValueError("library or release inventory changed in a pure relocation")
+        projection, proof = verify(store, old, new, old_units, units, changes, original, relocation)
     old_fqns = old.registry["declarations"]
     new_fqns = new.registry["declarations"]
     old_index = store.theorems_index()
@@ -321,11 +345,16 @@ def build_plan(store: MetadataStore, old: Snapshot, new: Snapshot, changes: dict
         if pid in papers:
             affected.setdefault(pid, set()).add(reason)
 
-    for module in changed_modules | direct_modules:
+    # Keep physical changes in the plan. Only the complete checked bijection
+    # can establish that none of them changes the underlying declarations.
+    semantic_modules = changed_modules if proof is None else set()
+    semantic_direct = direct_modules if proof is None else set()
+    semantic_declarations = declaration_changes if proof is None else set()
+    for module in semantic_modules | semantic_direct:
         owner = _owner(module)
         if owner:
             affect(owner, "owned_module:" + module)
-    for fqn in declaration_changes:
+    for fqn in semantic_declarations:
         for registry in (old_fqns, new_fqns):
             if fqn in registry:
                 owner = _owner(registry[fqn]["module"])
@@ -334,11 +363,11 @@ def build_plan(store: MetadataStore, old: Snapshot, new: Snapshot, changes: dict
     for pid, paper in papers.items():
         if pid not in original:
             affect(pid, "new_paper")
-        elif _semantic_paper(original[pid]) != _semantic_paper(paper):
+        elif _semantic_paper(projection[pid]) != _semantic_paper(paper):
             affect(pid, "paper_semantic_change")
         for fqn in _fqns(original.get(pid, {})) | _fqns(paper):
-            if fqn in declaration_changes or any(
-                registry.get(fqn, {}).get("module") in changed_modules
+            if fqn in semantic_declarations or any(
+                registry.get(fqn, {}).get("module") in semantic_modules
                 for registry in (old_fqns, new_fqns)
             ):
                 affect(pid, "evidence_change:" + fqn)
@@ -352,9 +381,20 @@ def build_plan(store: MetadataStore, old: Snapshot, new: Snapshot, changes: dict
         for pid in decision["papers"]:
             affect(pid, "shared_semantic_impact:" + module)
     for pid, paper in papers.items():
-        if pid in original and pid not in affected and original[pid].get("coverage_claims") != paper.get("coverage_claims"):
+        if pid in projection and pid not in affected and projection[pid].get("coverage_claims") != paper.get("coverage_claims"):
             affect(pid, "coverage_change")
+    relocated = {}
+    if proof is not None:
+        for pid, expected in projection.items():
+            if pid in affected:
+                continue
+            if expected != papers[pid]:
+                raise ValueError(f"non-path changes require a review: {pid}")
+            if expected != original[pid]:
+                relocated[pid] = {"before": digest_json(original[pid]), "after": digest_json(expected)}
     excluded = (changes.get("manifest") or store.manifest()).get("excluded_papers", {})
+    if proof is not None and excluded != store.manifest().get("excluded_papers", {}):
+        raise ValueError("excluded papers changed in a pure relocation")
     owners = {_owner(row["module"]) for row in new_fqns.values()} - {None}
     if owners - set(papers) - set(excluded):
         raise ValueError("unregistered compiled Paper owner: " + str(sorted(owners - set(papers) - set(excluded))))
@@ -363,7 +403,8 @@ def build_plan(store: MetadataStore, old: Snapshot, new: Snapshot, changes: dict
         "formal_base": formal_base_identity(store, base_tag) if base_tag else None,
         "old": old.identity(), "candidate": new.identity(),
         "affected": {pid: sorted(reasons) for pid, reasons in sorted(affected.items())},
-        "reused": sorted(set(papers) - set(affected)),
+        "reused": sorted(set(papers) - set(affected) - set(relocated)),
+        **({"verified_relocation": proof, "relocated": relocated} if proof is not None else {}),
         "shared_impact": shared_impact,
         "declaration_delta": {
             "added": sorted(new_fqns.keys() - old_fqns.keys()),
@@ -442,14 +483,15 @@ def verify_source_artifacts(papers: dict, affected: set[str], artifacts: dict) -
 
 def check_transition(store: MetadataStore, old: Snapshot, candidate: Snapshot, changes: dict,
                      shared_impact: dict, plan: dict, reviews: dict,
-                     final: Snapshot | None = None, *, source_artifacts: dict | None = None) -> tuple[dict, dict]:
+                     final: Snapshot | None = None, *, source_artifacts: dict | None = None,
+                     relocation: dict | None = None) -> tuple[dict, dict]:
     """Verify proposed records and build final changes + immutable receipt."""
     final = final or candidate
     if candidate.comparable() != final.comparable():
         raise ValueError("candidate and final compiled snapshot identity differ")
     version = plan.get("format")
     actual_plan = build_plan(store, old, candidate, changes, shared_impact,
-                             base_tag=(plan.get("formal_base") or {}).get("tag"), version=version)
+                             base_tag=(plan.get("formal_base") or {}).get("tag"), version=version, relocation=relocation)
     if actual_plan != plan:
         raise ValueError("transition plan is stale; regenerate and review actual affected set")
     papers, units = _draft_records(store, changes)
@@ -467,7 +509,8 @@ def check_transition(store: MetadataStore, old: Snapshot, candidate: Snapshot, c
         if referenced != historical or (historical and not base_manifest.get("transition_sha256")):
             raise ValueError("unreviewed baseline contains unverified historical review bases")
     reused = {}
-    for pid in plan["reused"]:
+    relocated = plan.get("relocated", {})
+    for pid in [*plan["reused"], *relocated]:
         paper = papers[pid]
         prior_review = original[pid].get("coverage_review", {})
         current_review = paper.get("coverage_review", {})
@@ -484,6 +527,11 @@ def check_transition(store: MetadataStore, old: Snapshot, candidate: Snapshot, c
             changed_review = current_review != prior_review
         if changed_review:
             raise ValueError(f"reused Paper review changed: {pid}")
+        if pid in relocated:
+            if (relocated[pid]["before"] != digest_json(original[pid])
+                    or relocated[pid]["after"] != digest_json(paper)):
+                raise ValueError(f"relocated Paper digest mismatch: {pid}")
+            continue
         if paper.get("coverage_claims") != original[pid].get("coverage_claims"):
             raise ValueError(f"unchanged Paper grade was altered: {pid}")
         reused[pid] = digest_json(original[pid])
@@ -510,6 +558,7 @@ def check_transition(store: MetadataStore, old: Snapshot, candidate: Snapshot, c
                "base_digest": store.digest(), "old": old.identity(),
                "candidate": candidate.identity(), "final": final.identity(),
                "affected": plan["affected"], "reviews": reviews, "reused": reused,
+               **({"relocated": relocated} if "verified_relocation" in plan else {}),
                "paper_sha256": digest_json(final_papers),
                "unit_sha256": digest_json(units),
                "domains_sha256": digest_json(output.get("domains", store.domains())),
@@ -543,15 +592,29 @@ def verify_release_records(store: MetadataStore, receipt: dict, snapshot: Snapsh
     affected = set(receipt.get("affected", {}))
     reviewed = set(receipt.get("reviews", {}))
     reused = set(receipt.get("reused", {}))
+    if "verified_relocation" in receipt["plan"]:
+        from .verified_relocation import schema_inventory
+        checked = receipt["plan"]["verified_relocation"]["schemas"]
+        if schema_inventory(store.metadata_root / "schemas/v4") != checked["candidate"]:
+            raise ValueError("release schemas differ from the checked transition")
+    relocated = receipt.get("relocated", {})
+    if (relocated != receipt["plan"].get("relocated", {})
+            or (relocated and (receipt["format"] != VERSION or not receipt["plan"].get("verified_relocation")))
+            or set(relocated) & (affected | reused)):
+        raise ValueError("invalid relocated Paper inventory")
+    for pid, entry in relocated.items():
+        if pid not in papers or digest_json(papers[pid]) != entry.get("after"):
+            raise ValueError(f"relocated Paper digest mismatch: {pid}")
     if (receipt.get("plan_sha256") != digest_json(receipt.get("plan"))
             or receipt.get("plan", {}).get("affected") != receipt.get("affected")
-            or affected != reviewed or affected & reused or affected | reused != set(papers)):
+            or affected != reviewed or affected & reused or affected | reused | set(relocated) != set(papers)):
         raise ValueError("release receipt does not account for all Papers")
 
 
 def recompute_release_receipt(base: MetadataStore, store: MetadataStore,
                               old: Snapshot, candidate: Snapshot, final: Snapshot,
-                              receipt: dict, *, source_artifacts: dict | None = None) -> None:
+                              receipt: dict, *, source_artifacts: dict | None = None,
+                              relocation: dict | None = None) -> None:
     """Recompute discovery and review from the prior released tree and final data."""
     verify_release_records(store, receipt, final)
     papers, units = read_records(store.root)
@@ -563,7 +626,7 @@ def recompute_release_receipt(base: MetadataStore, store: MetadataStore,
     plan = receipt["plan"]
     _, regenerated = check_transition(base, old, candidate, changes,
                                         plan["shared_impact"], plan, receipt["reviews"], final,
-                                        source_artifacts=source_artifacts)
+                                        source_artifacts=source_artifacts, relocation=relocation)
     if regenerated != receipt:
         raise ValueError("release receipt differs from recomputed transition")
 
@@ -587,6 +650,7 @@ def main(argv=None) -> int:
                      "changes", "shared-impact", "out"):
             p.add_argument("--" + flag, type=Path, required=True)
         p.add_argument("--base-tag", required=True)
+        p.add_argument("--relocation", type=Path, help="artifact roots or pinned transcript for strict module relocation verification")
         if name != "plan":
             p.add_argument("--plan", type=Path, required=True)
             p.add_argument("--reviews", type=Path, required=True)
@@ -603,8 +667,9 @@ def main(argv=None) -> int:
     candidate = capture_snapshot(args.candidate_registry, args.candidate_code)
     changes = read_json(args.changes)
     impact = read_json(args.shared_impact)
+    relocation = read_json(args.relocation) if args.relocation else None
     if args.command == "plan":
-        atomic_write(args.out, build_plan(store, old, candidate, changes, impact, base_tag=args.base_tag))
+        atomic_write(args.out, build_plan(store, old, candidate, changes, impact, base_tag=args.base_tag, relocation=relocation))
         return 0
     if bool(args.final_registry) != bool(args.final_code):
         raise ValueError("final registry and source checkout must be supplied together")
@@ -614,7 +679,7 @@ def main(argv=None) -> int:
         raise ValueError("plan formal base tag mismatch")
     reviews = read_json(args.reviews)
     output, receipt = check_transition(store, old, candidate, changes, impact, plan, reviews, final,
-                                       source_artifacts=read_json(args.sources))
+                                       source_artifacts=read_json(args.sources), relocation=relocation)
     if args.command == "apply":
         verify_live_public_head(final.commit)
     from .proposal import _apply_transition_proposal

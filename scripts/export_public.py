@@ -25,6 +25,8 @@ def main() -> None:
     for option in ("receipt", "base", "old-registry", "old-code", "candidate-registry", "candidate-code", "sources"):
         parser.add_argument("--transition-" + option, type=Path,
                             help="checked transition evidence: " + option)
+    parser.add_argument("--transition-relocation", type=Path,
+                        help="local artifact roots or pinned transcript for strict module relocation verification")
     args = parser.parse_args()
 
     if args.audit_candidate is not None:
@@ -50,6 +52,8 @@ def main() -> None:
         parser.error(f"v4 export requires {', '.join(missing)}")
     evidence = {key: getattr(args, "transition_" + key)
                 for key in ("receipt", "base", "old_registry", "old_code", "candidate_registry", "candidate_code", "sources")}
+    if args.transition_relocation:
+        evidence["relocation"] = args.transition_relocation
     if any(evidence.values()) and not all(evidence.values()):
         parser.error("all --transition-* evidence options must be provided together")
     export_public(

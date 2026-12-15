@@ -150,6 +150,9 @@ def _apply_proposal(write_root, proposal, registry, *, transition=None, dry_run=
         staging=Path(tempfile.mkdtemp(prefix=".metadata-proposal-",dir=root.parent))
         target=staging/"metadata"
         shutil.copytree(real,target)
+        if transition is not None and "verified_relocation" in transition[0]["plan"]:
+            from .verified_relocation import stage_schemas
+            stage_schemas(target / "schemas/v4", transition[0]["plan"]["verified_relocation"]["schemas"])
         for ident,record in changes.get("papers",{}).items():
             path=target/"papers"/(ident+".json")
             # Preserve identical existing Paper records byte-for-byte, also
