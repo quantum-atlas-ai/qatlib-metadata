@@ -311,6 +311,27 @@ def _atomic_write(path: Path, payload: bytes) -> None:
     os.replace(temporary, path)
 
 
+def _render_batches(path: Path, inputs: list[ModuleInput], size: int) -> list[list[ModuleInput]]:
+    """Require a partition of exactly the requested sources. No extra imports or type text."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, list) or not data:
+        raise DeclarationError("expected a nonempty array of rendering batches")
+    by_source = {item.source: item for item in inputs}
+    result = []
+    for batch in data:
+        if not isinstance(batch, list) or not 1 <= len(batch) <= size:
+            raise DeclarationError("invalid rendering batch size")
+        group = []
+        for source in batch:
+            if not isinstance(source, str) or source not in by_source:
+                raise DeclarationError(f"unknown or repeated rendering input: {source!r}")
+            group.append(by_source.pop(source))
+        result.append(group)
+    if by_source:
+        raise DeclarationError(f"rendering plan omits {len(by_source)} requested sources")
+    return result
+
+
 def build_declaration_registry(
     code_snapshot: str | Path,
     artifacts: str | Path,
@@ -321,6 +342,7 @@ def build_declaration_registry(
     out: str | Path,
     manifest_path: str | Path | None = None,
     batch_size: int = 32,
+    render_batches: str | Path | None = None,
     timeout: float = 300,
     extra_lean_paths: Sequence[str | Path] = (),
     runner: Callable[..., Any] = subprocess.run,
@@ -359,6 +381,11 @@ def build_declaration_registry(
     requested_modules = list(modules)
     module_inputs, excluded = _module_inputs(requested_modules, namespace)
     requested_sources = sorted(PurePosixPath(source).as_posix() for source in requested_modules)
+    planned = None
+    if render_batches is not None:
+        if previous_registry is not None:
+            raise DeclarationError("explicit rendering batches require a fresh full export")
+        planned = _render_batches(Path(render_batches), module_inputs, batch_size)
 
     source_digests: dict[str, str] = {}
     module_manifest: list[dict[str, Any]] = []
@@ -406,9 +433,10 @@ def build_declaration_registry(
     }
     declarations: list[dict[str, Any]] = []
     reused: set[str] = set()
-    if previous is not None and reuse_identity["lock_sha256"] is not None and all(
+    if (previous is not None and previous["manifest"].get("render_batches_sha256") is None
+        and reuse_identity["lock_sha256"] is not None and all(
         previous["manifest"].get(k) == value for k, value in reuse_identity.items()
-    ):
+    )):
         # Only compiled artifact identity (including the transitive Lake hash),
         # source bytes and the exact exporter/lock permit reuse. Old/partial
         # registries without these fields are never treated as hits.
@@ -425,8 +453,9 @@ def build_declaration_registry(
                 declarations.extend(rows)
                 reused.add(current["file"])
     pending = [m for m in module_inputs if m.source not in reused]
-    for offset in range(0, len(pending), batch_size):
-        batch = pending[offset:offset + batch_size]
+    batches = planned if planned is not None else [
+        pending[offset:offset + batch_size] for offset in range(0, len(pending), batch_size)]
+    for batch in batches:
         output = _run_export(repo_root, artifact_dir, batch, env, use_lake, timeout, runner)
         declarations.extend(_parse_export(output, batch, namespace, source_digests,
                                           {m.source: (repo_root / m.source).read_text() for m in batch}))
@@ -462,6 +491,10 @@ def build_declaration_registry(
         "modules": module_manifest,
         "excluded_modules": excluded,
     }
+    if planned is not None:
+        groups = [[item.source for item in batch] for batch in planned]
+        manifest["render_batches_sha256"] = _sha256(_json_bytes(groups))
+        manifest["render_batch_count"] = len(groups)
     _atomic_write(output_path, payload)
     _atomic_write(sidecar, json.dumps(manifest, ensure_ascii=False, sort_keys=True,
                                       indent=2).encode("utf-8") + b"\n")
@@ -590,6 +623,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--previous-manifest-sha256",
                         help="Independently trusted prior manifest digest (not a file-supplied value)")
     parser.add_argument("--batch-size", type=int, default=32)
+    parser.add_argument("--render-batches", type=Path,
+                        help="JSON partition of included Lean files for a full export with stable notation")
     parser.add_argument("--timeout", type=float, default=300, help="Per-batch timeout in seconds")
     args = parser.parse_args(argv)
     artifacts = args.artifact_dir or args.repo_root / ".lake/build/lib/lean"
@@ -598,6 +633,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.repo_root, artifacts, read_module_list(args.modules),
             namespace=args.namespace, commit=args.commit, out=args.out,
             manifest_path=args.manifest, batch_size=args.batch_size, timeout=args.timeout,
+            render_batches=args.render_batches,
             extra_lean_paths=args.lean_path,
             previous_registry=args.previous_registry,
             previous_snapshot=args.previous_snapshot,

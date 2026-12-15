@@ -133,3 +133,108 @@ Exporting a new release requires every ``--transition-*`` option listed by
 the plan and receipt using the previous release, source artifacts and
 verified registries for the previous, candidate and final Public revisions.
 ``finalize`` only reproduces queue results and cannot authorize publication.
+
+Rehearsing module relocation
+----------------------------
+
+Use a checkout with the proposed Lean sources and the matching import
+table. The output directory must be new and outside both repositories.
+
+.. code-block:: bash
+
+   python -m qatlib_metadata.relocation --root . --checkout "$LEAN_TREE" --output "$OUT"
+
+This reads the Unit targets and checks the import table against every
+shared source. It rebuilds the Paper evidence, Units, theorem shards and
+reader in a detached directory. The generated ``changes.json`` supplies
+records for transition planning. The expected bindings come from the
+paired inventory. Pass ``--registry "$COMPILED_JSONL"`` with a verified
+export of the new checkout to compare the actual declarations. The output
+has no release manifest. It cannot establish a new library pin, authorize
+publication, or replace the normal transition checks.
+
+Reproducing notation across a module move
+-----------------------------------------
+
+The Lean exporter prints each elaborated type in the environment of the
+modules in its batch. An unrelated import can introduce a notation for
+the complex unitary group. Reordering paths can therefore change the
+printed statement even when the compiled proposition is unchanged.
+
+For a relocation, generate a file partition from the paired catalogue
+and the complete list of candidate source paths. Use a fresh output file.
+
+.. code-block:: bash
+
+   python -m qatlib_metadata.render_plan --root . --modules "$MODULES" --out "$BATCHES" --batch-size 64
+
+Pass ``--render-batches "$BATCHES" --batch-size 64`` to the full declaration
+export together with the usual source, toolchain and artifact inputs.
+The plan separates modules by the previous notation for the unitary group.
+It contains only file paths. Every included source must occur once, with
+no other paths or supplied statements. The exporter imports the indicated
+modules and extracts every declaration from the new compiled artifacts.
+The manifest records the partition digest and number of batches.
+This option requires a fresh export. It cannot be combined with reuse of
+a previous registry. Keep the plan with the export receipt.
+
+The partition does not guarantee identical output for every notation.
+Any remaining statement difference still fails the relocation check.
+Inspect the compiled types independently before drawing conclusions
+about an apparent mathematical change.
+
+Moving shared modules without changing their contents
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+For a v2 transition, pass ``--relocation FILE`` to each of ``transition plan``,
+``transition check`` and ``transition apply``. Use ``--transition-relocation FILE``
+for the corresponding formal export. For a fresh run the local file holds two absolute paths.
+
+.. code-block:: json
+
+   {
+     "old_artifacts": "/build/old/lib/lean",
+     "candidate_artifacts": "/build/new/lib/lean"
+   }
+
+Both directories must contain all three ``.olean`` layers for each registered
+module. The verifier checks their digests against the compiled inventories.
+It checks the module bijection, order and modifiers of imports, aggregate
+entry point, dependency pins, compilation options, declaration ownership and
+types. Each leaf must be byte-identical except for the names in its import
+header. The package may also acquire a version and one standalone cache client.
+Use ordinary impact analysis for module splits and changes to proofs.
+
+The verifier runs the bundled Lean comparator with the pinned toolchain.
+A failed comparison stops verification. The plan preserves physical changes,
+a digest of the compiled comparisons and the impact decision for each changed
+shared module. A Paper requiring only path substitutions appears in
+``relocated`` with its old and new digests. Evidence must still point to
+the same declaration. A byte-preserved record appears in ``reused``.
+Both retain the last actual review revision. Changes to relations, errata,
+grades, conclusions or evidence still require the original sources and a
+new review in each dimension. So does every explicit shared impact. Omit
+the option to use ordinary impact analysis.
+
+Replay is available for a complete run whose exact transcript SHA-256 has
+been pinned in the reviewed verifier. Set the local file to
+``{"comparison": "/build/evidence/comparison.json"}``. Every source and all
+three compiled hashes per leaf must match the two verified inventories.
+The tool also checks the compiler version, dependency identity, aggregate
+imports, program digest, move table, batch settings, and every original
+output row. Empty, unknown, modified and incomplete records are rejected.
+The proposer cannot supply a trusted digest. Repeat the two-directory
+command to rerun the comparison independently.
+
+The comparison checks constant kinds and types, definition bodies and
+compiled imports across three layers. For theorems it checks signatures
+and properties and relies on normal kernel checks for proof validity.
+It compares semantic extension counts. Differences confined to generated
+IR are recorded separately. This is scoped evidence for a source-preserving
+module migration and does not certify arbitrary Lean rewrites.
+
+Use a clean checkout of the paired tag for ``--root``. The plan binds the
+digests of all v4 schemas in the base and tool packages. The writer installs
+the checked tool schemas in the isolated candidate before full validation.
+Export verifies the schema digests again. The old tag and its records remain
+reproducible with their original schemas.

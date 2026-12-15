@@ -189,3 +189,24 @@ integrity, compare compiled declaration inventory, check all generated
 reader projections, and create a release receipt. Explicit excluded paper
 IDs identify unavailable original sources and are never silently marked
 complete.
+
+Mathematical navigation and module moves
+----------------------------------------
+
+The nine research domains keep their existing IDs. The separate vocabulary
+in ``domains.json`` maps ``topics`` to an area, inclusion rule, neighbor and
+boundary. Each Unit records its primary ``topic``. Its semantic level can
+differ from its physical source layer. Empty Units retain their history and
+are excluded from the list of importable Units.
+
+Look up a declaration by its FQN. The shared entry's ``unit_id`` identifies
+the logical owner and ``object_path`` locates its area, topic and source
+object. Explicit ``math_paths`` describe individual operations or properties.
+For instance, ``Circuit.Gates.Cnot.BasisAction`` includes several register
+representations. A shared address implies no theorem equivalence.
+
+Use ``module`` and ``file`` for the pinned release. During relocation,
+``next_module`` and ``next_file`` record proposed imports and evidence paths.
+The transition moves these destinations into the current fields and removes
+the temporary fields together. The reviewed versions and grades retain their
+original meaning.

@@ -534,7 +534,9 @@ def export_public(
                 candidate = capture_snapshot(Path(transition["candidate_registry"]), Path(transition["candidate_code"]))
                 final = capture_snapshot(Path(declarations), Path(public_repo))
                 recompute_release_receipt(base, MetadataStore.open(staged), old, candidate, final, checked,
-                                          source_artifacts=read_json(Path(transition["sources"])))
+                                          source_artifacts=read_json(Path(transition["sources"])),
+                                          relocation=(read_json(Path(transition["relocation"]))
+                                                      if transition.get("relocation") else None))
                 transition_digest = digest_json(checked)
             except (ValueError, OSError, KeyError, RuntimeError) as exc:
                 raise ExportError(f"release transition verification failed: {exc}") from exc
