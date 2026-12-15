@@ -99,7 +99,17 @@ class VerifiedRelocationTest(unittest.TestCase):
         old = SimpleNamespace(registry={"declarations": {self.fqn: before}})
         new = SimpleNamespace(registry={"declarations": {self.fqn: after}})
         vr._registries(old, new, self.moves)
-        for key in ("note", "type", "statement", "statement_sha256", "module", "file"):
+        for key in (
+            "note",
+            "type",
+            "statement",
+            "statement_sha256",
+            "module",
+            "file",
+            "range",
+            "selection_range",
+            "unknown",
+        ):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 drift = SimpleNamespace(registry={"declarations": {self.fqn: {**after, key: "drift"}}})
                 vr._registries(old, drift, self.moves)

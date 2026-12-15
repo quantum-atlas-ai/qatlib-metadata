@@ -181,8 +181,12 @@ def _registries(old, new, mapping):
         target = mapping[left["module"]]
         _same(right["module"], target, f"incorrect declaration owner: {fqn}")
         _same(right["file"], source(target), f"incorrect declaration source: {fqn}")
-        for key in ("type", "statement", "statement_sha256", "note"):
-            _same(left.get(key), right.get(key), f"changed {key} in {fqn}")
+        # The header substitution cannot move a declaration to another line
+        # or alter its selection range. Keep source links and any new fields
+        # exact. Source hashes were already checked for both snapshots.
+        _same(set(left), set(right), f"changed declaration fields: {fqn}")
+        for key in left.keys() - {"file", "module", "source_sha256"}:
+            _same(left[key], right[key], f"changed {key} in {fqn}")
 
 
 def _catalogue(store, old_units, new_units, changes, moves, new):
@@ -289,8 +293,10 @@ def _files(root, record):
         path = Path(str(base) + suffix)
         if not path.is_file() or path.is_symlink() or not path.resolve().is_relative_to(root):
             raise ValueError(f"invalid compiled module part: {path}")
+        before = _identity(path)
         with path.open("rb") as stream:
             digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        _same(before, _identity(path), f"compiled artifact changed while hashing: {path}")
         _same(record["artifacts"][suffix], digest, f"mismatching compiled artifact: {path}")
         parts.append(path)
     return parts
@@ -303,7 +309,12 @@ def _identity(path):
 
 # A pin is a hash of one reviewed, complete machine transcript. An operator
 # cannot choose the trusted digest in the proposal, CLI, environment or receipt.
-RECORDED_COMPARISONS: frozenset[str] = frozenset()
+RECORDED_COMPARISONS: frozenset[str] = frozenset(
+    {
+        # 14,914 module pairs, 89,484 compiled parts, 423,644 constants.
+        "540d944a84ca44a5f814c6dd18894654e0f9a873072e7bda524a721e4da0026e",
+    }
+)
 BATCH_SIZE = 96
 COMMAND = ["lean", "-j1", "-M2800", "--run", "CompareRelocation.lean", "pairs.tsv", "moves.tsv"]
 FORMAT = "qatlib.compiled-relocation.v1"

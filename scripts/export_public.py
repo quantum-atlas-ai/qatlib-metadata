@@ -35,6 +35,8 @@ def main() -> None:
             parser.error(f"candidate tree is not ready: {result}")
         return
     if args.legacy:
+        if args.transition_relocation:
+            parser.error("verified module relocation requires a v4 export")
         if any(value is not None for value in (args.public_commit, args.public_repo, args.declarations, args.receipt)):
             parser.error("--legacy cannot be combined with v4 export options")
         export_legacy(REPOSITORY, args.revision, args.out)

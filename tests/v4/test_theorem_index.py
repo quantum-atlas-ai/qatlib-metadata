@@ -340,7 +340,10 @@ class ActualLeanFixtureTests(unittest.TestCase):
             parent = Path(temporary)
             root = parent / "project"
             root.mkdir()
-            env = {**os.environ, "ELAN_TOOLCHAIN": TOOLCHAIN, "LEAN_NUM_THREADS": "2"}
+            # This test reads all three .olean parts from the workspace. A warm
+            # Lake cache can otherwise satisfy a build using cache paths alone.
+            env = {**os.environ, "ELAN_TOOLCHAIN": TOOLCHAIN, "LEAN_NUM_THREADS": "2",
+                   "LAKE_RESTORE_ARTIFACTS": "true"}
             def command(*args):
                 result = subprocess.run(args, cwd=root, env=env, text=True,
                                         capture_output=True, timeout=90)
