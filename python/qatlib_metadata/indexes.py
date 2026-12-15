@@ -19,6 +19,10 @@ def read_records(root):
 def build_indexes(tree, registry):
     papers, units = read_records(tree)
     declarations, modules = registry_map(registry)
+    from .navigation import navigation
+    domains = metadata_dir(tree) / "domains.json"
+    topics = read_json(domains).get("topics", {}) if domains.is_file() else {}
+    owners, capabilities = navigation(units, declarations, topics, papers)
     cited_by = defaultdict(set)
     links = defaultdict(list)
     own_modules = defaultdict(set)
@@ -53,6 +57,9 @@ def build_indexes(tree, registry):
             else:note=statement
         theorem_index[fqn]={"module":decl["module"],"file":decl["file"],"statement":statement,
           "statement_sha256":digest_bytes(statement.encode()),"note":note.strip(),"note_source":note_source,"paper_links":sorted(links[fqn],key=lambda x:x["paper_id"])}
+        theorem_index[fqn].update(owners.get(decl["module"], {}))
+        if fqn in capabilities:
+            theorem_index[fqn]["math_paths"] = capabilities[fqn]
     paper_index={}
     for pid,p in sorted(papers.items()):
         row={k:p[k] for k in ("title","authors","year","arxiv_id","doi") if k in p}
@@ -60,6 +67,9 @@ def build_indexes(tree, registry):
           supplemental_results=len(p["supplemental_results"]),cited_by=sorted(cited_by[pid]),modules=sorted(own_modules[pid]))
         paper_index[pid]=row
     unit_index={uid:{"file":f"metadata/units/{u['level']}/{uid}.json","level":u["level"],"title":u["title"],"domains":sorted(u["domains"])} for uid,u in sorted(units.items())}
+    for uid, unit in units.items():
+        if "topic" in unit:
+            unit_index[uid]["topic"] = unit["topic"]
     return {"papers.json":paper_index,"units.json":unit_index,"theorems.json":theorem_index}
 
 def write_indexes(root, registry):
