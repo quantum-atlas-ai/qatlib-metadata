@@ -152,3 +152,33 @@ paired inventory. Pass ``--registry "$COMPILED_JSONL"`` with a verified
 export of the new checkout to compare the actual declarations. The output
 has no release manifest. It cannot establish a new library pin, authorize
 publication, or replace the normal transition checks.
+
+Reproducing notation across a module move
+-----------------------------------------
+
+The Lean exporter prints each elaborated type in the environment of the
+modules in its batch. An unrelated import can introduce a notation for
+the complex unitary group. Reordering paths can therefore change the
+printed statement even when the compiled proposition is unchanged.
+
+For a relocation, generate a file partition from the paired catalogue
+and the complete list of candidate source paths. Use a fresh output file.
+
+.. code-block:: bash
+
+   python -m qatlib_metadata.render_plan --root . --modules "$MODULES" --out "$BATCHES" --batch-size 64
+
+Pass ``--render-batches "$BATCHES" --batch-size 64`` to the full declaration
+export together with the usual source, toolchain and artifact inputs.
+The plan separates modules by the previous notation for the unitary group.
+It contains only file paths. Every included source must occur once, with
+no other paths or supplied statements. The exporter imports the indicated
+modules and extracts every declaration from the new compiled artifacts.
+The manifest records the partition digest and number of batches.
+This option requires a fresh export. It cannot be combined with reuse of
+a previous registry. Keep the plan with the export receipt.
+
+The partition does not guarantee identical output for every notation.
+Any remaining statement difference still fails the relocation check.
+Inspect the compiled types independently before drawing conclusions
+about an apparent mathematical change.

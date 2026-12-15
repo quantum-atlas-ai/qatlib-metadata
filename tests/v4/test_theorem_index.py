@@ -81,6 +81,61 @@ class DeclarationRegistryTests(unittest.TestCase):
     def fixture(self, sources=("Qatlib/Fixture/A.lean",)):
         return RegistryFixture(self.root, sources)
 
+    def test_context_partition_uses_fresh_compiler_rows(self):
+        sources = [f"Qatlib/Fixture/{label}.lean" for label in "ABCD"]
+        fixture = self.fixture(sources)
+        groups = [[sources[2], sources[0]], [sources[3]], [sources[1]]]
+        path = self.root / "render.json"
+        path.write_text(json.dumps(groups, indent=1))
+        calls = []
+
+        def runner(command, **kwargs):
+            calls.append(command[4:])
+            rows = []
+            for file in command[4:]:
+                module = declarations.ModuleInput(file, file[:-5].replace("/", "."))
+                rows.extend([declaration_row(module, name=Path(file).stem, elaborated_type="False"),
+                             completion(module)])
+            return types.SimpleNamespace(returncode=0, stdout="\n".join(map(json.dumps, rows)), stderr="")
+
+        result = fixture.build(runner, batch_size=2, render_batches=path)
+        self.assertEqual(calls, groups)
+        self.assertEqual(result["render_batch_count"], 3)
+        self.assertEqual(result["render_batches_sha256"],
+                         hashlib.sha256(declarations._json_bytes(groups)).hexdigest())
+        self.assertEqual(result["reused_module_count"], 0)
+        records = declarations.load_declarations(self.root / "declarations.jsonl")
+        self.assertEqual([r["type"] for r in records], ["False"] * 4)
+
+    def test_context_partition_rejects_incomplete_or_untrusted_inputs(self):
+        a, b = "Qatlib/Fixture/A.lean", "Qatlib/Fixture/B.lean"
+        fixture = self.fixture([a, b])
+        path = self.root / "render.json"
+        for groups in ([], [[a]], [[a], [a]], [[a, b]], [[b], []], [[a], ["Qatlib/Other.lean"]],
+                       [[{"source": a, "type": "True"}], [b]]):
+            with self.subTest(groups=groups):
+                path.write_text(json.dumps(groups))
+                runner = mock.Mock()
+                with self.assertRaises(declarations.DeclarationError):
+                    fixture.build(runner, batch_size=1, render_batches=path)
+                runner.assert_not_called()
+
+    def test_unitary_printing_profiles_only_partition_source_paths(self):
+        from qatlib_metadata.render_plan import partition
+        paths = [f"Qatlib/Fixture/{name}.lean" for name in "ABCDE"]
+        data = {
+            "old": dict(module="Qatlib.Prior.Name", next_module="Qatlib.Fixture.A",
+                        statement="S ∈ Matrix.unitaryGroup I ℂ"),
+            "other": dict(module="Qatlib.Fixture.B", statement="T ∈ 𝐔[I]"),
+            "self": dict(module="Qatlib.Fixture.C", statement="R ∈ 𝐔[I]"),
+        }
+        self.assertEqual(partition(reversed(paths), data, 2), [paths[:1], paths[1:3], paths[3:]])
+        self.assertEqual(partition(paths, {}, 10), [paths])
+        with self.assertRaisesRegex(ValueError, "missing declaration"):
+            partition(paths[1:], data, 2)
+        with self.assertRaisesRegex(ValueError, "mixed unitary"):
+            partition(paths, dict(data, changed=dict(module="Qatlib.Fixture.A", statement="S ∈ 𝐔[I]")), 2)
+
     def test_namespace_section_binder_and_source_digest(self):
         fixture = self.fixture()
         module = declarations.ModuleInput("Qatlib/Fixture/A.lean", "Qatlib.Fixture.A")
