@@ -26,6 +26,12 @@
 
 [论文库](https://quantum-atlas-ai.github.io/qatlib/papers.html)同时索引领域定理库各自发布的 Metadata v4。每个领域独立计数，核对记录时请同时保存仓名、版本标签、提交和 Paper ID。理论错误和反例写入论文所属仓的 `metadata/papers/<PaperId>.json` 中的 `errata`，以原文定位、受影响的主张和核查依据为准。可从[勘误页](https://quantum-atlas-ai.github.io/qatlib/papers.html?tab=errata)查看。
 
+### 查找已移交的论文
+
+打开 [论文库](https://quantum-atlas-ai.github.io/qatlib/papers.html) 搜索旧编号或题名。也可以从 [manifest.json](metadata/manifest.json) 的 `domain_transfers` 读取接收仓、固定标签、精确提交和现用编号。接收仓的 `workflow/qatlib-transfer/manifest.json` 提供逐项映射。已有证明需要的兼容导入仍在主库。文献互引通过 Metadata 表达，领域仓无需互相导入。
+
+在本仓看不到证明时，可以按证据链接查看持有仓的声明和原始评级。一个维度在当前仓没有绑定证明，只能说明本地覆盖有限。判断原文是否有误，应查阅带定位和核查依据的勘误记录。
+
 ## 配对版本
 
 新的数学快照和 Metadata 使用相同的 `vYYYY.M.N` 标签。`N` 是 UTC 当月从 1 开始的发布序号，Python 包版本去掉开头的 `v`。数据格式继续使用 schema v4。历史配对保留原标签，例如 Qatlib `v2026.12.9` 对应 Metadata `v4.0.6`。

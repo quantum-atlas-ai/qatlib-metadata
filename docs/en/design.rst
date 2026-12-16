@@ -210,3 +210,21 @@ Use ``module`` and ``file`` for the pinned release. During relocation,
 The transition moves these destinations into the current fields and removes
 the temporary fields together. The reviewed versions and grades retain their
 original meaning.
+
+Paper transfers and stable links
+---------------------------------
+
+Look up the previous paper ID in ``domain_transfers`` in ``metadata/manifest.json``.
+Each entry pins the receiving repository, release tag, commit and destination ID.
+``source_sha256`` and ``target_sha256`` identify the exact record bytes at the
+time of transfer. The paper browser follows later releases for corrections.
+
+The receiving library publishes ``workflow/qatlib-transfer/manifest.json`` with
+the claim, supplement, erratum, declaration and module maps. The original source
+record remains in its versioned archive. An outgoing bibliography entry can use
+``external:quantum-atlas-ai/<repository>/<paper>`` without a Lake dependency.
+
+Some proofs still import the previous module paths. Each entry in
+``retained_modules`` binds a complete map of declaration names to statement
+digests for one such module. Validation rejects additional statements,
+unregistered modules and competing owners.
