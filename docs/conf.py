@@ -1,7 +1,10 @@
+from pathlib import Path
+import tomllib
+
 project = "Qatlib Metadata"
 copyright = "2026, Qatlib Contributors"
 author = "Qatlib Contributors"
-release = "4.0"
+release = tomllib.loads((Path(__file__).resolve().parents[1] / "pyproject.toml").read_text())["project"]["version"]
 extensions = []
 exclude_patterns = ["_build"]
 html_theme = "furo"

@@ -20,6 +20,20 @@
 - **Unit**：可复用数学模块的语义归属与关系。
 - **Theorem**：真实公开 FQN、精确 Lean statement、自然语言 Note 及原文关联。
 
+## 配对版本
+
+新的数学快照和 Metadata 使用相同的 `vYYYY.M.N` 标签。`N` 是 UTC 当月从 1 开始的发布序号，Python 包版本去掉开头的 `v`。数据格式继续使用 schema v4。历史配对保留原标签，例如 Qatlib `v2026.12.9` 对应 Metadata `v4.0.6`。
+
+每次主库正式数学发布后，以实际公开提交执行一次 Metadata 迁移，重新导出绑定、校验覆盖范围并生成索引。开发候选不改写历史配对。受测的公开提交应与 `metadata/manifest.json` 对应，`qatlib-<完整公开提交 SHA>` 与同号 Metadata 发行标签必须解析到相同提交。
+
+在两份本地检出都包含相应标签时，核对新版本的发行号、工具链、清单和标签。
+
+```sh
+python3 scripts/v4/check_version_pair.py --library ../qatlib --phase published
+```
+
+`candidate` 阶段仅比较版本号，`paired` 还核对已提交的清单，`published` 最后核对本地标签。这个检查独立于完整登记库、发布回执和缓存签名的验证。
+
 ## 使用
 
 以 [Releases](https://github.com/quantum-atlas-ai/qatlib-metadata/releases) 中的 tag 固定数据版本。正式配对由 manifest 与发行回执确认，不依赖移动分支。
