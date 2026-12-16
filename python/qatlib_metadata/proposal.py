@@ -152,7 +152,21 @@ def _apply_proposal(write_root, proposal, registry, *, transition=None, dry_run=
         shutil.copytree(real,target)
         if transition is not None and "verified_relocation" in transition[0]["plan"]:
             from .verified_relocation import stage_schemas
-            stage_schemas(target / "schemas/v4", transition[0]["plan"]["verified_relocation"]["schemas"])
+            proof = transition[0]["plan"]["verified_relocation"]
+            stage_schemas(target / "schemas/v4", proof["schemas"])
+            if proof.get("kind") == "domain_transfer":
+                from .common import digest_bytes, digest_json
+                pins = changes["manifest"]["domain_transfers"]
+                if sorted(pins) != proof["transferred"] or digest_json(pins) != proof["pins_sha256"]:
+                    raise ValueError("stale domain transfer proof")
+                for ident, pin in pins.items():
+                    name = validate_id(ident) + ".json"
+                    path = target / "papers" / name
+                    if ident in changes["papers"] or digest_bytes(path.read_bytes()) != pin["source_sha256"]:
+                        raise ValueError(f"changed domain transfer record: {ident}")
+                    # The atomic backup retains both original files.
+                    path.unlink()
+                    (target / "reader" / "papers" / name).unlink()
         for ident,record in changes.get("papers",{}).items():
             path=target/"papers"/(ident+".json")
             # Preserve identical existing Paper records byte-for-byte, also

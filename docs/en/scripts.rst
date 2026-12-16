@@ -238,3 +238,22 @@ digests of all v4 schemas in the base and tool packages. The writer installs
 the checked tool schemas in the isolated candidate before full validation.
 Export verifies the schema digests again. The old tag and its records remain
 reproducible with their original schemas.
+
+Verify a transfer to domain libraries
+--------------------------------------
+
+Check out each tagged domain release into a directory named after the
+repository. Supply this local file to the ``--relocation`` option of
+``transition plan``, ``check`` and ``apply`` and to ``--transition-relocation``
+during export.
+
+.. code-block:: json
+
+   {"kind": "domain_transfer", "root": "/path/to/domain/checkouts"}
+
+The verifier checks the original release and the tagged archives and
+requires a strict reduction of the core module set. The retained modules
+must have identical sources, dependencies and compiled artifacts. Only
+bibliographic links to transferred records may change on a retained paper.
+The writer validates an isolated copy and preserves the previous catalogue
+when applying a release.

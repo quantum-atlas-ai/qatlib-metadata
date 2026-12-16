@@ -26,6 +26,12 @@ Open the [module tree](https://quantum-atlas-ai.github.io/qatlib/en/units.html) 
 
 The [paper library](https://quantum-atlas-ai.github.io/qatlib/en/papers.html) also indexes Metadata v4 from independently versioned domain libraries. Identify a record by repository, release tag, commit and Paper ID. Record source errors and counterexamples under `errata` in the owning repository’s `metadata/papers/<PaperId>.json`. Include the source location, affected claims and evidence. The [findings page](https://quantum-atlas-ai.github.io/qatlib/en/papers.html?tab=errata) links back to each record.
 
+### Finding a transferred paper
+
+Search the [paper library](https://quantum-atlas-ai.github.io/qatlib/en/papers.html) by title or previous ID. The `domain_transfers` section of [manifest.json](metadata/manifest.json) pins the receiving repository, tag, commit and current ID. The receiving library publishes the item maps in `workflow/qatlib-transfer/manifest.json`. Existing proofs can still use the retained compatibility imports. Bibliographic links do not create package dependencies.
+
+If evidence lives in another repository, follow its declaration links and the original coverage review. Local coverage describes what the current library proves. A claim of error in the paper requires a separate finding with a source location and supporting evidence.
+
 ## Paired versions
 
 New Qatlib mathematical snapshots and Metadata releases use matching `vYYYY.M.N` tags. The monthly counter starts at one and follows UTC. The Python package version drops the leading `v`. The data schema remains v4. Earlier pairs keep their original tags, including Qatlib `v2026.12.9` with Metadata `v4.0.6`.

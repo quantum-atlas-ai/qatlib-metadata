@@ -183,8 +183,16 @@ def validate_tree(root, expected=None, registry=None) -> list[Finding]:
         findings.append(Finding("paper.exclusions","an excluded Paper also has a published record"))
     if exclusions - actual_owners:
         findings.append(Finding("paper.exclusions","excluded Paper ID does not own any compiled declarations"))
+    from .verified_transfer import check_bridges
+    bridges = set()
+    try:
+        bridges = check_bridges(fixed["manifest"], papers, declarations)
+    except (ValueError, KeyError, TypeError, AttributeError) as error:
+        findings.append(Finding("paper.transfer", str(error)))
     for fqn,decl in declarations.items():
         module=decl.get("module","")
+        if module in bridges:
+            continue
         parts=module.split(".")
         if len(parts)>=3 and parts[1]=="Papers":
             pid=parts[2]

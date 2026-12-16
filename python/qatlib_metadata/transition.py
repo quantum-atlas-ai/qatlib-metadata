@@ -247,7 +247,9 @@ def _shared(module: str) -> bool:
 
 def _draft_records(store: MetadataStore, changes: dict) -> tuple[dict, dict]:
     papers, units = read_records(store.root)
-    new_papers = {**papers, **changes.get("papers", {})}
+    transfers = changes.get("manifest", {}).get("domain_transfers", {})
+    new_papers = {k: v for k, v in papers.items() if k not in transfers}
+    new_papers.update(changes.get("papers", {}))
     new_units = {**units, **changes.get("units", {})}
     return new_papers, new_units
 
@@ -281,7 +283,16 @@ def build_plan(store: MetadataStore, old: Snapshot, new: Snapshot, changes: dict
     papers, units = _draft_records(store, changes)
     projection = original
     proof = None
-    if relocation is not None:
+    pin = changes.get("manifest", store.manifest())
+    if relocation is not None and relocation.get("kind") == "domain_transfer":
+        from .verified_transfer import verify
+        if not base_tag or version != VERSION:
+            raise ValueError("verified transfer requires a formal v2 release base")
+        projection, proof = verify(store, old, new, old_units, units, changes, original,
+                                   relocation, formal_base_identity(store, base_tag))
+    elif pin.get("domain_transfers") != store.manifest().get("domain_transfers"):
+        raise ValueError("domain transfer changes require pinned evidence")
+    elif relocation is not None:
         from .verified_relocation import verify
         if not base_tag or version != VERSION:
             raise ValueError("verified migration requires a formal v2 release base")
@@ -395,7 +406,9 @@ def build_plan(store: MetadataStore, old: Snapshot, new: Snapshot, changes: dict
     excluded = (changes.get("manifest") or store.manifest()).get("excluded_papers", {})
     if proof is not None and excluded != store.manifest().get("excluded_papers", {}):
         raise ValueError("excluded papers changed in a pure relocation")
-    owners = {_owner(row["module"]) for row in new_fqns.values()} - {None}
+    from .verified_transfer import check_bridges
+    bridges = check_bridges(pin, papers, new_fqns)
+    owners = {_owner(row["module"]) for row in new_fqns.values() if row["module"] not in bridges} - {None}
     if owners - set(papers) - set(excluded):
         raise ValueError("unregistered compiled Paper owner: " + str(sorted(owners - set(papers) - set(excluded))))
     return {
