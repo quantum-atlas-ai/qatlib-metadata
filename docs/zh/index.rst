@@ -16,3 +16,11 @@ Qatlib Metadata 是 Qatlib（https://github.com/quantum-atlas-ai/qatlib）
    qatlib-metadata --help
 
 详见中文导航的数据设计及共享工具。
+
+浏览主库与领域研究
+----------------------------
+
+`模块树 <https://quantum-atlas-ai.github.io/qatlib/units.html>`_ 按层级、主题与单元展示主库。
+`论文库 <https://quantum-atlas-ai.github.io/qatlib/papers.html>`_ 读取各领域仓独立发布的标签。
+每条成果由仓库、版本及论文编号共同定位。打开论文可以查看原文主张、证明边界和勘误。
+主库与 Metadata 同号发布，各领域仓保留自己的 Qatlib 依赖锁。

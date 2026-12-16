@@ -20,6 +20,12 @@ An independent data authority connecting source mathematical claims, reusable Le
 - **Unit**: semantic ownership and relationships of reusable modules.
 - **Theorem**: public FQN, exact Lean statement, natural-language Note and source relationships.
 
+## Browsing modules and papers
+
+Open the [module tree](https://quantum-atlas-ai.github.io/qatlib/en/units.html) and expand a layer, topic, unit and module to locate a Lean declaration. You can also search by its fully qualified name. Each release of the core catalogue pairs with one mathematical revision.
+
+The [paper library](https://quantum-atlas-ai.github.io/qatlib/en/papers.html) also indexes Metadata v4 from independently versioned domain libraries. Identify a record by repository, release tag, commit and Paper ID. Record source errors and counterexamples under `errata` in the owning repository’s `metadata/papers/<PaperId>.json`. Include the source location, affected claims and evidence. The [findings page](https://quantum-atlas-ai.github.io/qatlib/en/papers.html?tab=errata) links back to each record.
+
 ## Paired versions
 
 New Qatlib mathematical snapshots and Metadata releases use matching `vYYYY.M.N` tags. The monthly counter starts at one and follows UTC. The Python package version drops the leading `v`. The data schema remains v4. Earlier pairs keep their original tags, including Qatlib `v2026.12.9` with Metadata `v4.0.6`.
