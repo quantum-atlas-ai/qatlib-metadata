@@ -18,6 +18,7 @@ An independent data authority connecting source mathematical claims, reusable Le
 
 - **Paper**: one JSON record per paper, with claims, supplemental results, errata, theorem bindings and four-dimensional coverage.
 - **Unit**: semantic ownership and relationships of reusable modules.
+- **Definition** covers public definitions and types. The [compiled object index](OBJECTS.md) lists their modules, types and direct references.
 - **Theorem**: public FQN, exact Lean statement, natural-language Note and source relationships.
 
 ## Browsing modules and papers

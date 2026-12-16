@@ -18,6 +18,7 @@
 
 - **Paper**：一篇论文一个 JSON，包含 Claim、Supplemental Result、勘误、定理绑定和论文级四维评价。
 - **Unit**：可复用数学模块的语义归属与关系。
+- **Definition** 覆盖定义、类型与表示。见[编译声明索引](OBJECTS.md)，可按对象查询真实模块、类型和引用关系。
 - **Theorem**：真实公开 FQN、精确 Lean statement、自然语言 Note 及原文关联。
 
 ## 检索与领域论文
