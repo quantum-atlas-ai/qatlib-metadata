@@ -18,3 +18,11 @@ Release candidates are explicitly labelled and are not a deployed Qatlib pair.
    qatlib-metadata --help
 
 See Metadata design and Scripts and shared package in the English navigation.
+
+Explore the catalogue
+---------------------
+
+The `module tree <https://quantum-atlas-ai.github.io/qatlib/en/units.html>`_ groups core results by layer, topic and unit.
+The `paper library <https://quantum-atlas-ai.github.io/qatlib/en/papers.html>`_ follows the stable tags of individual domain libraries.
+A repository, release and paper ID identify the source claims, coverage and findings.
+Core Metadata shares the Qatlib calendar release number. Domain libraries retain their own dependency pins.

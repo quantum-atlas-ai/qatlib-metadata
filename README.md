@@ -20,6 +20,12 @@
 - **Unit**：可复用数学模块的语义归属与关系。
 - **Theorem**：真实公开 FQN、精确 Lean statement、自然语言 Note 及原文关联。
 
+## 检索与领域论文
+
+在[模块树](https://quantum-atlas-ai.github.io/qatlib/units.html)展开基础层或概念层，经主题、单元和模块查找 Lean 声明。也可以直接输入完整定理名。主库 Metadata 的每次正式发行都与一个数学提交配对。
+
+[论文库](https://quantum-atlas-ai.github.io/qatlib/papers.html)同时索引领域定理库各自发布的 Metadata v4。每个领域独立计数，核对记录时请同时保存仓名、版本标签、提交和 Paper ID。理论错误和反例写入论文所属仓的 `metadata/papers/<PaperId>.json` 中的 `errata`，以原文定位、受影响的主张和核查依据为准。可从[勘误页](https://quantum-atlas-ai.github.io/qatlib/papers.html?tab=errata)查看。
+
 ## 配对版本
 
 新的数学快照和 Metadata 使用相同的 `vYYYY.M.N` 标签。`N` 是 UTC 当月从 1 开始的发布序号，Python 包版本去掉开头的 `v`。数据格式继续使用 schema v4。历史配对保留原标签，例如 Qatlib `v2026.12.9` 对应 Metadata `v4.0.6`。
