@@ -1,8 +1,8 @@
 # Compiled object companion
 
-The optional [object index](object-index/index.json) accompanies the immutable Qatlib v2026.12.12 mathematical snapshot and its Metadata v4 records. Check the full code and Metadata revisions in the index before use. The index is an additional publication. Existing theorem addresses, the paired release tag, paper ratings and the v4 readers stay unchanged.
+The optional [object index](object-index/index.json) accompanies the immutable Qatlib v2026.12.14 mathematical snapshot and its Metadata v4 records. Check the full code and Metadata revisions in the index before use. The index is an additional publication. Existing theorem addresses, the paired release tag, paper ratings and the v4 readers stay unchanged.
 
-There are 52,272 named definitions, abbreviations and declared types across this snapshot, including specialized paper definitions. The count is per declaration. Aliases, projections and overlaps in mathematical meaning can affect it. The original proof inventory has 90,236 entries. The companion classifies 63 of those as instances with proofs. It also records 1,370 other instances. Instance rows are hidden by default. A definition, a proof reference and evidence of a paper claim have different meanings.
+There are 52,325 named definitions, abbreviations and declared types across this snapshot, including specialized paper definitions. The count is per declaration. Aliases, projections and overlaps in mathematical meaning can affect it. The original proof inventory has 90,409 entries. The companion classifies 63 of those as instances with proofs. It also records 1,370 other instances. Instance rows are hidden by default. A definition, a proof reference and evidence of a paper claim have different meanings.
 
 ## Reading
 
