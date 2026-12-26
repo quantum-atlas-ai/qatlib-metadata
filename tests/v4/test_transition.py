@@ -260,6 +260,28 @@ class TransitionTests(unittest.TestCase):
         plan = build_plan(self.store, self.old, self.new, {"papers": {self.pid: p}}, {})
         self.assertIn("paper_semantic_change", plan["affected"][self.pid])
 
+    def test_excluding_published_paper_removes_record_and_recomputes(self):
+        manifest = copy.deepcopy(self.store.manifest())
+        manifest["excluded_papers"] = {self.pid: "source_unavailable"}
+        changes = {"manifest": manifest}
+        with self.assertRaisesRegex(ValueError, "excluded or transferred"):
+            build_plan(self.store, self.old, self.new, {**changes, "papers": {self.pid: self.paper()}}, {})
+        plan = build_plan(self.store, self.old, self.new, changes, {})
+        self.assertEqual(plan["affected"], {})
+        self.assertEqual(plan["reused"], [])
+        output, receipt = check_transition(self.store, self.old, self.new, changes, {}, plan, {})
+        self.assertEqual(output["papers"], {})
+        target = Path(self.tmp.name) / "excluded-applied"
+        shutil.copytree(self.root, target)
+        _apply_transition_proposal(
+            target, output, receipt, self.new,
+            expected_base=plan["base_digest"],
+            receipt_path=Path(self.tmp.name) / "excluded-receipt.json",
+        )
+        self.assertFalse((target / "metadata/papers" / f"{self.pid}.json").exists())
+        self.assertFalse((target / "metadata/reader/papers" / f"{self.pid}.json").exists())
+        recompute_release_receipt(self.store, MetadataStore.open(target), self.old, self.new, self.new, receipt)
+
     def test_transitive_module_identity(self):
         a, b = "Qatlib.Foundations.A", "Qatlib.Papers.B"
         rows = {a: {"source_sha256": "a", "artifacts": {}}, b: {"source_sha256": "b", "artifacts": {}}}

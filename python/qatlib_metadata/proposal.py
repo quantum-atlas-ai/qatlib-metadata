@@ -167,6 +167,14 @@ def _apply_proposal(write_root, proposal, registry, *, transition=None, dry_run=
                     # The atomic backup retains both original files.
                     path.unlink()
                     (target / "reader" / "papers" / name).unlink()
+        if transition is not None and "manifest" in changes:
+            for ident in sorted(changes["manifest"].get("excluded_papers", {})):
+                name = validate_id(ident) + ".json"
+                if ident in changes.get("papers", {}):
+                    raise ValueError(f"excluded Paper cannot also be written: {ident}")
+                for retired in (target / "papers" / name, target / "reader" / "papers" / name):
+                    if retired.exists():
+                        retired.unlink()
         for ident,record in changes.get("papers",{}).items():
             path=target/"papers"/(ident+".json")
             # Preserve identical existing Paper records byte-for-byte, also

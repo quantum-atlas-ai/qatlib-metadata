@@ -247,8 +247,13 @@ def _shared(module: str) -> bool:
 
 def _draft_records(store: MetadataStore, changes: dict) -> tuple[dict, dict]:
     papers, units = read_records(store.root)
-    transfers = changes.get("manifest", {}).get("domain_transfers", {})
-    new_papers = {k: v for k, v in papers.items() if k not in transfers}
+    manifest = changes.get("manifest") or store.manifest()
+    transfers = manifest.get("domain_transfers", {})
+    excluded = manifest.get("excluded_papers", {})
+    removed = set(transfers) | set(excluded)
+    if removed & set(changes.get("papers", {})):
+        raise ValueError("excluded or transferred Paper cannot also appear in changes.papers")
+    new_papers = {k: v for k, v in papers.items() if k not in removed}
     new_papers.update(changes.get("papers", {}))
     new_units = {**units, **changes.get("units", {})}
     return new_papers, new_units
