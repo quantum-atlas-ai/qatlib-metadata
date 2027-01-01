@@ -15,8 +15,8 @@
         "resource"
       ],
       "id": "c001",
-      "locator": "Main result: 3.5n−4 entangling-gate compilation of DB-QITE",
-      "statement": "The overall procedure has a favorable scaling valid in both the short and the long term: The procedure requires<sup>3</sup> $\\hphantom { - } 3 . 5 n - 4$ entangling gates (which are currently challenging) and only a single phase gate is executed (which is costly in most quantum error-correcting codes). When compiled without mid-circuit measurements, as done in the experiments, the procedure still has a favorable scaling of 6n 6 entangling gates."
+      "locator": "§3.1, pp. 4–6, the reference reflection, footnote 3 and the paragraph across pp. 5–6.",
+      "statement": "For the n-qubit phase controlled on the all-zero reference state, the paper reports 3.5n−4 entangling gates with mid-circuit measurement and a single phase gate. Footnote 3 says that a classically controlled Z gate is triggered half the time and adds 0.5n to runtime. Without mid-circuit measurements it reports 6n−6 entangling gates."
     },
     {
       "aspects": [
@@ -24,8 +24,8 @@
         "circuit"
       ],
       "id": "c002",
-      "locator": "Section 3, Eq. (11)",
-      "statement": "The DB-QITE state recursion is |omega_{k+1}> = e^{i sqrt(s_k) H} e^{i sqrt(s_k) omega_k} e^{-i sqrt(s_k) H} |omega_k>, where omega_k denotes the rank-one operator |omega_k><omega_k| acting on the current state; this follows from the group-commutator approximation of Eq. (10) together with the trivial action of the last exponential on |omega_k>."
+      "locator": "§3, p. 3, Eqs. (9)–(11), including the scalar phase displayed before Eq. (11).",
+      "statement": "For t=√s the group product exp(itA) exp(itB) exp(−itA) exp(−itB) approximates exp(−s[A,B]) to order O(s^{3/2}). With Pₖ=|ωₖ⟩⟨ωₖ|, the reduced update is |ωₖ₊₁⟩=exp(itH) exp(itPₖ) exp(−itH)|ωₖ⟩. The text gives exp(it) for the action of exp(−itPₖ) on |ωₖ⟩."
     },
     {
       "aspects": [
@@ -33,83 +33,837 @@
         "circuit"
       ],
       "id": "c003",
-      "locator": "Section 3, Eq. (12)",
-      "statement": "Writing the prepared states as |omega_k> = U_k|0>, unitarity gives e^{i sqrt(s_k) |omega_k><omega_k|} = U_k e^{i sqrt(s_k) |0><0|} U_k^dagger, hence the circuit-synthesis recursion U_{k+1} = e^{i sqrt(s_k) H} U_k e^{i sqrt(s_k) |0><0|} U_k^dagger e^{-i sqrt(s_k) H} U_k, initialized by any U_0 whose image of |0> approximates the ground state."
+      "locator": "§3, p. 3, Eq. (12) and the preparation condition immediately below it. §3.1, p. 4, Fig. 1.",
+      "statement": "Starting with an initial unitary U₀ preparing the chosen approximation from |0⟩, write |ωₖ⟩=Uₖ|0⟩ and t=√sₖ. Conjugating the reference phase by Uₖ gives the update Uₖ₊₁=exp(itH) Uₖ exp(it|0⟩⟨0|) Uₖ† exp(−itH) Uₖ."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "id": "c004",
+      "locator": "§2, pp. 2–3, Eqs. (3), (7) and the definition of E immediately below Eq. (7).",
+      "statement": "For a normalized vector ψ, let P=|ψ⟩⟨ψ| and let H be Hermitian. The text describes the loss as nonnegative, while Eq. (3) defines L_H(P)=−‖P−H‖²_HS/2. For a pure state this specializes to L_H(P)=⟨ψ|H|ψ⟩−(1+‖H‖²_HS)/2."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "id": "c005",
+      "locator": "§3, pp. 3–4, Eqs. (13)–(14), following the higher-order product approach of Ref. [21].",
+      "statement": "Let φ=(√5−1)/2 and t=√s. The six exponentials on A,B,A,B,A,B with coefficients φ,φ,−1,−(1+φ),1−φ,1 multiplying it approximate exp(−s[A,B]) to order O(s²). With A=H and B=Pₖ, the authors use the first five factors followed by Uₖ as the higher-order preparation Uₖ₊₁."
+    },
+    {
+      "aspects": [
+        "asymptotic",
+        "resource"
+      ],
+      "id": "c006",
+      "locator": "§3.1, p. 6, paragraph before §4. See p. 3, Eq. (12).",
+      "statement": "For the group-commutator recursion of Eq. (12), the circuit depth measured by the number of Hamiltonian-simulation or reflection queries grows exponentially with the number k of iterations."
     }
   ],
   "coverage_claims": {
     "asymptotic": {
-      "boundary": "Proved only as affinity of the explicitly reconstructed gate ledger (dbqite_entangling_affine with the slopes 7/2 and 6, plus dbqite_midCircuit_le_noMidCircuit), for n >= 2 and not for a verified Qrisp compiler output. The k-dependence, the actual asymptotic content behind the paper's depth/fidelity trade-off, has no Lean statement: neither exponential fidelity convergence in k nor exponential circuit-depth growth in k is formalized, so only the n-scaling half of the source's asymptotic claim is covered.",
+      "boundary": "精确线路及归一分支质量给出两种线性计数，斜率分别为 6 和 7/2。递归执行给出 3^k−1 次哈密顿量演化和 (3^k−1)/2 次参考相位。测量成本的有限常数差另在资源维度核对。查询次数不等同于并行硬件的最优深度。",
       "covered_by": [
         {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/GateCount/SourceGateCount.lean",
           "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_entangling_affine"
         },
         {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/GateCount/SourceGateCount.lean",
           "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_entangling_count_midCircuit"
         },
         {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/GateCount/SourceGateCount.lean",
           "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_entangling_count_noMidCircuit"
         },
         {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/GateCount/SourceGateCount.lean",
           "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_midCircuit_le_noMidCircuit"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/ReflectionCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ReflectionCost.realizes_phase"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/MeasuredCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.MeasuredCost.mean_corrections"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/MeasuredCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.MeasuredCost.measured_cost"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/Word.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Word.gc_word_counts"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/Word.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Word.gc_word_charge"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/ReflectionCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ReflectionCost.total_entangling"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/ScaledWord.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ScaledWord.word_counts"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/LocalWord.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.LocalWord.render_cost"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TenSites.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TenSites.gc_cost"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/BinaryReduction.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.BinaryReduction.merge_count"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TreeCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeCost.fixed_cost"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TreeCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeCost.average"
         }
       ],
-      "rank": "C",
-      "target": "Scaling in the qubit number n: the compiled DB-QITE step's entangling-gate count is affine in n with slope 7/2 and intercept -4 when mid-circuit measurements are allowed and slope 6 with intercept -6 when they are not, hence linear in n and called a favorable scaling valid short and long term; separately the source asserts fidelity converges exponentially in the recursion depth k while the circuit depth also grows exponentially in k."
+      "rank": "A",
+      "target": "参考态相位的纠缠门数在相干情形和允许测量的期望口径下随 n 线性增长。式 (12) 的哈密顿量演化和参考相位调用随递归轮数 k 指数增长。"
     },
     "circuit": {
-      "boundary": "Proved: the exact matrix-level identity that the Eq. (12) word applied to the reference state equals the Eq. (11) state, for an arbitrary Hamiltonian matrix H, an arbitrary unitary U (U U^dagger = 1) and arbitrary complex step t; together with exp_conj_unitary and outer_conj_mulVec this covers the core semantics. Not present: any gate-level word (no Clifford/T/RZ or CNOT primitives, no multi-control decomposition, no Gidney-AND ladder), the Trotter-Suzuki layer decomposition, and the O(s^{3/2}) / O(s^2) approximation orders of Eqs. (10) and (13).",
+      "boundary": "两种逐轮酉综合、真实输出误差、相干相位门表和逐分支测量反算均有证明，工作位还原且任意输入的相位正确。双泡利项已有两次受控非门和两个相反角度的逐门实现。奇偶分层给出逐层不相交的调度，十位周期链用两段二阶公式接入完整制备和算子误差。测量方案的精确门数另在资源维度核对。",
       "covered_by": [
         {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/DBQITERecursion.lean",
           "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.DBQITERecursion.dbqite_step_implements"
         },
         {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/DBQITERecursion.lean",
           "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.DBQITERecursion.exp_conj_unitary"
         },
         {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/DBQITERecursion.lean",
           "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.DBQITERecursion.outer_conj_mulVec"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/Word.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Word.execute_gc"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/Word.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Word.gc_word_state"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/Word.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Word.execute_higher"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/Word.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Word.higher_word_matrix"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/ProductConnection.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ProductConnection.group_output"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/ProductConnection.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ProductConnection.higher_output"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/ProductConnection.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ProductConnection.group_output_error"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/ProductConnection.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ProductConnection.higher_output_error"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/WordError.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.WordError.gc_precision"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/Conjunction.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Conjunction.ladder_legal"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/ReferencePhase.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ReferencePhase.phase_program_run"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/ReflectionCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ReflectionCost.single_angle"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/ReflectionCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ReflectionCost.realizes_phase"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/MeasuredPhase.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.MeasuredPhase.branch_exact"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/MeasuredPhase.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.MeasuredPhase.mass_total"
+        },
+        {
+          "file": "Qatlib/Papers/GroundDBrak24/MainResults/PauliBond.lean",
+          "fqn": "Qatlib.Papers.GroundDBrak24.MainResults.PauliBond.pulses_spec"
+        },
+        {
+          "file": "Qatlib/Papers/GroundDBrak24/MainResults/PauliBond.lean",
+          "fqn": "Qatlib.Papers.GroundDBrak24.MainResults.PauliBond.z_pulse_exact"
+        },
+        {
+          "file": "Qatlib/Papers/GroundDBrak24/MainResults/PauliFactors.lean",
+          "fqn": "Qatlib.Papers.GroundDBrak24.MainResults.PauliFactors.split_execution"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/LocalWord.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.LocalWord.data_spec"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/LocalWord.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.LocalWord.render_spec"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/WordError.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.WordError.simulation_error"
+        },
+        {
+          "file": "Qatlib/Papers/GroundDBrak24/MainResults/ParityLayers.lean",
+          "fqn": "Qatlib.Papers.GroundDBrak24.MainResults.ParityLayers.matching_wires"
+        },
+        {
+          "file": "Qatlib/Papers/GroundDBrak24/MainResults/ParityLayers.lean",
+          "fqn": "Qatlib.Papers.GroundDBrak24.MainResults.ParityLayers.ring_matchings"
+        },
+        {
+          "file": "Qatlib/Papers/GroundDBrak24/MainResults/UniformField.lean",
+          "fqn": "Qatlib.Papers.GroundDBrak24.MainResults.UniformField.field_step_execution"
+        },
+        {
+          "file": "Qatlib/Papers/GroundDBrak24/MainResults/UniformField.lean",
+          "fqn": "Qatlib.Papers.GroundDBrak24.MainResults.UniformField.field_step_error"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/HeisenbergWord.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.HeisenbergWord.circuit_spec"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/HeisenbergWord.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.HeisenbergWord.cz_circuit"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/HeisenbergWord.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.HeisenbergWord.implementation_error"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/ScaledWord.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ScaledWord.execute_scaled"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TenSites.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TenSites.device_spec"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TenSites.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TenSites.ten_to_one_error"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/BinaryReduction.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.BinaryReduction.queue_schedule"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TreeFlags.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeFlags.compute_erase"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TreePhase.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreePhase.coherent_exact"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TreePhase.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreePhase.measured_exact"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TreeCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeCost.legality"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TreeCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeCost.total_mass"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagPulse.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagPulse.five_states"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagChannel.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagChannel.reference"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagReadout.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagReadout.probability"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagLedger.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLedger.action"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagAttainment.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagAttainment.exact_recovery"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TreePrefix.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreePrefix.labels"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TreeChannel.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeChannel.root_match"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TreeChannel.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeChannel.transfer"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TreeChannel.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeChannel.erases"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TreeMass.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeMass.born"
         }
       ],
-      "rank": "B-",
-      "target": "DB-QITE circuit synthesis: the Eq. (11) state recursion, the Eq. (12) unitary recursion U_{k+1} = e^{i sqrt(s_k) H} U_k e^{i sqrt(s_k) |0><0|} U_k^dagger e^{-i sqrt(s_k) H} U_k with |omega_k> = U_k|0>, and the matrix-level conjugation steps (exp of a conjugated operator, rank-one projector conjugation) that make the recursion executable; plus, as described by the source but not formalized, the Qrisp compilation into Clifford+T+RZ with two-CNOT Trotter terms, graph-coloured layers, a single phase gate controlled through Gidney logical AND, and the O(s^{3/2}) group-commutator and O(s^2) HOPF approximations of e^{-s[A,B]}."
+      "rank": "A",
+      "target": "核对群交换子、五因子高阶递归与参考相位综合。通过干净辅助位计算条件、执行一次相位并反算，允许测量时采用条件纠正。哈密顿量演化由局部乘积公式模拟。"
     },
     "math": {
-      "boundary": "No Lean statement covers any of Eqs. (4)-(8) or (15): there is no definition of the loss L_B, no Riemannian gradient, no energy-fluctuation relation, and no one-step descent inequality. The matrix lemmas that are formalized (outer, exp_conj_unitary, outer_conj_mulVec, dbqite_step_implements) are the conjugation machinery of the circuit recursion and are accounted under the circuit dimension. Eq. (15) is moreover attributed to Ref. [10] and only restated by the source, so even a faithful restatement with its O(s_k^2) order is absent.",
-      "covered_by": [],
-      "rank": "D",
-      "target": "Riemannian-gradient reading of ITE: the adjoint-unitary manifold, the loss L_B(P) = -(1/2)||P - B||_HS^2, its Riemannian gradient -[[P,B],P] (Eq. 4), the Brockett double-bracket flow of Eq. (5), the loss decay dL/dtau = -||[A,B]||_HS^2 (Eq. 6), the energy form L_H(Psi) = E(tau) - (1/2)(1 + ||H||_HS^2) (Eq. 7), the energy-fluctuation relation dE/dtau = -2V(tau) (Eq. 8), and the fluctuation-refrigeration bound E_{k+1} <= E_k - 2 s_k V_k + O(s_k^2) (Eq. 15), with Eq. (15) restated from Ref. [10]."
-    },
-    "resource": {
-      "boundary": "The closed forms 7/2 n - 4 and 6n - 6, the single-phase-gate count, the 6n - 6 reading of one Eq. (16) Heisenberg layer, and the mid-circuit-versus-coherent comparison are proved, but only as arithmetic of an explicitly reconstructed ledger (n - 2 rungs at 3 or 6 gates, a final rung at 2 or 6, plus 0.5n), because the source prints no per-gadget numbers. The link to an actual compiled circuit is missing: the headline proposition is a def rather than a theorem and is vacuous (it only asserts 2 <= n, compile 0 n = 1 and tautological rational identities). The Hamiltonian-simulation exponentials e^{+-i sqrt(s_k) H} are also outside the ledger, so the count is not a whole-step count.",
+      "boundary": "已证明纯态专化、梯度与能量导数，直接从归一指数给出冻结近似，并在算子范数及实际输出上核实两种乘积阶。递归词与相位关系均成立。引用的离散冷却式也有对固定 H 和所有单位输入一致的二阶界。局部结果不保证任意步长下降或重现数值实验。",
       "covered_by": [
         {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/PureState.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.PureState.loss_density"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/ProjectorPhase.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ProjectorPhase.group_commutator_step"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/DBQITERecursion.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.DBQITERecursion.dbqite_step_implements"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/Geometry.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Geometry.normal_gradient_iff"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/Geometry.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Geometry.loss_hasDerivAt_doubleBracket"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/PureState.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.PureState.variance_centered_square"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/PureState.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.PureState.commutator_norm_sq"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/PureFlow.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.PureFlow.ite_density_flow"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/PureFlow.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.PureFlow.ite_energy_hasDerivAt"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FrozenGenerator.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FrozenGenerator.frozen_error"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/DiscreteCooling.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.DiscreteCooling.step_energy_remainder"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/DiscreteCooling.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.DiscreteCooling.prepared_step_energy_remainder"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/DiscreteCooling.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.DiscreteCooling.step_decreases_energy"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/ProductOrder.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ProductOrder.group_error"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/ProductOrder.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ProductOrder.higher_error"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/ProductOrder.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ProductOrder.product_orders"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/ProductConnection.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ProductConnection.group_output_error"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/ProductConnection.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ProductConnection.higher_output_error"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/Word.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Word.higher_word_matrix"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/WordCooling.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.WordCooling.word_energy_remainder"
+        },
+        {
+          "file": "Qatlib/Papers/ImagDBrak24/MainResults/ReweightedProduct.lean",
+          "fqn": "Qatlib.Papers.ImagDBrak24.MainResults.ReweightedProduct.reweighted_order"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/ScaledWord.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ScaledWord.scaled_product"
+        }
+      ],
+      "rank": "A",
+      "target": "纯态上的负平方距离损失与能量只差常数。冻结生成元给出虚时演化的局部近似，四因子和六因子公式分别以 O(s^{3/2})、O(s²) 近似交换子指数，在递归制备中只需保留相应的全局相位。"
+    },
+    "resource": {
+      "boundary": "单次相位的相干线路有 6n−6 次纠缠门。分别写入二元逻辑与并保留全部标志的测量实现，按实际纠正计费，期望最少为 7(n−1)/2。该下界允许联合反算，且已有达到它的门表。两种线路都只用一次变角相位。两体模拟和递归调用另有逐项计费。不同编码及前向跨块融合不在此结论内。",
+      "covered_by": [
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/GateCount/SourceGateCount.lean",
           "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_entangling_count_midCircuit"
         },
         {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/GateCount/SourceGateCount.lean",
           "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_entangling_count_noMidCircuit"
         },
         {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/GateCount/SourceGateCount.lean",
           "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_single_phase_gate"
         },
         {
-          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_noMidCircuit_eq_heisenberg"
-        },
-        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/GateCount.lean",
           "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.footnote_decomposition"
         },
         {
-          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.heisenberg_trotter_entangling_count"
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/ReflectionCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ReflectionCost.single_angle"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/ReflectionCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ReflectionCost.realizes_phase"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/ReferencePhase.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ReferencePhase.coherent_ledger_realized"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/MeasuredCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.MeasuredCost.branch_cost"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/MeasuredCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.MeasuredCost.mean_corrections"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/MeasuredCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.MeasuredCost.measured_cost"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/MeasuredCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.MeasuredCost.ledger_gap"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/Word.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Word.gc_word_counts"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/ReflectionCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ReflectionCost.total_entangling"
+        },
+        {
+          "file": "Qatlib/Papers/GroundDBrak24/MainResults/PauliBond.lean",
+          "fqn": "Qatlib.Papers.GroundDBrak24.MainResults.PauliBond.pulses_spec"
+        },
+        {
+          "file": "Qatlib/Papers/GroundDBrak24/MainResults/PauliFactors.lean",
+          "fqn": "Qatlib.Papers.GroundDBrak24.MainResults.PauliFactors.split_angles"
+        },
+        {
+          "file": "Qatlib/Papers/GroundDBrak24/MainResults/PauliFactors.lean",
+          "fqn": "Qatlib.Papers.GroundDBrak24.MainResults.PauliFactors.split_execution"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/LocalWord.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.LocalWord.render_cost"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TenSites.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TenSites.pulse_cost"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TenSites.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TenSites.device_cost"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TenSites.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TenSites.gc_cost"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TenSites.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TenSites.higher_cost"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/BinaryReduction.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.BinaryReduction.merge_count"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TreeCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeCost.fixed_cost"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TreeCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeCost.fair"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TreeCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeCost.mean_feedback"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TreeCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeCost.average"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TreeCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeCost.compare_printed"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagLimit.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLimit.impossible"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagLimit.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLimit.final_charge"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagFeedback.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagFeedback.half"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagFeedback.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagFeedback.joint_required"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagFeedback.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagFeedback.negative"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagLowerBound.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLowerBound.born_cost"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagLowerBound.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLowerBound.minimum"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagLowerBound.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLowerBound.comparison"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagOptimal.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagOptimal.block_cost"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagOptimal.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagOptimal.sharp"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagLimit.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLimit.cannot_detect"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagLowerBound.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLowerBound.detection_cost"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FootnoteCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FootnoteCost.forward_bound"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FootnoteCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FootnoteCost.incompatible"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FootnoteCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FootnoteCost.average"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagPulse.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagPulse.exact_iff"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagChannel.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagChannel.scalar"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagProbe.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagProbe.free_mass"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagHistory.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagHistory.lower"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagLedger.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLedger.charged"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagLedger.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLedger.minimum"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagAttainment.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagAttainment.attained"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagPolicy.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagPolicy.charged"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagPolicy.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagPolicy.sharp"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/LastFlag.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.LastFlag.three_le"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/ForwardCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ForwardCost.forward"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/ForwardCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ForwardCost.footnote"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TreeCapacity.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeCapacity.total"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TreeMass.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeMass.born"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TreeMass.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeMass.half"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/JointErasure.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.JointErasure.lower"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/StoredFlagBound.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.StoredFlagBound.forward"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/StoredFlagBound.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.StoredFlagBound.reported_gap"
         }
       ],
-      "rank": "C",
-      "target": "Explicit compiled resource count of one DB-QITE step on n qubits: 3.5n - 4 entangling gates and exactly one phase gate with mid-circuit measurement (footnote 3 charging the classically controlled operation at 50 percent, i.e. 0.5n in expectation), and 6n - 6 entangling gates when mid-circuit measurements are disallowed; accounting unit is entangling (two-qubit) gates in the compiled circuit plus phase-gate multiplicity, with the mid-circuit figure an expectation over the classical trigger."
+      "rank": "A",
+      "target": "对 n 比特的全零参考态相位，原文报告无测量时 6n−6 个纠缠门，允许测量时期望 3.5n−4 个，并使用一个变角相位门。两体模拟单独按泡利项计费，递归调用包含初态制备及逆制备。"
     }
   },
   "coverage_review": {
-    "library_commit": "b652de1eb3dab9031856fdcdc1ae903813a3c113",
+    "library_commit": "57f1fea8e89c140ec60a7de60ed34aeaeefc0c67",
     "status": "reviewed"
   },
-  "errata": [],
+  "errata": [
+    {
+      "assessment": {
+        "basis": "For A=P equal to the one-dimensional identity and B=0, P lies on the unitary orbit of A and the loss is −1/2. It is strictly negative whenever P differs from B. Retaining the minus sign gives the energy formula in Eq. (7). The correction concerns the description of the range.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c004"
+      ],
+      "classification": "typo",
+      "id": "e001",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/Geometry.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Geometry.loss_sign_counterexample"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/Geometry.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Geometry.loss_neg_iff"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/PureState.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.PureState.loss_density"
+        }
+      ],
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2504.01065v1"
+        ],
+        "locator": "Section 2, p. 2, sentence immediately before Eq. (3) and the specialization in Eq. (7)"
+      },
+      "summary": "The text calls the loss nonnegative. The minus sign in Eq. (3) makes it nonpositive."
+    },
+    {
+      "assessment": {
+        "basis": "In dimension two, choose the first basis vector and s=(π/2)². The result is −i times the input, whereas the printed scalar gives +i times the input. Dropping the factor changes only a global phase. The density matrix and computational-basis probabilities therefore agree after the same subsequent matrix acts on both branches.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c002"
+      ],
+      "classification": "typo",
+      "id": "e002",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/ProjectorPhase.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ProjectorPhase.projector_exp_mulVec"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/ProjectorPhase.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ProjectorPhase.printed_phase_counterexample"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/ProjectorPhase.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ProjectorPhase.group_commutator_step"
+        }
+      ],
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2504.01065v1"
+        ],
+        "locator": "Section 3, p. 3, displayed action of the rightmost group-commutator factor just before Eq. (11)"
+      },
+      "summary": "Applying exp(−i√s P) to the unit vector defining P gives the phase exp(−i√s). The printed right-hand side has the opposite sign."
+    },
+    {
+      "assessment": {
+        "basis": "The binary construction combines n controls via n−2 intermediate logical ANDs and a fresh final flag. With separate forward joins and all control and flag values stored up to phases, the forward cost is at least 3(n−1), even with unrestricted physical pair choices for the last writer. A complete exact recovery instrument, including joint feedback across the tree, needs at least (n−1)/2 more in expectation. The total is at least 7(n−1)/2, achieved by three-interaction writers and conditional corrections. At n=10 this gives 31.5 against the stated 31. The derivation does not use the footnote charge. If its n/2 is charged separately in the same units after the forward computation, the deficit is at least one instead. Fused forward blocks, different encodings at the phase, pre-entangled work bits, approximate recovery and postselection are outside these tests. The reported experiments use the coherent variant.",
+        "status": "confirmed"
+      },
+      "claims": [
+        "c001"
+      ],
+      "classification": "counterexample",
+      "id": "e003",
+      "lean_evidence": [
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/BinaryReduction.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.BinaryReduction.merge_count"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagLimit.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLimit.cannot_detect"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagLowerBound.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLowerBound.detection_cost"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FootnoteCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FootnoteCost.incompatible"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FootnoteCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FootnoteCost.average"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TreeCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeCost.average"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TreeCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeCost.compare_printed"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagProbe.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagProbe.free_mass"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagLedger.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLedger.minimum"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/FlagPolicy.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagPolicy.sharp"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/LastFlag.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.LastFlag.three_le"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/ForwardCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ForwardCost.forward"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/ForwardCost.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ForwardCost.footnote"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TreePrefix.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreePrefix.labels"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TreeChannel.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeChannel.transfer"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TreeMass.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeMass.born"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TreeCapacity.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeCapacity.total"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/TreeMass.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeMass.half"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/JointErasure.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.JointErasure.lower"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/StoredFlagBound.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.StoredFlagBound.forward"
+        },
+        {
+          "file": "Qatlib/Papers/RiemannQITE25/MainResults/StoredFlagBound.lean",
+          "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.StoredFlagBound.reported_gap"
+        }
+      ],
+      "source": {
+        "evidence_urls": [
+          "https://arxiv.org/pdf/2504.01065v1#page=4",
+          "https://arxiv.org/pdf/2504.01065v1#page=5",
+          "https://arxiv.org/pdf/2504.01065v1#page=6",
+          "https://arxiv.org/pdf/2504.01065v1#page=9",
+          "https://www.iccs-meeting.org/archive/iccs2022/papers/133530169.pdf#page=9",
+          "https://quantum-journal.org/papers/q-2018-06-18-74/pdf/#page=3"
+        ],
+        "locator": "§3.1, pp. 4–6, Fig. 1, the fresh flag, Gidney logical ANDs for intermediate results, footnote 3 and the two counts. References [2] and [8] on p. 9."
+      },
+      "summary": "For the stored binary logical-AND implementation the reported measured entangling count falls short by at least half a gate in expectation."
+    }
+  ],
   "id": "RiemannQITE25",
   "relations": [
     {
@@ -253,24 +1007,529 @@
     "sha256": "158894efcc6851544b0add7b6ff856c3d95d65ccda1a79152b9cb31695ed4792",
     "url": "https://arxiv.org/abs/2504.01065"
   },
-  "summary": "Double-bracket quantum imaginary-time evolution (DB-QITE) is a coherent, measurement-free circuit algorithm for ground-state preparation obtained by discretizing Brockett's double-bracket flow, which is the Riemannian steepest-descent flow of the Hilbert-Schmidt loss L_B(P) = -(1/2)||P - B||_HS^2 on the adjoint-unitary manifold. The paper identifies the gradient and flow relations behind imaginary-time evolution (Eqs. 4-8), promotes them to the state and unitary recursions of Eqs. (11)-(12) via group-commutator (O(s^{3/2})) and higher-order product-formula (O(s^2)) approximations, and evaluates the resulting energy and energy-fluctuation dynamics numerically for a 10-qubit transverse-field Heisenberg model, including initializations that pass near saddle points. Using the Qrisp framework, it compiles one DB-QITE step to Clifford+T+RZ and reports 3.5n - 4 entangling gates and a single phase gate when mid-circuit measurements are allowed, or 6n - 6 entangling gates without them, while noting that the fidelity converges exponentially in the recursion depth k but the circuit depth also grows exponentially in k.",
+  "summary": "本文从酉共轭轨道上的下降方向解释虚时演化，并将纯态能量与负平方距离损失联系起来。作者比较群交换子和高阶乘积公式两种递归线路，在十比特海森堡模型上研究能量、方差及初态接近激发本征态时的停滞。参考态相位的纠缠门数随比特数线性增长，递归展开的子程序数随轮数指数增长。相位门与哈密顿量模拟分别计费，含测量方案的门数为期望值。",
   "supplemental_results": [
     {
       "aspects": [
         "math"
       ],
+      "basis": {
+        "locator": "§3, p. 3, Eq. (12)."
+      },
       "id": "s002",
-      "statement": "For any square complex matrix U satisfying U U^dagger = 1, U is a unit of the matrix ring (IsUnit U), the algebraic prerequisite that lets the DB-QITE recursion treat U_k^dagger as the inverse of U_k when conjugating the reflection e^{i sqrt(s_k) |0><0|}."
+      "scope": "This algebraic fact permits the use of the conjugate transpose as the inverse in the preparation recursion.",
+      "statement": "A square complex matrix U satisfying UU†=I is invertible."
     },
     {
       "aspects": [
         "resource"
       ],
+      "basis": {
+        "locator": "§3.1, pp. 5–6, footnote 3."
+      },
       "id": "s003",
-      "statement": "For every qubit number n, charging the classically controlled part of one DB-QITE step at 50 percent (footnote 3 of the source) splits the 3.5n - 4 entangling-gate ledger into 3n - 4 deterministic entangling gates plus an expected 0.5n entangling-gate contribution, i.e. dbqiteEntanglingWith n = 3n - 4 + (1/2)n; this is ledger arithmetic and does not model an actual compiler output."
+      "scope": "This is an arithmetic decomposition of the reported charge. It supplies no independent gate implementation.",
+      "statement": "The reported expected entangling count 3.5n−4 is the sum of 3n−4 and the expected correction term n/2."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Section 2, p. 2, Eqs. (3)–(6), citing Refs. [13, 26]"
+      },
+      "id": "s004",
+      "scope": "This verifies the geometric background used by the authors. A skew-Hermitian X generates the tangent [X,P] by actual unitary conjugation. The normal metric pairs horizontal generators with the real Hilbert–Schmidt product. The derivative law holds at any time where the double-bracket equation holds. Existence and uniqueness for all initial matrices are outside this result.",
+      "statement": "For Hermitian P and B, the normal gradient of the negative squared distance divided by two is −[[P,B],P]. Along a Hermitian double-bracket trajectory the loss derivative is −‖[P,B]‖²_HS."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Section 2, p. 2, the range description immediately before Eq. (3)"
+      },
+      "id": "s005",
+      "scope": "The sign follows from the formula. The conflicting range description is recorded separately.",
+      "statement": "The printed loss is everywhere nonpositive and is strictly negative when P differs from B. On the unitary orbit of the one-dimensional identity, the identity and zero target give loss −1/2."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Section 2, pp. 2–3, Eqs. (6)–(8) and the cited link to Ref. [10]"
+      },
+      "id": "s006",
+      "scope": "The identities hold in arbitrary finite dimension without choosing an eigenbasis. They connect the loss decay to the energy fluctuation.",
+      "statement": "Pure-state density matrices of unit vectors lie on one unitary orbit. For a Hermitian H and a unit vector v with projector P, ‖[P,H]‖²_HS = 2V. The residual norm squared equals the expectation of the squared centered Hamiltonian, and V equals the second moment minus E²."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Sections 1–2, pp. 1–3, Eqs. (1), (2), (5) and (8), citing Ref. [10]"
+      },
+      "id": "s007",
+      "scope": "This proves continuous imaginary-time identities used in the article. The result gives no finite-step bound for a product formula, no ground-state convergence rate and no stability classification.",
+      "statement": "For any Hermitian H and nonzero input, normalize exp(−tH) applied to the input. Its rank-one projector stays on the initial unitary orbit and satisfies the negative normal-gradient equation for every real t. The energy derivative is −2V, so energy is nonincreasing. Its derivative vanishes exactly when the state is an eigenvector."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "basis": {
+        "locator": "Section 3, p. 3, the projector factor immediately before Eq. (11)"
+      },
+      "id": "s008",
+      "scope": "The corrected negative phase preserves the ray, the density and measurement probabilities. The full group product has the corresponding phase relative to the reduced update.",
+      "statement": "If P projects onto a unit vector ψ then exp(z P)ψ = exp(z)ψ. At s=(π/2)² and ψ equal to the first basis vector in dimension two, the negative exponent gives −iψ while the printed positive phase gives +iψ."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "basis": {
+        "locator": "Section 3, pp. 3–4, Eqs. (11), (12) and (15), credited to Ref. [10]"
+      },
+      "id": "s009",
+      "scope": "The paper cites Ref. [10] for its one-sided estimate. This verification gives an absolute error bound and a constant uniform over input states, preparation unitaries and reference basis vectors. The threshold for strict descent may depend on the current state. No convergence rate is inferred from this local estimate.",
+      "statement": "For each finite-dimensional Hermitian H there exists C>0 such that every unit input v and every step size 0≤s≤1 give a normalized output w under Eq. (11), with |E(w)−(E(v)−2sV(v))|≤Cs². The same estimate holds for the preparation word in Eq. (12). If V(v)>0, all sufficiently small positive steps decrease energy by at least sV(v)."
+    },
+    {
+      "aspects": [
+        "math"
+      ],
+      "basis": {
+        "locator": "Section 3, p. 3, Eq. (9), following the continuous-time double-bracket equation (2)"
+      },
+      "id": "s010",
+      "scope": "This statement concerns the frozen initial generator before a group-commutator product formula is applied. It follows from the true normalized exponential, its smooth vector equation, and agreement of the first derivatives at zero.",
+      "statement": "For a Hermitian H and unit vector v, the normalized imaginary-time trajectory differs from exp(t[P,H])v by O(t²) in Euclidean norm as real t tends to zero, where P is the initial rank-one projector."
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "basis": {
+        "locator": "§3.1, p. 4, local costs, and §4, p. 6, Eq. (16)."
+      },
+      "id": "s011",
+      "scope": "The open-chain convention is an extra assumption. Eq. (16) sums through L and does not explicitly omit the last bond. The simulation layer and the reference phase are separate costs.",
+      "statement": "An open chain with n−1 bonds, three Pauli-pair terms per bond and two controlled-NOT gates per term costs 6n−6 entangling gates per counted layer. This equals the coherent reference-phase charge numerically."
+    },
+    {
+      "aspects": [
+        "resource"
+      ],
+      "basis": {
+        "locator": "§3.1, pp. 5–6, the reported phase count."
+      },
+      "id": "s012",
+      "scope": "The closed forms alone impose no constraint on the implementation of the entangling gates.",
+      "statement": "A condition that defines the two entangling totals by their closed forms and tests only the variable phase count is equivalent to requiring n≥2 and one variable phase gate."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "basis": {
+        "locator": "§3.1, pp. 5–6, footnote 3."
+      },
+      "id": "s013",
+      "scope": "This compares a specified circuit with the reported cost. The source does not specify the complete last-flag implementation, so the difference does not rule out another compilation.",
+      "statement": "For an explicit construction with n−1 clean AND flags and n≥2, all outcome strings have probability 2^{−(n−1)} on normalized inputs. Each measured flag needs one controlled-Z correction with probability 1/2. The mean entangling count is 7(n−1)/2, exceeding 3.5n−4 by 1/2."
+    },
+    {
+      "aspects": [
+        "resource",
+        "asymptotic"
+      ],
+      "basis": {
+        "locator": "§3, pp. 3–4, Eqs. (12)–(14)."
+      },
+      "id": "s014",
+      "scope": "This is a count for the displayed higher-order recursion before cancellations. The text explicitly describes exponential growth for Eq. (12).",
+      "statement": "The unfolded higher-order preparation through k rounds uses 5^k calls to the initial unitary or its inverse, 3(5^k−1)/4 Hamiltonian evolutions and (5^k−1)/2 reference phases."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "basis": {
+        "locator": "§3, pp. 3–4, Eq. (12) and Fig. 1."
+      },
+      "id": "s015",
+      "scope": "The hypotheses cover all signed pulse times and the approximate primitives are unitary. The estimate concerns implementation error and excludes discretization error relative to continuous evolution.",
+      "statement": "A unitary word with per-call operator errors bounded by a, b and c for preparation, evolution and phase has total error at most the corresponding weighted sum. For k group-commutator rounds, tolerance ε/(3·3^k) per primitive suffices for total operator error at most ε."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "basis": {
+        "locator": "§3.1, p. 4, local simulation [27]. See also p. 6, Eq. (16)."
+      },
+      "id": "s016",
+      "scope": "This verifies the cited local primitive using an explicit gate sequence. The number of chain bonds and the number of simulation segments remain separate parameters.",
+      "statement": "A rotation generated by any pair of Pauli operators on distinct wires can be implemented with two controlled-NOTs, phase angles t and −t, and fixed one-qubit Clifford gates. The three Pauli-pair terms of one Heisenberg bond therefore admit a six-controlled-NOT implementation with six signed angles."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "basis": {
+        "locator": "§3.1, p. 4, Fig. 1 and §4, p. 6, Eq. (16)."
+      },
+      "id": "s017",
+      "scope": "The open chain and an even periodic chain admit this grouping. Each two-site term is split into its three commuting Pauli rotations. This particular layering gives a valid schedule without selecting a graph-coloring optimizer or minimizing depth.",
+      "statement": "For an edge list split into two disjoint matchings and a uniform field, the signed Heisenberg simulation is a second-order product on the exchange terms followed by an exact field rotation. The compiled recursion is legal, restores the workspace and bounds the operator error by the sum over the actual signed simulation times."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "basis": {
+        "locator": "§4, p. 6, immediately after Eq. (16) and the reference to [9]."
+      },
+      "id": "s018",
+      "scope": "The error constant can change with the scales. This checks the cited rescaling and its use in the recursion. It does not show that α=10, β=1 improves fidelity or an optimizer.",
+      "statement": "For positive α,β the rescaled four-factor product retains the generator and its O(s^{3/2}) error order. The Hamiltonian and reference times in the executed group-commutator preparation scale by √(β/α) and √(α/β), respectively. Each of the three call counts is unchanged and the last omitted phase is explicit."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "basis": {
+        "locator": "§4, p. 6, Eq. (16) and the simulation choices. Compare Fig. 2(c), p. 5."
+      },
+      "id": "s019",
+      "scope": "A concrete implementation on ten data and nine work qubits, before cancellations, repeated readout or a step-size search. The operator error is evaluated at the scaled Hamiltonian times. These are not a reproduction of the empirical Qrisp counts.",
+      "statement": "On ten periodic sites with J=1, a uniform field and two symmetric segments, one simulation uses 180 controlled-Z gates and 200 signed phase instructions. A coherent reference phase costs 54 controlled-Z gates. For an initial preparation with a two-qubit count, written a, the complete counts are 3^k(a+207)−207 and 5^k(a+162)−162 for the group and higher-order recursions, respectively."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "basis": {
+        "locator": "§3.1, pp. 4–6, Fig. 1, binary controls and footnote 3."
+      },
+      "id": "s020",
+      "scope": "This class of circuits uses fresh work targets and the specified relative Toffoli and measurement correction. Pair choices can vary, including the order in which an unpaired input is carried.",
+      "statement": "Every reduction of n≥1 controls to one conjunction by pairing active wires uses n−1 joins. A queue supplies a schedule. The selected work targets are distinct, the last flag tests all the controls and each forward join costs three controlled-NOTs. Measured erasure on every basis input restores the flags with amplitude 2^{−(n−1)/2} for every record."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "basis": {
+        "locator": "§3.1, pp. 5–6, the two entangling counts and footnote 3."
+      },
+      "id": "s021",
+      "scope": "This exceeds the printed expected cost by 1/2 throughout the specified family of binary reductions. It does not rule out a different circuit, gate set or optimization.",
+      "statement": "With any such binary reduction on n≥2 controls, the coherent program uses 6(n−1) entangling gates. The measured program has uniform outcome strings on normalized inputs. Every outcome bit is set with probability 1/2, giving (n−1)/2 expected corrections and a total of 7(n−1)/2."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit"
+      ],
+      "basis": {
+        "locator": "§3.1, pp. 5–6, the computation of the last logical AND before the phase."
+      },
+      "id": "s022",
+      "scope": "This detector test allows the controls to change and does not require a certain click. It also requires a nonzero flag-zero component on 00, automatic for a unitary detector without false positives.",
+      "statement": "The flag-one slice of a clean three-wire detector has rank one if only input 11 can produce this outcome and 11 does so with nonzero probability. One contact with a single control and the ordered case of one contact with each control both fail."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "basis": {
+        "locator": "§3.1, pp. 5–6, fresh-flag computation and footnote 3."
+      },
+      "id": "s023",
+      "scope": "All choices of interacting pairs are allowed. In particular two layers cannot write the full conjunction on a clean third wire. The test does not cover alternative workspaces or optimizations across joins.",
+      "statement": "An isolated three-wire unitary detector with a clean target needs at least three two-wire interactions, even if it may change the controls and miss the positive address. The flag-one event must detect 11 with positive probability and never occur on 00, 01 or 10."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "basis": {
+        "locator": "§3.1, p. 5, computation and erasure of the conjunction, footnote 3."
+      },
+      "id": "s024",
+      "scope": "The intended phase is retained in the data. The obstruction concerns exact separate corrections on a single pair. It does not impose this cost on a joint correction of several flags.",
+      "statement": "A Hadamard measurement of a computed two-input conjunction has two equally probable outcomes, even with a finite reference and input-dependent phases. To recover every input up to a common scalar in each branch, at least one outcome needs a correction that does not factor into separate linear maps on the controls. For a phase-free computation it is the negative outcome that needs such a correction."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "basis": {
+        "locator": "§3.1, pp. 5–6, the fresh flag, logical ANDs and footnote 3."
+      },
+      "id": "s025",
+      "scope": "Each block must accept every control pair with a clean target and restore the controls separately for each outcome, allowing a single nonzero scalar. Costs add across blocks. Neither different workspaces nor shared corrections or cross-block optimizations are excluded by this bound.",
+      "statement": "For n≥2 and any binary reduction schedule, isolated three-wire ANDs followed by separate Hadamard erasure and exact per-flag feedback have minimum expected two-wire cost 7(n−1)/2. Each block needs at least three pair interactions to write its flag and at least 1/2 in expected joint corrections. A three-interaction block with feedback on the negative result attains the bound."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "basis": {
+        "locator": "§3.1, pp. 5–6, paragraph describing the reflection, footnote 3 and total gate counts."
+      },
+      "id": "s026",
+      "scope": "The lower bound assumes clean three-wire detector blocks and additive forward cost. It does not price runtime in incompatible units or constrain merged forward blocks.",
+      "statement": "In an n-input binary reduction with n≥2, each isolated forward detector takes at least three pair interactions. Allowing joint erasure, any further expected charge of at least n/2 in the same units gives expected total cost at least 3.5n−3. The statement also allows a finite distribution over different realizations of the forward circuitry for the given reduction."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "basis": {
+        "locator": "§3.1, pp. 5–6, the clean flag, the measured inverse and footnote 3."
+      },
+      "id": "s027",
+      "scope": "The instrument is complete on the full input, without postselection. Recovery is exact on the encoded data, including arbitrary superpositions. The bound is per isolated flag, with no additional workspace shared between joins.",
+      "statement": "For a clean three-wire conjunction with address-dependent phases and a fixed phase pulse, exact recovery as a channel makes every effective record a scalar times the intended action. Any set of records implementable by local operations alone has total probability at most one half. Counting each two-wire interaction gives expected cost at least 7/2 including the writer. A Hadamard measurement and a conditional controlled-Z reach this value."
+    },
+    {
+      "aspects": [
+        "circuit",
+        "resource"
+      ],
+      "basis": {
+        "locator": "§3.1, pp. 5–6, the binary control procedure and the measured total."
+      },
+      "id": "s028",
+      "scope": "No independence or uniformity of the adaptive records is assumed. The argument requires exact individual recovery on the two logical inputs of each join. It does not price shared erasure, fusion across joins or the separate variable phase.",
+      "statement": "Even if later erasure instruments depend on all earlier records, the minimum expected number of two-wire interactions for separately computed and recovered flags in an n-input binary reduction is 7(n−1)/2 for n≥2. The result uses actual trace probabilities and the compiled circuit attains it."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "basis": {
+        "locator": "§3.1, pp. 4–6, Fig. 1 and the final flag."
+      },
+      "id": "s029",
+      "scope": "Detection only requires a nonzero hit on the matching address, no false positives and nonzero output columns. Overlapping or repeated labels and arbitrary address phases are allowed.",
+      "statement": "With proper-subset conjunctions and fixed bits available, the last unitary writer needs three or more two-wire interactions to recognize the full match on a fresh bit. Both pairs may be chosen anywhere."
+    },
+    {
+      "aspects": [
+        "math",
+        "circuit",
+        "resource"
+      ],
+      "basis": {
+        "locator": "§3.1, pp. 4–6, the storage, pulse and erasure of binary control flags."
+      },
+      "id": "s030",
+      "scope": "The register retains the original match bits and one output for each join up to address phases. Extra work bits start clean. Local maps include measurements and resets. Count executed two-wire gates with unconditional recovery.",
+      "statement": "For a binary conjunction tree with all controls and flags retained at the phase pulse, complete exact joint erasure spends at least (n−1)/2 two-wire interactions in expectation. This holds at any specified angle and for any normalized input with a finite external reference. Interaction patterns can vary with the measurement record."
     }
   ],
   "theorem_bindings": [
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GroundDBrak24.MainResults.ParityLayers.line_matchings",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GroundDBrak24.MainResults.ParityLayers.matching_wires",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GroundDBrak24.MainResults.ParityLayers.ring_matchings",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GroundDBrak24.MainResults.PauliBond.frame_z",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GroundDBrak24.MainResults.PauliBond.pulses_spec",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GroundDBrak24.MainResults.PauliBond.z_pulse_exact",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GroundDBrak24.MainResults.PauliFactors.split_angles",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GroundDBrak24.MainResults.PauliFactors.split_execution",
+      "supplemental": "s016"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GroundDBrak24.MainResults.UniformField.field_phase_table",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GroundDBrak24.MainResults.UniformField.field_step_error",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.GroundDBrak24.MainResults.UniformField.field_step_execution",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ImagDBrak24.MainResults.ReweightedProduct.nested_scales",
+      "supplemental": "s018"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ImagDBrak24.MainResults.ReweightedProduct.rescale",
+      "supplemental": "s018"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ImagDBrak24.MainResults.ReweightedProduct.reweighted_order",
+      "supplemental": "s018"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ImagDBrak24.MainResults.ReweightedProduct.same_bracket",
+      "supplemental": "s018"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.ImagDBrak24.MainResults.ReweightedProduct.scaled_error",
+      "supplemental": "s018"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.BinaryReduction.Schedule.reduces",
+      "supplemental": "s020"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.BinaryReduction.Schedule.workspace",
+      "supplemental": "s020"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.BinaryReduction.merge_count",
+      "supplemental": "s020"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.BinaryReduction.predicate",
+      "supplemental": "s020"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.BinaryReduction.queue_schedule",
+      "supplemental": "s020"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.BinaryReduction.queue_spec",
+      "supplemental": "s020"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.BinaryReduction.size",
+      "supplemental": "s020"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.BinaryReduction.wires",
+      "supplemental": "s020"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Conjunction.cnots_adjoint"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Conjunction.cnots_append"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Conjunction.fresh_target"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Conjunction.ladder_action"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Conjunction.ladder_cost"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Conjunction.ladder_legal"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Conjunction.ladder_uncompute"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ContactSplit.product",
+      "supplemental": "s029"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ContactSplit.restrict_detection",
+      "supplemental": "s029"
+    },
     {
       "claims": [
         "c002",
@@ -308,40 +1567,577 @@
       "supplemental": "s002"
     },
     {
-      "claims": [
-        "c001"
-      ],
-      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_entangling_affine"
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.DiscreteCooling.prepared_step_energy_remainder",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.DiscreteCooling.step_decreases_energy",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.DiscreteCooling.step_energy_remainder",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.DiscreteCooling.step_norm",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagAddress.all_pairs",
+      "supplemental": "s029"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagAddress.determines",
+      "supplemental": "s029"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagAddress.phases",
+      "supplemental": "s029"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagAddress.small",
+      "supplemental": "s029"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagAttainment.attained",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagAttainment.complete",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagAttainment.effective",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagAttainment.entry",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagAttainment.exact_recovery",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagAttainment.form",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagChannel.born",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagChannel.diagonal_tests",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagChannel.normalized",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagChannel.reference",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagChannel.scalar",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagFeedback.cross",
+      "supplemental": "s024"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagFeedback.half",
+      "supplemental": "s024"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagFeedback.joint_required",
+      "supplemental": "s024"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagFeedback.negative",
+      "supplemental": "s024"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagHistory.free_product",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagHistory.half",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagHistory.lower",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLayers.controls_forbidden",
+      "supplemental": "s023"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLayers.controls_mul",
+      "supplemental": "s023"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLayers.coupled_forbidden",
+      "supplemental": "s023"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLayers.coupled_mul",
+      "supplemental": "s023"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLayers.swap_controls",
+      "supplemental": "s023"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLayers.swap_detects",
+      "supplemental": "s023"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLayers.swap_mul",
+      "supplemental": "s023"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLayers.swap_twice",
+      "supplemental": "s023"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLedger.Join.complete",
+      "note": "These assumptions describe an exact isolated join. A concrete instrument and writer satisfy them.",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLedger.Join.erases",
+      "note": "These assumptions describe an exact isolated join. A concrete instrument and writer satisfy them.",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLedger.Join.forward",
+      "note": "These assumptions describe an exact isolated join. A concrete instrument and writer satisfy them.",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLedger.Join.unit",
+      "note": "These assumptions describe an exact isolated join. A concrete instrument and writer satisfy them.",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLedger.action",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLedger.charged",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLedger.clean",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLedger.minimum",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLimit.cannot_detect",
+      "supplemental": "s023"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLimit.controls_first",
+      "supplemental": "s023"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLimit.controls_last",
+      "supplemental": "s023"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLimit.distinct_contacts",
+      "supplemental": "s023"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLimit.final_charge",
+      "supplemental": "s023"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLimit.impossible",
+      "supplemental": "s023"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLowerBound.Block.forward",
+      "note": "These are requirements on one correct isolated block. A separate construction supplies such a block and attains the minimum.",
+      "supplemental": "s025"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLowerBound.Block.inverse",
+      "note": "These are requirements on one correct isolated block. A separate construction supplies such a block and attains the minimum.",
+      "supplemental": "s025"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLowerBound.Block.unit",
+      "note": "These are requirements on one correct isolated block. A separate construction supplies such a block and attains the minimum.",
+      "supplemental": "s025"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLowerBound.born_cost",
+      "supplemental": "s025"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLowerBound.comparison",
+      "supplemental": "s025"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLowerBound.detection_cost",
+      "supplemental": "s023"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLowerBound.minimum",
+      "supplemental": "s025"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLowerBound.separate_of_free",
+      "supplemental": "s025"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagLowerBound.three_le",
+      "supplemental": "s025"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagObstruction.detects_of_writes",
+      "supplemental": "s022"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagObstruction.one_contact",
+      "supplemental": "s022"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagObstruction.rank_one",
+      "supplemental": "s022"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagObstruction.two_contacts",
+      "supplemental": "s022"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagOptimal.action",
+      "supplemental": "s025"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagOptimal.block_cost",
+      "supplemental": "s025"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagOptimal.feedback_exact",
+      "supplemental": "s025"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagOptimal.sharp",
+      "supplemental": "s025"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagPolicy.attained",
+      "supplemental": "s028"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagPolicy.charged",
+      "supplemental": "s028"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagPolicy.lower",
+      "supplemental": "s028"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagPolicy.sharp",
+      "supplemental": "s028"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagProbe.conservation",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagProbe.detects",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagProbe.free_mass",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagProbe.ratio",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagPulse.branch_pulse",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagPulse.exact_iff",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagPulse.five_states",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagPulse.transfer",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagPulse.unitary",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagReadout.column",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagReadout.completeness",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagReadout.effective",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagReadout.probability",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagReadout.unit_mass",
+      "supplemental": "s027"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagTree.blank",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagTree.clean_eq",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagTree.clean_injective",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagTree.code_subset",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagTree.count",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagTree.data_bit",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagTree.full",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagTree.has_leaf",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FlagTree.leaf_subset",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FootnoteCost.average",
+      "supplemental": "s026"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FootnoteCost.forward_bound",
+      "supplemental": "s026"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FootnoteCost.incompatible",
+      "supplemental": "s026"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ForkInputs.realize",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ForkInputs.sectors",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ForkTest.exchanges",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ForkTest.physical",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ForwardCost.footnote",
+      "supplemental": "s026"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ForwardCost.forward",
+      "supplemental": "s026"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FrozenGenerator.commutator_action",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FrozenGenerator.frozen_error",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FrozenGenerator.frozen_hasDerivAt_zero",
+      "supplemental": "s010"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.FrozenGenerator.frozen_unitary",
+      "supplemental": "s010"
     },
     {
       "claims": [
         "c001"
       ],
-      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_entangling_count_midCircuit"
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_entangling_affine",
+      "note": "Conditional costs for the measured model include a chosen final-flag charge and a correction term n/2. The exact physical decomposition of that final flag is unspecified."
     },
     {
       "claims": [
         "c001"
       ],
-      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_entangling_count_noMidCircuit"
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_entangling_count_midCircuit",
+      "note": "Conditional costs for the measured model include a chosen final-flag charge and a correction term n/2. The exact physical decomposition of that final flag is unspecified."
     },
     {
       "claims": [
         "c001"
       ],
-      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_midCircuit_le_noMidCircuit"
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_entangling_count_noMidCircuit",
+      "note": "These counts belong to the cost model. An explicit coherent implementation independently realizes both values."
     },
     {
       "claims": [
         "c001"
       ],
-      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_noMidCircuit_eq_heisenberg"
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_midCircuit_le_noMidCircuit",
+      "note": "Conditional costs for the measured model include a chosen final-flag charge and a correction term n/2. The exact physical decomposition of that final flag is unspecified."
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_noMidCircuit_eq_heisenberg",
+      "note": "Separate open-chain simulation-layer ledger with n−1 bonds and two controlled-NOT gates per Pauli pair.",
+      "supplemental": "s011"
     },
     {
       "claims": [
         "c001"
       ],
-      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_single_phase_gate"
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.dbqite_single_phase_gate",
+      "note": "These counts belong to the cost model. An explicit coherent implementation independently realizes both values."
     },
     {
       "claims": [],
@@ -349,10 +2145,989 @@
       "supplemental": "s003"
     },
     {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.heisenberg_trotter_entangling_count",
+      "note": "Separate open-chain simulation-layer ledger with n−1 bonds and two controlled-NOT gates per Pauli pair.",
+      "supplemental": "s011"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.legacy_count_iff",
+      "supplemental": "s012"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Geometry.Horizontal.pairing_eq",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Geometry.conjugation_hasDerivAt",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Geometry.conjugation_loss_hasDerivAt",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Geometry.conjugation_mem_orbit",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Geometry.gradient_lift_horizontal",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Geometry.loss_hasDerivAt_doubleBracket",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Geometry.loss_neg_iff",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Geometry.loss_nonpos",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Geometry.loss_sign_counterexample",
+      "supplemental": "s005"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Geometry.mem_orbit_self",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Geometry.normal_gradient_iff",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Geometry.pairing_self",
+      "supplemental": "s004"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.HeisenbergWord.circuit_spec",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.HeisenbergWord.cz_circuit",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.HeisenbergWord.implementation_error",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.HeisenbergWord.repeated_error",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.HeisenbergWord.simulation_spec",
+      "supplemental": "s017"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.JointErasure.loads",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.JointErasure.lower",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.LastFlag.components",
+      "supplemental": "s029"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.LastFlag.three_le",
+      "supplemental": "s029"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.LastFlag.two_contacts",
+      "supplemental": "s029"
+    },
+    {
+      "claims": [
+        "c003",
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.LocalWord.data_spec",
+      "note": "Given legal warm-start and simulation circuits, the complete gate sequence acts on the data and restores the clean work register, for every input."
+    },
+    {
+      "claims": [
+        "c003",
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.LocalWord.pair_count",
+      "note": "Given legal warm-start and simulation circuits, the complete gate sequence acts on the data and restores the clean work register, for every input."
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.LocalWord.render_cost",
+      "note": "The exact controlled-NOT count assumes one size for the simulation circuit at every signed time. The preparation and inverse are charged equally."
+    },
+    {
+      "claims": [
+        "c003",
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.LocalWord.render_spec",
+      "note": "Given legal warm-start and simulation circuits, the complete gate sequence acts on the data and restores the clean work register, for every input."
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.MeasuredCost.branch_cost",
+      "supplemental": "s013"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.MeasuredCost.ledger_gap",
+      "supplemental": "s013"
+    },
+    {
       "claims": [
         "c001"
       ],
-      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.GateCount.heisenberg_trotter_entangling_count"
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.MeasuredCost.mean_corrections",
+      "note": "This measured implementation erases all n−1 computed flags, with one conditional correction per outcome bit. Its mean charge differs from the one in the paper."
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.MeasuredCost.measured_cost",
+      "supplemental": "s013"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.MeasuredFlags.feedback_action",
+      "note": "This measured implementation erases all n−1 computed flags, with one conditional correction per outcome bit. Its mean charge differs from the one in the paper."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.MeasuredFlags.feedback_cost",
+      "note": "This measured implementation erases all n−1 computed flags, with one conditional correction per outcome bit. Its mean charge differs from the one in the paper."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.MeasuredFlags.feedback_legal",
+      "note": "This measured implementation erases all n−1 computed flags, with one conditional correction per outcome bit. Its mean charge differs from the one in the paper."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.MeasuredFlags.measure_reset_complete",
+      "note": "This measured implementation erases all n−1 computed flags, with one conditional correction per outcome bit. Its mean charge differs from the one in the paper."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.MeasuredFlags.recover_clean",
+      "note": "This measured implementation erases all n−1 computed flags, with one conditional correction per outcome bit. Its mean charge differs from the one in the paper."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.MeasuredLadder.andRung_eq",
+      "note": "This measured implementation erases all n−1 computed flags, with one conditional correction per outcome bit. Its mean charge differs from the one in the paper."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.MeasuredLadder.complementary_cost",
+      "note": "This measured implementation erases all n−1 computed flags, with one conditional correction per outcome bit. Its mean charge differs from the one in the paper."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.MeasuredLadder.controls_distinct",
+      "note": "This measured implementation erases all n−1 computed flags, with one conditional correction per outcome bit. Its mean charge differs from the one in the paper."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.MeasuredLadder.decoder_action",
+      "note": "This measured implementation erases all n−1 computed flags, with one conditional correction per outcome bit. Its mean charge differs from the one in the paper."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.MeasuredLadder.erase_flag",
+      "note": "This measured implementation erases all n−1 computed flags, with one conditional correction per outcome bit. Its mean charge differs from the one in the paper."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.MeasuredLadder.rung_feedback_legal",
+      "note": "This measured implementation erases all n−1 computed flags, with one conditional correction per outcome bit. Its mean charge differs from the one in the paper."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.MeasuredPhase.branch_exact",
+      "note": "This measured implementation erases all n−1 computed flags, with one conditional correction per outcome bit. Its mean charge differs from the one in the paper."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.MeasuredPhase.branch_mass",
+      "note": "This measured implementation erases all n−1 computed flags, with one conditional correction per outcome bit. Its mean charge differs from the one in the paper."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.MeasuredPhase.mass_total",
+      "note": "This measured implementation erases all n−1 computed flags, with one conditional correction per outcome bit. Its mean charge differs from the one in the paper."
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.PhysicalContact.restrict",
+      "supplemental": "s029"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.PhysicalContact.separated",
+      "supplemental": "s029"
+    },
+    {
+      "claims": [
+        "c002",
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ProductConnection.group_output",
+      "note": "The phase-corrected word acts on the current unit input with a local error of order s^{3/2} relative to the frozen exponential."
+    },
+    {
+      "claims": [
+        "c002",
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ProductConnection.group_output_error",
+      "note": "The phase-corrected word acts on the current unit input with a local error of order s^{3/2} relative to the frozen exponential."
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ProductConnection.higher_output",
+      "note": "The sixth factor contributes the positive phase. The error after phase alignment is quadratic in the current step size."
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ProductConnection.higher_output_error",
+      "note": "The sixth factor contributes the positive phase. The error after phase alignment is quadratic in the current step size."
+    },
+    {
+      "claims": [
+        "c002",
+        "c003",
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ProductConnection.output_normalized"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ProductOrder.group_error"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ProductOrder.higher_error"
+    },
+    {
+      "claims": [
+        "c002",
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ProductOrder.product_orders"
+    },
+    {
+      "claims": [
+        "c002"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ProjectorPhase.group_commutator_step"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ProjectorPhase.phase_invariance",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ProjectorPhase.printed_phase_counterexample",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ProjectorPhase.projector_exp_mulVec",
+      "supplemental": "s008"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.PureFlow.density_hasDerivAt",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.PureFlow.energy_hasDerivAt_of_doubleBracket",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.PureFlow.ite_density_flow",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.PureFlow.ite_energy_antitone",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.PureFlow.ite_energy_hasDerivAt",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.PureFlow.ite_energy_stationary_iff",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.PureFlow.ite_hasDerivAt",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.PureFlow.ite_norm",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.PureFlow.ite_zero",
+      "supplemental": "s007"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.PureState.commutator_norm_sq",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.PureState.density_hermitian"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.PureState.density_idempotent"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.PureState.density_mem_orbit",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.PureState.density_mul_hamiltonian",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.PureState.density_trace"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.PureState.inner_eq_energy"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.PureState.loss_density"
+    },
+    {
+      "claims": [
+        "c004"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.PureState.trace_density_mul"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.PureState.variance_centered_square",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.PureState.variance_second_moment",
+      "supplemental": "s006"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.RecordPartition.capacity",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.RecordPartition.partition",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ReferencePhase.all_zero_flag"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ReferencePhase.coherent_ledger_realized"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ReferencePhase.flips_cnots"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ReferencePhase.phase_on_flag"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ReferencePhase.phase_program_basis"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ReferencePhase.phase_program_cost"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ReferencePhase.phase_program_run"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ReferencePhase.reference_matrix_ket"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ReflectionCost.realizes_phase"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ReflectionCost.single_angle"
+    },
+    {
+      "claims": [
+        "c001",
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ReflectionCost.sum_charges",
+      "note": "The coherent reference phase is charged directly at its signed angle. The preparation and simulation calls carry supplied charges."
+    },
+    {
+      "claims": [
+        "c001",
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ReflectionCost.total_entangling",
+      "note": "The coherent reference phase is charged directly at its signed angle. The preparation and simulation calls carry supplied charges."
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ScaledWord.budget_adjust",
+      "supplemental": "s018"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ScaledWord.count_adjust",
+      "supplemental": "s018"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ScaledWord.execute_scaled",
+      "supplemental": "s018"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ScaledWord.scaled_product",
+      "supplemental": "s018"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.ScaledWord.word_counts",
+      "supplemental": "s018"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.StoredFlagBound.forward"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.StoredFlagBound.recognizes"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.StoredFlagBound.reported_gap"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TenSites.device_cost",
+      "supplemental": "s019"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TenSites.device_spec",
+      "supplemental": "s019"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TenSites.gc_cost",
+      "supplemental": "s019"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TenSites.higher_cost",
+      "supplemental": "s019"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TenSites.pulse_cost",
+      "supplemental": "s019"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TenSites.separated",
+      "supplemental": "s019"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TenSites.ten_to_one_error",
+      "supplemental": "s019"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeCapacity.component",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeCapacity.covers",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeCapacity.cuts",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeCapacity.respects",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeCapacity.total",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeChannel.column",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeChannel.entry",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeChannel.erases",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeChannel.normalized",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeChannel.root_match",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeChannel.transfer",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeChannel.unitary",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeCost.average",
+      "supplemental": "s021"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeCost.compare_printed",
+      "supplemental": "s021"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeCost.fair"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeCost.fixed_cost"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeCost.legality"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeCost.mean_feedback",
+      "supplemental": "s021"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeCost.total_mass"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeCost.uniform"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeFlags.complementary",
+      "supplemental": "s020"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeFlags.compute_erase",
+      "supplemental": "s020"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeFlags.forward_cost",
+      "supplemental": "s020"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeFlags.legal",
+      "supplemental": "s020"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeMass.born",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeMass.conservation",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeMass.expected",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeMass.half",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreePhase.clean",
+      "note": "For any binary reduction in the stated family, the output phase acts on the all-zero data address. The workspace is restored on arbitrary inputs in every branch."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreePhase.coherent_exact",
+      "note": "For any binary reduction in the stated family, the output phase acts on the all-zero data address. The workspace is restored on arbitrary inputs in every branch."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreePhase.measured_exact",
+      "note": "For any binary reduction in the stated family, the output phase acts on the all-zero data address. The workspace is restored on arbitrary inputs in every branch."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreePhase.prefix_basis",
+      "note": "For any binary reduction in the stated family, the output phase acts on the all-zero data address. The workspace is restored on arbitrary inputs in every branch."
+    },
+    {
+      "claims": [
+        "c001"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreePhase.root_zero",
+      "note": "For any binary reduction in the stated family, the output phase acts on the all-zero data address. The workspace is restored on arbitrary inputs in every branch."
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreePrefix.all_indices",
+      "supplemental": "s029"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreePrefix.labels",
+      "supplemental": "s029"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreePrefix.supports",
+      "supplemental": "s029"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeProbe.detects",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeProbe.ratio",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.TreeProbe.size",
+      "supplemental": "s030"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.WireSeparation.contact_separate",
+      "supplemental": "s029"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.WireSeparation.factors_separate",
+      "supplemental": "s029"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.WireSeparation.mul",
+      "supplemental": "s029"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.WireSeparation.transfer",
+      "supplemental": "s029"
+    },
+    {
+      "claims": [
+        "c003",
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Word.execute_adjoint"
+    },
+    {
+      "claims": [
+        "c002",
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Word.execute_gc",
+      "note": "The executed word at every depth acts on the reference input by the stated three-factor recursion."
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Word.execute_higher"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Word.gc_word_charge"
+    },
+    {
+      "claims": [
+        "c006"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Word.gc_word_counts"
+    },
+    {
+      "claims": [
+        "c002",
+        "c003"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Word.gc_word_state",
+      "note": "The executed word at every depth acts on the reference input by the stated three-factor recursion."
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Word.higher_word_counts",
+      "supplemental": "s014"
+    },
+    {
+      "claims": [
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Word.higher_word_matrix"
+    },
+    {
+      "claims": [
+        "c003",
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Word.prepared_pulse"
+    },
+    {
+      "claims": [
+        "c003",
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Word.pulse_matrix"
+    },
+    {
+      "claims": [
+        "c003",
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Word.pulse_neg"
+    },
+    {
+      "claims": [
+        "c003",
+        "c005"
+      ],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.Word.reference_hermitian"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.WordCooling.word_energy_remainder",
+      "note": "Evaluates the local quadratic energy estimate on the recursively prepared states.",
+      "supplemental": "s009"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.WordError.budget_adjoint",
+      "note": "At signed Hamiltonian times, the simulation budget is a sum of individual errors. If the error is even in time, a constant step costs the one-call bound multiplied by 3^k−1.",
+      "supplemental": "s015"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.WordError.budget_constant",
+      "note": "At signed Hamiltonian times, the simulation budget is a sum of individual errors. If the error is even in time, a constant step costs the one-call bound multiplied by 3^k−1.",
+      "supplemental": "s015"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.WordError.budget_succ",
+      "note": "At signed Hamiltonian times, the simulation budget is a sum of individual errors. If the error is even in time, a constant step costs the one-call bound multiplied by 3^k−1.",
+      "supplemental": "s015"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.WordError.gc_error",
+      "supplemental": "s015"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.WordError.gc_precision",
+      "supplemental": "s015"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.WordError.simulation_error",
+      "note": "At signed Hamiltonian times, the simulation budget is a sum of individual errors. If the error is even in time, a constant step costs the one-call bound multiplied by 3^k−1.",
+      "supplemental": "s015"
+    },
+    {
+      "claims": [],
+      "fqn": "Qatlib.Papers.RiemannQITE25.MainResults.WordError.word_error",
+      "supplemental": "s015"
     }
   ],
   "title": "Role of Riemannian geometry in double-bracket quantum imaginary-time evolution",
